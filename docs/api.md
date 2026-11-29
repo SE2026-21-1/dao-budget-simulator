@@ -425,6 +425,10 @@ server và pool.
   origin hiện hành. UI dùng được khi đã cài dependencies và không có internet.
   Trong Compose, truy cập cổng của service API. Cấu hình
   [Anvil demo](../deploy/anvil-demo/compose.yml) công bố API ở loopback cổng 3000.
+- `swagger-ui-dist` kéo theo install hook `@scarf/scarf`. Repository đặt
+  `scarfSettings.enabled=false` trong `package.json` để tắt install analytics
+  cho cả `npm ci` và production-only/Docker installs; không tắt audit hoặc các
+  install scripts cần thiết khác. Không bật `SCARF_ANALYTICS=true` trong CI/build.
 
 Khi contract HTTP thay đổi, cập nhật [spec nguồn duy nhất](../indexer/api/openapi.json)
 cùng code. Chạy `npm run test:api:docs` để kiểm OpenAPI, ví dụ và asset route,

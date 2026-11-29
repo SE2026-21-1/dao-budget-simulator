@@ -32,7 +32,7 @@
           "Overview"
         ],
         "summary": "Deployment summary",
-        "description": "Returns treasury totals, proposal counts, verified governance configuration and up to five recent BUD transfers. When omitted, the block/hash pair selects the current publication or the cursor's snapshot.",
+        "description": "Returns treasury totals, proposal counts, verified governance configuration and up to five recent BUD transfers. When omitted, the block/hash pair selects the current publication. Supply both asOfBlock and asOfBlockHash to pin a snapshot; this endpoint does not accept a cursor.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ChainId"
@@ -462,7 +462,7 @@
           "Proposals"
         ],
         "summary": "Proposal detail",
-        "description": "Returns one proposal as of the selected snapshot, including votes and optional Timelock operation. When omitted, the block/hash pair selects the current publication or the cursor's snapshot.",
+        "description": "Returns one proposal as of the selected snapshot, including votes and optional Timelock operation. When omitted, the block/hash pair selects the current publication. Supply both asOfBlock and asOfBlockHash to pin a snapshot; this endpoint does not accept a cursor.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ChainId"

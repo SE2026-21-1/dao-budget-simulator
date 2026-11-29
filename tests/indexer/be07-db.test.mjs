@@ -172,23 +172,25 @@ test('projection persists the recovery gate before RPC loss after a verified has
 
 test('heartbeat keeps RPC observation time when waiting for the chain writer lock',async()=>{
   const f=await fixture(),cp=await f.storage.loadCheckpoint(f.c);const blocker=await pool.connect();let observed;
+  const verifiedAt=new Date().toISOString();
   try{
     await blocker.query('BEGIN');
     await blocker.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[`be02-chain:${f.c.chainId}`]);
-    observed=f.storage.observe(f.c,105n,cp);
+    observed=f.storage.observe(f.c,105n,cp,verifiedAt);
     await new Promise(r=>setTimeout(r,100));const releasedAt=Date.now();
     await blocker.query('COMMIT');await observed;
     const state=(await pool.query('SELECT indexer_state FROM deployments WHERE deployment_id=$1',[f.c.deploymentId])).rows[0].indexer_state;
     assert.ok(Date.parse(state.lastCheckedAt)<releasedAt,'waiting for SQL lock must not manufacture a fresh RPC check');
+    assert.equal(Date.parse(state.lastCheckedAt),Date.parse(verifiedAt));
   }finally{await blocker.query('ROLLBACK');blocker.release();await observed;}
 });
 
 test('lag observation starts after a JSON null heartbeat and survives subsequent observations',async()=>{
   const f=await fixture(),cp=await f.storage.loadCheckpoint(f.c);
-  await f.storage.observe(f.c,107n,cp);
+  await f.storage.observe(f.c,107n,cp,new Date().toISOString());
   const first=(await pool.query('SELECT indexer_state FROM deployments WHERE deployment_id=$1',[f.c.deploymentId])).rows[0].indexer_state.lagSince;
   assert.equal(typeof first,'string');
-  await f.storage.observe(f.c,108n,cp);
+  await f.storage.observe(f.c,108n,cp,new Date().toISOString());
   assert.equal((await pool.query('SELECT indexer_state FROM deployments WHERE deployment_id=$1',[f.c.deploymentId])).rows[0].indexer_state.lagSince,first);
 });
 

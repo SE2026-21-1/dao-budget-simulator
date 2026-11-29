@@ -243,6 +243,7 @@ export async function loadSummary(context?: FixtureContext, signal?: AbortSignal
   const response = await get("summary", snapshotQuery(context), signal) as { context: FixtureContext; data: Omit<Summary, "context"> };
   assertContext(response.context, context);
   if (!response.data?.treasury?.token || !response.data?.governance?.govToken || !response.data.proposalCounts?.byState ||
+      typeof response.data.treasury.address !== "string" || !isAddress(response.data.treasury.address) ||
       !Array.isArray(response.data.recentActivity) || !Number.isSafeInteger(response.data.proposalCounts.total) ||
       [response.data.treasury.balance, response.data.treasury.totalIn, response.data.treasury.totalOut].some((value) => !/^(0|[1-9]\d*)$/.test(value)))
     throw new Error("Summary API sai cấu trúc.");

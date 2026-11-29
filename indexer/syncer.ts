@@ -87,8 +87,10 @@ export async function sync(config: IndexerConfig, rpc: RpcTransport, storage: Sy
       await storage.recoverCheckpoint?.(config, rpc, cp);
       throw new IndexerError('REORG_RETRY', 'Checkpoint changed after ingestion; recovery persisted. Run sync again.');
     }
+    // Capture the successful RPC observation before completeSync can wait on SQL.
+    const verifiedAt = new Date().toISOString();
     if (cp) await storage.completeSync(config, cp, head);
-    await storage.observe?.(config, head, cp);
+    await storage.observe?.(config, head, cp, verifiedAt);
     Object.assign(report, await storage.decodeIssues(config, cp?.number));
     report.decodeComplete = report.unknownTopics + report.decodeErrors === 0;
     report.status = report.decodeComplete ? 'raw_synced' : 'raw_synced_with_decode_issues';

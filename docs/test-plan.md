@@ -1,11 +1,13 @@
 # TV4 — Kế hoạch kiểm thử và ma trận nghiệm thu
 
-> **Current Dev-merge handoff:** [r3 candidate/review/CI contract](evidence/2026-11-27-r3-dev-merge-handoff.md).
-> #42 independently PASS scoped at896f93e/H22; older NOT READY/R27 text below is historical.
-> Candidate union/admin integration is implemented and r2 runtime-verified; current PR CI/review is separate.
-> #19/#40/PR62-live/#20/#44 remain release/receiver scopes, not automatic Dev-merge blockers.
+> **Hiện hành 29/11/2026:** [nghiệm thu/source/commands/gates](evidence/tv4-20261129/acceptance.md).
+> PR60/61 đã tích hợp qua PR63, PR64 đã merge; #19/#42 CLOSED/completed.
+> #40 approved source/config candidate khác receiver revalidation/execution; #41 local pipeline khác lifecycle.
+> #20 dung0611 owner/operator và preparation e17ef61 đã xác nhận; ví/funding/testnet còn BLOCKED.
 
-Ngày đối chiếu hiện hành: **27/11/2026**; tiêu chí TC/setup và evidence 20–22/10 bên dưới giữ làm lịch sử, không phải trạng thái runtime hiện tại. Ma trận hiện hành ở §6. Nguồn chuẩn: [requirements v1.0](requirements/DAO_Budget_Simulator_Requirements_Nhom_4.md), [phân công TV4](TV4_Cong_viec_Testing_Deployment.md). Không coi toàn hệ thống đạt từ CI.
+Ngày đối chiếu hiện hành: **29/11/2026**; TC/setup và mọi kết quả ngày cũ giữ đúng source,
+không phải lượt runtime mới. §6 giữ traceability FR/BR/NFR; [bảng công việc](evidence/tv4-20261129/work-matrix.md)
+phân biệt kỹ thuật, peer disposition và metadata. Không coi toàn hệ thống đạt từ CI.
 
 TV1 sở hữu unit/fuzz contract và sửa contract; TV2 sở hữu SQL/indexer/API tests và sửa backend; TV3 sở hữu component/wallet/UI tests và sửa frontend. **TV4 là acceptance owner của mọi TC01–TC14, INV01–INV04**, sở hữu integration/E2E/attack/invariant, deploy/check-roles và tổng hợp evidence; không nhận thay unit tests của ba module. TV1 review deploy/attack, TV2 review replay/benchmark, TV3 review E2E.
 
@@ -223,6 +225,12 @@ Các bài dưới đây bổ sung TC, không đổi mã yêu cầu và không t�
 
 ### Revision và nguồn evidence hiện hành
 
+Delta29/11: #19/#42 đã completed; PR63/e17ef61, PR64/f15f192 và PR66/a1d574f đã merge.
+[TV4 supplemental #40 acceptance](evidence/tv4-20261129/issue40-review.md) chỉ kiểm packet8494d72
+và candidate configuration, không receiver runtime. [Freshness SQL-wait fix](evidence/tv4-20261129/freshness.md)
+giữ nguyên30s/retry/benchmark assertions; tests mới và historical PR52 FAIL được tách riêng.
+Các ký hiệu N19/I27/R27 bên dưới là lịch sử27/11, không còn là current blocker.
+
 [Nghiệm thu27/11](evidence/2026-11-27-tv4-acceptance.md) thay trạng thái26/11 bên dưới:
 PR60 baseline d4d405f2ca64e1786b44c7d81354cbe2de18040f; Devd63842a được audit bằng Git objects,
 không nhập vào branch. [Conflict/patch](evidence/2026-11-27-pr60-pr61-integration.md) giữ fixes/security/clock/migrations.
@@ -284,7 +292,7 @@ giữ đúng scope/source. Kết quả test nguồn bên dưới không phải c
 | FR12 | TC07/09/13 → `transactions.test.ts`, U/W refusal/revert/receipt | U/W / Dev6766e5e+tool hashes | Popup ký MetaMask Cancel thật giữ draft/nonce; receipt0 thiếu quỹ rồi receipt1 retry; không Governor.cancel campaign. |
 | FR13 | TC01/09–12, INV03 → storage/projection/live reconciliation | B/Q | Raw/dedup/linkage đạt backend; 16 unknown ancillary topics giữ nguyên. |
 | FR14 | TC11 → BE03/BE07 DB/live, U real reorg | B/U | Recovery gate, K2, rollback/replay, 503/409 có fresh Dev evidence. |
-| FR15 | TC12 → BE06 two-DB/live, R normalized exports | B / `6766e5e`; R / `4cba99a` | Backend same-H/hash equal; receiver API restart vẫn thiếu để đóng #42. |
+| FR15 | TC12 → BE06 two-DB/live, receiver API-only restart | B / `6766e5e`; #42 source `4cba99a`/H24 và `896f93e`/H22 riêng | #42 CLOSED/completed theo7235592526; không yêu cầu restart/rebuild lại hoặc gộp thành current-source release PASS. |
 | FR16 | TC01/11–13 → `tests/api/server.test.mjs`, `api.live.test.ts`, U/V/W API | B/U/V/W/R | Sáu endpoint cùng pinned H/hash/revision có live1PASS/0skip; không thay toàn bộ acceptance variants. |
 | BR01 | TC01/04/05/12, INV04 → token/Governor/attack tests | C; §4 bounded evidence | Giữ bounded model và snapshot tests, không mở lại invariant không có regression. |
 | BR02 | TC02–05, INV02/04 → Governor unit/integration | C/Q | Contract outcome có coverage; không dùng một 400 For run thay toàn bộ tie/abstain variants. |
@@ -295,11 +303,11 @@ giữ đúng scope/source. Kết quả test nguồn bên dưới không phải c
 | BR07 | TC01/02/06/07, INV02 → queue/execute ETA integration | C/Q | Browser gửi Governor rồi Timelock/Treasury; không impersonation quyền đặc biệt. |
 | NFR01 | TC01–10/14, INV01–04 → contract/attack/bounded suites | C, §4 và TV1 scoped review #60 | Bounded/safety evidence giữ nguyên; không nâng thành security assurance vô hạn. |
 | NFR02 | Q-PERF → `benchmark_api.mjs`, 100 proposals/1000 votes | B lịch sử; P/source+raw hashes | Native P giữ10clients/60s và p95<1000ms từng endpoint/global, zero errors; số đo đúng từng source trong P, không dùng CI thay native. |
-| NFR03 | TC11/13,Q-FRESH → BE08 real CLI samples | B lịch sử; P | P/native sourcea672fd2:20/20 dưới30s, load max16.161,502ms; old T verification nativeFAIL vẫn giữ, không nới timeout. Q không là performance benchmark. |
+| NFR03 | TC11/13,Q-FRESH → BE08 CLI samples, syncer/API freshness regression | B/P lịch sử; [F29](evidence/tv4-20261129/freshness.md) source226bcb2 | P giữ20/20 dưới30s theo source cũ. PR52 merge0788803 đã FAIL outage do SQL-wait timestamp; F29 sửa root cause, focused54+DB/API26 PASS, không full benchmark rerun hoặc nới30s. |
 | NFR04 | TC11/12,Q-RECOVER → BE07/BE06 + final-trace BE08 | B/C/Q/T/P | Late fifth regression FAIL trước sửa/PASS sau sửa, gồm interleave/boundary; chỉ trace sau worker close+drain được PASS. TV2 BE08 đã APPROVED đúng SHA/scope; P giữ replay/K/reorg/recovery/rollback, không còn chờ review này. |
-| NFR05 | Q-CLONE → separate worktree/install, R receiving machine | R/Q | Cùng-máy local khác independent receiver; #40 lifecycle/#42 API restart còn mở. |
+| NFR05 | Q-CLONE → separate worktree/install, receiver | R/Q; #42 closure7235592526 | #42 independent rebuild/API restart đã completed đúng source/run; #40 Windows↔WSL lifecycle vẫn BLOCKED/runtime SKIP, không dùng local Linux thay receiver. |
 | NFR06 | TC13,Q-UI → V live views, U keyboard, W real wallet, R historical TV3 | U/V/W/R / sources riêng |1366/390 và visible-focus/form traversal đạt scope đã đo; không physical-mobile/screen-reader hoặc mọi keyboard vote variant. |
-| NFR07 | Contract/invariant/backend/frontend CI, safety negatives | B/C/T/P và exact-head PR checks | TV1 security APPROVEDb186844; TV2 BE08 APPROVED0a5cc5c/cba8b6c; TV3 pinning resolved COMMENTb92bef5. Không whole-PR approval hoặc merge/release từ CI; final delivery-head checks theo PR. |
+| NFR07 | Contract/invariant/backend/frontend CI, safety negatives | B/C/T/P; PR63/64 integrated Dev CI; [current report](evidence/tv4-20261129/acceptance.md) | Source integration đã merge, reviews giữ đúng phạm vi; historical PR52 BE08 FAIL không gọi green. New-head CI/peer disposition riêng; CI không là full release acceptance. |
 | NFR08 | TC06/14,Q-CONFIG → deploy/check-roles, S/S2/S3 | C/S/S2/S3 | TV1 đã approve security b186844, các source/tests giữ nguyên khi sửaBE08; PR60 security/release51PASS. Owner map/custody/budget/broadcast và testnet receipts vẫn thiếu. |
 
 **Disposition giữ nguyên:** mười `TC06/{A,B,C,D,funding,deployer,caller,recipient,outsider,recipient2}/execute/Ready(single)` là **N/A — production-unreachable**, không phải PASS, theo [TV1 review](https://github.com/SE2026-21-1/dao-budget-simulator/pull/21#pullrequestreview-5901055037). Governor chỉ scheduleBatch trong audited role graph; single ID vẫn Unset. Giữ Ready(batch), ETA, replay và bootstrap negatives; không nhập source/evidence cá nhân của #21 hoặc gán campaign đó cho source sạch.
@@ -312,14 +320,14 @@ On-chain local/testnet evidence luôn có chainId, addresses, deployment blocks,
 
 TV4 chỉ đổi trạng thái một TC/INV/Q thành **ĐẠT** khi có actual evidence tái lập gắn đúng commit, đủ positive/negative và oracle độc lập. Nghiệm thu cuối cần mọi FR/BR/NFR có evidence đủ, không lỗi mở cho chi sai hoặc bypass; clone sạch chạy demo/test, testnet ít nhất một giải ngân và một thất bại, DB rebuild cùng H. Không khóa acceptance bằng CI xanh chỉ kiểm ABI/fixtures.
 
-## 8. Phụ thuộc nghiệm thu hiện hành — 27/11/2026
+## 8. Phụ thuộc nghiệm thu hiện hành — 29/11/2026
 
 | Owner | Việc còn lại / điều kiện tiếp tục |
 |---|---|
-| TV3 + TV2 → TV4 | #19: N19 đã nhận B-active visual; provider-boundary no-send chưa instrument, version13.58.0 chỉ producer khai báo lượt mới; H26 UNKNOWN/MISSING giữ nguyên. TV2 phân loại503 từ raw body/context/log tối thiểu nếu còn, không rerun toàn governance/provenance đã đạt. |
-| TV3; TV2 hỗ trợ → TV4 | [#40 chọn B](https://github.com/SE2026-21-1/dao-budget-simulator/issues/40#issuecomment-7184789349): lifecycle run ID mới trên owned receiver, PID/listeners/shutdown/Windows transport/task/Vite/HTTP/raw foreground exit; giữ accepted BE09 offline. |
-| TV2 + TV3; lead khi đổi scope → TV4 | [R27 readiness](evidence/2026-11-27-receiver-readiness.md): TV3 báo source4cba99a khác approved896f93e, thiếu proposal/snapshot TTL. TV2 chốt receiver hoặc lead duyệt bootstrap mới riêng vì no-redeploy; sau đó #42 API-only trước#40 nếu chungstack, 5pinned data endpoints+health riêng/6status/raw/context/digest. Không worker/PG restart hoặc BE06 rerun trong phép đo. |
-| Owner do nhóm chỉ định; TV1/TV4 review | #20: full approved SHA,9public addresses,6signer custodians/signing path, numeric gas/fee budget/funder + explicit authorization; actual Sepolia manifest/roles/real-time Executed+Defeated receipts chưa có. Không mặc định TV1/TV2 giữ signer. |
-| Nhóm + TV4 | #44: chọn source/manifest demo/video/report và nghiệm thu các gate còn mở. #6/#7 In review/PARTIAL; #41 local pipeline accepted nhưng còn documentary/lifecycle. #18/#36 và bounded invariants không mở lại. #56 retired, không khôi phục server rollout. |
+| TV3 + TV2 → TV4 | #19 CLOSED/completed7240299717; #42 CLOSED/completed7235592526. Giữ historical503 root cause UNKNOWN và hai source/run #42 riêng; không request accepted campaigns lại. |
+| TV3/receiver owner; TV2/group → TV4 | #40 source7526e04 + configuration candidate c06c8f97… đã TV2/TV4 approved; cần owner exact-digest acknowledgment, fresh receiver preflight/preregistration và explicit execution grant. Chưa receiver access/lifecycle; window mới phải rebind/recompute nếu02:00–05:00UTC29/11 hết hạn. |
+| TV4/dung0611 + custodians/funder; TV1/TV2 review | #20 owner/operator và preparatione17ef61 confirmed; thiếu map9/custody6/caller/native funder/balances/nonces/actual-map estimates/final fee-budget và separate signing/transfer/broadcast permission. Không lấy planning0.12ETH/1gwei làm funded proof. |
+| TV1/TV2/TV3; TV4 live review | PR62 Draft: offline source d4a0fb5 unchanged/accepted review scope; liveSKIP vì thiếu approved endpoint/deployment/trusted runtime keccak/H/hash/numeric finality-staleness; peer scope còn thiếu. Simulation không là permission gửi giao dịch. |
+| Nhóm + TV4 | #44 NOT RELEASE-READY/PR52Draft; chọn exactsource/manifest/report/demo/video và chốt #40/#41lifecycle/#20testnet/PR62release scope. #6/#7/#16 PARTIAL; #41localpipelineaccepted. #18/#36/bounded invariants không mở lại; #56retired. |
 
 Các tham số nghiệp vụ, TC01–TC14, INV01–INV04 và chỉ tiêu NFR trong requirements **không phải quyết định mở** để tùy ý giảm phạm vi. Khi đổi cấu hình demo được nhóm duyệt, cập nhật nhất quán requirements/config/deploy/test/evidence, không thêm shim hoặc báo đạt bằng dữ liệu giả.

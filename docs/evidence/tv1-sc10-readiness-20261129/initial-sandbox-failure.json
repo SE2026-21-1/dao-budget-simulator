@@ -1,0 +1,25 @@
+[
+  {
+    "label": "source-review",
+    "command": [
+      "python3",
+      "/tmp/dao-tv1-sc10-readiness-20261129/source-review.py"
+    ],
+    "cwd": "/tmp/dao-tv1-sc10-readiness-e17ef61",
+    "startedAt": "2026-11-29T05:04:09.715419+00:00",
+    "exitCode": 0,
+    "rawOutput": "Historical checksum entries: 23\nDeployment-critical equivalence PASS: 26 files; toolkit compatibility PASS: 5 files.\n"
+  },
+  {
+    "label": "artifact-review",
+    "command": [
+      "node",
+      "--test",
+      "/tmp/dao-tv1-sc10-readiness-20261129/artifact-review.test.mjs"
+    ],
+    "cwd": "/tmp/dao-tv1-sc10-readiness-e17ef61",
+    "startedAt": "2026-11-29T05:04:10.049643+00:00",
+    "exitCode": 1,
+    "rawOutput": "node:internal/child_process:1143\n    result.error = new ErrnoException(result.error, 'spawnSync ' + options.file);\n                   ^\n\n<ref *1> Error: spawnSync git EPERM\n    at Object.spawnSync (node:internal/child_process:1143:20)\n    at spawnSync (node:child_process:911:24)\n    at execFileSync (node:child_process:954:15)\n    at loadProject (file:///tmp/dao-tv1-sc10-readiness-e17ef61/scripts/governance_local.mjs:97:22)\n    at file:///tmp/dao-tv1-sc10-readiness-20261129/artifact-review.test.mjs:12:20\n    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)\n    at async node:internal/modules/esm/loader:639:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  errno: -1,\n  code: 'EPERM',\n  syscall: 'spawnSync git',\n  path: 'git',\n  spawnargs: [ '-c', 'color.ui=false', 'submodule', 'status', '--recursive' ],\n  error: [Circular *1],\n  status: 0,\n  signal: null,\n  output: [\n    null,\n    ' f3dae6e6ee381f25eb6a246f7da9b85c91a68219 lib/forge-std (v1.17.0)\\n' +\n      ' c64a1edb67b6e3f4a15cca8909c9482ad33a02b0 lib/openzeppelin-contracts (v4.8.0-952-gc64a1edb)\\n' +\n      ' 232ff9ba8194e406967f52ecc5cb52ed764209e9 lib/openzeppelin-contracts/lib/erc4626-tests (v0.1.1)\\n' +\n      ' 3b20d60d14b343ee4f908cb8079495c07f5e8981 lib/openzeppelin-contracts/lib/forge-std (v1.9.6)\\n' +\n      ' 7328abe100445fc53885c21d0e713b95293cf14c lib/openzeppelin-contracts/lib/halmos-cheatcodes (7328abe)\\n',\n    ''\n  ],\n  pid: 163,\n  stdout: ' f3dae6e6ee381f25eb6a246f7da9b85c91a68219 lib/forge-std (v1.17.0)\\n' +\n    ' c64a1edb67b6e3f4a15cca8909c9482ad33a02b0 lib/openzeppelin-contracts (v4.8.0-952-gc64a1edb)\\n' +\n    ' 232ff9ba8194e406967f52ecc5cb52ed764209e9 lib/openzeppelin-contracts/lib/erc4626-tests (v0.1.1)\\n' +\n    ' 3b20d60d14b343ee4f908cb8079495c07f5e8981 lib/openzeppelin-contracts/lib/forge-std (v1.9.6)\\n' +\n    ' 7328abe100445fc53885c21d0e713b95293cf14c lib/openzeppelin-contracts/lib/halmos-cheatcodes (7328abe)\\n',\n  stderr: ''\n}\n\nNode.js v24.15.0\n\u2716 /tmp/dao-tv1-sc10-readiness-20261129/artifact-review.test.mjs (2656.1247ms)\n\u2139 tests 1\n\u2139 suites 0\n\u2139 pass 0\n\u2139 fail 1\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 2666.1619\n\n\u2716 failing tests:\n\ntest at ../dao-tv1-sc10-readiness-20261129/artifact-review.test.mjs:1:1\n\u2716 /tmp/dao-tv1-sc10-readiness-20261129/artifact-review.test.mjs (2656.1247ms)\n  'test failed'\n"
+  }
+]

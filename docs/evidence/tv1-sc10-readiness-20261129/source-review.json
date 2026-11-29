@@ -1,0 +1,280 @@
+{
+  "checkedAt": "2026-11-29T05:04:37.487243+00:00",
+  "approvedSource": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "approvedTree": "ae72560970b82ba308813f2d9930765c6a9cd4f8",
+  "currentDev": "498fcf5f15fadf38194612d89916ac519e88b59d",
+  "main": "ad8c6cf17cced35c8ced5d6fcc5178b3f65892e4",
+  "acceptedSecuritySource": "b186844d1ff19ef26dfd83a060e7584bb6e0c419",
+  "criticalFiles": [
+    {
+      "path": "contracts/BudgetGovernor.sol",
+      "sha256": "2210a79c91a3458e60efe57cde13d8cd39696956fd83269ca168e300a3105a5b",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": "contracts/BudgetToken.sol",
+      "sha256": "304909510e8e39e39292990bca1008e91421ad14c41d729f2e43e857ad025c53",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": "contracts/GovernanceToken.sol",
+      "sha256": "864dc5d1c1691568d3e56988246f9fe12b2aeecbb05b54753ce78e76e1f091e8",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": "contracts/Treasury.sol",
+      "sha256": "78f605760373a5dc59374b8f13e7dd71b7be7457b012e35618b406b675a6c577",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": "contracts/interfaces/ITreasury.sol",
+      "sha256": "0eba1e80a055f135b69ab2a370c601ad126e4e8921d647f110fe8c787decaa16",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": "shared/abi/BudgetGovernor.json",
+      "sha256": "fff98f26ce17855e6382c7640df5af6b43a50b5468aeb462bfe21c7f7efe2829",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": "shared/abi/BudgetToken.json",
+      "sha256": "974f92ba6741dd942f365ee9feccb587b97ae64358b25d64958e65f637829415",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": "shared/abi/GovernanceToken.json",
+      "sha256": "91211941f2cbe2a03d463766120c8f3279c3d0a8ea50d3208a7ca4f417713113",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": "shared/abi/ITreasury.json",
+      "sha256": "e7b113f5331f4fa333df39cb311b798aec6547ac7e63ee4ff491f2e6f4d48d08",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": "shared/abi/TimelockController.json",
+      "sha256": "1e34d86f1cbac7e2c89ebe5f708b0769d5e5e1ca09e4bc1e75569065d8266fcc",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": "shared/abi/Treasury.json",
+      "sha256": "9e0e4639138e606f25610ebff74ebc1b295c77e00374831545367149daa7a583",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": "foundry.toml",
+      "sha256": "d4f66f88849cacb82a245cd477542810a0bd01a854764f6f8db8b8ffa0c215ce",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": "foundry.lock",
+      "sha256": "7898518f8f76e80fd46302c131516b276971888719710830c317da0d21c297d9",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": ".gitmodules",
+      "sha256": "3200b88c8155c381e6b88add98c68708b83bf124618c3aa9f79312ea145427f2",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": "package.json",
+      "sha256": "ce0b504ad739902df0db22178ad943378f51b6c072772cfe888bd6145625828a",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "51b35bcbae6c1037539ce795258cb01552f0b06ba9e7bdc1cef2645067d2277d",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": "scripts/governance_sepolia.mjs",
+      "sha256": "8324abad84f0d2df35459f865a10049c65183fc01f93ccfd5bf12c71c3e64fe0",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": "scripts/governance_local.mjs",
+      "sha256": "1347135bf5ec891a8b8685b6f1b67f5be526683e7d8e05c15d0ffeb556e9b87c",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": "scripts/governance_operations.mjs",
+      "sha256": "1020556cc2332f596ba32ef1ad6f9294447c933bf4d80ea9eabc3440bfebc5cd",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": "scripts/receipt.mjs",
+      "sha256": "7ab45e22efc30b5102f69bbf63f60edc931647eb210d0200258967707147c246",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": "scripts/deploy_sepolia.mjs",
+      "sha256": "65ece5976bc029ed237da7a758fd1fcce24d00ca13a66a35248d00418e2aff23",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": "scripts/check_roles_sepolia.mjs",
+      "sha256": "a290d1becf5c8d0433463de96c73f44f1bc9333a01b0e2dde6e03b2e85aaf5c9",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": "scripts/preflight_sepolia.mjs",
+      "sha256": "079019bf119bccbe0e7d6c714e6061020aa7ff040f9937a671af2e13ec099676",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": "scripts/sepolia_cli.mjs",
+      "sha256": "732032be012d7492afb6768d8c21740a3e44ada10067a02e6c4cecc6caf2c082",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": "scripts/check_sepolia_readonly.mjs",
+      "sha256": "3a33dad4c5f7a3d07a8bc64e6b44084376ad61b29268ebcb0b1f062761924964",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    },
+    {
+      "path": "scripts/smoke_lifecycle.mjs",
+      "sha256": "1de44fa74be2cfed90ce0efebeca93d59fcc9d0a05eed1829155fd14b6544576",
+      "sameAsCurrentDev": true,
+      "sameAsAcceptedSecuritySource": true
+    }
+  ],
+  "toolkitSource": "01fe9d0d652d02417d87eb871cbd24d0a35eda5a",
+  "toolkitFilesUnchanged": [
+    "scripts/prepare_sepolia_accounts.mjs",
+    "scripts/sepolia_account_preparation.mjs",
+    "scripts/validate_sepolia_accounts.mjs",
+    "docs/sepolia-account-preparation.md",
+    "docs/examples/sepolia-accounts.template.json"
+  ],
+  "artifactReuseRoot": "/tmp/dao-sc10-e17ef61",
+  "artifactRootCurrentHead": "513dc8213472ab030d220af8af458334bd61e45e",
+  "artifactRootCriticalFilesMatchApproved": true,
+  "delta": [
+    "A\t.github/workflows/sepolia-account-preparation.yml",
+    "M\tREADME.md",
+    "M\tdocs/contracts.md",
+    "A\tdocs/evidence/sc09-20261128/check_documentation.py",
+    "A\tdocs/evidence/sc09-20261128/ci-log-extract.json",
+    "A\tdocs/evidence/sc09-20261128/github-status.json",
+    "A\tdocs/evidence/sc09-20261128/verification.json",
+    "A\tdocs/evidence/sc10-account-preparation-20261128/README.md",
+    "A\tdocs/evidence/sc10-account-preparation-20261128/SHA256SUMS",
+    "A\tdocs/evidence/sc10-account-preparation-20261128/execution-logs.json",
+    "A\tdocs/evidence/sc10-account-preparation-20261128/verification.json",
+    "A\tdocs/evidence/tv3-issue19-20261128/README.md",
+    "A\tdocs/evidence/tv3-issue19-20261128/SHA256SUMS.txt",
+    "A\tdocs/evidence/tv3-issue19-20261128/dev-ci.json",
+    "A\tdocs/evidence/tv3-issue19-20261128/environment.txt",
+    "A\tdocs/evidence/tv3-issue19-20261128/frontend-lint.txt",
+    "A\tdocs/evidence/tv3-issue19-20261128/frontend-production-build.txt",
+    "A\tdocs/evidence/tv3-issue19-20261128/frontend-targeted-tests.txt",
+    "A\tdocs/evidence/tv3-issue19-20261128/pr63.json",
+    "A\tdocs/evidence/tv3-issue19-20261128/qa07-snapshot-tests.txt",
+    "A\tdocs/evidence/tv3-issue19-20261128/record.json",
+    "A\tdocs/evidence/tv3-issue19-20261128/root-typecheck.txt",
+    "A\tdocs/evidence/tv3-issue19-20261128/tv2-503-investigation.json",
+    "A\tdocs/evidence/tv3-issue19-20261128/tv4-acceptance.json",
+    "A\tdocs/evidence/tv3-issue19-20261128/verification.json",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/A-draft.json",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/A-draft.png",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/A-return.json",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/B-before-submit.json",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/B-blocked.json",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/B-blocked.webp",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/README.md",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/SHA256SUMS.txt",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/anvil.stderr.log.gz",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/anvil.stdout.log.gz",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/backend-state.json",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/capture-finished.json",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/check-frontend-lint.txt",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/check-frontend-production-build.txt",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/check-frontend-targeted-tests.txt",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/check-observer-and-qa07-tests.txt",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/check-root-typecheck.txt",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/extension-release.json",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/handoff.json",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/http-direct-api.json",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/http-probe.json",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/http.jsonl",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/identity.json",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/installed-extension-manifest.json",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/installed-extension.png",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/manifest.json",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/postgres.stderr.log.gz",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/postgres.stdout.log.gz",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/preparation-fixture.json",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/provider-final.json",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/provider-interval-final.json",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/provider-trace.jsonl",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/rpc-after-return.json",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/rpc-after-submit.json",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/rpc-before.json",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/run.json",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/runtime-observations.json",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/stack-report.json.gz",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/verification.json",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/vite.stderr.log.gz",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/vite.stdout.log.gz",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/worker.stderr.log.gz",
+    "A\tdocs/evidence/tv3-issue19-live-20261128/worker.stdout.log.gz",
+    "A\tdocs/evidence/tv3-pr64-p2-followup/README.md",
+    "A\tdocs/evidence/tv3-pr64-p2-followup/SHA256SUMS.txt",
+    "A\tdocs/evidence/tv3-pr64-p2-followup/before-fix.txt",
+    "A\tdocs/evidence/tv3-pr64-p2-followup/capture-syntax.txt",
+    "A\tdocs/evidence/tv3-pr64-p2-followup/frontend-build.txt",
+    "A\tdocs/evidence/tv3-pr64-p2-followup/frontend-lint.txt",
+    "A\tdocs/evidence/tv3-pr64-p2-followup/frontend-targeted.txt",
+    "A\tdocs/evidence/tv3-pr64-p2-followup/historical-checksums.txt",
+    "A\tdocs/evidence/tv3-pr64-p2-followup/hygiene.txt",
+    "A\tdocs/evidence/tv3-pr64-p2-followup/observer-tests.txt",
+    "A\tdocs/evidence/tv3-pr64-p2-followup/qa07-snapshot-tests.txt",
+    "A\tdocs/evidence/tv3-pr64-p2-followup/root-typecheck.txt",
+    "A\tdocs/examples/sepolia-accounts.template.json",
+    "A\tdocs/report/tv1-smart-contracts.md",
+    "A\tdocs/reviews/sc09-backend-data-review.md",
+    "A\tdocs/sepolia-account-preparation.md",
+    "M\tdocs/sepolia-deployment.md",
+    "A\tdocs/slides/tv1-smart-contracts.md",
+    "A\tscripts/prepare_sepolia_accounts.mjs",
+    "A\tscripts/qa07_capture_state.mjs",
+    "A\tscripts/qa07_live_capture.mjs",
+    "A\tscripts/qa07_provider_observer.mjs",
+    "A\tscripts/sepolia_account_preparation.mjs",
+    "A\tscripts/validate_sepolia_accounts.mjs",
+    "A\ttests/helpers/sepolia-preparation-guard.mjs",
+    "A\ttests/sepolia-account-preparation.test.mjs",
+    "A\ttests/smoke/qa07-observer-failures.test.mjs",
+    "A\ttests/smoke/qa07-provider-observer.test.mjs"
+  ],
+  "submodulePins": [
+    "160000 commit f3dae6e6ee381f25eb6a246f7da9b85c91a68219\tlib/forge-std",
+    "160000 commit c64a1edb67b6e3f4a15cca8909c9482ad33a02b0\tlib/openzeppelin-contracts"
+  ],
+  "historicalSealEntries": 23
+}

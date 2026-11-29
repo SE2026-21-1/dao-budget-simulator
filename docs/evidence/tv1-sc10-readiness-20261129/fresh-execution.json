@@ -1,0 +1,25 @@
+[
+  {
+    "label": "source-review",
+    "command": [
+      "python3",
+      "/tmp/dao-tv1-sc10-readiness-20261129/source-review.py"
+    ],
+    "cwd": "/tmp/dao-tv1-sc10-readiness-e17ef61",
+    "startedAt": "2026-11-29T05:04:37.119865+00:00",
+    "exitCode": 0,
+    "rawOutput": "Historical checksum entries: 23\nDeployment-critical equivalence PASS: 26 files; toolkit compatibility PASS: 5 files.\n"
+  },
+  {
+    "label": "artifact-review",
+    "command": [
+      "node",
+      "--test",
+      "/tmp/dao-tv1-sc10-readiness-20261129/artifact-review.test.mjs"
+    ],
+    "cwd": "/tmp/dao-tv1-sc10-readiness-e17ef61",
+    "startedAt": "2026-11-29T05:04:37.499791+00:00",
+    "exitCode": 0,
+    "rawOutput": "GOV creation 9732 initcode 9860 runtime 6787 immutableRanges 7\n\u2714 artifact/source/ABI/constructor verification: GOV (272.7163ms)\nBUD creation 2741 initcode 2773 runtime 1764 immutableRanges 0\n\u2714 artifact/source/ABI/constructor verification: BUD (27.5892ms)\nTreasury creation 2509 initcode 2573 runtime 2041 immutableRanges 3\n\u2714 artifact/source/ABI/constructor verification: Treasury (85.284ms)\nTimelock creation 7471 initcode 7663 runtime 6553 immutableRanges 0\n\u2714 artifact/source/ABI/constructor verification: Timelock (52.2485ms)\nGovernor creation 21468 initcode 21564 runtime 18279 immutableRanges 15\n\u2714 artifact/source/ABI/constructor verification: Governor (173.6574ms)\n\u2714 public-only toolkit/deployment interface and campaign numeric configuration (93.921ms)\n\u2714 independent arithmetic of existing planning budget, not actual-map funding (1.4345ms)\n\u2139 tests 7\n\u2139 suites 0\n\u2139 pass 7\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 1547.6321\n"
+  }
+]

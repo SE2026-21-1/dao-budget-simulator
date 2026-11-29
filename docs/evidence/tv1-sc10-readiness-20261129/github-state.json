@@ -1,0 +1,314 @@
+{
+  "checkedAt": "2026-11-29",
+  "issues": [
+    {
+      "number": 20,
+      "state": "open",
+      "title": "QA08/QA10 — chốt testnet signer/cấu hình, peer review và kiểm chứng máy khác",
+      "currentBody": "## TV4 — 29/11/2026: OWNER/OPERATOR CONFIRMED — TOOLKIT MERGED; actual wallets/funding still BLOCKED\n\nOwner/operator **dung0611** và preparation source **e17ef61a8a51518005c38b0808cdc06fe7a68bbf** đã confirmed7240590072, không appoint lại. PR67 toolkit01fe9d0 đã TV4 APPROVED6101140988 và merge commit498fcf5; không đổi deployment source pin.\n\n- [x] Offline toolkit security/compatibility review và trusted-terminal guide đã có. [Exact guide](https://github.com/SE2026-21-1/dao-budget-simulator/blob/01fe9d0d652d02417d87eb871cbd24d0a35eda5a/docs/sepolia-account-preparation.md): người dùng/custodian tự tạo9encrypted stores bằng cast hiddenprompt, export publicmap9/bundle6 và anonymouspipeFD3/4 validate; agent không tạo/decrypt ví thật.\n- [ ] Public map9 distinct/nonzero; actual6custodians/custody+backup+exclusive-use/bootstrap-loader readiness; caller custody/signing/gas riêng.\n- [ ] NativeETHfunder/source UNKNOWN, chưa actualbalances/pending-latestnonces/canonicalH-hash/actual-mapestimates/per-senderheadroom/finalfee-budget. Fundingrole là BUDholder, không mặc nhiên nativefunder.\n- [ ] Explicit user+owner signing/ETH-transfer/broadcast authorization gắn exactsource/mapchecksum/chain11155111/PublicNode/K2/scope/budget; actualmanifest/roles/real-timeExecuted+Defeated.\n\nChỉ nhận publicaddresses/accounts.json và readiness confirmations; không gửi password/key/seed/keystore/rawsignedtx. 0.12SepoliaETH/1gwei vẫn planningonly, không fundedproof. @daongocuong phối hợp nativefunder; user/custodian thao tác private terminal. #20 OPEN/BLOCKED/liveSKIP;0signatures/transfers/broadcasts bởi task này.\n\n"
+    },
+    {
+      "number": 44,
+      "state": "open",
+      "title": "Release/nhóm — tổng hợp báo cáo và kịch bản demo BC-03",
+      "currentBody": "## TV4 — 29/11/2026: NOT RELEASE-READY — current source/review/runtime gates\n\nDev source integration PR63/e17ef61 + PR64/f15f192 completed; #19/#42 CLOSED/completed. Không rerun accepted campaigns, không dùng merge/CI thay receiver/testnet/release acceptance.\n\nPR66 docs merged a1d574f (postmergeCI46217304719+46217304677 SUCCESS); PR67 toolkit merged498fcf5 (postmergeCI theo dõi riêng). PR65 originalDockerP1/defaultScarfprivacyP2/cursorwordingP3 đã sửa42d67da+evidencea9f9053, newheadCIgreen nhưng cần independentpeer disposition của remediation/unresolvedthread, không tựapprove. F29freshnessfix226bcb2 có54+26focusedPASS, chờ peer/CI/integration.\n\n- [ ] Exact selectedrelease source+manifest+report+demo+video và quyết định nhóm hợp lệ.\n- [ ] #40/#41 actual receiver lifecycle; source/configcandidateapproval7249596144 không thay runtime.\n- [ ] #20 actual Sepolia/map/custody/nativeETH/estimates/budget/explicitauthorization/Executed+Defeated; owner/operator dung0611 và preparatione17ef61 đãconfirmed.\n- [ ] PR62 nếu thuộc releasescope: independentpeers và approvedlive-readonly endpoint/deployment/codehash/Hhash/numericfinality-staleness; hiệnDraft/liveSKIP.\n- [ ] Requiredcurrent-source checks/reviews; historical PR52 merge0788803 BE08FAIL46151188754 không được gán thành greenDevpush.\n\nPR52 giữDraft; mainad8c6cf17cced35c8ced5d6fcc5178b3f65892e4 khôngpromote/tag/release. DevCI/GHCRpublication tự động không là fullreleaseacceptance. Project1/2 chưaupdate vì token thiếuread:project/browserunauthenticated; không mở rộngOAuth/settings.\n\n"
+    }
+  ],
+  "currentOwnerStatements": [
+    {
+      "id": 7240590072,
+      "url": "https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7240590072",
+      "author": "dung0611",
+      "body": "## TV4 — xác nhận deployment owner/operator và source; signer/native ETH chưa có\n\n@daongocuong @nvdungmim — phản hồi trực tiếp [đề cử TV2/nhóm trưởng7238797965](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7238797965) và [packet TV1/SC10](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7238535741). Đây là thông tin mới, không nhắc lại yêu cầu appoint owner đã hết.\n\n**Theo xác nhận rõ của người dùng trong phiên này, tôi @dung0611 nhận deployment owner VÀ operator. Xác nhận full source `e17ef61a8a51518005c38b0808cdc06fe7a68bbf` cho phần chuẩn bị deployment theo đề xuất nhóm.** Dev hiện f15f19252957d9ca37b424facdbb13afc8da0b05 đã merge PR64; đối chiếu delta không đổi contracts/sharedABI/dependency pins/remote deployment modules. Không tự đổi pin sang latestDev hoặc dùng evidencecommit làm source. Giữ security approval đúng scope; không yêu cầu review lại bytes không đổi.\n\n### Đã gỡ\n- Owner acceptance: **CONFIRMED dung0611**.\n- Operator acceptance: **CONFIRMED dung0611**.\n- Source preparation acceptance: **CONFIRMED e17ef61a8a51518005c38b0808cdc06fe7a68bbf**.\n\n### Chưa được xác nhận — không được suy diễn\nNgười dùng đã làm rõ **chưa biết có nguồn Sepolia ETH hay chưa**, và **chưa có public wallet address để cung cấp**.\n- Public map9 A/B/C/D/funding/deployer/caller/recipient/outsider: **MISSING**; không lấy Anvil/syntheticaddresses thay thế.\n- 6 bootstrap signer custodians/exclusiveuse/encrypted-keystore/passwordFD>=3: **NOT CONFIRMED**; việc tôi nhận owner/operator không chứng minh đã giữ6keys. Caller demo cần signing/gas riêng.\n- Native ETH funder/source/balances/nonce/actual-map estimates: **UNKNOWN/MISSING**. Chưa có địa chỉ nên không balanceprobe. Maprole `funding` là BUDinitialholder/seedtransfer, **không mặc nhiên là nativeETHfunder**.\n- Giữ 0.12SepoliaETH (0.10bootstrap+0.02demo/reserve),1gwei là **planning only**, không fundedbalance/finalbudgetapproval; không dùng historical synthetic/fork estimates làm đủ actual-mapgas.\n- **Broadcast/signing/ETH-transfer authorization vẫn NOT GRANTED.** Không gửi giao dịch, tạo/đọc/export secret hoặc tự nhận funded status.\n\n### Phần phối hợp còn thiếu, đúng owner\n**@daongocuong (nhóm trưởng):** owner/operator đã nhận nên không cần requestappoint lại. Nhờ chốt **nativeETHfunder thực tế** (tên/GitHub, publicaddress nguồn nếu dùng existingSepoliaETH, hoặc nguồn faucet hợp lệ và người thực hiện), khả năng cấp SepoliaETH cho các sender theo finalmap/budget. Không mặc định TV1/TV2 giữ signer hoặc có ETH; không cần mua ETHmainnet hoặc nộp secret. Nếu chưa có nguồn, ghi UNKNOWN để phối hợp, không gọi là funded.\n\n**TV4/dung0611:** chuẩn bị hướng dẫn tạo dedicatedencryptedkeystores tại terminal riêng của owner; chỉ thu9publicaddresses và per-role custody/exclusiveuse confirmations. Không gửi key/seed/password/keystore/rawsignedtx qua GitHub/chat/agenttools. CurrentCLI decrypts6keystores trong1trustedlocalprocess, không phải MetaMask/hardware/distributedsigning; chưa coi cóví là CLIsignerready. Sau publicmap và funder có thật mới đọc balances/latest-pendingnonces tại canonicalH/hash, estimate actualmap+headroom và trình finalpacket cho TV1/TV2.\n\nGiữ Sepolia11155111/PublicNode/K2. FinalSHA/mapchecksum/network/RPC/K/transactionscope/fee-budget và **explicitauthorizationriêng của user+owner** vẫn phải chốt trước bất kỳbroadcast. #20 **OPEN/BLOCKED, live testnet SKIP**; source/owner preparation không là testnetPASS. Không đụng #40/receiver42/PR64/main/tag/release hoặc thayOAuth/settings.\n\n\n---\n[Immutable ownerdecision/evidence](https://github.com/SE2026-21-1/dao-budget-simulator/blob/261ffa9c33098e92edda3215ac10a3f04c42b895/docs/evidence/2026-11-28-tv4-owner-acceptance.md) · [secure private-terminal wallet/publicmap guide + faucet limits](https://github.com/SE2026-21-1/dao-budget-simulator/blob/261ffa9c33098e92edda3215ac10a3f04c42b895/docs/sepolia-deployment.md). Normal-pushed **261ffa9c33098e92edda3215ac10a3f04c42b895** on `tv4/acceptance-20261128`,7docs/evidencefiles; no deployment-source mutation.\n\nFinalafter-last-edit **TV4_OWNER_PACKET_DOC_CHECK PASS**:7files/6relativelinks/owner-source-funding-authorizationJSONbindings/whitespace-conflict-secretpatterns; documentedBash+Nodeheredocsyntaxexit0; public-metadatafixturevalidexit0 andduplicate/zero/malformed/missingaddress expectedexit1, no realwallets. These are guidevalidation only, not actualkeystores/ETHreceipts/testnetPASS.\n\n**Manual prerequisite:** only user/custodian's private terminal receives hidden passwords; agent must not create/decrypt/export keys or collect keystore/password/seed. Return only publicmap +custodian/exclusiveuse confirmations. Until then no balance/nonce query or actual-mapgas/fundingproof. NativeETHsource remains UNKNOWN, notzero-balance measurement. ProjectNOTUPDATED;0signatures/transfers/broadcasts.\n"
+    },
+    {
+      "id": 7249789930,
+      "url": "https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7249789930",
+      "author": "dung0611",
+      "body": "## TV4 — 29/11/2026: OWNER/OPERATOR CONFIRMED — TOOLKIT MERGED; actual wallets/funding still BLOCKED\n\nOwner/operator **dung0611** và preparation source **e17ef61a8a51518005c38b0808cdc06fe7a68bbf** đã confirmed7240590072, không appoint lại. PR67 toolkit01fe9d0 đã TV4 APPROVED6101140988 và merge commit498fcf5; không đổi deployment source pin.\n\n- [x] Offline toolkit security/compatibility review và trusted-terminal guide đã có. [Exact guide](https://github.com/SE2026-21-1/dao-budget-simulator/blob/01fe9d0d652d02417d87eb871cbd24d0a35eda5a/docs/sepolia-account-preparation.md): người dùng/custodian tự tạo9encrypted stores bằng cast hiddenprompt, export publicmap9/bundle6 và anonymouspipeFD3/4 validate; agent không tạo/decrypt ví thật.\n- [ ] Public map9 distinct/nonzero; actual6custodians/custody+backup+exclusive-use/bootstrap-loader readiness; caller custody/signing/gas riêng.\n- [ ] NativeETHfunder/source UNKNOWN, chưa actualbalances/pending-latestnonces/canonicalH-hash/actual-mapestimates/per-senderheadroom/finalfee-budget. Fundingrole là BUDholder, không mặc nhiên nativefunder.\n- [ ] Explicit user+owner signing/ETH-transfer/broadcast authorization gắn exactsource/mapchecksum/chain11155111/PublicNode/K2/scope/budget; actualmanifest/roles/real-timeExecuted+Defeated.\n\nChỉ nhận publicaddresses/accounts.json và readiness confirmations; không gửi password/key/seed/keystore/rawsignedtx. 0.12SepoliaETH/1gwei vẫn planningonly, không fundedproof. @daongocuong phối hợp nativefunder; user/custodian thao tác private terminal. #20 OPEN/BLOCKED/liveSKIP;0signatures/transfers/broadcasts bởi task này.\n\n\n\n**Immutable publication:** [TV4 acceptance/evidence9f8e63c](https://github.com/SE2026-21-1/dao-budget-simulator/blob/9f8e63c17a62d06a5f4c43a423318ec9fc7d4969/docs/evidence/tv4-20261129/acceptance.md), normal-pushed fullSHA9f8e63c17a62d06a5f4c43a423318ec9fc7d4969;26/26payload hashes +finaldeliverycheck PASS. F29 source226bcb2 is [PR68](https://github.com/SE2026-21-1/dao-budget-simulator/pull/68), independentTV2review requested; no selfapproval. PR66/67 actualpushDevCI SUCCESS; main unchanged. No runtime/wallet/testnet authorization inferred."
+    },
+    {
+      "id": 7250076551,
+      "url": "https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7250076551",
+      "author": "dung0611",
+      "body": "TV4 — xác nhận mới trực tiếp của người dùng trong lượt29/11: chưa có public accounts.json/đủ map9; chưa xác nhận custodian từng signer/bootstrap/caller readiness; native SepoliaETH funder UNKNOWN. Người dùng cấp quyền có điều kiện: KHI có public map hợp lệ, chỉ đọc chain/balances/latest-pending nonces qua PublicNode Sepolia đã duyệt. Hiện không có addresses nên 0balance/nonce probes; không đoán Anvil/fixtures thay thế. Không cấp quyền ký, chuyển ETH, broadcast hoặc nhận secrets. Owner/operator dung0611 +sourcepreparatione17ef61 giữ nguyên; #20 BLOCKED/liveSKIP. Trusted-terminal guide/toolkit merge498fcf5 đã sẵn, user/custodian làm bước ví riêng rồi chỉ bàn giao publicmap+readiness."
+    }
+  ],
+  "previousTV1GasReport": {
+    "id": 7238535741,
+    "url": "https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7238535741"
+  },
+  "pullRequests": [
+    {
+      "number": 66,
+      "head": "513dc8213472ab030d220af8af458334bd61e45e",
+      "merged": true,
+      "mergeCommit": "a1d574f92763e46efa1df6819f5a7569b290f8cc",
+      "state": "closed"
+    },
+    {
+      "number": 67,
+      "head": "01fe9d0d652d02417d87eb871cbd24d0a35eda5a",
+      "merged": true,
+      "mergeCommit": "498fcf5f15fadf38194612d89916ac519e88b59d",
+      "state": "closed"
+    }
+  ],
+  "ci": [
+    {
+      "sha": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+      "runs": [
+        {
+          "id": 46122532843,
+          "name": "TV4 CI",
+          "event": "pull_request",
+          "branch": "Dev",
+          "sha": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46122532843"
+        },
+        {
+          "id": 46122532861,
+          "name": "Anvil demo infrastructure validation",
+          "event": "pull_request",
+          "branch": "Dev",
+          "sha": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46122532861"
+        },
+        {
+          "id": 46122532867,
+          "name": "Verify public Foundry fallback",
+          "event": "pull_request",
+          "branch": "Dev",
+          "sha": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46122532867"
+        },
+        {
+          "id": 46122529051,
+          "name": "TV4 CI",
+          "event": "push",
+          "branch": "Dev",
+          "sha": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46122529051"
+        },
+        {
+          "id": 46122528925,
+          "name": "Verify public Foundry fallback",
+          "event": "push",
+          "branch": "Dev",
+          "sha": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46122528925"
+        }
+      ]
+    },
+    {
+      "sha": "498fcf5f15fadf38194612d89916ac519e88b59d",
+      "runs": [
+        {
+          "id": 46217954467,
+          "name": "TV4 CI",
+          "event": "pull_request",
+          "branch": "Dev",
+          "sha": "498fcf5f15fadf38194612d89916ac519e88b59d",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217954467"
+        },
+        {
+          "id": 46217954544,
+          "name": "Anvil demo infrastructure validation",
+          "event": "pull_request",
+          "branch": "Dev",
+          "sha": "498fcf5f15fadf38194612d89916ac519e88b59d",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217954544"
+        },
+        {
+          "id": 46217954485,
+          "name": "Verify public Foundry fallback",
+          "event": "pull_request",
+          "branch": "Dev",
+          "sha": "498fcf5f15fadf38194612d89916ac519e88b59d",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217954485"
+        },
+        {
+          "id": 46217949766,
+          "name": "TV4 CI",
+          "event": "push",
+          "branch": "Dev",
+          "sha": "498fcf5f15fadf38194612d89916ac519e88b59d",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217949766"
+        },
+        {
+          "id": 46217949759,
+          "name": "Verify public Foundry fallback",
+          "event": "push",
+          "branch": "Dev",
+          "sha": "498fcf5f15fadf38194612d89916ac519e88b59d",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217949759"
+        }
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "run": 46122529051,
+      "jobs": [
+        {
+          "id": 140909935298,
+          "name": "BE01 fixtures and PostgreSQL constraints",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46122529051/job/140909935298"
+        },
+        {
+          "id": 140909935463,
+          "name": "BE07 recovery, RPC failures and native database regressions",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46122529051/job/140909935463"
+        },
+        {
+          "id": 140909935478,
+          "name": "Foundry, governance invariants and live PostgreSQL acceptance",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46122529051/job/140909935478"
+        },
+        {
+          "id": 140909935541,
+          "name": "BE06 pinned-H rebuild and normalized compare",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46122529051/job/140909935541"
+        },
+        {
+          "id": 140909935567,
+          "name": "BE04 projection semantics and atomic PostgreSQL publication",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46122529051/job/140909935567"
+        },
+        {
+          "id": 140909935572,
+          "name": "BE02 TypeScript and isolated PostgreSQL storage",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46122529051/job/140909935572"
+        },
+        {
+          "id": 140909935601,
+          "name": "BE05 HTTP API and immutable PostgreSQL snapshots",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46122529051/job/140909935601"
+        },
+        {
+          "id": 140909935603,
+          "name": "Container build, release validation and Compose smoke",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46122529051/job/140909935603"
+        },
+        {
+          "id": 140909935633,
+          "name": "be08-release-gate / be08",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46122529051/job/140909935633"
+        },
+        {
+          "id": 140909935664,
+          "name": "Frontend lint and production build",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46122529051/job/140909935664"
+        },
+        {
+          "id": 140911352348,
+          "name": "Publish tested release image set",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46122529051/job/140911352348"
+        }
+      ]
+    },
+    {
+      "run": 46217949766,
+      "jobs": [
+        {
+          "id": 141206179081,
+          "name": "BE04 projection semantics and atomic PostgreSQL publication",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217949766/job/141206179081"
+        },
+        {
+          "id": 141206179249,
+          "name": "BE06 pinned-H rebuild and normalized compare",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217949766/job/141206179249"
+        },
+        {
+          "id": 141206179273,
+          "name": "Frontend lint and production build",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217949766/job/141206179273"
+        },
+        {
+          "id": 141206179275,
+          "name": "BE05 HTTP API and immutable PostgreSQL snapshots",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217949766/job/141206179275"
+        },
+        {
+          "id": 141206179289,
+          "name": "Container build, release validation and Compose smoke",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217949766/job/141206179289"
+        },
+        {
+          "id": 141206179325,
+          "name": "BE02 TypeScript and isolated PostgreSQL storage",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217949766/job/141206179325"
+        },
+        {
+          "id": 141206179332,
+          "name": "BE01 fixtures and PostgreSQL constraints",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217949766/job/141206179332"
+        },
+        {
+          "id": 141206179338,
+          "name": "be08-release-gate / be08",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217949766/job/141206179338"
+        },
+        {
+          "id": 141206179353,
+          "name": "Foundry, governance invariants and live PostgreSQL acceptance",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217949766/job/141206179353"
+        },
+        {
+          "id": 141206179413,
+          "name": "BE07 recovery, RPC failures and native database regressions",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217949766/job/141206179413"
+        },
+        {
+          "id": 141207606873,
+          "name": "Publish tested release image set",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217949766/job/141207606873"
+        }
+      ]
+    }
+  ],
+  "limitations": "Fresh API run/job metadata; accepted prior raw-log checkout/test evidence reused from immutable ded21e3 packet. No current Sepolia RPC request."
+}

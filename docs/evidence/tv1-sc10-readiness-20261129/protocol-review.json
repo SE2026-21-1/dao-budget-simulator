@@ -1,0 +1,37 @@
+{
+  "reviewedAt": "2026-11-29",
+  "references": [
+    {
+      "url": "https://blog.ethereum.org/2026/09/17/glamsterdam-testnet-announcement",
+      "finding": "Sepolia activation 2026-10-06T13:53:36Z; Amsterdam/Gloas."
+    },
+    {
+      "url": "https://eips.ethereum.org/EIPS/eip-8037",
+      "finding": "Separate execution/state gas; execution cap 2^24, total transaction cap 2^32-1; intrinsic/per-dimension block checks still apply."
+    },
+    {
+      "url": "https://github.com/ethereum/go-ethereum/blob/3d858f858a458effb2a563788aedf1fe65e1f0d3/params/config.go#L77",
+      "commit": "3d858f858a458effb2a563788aedf1fe65e1f0d3",
+      "excerpts": [
+        {
+          "line": 77,
+          "text": "\tSepoliaChainConfig = &ChainConfig{"
+        },
+        {
+          "line": 78,
+          "text": "\t\tChainID:                 big.NewInt(11155111),"
+        },
+        {
+          "line": 99,
+          "text": "\t\tOsakaTime:               newUint64(1760427360),"
+        },
+        {
+          "line": 102,
+          "text": "\t\tAmsterdamTime:           newUint64(1791294816),"
+        }
+      ]
+    }
+  ],
+  "freshRpcRequests": 0,
+  "gasMeasurements": "Historical only; no active chain/block-limit/fee quote is asserted by this document fetch."
+}

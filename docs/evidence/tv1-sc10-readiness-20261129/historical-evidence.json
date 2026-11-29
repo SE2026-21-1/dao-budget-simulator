@@ -1,0 +1,52 @@
+{
+  "format": "tv1-sc10-reused-evidence-index-v1",
+  "sealedHistoricalCommit": "ded21e314045ace8893f99817c2b83c6f0b11214",
+  "seal": "docs/evidence/sc10-authorization-20261128/checksums.json",
+  "payloadsVerified": 23,
+  "reusedArtifactFiles": 5,
+  "historicalLocalResults": {
+    "abiRegression": "6PASS/0FAIL",
+    "timelockIntegration": "40PASS/0FAIL/0SKIP;2fuzz\u00d7256",
+    "fork": "17transactions/17receipts on disposable fork; not Sepolia"
+  },
+  "historicalCIResults": {
+    "run": 46122529051,
+    "contractJob": 140909935478,
+    "foundry": "182PASS/0FAIL/0SKIP",
+    "combinedSmoke": "67PASS/0FAIL/0SKIP combined suites, not67Sepolia cases",
+    "sc06": "32PASS/0FAIL/0SKIP"
+  },
+  "historicalGovernorReadonly": {
+    "status": "READ_ONLY_SYNTHETIC_CONSTRUCTOR_PASS_NOT_DEPLOYMENT",
+    "anchor": {
+      "height": "12229626",
+      "hash": "0x3bfb1b7ab7d6730896c6450ad563c60edffb6a1e90ebd7b9dc0fa395d4e9b4a2",
+      "gasLimit": "200000000",
+      "baseFeePerGas": "12"
+    },
+    "estimate": "29437589",
+    "paddedGas": "35325107",
+    "assertions": 4,
+    "countsAreHistorical": true
+  },
+  "thisTaskReruns": [
+    "source equivalence/artifact metadata/source closure/ABI/constructor encoding checks",
+    "public-only toolkit interface/config/math checks"
+  ],
+  "notRerun": [
+    "full Foundry",
+    "SC06",
+    "BE08/BE09",
+    "MetaMask",
+    "synthetic gas campaign",
+    "fork deployment",
+    "signing tests",
+    "keystore tests",
+    "live RPC"
+  ],
+  "limits": [
+    "Hashes validate archived bytes, not independent proof of blockchain/CI origin.",
+    "Historical RPC uses synthetic dependencies/state overrides, not actual-map deployment.",
+    "Historical local and CI counts are not added to fresh test totals."
+  ]
+}

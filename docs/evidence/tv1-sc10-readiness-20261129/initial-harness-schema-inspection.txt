@@ -1,0 +1,11 @@
+Review-helper setup invocation before the recorded final checks:
+python3 /tmp/dao-tv1-sc10-readiness-20261129/source-review.py
+Exit1:
+Historical checksum entries:23
+AssertionError: inspect checksum schema before claiming validation
+
+The new reviewer helper initially treated the archived files object as list entries.
+Inspected checksums.json: files is a dictionary mapping filenames to SHA256 strings.
+Corrected only the review helper to iterate dictionary items. All23 exact historical
+Git blobs then passed their recorded checksums. No historical payload/checksum or
+production source/test was changed. This is not a corrupted-evidence finding.

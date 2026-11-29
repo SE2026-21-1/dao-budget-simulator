@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Interface, keccak256 } from 'ethers';
+import treasuryABI from './shared/abi/Treasury.json' with { type: 'json' };
+import budABI from './shared/abi/BudgetToken.json' with { type: 'json' };
+import { simulateBudget, compareExecutionOrders, parseBUD, formatBUD, parseBaseUnits, stringifySimulation, parseScenarioJSON, UINT256_MAX, LIMITS } from './simulator/index.js';
+import { readPinnedScenario, SnapshotReadError } from './simulator/snapshot.js';
+import type { PinnedScenarioRequest, SnapshotReadRpc } from './simulator/snapshot.js';
+import type { TreasuryScenario, HypotheticalProposal } from './simulator/types.js';
+const treasury='0x1111111111111111111111111111111111111111', recipient='0x2222222222222222222222222222222222222222', token='0x3333333333333333333333333333333333333333';
+const id=(n:number)=>'0x'+n.toString(16).padStart(64,'0');
+const proposal=(proposalId='A',amount=parseBUD('1000'),requestId=id(0)):HypotheticalProposal=>({proposalId,executionAllowed:true,request:{requestId,recipient,amount}});
+const execute=(proposalId='A')=>({kind:'execute' as const,proposalId});
+const base=(extra:Partial<TreasuryScenario>={}):TreasuryScenario=>({treasuryAddress:treasury,initialBalance:parseBUD('10000'),proposals:[proposal()],steps:[execute()],...extra});
+test('TV3 A / exact 10000 BUD minus 1000; raw JSON roundtrip keeps one base unit above safe integer',()=>{
+ const r=simulateBudget(base()); assert.equal(r.finalBalance,parseBUD('9000')); assert.equal(r.kind,'hypothetical-budget-result-v1');
+ const s=base({initialBalance:parseBUD('10000')+1n}); const wire=stringifySimulation(s);
+ assert.equal(JSON.parse(wire).initialBalance,'10000000000000000000001'); assert.equal(simulateBudget(parseScenarioJSON(wire)).finalBalance,parseBUD('9000')+1n);
+ assert.equal(formatBUD(parseBaseUnits(UINT256_MAX.toString())),formatBUD(UINT256_MAX));
+ assert.throws(()=>JSON.stringify(r),TypeError);
+});
+test('TV3 B/C / insufficient request remains unpaid; zero/shared request blocks second payment',()=>{
+ const r=simulateBudget(base({initialBalance:1n})); assert.equal(r.trace[0]!.outcome,'insufficient-budget'); assert.equal(r.finalBalance,1n); assert.deepEqual(r.paidRequestIds,[]); assert.equal(r.totalDisbursed,0n);
+ const duplicate=simulateBudget(base({proposals:[proposal(),proposal('B',1n)],steps:[execute(),execute('B')]}));
+ assert.deepEqual(duplicate.trace.map(x=>x.outcome),['executed','request-already-paid']); assert.equal(duplicate.totalDisbursed,parseBUD('1000')); assert.deepEqual(duplicate.paidRequestIds,[id(0)]);
+});
+test('TV3 D / failed expenditure excluded; top-up retry counted once',()=>{
+ const r=simulateBudget(base({initialBalance:parseBUD('100'),steps:[execute(),{kind:'top-up',amount:parseBUD('900')},execute()]}));
+ assert.deepEqual(r.trace.map(x=>x.outcome),['insufficient-budget','applied','executed']); assert.equal(r.totalDisbursed,parseBUD('1000')); assert.equal(r.totalTopUps,parseBUD('900')); assert.equal(r.finalBalance,0n);
+});
+test('TV3 E / explicit order changes winners; negative comparison delta is exact string',()=>{
+ const r=compareExecutionOrders({treasuryAddress:treasury,initialBalance:parseBUD('1000'),proposals:[proposal('A',parseBUD('800')),proposal('B',parseBUD('400'),id(1))]},[{name:'AB',proposalIds:['A','B']},{name:'BA',proposalIds:['B','A']}]);
+ assert.deepEqual(r.variants.map(x=>x.result.executedProposalIds),[['A'],['B']]); assert.deepEqual(r.variants.map(x=>x.result.finalBalance),[parseBUD('200'),parseBUD('600')]); assert.equal(JSON.parse(stringifySimulation(r)).differences[0].totalDisbursedDelta,'-400000000000000000000');
+});
+test('TV3 F/G / uint256 rejection, atomic top-up overflow and previously-paid scope',()=>{
+ assert.throws(()=>parseBaseUnits((UINT256_MAX+1n).toString()),/INVALID_UINT256/);
+ const r=simulateBudget(base({initialBalance:UINT256_MAX,steps:[{kind:'top-up',amount:1n},execute()]})); assert.equal(r.trace[0]!.outcome,'balance-overflow'); assert.equal(r.trace[0]!.balanceAfter,UINT256_MAX);
+ const paid=simulateBudget(base({initialPaidRequestIds:[id(0)]})); assert.equal(paid.trace[0]!.outcome,'request-already-paid'); assert.equal(paid.finalBalance,parseBUD('10000'));
+});
+test('TV3 strict wire/limits / negatives, numbers, null, duplicate proposal and oversize rejected',()=>{
+ for(const value of ['-1','1e18','01','1.0',1]) assert.throws(()=>parseBaseUnits(value),/INVALID_UINT256/);
+ assert.throws(()=>simulateBudget(base({initialPaidRequestIds:null as never})),/INVALID_SHAPE/);
+ assert.throws(()=>simulateBudget(base({proposals:[proposal(),proposal()]})),/DUPLICATE_PROPOSAL_ID/);
+ assert.throws(()=>simulateBudget(base({proposals:new Array(LIMITS.proposals+1)})),/LIMIT_EXCEEDED/);
+ assert.throws(()=>parseScenarioJSON(' '.repeat(2000001)),/LIMIT_EXCEEDED/);
+});
+// Protocol-only synthetic code/header; no URL, provider, wallet or live chain.
+const T=new Interface(treasuryABI), B=new Interface(budABI), hash='0x'+'ab'.repeat(32), code='0x6000';
+const request=():PinnedScenarioRequest=>({snapshot:{chainId:31337n,blockNumber:10n,blockHash:hash},contracts:{treasuryAddress:treasury,budgetTokenAddress:token,treasuryCodeHash:keccak256(code),budgetTokenCodeHash:keccak256(code)},proposals:[proposal(),proposal('B',1n)],steps:[execute(),execute('B')]});
+const fixture=()=>{const calls:string[]=[];const rpc:SnapshotReadRpc=async(method,params)=>{
+ calls.push(method); if(method==='eth_chainId')return '0x7a69'; if(method==='eth_getBlockByNumber'){assert.deepEqual(params,['0xa',false]);return {number:'0xa',hash};}
+ assert.deepEqual(params[1],{blockHash:hash,requireCanonical:true});if(method==='eth_getCode')return code;
+ const tx=params[0] as {to:string,data:string};const iface=tx.to===treasury?T:B;const parsed=iface.parseTransaction({data:tx.data})!;
+ if(parsed.name==='budgetToken')return T.encodeFunctionResult('budgetToken',[token]); if(parsed.name==='decimals')return B.encodeFunctionResult('decimals',[18n]);
+ if(parsed.name==='balanceOf')return B.encodeFunctionResult('balanceOf',[parseBUD('10000')+1n]);return T.encodeFunctionResult('paidRequests',[true]);}; return {rpc,calls};};
+test('TV3 pinned adapter to engine / complete supplied zero/shared ID scope and exact source serialization',async()=>{
+ const f=fixture(), input=await readPinnedScenario(f.rpc,request()); assert.deepEqual(input.source.queriedRequestIds,[id(0)]); assert.equal(input.source.paidRequestScope,'supplied-proposals-only');
+ assert.deepEqual(simulateBudget(input.scenario).trace.map(x=>x.outcome),['request-already-paid','request-already-paid']);
+ assert.equal(input.scenario.initialBalance,parseBUD('10000')+1n);
+ const context=JSON.parse(JSON.stringify({deploymentId:'synthetic-only',source:input.source},(_k,v)=>typeof v==='bigint'?v.toString():v));assert.equal(context.source.snapshot.chainId,'31337');assert.equal(context.source.snapshot.blockNumber,'10');
+ assert.deepEqual([...new Set(f.calls)].sort(),['eth_call','eth_chainId','eth_getBlockByNumber','eth_getCode'].sort());
+});
+test('TV3 pinned adapter fail-closed / wrong chain, runtime, provider failure, abort and whole-read timeout',async()=>{
+ for(const mode of ['chain','runtime','provider','abort','timeout'] as const){const f=fixture(),controller=new AbortController();if(mode==='abort')controller.abort('secret');
+ const rpc:SnapshotReadRpc=async(m,p)=>{if(mode==='chain'&&m==='eth_chainId')return '0x1';if(mode==='runtime'&&m==='eth_getCode')return '0x6001';if(mode==='provider'&&m==='eth_call')throw Error('https://secret.invalid');if(mode==='timeout')return new Promise(()=>{});return f.rpc(m,p);};
+ await assert.rejects(readPinnedScenario(rpc,request(),{signal:controller.signal,timeoutMs:mode==='timeout'?10:1000}),e=>e instanceof SnapshotReadError&&e.code===({chain:'SNAPSHOT_MISMATCH',runtime:'CONTRACT_MISMATCH',provider:'RPC_READ_FAILED',abort:'READ_ABORTED',timeout:'READ_TIMEOUT'}[mode])&&!e.message.includes('secret'));
+ }
+});

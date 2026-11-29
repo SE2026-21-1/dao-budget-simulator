@@ -1,0 +1,57 @@
+
+> frontend@0.0.0 test
+> vitest run src/data/tv3-malformed-review.test.tsx
+
+
+ RUN  v4.1.12 /tmp/tv3-review-20261129/source/frontend
+
+ ❯ src/data/tv3-malformed-review.test.tsx (2 tests | 2 failed) 52ms
+   × malformed upstream proposal should not crash the mounted list: {"proposer":null} 33ms
+   × malformed upstream proposal should not crash the mounted list: {"deadline":"not-an-integer"} 18ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/data/tv3-malformed-review.test.tsx > malformed upstream proposal should not crash the mounted list: {"proposer":null}
+AssertionError: expected [Function] to not throw an error but 'TypeError: Cannot read properties of …' was thrown
+
+- Expected:
+undefined
+
++ Received:
+"TypeError: Cannot read properties of null (reading 'slice')"
+
+ ❯ src/data/tv3-malformed-review.test.tsx:16:99
+     14|  vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(body…
+     15|  fixtureState.collection=await loadProposals();
+     16|  expect(()=>renderToString(createElement(MemoryRouter,null,createEleme…
+       |                                                                                                   ^
+     17| });
+     18|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/data/tv3-malformed-review.test.tsx > malformed upstream proposal should not crash the mounted list: {"deadline":"not-an-integer"}
+AssertionError: expected [Function] to not throw an error but 'SyntaxError: Cannot convert not-an-in…' was thrown
+
+- Expected:
+undefined
+
++ Received:
+"SyntaxError: Cannot convert not-an-integer to a BigInt"
+
+ ❯ src/data/tv3-malformed-review.test.tsx:16:99
+     14|  vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(body…
+     15|  fixtureState.collection=await loadProposals();
+     16|  expect(()=>renderToString(createElement(MemoryRouter,null,createEleme…
+       |                                                                                                   ^
+     17| });
+     18|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  11:47:06
+   Duration  656ms (transform 167ms, setup 0ms, import 456ms, tests 52ms, environment 0ms)
+

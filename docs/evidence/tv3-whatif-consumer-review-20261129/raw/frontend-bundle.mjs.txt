@@ -1,0 +1,2 @@
+import { build } from 'vite';
+await build({ configFile: false, build: { outDir: '/tmp/tv3-review-20261129/import-bundle', emptyOutDir: true, lib: { entry: '.tv3-import.ts', formats: ['es'], fileName: 'consumer' }, minify: false } });

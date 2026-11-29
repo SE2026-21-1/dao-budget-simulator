@@ -1,0 +1,7 @@
+consumer exit=0
+frontend-targeted exit=0
+frontend-lint exit=0
+frontend-build exit=0
+direct-import-ts exit=2
+direct-import-vite exit=0
+malformed-consumer exit=1

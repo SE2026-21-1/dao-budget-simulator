@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: TV3 A / exact 10000 BUD minus 1000; raw JSON roundtrip keeps one base unit above safe integer
+ok 1 - TV3 A / exact 10000 BUD minus 1000; raw JSON roundtrip keeps one base unit above safe integer
+  ---
+  duration_ms: 8.842
+  type: 'test'
+  ...
+# Subtest: TV3 B/C / insufficient request remains unpaid; zero/shared request blocks second payment
+ok 2 - TV3 B/C / insufficient request remains unpaid; zero/shared request blocks second payment
+  ---
+  duration_ms: 3.6868
+  type: 'test'
+  ...
+# Subtest: TV3 D / failed expenditure excluded; top-up retry counted once
+ok 3 - TV3 D / failed expenditure excluded; top-up retry counted once
+  ---
+  duration_ms: 0.9375
+  type: 'test'
+  ...
+# Subtest: TV3 E / explicit order changes winners; negative comparison delta is exact string
+ok 4 - TV3 E / explicit order changes winners; negative comparison delta is exact string
+  ---
+  duration_ms: 2.605
+  type: 'test'
+  ...
+# Subtest: TV3 F/G / uint256 rejection, atomic top-up overflow and previously-paid scope
+ok 5 - TV3 F/G / uint256 rejection, atomic top-up overflow and previously-paid scope
+  ---
+  duration_ms: 0.7962
+  type: 'test'
+  ...
+# Subtest: TV3 strict wire/limits / negatives, numbers, null, duplicate proposal and oversize rejected
+ok 6 - TV3 strict wire/limits / negatives, numbers, null, duplicate proposal and oversize rejected
+  ---
+  duration_ms: 0.6981
+  type: 'test'
+  ...
+# Subtest: TV3 pinned adapter to engine / complete supplied zero/shared ID scope and exact source serialization
+ok 7 - TV3 pinned adapter to engine / complete supplied zero/shared ID scope and exact source serialization
+  ---
+  duration_ms: 9.0594
+  type: 'test'
+  ...
+# Subtest: TV3 pinned adapter fail-closed / wrong chain, runtime, provider failure, abort and whole-read timeout
+ok 8 - TV3 pinned adapter fail-closed / wrong chain, runtime, provider failure, abort and whole-read timeout
+  ---
+  duration_ms: 13.635
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 506.344708

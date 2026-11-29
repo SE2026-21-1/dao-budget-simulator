@@ -1,0 +1,17 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
+import { MemoryRouter } from 'react-router';
+import page from '../../../fixtures/api/proposals-page-1.json';
+vi.mock('../chain/config', () => ({apiBaseUrl:'http://synthetic.invalid',apiScope:{chainId:31337,deploymentId:'test-deployment'},configurationError:null,deployment:{chainId:31337,deploymentId:'test-deployment',treasury:'0x1111111111111111111111111111111111111111',budToken:'0x2222222222222222222222222222222222222222',governor:'0x3333333333333333333333333333333333333333',timelock:'0x4444444444444444444444444444444444444444',govToken:'0x5555555555555555555555555555555555555555'}}));
+const fixtureState=vi.hoisted(()=>({collection:null as unknown}));
+vi.mock('./useProposalFixtures',()=>({useProposalFixtures:()=>({state:{status:'success',collection:fixtureState.collection},retry:()=>{},simulateError:()=>{},refreshing:false,refreshError:null})}));
+import { loadProposals } from './api';
+import ProposalListPage from '../pages/ProposalListPage';
+afterEach(()=>vi.unstubAllGlobals());
+it.each([{proposer:null},{deadline:'not-an-integer'}])('malformed upstream proposal should not crash the mounted list: %j',async(patch)=>{
+ const body={context:{...page.context,chainId:'31337',deploymentId:'test-deployment',dataKind:'chain'},data:[{...page.data[0],...patch}],pagination:{totalCount:1,nextCursor:null}};
+ vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(body),{status:200,headers:{'Content-Type':'application/json'}})));
+ fixtureState.collection=await loadProposals();
+ expect(()=>renderToString(createElement(MemoryRouter,null,createElement(ProposalListPage)))).not.toThrow();
+});

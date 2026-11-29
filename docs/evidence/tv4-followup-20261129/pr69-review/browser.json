@@ -1,0 +1,27 @@
+{
+  "utc": "2026-11-29T12:45:16.592Z",
+  "source": "c38747c3a8d02fff2a83a654bfec322c51ee102c plus one summary guard and new regression",
+  "scope": "actual Chrome with owned synthetic HTTP; no RPC/wallet/receiver",
+  "browser": "Chrome/157.0.8103.38",
+  "error": "Summary API sai cấu trúc.",
+  "recoveredAddress": "0x1111111111111111111111111111111111111111",
+  "desktop": {
+    "width": 1365,
+    "scrollWidth": 1365,
+    "font": "Roboto, Arial, sans-serif"
+  },
+  "mobile": {
+    "width": 390,
+    "scrollWidth": 390,
+    "menuExpanded": "false",
+    "focusReturned": true
+  },
+  "actualRoute": "http://127.0.0.1:4198/governance",
+  "pageErrors": [],
+  "requests": [
+    "http://127.0.0.1:4198/api/proposals?chainId=31337&deploymentId=pr69-boundary&limit=20",
+    "http://127.0.0.1:4198/api/summary?chainId=31337&deploymentId=pr69-boundary&asOfBlock=9000&asOfBlockHash=0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7",
+    "http://127.0.0.1:4198/api/treasury/transfers?chainId=31337&deploymentId=pr69-boundary&asOfBlock=9000&asOfBlockHash=0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7&limit=20"
+  ],
+  "externalRequests": []
+}

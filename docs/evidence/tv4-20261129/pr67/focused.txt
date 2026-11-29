@@ -1,0 +1,98 @@
+TAP version 13
+# Subtest: nine distinct nonzero test accounts, exact public schema and six bootstrap paths
+ok 1 - nine distinct nonzero test accounts, exact public schema and six bootstrap paths
+  ---
+  duration_ms: 15735.230835
+  type: 'test'
+  ...
+# Subtest: actual reviewed six-keystore loader unlocks and verifies all addresses without network or signing
+ok 2 - actual reviewed six-keystore loader unlocks and verifies all addresses without network or signing
+  ---
+  duration_ms: 18306.695782
+  type: 'test'
+  ...
+# Subtest: wrong password fails closed with sanitized stderr and no secret output
+ok 3 - wrong password fails closed with sanitized stderr and no secret output
+  ---
+  duration_ms: 4268.089277
+  type: 'test'
+  ...
+# Subtest: decrypted keystore/address mismatch is rejected by the existing loader, not only metadata checks
+ok 4 - decrypted keystore/address mismatch is rejected by the existing loader, not only metadata checks
+  ---
+  duration_ms: 4521.601523
+  type: 'test'
+  ...
+# Subtest: existing parser and CLI reject missing role
+ok 5 - existing parser and CLI reject missing role
+  ---
+  duration_ms: 1155.112426
+  type: 'test'
+  ...
+# Subtest: existing parser and CLI reject extra role
+ok 6 - existing parser and CLI reject extra role
+  ---
+  duration_ms: 1251.272362
+  type: 'test'
+  ...
+# Subtest: existing parser and CLI reject duplicate address
+ok 7 - existing parser and CLI reject duplicate address
+  ---
+  duration_ms: 1244.340017
+  type: 'test'
+  ...
+# Subtest: existing parser and CLI reject zero address
+ok 8 - existing parser and CLI reject zero address
+  ---
+  duration_ms: 1002.064102
+  type: 'test'
+  ...
+# Subtest: existing parser and CLI reject malformed address
+ok 9 - existing parser and CLI reject malformed address
+  ---
+  duration_ms: 713.941785
+  type: 'test'
+  ...
+# Subtest: existing parser and CLI reject wrong chain type
+ok 10 - existing parser and CLI reject wrong chain type
+  ---
+  duration_ms: 774.84763
+  type: 'test'
+  ...
+# Subtest: existing parser and CLI reject wrong chain value
+ok 11 - existing parser and CLI reject wrong chain value
+  ---
+  duration_ms: 777.494161
+  type: 'test'
+  ...
+# Subtest: existing parser and CLI reject wrong source
+ok 12 - existing parser and CLI reject wrong source
+  ---
+  duration_ms: 980.357723
+  type: 'test'
+  ...
+# Subtest: existing parser and CLI reject invalid signer owner
+ok 13 - existing parser and CLI reject invalid signer owner
+  ---
+  duration_ms: 1113.245124
+  type: 'test'
+  ...
+# Subtest: existing parser and CLI reject private field in map
+ok 14 - existing parser and CLI reject private field in map
+  ---
+  duration_ms: 1284.957133
+  type: 'test'
+  ...
+# Subtest: missing/extra keystores and caller added to bootstrap fail before unlocking
+ok 15 - missing/extra keystores and caller added to bootstrap fail before unlocking
+  ---
+  duration_ms: 1751.008815
+  type: 'test'
+  ...
+# Subtest: no-overwrite preserves existing encrypted files and exported map bytes
+ok 16 - no-overwrite preserves existing encrypted files and exported map bytes
+  ---
+  duration_ms: 1214.743423
+  type: 'test'
+  ...
+# Interrupted while running: tests/sepolia-account-preparation.test.mjs at /tmp/dao-tv4-review67-20261129/tests/sepolia-account-preparation.test.mjs:1:1

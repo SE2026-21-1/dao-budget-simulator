@@ -1,0 +1,112 @@
+{
+  "collectedAtUtc": "2026-11-29T02:42:18Z",
+  "reviewedHead": "01fe9d0d652d02417d87eb871cbd24d0a35eda5a",
+  "reviewedBase": "f15f19252957d9ca37b424facdbb13afc8da0b05",
+  "approvedDeploymentSource": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "disposition": "No blocking code findings; recommend approval of offline toolkit scope only; parent decides approval/merge",
+  "environment": {
+    "node": "v24.15.0",
+    "ethers": "6.17.0",
+    "platform": "linux",
+    "arch": "x64",
+    "uid": 1000,
+    "tmpFilesystemStatLabel": "ext2/ext3"
+  },
+  "sourceHashesSha256": {
+    ".github/workflows/sepolia-account-preparation.yml": "130459cef7e74d615b9101eff435c7f0cbc4a05a03c93818f472274d6ce7477c",
+    "scripts/sepolia_account_preparation.mjs": "5cf5fc4a20222936844f9c6a5b1c3b1184a62d2e54f8e8092eaa321c09cc294e",
+    "scripts/prepare_sepolia_accounts.mjs": "94d27879179ca7b0406648c55a260ea1c46fba0f163e53d0744e2479a2d40098",
+    "scripts/validate_sepolia_accounts.mjs": "680efc08de7a255bb0e7bcea454ed2c1daff106ad12751dc1c1362f3d480b9c1",
+    "tests/helpers/sepolia-preparation-guard.mjs": "d8106ebc5a330314fd286534815c30b0b7e677974b4b08e5c4b65796d7967cdb",
+    "tests/sepolia-account-preparation.test.mjs": "2562029d1ef51fa05979bfb816497af19d94128019c43390e6900c8a49ea28d1",
+    "docs/sepolia-account-preparation.md": "fea4a4fe64077f7fb791aebfd0af03cdc25c93c39d0564910d1be9d2aeb920b4",
+    "docs/examples/sepolia-accounts.template.json": "6afe39ed47217f85f96ca7d57d7e06269d66b179a8762ee57ad1ed64844885b6",
+    "package.json": "ce0b504ad739902df0db22178ad943378f51b6c072772cfe888bd6145625828a",
+    "package-lock.json": "51b35bcbae6c1037539ce795258cb01552f0b06ba9e7bdc1cef2645067d2277d"
+  },
+  "reviewedModuleHashesSha256": {
+    "scripts/governance_sepolia.mjs": "8324abad84f0d2df35459f865a10049c65183fc01f93ccfd5bf12c71c3e64fe0",
+    "scripts/governance_local.mjs": "1347135bf5ec891a8b8685b6f1b67f5be526683e7d8e05c15d0ffeb556e9b87c",
+    "scripts/governance_operations.mjs": "1020556cc2332f596ba32ef1ad6f9294447c933bf4d80ea9eabc3440bfebc5cd",
+    "scripts/receipt.mjs": "7ab45e22efc30b5102f69bbf63f60edc931647eb210d0200258967707147c246",
+    "scripts/deploy_sepolia.mjs": "65ece5976bc029ed237da7a758fd1fcce24d00ca13a66a35248d00418e2aff23",
+    "scripts/check_roles_sepolia.mjs": "a290d1becf5c8d0433463de96c73f44f1bc9333a01b0e2dde6e03b2e85aaf5c9",
+    "scripts/preflight_sepolia.mjs": "079019bf119bccbe0e7d6c714e6061020aa7ff040f9937a671af2e13ec099676",
+    "scripts/sepolia_cli.mjs": "732032be012d7492afb6768d8c21740a3e44ada10067a02e6c4cecc6caf2c082",
+    "scripts/check_sepolia_readonly.mjs": "3a33dad4c5f7a3d07a8bc64e6b44084376ad61b29268ebcb0b1f062761924964",
+    "scripts/smoke_lifecycle.mjs": "1de44fa74be2cfed90ce0efebeca93d59fcc9d0a05eed1829155fd14b6544576"
+  },
+  "sourceComparison": {
+    "command": "For each REVIEWED_MODULES member: git show e17ef61a8a51518005c38b0808cdc06fe7a68bbf:scripts/<name>, compare Buffer.equals with local readFile; git show <pin>:package-lock.json | cmp - package-lock.json",
+    "exitCode": 0,
+    "modulesEqual": 10,
+    "packageLockEqual": true
+  },
+  "newLocalChecks": [
+    {
+      "command": "node --input-type=module -e 'import {version} from \"ethers\"; console.log(\"ethers=\"+version)'",
+      "exitCode": 1,
+      "result": "ERR_MODULE_NOT_FOUND before npm ci in isolated worktree; environment setup issue, not product failure"
+    },
+    {
+      "command": "npm ci --ignore-scripts --no-audit --no-fund",
+      "exitCode": 0,
+      "log": "npm-ci.log"
+    },
+    {
+      "command": "node --test --test-reporter=tap tests/sepolia-account-preparation.test.mjs",
+      "exitCode": null,
+      "termination": "Tool deadline after 60 seconds",
+      "completedPassBeforeInterruption": 16,
+      "completedFailBeforeInterruption": 0,
+      "completeSuitePass": false,
+      "log": "focused.log"
+    },
+    {
+      "command": "node --test --test-reporter=tap --test-name-pattern='^(private paths,|interrupted or partial|truncated encrypted|unwritable parent|keystore KDF/cipher|CLI help)' tests/sepolia-account-preparation.test.mjs",
+      "exitCode": 0,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0,
+      "log": "focused-remaining.log",
+      "scope": "Only six remaining cases; not a full suite rerun"
+    },
+    {
+      "command": "node --import ./tests/helpers/sepolia-preparation-guard.mjs --test --test-reporter=tap --test-name-pattern='^public role map locks chain, source, owner and distinct nonzero accounts$' tests/smoke/sepolia.test.mjs",
+      "exitCode": 0,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0,
+      "log": "public-map-smoke.log"
+    }
+  ],
+  "logHashesSha256": {
+    "npm-ci.log": "ef312fcabcf1c41272d8a5e4bd3c330218b1c9783e164360a28af4c93a4ee5bf",
+    "focused.log": "d9c928a9d2eaa798199a97c92fca3f396a295bae24f042aa6d2e9af7e73cbbe2",
+    "focused-remaining.log": "997d5c2e5c9797dbc49de1a5e0dadaa4b2c1d0d420d9a2eac1dc4bbb4181bf8f",
+    "public-map-smoke.log": "af68dd7087848280bfacc7d6079571e966a075f0d9aa2cc765dfc0494066592b"
+  },
+  "historicalEvidenceNotRerun": {
+    "sealedLocalPacket": "docs/evidence/sc10-account-preparation-20261128",
+    "reportedLocalPass": "22 account cases plus 1 public-map smoke",
+    "capturedCiComment": {
+      "runId": "46162968586",
+      "reportedStatus": "SUCCESS",
+      "reportedPass": 22,
+      "mergeCandidate": "e918e258d07b94c67f207df509b9026bbec4cd07",
+      "rawLogIndependentlyFetchedByThisReview": false
+    }
+  },
+  "limitations": [
+    "No uninterrupted full22-case local suite result: interrupted prefix16 PASS and remaining6 PASS are separate invocations",
+    "Manual cast wallet new hidden-prompt generation not end-to-end verified",
+    "Native Windows/NTFS unsupported and not tested; WSL requires approved Linux filesystem",
+    "No hostile same-user/concurrent path mutation or complete power-loss certification",
+    "No guarantee of JS secret-memory zeroization",
+    "No actual TV4 wallet/key access, custody/exclusive-use or backup proof",
+    "No live RPC, native ETH funding/balance/nonces/gas checks, signing or broadcast",
+    "No full Foundry, deployment/security, BE09 or MetaMask campaign rerun"
+  ],
+  "codeChanges": [],
+  "newEvidenceOnly": true
+}

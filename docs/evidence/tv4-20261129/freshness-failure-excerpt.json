@@ -1,0 +1,100 @@
+{
+  "kind": "Explicitly selected excerpt, not raw packet or new execution",
+  "run": 46151188754,
+  "artifact": 15265997101,
+  "artifactZipSha256": "68a270419f9da618287a611d9f96f006e74704a1c3cf48197015c6ba53463e9d",
+  "baseCommit": "0788803b047510a2e1dc0e80fee5a949c248f02b",
+  "sourceHashes": {
+    "scripts/benchmark_api.mjs": "2a38ca3e175532ef915c6b5af7bd52635d9d84990266e2614843552db3d221a0",
+    "scripts/governance_local.mjs": "1347135bf5ec891a8b8685b6f1b67f5be526683e7d8e05c15d0ffeb556e9b87c",
+    "scripts/smoke_lifecycle.mjs": "1de44fa74be2cfed90ce0efebeca93d59fcc9d0a05eed1829155fd14b6544576",
+    "scripts/be08_worker_probe.mjs": "ed2df09cc24be6cfc3a510aed179abc5b5043d22b2898ab9e24f0fa4b1807e70",
+    "scripts/be08_rpc_outage.mjs": "00c3858de3bb5515bc6010cf60a85b9de9d2af76493307322119ccc224318cb0",
+    "scripts/be08_measurement.mjs": "1244efa23b475246f4ed59a0e33196cc452c3baf6f77c807bcf43191d7d98930",
+    "scripts/be08_postgres_identity.mjs": "3b9f29239f98f92e351175fe6a521080cad7766e657bde0a5d1995800ea5ccab",
+    "indexer/worker.ts": "a2206ff5c25fa351c7c5f32ea4c32bc1b7e0252eb6af54fe54d49945b612ee6e",
+    "indexer/cli.ts": "2b695bc873b1d0c3ba118e9a703f2b6783b6cc17e3d5504058580c3df125e2eb",
+    "indexer/recovery.ts": "330b99e7aaaad8d56bfd06ec5ed114360691aca27c4cb95873070eb9a9ba9418",
+    "indexer/rpc.ts": "2a0fa4bb5b4f994a0685550885c56e0633324d395a2f3635a977233df1065084",
+    "indexer/storage.ts": "0b4e6a907942f702e4e0879e26a30cbd9b2fa7e2abc6fc8e9a2a306db6ded220",
+    "indexer/api/server.ts": "935fc5bcb7aedc7408cf8963e720c91a19597f23fad986810cfdb385ddaff1c1",
+    "indexer/syncer.ts": "183a3df6b00afb89ce48d43ce238b21c9c85755a0a03099fdfcbfca6a124abd4",
+    "indexer/projection/projector.ts": "2ba889a43c2f749b5b56ba78a7af17eef57c431bd2469adb79bb7714cb94a504",
+    "package-lock.json": "51b35bcbae6c1037539ce795258cb01552f0b06ba9e7bdc1cef2645067d2277d",
+    "database/migrations/001_initial.sql": "6414d13b851f24da4cc219ef32d21a5848a9d0776e1316cc81aac36275e4a4e6",
+    "database/migrations/002_be03.sql": "8a45fe20cf3a38ec44523a43ef27db6662a86caa15d8fd2a4d0dc82172071659",
+    "database/migrations/003_be04.sql": "65fece15c327045793d06fca6efc0297290d97c0cd66cf1f7a3d24592ec9c5f8",
+    "database/migrations/004_be05_api.sql": "f643762e4719aee8c0d35bfc512db0f7cde511e4c50ceeb44d82b8794d076911",
+    "database/migrations/005_be07.sql": "490ee96446f4c4a8920f0f3af177a90772cbde50afd2df9de13da0c4f520e57e"
+  },
+  "startedAt": "2026-11-28T13:51:44.017Z",
+  "staleHealth": {
+    "context": {
+      "chainId": "31337",
+      "deploymentId": "tv4-benchmark",
+      "asOfBlock": "1197",
+      "asOfBlockHash": "0x6a971ef5805492ccc0358222b04edb278231c4669003a24ac7bd85b9e23ad7da",
+      "asOfTimestamp": "1800000391",
+      "snapshotRevision": "62bbe6af-b979-4f3d-85e7-48616a1a1b13",
+      "dataKind": "chain",
+      "sync": {
+        "status": "synced",
+        "headBlock": "1199",
+        "confirmedBlock": "1197",
+        "indexedBlock": "1197",
+        "publicationBlock": "1197",
+        "lagBlocks": "0",
+        "lagSeconds": "27",
+        "confirmations": "2",
+        "lastIndexedAt": "2026-11-28T13:51:43.887Z",
+        "lastRpcCheckAt": "2026-11-28T13:51:47.384+00:00",
+        "recoveryStatus": "ready"
+      }
+    },
+    "data": {
+      "status": "ok",
+      "database": "up",
+      "indexer": "synced",
+      "publication": "ready",
+      "recoveryStatus": "ready",
+      "projectionStatus": "current",
+      "publicationBlock": "1197",
+      "projectionLagBlocks": "0",
+      "rawDecodeComplete": true,
+      "rawDecodeIssues": {
+        "unknownTopics": 0,
+        "decodeErrors": 0
+      },
+      "ignoredAncillaryEvents": 16
+    }
+  },
+  "staleSummaryContext": {
+    "chainId": "31337",
+    "deploymentId": "tv4-benchmark",
+    "asOfBlock": "1197",
+    "asOfBlockHash": "0x6a971ef5805492ccc0358222b04edb278231c4669003a24ac7bd85b9e23ad7da",
+    "asOfTimestamp": "1800000391",
+    "snapshotRevision": "62bbe6af-b979-4f3d-85e7-48616a1a1b13",
+    "dataKind": "chain",
+    "sync": {
+      "status": "synced",
+      "headBlock": "1199",
+      "confirmedBlock": "1197",
+      "indexedBlock": "1197",
+      "publicationBlock": "1197",
+      "lagBlocks": "0",
+      "lagSeconds": "27",
+      "confirmations": "2",
+      "lastIndexedAt": "2026-11-28T13:51:43.887Z",
+      "lastRpcCheckAt": "2026-11-28T13:51:47.384+00:00",
+      "recoveryStatus": "ready"
+    }
+  },
+  "primaryError": {
+    "name": "AssertionError",
+    "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'synced'\n- 'lagging'\n",
+    "code": "ERR_ASSERTION"
+  },
+  "cleanupError": "Both outage window timestamps are required",
+  "sourcePatch": "empty"
+}

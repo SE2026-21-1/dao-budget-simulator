@@ -1,15 +1,16 @@
 # TV4 — Checklist kiểm thử bảo mật và vận hành
 
-> **Current Dev-merge handoff:** [r3 source/CI/narrow review gates](evidence/2026-11-27-r3-dev-merge-handoff.md).
-> #42 is independently PASS scoped; obsolete receiver NOT READY checkboxes below are historical.
-> Separate pending receiver/wallet/testnet/release acceptance from current source-merge checks and peer review.
+> **Hiện hành 29/11/2026:** [nghiệm thu, source và gates](evidence/tv4-20261129/acceptance.md).
+> PR60/61 đã tích hợp qua PR63; PR64 đã merge; #19/#42 CLOSED/completed.
+> #40 source/config candidate approval không là receiver revalidation hoặc execution authorization;
+> #41 local pipeline accepted, lifecycle còn chờ #40; #20 owner/operator đã nhận, testnet vẫn BLOCKED.
 
 Nguồn yêu cầu: [đặc tả nhóm trên Dev](https://github.com/SE2026-21-1/dao-budget-simulator/blob/Dev/docs/requirements/DAO_Budget_Simulator_Requirements_Nhom_4.md), mục 7–10.
 TV4 chịu trách nhiệm chính về invariant/attack/E2E, deploy/seed/demo,
 CI, check-roles và tổng hợp evidence. Mỗi thành viên vẫn viết test/tài liệu phần mình.
 TV1 review deployment; TV4 review logic chi tiền của TV1. Mỗi PR cần người khác review.
 
-## Phạm vi hiện hành — 27/11/2026
+## Phạm vi ngày 27/11/2026 — lịch sử
 
 - Hạ tầng server đã rút khỏi phạm vi theo [issue #56](https://github.com/SE2026-21-1/dao-budget-simulator/issues/56),
   đóng ngày 23/11/2026. Không có yêu cầu cấp VM hay triển khai lại server.
@@ -17,7 +18,7 @@ TV1 review deployment; TV4 review logic chi tiền của TV1. Mỗi PR cần ng�
 - Extension #19/#41, Sepolia #20 và release #44 được xét độc lập theo bằng chứng.
 - Các trạng thái lịch sử bên dưới chỉ đúng tại ngày và source đã ghi.
 
-## Kết luận hiện hành — 27/11/2026
+## Kết luận ngày 27/11/2026 — lịch sử, không phải blocker hiện hành
 
 - [x] [Review bytes #19 mới](evidence/2026-11-27-issue19-review.md): evidence
   `887c5ecafd79feaf64956b8e05e9d16576404d84`, product `4cba99a0ecb54a9ad8fc29ec5c08419e61e80c44`;

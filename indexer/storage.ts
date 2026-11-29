@@ -232,8 +232,7 @@ export class PostgresStorage implements BatchStorage, SyncStorage {
     return ancestor;
   }
 
-  async observe(config: IndexerConfig, head: bigint, expected: Checkpoint | null): Promise<void> {
-    const verifiedAt = new Date().toISOString(); // RPC check completed before waiting for a DB connection/lock.
+  async observe(config: IndexerConfig, head: bigint, expected: Checkpoint | null, verifiedAt: string): Promise<void> {
     const c = await this.pool.connect();
     try {
       await c.query('BEGIN');

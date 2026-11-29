@@ -1,10 +1,39 @@
 # Sepolia — chuẩn bị chung và điều kiện triển khai
 
+## TV4 — chuẩn bị hiện hành 29/11/2026
+
+PR67 đã được peer review TV4 và merge commit vào Dev tại
+`498fcf5f15fadf38194612d89916ac519e88b59d`; toolkit source
+`01fe9d0d652d02417d87eb871cbd24d0a35eda5a` giữ riêng với deployment pin e17ef61.
+[Guide trusted-terminal đã review](https://github.com/SE2026-21-1/dao-budget-simulator/blob/01fe9d0d652d02417d87eb871cbd24d0a35eda5a/docs/sepolia-account-preparation.md)
+có đầy đủ init → cast hidden prompts → public export → password-pipe FD3/4 validation.
+Agent không thực hiện các bước tạo/decrypt ví thật. Chỉ người dùng/custodian chạy
+trên Linux/WSL Linux filesystem riêng, không chat/CI/recording, không `/mnt/c`.
+
+Để lấy đúng toolkit, trước khi nhập secrets, dùng checkout mới ngoài checkout đang sửa:
+
+```bash
+git fetch origin Dev e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+git worktree add --detach "$HOME/dao-sc10-toolkit-20261129" 01fe9d0d652d02417d87eb871cbd24d0a35eda5a
+cd "$HOME/dao-sc10-toolkit-20261129"
+nvm use
+npm ci
+node scripts/prepare_sepolia_accounts.mjs --help
+```
+
+Sau đó người dùng trực tiếp theo §2–4 của guide; không chạy deployment từ toolkit checkout.
+Chỉ bàn giao `accounts.json` public, custodian/exclusive-use/backup của6signers,
+bootstrap validation và caller readiness riêng; không gửi password/keystore/key/seed.
+Native SepoliaETH funder vẫn UNKNOWN. Chưa có map nên chưa thể đo actual balances,
+latest/pending nonces hoặc actual-map gas. Cần quyền read-only riêng cho các bước đó;
+ký/chuyểnETH/broadcast vẫn cần explicit authorization gắn final packet.
+[Evidence và giới hạn TV4](evidence/tv4-20261129/acceptance.md).
+
 ## Cập nhật phối hợp SC09 — 28/11/2026
 
 [TV4 dung0611 đã nhận deployment owner và operator, xác nhận source preparation](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7240590072)
-**e17ef61a8a51518005c38b0808cdc06fe7a68bbf**. Current Dev sau PR64 là
-`f15f19252957d9ca37b424facdbb13afc8da0b05`; không tự đổi pin triển khai theo Dev.
+**e17ef61a8a51518005c38b0808cdc06fe7a68bbf**. Không tự đổi pin triển khai theo Dev,
+documentation HEAD, PR67 hoặc toolkit merge.
 Security đã accepted trong phạm vi source không đổi, không yêu cầu review lại.
 
 Owner acceptance không là signer custody hoặc funded status. Chưa public map9,

@@ -78,7 +78,7 @@ export interface SyncStorage {
   recoveryPending?(config: IndexerConfig): Promise<boolean>;
   recoverShorterChain?(config: IndexerConfig, rpc: import('./rpc.js').RpcTransport, expected: Checkpoint): Promise<Checkpoint | null>;
   recoverCheckpoint?(config: IndexerConfig, rpc: import('./rpc.js').RpcTransport, expected: Checkpoint): Promise<Checkpoint | null>;
-  observe?(config: IndexerConfig, head: bigint, expected: Checkpoint | null): Promise<void>;
+  observe?(config: IndexerConfig, head: bigint, expected: Checkpoint | null, verifiedAt: string): Promise<void>;
   loadCheckpoint(config: IndexerConfig): Promise<Checkpoint | null>;
   writeCheckpointBatch(config: IndexerConfig, batch: LogBatch, expected: Checkpoint | null, head: bigint): Promise<WriteResult>;
   decodeIssues(config: IndexerConfig, at?: bigint): Promise<{ unknownTopics: number; decodeErrors: number; issues?: DecodeIssue[] }>;

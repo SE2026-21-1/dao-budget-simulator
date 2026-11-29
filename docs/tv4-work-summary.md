@@ -1,28 +1,28 @@
 # TV4 — Tổng kết công việc đã thực hiện và tác dụng
 
-> **Current integration path:** `tv4/integration-20261127-r2` → Dev,
-> [r3 handoff](evidence/2026-11-27-r3-dev-merge-handoff.md); candidate already contains pinned PR60/61 histories.
-> #42 scoped independent PASS; old NOT READY/static-only statements below are historical snapshots.
-> PR60/61 stay open pending maintainer disposition. No merge/release/rollout/broadcast.
+> **Hiện hành 29/11/2026:** [bảng công việc](evidence/tv4-20261129/work-matrix.md),
+> [nghiệm thu và evidence](evidence/tv4-20261129/acceptance.md).
+> PR60/61 đã merged qua PR63/e17ef61; PR64/f15f192 và PR66/a1d574f đã merge commit.
+> #19/#42 completed; #40/#41 lifecycle, #20 testnet và #44 release còn gate riêng.
 
 Ngày tổng kết ban đầu: **20/10/2026**; cập nhật **21/10/2026** ở mục5–6 và **22/10/2026** ở mục7. Vai trò: kiểm thử bảo mật và vận hành. Các mục lịch sử giữ đúng source commit; kết quả candidate mới được ghi riêng.
 Repository: [DAO Budget Simulator](https://github.com/SE2026-21-1/dao-budget-simulator).
-Nhánh bàn giao hiện hành: `feature/tv4-qa-completion-20261121` → `Dev`, qua
-[PR #60](https://github.com/SE2026-21-1/dao-budget-simulator/pull/60);
-`feature/tv4-operation`/PR5 là lịch sử, không nhập PR21/55/personal.
+Tuyến tích hợp chung PR58/PR63 giữ lịch sử chung sạch; PR21/PR55 không được nhập
+trực tiếp vì ancestry ngoài scope. PR51 đã được port cùng attribution; không replay.
+Các nhánh và kết luận ngày cũ bên dưới được giữ để truy vết, không phải trạng thái GitHub hiện tại.
 
 Tài liệu này giải thích các thay đổi đã thực hiện, giá trị của chúng và bằng
 chứng đã kiểm tra. Không dùng tài liệu hoặc CI xanh để thay cho nghiệm thu các
 thành phần chưa được triển khai.
 
-## Phạm vi hiện hành — 27/11/2026
+## Phạm vi ngày 27/11/2026 — lịch sử
 
 Hạ tầng server đã rút khỏi phạm vi theo [issue #56](https://github.com/SE2026-21-1/dao-budget-simulator/issues/56),
 đóng ngày 23/11. Đã gỡ workflow deploy/SSH, script rollout/rollback và mẫu env
 server; giữ bước xác minh release và GHCR/Compose CI. Báo cáo kiểm thử lịch sử
 bên dưới chỉ áp dụng cho thời điểm và source đã ghi.
 
-## Trạng thái hiện hành — 27/11/2026
+## Trạng thái ngày 27/11/2026 — lịch sử
 
 [Báo cáo chung theo SHA](evidence/2026-11-27-tv4-acceptance.md) và
 [bản nháp bàn giao chưa đăng](evidence/2026-11-27-handoff-drafts.md):

@@ -1,0 +1,39 @@
+HOST=CuONGTUF SOURCE=9f8e63c17a62d06a5f4c43a423318ec9fc7d4969 PG=18.4 PORT=58165
+waiting for server to start.... done
+server started
+✔ six endpoints, exact data types, validation, and financial semantics (341.811749ms)
+✔ verified heartbeat crosses the stale boundary and recovers without changing fixed-H data or cursors (32.019835ms)
+✔ BE07 requires an RPC verification timestamp, not a fresh checkpoint (7.468541ms)
+✔ numeric keyset pages are complete, filters bind cursors, and old H survives publication progress (123.996453ms)
+✔ BE07 gates every data endpoint and cached cursor in recovering/replaying/rebuild_required phases (77.711725ms)
+✔ filter totals, snapshot errors, unavailable publication, rebuild health, and database failure (71.852955ms)
+✔ BE05 on migrations 001–004 derives freshness from checkpoint and retained headers (64.142261ms)
+✔ same-height shallow reorg rolls back orphan raw suffix; replay is idempotent and scope stays isolated (144.404114ms)
+✔ deep reorg outside window requires BE06; does not destroy diagnosis data or metadata (30.991951ms)
+✔ recovery crash boundary recoveryMarked resumes with a fresh storage instance (45.187957ms)
+✔ recovery crash boundary beforeRollbackCommit resumes with a fresh storage instance (43.332987ms)
+✔ recovery crash boundary afterRollbackCommit resumes with a fresh storage instance (32.146035ms)
+✔ RPC failure is not evidence of a fork; RPC loss during search preserves closed gate and restart resumes (39.915184ms)
+✔ recovery gate fences a stale ingestion writer; concurrent recoveries cannot delete replayed data (36.787995ms)
+✔ a fork between committed catch-up batches persists recovery and replays on the next invocation (38.360463ms)
+✔ SIGKILL at recoveryMarked: PostgreSQL reconnect and recovery restart (357.79493ms)
+✔ SIGKILL at beforeRollbackCommit: PostgreSQL reconnect and recovery restart (296.577806ms)
+✔ SIGKILL at afterRollbackCommit: PostgreSQL reconnect and recovery restart (285.280474ms)
+✔ worker exits on wrong chain and rebuild_required instead of retrying forever (22.454766ms)
+✔ shorter canonical branch recovers only with a lower-height hash mismatch; behind RPC alone preserves data (43.161428ms)
+✔ wrong RPC chain during recovery never rolls back data (19.21541ms)
+✔ confirmed mismatch closes recovery gate even when the next chain RPC fails (16.043343ms)
+✔ projection persists the recovery gate before RPC loss after a verified hash mismatch (32.411963ms)
+✔ heartbeat keeps RPC observation time when waiting for the chain writer lock (117.743872ms)
+✔ lag observation starts after a JSON null heartbeat and survives subsequent observations (21.790328ms)
+✔ shorter fork immediately after a committed batch persists recovery before worker retry (38.360859ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2168.024739
+waiting for server to shut down.... done
+server stopped

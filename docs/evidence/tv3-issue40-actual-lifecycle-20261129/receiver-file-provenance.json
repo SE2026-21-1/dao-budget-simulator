@@ -1,0 +1,177 @@
+[
+  {
+    "payload": "wsl-serve-stdout.txt",
+    "receiver_path": "/tmp/issue40-final-preflight-xdy0bfn4/actual/wsl-serve-stdout.txt",
+    "sha256": "19b4d2a4bb476b050679152199f9cbc79428a90f06b0098e6bf259cc6fa83854",
+    "bytes": 39065,
+    "copy": "Verbatim UTF-8 bytes"
+  },
+  {
+    "payload": "wsl-serve-stderr.txt",
+    "receiver_path": "/tmp/issue40-final-preflight-xdy0bfn4/actual/wsl-serve-stderr.txt",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "copy": "Verbatim UTF-8 bytes"
+  },
+  {
+    "payload": "windows-baseline-stdout.txt",
+    "receiver_path": "/mnt/d/DAO-Issue40-Control/issue40-lifecycle-01/evidence/baseline-stdout.txt",
+    "sha256": "69dbd95a99f33605dd492eb06ee8fcd08dffb89bacd50cc37c3ee08d93e53d0d",
+    "bytes": 304,
+    "copy": "Verbatim UTF-8 bytes"
+  },
+  {
+    "payload": "windows-baseline-stderr.txt",
+    "receiver_path": "/mnt/d/DAO-Issue40-Control/issue40-lifecycle-01/evidence/baseline-stderr.txt",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "copy": "Verbatim UTF-8 bytes"
+  },
+  {
+    "payload": "windows-restored-stdout.txt",
+    "receiver_path": "/mnt/d/DAO-Issue40-Control/issue40-lifecycle-01/evidence/restore-stdout.txt",
+    "sha256": "b1f673bc068354f5244f2a212155c78e175ea73830adf00fa5748a5d77e925fc",
+    "bytes": 304,
+    "copy": "Verbatim UTF-8 bytes"
+  },
+  {
+    "payload": "windows-restored-stderr.txt",
+    "receiver_path": "/mnt/d/DAO-Issue40-Control/issue40-lifecycle-01/evidence/restore-stderr.txt",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "copy": "Verbatim UTF-8 bytes"
+  },
+  {
+    "payload": "manifest.json",
+    "receiver_path": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/public/manifest.json",
+    "sha256": "c9b06517c04fd1177494ac2103aaabfb5661d11469291464b78d65fb99af240c",
+    "bytes": 100121,
+    "copy": "Verbatim UTF-8 bytes"
+  },
+  {
+    "payload": "runtime.json",
+    "receiver_path": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/runtime.json",
+    "sha256": "ea20707c5e85cddfa848c2e91dbccbff3c8ac569fc821d3a1855142aa3d22ae3",
+    "bytes": 1228,
+    "copy": "Verbatim UTF-8 bytes"
+  },
+  {
+    "payload": "run-identity.json",
+    "receiver_path": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/run-identity.json",
+    "sha256": "b4419d3c7656222eb8059295962992ed59e3e65925c0a7e074ea9e85f8a7e55b",
+    "bytes": 2254,
+    "copy": "Verbatim UTF-8 bytes"
+  },
+  {
+    "payload": "artifact-seal.json",
+    "receiver_path": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/artifact-seal.json",
+    "sha256": "c6267b2b2d1eb724e588ee4490f05000e1efa6b435abb06fcee981fcf2ded27d",
+    "bytes": 1047,
+    "copy": "Verbatim UTF-8 bytes"
+  },
+  {
+    "payload": "indexer-config.json",
+    "receiver_path": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/indexer-config.json",
+    "sha256": "492b82af4ff60d02add6442b2945722cb69cc14752baa84ed3481edc8bf32886",
+    "bytes": 931,
+    "copy": "Verbatim UTF-8 bytes"
+  },
+  {
+    "payload": "governance-seed.json",
+    "receiver_path": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/reports/governance-seed.json",
+    "sha256": "4fe6d1707e4805455e2dd595ff596c7b840c289bb06ef7e8ba587aef3bd6c054",
+    "bytes": 15886,
+    "copy": "Verbatim UTF-8 bytes"
+  },
+  {
+    "payload": "source-provenance.json",
+    "receiver_path": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/reports/source-provenance.json",
+    "sha256": "792ddd7f6a749c7d8a3bea6d560e345c4df55d4fc614d674f55241603effbfc4",
+    "bytes": 1181,
+    "copy": "Verbatim UTF-8 bytes"
+  },
+  {
+    "payload": "up-report.md",
+    "receiver_path": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/reports/up-report.md",
+    "sha256": "455c406ae47a6d8b9361deca9c58dde821966d463b27ac5bf39e09704928e8ac",
+    "bytes": 1518,
+    "copy": "Verbatim UTF-8 bytes"
+  },
+  {
+    "payload": "owned-live-process-snapshot.json",
+    "receiver_path": "/tmp/issue40-final-preflight-xdy0bfn4/actual/owned-live-process-snapshot.json",
+    "sha256": "7e2fa40e7ec30228fb0fecf422db81cb5189a1189cb869f7f9a3f53c1796758b",
+    "bytes": 5124,
+    "copy": "Verbatim UTF-8 bytes"
+  },
+  {
+    "payload": "owned-postcleanup-processes.json",
+    "receiver_path": "/tmp/issue40-final-preflight-xdy0bfn4/actual/owned-postcleanup-processes.json",
+    "sha256": "7b711c13ad03f5250999c210629345e5412fb1bb57c187c220caf0d62b63eb56",
+    "bytes": 773,
+    "copy": "Verbatim UTF-8 bytes"
+  },
+  {
+    "payload": "critical-hashes.json",
+    "receiver_path": "/tmp/issue40-final-preflight-xdy0bfn4/actual/critical-hashes.json",
+    "sha256": "64e49c1372230f7a305d6508b0b2421e51b8d6d26067c3f7b1c804892f143cfe",
+    "bytes": 9996,
+    "copy": "Verbatim UTF-8 bytes"
+  },
+  {
+    "payload": "github-comment-7250380705.json",
+    "receiver_path": "/tmp/issue40-final-preflight-xdy0bfn4/actual/github-comment-7250380705.json",
+    "sha256": "20ef7a6a0d8405cb126d4c65e906aade89f643ec1b31ca64b6538a29218e89fb",
+    "bytes": 8219,
+    "copy": "Verbatim UTF-8 bytes"
+  },
+  {
+    "payload": "github-comment-7250396617.json",
+    "receiver_path": "/tmp/issue40-final-preflight-xdy0bfn4/actual/github-comment-7250396617.json",
+    "sha256": "11fe4468a0d9e3480960ccaca2737aea24339b4556ec82d84d3bd3c51a8cbec3",
+    "bytes": 4169,
+    "copy": "Verbatim UTF-8 bytes"
+  },
+  {
+    "payload": "github-comment-7250559400.json",
+    "receiver_path": "/tmp/issue40-final-preflight-xdy0bfn4/actual/github-comment-7250559400.json",
+    "sha256": "dd7f768257ef28665859af79341c4f8ea5c56c453fbfead0c84f8258c2b9beb5",
+    "bytes": 8134,
+    "copy": "Verbatim UTF-8 bytes"
+  },
+  {
+    "payload": "frontend.identity.json",
+    "receiver_path": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/pids/frontend.identity.json",
+    "sha256": "03593dbde2702baf124a2c2671834a3b13b4cfb83ad64ddc34d4bfc48edaf7ab",
+    "bytes": 1878,
+    "copy": "Verbatim UTF-8 bytes"
+  },
+  {
+    "payload": "api.identity.json",
+    "receiver_path": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/pids/api.identity.json",
+    "sha256": "6f87108280a2e904fb74bcdb21ab4f741464a13a23064482b667368256699f52",
+    "bytes": 1592,
+    "copy": "Verbatim UTF-8 bytes"
+  },
+  {
+    "payload": "worker.identity.json",
+    "receiver_path": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/pids/worker.identity.json",
+    "sha256": "b8699cbe3ea946a015de8d1bac81f4a3a3600592d77d98fc9ed7124b9281b9ea",
+    "bytes": 1961,
+    "copy": "Verbatim UTF-8 bytes"
+  },
+  {
+    "payload": "postgres.identity.json",
+    "receiver_path": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/pids/postgres.identity.json",
+    "sha256": "0b355b888f0e64e348bdb04d851f65c5b69347363033d4f6a91715f3e615553b",
+    "bytes": 1730,
+    "copy": "Verbatim UTF-8 bytes"
+  },
+  {
+    "payload": "anvil.identity.json",
+    "receiver_path": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/pids/anvil.identity.json",
+    "sha256": "7a270cade778156ee2725f9eaebf1cb85d08d27308d7c0a125e85c8e95ac1957",
+    "bytes": 1224,
+    "copy": "Verbatim UTF-8 bytes"
+  }
+]

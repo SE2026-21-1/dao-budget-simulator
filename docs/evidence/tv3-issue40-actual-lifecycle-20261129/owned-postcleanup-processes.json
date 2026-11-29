@@ -1,0 +1,37 @@
+[
+  {
+    "label": "frontend",
+    "recorded_pid": 3954,
+    "proc_exists": false,
+    "recorded_start_ticks": "335292",
+    "live_same_identity": false
+  },
+  {
+    "label": "api",
+    "recorded_pid": 3874,
+    "proc_exists": false,
+    "recorded_start_ticks": "335202",
+    "live_same_identity": false
+  },
+  {
+    "label": "worker",
+    "recorded_pid": 3851,
+    "proc_exists": false,
+    "recorded_start_ticks": "335196",
+    "live_same_identity": false
+  },
+  {
+    "label": "postgres",
+    "recorded_pid": 3623,
+    "proc_exists": false,
+    "recorded_start_ticks": "334524",
+    "live_same_identity": false
+  },
+  {
+    "label": "anvil",
+    "recorded_pid": 3671,
+    "proc_exists": false,
+    "recorded_start_ticks": "334566",
+    "live_same_identity": false
+  }
+]

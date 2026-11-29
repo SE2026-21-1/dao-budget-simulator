@@ -1,0 +1,457 @@
+Revision: 7526e045753707599e98d08d69f1b64380027291
+Node: v24.15.0; npm: 11.12.1
+Anvil: anvil Version: 1.8.5
+Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+Build Profile: dist
+PostgreSQL: pg_ctl (PostgreSQL) 18.4 (Ubuntu 18.4-1.pgdg26.04+1)
+Port free: 127.0.0.1:28545
+Port free: 127.0.0.1:55432
+Port free: 127.0.0.1:3300
+Port free: 127.0.0.1:5173
+BE09 run: 20261129T042406Z-cb5e2bfe200f
+External run directory: /home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f
+Installing clean dependencies from the root and frontend lockfiles with this run private npm cache.
+
+added 30 packages in 2s
+npm notice
+npm notice New major version of npm available! 11.12.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+added 87 packages in 9s
+
+> dao-budget-simulator@0.0.0 typecheck
+> tsc --noEmit
+
+
+> dao-budget-simulator@0.0.0 build
+> tsc -p tsconfig.build.json
+
+
+> frontend@0.0.0 build
+> tsc -b && vite build
+
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 541 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.52 kB │ gzip:   0.32 kB
+dist/assets/index-CSmJG3Fi.css   47.46 kB │ gzip:  10.09 kB
+dist/assets/ccip-DBdRpjKs.js      2.83 kB │ gzip:   1.30 kB
+dist/assets/index-BU7PDZcy.js   614.09 kB │ gzip: 177.90 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 374ms
+Compiling 84 files with Solc 0.8.37
+Solc 0.8.37 finished in 7.33s
+Compiler run successful with warnings:
+Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+  --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:92:29:
+   |
+92 |         (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, signature);
+   |                             ^^^^^^^^^^^^^^^^^^
+
+Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+   --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:119:29:
+    |
+119 |         (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, r, vs);
+    |                             ^^^^^^^^^^^^^^^^^^
+
+Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+   --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:161:29:
+    |
+161 |         (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, v, r, s);
+    |                             ^^^^^^^^^^^^^^^^^^
+
+Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+   --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:169:26:
+    |
+169 |     function _throwError(RecoverError error, bytes32 errorArg) private pure {
+    |                          ^^^^^^^^^^^^^^^^^^
+
+Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+   --> lib/openzeppelin-contracts/contracts/utils/structs/DoubleEndedQueue.sol:122:5:
+    |
+122 |     function at(Bytes32Deque storage deque, uint256 index) internal view returns (bytes32 value) {
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+   --> lib/openzeppelin-contracts/contracts/utils/structs/Checkpoints.sol:126:5:
+    |
+126 |     function at(Trace224 storage self, uint32 pos) internal view returns (Checkpoint224 memory) {
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+   --> lib/openzeppelin-contracts/contracts/utils/structs/Checkpoints.sol:329:5:
+    |
+329 |     function at(Trace208 storage self, uint32 pos) internal view returns (Checkpoint208 memory) {
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+   --> lib/openzeppelin-contracts/contracts/utils/structs/Checkpoints.sol:532:5:
+    |
+532 |     function at(Trace160 storage self, uint32 pos) internal view returns (Checkpoint160 memory) {
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+   ╭▸ contracts/BudgetGovernor.sol:57:20
+   │
+57 │                 || IERC6372(gov).clock() != block.timestamp
+   │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[unsafe-typecast]: typecast can truncate values
+   ╭▸ contracts/BudgetGovernor.sol:76:38
+   │
+76 │         if (payload.length != 100 || bytes4(payload) != ITreasury.disburse.selector) revert InvalidCalldata();
+   │                                      ━━━━━━━━━━━━━━━
+   │
+   ├ note: consider disabling this lint if you're certain the cast is safe
+   │       
+   │       // casting to 'bytes4' is safe because [explain why]
+   │       // forge-lint: disable-next-line(unsafe-typecast)
+   │       
+   │       
+   ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ tests/invariant/GovernanceInvariant.t.sol:165:13
+    │
+165 │         if (block.timestamp <= p.snapshot) return IGovernor.ProposalState.Pending;
+    │             ━━━━━━━━━━━━━━━
+    ‡
+393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+    │                                          ────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ tests/invariant/GovernanceInvariant.t.sol:166:13
+    │
+166 │         if (block.timestamp <= p.deadline) return IGovernor.ProposalState.Active;
+    │             ━━━━━━━━━━━━━━━
+    ‡
+393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+    │                                          ────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ tests/invariant/GovernanceInvariant.t.sol:209:18
+    │
+209 │         _advance(block.timestamp + bound(secondsSeed, 0, 600));
+    │                  ━━━━━━━━━━━━━━━
+    ‡
+393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+    │                                          ────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ tests/invariant/GovernanceInvariant.t.sol:393:25
+    │
+393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+    │                         ━━━━━━━━━━━━━━━  ────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ tests/integration/TimelockGovernance.t.sol:101:17
+    │
+101 │         vm.warp(block.timestamp + 1);
+    │         ────────━━━━━━━━━━━━━━━───── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+waiting for server to start.... done
+server started
+{"version":1,"root":"/home/chung2k5/dao-budget-issue40-runtime-7526e04","stateRoot":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01","runDir":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f","runId":"20261129T042406Z-cb5e2bfe200f","pgdata":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/postgres/data","label":"postgres","pid":3623,"parentPid":763,"startTicks":"334524","executable":"/home/chung2k5/.local/opt/postgresql-18.4/usr/lib/postgresql/18/bin/postgres","argv":["/home/chung2k5/.local/opt/postgresql-18.4/usr/lib/postgresql/18/bin/postgres","-D","/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/postgres/data","-h","127.0.0.1","-p","55432","-k","/tmp/dao-be09-20261129T042406Z-cb5e2bfe200f-pg","-c","listen_addresses=127.0.0.1"],"argvBytes":"L2hvbWUvY2h1bmcyazUvLmxvY2FsL29wdC9wb3N0Z3Jlc3FsLTE4LjQvdXNyL2xpYi9wb3N0Z3Jlc3FsLzE4L2Jpbi9wb3N0Z3JlcwAtRAAvaG9tZS9jaHVuZzJrNS8ubG9jYWwvc3RhdGUvZGFvLWJ1ZGdldC1pc3N1ZTQwLWxpZmVjeWNsZS1pc3N1ZTQwLWxpZmVjeWNsZS0wMS9ydW5zLzIwMjYxMTI5VDA0MjQwNlotY2I1ZTJiZmUyMDBmL3Bvc3RncmVzL2RhdGEALWgAMTI3LjAuMC4xAC1wADU1NDMyAC1rAC90bXAvZGFvLWJlMDktMjAyNjExMjlUMDQyNDA2Wi1jYjVlMmJmZTIwMGYtcGcALWMAbGlzdGVuX2FkZHJlc3Nlcz0xMjcuMC4wLjEA","bootId":"bbd7d77c-cdee-4bbb-9b56-d9ee04226dee","marker":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/postgres/data","parentStartTicks":"27548"}
+Isolated PostgreSQL started at 127.0.0.1:55432; data directory: /home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/postgres/data
+Applied migration 001_initial.sql
+Applied migration 002_be03.sql
+Applied migration 003_be04.sql
+Applied migration 004_be05_api.sql
+Applied migration 005_be07.sql
+Anvil starting with PID 3671; log: /home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/logs/anvil.log
+{"version":1,"root":"/home/chung2k5/dao-budget-issue40-runtime-7526e04","stateRoot":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01","runDir":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f","runId":"20261129T042406Z-cb5e2bfe200f","pgdata":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/postgres/data","label":"anvil","pid":3671,"parentPid":3253,"startTicks":"334566","executable":"/home/chung2k5/.local/opt/foundry-v1.8.5/bin/anvil","argv":["be09-anvil-20261129T042406Z-cb5e2bfe200f","--host","127.0.0.1","--port","28545","--chain-id","31337","--hardfork","osaka","--timestamp","1800000000","--silent"],"argvBytes":"YmUwOS1hbnZpbC0yMDI2MTEyOVQwNDI0MDZaLWNiNWUyYmZlMjAwZgAtLWhvc3QAMTI3LjAuMC4xAC0tcG9ydAAyODU0NQAtLWNoYWluLWlkADMxMzM3AC0taGFyZGZvcmsAb3Nha2EALS10aW1lc3RhbXAAMTgwMDAwMDAwMAAtLXNpbGVudAA=","bootId":"bbd7d77c-cdee-4bbb-9b56-d9ee04226dee","marker":"be09-anvil-20261129T042406Z-cb5e2bfe200f","parentStartTicks":"331429"}
+Owned service ready
+Deployment manifest, receipts, source/compiler/ABI hashes and role evidence: /home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/public/manifest.json
+Validated chain 31337 at block 19; bootstrap roles removed before Treasury funding.
+{
+  "manifest": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/public/manifest.json",
+  "stage": "final",
+  "height": "19",
+  "blockHash": "0x7c25a7fe2d168968356bf21c01b8e17c5b32d75690b5671f4561448f74b98a83",
+  "timestamp": "1800000004",
+  "chainId": "31337",
+  "sourceCommit": "7526e045753707599e98d08d69f1b64380027291",
+  "config": {
+    "proposalThreshold": "50000000000000000000",
+    "quorumNumerator": "20",
+    "quorumDenominator": "100",
+    "votingDelay": "60",
+    "votingPeriod": "300",
+    "minDelay": "120",
+    "clockMode": "mode=timestamp",
+    "govSupply": "1000000000000000000000",
+    "budSupply": "20000000000000000000000",
+    "treasurySeed": "10000000000000000000000"
+  },
+  "identities": {
+    "GOV": {
+      "address": "0x0116686E2291dbd5e317F47faDBFb43B599786Ef",
+      "deploymentBlock": "1",
+      "transactionHash": "0x517a91d1d9695a80d3a06de6b341a93d9bf2ef3fc957d54a272a009e9125e543",
+      "runtimeSha256": "b4335ef0b627c9ef43a0675543e7aa2306823b6d8cd96148d5d6070482d4ca33",
+      "normalizedRuntimeSha256": "4288884dbcf273ec62803c388ca8de32c194a052fc164239ab128c82089fcd29",
+      "abiSha256": "c68b32dce2c0d1fb6c417f33a4321f4a75c353815d93e3d2c30f058a49a6956b"
+    },
+    "BUD": {
+      "address": "0x9bAaB117304f7D6517048e371025dB8f89a8DbE5",
+      "deploymentBlock": "2",
+      "transactionHash": "0x7bb076d05b4dc62337ab8258bef994fed95ff4219c16aa31f4ba30dacb4f351c",
+      "runtimeSha256": "1e6e091d233ad069b938ad71e87dbd1738e343625d37ba2fc116ae1e4df095cb",
+      "normalizedRuntimeSha256": "1e6e091d233ad069b938ad71e87dbd1738e343625d37ba2fc116ae1e4df095cb",
+      "abiSha256": "91fb9d8c3c8a8d2fe89a61a0180b43660470f624f7f6910e744de956a26f4dc8"
+    },
+    "Treasury": {
+      "address": "0x1Eb835EB7BEEEE9E6bbFe08F16a2d2eF668204bd",
+      "deploymentBlock": "3",
+      "transactionHash": "0x06ef9261acfefbce0b7bc026c2fa806e6859572a2a665d3a62526d19949c97ad",
+      "runtimeSha256": "e2f42f862585834650b2df672e4ea56db6a377cd48a0d0e0310d7e84ca56f5a6",
+      "normalizedRuntimeSha256": "5d54f627d935a4d2d963e1402f06eb3921dee859d7a5a18c975efc19e311e0b7",
+      "abiSha256": "e06071647de5758c4e3613643b58b013e3d60c30b1b94561ae4a32f7e99f774b"
+    },
+    "Timelock": {
+      "address": "0x31A65C6d4EB07ad51E7afc890aC3b7bE84dF2Ead",
+      "deploymentBlock": "4",
+      "transactionHash": "0xdf43ae1d251238b0d6a9315e44514ba35c842cd2b412846dd96c1ee066384fd4",
+      "runtimeSha256": "c4f345c1bb4a3b08056f2316fb50f4f7ee286cd12926ae335897ee0106d3aa91",
+      "normalizedRuntimeSha256": "c4f345c1bb4a3b08056f2316fb50f4f7ee286cd12926ae335897ee0106d3aa91",
+      "abiSha256": "c77a58372f17bc25ec5eae09676e5f5349b5cc429708cb6a9361f35e1ff494aa"
+    },
+    "Governor": {
+      "address": "0x2706A171ECb68E0038378D40Dd1d136361d0cB7d",
+      "deploymentBlock": "5",
+      "transactionHash": "0x68dcf82ac353f97a580d91e00baa61cb654cb8b2471760ab27a6dc1a94cb5f6f",
+      "runtimeSha256": "5d6d7ba79fc7d417d88fa079a78e5f678db9b8cabf9dd988d9b3d2e145d2d1ad",
+      "normalizedRuntimeSha256": "fb39ae95eefc75df6af17dcfbd3e5559ebc64c8df5e71034c2cbb8bf55857805",
+      "abiSha256": "40a0ad2f5a2eaa409e60888225b435565e85909131481e17364c641f92af3752"
+    }
+  },
+  "roles": {
+    "Treasury": {
+      "fromBlock": "3",
+      "toBlock": "19",
+      "eventCount": 4,
+      "roles": [
+        {
+          "role": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "adminRole": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "holders": [
+            "0x31a65c6d4eb07ad51e7afc890ac3b7be84df2ead"
+          ],
+          "checkedCandidates": [
+            "0x0000000000000000000000000000000000000000",
+            "0x0116686e2291dbd5e317f47fadbfb43b599786ef",
+            "0x14dc79964da2c08b23698b3d3cc7ca32193d9955",
+            "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+            "0x1eb835eb7beeee9e6bbfe08f16a2d2ef668204bd",
+            "0x23618e81e3f5cdf7f54c3d65f7fbc0abf5b21e8f",
+            "0x2706a171ecb68e0038378d40dd1d136361d0cb7d",
+            "0x31a65c6d4eb07ad51e7afc890ac3b7be84df2ead",
+            "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+            "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+            "0x976ea74026e726554db657fa54763abd0c3a0aa9",
+            "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc",
+            "0x9baab117304f7d6517048e371025db8f89a8dbe5",
+            "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+          ]
+        },
+        {
+          "role": "0x7434c6f201a551bfd17336985361933e0c4935b520dac8a49d937b325f7d5c0a",
+          "adminRole": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "holders": [
+            "0x31a65c6d4eb07ad51e7afc890ac3b7be84df2ead"
+          ],
+          "checkedCandidates": [
+            "0x0000000000000000000000000000000000000000",
+            "0x0116686e2291dbd5e317f47fadbfb43b599786ef",
+            "0x14dc79964da2c08b23698b3d3cc7ca32193d9955",
+            "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+            "0x1eb835eb7beeee9e6bbfe08f16a2d2ef668204bd",
+            "0x23618e81e3f5cdf7f54c3d65f7fbc0abf5b21e8f",
+            "0x2706a171ecb68e0038378d40dd1d136361d0cb7d",
+            "0x31a65c6d4eb07ad51e7afc890ac3b7be84df2ead",
+            "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+            "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+            "0x976ea74026e726554db657fa54763abd0c3a0aa9",
+            "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc",
+            "0x9baab117304f7d6517048e371025db8f89a8dbe5",
+            "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+          ]
+        }
+      ]
+    },
+    "Timelock": {
+      "fromBlock": "4",
+      "toBlock": "19",
+      "eventCount": 6,
+      "roles": [
+        {
+          "role": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "adminRole": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "holders": [
+            "0x31a65c6d4eb07ad51e7afc890ac3b7be84df2ead"
+          ],
+          "checkedCandidates": [
+            "0x0000000000000000000000000000000000000000",
+            "0x0116686e2291dbd5e317f47fadbfb43b599786ef",
+            "0x14dc79964da2c08b23698b3d3cc7ca32193d9955",
+            "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+            "0x1eb835eb7beeee9e6bbfe08f16a2d2ef668204bd",
+            "0x23618e81e3f5cdf7f54c3d65f7fbc0abf5b21e8f",
+            "0x2706a171ecb68e0038378d40dd1d136361d0cb7d",
+            "0x31a65c6d4eb07ad51e7afc890ac3b7be84df2ead",
+            "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+            "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+            "0x976ea74026e726554db657fa54763abd0c3a0aa9",
+            "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc",
+            "0x9baab117304f7d6517048e371025db8f89a8dbe5",
+            "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+          ]
+        },
+        {
+          "role": "0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1",
+          "adminRole": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "holders": [
+            "0x2706a171ecb68e0038378d40dd1d136361d0cb7d"
+          ],
+          "checkedCandidates": [
+            "0x0000000000000000000000000000000000000000",
+            "0x0116686e2291dbd5e317f47fadbfb43b599786ef",
+            "0x14dc79964da2c08b23698b3d3cc7ca32193d9955",
+            "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+            "0x1eb835eb7beeee9e6bbfe08f16a2d2ef668204bd",
+            "0x23618e81e3f5cdf7f54c3d65f7fbc0abf5b21e8f",
+            "0x2706a171ecb68e0038378d40dd1d136361d0cb7d",
+            "0x31a65c6d4eb07ad51e7afc890ac3b7be84df2ead",
+            "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+            "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+            "0x976ea74026e726554db657fa54763abd0c3a0aa9",
+            "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc",
+            "0x9baab117304f7d6517048e371025db8f89a8dbe5",
+            "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+          ]
+        },
+        {
+          "role": "0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63",
+          "adminRole": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "holders": [
+            "0x2706a171ecb68e0038378d40dd1d136361d0cb7d"
+          ],
+          "checkedCandidates": [
+            "0x0000000000000000000000000000000000000000",
+            "0x0116686e2291dbd5e317f47fadbfb43b599786ef",
+            "0x14dc79964da2c08b23698b3d3cc7ca32193d9955",
+            "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+            "0x1eb835eb7beeee9e6bbfe08f16a2d2ef668204bd",
+            "0x23618e81e3f5cdf7f54c3d65f7fbc0abf5b21e8f",
+            "0x2706a171ecb68e0038378d40dd1d136361d0cb7d",
+            "0x31a65c6d4eb07ad51e7afc890ac3b7be84df2ead",
+            "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+            "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+            "0x976ea74026e726554db657fa54763abd0c3a0aa9",
+            "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc",
+            "0x9baab117304f7d6517048e371025db8f89a8dbe5",
+            "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+          ]
+        },
+        {
+          "role": "0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783",
+          "adminRole": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "holders": [
+            "0x2706a171ecb68e0038378d40dd1d136361d0cb7d"
+          ],
+          "checkedCandidates": [
+            "0x0000000000000000000000000000000000000000",
+            "0x0116686e2291dbd5e317f47fadbfb43b599786ef",
+            "0x14dc79964da2c08b23698b3d3cc7ca32193d9955",
+            "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+            "0x1eb835eb7beeee9e6bbfe08f16a2d2ef668204bd",
+            "0x23618e81e3f5cdf7f54c3d65f7fbc0abf5b21e8f",
+            "0x2706a171ecb68e0038378d40dd1d136361d0cb7d",
+            "0x31a65c6d4eb07ad51e7afc890ac3b7be84df2ead",
+            "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+            "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+            "0x976ea74026e726554db657fa54763abd0c3a0aa9",
+            "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc",
+            "0x9baab117304f7d6517048e371025db8f89a8dbe5",
+            "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+          ]
+        }
+      ]
+    }
+  },
+  "operations": {
+    "policy": "No operation event through initial funding; later direct Governor batch actions reconciled with canonical receipts and pinned Timelock state",
+    "fromBlock": "4",
+    "toBlock": "19",
+    "blockHash": "0x7c25a7fe2d168968356bf21c01b8e17c5b32d75690b5671f4561448f74b98a83",
+    "bootstrapThrough": "19",
+    "eventCount": 0,
+    "operations": []
+  },
+  "canonicalEvidence": {
+    "fromBlock": "1",
+    "blocks": 19,
+    "receipts": 17
+  }
+}
+{"status":"PASS","proposalId":"85033959057062009095055709644487027886063896898440812188508422353819508755887","finalBlock":{"number":"26","hash":"0x9a180581e5032e2f27c020c3a48987644ba169de9bcb35145839273cd2c30970","timestamp":"1800000487"},"report":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/reports/governance-seed.json"}
+{"status":"PASS","deploymentName":"be09-local-20261129T042406Z-dcbcad5c4700","deploymentId":"1","sourceCommit":"7526e045753707599e98d08d69f1b64380027291","rpcUrl":"http://127.0.0.1:28545"}
+{"version":1,"root":"/home/chung2k5/dao-budget-issue40-runtime-7526e04","stateRoot":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01","runDir":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f","runId":"20261129T042406Z-cb5e2bfe200f","pgdata":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/postgres/data","label":"worker","pid":3851,"parentPid":763,"startTicks":"335196","executable":"/home/chung2k5/.local/opt/node-v24.15.0-linux-x64/bin/node","argv":["/home/chung2k5/.local/opt/node-v24.15.0-linux-x64/bin/node","--env-file=/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/worker.env","--import","tsx","/home/chung2k5/dao-budget-issue40-runtime-7526e04/indexer/cli.ts","--config","/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/indexer-config.json","--worker"],"argvBytes":"L2hvbWUvY2h1bmcyazUvLmxvY2FsL29wdC9ub2RlLXYyNC4xNS4wLWxpbnV4LXg2NC9iaW4vbm9kZQAtLWVudi1maWxlPS9ob21lL2NodW5nMms1Ly5sb2NhbC9zdGF0ZS9kYW8tYnVkZ2V0LWlzc3VlNDAtbGlmZWN5Y2xlLWlzc3VlNDAtbGlmZWN5Y2xlLTAxL3J1bnMvMjAyNjExMjlUMDQyNDA2Wi1jYjVlMmJmZTIwMGYvd29ya2VyLmVudgAtLWltcG9ydAB0c3gAL2hvbWUvY2h1bmcyazUvZGFvLWJ1ZGdldC1pc3N1ZTQwLXJ1bnRpbWUtNzUyNmUwNC9pbmRleGVyL2NsaS50cwAtLWNvbmZpZwAvaG9tZS9jaHVuZzJrNS8ubG9jYWwvc3RhdGUvZGFvLWJ1ZGdldC1pc3N1ZTQwLWxpZmVjeWNsZS1pc3N1ZTQwLWxpZmVjeWNsZS0wMS9ydW5zLzIwMjYxMTI5VDA0MjQwNlotY2I1ZTJiZmUyMDBmL2luZGV4ZXItY29uZmlnLmpzb24ALS13b3JrZXIA","bootId":"bbd7d77c-cdee-4bbb-9b56-d9ee04226dee","marker":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/indexer-config.json","parentStartTicks":"27548"}
+Indexer worker started with PID 3851; log: /home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/logs/worker.log
+{"version":1,"root":"/home/chung2k5/dao-budget-issue40-runtime-7526e04","stateRoot":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01","runDir":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f","runId":"20261129T042406Z-cb5e2bfe200f","pgdata":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/postgres/data","label":"api","pid":3874,"parentPid":763,"startTicks":"335202","executable":"/home/chung2k5/.local/opt/node-v24.15.0-linux-x64/bin/node","argv":["/home/chung2k5/.local/opt/node-v24.15.0-linux-x64/bin/node","--env-file=/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/runtime.env","--import","tsx","/home/chung2k5/dao-budget-issue40-runtime-7526e04/indexer/api/main.ts"],"argvBytes":"L2hvbWUvY2h1bmcyazUvLmxvY2FsL29wdC9ub2RlLXYyNC4xNS4wLWxpbnV4LXg2NC9iaW4vbm9kZQAtLWVudi1maWxlPS9ob21lL2NodW5nMms1Ly5sb2NhbC9zdGF0ZS9kYW8tYnVkZ2V0LWlzc3VlNDAtbGlmZWN5Y2xlLWlzc3VlNDAtbGlmZWN5Y2xlLTAxL3J1bnMvMjAyNjExMjlUMDQyNDA2Wi1jYjVlMmJmZTIwMGYvcnVudGltZS5lbnYALS1pbXBvcnQAdHN4AC9ob21lL2NodW5nMms1L2Rhby1idWRnZXQtaXNzdWU0MC1ydW50aW1lLTc1MjZlMDQvaW5kZXhlci9hcGkvbWFpbi50cwA=","bootId":"bbd7d77c-cdee-4bbb-9b56-d9ee04226dee","marker":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/runtime.env","parentStartTicks":"27548"}
+HTTP API started with PID 3874; log: /home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/logs/api.log
+Owned service ready
+{"version":1,"root":"/home/chung2k5/dao-budget-issue40-runtime-7526e04","stateRoot":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01","runDir":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f","runId":"20261129T042406Z-cb5e2bfe200f","pgdata":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/postgres/data","label":"frontend","pid":3954,"parentPid":763,"startTicks":"335292","executable":"/home/chung2k5/.local/opt/node-v24.15.0-linux-x64/bin/node","argv":["/home/chung2k5/.local/opt/node-v24.15.0-linux-x64/bin/node","--env-file=/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/frontend.env","/home/chung2k5/dao-budget-issue40-runtime-7526e04/frontend/node_modules/vite/bin/vite.js","/home/chung2k5/dao-budget-issue40-runtime-7526e04/frontend","--host","127.0.0.1","--port","5173","--strictPort"],"argvBytes":"L2hvbWUvY2h1bmcyazUvLmxvY2FsL29wdC9ub2RlLXYyNC4xNS4wLWxpbnV4LXg2NC9iaW4vbm9kZQAtLWVudi1maWxlPS9ob21lL2NodW5nMms1Ly5sb2NhbC9zdGF0ZS9kYW8tYnVkZ2V0LWlzc3VlNDAtbGlmZWN5Y2xlLWlzc3VlNDAtbGlmZWN5Y2xlLTAxL3J1bnMvMjAyNjExMjlUMDQyNDA2Wi1jYjVlMmJmZTIwMGYvZnJvbnRlbmQuZW52AC9ob21lL2NodW5nMms1L2Rhby1idWRnZXQtaXNzdWU0MC1ydW50aW1lLTc1MjZlMDQvZnJvbnRlbmQvbm9kZV9tb2R1bGVzL3ZpdGUvYmluL3ZpdGUuanMAL2hvbWUvY2h1bmcyazUvZGFvLWJ1ZGdldC1pc3N1ZTQwLXJ1bnRpbWUtNzUyNmUwNC9mcm9udGVuZAAtLWhvc3QAMTI3LjAuMC4xAC0tcG9ydAA1MTczAC0tc3RyaWN0UG9ydAA=","bootId":"bbd7d77c-cdee-4bbb-9b56-d9ee04226dee","marker":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/frontend.env","parentStartTicks":"27548"}
+Frontend Vite started with PID 3954; log: /home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/logs/frontend.log
+Owned service ready
+BE09 local services running: RPC http://127.0.0.1:28545 | API http://127.0.0.1:3300 | Frontend http://127.0.0.1:5173
+Deployment: be09-local-20261129T042406Z-dcbcad5c4700; PIDs: PostgreSQL 3623, Anvil 3671, worker 3851, API 3874, frontend 3954
+Manifest: /home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/public/manifest.json
+Report: /home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/reports/up-report.md
+Logs: /home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/logs/
+Foreground session active for /home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f. Keep this terminal open.
+Use a second terminal for status/verify. Ctrl+C stops this run and preserves data/logs.
+{"version":1,"root":"/home/chung2k5/dao-budget-issue40-runtime-7526e04","stateRoot":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01","runDir":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f","runId":"20261129T042406Z-cb5e2bfe200f","pgdata":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/postgres/data","label":"frontend","pid":3954,"parentPid":763,"startTicks":"335292","executable":"/home/chung2k5/.local/opt/node-v24.15.0-linux-x64/bin/node","argv":["/home/chung2k5/.local/opt/node-v24.15.0-linux-x64/bin/node","--env-file=/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/frontend.env","/home/chung2k5/dao-budget-issue40-runtime-7526e04/frontend/node_modules/vite/bin/vite.js","/home/chung2k5/dao-budget-issue40-runtime-7526e04/frontend","--host","127.0.0.1","--port","5173","--strictPort"],"argvBytes":"L2hvbWUvY2h1bmcyazUvLmxvY2FsL29wdC9ub2RlLXYyNC4xNS4wLWxpbnV4LXg2NC9iaW4vbm9kZQAtLWVudi1maWxlPS9ob21lL2NodW5nMms1Ly5sb2NhbC9zdGF0ZS9kYW8tYnVkZ2V0LWlzc3VlNDAtbGlmZWN5Y2xlLWlzc3VlNDAtbGlmZWN5Y2xlLTAxL3J1bnMvMjAyNjExMjlUMDQyNDA2Wi1jYjVlMmJmZTIwMGYvZnJvbnRlbmQuZW52AC9ob21lL2NodW5nMms1L2Rhby1idWRnZXQtaXNzdWU0MC1ydW50aW1lLTc1MjZlMDQvZnJvbnRlbmQvbm9kZV9tb2R1bGVzL3ZpdGUvYmluL3ZpdGUuanMAL2hvbWUvY2h1bmcyazUvZGFvLWJ1ZGdldC1pc3N1ZTQwLXJ1bnRpbWUtNzUyNmUwNC9mcm9udGVuZAAtLWhvc3QAMTI3LjAuMC4xAC0tcG9ydAA1MTczAC0tc3RyaWN0UG9ydAA=","bootId":"bbd7d77c-cdee-4bbb-9b56-d9ee04226dee","marker":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/frontend.env","parentStartTicks":"27548"}
+Vite: stopped
+{"version":1,"root":"/home/chung2k5/dao-budget-issue40-runtime-7526e04","stateRoot":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01","runDir":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f","runId":"20261129T042406Z-cb5e2bfe200f","pgdata":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/postgres/data","label":"api","pid":3874,"parentPid":763,"startTicks":"335202","executable":"/home/chung2k5/.local/opt/node-v24.15.0-linux-x64/bin/node","argv":["/home/chung2k5/.local/opt/node-v24.15.0-linux-x64/bin/node","--env-file=/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/runtime.env","--import","tsx","/home/chung2k5/dao-budget-issue40-runtime-7526e04/indexer/api/main.ts"],"argvBytes":"L2hvbWUvY2h1bmcyazUvLmxvY2FsL29wdC9ub2RlLXYyNC4xNS4wLWxpbnV4LXg2NC9iaW4vbm9kZQAtLWVudi1maWxlPS9ob21lL2NodW5nMms1Ly5sb2NhbC9zdGF0ZS9kYW8tYnVkZ2V0LWlzc3VlNDAtbGlmZWN5Y2xlLWlzc3VlNDAtbGlmZWN5Y2xlLTAxL3J1bnMvMjAyNjExMjlUMDQyNDA2Wi1jYjVlMmJmZTIwMGYvcnVudGltZS5lbnYALS1pbXBvcnQAdHN4AC9ob21lL2NodW5nMms1L2Rhby1idWRnZXQtaXNzdWU0MC1ydW50aW1lLTc1MjZlMDQvaW5kZXhlci9hcGkvbWFpbi50cwA=","bootId":"bbd7d77c-cdee-4bbb-9b56-d9ee04226dee","marker":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/runtime.env","parentStartTicks":"27548"}
+API: stopped
+{"version":1,"root":"/home/chung2k5/dao-budget-issue40-runtime-7526e04","stateRoot":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01","runDir":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f","runId":"20261129T042406Z-cb5e2bfe200f","pgdata":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/postgres/data","label":"worker","pid":3851,"parentPid":763,"startTicks":"335196","executable":"/home/chung2k5/.local/opt/node-v24.15.0-linux-x64/bin/node","argv":["/home/chung2k5/.local/opt/node-v24.15.0-linux-x64/bin/node","--env-file=/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/worker.env","--import","tsx","/home/chung2k5/dao-budget-issue40-runtime-7526e04/indexer/cli.ts","--config","/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/indexer-config.json","--worker"],"argvBytes":"L2hvbWUvY2h1bmcyazUvLmxvY2FsL29wdC9ub2RlLXYyNC4xNS4wLWxpbnV4LXg2NC9iaW4vbm9kZQAtLWVudi1maWxlPS9ob21lL2NodW5nMms1Ly5sb2NhbC9zdGF0ZS9kYW8tYnVkZ2V0LWlzc3VlNDAtbGlmZWN5Y2xlLWlzc3VlNDAtbGlmZWN5Y2xlLTAxL3J1bnMvMjAyNjExMjlUMDQyNDA2Wi1jYjVlMmJmZTIwMGYvd29ya2VyLmVudgAtLWltcG9ydAB0c3gAL2hvbWUvY2h1bmcyazUvZGFvLWJ1ZGdldC1pc3N1ZTQwLXJ1bnRpbWUtNzUyNmUwNC9pbmRleGVyL2NsaS50cwAtLWNvbmZpZwAvaG9tZS9jaHVuZzJrNS8ubG9jYWwvc3RhdGUvZGFvLWJ1ZGdldC1pc3N1ZTQwLWxpZmVjeWNsZS1pc3N1ZTQwLWxpZmVjeWNsZS0wMS9ydW5zLzIwMjYxMTI5VDA0MjQwNlotY2I1ZTJiZmUyMDBmL2luZGV4ZXItY29uZmlnLmpzb24ALS13b3JrZXIA","bootId":"bbd7d77c-cdee-4bbb-9b56-d9ee04226dee","marker":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/indexer-config.json","parentStartTicks":"27548"}
+Indexer worker: stopped
+{"version":1,"root":"/home/chung2k5/dao-budget-issue40-runtime-7526e04","stateRoot":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01","runDir":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f","runId":"20261129T042406Z-cb5e2bfe200f","pgdata":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/postgres/data","label":"anvil","pid":3671,"parentPid":3253,"startTicks":"334566","executable":"/home/chung2k5/.local/opt/foundry-v1.8.5/bin/anvil","argv":["be09-anvil-20261129T042406Z-cb5e2bfe200f","--host","127.0.0.1","--port","28545","--chain-id","31337","--hardfork","osaka","--timestamp","1800000000","--silent"],"argvBytes":"YmUwOS1hbnZpbC0yMDI2MTEyOVQwNDI0MDZaLWNiNWUyYmZlMjAwZgAtLWhvc3QAMTI3LjAuMC4xAC0tcG9ydAAyODU0NQAtLWNoYWluLWlkADMxMzM3AC0taGFyZGZvcmsAb3Nha2EALS10aW1lc3RhbXAAMTgwMDAwMDAwMAAtLXNpbGVudAA=","bootId":"bbd7d77c-cdee-4bbb-9b56-d9ee04226dee","marker":"be09-anvil-20261129T042406Z-cb5e2bfe200f","parentStartTicks":"331429"}
+Anvil: stopped
+PostgreSQL: stopping authenticated private cluster
+{"version":1,"root":"/home/chung2k5/dao-budget-issue40-runtime-7526e04","stateRoot":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01","runDir":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f","runId":"20261129T042406Z-cb5e2bfe200f","pgdata":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/postgres/data","label":"postgres","pid":3623,"parentPid":763,"startTicks":"334524","executable":"/home/chung2k5/.local/opt/postgresql-18.4/usr/lib/postgresql/18/bin/postgres","argv":["/home/chung2k5/.local/opt/postgresql-18.4/usr/lib/postgresql/18/bin/postgres","-D","/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/postgres/data","-h","127.0.0.1","-p","55432","-k","/tmp/dao-be09-20261129T042406Z-cb5e2bfe200f-pg","-c","listen_addresses=127.0.0.1"],"argvBytes":"L2hvbWUvY2h1bmcyazUvLmxvY2FsL29wdC9wb3N0Z3Jlc3FsLTE4LjQvdXNyL2xpYi9wb3N0Z3Jlc3FsLzE4L2Jpbi9wb3N0Z3JlcwAtRAAvaG9tZS9jaHVuZzJrNS8ubG9jYWwvc3RhdGUvZGFvLWJ1ZGdldC1pc3N1ZTQwLWxpZmVjeWNsZS1pc3N1ZTQwLWxpZmVjeWNsZS0wMS9ydW5zLzIwMjYxMTI5VDA0MjQwNlotY2I1ZTJiZmUyMDBmL3Bvc3RncmVzL2RhdGEALWgAMTI3LjAuMC4xAC1wADU1NDMyAC1rAC90bXAvZGFvLWJlMDktMjAyNjExMjlUMDQyNDA2Wi1jYjVlMmJmZTIwMGYtcGcALWMAbGlzdGVuX2FkZHJlc3Nlcz0xMjcuMC4wLjEA","bootId":"bbd7d77c-cdee-4bbb-9b56-d9ee04226dee","marker":"/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/postgres/data","parentStartTicks":"27548"}
+PostgreSQL: stopped

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "root": "/home/chung2k5/dao-budget-issue40-runtime-7526e04",
+  "stateRoot": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01",
+  "runDir": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f",
+  "runId": "20261129T042406Z-cb5e2bfe200f",
+  "pgdata": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/postgres/data",
+  "label": "frontend",
+  "pid": 3954,
+  "parentPid": 763,
+  "startTicks": "335292",
+  "executable": "/home/chung2k5/.local/opt/node-v24.15.0-linux-x64/bin/node",
+  "argv": [
+    "/home/chung2k5/.local/opt/node-v24.15.0-linux-x64/bin/node",
+    "--env-file=/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/frontend.env",
+    "/home/chung2k5/dao-budget-issue40-runtime-7526e04/frontend/node_modules/vite/bin/vite.js",
+    "/home/chung2k5/dao-budget-issue40-runtime-7526e04/frontend",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "5173",
+    "--strictPort"
+  ],
+  "argvBytes": "L2hvbWUvY2h1bmcyazUvLmxvY2FsL29wdC9ub2RlLXYyNC4xNS4wLWxpbnV4LXg2NC9iaW4vbm9kZQAtLWVudi1maWxlPS9ob21lL2NodW5nMms1Ly5sb2NhbC9zdGF0ZS9kYW8tYnVkZ2V0LWlzc3VlNDAtbGlmZWN5Y2xlLWlzc3VlNDAtbGlmZWN5Y2xlLTAxL3J1bnMvMjAyNjExMjlUMDQyNDA2Wi1jYjVlMmJmZTIwMGYvZnJvbnRlbmQuZW52AC9ob21lL2NodW5nMms1L2Rhby1idWRnZXQtaXNzdWU0MC1ydW50aW1lLTc1MjZlMDQvZnJvbnRlbmQvbm9kZV9tb2R1bGVzL3ZpdGUvYmluL3ZpdGUuanMAL2hvbWUvY2h1bmcyazUvZGFvLWJ1ZGdldC1pc3N1ZTQwLXJ1bnRpbWUtNzUyNmUwNC9mcm9udGVuZAAtLWhvc3QAMTI3LjAuMC4xAC0tcG9ydAA1MTczAC0tc3RyaWN0UG9ydAA=",
+  "bootId": "bbd7d77c-cdee-4bbb-9b56-d9ee04226dee",
+  "marker": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/frontend.env",
+  "parentStartTicks": "27548"
+}

@@ -1,0 +1,120 @@
+{
+  "disposition": "TV3 ACTUAL LIFECYCLE PASS — TV2/TV4 FINAL ACCEPTANCE REQUESTED",
+  "issue": 40,
+  "approved_source_sha": "7526e045753707599e98d08d69f1b64380027291",
+  "approved_source_tree": "0c2e643f4b73fb72023f9a733973343deb83a40e",
+  "configuration_sha256": "c06c8f97e9b7105a992b895f537f71bc13140d36b7250a981e7a99d839533a83",
+  "environment_sha256": "c934d30191c4b7c9c4b829189f00f1564a2dfe1da9ff6962d0529efa4e538d5b",
+  "configuration_reference": "../tv3-issue40-lifecycle-20261129/verified-configuration.json",
+  "preregistration_reference": "../tv3-issue40-lifecycle-20261129/preregistration.json",
+  "owner_digest_ack_reference": "../tv3-issue40-lifecycle-20261129/owner-acknowledgment.json",
+  "execution_grants": {
+    "owner": "https://github.com/SE2026-21-1/dao-budget-simulator/issues/40#issuecomment-7250396617",
+    "tv2": "https://github.com/SE2026-21-1/dao-budget-simulator/issues/40#issuecomment-7250559400"
+  },
+  "attempt_label": "issue40-lifecycle-01",
+  "actual_run_id": "20261129T042406Z-cb5e2bfe200f",
+  "actual_deployment_id": "1",
+  "actual_deployment_name": "be09-local-20261129T042406Z-dcbcad5c4700",
+  "manifest_sha256": "c9b06517c04fd1177494ac2103aaabfb5661d11469291464b78d65fb99af240c",
+  "chain_id": 31337,
+  "confirmations": 2,
+  "canonical_run_directory": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f",
+  "actual_pgdata": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/postgres/data",
+  "actual_socket": "/tmp/dao-be09-20261129T042406Z-cb5e2bfe200f-pg",
+  "controller": "TV3 / Windows Thuc / WSL chung2k5",
+  "window": {
+    "local_start": "2026-11-29T09:00:00+07:00",
+    "local_end": "2026-11-29T12:00:00+07:00",
+    "utc_start": "2026-11-29T02:00:00Z",
+    "utc_end": "2026-11-29T05:00:00Z",
+    "status": "USER-CONFIRMED",
+    "provenance": "User form response: 2026-11-29 09:00 - 12:00 UTC+7"
+  },
+  "final_critical_recheck_utc": "2026-11-29T04:22:36.940747+00:00",
+  "lifecycle_finished_utc": "2026-11-29T04:28:05.614541+00:00",
+  "baseline_windows_process": {
+    "ProcessId": 10384,
+    "ParentProcessId": 5924,
+    "CreationUtc": "2026-11-29T04:23:08.7196180Z",
+    "ExecutablePath": "C:\\Program Files\\nodejs\\node.exe",
+    "CommandLine": "\"C:\\Program Files\\nodejs\\node.exe\" --env-file=D:\\DAO-Issue40-Control\\issue40-lifecycle-01\\frontend-control.env D:\\DAO-Issue40-7526e04\\frontend\\node_modules\\vite\\bin\\vite.js D:\\DAO-Issue40-7526e04\\frontend --host 127.0.0.1 --port 5173 --strictPort"
+  },
+  "restored_windows_process": {
+    "ProcessId": 9684,
+    "ParentProcessId": 16760,
+    "CreationUtc": "2026-11-29T04:27:31.2686860Z",
+    "ExecutablePath": "C:\\Program Files\\nodejs\\node.exe",
+    "CommandLine": "\"C:\\Program Files\\nodejs\\node.exe\" --env-file=D:\\DAO-Issue40-Control\\issue40-lifecycle-01\\frontend-control.env D:\\DAO-Issue40-7526e04\\frontend\\node_modules\\vite\\bin\\vite.js D:\\DAO-Issue40-7526e04\\frontend --host 127.0.0.1 --port 5173 --strictPort"
+  },
+  "baseline_http_status": 200,
+  "restored_http_status": 200,
+  "windows_wsl_rpc_chainid": "0x7a69",
+  "windows_wsl_api_context": {
+    "chainId": "31337",
+    "deploymentId": "be09-local-20261129T042406Z-dcbcad5c4700",
+    "asOfBlock": "24",
+    "asOfBlockHash": "0x1eeb284f2f12e295b5bedd9bd739a56a2c85cc181165af6afcba7b669506600c",
+    "asOfTimestamp": "1800000487",
+    "snapshotRevision": "f5732b24-423a-4679-a755-ee0fecbaf78f",
+    "dataKind": "chain",
+    "sync": {
+      "status": "synced",
+      "headBlock": "26",
+      "confirmedBlock": "24",
+      "indexedBlock": "24",
+      "publicationBlock": "24",
+      "lagBlocks": "0",
+      "lagSeconds": "0",
+      "confirmations": "2",
+      "lastIndexedAt": "2026-11-29T04:25:49.763Z",
+      "lastRpcCheckAt": "2026-11-29T11:25:49.765+07:00",
+      "recoveryStatus": "ready"
+    }
+  },
+  "windows_wsl_api_health": {
+    "status": "degraded",
+    "database": "up",
+    "indexer": "synced",
+    "publication": "ready",
+    "recoveryStatus": "ready",
+    "projectionStatus": "current",
+    "publicationBlock": "24",
+    "projectionLagBlocks": "0",
+    "rawDecodeComplete": false,
+    "rawDecodeIssues": {
+      "unknownTopics": 16,
+      "decodeErrors": 0
+    },
+    "ignoredAncillaryEvents": 16
+  },
+  "governor_receipt_binding": {
+    "transaction_hash": "0x68dcf82ac353f97a580d91e00baa61cb654cb8b2471760ab27a6dc1a94cb5f6f",
+    "contract_address": "0x2706a171ecb68e0038378d40dd1d136361d0cb7d",
+    "status": "0x1"
+  },
+  "actual_foreground_serve_exit": 143,
+  "expected_foreground_serve_exit": 143,
+  "post_shutdown_status_exit": 1,
+  "narrow_down_exit": 0,
+  "windows_control_termination": {
+    "mechanism": "Runbook step7 authenticated exact-PID alternative targeted Stop-Process, not Ctrl+C",
+    "baseline_node_native_exit": -1,
+    "restored_node_native_exit": -1,
+    "baseline_powershell_linux_wait_exit": 255,
+    "restored_powershell_linux_wait_exit": 255
+  },
+  "final_owned_pids_absent": true,
+  "final_candidate_listener_count": 0,
+  "final_shared_task_enabled": false,
+  "retained_private_state": "PGDATA/run/logs/manifest and empty private socket directory retained; no shared data deleted. No PG socket/listener remains.",
+  "protected_resources": "OS-only before/after listener/task/service/route/portproxy observations; no protected endpoint query or shared operation. No assertion of full protected-data hash audit.",
+  "limitations": [
+    "Health status degraded:16 unknown ancillary topics,0 decode errors; publication ready/indexer synced/K2, not rawDecodeComplete.",
+    "Control HTML200 transport only, no wallet/browser/full integration/testnet acceptance.",
+    "Postshutdown status1 is expected refusal on missing dead Anvil /proc identity, not live readiness failure; no postshutdown endpoint probes.",
+    "Initial foreground /proc argv capture was transiently empty during exec; signal withheld until stable PID/PPID/startticks/boot/executable and exact approved argv reauthenticated.",
+    "Evidence parser initially rejected API JSON because CURL_EXIT marker was adjacent to body; original response parsed with raw_decode, no repeated network request."
+  ],
+  "independent_acceptance": "PENDING TV2/TV4; Issue40 not closed; no second attempt."
+}

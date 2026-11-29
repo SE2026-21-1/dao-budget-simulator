@@ -1,0 +1,38 @@
+{
+  "format": "dao-budget-be09-identity-v1",
+  "root": "/home/chung2k5/dao-budget-issue40-runtime-7526e04",
+  "stateRoot": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01",
+  "runDir": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f",
+  "runId": "20261129T042406Z-cb5e2bfe200f",
+  "pgdata": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/postgres/data",
+  "scope": "issue40",
+  "rpcUrl": "http://127.0.0.1:28545",
+  "urls": {
+    "rpc": "http://127.0.0.1:28545",
+    "api": "http://127.0.0.1:3300",
+    "frontend": "http://127.0.0.1:5173"
+  },
+  "databaseUrl": "postgresql://be09@127.0.0.1:55432/dao_budget_be09",
+  "sourceCommit": "7526e045753707599e98d08d69f1b64380027291",
+  "sourceTree": "0c2e643f4b73fb72023f9a733973343deb83a40e",
+  "source": {
+    "sourceCommit": "7526e045753707599e98d08d69f1b64380027291",
+    "sha256": {
+      "scripts/be09-local.sh": "fc210f4efec3ddf6e7c86781cd3d431e14b654160dd6b98b3cb717a9f6f3efcd",
+      "scripts/be09-seed.mjs": "b68a2488572bc053adc1bffaf3c255064ca1fb8e24206c9664252f8d43b2094c",
+      "scripts/be09-register.mjs": "d15e6bed9cdd7be4ef196dcc2c36b434c12f46e6d559a60226d9a6d63c3b12f2",
+      "scripts/be09-diagnose.mjs": "755cff9f4579103afe7ec8f9fc1056b630268d499e7e51d2544c5d58220fc343",
+      "scripts/be09-verify.mjs": "0fc2c3d71b643eaf44d767f41d87ef416fb56ff18384d9554694158dbf82dcfc",
+      "scripts/be09-live-test.mjs": "078f2b99e4f7bd87b4bc5e635fefcb18e2e525f5832a0c54d63bb947ed5c85f8",
+      "scripts/be09-provenance.mjs": "6a0c22ea884be39ae746a4eb85ce17c5e077717d53890d0fcf5db59a29d9df2a",
+      "scripts/be09-rpc.mjs": "94a98f7c5a65297ee0044e2f0f27b4806c4e91c62775faab6b49c1e8c6851f59",
+      "scripts/be09-safety.mjs": "3e5e580b82246835d6c63fb325478e259f93e7606f725172647235bb623318ed",
+      "scripts/be09-metadata.mjs": "8f5bc42618bb0262952ffdfa6fab82c0ec18aa65abf817f5da10113a0baa244f",
+      "scripts/be09-readiness.mjs": "e908ecf0265179c53167cc94247cfe59729e04ffbe5cea1421936e53069bdfda"
+    }
+  },
+  "workingSource": {
+    "diffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "status": ""
+  }
+}

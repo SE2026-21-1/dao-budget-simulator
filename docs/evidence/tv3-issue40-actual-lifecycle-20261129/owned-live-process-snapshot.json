@@ -1,0 +1,114 @@
+{
+  "frontend": {
+    "pid": 3954,
+    "stat": "3954 (MainThread) S 763 3253 3253 0 -1 4194304 63727 0 0 0 180 56 0 0 20 0 33 0 335292 13297258496 140558 18446744073709551615 7532544 50333345 140720674496560 0 0 0 0 4096 1937829431 0 0 0 17 2 0 0 0 0 0 108983808 109171968 336089088 140720674502804 140720674503190 140720674503190 140720674504637 0\n",
+    "exe": "/home/chung2k5/.local/opt/node-v24.15.0-linux-x64/bin/node",
+    "argv": [
+      "/home/chung2k5/.local/opt/node-v24.15.0-linux-x64/bin/node",
+      "--env-file=/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/frontend.env",
+      "/home/chung2k5/dao-budget-issue40-runtime-7526e04/frontend/node_modules/vite/bin/vite.js",
+      "/home/chung2k5/dao-budget-issue40-runtime-7526e04/frontend",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "5173",
+      "--strictPort"
+    ],
+    "socket_fds": {
+      "20": "socket:[12106]"
+    },
+    "boot_id": "bbd7d77c-cdee-4bbb-9b56-d9ee04226dee"
+  },
+  "api": {
+    "pid": 3874,
+    "stat": "3874 (MainThread) S 763 3253 3253 0 -1 4194304 21111 0 0 0 78 9 0 0 20 0 12 0 335202 19430850560 29553 18446744073709551615 7532544 50333345 140722094464816 0 0 0 0 16781312 83458 0 0 0 17 2 0 0 0 0 0 108983808 109171968 307671040 140722094471424 140722094471702 140722094471702 140722094473149 0\n",
+    "exe": "/home/chung2k5/.local/opt/node-v24.15.0-linux-x64/bin/node",
+    "argv": [
+      "/home/chung2k5/.local/opt/node-v24.15.0-linux-x64/bin/node",
+      "--env-file=/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/runtime.env",
+      "--import",
+      "tsx",
+      "/home/chung2k5/dao-budget-issue40-runtime-7526e04/indexer/api/main.ts"
+    ],
+    "socket_fds": {
+      "29": "socket:[16652]",
+      "31": "socket:[16654]",
+      "33": "socket:[16661]"
+    },
+    "boot_id": "bbd7d77c-cdee-4bbb-9b56-d9ee04226dee"
+  },
+  "worker": {
+    "pid": 3851,
+    "stat": "3851 (MainThread) S 763 3253 3253 0 -1 4194304 61829 0 0 0 656 76 0 0 20 0 12 0 335196 28169412608 59019 18446744073709551615 7532544 50333345 140722233720320 0 0 0 0 16781312 83458 0 0 0 17 3 0 0 0 0 0 108983808 109171968 680730624 140722233722991 140722233723414 140722233723414 140722233724861 0\n",
+    "exe": "/home/chung2k5/.local/opt/node-v24.15.0-linux-x64/bin/node",
+    "argv": [
+      "/home/chung2k5/.local/opt/node-v24.15.0-linux-x64/bin/node",
+      "--env-file=/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/worker.env",
+      "--import",
+      "tsx",
+      "/home/chung2k5/dao-budget-issue40-runtime-7526e04/indexer/cli.ts",
+      "--config",
+      "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/indexer-config.json",
+      "--worker"
+    ],
+    "socket_fds": {
+      "21": "socket:[10139]",
+      "22": "socket:[10138]",
+      "29": "socket:[11063]",
+      "30": "socket:[10140]",
+      "31": "socket:[11065]"
+    },
+    "boot_id": "bbd7d77c-cdee-4bbb-9b56-d9ee04226dee"
+  },
+  "postgres": {
+    "pid": 3623,
+    "stat": "3623 (postgres) S 763 3623 3623 0 -1 4194304 4673 18517 0 0 0 2 9 10 20 0 1 0 334524 230133760 8124 18446744073709551615 97905366310912 97905373643873 140726020590800 0 0 0 4194304 19935232 84487 1 0 0 17 6 0 0 0 0 0 97905376734960 97905376992722 97905922572288 140726020592085 140726020592394 140726020592394 140726020595627 0\n",
+    "exe": "/home/chung2k5/.local/opt/postgresql-18.4/usr/lib/postgresql/18/bin/postgres",
+    "argv": [
+      "/home/chung2k5/.local/opt/postgresql-18.4/usr/lib/postgresql/18/bin/postgres",
+      "-D",
+      "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/postgres/data",
+      "-h",
+      "127.0.0.1",
+      "-p",
+      "55432",
+      "-k",
+      "/tmp/dao-be09-20261129T042406Z-cb5e2bfe200f-pg",
+      "-c",
+      "listen_addresses=127.0.0.1"
+    ],
+    "socket_fds": {
+      "6": "socket:[13624]",
+      "7": "socket:[13625]"
+    },
+    "boot_id": "bbd7d77c-cdee-4bbb-9b56-d9ee04226dee"
+  },
+  "anvil": {
+    "pid": 3671,
+    "stat": "3671 (anvil) S 3253 3253 3253 0 -1 4194304 4947 0 0 0 59 39 0 0 20 0 11 0 334566 791547904 8736 18446744073709551615 94298952209408 94298983940640 140721175812016 0 0 0 0 4100 17475 0 0 0 17 2 0 0 0 0 0 94298985111376 94298985193336 94299744677888 140721175819147 140721175819284 140721175819284 140721175822277 0\n",
+    "exe": "/home/chung2k5/.local/opt/foundry-v1.8.5/bin/anvil",
+    "argv": [
+      "be09-anvil-20261129T042406Z-cb5e2bfe200f",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "28545",
+      "--chain-id",
+      "31337",
+      "--hardfork",
+      "osaka",
+      "--timestamp",
+      "1800000000",
+      "--silent"
+    ],
+    "socket_fds": {
+      "6": "socket:[11941]",
+      "7": "socket:[11942]",
+      "8": "socket:[11941]",
+      "9": "socket:[10061]",
+      "10": "socket:[15971]",
+      "11": "socket:[15973]"
+    },
+    "boot_id": "bbd7d77c-cdee-4bbb-9b56-d9ee04226dee"
+  }
+}

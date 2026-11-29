@@ -1,0 +1,23 @@
+{
+  "label": "Actual foreground serve termination and direct wait exit",
+  "utc_signal": "2026-11-29T04:26:57.991255+00:00",
+  "utc_wait_return": "2026-11-29T04:26:59.158886+00:00",
+  "signal": "SIGTERM",
+  "exact_pid": 3253,
+  "revalidated_process_identity": {
+    "pid": 3253,
+    "stat": "3253 (bash) S 1651 3253 3253 0 -1 4194304 8577 1062098 1 31 2 5 4159 1278 20 0 1 0 331429 6000640 1155 18446744073709551615 98727720804352 98727721863585 140726317820688 0 0 0 65536 4 1132560123 1 0 0 17 5 0 0 0 0 0 98727722092784 98727722141832 98728722690048 140726317827501 140726317827584 140726317827584 140726317830122 0\n",
+    "exe": "/usr/bin/bash",
+    "argv": [
+      "bash",
+      "/home/chung2k5/dao-budget-issue40-runtime-7526e04/scripts/be09-local.sh",
+      "serve"
+    ],
+    "socket_fds": {},
+    "boot_id": "bbd7d77c-cdee-4bbb-9b56-d9ee04226dee"
+  },
+  "actual_direct_bash_wait_exit": 143,
+  "expected_exit": 143,
+  "criterion": "Exact command_serve TERM trap exits143; EXIT trap authenticated cleanup. Actual Popen.wait on Bash serve, not tee/kill/down/wrapper.",
+  "pass": true
+}

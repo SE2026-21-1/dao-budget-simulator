@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "root": "/home/chung2k5/dao-budget-issue40-runtime-7526e04",
+  "stateRoot": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01",
+  "runDir": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f",
+  "runId": "20261129T042406Z-cb5e2bfe200f",
+  "pgdata": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/postgres/data",
+  "label": "worker",
+  "pid": 3851,
+  "parentPid": 763,
+  "startTicks": "335196",
+  "executable": "/home/chung2k5/.local/opt/node-v24.15.0-linux-x64/bin/node",
+  "argv": [
+    "/home/chung2k5/.local/opt/node-v24.15.0-linux-x64/bin/node",
+    "--env-file=/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/worker.env",
+    "--import",
+    "tsx",
+    "/home/chung2k5/dao-budget-issue40-runtime-7526e04/indexer/cli.ts",
+    "--config",
+    "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/indexer-config.json",
+    "--worker"
+  ],
+  "argvBytes": "L2hvbWUvY2h1bmcyazUvLmxvY2FsL29wdC9ub2RlLXYyNC4xNS4wLWxpbnV4LXg2NC9iaW4vbm9kZQAtLWVudi1maWxlPS9ob21lL2NodW5nMms1Ly5sb2NhbC9zdGF0ZS9kYW8tYnVkZ2V0LWlzc3VlNDAtbGlmZWN5Y2xlLWlzc3VlNDAtbGlmZWN5Y2xlLTAxL3J1bnMvMjAyNjExMjlUMDQyNDA2Wi1jYjVlMmJmZTIwMGYvd29ya2VyLmVudgAtLWltcG9ydAB0c3gAL2hvbWUvY2h1bmcyazUvZGFvLWJ1ZGdldC1pc3N1ZTQwLXJ1bnRpbWUtNzUyNmUwNC9pbmRleGVyL2NsaS50cwAtLWNvbmZpZwAvaG9tZS9jaHVuZzJrNS8ubG9jYWwvc3RhdGUvZGFvLWJ1ZGdldC1pc3N1ZTQwLWxpZmVjeWNsZS1pc3N1ZTQwLWxpZmVjeWNsZS0wMS9ydW5zLzIwMjYxMTI5VDA0MjQwNlotY2I1ZTJiZmUyMDBmL2luZGV4ZXItY29uZmlnLmpzb24ALS13b3JrZXIA",
+  "bootId": "bbd7d77c-cdee-4bbb-9b56-d9ee04226dee",
+  "marker": "/home/chung2k5/.local/state/dao-budget-issue40-lifecycle-issue40-lifecycle-01/runs/20261129T042406Z-cb5e2bfe200f/indexer-config.json",
+  "parentStartTicks": "27548"
+}

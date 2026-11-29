@@ -1,0 +1,12 @@
+UTC=2026-11-29T04:25:50.4111523Z
+REQUEST_URL=http://127.0.0.1:3300/api/health?chainId=31337&deploymentId=be09-local-20261129T042406Z-dcbcad5c4700
+HTTP/1.1 200 OK
+content-type: application/json; charset=utf-8
+content-length: 877
+cache-control: no-store
+x-content-type-options: nosniff
+Date: Sun, 29 Nov 2026 04:25:50 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"context":{"chainId":"31337","deploymentId":"be09-local-20261129T042406Z-dcbcad5c4700","asOfBlock":"24","asOfBlockHash":"0x1eeb284f2f12e295b5bedd9bd739a56a2c85cc181165af6afcba7b669506600c","asOfTimestamp":"1800000487","snapshotRevision":"f5732b24-423a-4679-a755-ee0fecbaf78f","dataKind":"chain","sync":{"status":"synced","headBlock":"26","confirmedBlock":"24","indexedBlock":"24","publicationBlock":"24","lagBlocks":"0","lagSeconds":"0","confirmations":"2","lastIndexedAt":"2026-11-29T04:25:49.763Z","lastRpcCheckAt":"2026-11-29T11:25:49.765+07:00","recoveryStatus":"ready"}},"data":{"status":"degraded","database":"up","indexer":"synced","publication":"ready","recoveryStatus":"ready","projectionStatus":"current","publicationBlock":"24","projectionLagBlocks":"0","rawDecodeComplete":false,"rawDecodeIssues":{"unknownTopics":16,"decodeErrors":0},"ignoredAncillaryEvents":16}}CURL_EXIT=0

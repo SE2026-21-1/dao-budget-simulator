@@ -1,0 +1,137 @@
+{
+  "at": "2026-11-29T04:44:59.910748+00:00",
+  "head": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+  "originalApproval": "8838cfd250583d87a608dbcf44c387b37e3dad22",
+  "currentDev": "498fcf5f15fadf38194612d89916ac519e88b59d",
+  "prReportedBase": "f15f19252957d9ca37b424facdbb13afc8da0b05",
+  "ciMerge": "cd4252ed47f42d166b6bce7394f95090c0b6739d",
+  "ciMergeParents": [
+    "a1d574f92763e46efa1df6819f5a7569b290f8cc",
+    "a9f9053926f121bacaf7979e2735ab1bcb47308e"
+  ],
+  "localCurrentIntegrationTree": "aeb930376fa0d1064292d51654e04c3ab170e575",
+  "ciToCurrentIntegrationDelta": [
+    "A\t.github/workflows/sepolia-account-preparation.yml",
+    "A\tdocs/evidence/sc10-account-preparation-20261128/README.md",
+    "A\tdocs/evidence/sc10-account-preparation-20261128/SHA256SUMS",
+    "A\tdocs/evidence/sc10-account-preparation-20261128/execution-logs.json",
+    "A\tdocs/evidence/sc10-account-preparation-20261128/verification.json",
+    "A\tdocs/examples/sepolia-accounts.template.json",
+    "A\tdocs/sepolia-account-preparation.md",
+    "A\tscripts/prepare_sepolia_accounts.mjs",
+    "A\tscripts/sepolia_account_preparation.mjs",
+    "A\tscripts/validate_sepolia_accounts.mjs",
+    "A\ttests/helpers/sepolia-preparation-guard.mjs",
+    "A\ttests/sepolia-account-preparation.test.mjs"
+  ],
+  "commits": [
+    "a9f9053926f121bacaf7979e2735ab1bcb47308e 42d67daef3a320215a0c883f0e78e112bfc09559 docs(evidence): record independent OpenAPI packaging review",
+    "42d67daef3a320215a0c883f0e78e112bfc09559 8838cfd250583d87a608dbcf44c387b37e3dad22 fix(api): package OpenAPI and disable install analytics"
+  ],
+  "remediationChangedFiles": [
+    ".dockerignore",
+    ".gitignore",
+    "docs/api.md",
+    "docs/evidence/tv4-pr65-review-20261129/SHA256SUMS",
+    "docs/evidence/tv4-pr65-review-20261129/audit-all.json",
+    "docs/evidence/tv4-pr65-review-20261129/audit-production.json",
+    "docs/evidence/tv4-pr65-review-20261129/browser-resources.json",
+    "docs/evidence/tv4-pr65-review-20261129/browser.txt",
+    "docs/evidence/tv4-pr65-review-20261129/docker-limit.log",
+    "docs/evidence/tv4-pr65-review-20261129/final-disposition.md",
+    "docs/evidence/tv4-pr65-review-20261129/final-verification.log",
+    "docs/evidence/tv4-pr65-review-20261129/install.log",
+    "docs/evidence/tv4-pr65-review-20261129/new-dependencies.tsv",
+    "docs/evidence/tv4-pr65-review-20261129/production-install.log",
+    "docs/evidence/tv4-pr65-review-20261129/production-smoke.log",
+    "docs/evidence/tv4-pr65-review-20261129/production-tree.log",
+    "docs/evidence/tv4-pr65-review-20261129/review.txt",
+    "docs/evidence/tv4-pr65-review-20261129/smoke.mjs",
+    "docs/evidence/tv4-pr65-review-20261129/swagger.png",
+    "docs/evidence/tv4-pr65-review-20261129/verification.log",
+    "indexer/api/openapi.json",
+    "package.json"
+  ],
+  "unchangedScopes": [
+    "contracts",
+    "shared",
+    "fixtures",
+    "scripts",
+    "database",
+    "tests",
+    "frontend",
+    "deploy",
+    ".github",
+    "package-lock.json",
+    "indexer/api/server.ts",
+    "indexer/api/documentation.ts",
+    "all other indexer files"
+  ],
+  "hashes": {
+    ".dockerignore": "6bdcd890e091b670a2f679faf472886a9519bd88478f73ea1f7b0d9766649c7a",
+    "deploy/Dockerfile.backend": "4b71db247d40455f00aa3d9e0c1a36ac01ac9f725777dd2aef30ab08274e5e83",
+    "docs/api.md": "023b90b18f8a76f3a5b19f485f63a61449ac1ba36e7189c6cb4fd3f2a3453c6b",
+    "indexer/api/documentation.ts": "bacf26516e3395a3220555bfa3053c14990c1fad26d5d7eea61aea3d7d76e31f",
+    "indexer/api/openapi.json": "aff1d4022ecc6ebd4ced69e7e6844fa42592a2341fccdacea2b62f50c9c4707a",
+    "indexer/api/server.ts": "6229a807a0902e4f09ebc3f98630d4083b247b068bc2b265314c8d96db5a4c37",
+    "package-lock.json": "d94981e7893c37325fc636eef749fad984bf163f24d38b6c776644af4af90c68",
+    "package.json": "6305afb34c78b38ac94bd943435077b63382196007dfc331899c26f2662f42c4",
+    "tests/api/contract.mjs": "38d777ffff7218e5724a66fc7a241217ae3d7d600cac092e5bf6608eb316866c",
+    "tests/api/documentation.test.mjs": "6f0781dd7d5e4bb4704a2bb4e1a004756cbc2b10d8be0809500393895b596529",
+    "tests/api/server.test.mjs": "eb9e1f8369099b19a0428cb39d905a2733daa1e233e5006d0242ad3c70a72d13",
+    "tsconfig.build.json": "fb30b3b0c40147dc441087d57595d54bdae5d2d56c43e22d2db57c0bca024636",
+    "tsconfig.json": "e2aba9596967b5b891b18dba78a67d5716e196de97708910e0890f69f7944ec4"
+  },
+  "dependencies": {
+    "swagger-ui-dist": {
+      "version": "5.36.0",
+      "resolved": "https://registry.npmjs.org/swagger-ui-dist/-/swagger-ui-dist-5.36.0.tgz",
+      "integrity": "sha512-Lt6/Kb0gXmLdiabLhvso4VdJP9V7qJWB0zh0gzeXUV3+CMOTzMmvpJRSXN7EAjfwixwmoi9ezDbLHiexC7lA9A==",
+      "license": "Apache-2.0",
+      "hasInstallScript": null,
+      "dependencies": {
+        "@scarf/scarf": "=1.4.0"
+      },
+      "actualScripts": {}
+    },
+    "@scarf/scarf": {
+      "version": "1.4.0",
+      "resolved": "https://registry.npmjs.org/@scarf/scarf/-/scarf-1.4.0.tgz",
+      "integrity": "sha512-xxeapPiUXdZAE3che6f3xogoJPeZgig6omHEy1rIY5WVsB3H2BHNnZH+gHG6x91SCWyQCzWGsuL2Hh3ClO5/qQ==",
+      "license": "Apache-2.0",
+      "hasInstallScript": true,
+      "dependencies": null,
+      "actualScripts": {
+        "postinstall": "node ./report.js",
+        "test": "jest --verbose"
+      }
+    },
+    "esbuild": {
+      "version": "0.28.2",
+      "resolved": "https://registry.npmjs.org/esbuild/-/esbuild-0.28.2.tgz",
+      "integrity": "sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==",
+      "license": "MIT",
+      "hasInstallScript": true,
+      "dependencies": null,
+      "actualScripts": {
+        "postinstall": "node install.js"
+      }
+    },
+    "@scarf/scarf/report.js": {
+      "sha256": "775e47966b6bb269f7d761763add97f063e39f4c4fde1e0f891f4d7e20cddb41",
+      "matchesPreviouslyInspectedHook": true
+    },
+    "esbuild/install.js": {
+      "sha256": "612294e278914443bdcf81cb17f54afec34dbdd2ebd999a6ee187912320cc315",
+      "matchesPreviouslyInspectedHook": true
+    }
+  },
+  "dockerExecutable": null,
+  "fullDeltaWhitespaceExit": 2,
+  "workingTreeClean": true,
+  "compiledSpec": {
+    "semanticEquality": true,
+    "sourceSha256": "aff1d4022ecc6ebd4ced69e7e6844fa42592a2341fccdacea2b62f50c9c4707a",
+    "emittedSha256": "dfd47e51b971a1753de0fe1b0dbda82015d12fe51c50bcc8080a35f54572714b"
+  }
+}

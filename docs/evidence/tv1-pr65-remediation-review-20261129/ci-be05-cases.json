@@ -1,0 +1,97 @@
+{
+  "jobId": 141205273806,
+  "excerpts": [
+    {
+      "line": 131,
+      "text": "2026-11-29T02:51:22.5901963Z HEAD is now at cd4252e Merge a9f9053926f121bacaf7979e2735ab1bcb47308e into a1d574f92763e46efa1df6819f5a7569b290f8cc"
+    },
+    {
+      "line": 175,
+      "text": "2026-11-29T02:51:28.9974623Z [command]/usr/bin/git log -1 --format=%H"
+    },
+    {
+      "line": 176,
+      "text": "2026-11-29T02:51:28.9994126Z cd4252ed47f42d166b6bce7394f95090c0b6739d"
+    },
+    {
+      "line": 280,
+      "text": "2026-11-29T02:51:38.4469134Z > tsc --noEmit"
+    },
+    {
+      "line": 284,
+      "text": "2026-11-29T02:51:40.0488770Z > tsc -p tsconfig.build.json"
+    },
+    {
+      "line": 359,
+      "text": "2026-11-29T02:51:52.2596726Z ✔ six endpoints, exact data types, validation, and financial semantics (571.192745ms)"
+    },
+    {
+      "line": 360,
+      "text": "2026-11-29T02:51:52.2922147Z ✔ verified heartbeat crosses the stale boundary and recovers without changing fixed-H data or cursors (33.123924ms)"
+    },
+    {
+      "line": 361,
+      "text": "2026-11-29T02:51:52.3016893Z ✔ BE07 requires an RPC verification timestamp, not a fresh checkpoint (9.216293ms)"
+    },
+    {
+      "line": 362,
+      "text": "2026-11-29T02:51:52.4324666Z ✔ numeric keyset pages are complete, filters bind cursors, and old H survives publication progress (130.871414ms)"
+    },
+    {
+      "line": 363,
+      "text": "2026-11-29T02:51:52.5158585Z ✔ BE07 gates every data endpoint and cached cursor in recovering/replaying/rebuild_required phases (83.254729ms)"
+    },
+    {
+      "line": 364,
+      "text": "2026-11-29T02:51:52.5926737Z ✔ filter totals, snapshot errors, unavailable publication, rebuild health, and database failure (76.818422ms)"
+    },
+    {
+      "line": 365,
+      "text": "2026-11-29T02:51:52.6530674Z ✔ BE05 on migrations 001–004 derives freshness from checkpoint and retained headers (58.377489ms)"
+    },
+    {
+      "line": 366,
+      "text": "2026-11-29T02:51:52.6676166Z ℹ tests 7"
+    },
+    {
+      "line": 368,
+      "text": "2026-11-29T02:51:52.6676702Z ℹ pass 7"
+    },
+    {
+      "line": 369,
+      "text": "2026-11-29T02:51:52.6676959Z ℹ fail 0"
+    },
+    {
+      "line": 371,
+      "text": "2026-11-29T02:51:52.6677448Z ℹ skipped 0"
+    },
+    {
+      "line": 384,
+      "text": "2026-11-29T02:51:53.4859164Z ✔ serves a valid six-operation contract and local Swagger UI without PostgreSQL (330.659086ms)"
+    },
+    {
+      "line": 385,
+      "text": "2026-11-29T02:51:53.4971395Z ℹ tests 1"
+    },
+    {
+      "line": 387,
+      "text": "2026-11-29T02:51:53.4972073Z ℹ pass 1"
+    },
+    {
+      "line": 388,
+      "text": "2026-11-29T02:51:53.4972402Z ℹ fail 0"
+    },
+    {
+      "line": 390,
+      "text": "2026-11-29T02:51:53.4972877Z ℹ skipped 0"
+    },
+    {
+      "line": 614,
+      "text": "2026-11-29T02:52:03.4007964Z Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 1.89ms (1.71ms CPU time)"
+    },
+    {
+      "line": 616,
+      "text": "2026-11-29T02:52:03.4008741Z Ran 1 test suite in 7.30ms (1.89ms CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)"
+    }
+  ]
+}

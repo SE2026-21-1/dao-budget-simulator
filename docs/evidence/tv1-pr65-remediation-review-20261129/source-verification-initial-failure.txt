@@ -1,0 +1,14 @@
+Initial review-only static verifier invocation (2026-11-29T04:44:41Z):
+python3 /tmp/dao-pr65-remediation/verify_source.py
+Exit 1 at this assertion:
+assert (root/'production/dist/indexer/api/openapi.json').read_bytes()==(cwd/'indexer/api/openapi.json').read_bytes()
+AssertionError
+
+This excerpt records the failed harness assertion; it is not a production test failure.
+Follow-up inspection: source 94287 bytes vs TypeScript-emitted JSON 139965 bytes.
+Source prefix has two-space indentation; compiler-emitted prefix has four-space indentation.
+Parsed JSON deep equality is true. Hashes are separately preserved in verification.json.
+The review verifier now checks semantic equality and preserves distinct source/emitted hashes.
+No production source/test/assertion was changed. The existing production smoke test also
+deep-compares the served JSON against the source. Its console phrase 'JSON bytes' should
+be read as JSON content equality; it does not establish byte-for-byte formatting equality.

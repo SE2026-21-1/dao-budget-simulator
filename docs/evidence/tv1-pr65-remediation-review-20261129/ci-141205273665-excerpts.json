@@ -1,0 +1,151 @@
+{
+  "jobId": 141205273665,
+  "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217656465/job/141205273665",
+  "originalStringLength": 117218,
+  "excerpts": [
+    {
+      "line": 129,
+      "text": "2026-11-29T02:50:52.4191009Z HEAD is now at cd4252e Merge a9f9053926f121bacaf7979e2735ab1bcb47308e into a1d574f92763e46efa1df6819f5a7569b290f8cc"
+    },
+    {
+      "line": 173,
+      "text": "2026-11-29T02:50:55.9227921Z [command]/usr/bin/git log -1 --format=%H"
+    },
+    {
+      "line": 174,
+      "text": "2026-11-29T02:50:55.9246575Z cd4252ed47f42d166b6bce7394f95090c0b6739d"
+    },
+    {
+      "line": 465,
+      "text": "2026-11-29T02:51:10.4735282Z ℹ tests 7"
+    },
+    {
+      "line": 467,
+      "text": "2026-11-29T02:51:10.4735708Z ℹ pass 7"
+    },
+    {
+      "line": 468,
+      "text": "2026-11-29T02:51:10.4736064Z ℹ fail 0"
+    },
+    {
+      "line": 470,
+      "text": "2026-11-29T02:51:10.4736574Z ℹ skipped 0"
+    },
+    {
+      "line": 475,
+      "text": "2026-11-29T02:51:10.4787453Z \u001b[36;1mdocker build --file deploy/Dockerfile.backend --target api --tag dao-api:${GITHUB_SHA} .\u001b[0m"
+    },
+    {
+      "line": 476,
+      "text": "2026-11-29T02:51:10.4787932Z \u001b[36;1mdocker build --file deploy/Dockerfile.backend --target indexer --tag dao-indexer:${GITHUB_SHA} .\u001b[0m"
+    },
+    {
+      "line": 540,
+      "text": "2026-11-29T02:51:16.5543404Z #10 DONE 0.1s"
+    },
+    {
+      "line": 545,
+      "text": "2026-11-29T02:51:16.7145894Z #12 [build 4/9] RUN npm ci --prefix frontend"
+    },
+    {
+      "line": 567,
+      "text": "2026-11-29T02:51:20.8320097Z #15 DONE 0.0s"
+    },
+    {
+      "line": 602,
+      "text": "2026-11-29T02:51:25.2614249Z #18 [frontend 3/4] COPY --from=build /app/frontend/dist ./public"
+    },
+    {
+      "line": 642,
+      "text": "2026-11-29T02:51:25.7318834Z #9 [build 3/7] COPY package.json package-lock.json ./"
+    },
+    {
+      "line": 645,
+      "text": "2026-11-29T02:51:25.7319547Z #10 [dependencies 4/4] RUN npm ci --omit=dev && npm cache clean --force"
+    },
+    {
+      "line": 659,
+      "text": "2026-11-29T02:51:27.5391567Z #10 DONE 1.8s"
+    },
+    {
+      "line": 661,
+      "text": "2026-11-29T02:51:27.5391864Z #11 [build 4/7] RUN npm ci"
+    },
+    {
+      "line": 679,
+      "text": "2026-11-29T02:51:27.5396023Z #13 [build 6/7] COPY indexer ./indexer"
+    },
+    {
+      "line": 688,
+      "text": "2026-11-29T02:51:27.8194720Z #16 [runtime 4/7] COPY package.json ./"
+    },
+    {
+      "line": 694,
+      "text": "2026-11-29T02:51:27.8196828Z #15 0.169 > tsc -p tsconfig.build.json"
+    },
+    {
+      "line": 696,
+      "text": "2026-11-29T02:51:29.0273877Z #15 DONE 1.5s"
+    },
+    {
+      "line": 698,
+      "text": "2026-11-29T02:51:29.2341357Z #17 [runtime 5/7] COPY --from=build /app/dist ./dist"
+    },
+    {
+      "line": 710,
+      "text": "2026-11-29T02:51:29.2475573Z #20 naming to docker.io/library/dao-api:cd4252ed47f42d166b6bce7394f95090c0b6739d done"
+    },
+    {
+      "line": 738,
+      "text": "2026-11-29T02:51:29.5408248Z #8 [build 3/7] COPY package.json package-lock.json ./"
+    },
+    {
+      "line": 741,
+      "text": "2026-11-29T02:51:29.5408790Z #9 [dependencies 4/4] RUN npm ci --omit=dev && npm cache clean --force"
+    },
+    {
+      "line": 744,
+      "text": "2026-11-29T02:51:29.5409312Z #10 [build 4/7] RUN npm ci"
+    },
+    {
+      "line": 750,
+      "text": "2026-11-29T02:51:29.5410467Z #12 [runtime 4/7] COPY package.json ./"
+    },
+    {
+      "line": 765,
+      "text": "2026-11-29T02:51:29.5413058Z #17 [build 6/7] COPY indexer ./indexer"
+    },
+    {
+      "line": 768,
+      "text": "2026-11-29T02:51:29.5413810Z #18 [runtime 5/7] COPY --from=build /app/dist ./dist"
+    },
+    {
+      "line": 777,
+      "text": "2026-11-29T02:51:29.5416248Z #20 naming to docker.io/library/dao-indexer:cd4252ed47f42d166b6bce7394f95090c0b6739d done"
+    },
+    {
+      "line": 1137,
+      "text": "2026-11-29T02:52:02.3004606Z Frontend, API publication, fresh worker and database smoke passed."
+    },
+    {
+      "line": 1160,
+      "text": "2026-11-29T02:52:10.8733956Z Frontend, API publication, fresh worker and database smoke passed."
+    },
+    {
+      "line": 1186,
+      "text": "2026-11-29T02:52:19.2657450Z Frontend, API publication, fresh worker and database smoke passed."
+    },
+    {
+      "line": 1221,
+      "text": "2026-11-29T02:52:40.1412171Z Frontend, API publication, fresh worker and database smoke passed."
+    },
+    {
+      "line": 1253,
+      "text": "2026-11-29T02:52:55.1176899Z Frontend, API publication, fresh worker and database smoke passed."
+    },
+    {
+      "line": 1282,
+      "text": "2026-11-29T02:53:09.0587373Z Frontend, API publication, fresh worker and database smoke passed."
+    }
+  ]
+}

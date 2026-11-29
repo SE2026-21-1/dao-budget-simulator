@@ -1,0 +1,1969 @@
+{
+  "pr": {
+    "head": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+    "reportedBase": "f15f19252957d9ca37b424facdbb13afc8da0b05",
+    "merge": "cd4252ed47f42d166b6bce7394f95090c0b6739d",
+    "mergeable": true,
+    "mergeableState": "clean",
+    "state": "open",
+    "author": "daongocuong"
+  },
+  "dev": "498fcf5f15fadf38194612d89916ac519e88b59d",
+  "runs": [
+    {
+      "id": 46217656410,
+      "name": "Verify public Foundry fallback",
+      "event": "pull_request",
+      "head": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217656410"
+    },
+    {
+      "id": 46217656465,
+      "name": "TV4 CI",
+      "event": "pull_request",
+      "head": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217656465"
+    },
+    {
+      "id": 46217651169,
+      "name": "Verify public Foundry fallback",
+      "event": "push",
+      "head": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217651169"
+    },
+    {
+      "id": 46217651217,
+      "name": "TV4 CI",
+      "event": "push",
+      "head": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217651217"
+    }
+  ],
+  "reviews": [
+    {
+      "id": 6098730888,
+      "author": "nvdungmim",
+      "state": "APPROVED",
+      "commit": "8838cfd250583d87a608dbcf44c387b37e3dad22",
+      "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/65#pullrequestreview-6098730888"
+    },
+    {
+      "id": 6101138650,
+      "author": "dung0611",
+      "state": "COMMENTED",
+      "commit": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/65#pullrequestreview-6101138650"
+    },
+    {
+      "id": 6101173857,
+      "author": "dung0611",
+      "state": "COMMENTED",
+      "commit": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/65#pullrequestreview-6101173857"
+    }
+  ],
+  "threads": [
+    {
+      "id": "PRRT_kwDOU8BATM69FXex",
+      "is_resolved": false,
+      "is_outdated": true,
+      "head_sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "path": "indexer/api/openapi.json",
+      "line": null,
+      "diff_side": "RIGHT",
+      "start_line": null,
+      "start_diff_side": null,
+      "original_line": 35,
+      "original_start_line": null,
+      "resolved_by": null,
+      "comments": [
+        {
+          "id": "PRRC_kwDOU8BATM8AAAABGcqg_g",
+          "database_id": 4727677182,
+          "body": "F65-TV1-01 — P3 Low, non-blocking. The shared sentence also appears at line465 for proposal detail. These two endpoints have no cursor parameter and their existing allowlists return400 INVALID_ARGUMENT when cursor is supplied (independently reproduced). Please remove “or the cursor's snapshot” here and on detail; keep that wording for the three paginated routes. Cross-endpoint pinning should use the asOfBlock/asOfBlockHash pair. No server behavior change requested.",
+          "created_at": "2026-11-28T15:31:09Z",
+          "updated_at": "2026-11-28T15:31:09Z",
+          "author": {
+            "login": "nvdungmim",
+            "name": "nvdungmim",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/u/186406766?v=4",
+            "id": null
+          },
+          "viewer_did_author": true
+        },
+        {
+          "id": "PRRC_kwDOU8BATM8AAAABGes39g",
+          "database_id": 4729812982,
+          "body": "Fixed by42d67daef3a320215a0c883f0e78e112bfc09559, published HEADa9f9053926f121bacaf7979e2735ab1bcb47308e. Summary/detail now explicitly use asOfBlock/asOfBlockHash and do not accept cursors. Exact-head checks finished green (`gh pr checks 65 --watch` exit0). Docker context missing-JSON and default install-analytics findings were also remediated with focused install/build/docs/production-browser evidence in the new packet; TV4 did not self-approve its changes. Please disposition this narrow delta and resolve this original thread if satisfied; no request to rerun accepted governance/API campaigns.",
+          "created_at": "2026-11-29T03:04:01Z",
+          "updated_at": "2026-11-29T03:04:01Z",
+          "author": {
+            "login": "dung0611",
+            "name": "dung0611",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/u/188831805?v=4",
+            "id": null
+          },
+          "viewer_did_author": false
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "Publish tested release image set",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Publish tested release image set",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "BE05 HTTP API and immutable PostgreSQL snapshots",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "be08-release-gate / be08",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Frontend lint and production build",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "BE02 TypeScript and isolated PostgreSQL storage",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "BE06 pinned-H rebuild and normalized compare",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Container build, release validation and Compose smoke",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "BE01 fixtures and PostgreSQL constraints",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "BE04 projection semantics and atomic PostgreSQL publication",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Foundry, governance invariants and live PostgreSQL acceptance",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "BE07 recovery, RPC failures and native database regressions",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Anonymous attestation, extraction and contract gates",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Redirect rules - dao-budget-simulator",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "neutral"
+    },
+    {
+      "name": "Header rules - dao-budget-simulator",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "neutral"
+    },
+    {
+      "name": "Pages changed - dao-budget-simulator",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "neutral"
+    },
+    {
+      "name": "BE07 recovery, RPC failures and native database regressions",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Container build, release validation and Compose smoke",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "be08-release-gate / be08",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "BE06 pinned-H rebuild and normalized compare",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "BE05 HTTP API and immutable PostgreSQL snapshots",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Frontend lint and production build",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "BE04 projection semantics and atomic PostgreSQL publication",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "BE01 fixtures and PostgreSQL constraints",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Foundry, governance invariants and live PostgreSQL acceptance",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "BE02 TypeScript and isolated PostgreSQL storage",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Anonymous attestation, extraction and contract gates",
+      "sha": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "rulesets": [],
+  "branchProtectionRead": "403 Resource not accessible by integration; not independently verified",
+  "jobs": [
+    {
+      "run": 46217656465,
+      "jobs": [
+        {
+          "id": 141205273470,
+          "name": "BE07 recovery, RPC failures and native database regressions",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217656465/job/141205273470",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v7.0.1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v7.1.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run ./.github/actions/install-foundry",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run forge build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Test atomic rollback, SIGKILL restart, real Anvil reorg and BE06 compare",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@v7.0.2",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run ./.github/actions/install-foundry",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v7.1.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v7.0.1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141205273582,
+          "name": "Foundry, governance invariants and live PostgreSQL acceptance",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217656465/job/141205273582",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Checkout with pinned submodules",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Set up Python",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install pinned Foundry",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Set up Node.js for live receipt verification",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install locked smoke dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build, format, tests and ABI fixture",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify bootstrap authority and recursive dependency provenance",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify historical SC06 provenance and fresh integration quorum mutations",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify interrupted smoke cleans owned processes and files",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Exercise Treasury transactions and BE02 live receipt decoding",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Exercise final roles, live governance ingestion, restart and raw replay",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Reconcile BE04 projections with live governance at confirmed H",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Record scope of checks",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload check evidence",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Set up Node.js for live receipt verification",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Install pinned Foundry",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Set up Python",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Checkout with pinned submodules",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141205273602,
+          "name": "BE04 projection semantics and atomic PostgreSQL publication",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217656465/job/141205273602",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v7.0.1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v7.1.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm run typecheck && npm run build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm run test:be04",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm run test:be04:db",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v7.1.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v7.0.1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141205273654,
+          "name": "BE01 fixtures and PostgreSQL constraints",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217656465/job/141205273654",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Checkout BE01 schema and fixtures",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Set up Node.js",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check offline API fixtures",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check migration and constraints in isolated PostgreSQL",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Record BE01 scope and versions",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload BE01 evidence",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Set up Node.js",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Checkout BE01 schema and fixtures",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141205273665,
+          "name": "Container build, release validation and Compose smoke",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217656465/job/141205273665",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v7.0.1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v7.1.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run ./.github/actions/install-foundry",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm ci && forge build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify release rejection cases",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build all application images without deployment secrets",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Smoke real services and preserve PostgreSQL data across recreation",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Save the exact tested image set",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Run actions/upload-artifact@v7.0.2",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Run ./.github/actions/install-foundry",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v7.1.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v7.0.1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141205273703,
+          "name": "BE06 pinned-H rebuild and normalized compare",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217656465/job/141205273703",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Checkout with pinned submodules",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v7.1.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run ./.github/actions/install-foundry",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build and test BE06",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Create disposable BE06 databases",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Test BE06 against isolated PostgreSQL",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run fresh Anvil and PostgreSQL rebuild/compare acceptance",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload BE06 live evidence",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run ./.github/actions/install-foundry",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v7.1.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Checkout with pinned submodules",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141205273707,
+          "name": "BE02 TypeScript and isolated PostgreSQL storage",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217656465/job/141205273707",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Checkout BE02 implementation",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Set up Node.js",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install locked dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Typecheck BE02 source and tests",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build BE02",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check BE02 synthetic RPC and decoder behavior",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check BE02 storage and host CLI against isolated PostgreSQL",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Record BE02 scope, exact revision and tool versions",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload BE02 evidence",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Set up Node.js",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Checkout BE02 implementation",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141205273721,
+          "name": "Frontend lint and production build",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217656465/job/141205273721",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Checkout integrated frontend and canonical BE01 fixtures",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Set up Node.js",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install locked frontend dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Lint frontend",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Typecheck and build production frontend",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Record frontend scope and versions",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload frontend build and evidence",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Set up Node.js",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Checkout integrated frontend and canonical BE01 fixtures",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141205273744,
+          "name": "be08-release-gate / be08",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217656465/job/141205273744",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v7.0.1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v7.1.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run ./.github/actions/install-foundry",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v7.0.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run mkdir -p reports && forge build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Current migrations, DB/crash/reorg/rebuild, contracts and 10-client benchmark",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@v7.0.2",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v7.0.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run ./.github/actions/install-foundry",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v7.1.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v7.0.1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141205273806,
+          "name": "BE05 HTTP API and immutable PostgreSQL snapshots",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217656465/job/141205273806",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v7.0.1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v7.1.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm run typecheck && npm run build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm run test:api:db",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm run test:api:docs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run ./.github/actions/install-foundry",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run forge build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run forge test --match-path tests/unit/OperationAbiCompatibility.t.sol",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run fresh Anvil, PostgreSQL and HTTP API integration",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload BE05 live evidence",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run ./.github/actions/install-foundry",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v7.1.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v7.0.1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141206858874,
+          "name": "Publish tested release image set",
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217656465/job/141206858874",
+          "steps": []
+        }
+      ]
+    },
+    {
+      "run": 46217651217,
+      "jobs": [
+        {
+          "id": 141205255920,
+          "name": "BE02 TypeScript and isolated PostgreSQL storage",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217651217/job/141205255920",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Checkout BE02 implementation",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Set up Node.js",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install locked dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Typecheck BE02 source and tests",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build BE02",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check BE02 synthetic RPC and decoder behavior",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check BE02 storage and host CLI against isolated PostgreSQL",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Record BE02 scope, exact revision and tool versions",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload BE02 evidence",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Set up Node.js",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Checkout BE02 implementation",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141205256071,
+          "name": "Foundry, governance invariants and live PostgreSQL acceptance",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217651217/job/141205256071",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Checkout with pinned submodules",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Set up Python",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install pinned Foundry",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Set up Node.js for live receipt verification",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install locked smoke dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build, format, tests and ABI fixture",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify bootstrap authority and recursive dependency provenance",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify historical SC06 provenance and fresh integration quorum mutations",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify interrupted smoke cleans owned processes and files",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Exercise Treasury transactions and BE02 live receipt decoding",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Exercise final roles, live governance ingestion, restart and raw replay",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Reconcile BE04 projections with live governance at confirmed H",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Record scope of checks",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload check evidence",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Set up Node.js for live receipt verification",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Install pinned Foundry",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Set up Python",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Checkout with pinned submodules",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141205256076,
+          "name": "BE01 fixtures and PostgreSQL constraints",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217651217/job/141205256076",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Checkout BE01 schema and fixtures",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Set up Node.js",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check offline API fixtures",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check migration and constraints in isolated PostgreSQL",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Record BE01 scope and versions",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload BE01 evidence",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Set up Node.js",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Checkout BE01 schema and fixtures",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141205256094,
+          "name": "BE04 projection semantics and atomic PostgreSQL publication",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217651217/job/141205256094",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v7.0.1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v7.1.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm run typecheck && npm run build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm run test:be04",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm run test:be04:db",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v7.1.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v7.0.1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141205256101,
+          "name": "Frontend lint and production build",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217651217/job/141205256101",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Checkout integrated frontend and canonical BE01 fixtures",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Set up Node.js",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install locked frontend dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Lint frontend",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Typecheck and build production frontend",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Record frontend scope and versions",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload frontend build and evidence",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Set up Node.js",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Checkout integrated frontend and canonical BE01 fixtures",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141205256133,
+          "name": "BE05 HTTP API and immutable PostgreSQL snapshots",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217651217/job/141205256133",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v7.0.1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v7.1.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm run typecheck && npm run build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm run test:api:db",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm run test:api:docs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run ./.github/actions/install-foundry",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run forge build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run forge test --match-path tests/unit/OperationAbiCompatibility.t.sol",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run fresh Anvil, PostgreSQL and HTTP API integration",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload BE05 live evidence",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run ./.github/actions/install-foundry",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v7.1.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v7.0.1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141205256141,
+          "name": "BE06 pinned-H rebuild and normalized compare",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217651217/job/141205256141",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Checkout with pinned submodules",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v7.1.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run ./.github/actions/install-foundry",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build and test BE06",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Create disposable BE06 databases",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Test BE06 against isolated PostgreSQL",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run fresh Anvil and PostgreSQL rebuild/compare acceptance",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload BE06 live evidence",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run ./.github/actions/install-foundry",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v7.1.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Checkout with pinned submodules",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141205256154,
+          "name": "be08-release-gate / be08",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217651217/job/141205256154",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v7.0.1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v7.1.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run ./.github/actions/install-foundry",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v7.0.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run mkdir -p reports && forge build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Current migrations, DB/crash/reorg/rebuild, contracts and 10-client benchmark",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@v7.0.2",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v7.0.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run ./.github/actions/install-foundry",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v7.1.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v7.0.1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141205256218,
+          "name": "Container build, release validation and Compose smoke",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217651217/job/141205256218",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v7.0.1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v7.1.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run ./.github/actions/install-foundry",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm ci && forge build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify release rejection cases",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build all application images without deployment secrets",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Smoke real services and preserve PostgreSQL data across recreation",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Save the exact tested image set",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Run actions/upload-artifact@v7.0.2",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Run ./.github/actions/install-foundry",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v7.1.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v7.0.1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141205256380,
+          "name": "BE07 recovery, RPC failures and native database regressions",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217651217/job/141205256380",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v7.0.1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v7.1.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run ./.github/actions/install-foundry",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run forge build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Test atomic rollback, SIGKILL restart, real Anvil reorg and BE06 compare",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@v7.0.2",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run ./.github/actions/install-foundry",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v7.1.0",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v7.0.1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141206712265,
+          "name": "Publish tested release image set",
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217651217/job/141206712265",
+          "steps": []
+        }
+      ]
+    },
+    {
+      "run": 46217656410,
+      "jobs": [
+        {
+          "id": 141205272416,
+          "name": "Anonymous attestation, extraction and contract gates",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/46217656410/job/141205272416",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Checkout with pinned submodules",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Set up Python",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check exact-version regression",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install from the real public OCI fallback",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Record real fallback and installed versions",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run unchanged format, build, contract tests and ABI fixture gates",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload fallback evidence",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Install from the real public OCI fallback",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Set up Python",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Checkout with pinned submodules",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

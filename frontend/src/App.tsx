@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router";
 import DashboardPage from "./pages/DashboardPage";
 import ProposalListPage from "./pages/ProposalListPage";
@@ -7,38 +8,52 @@ import WalletPanel from "./components/WalletPanel";
 import { useWallet } from "./chain/wallet";
 import { apiBaseUrl, configurationError, deployment } from "./chain/config";
 import ApiHealth from "./components/ApiHealth";
-import { LogoPrism, IconHome, IconDocument, IconTreasury, IconGovernance } from "./components/EditorialIcons";
 import TreasuryPage from "./pages/TreasuryPage";
 import GovernancePage from "./pages/GovernancePage";
+import daoLogo from "./assets/dao-logo.png";
 
 const navigation = [
-  { to: "/", label: "Tổng quan", icon: IconHome, end: true },
-  { to: "/proposals", label: "Đề xuất", icon: IconDocument, end: true },
-  { to: "/proposals/new", label: "Tạo đề xuất", icon: IconTreasury, end: true },
-  { to: "/treasury", label: "Treasury", icon: IconTreasury, end: true },
-  { to: "/governance", label: "Governance", icon: IconGovernance, end: true },
+  { to: "/", label: "Tổng quan", end: true },
+  { to: "/proposals", label: "Đề xuất", end: true },
+  { to: "/proposals/new", label: "Tạo đề xuất", end: true },
+  { to: "/treasury", label: "Treasury", end: true },
+  { to: "/governance", label: "Governance", end: true },
 ];
 
 function AppContent() {
   const wallet = useWallet();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   return (
     <div className="editorial-app-shell">
       <a className="skip-link" href="#main-content">Đến nội dung chính</a>
-      <header className="editorial-topbar">
+      <header className="editorial-topbar" onKeyDown={(event) => {
+        if (event.key === "Escape" && menuOpen) {
+          setMenuOpen(false);
+          menuButton.current?.focus();
+        }
+      }}>
         <div className="editorial-topbar__left">
           <NavLink to="/" className="editorial-brand" aria-label="DAO Budget Simulator - Trang chủ">
-            <LogoPrism className="w-8 h-8" />
-            <span className="editorial-brand__text">DAO <strong>Budget Simulator</strong></span>
+            <img src={daoLogo} width="48" height="48" alt="Logo DAO Budget Simulator" />
+            <span className="editorial-brand__text"><b>DAO</b> <span>Budget Simulator</span></span>
           </NavLink>
         </div>
-        <nav className="editorial-topbar__tabs" aria-label="Điều hướng chính">
+        <button ref={menuButton} className="navigation-toggle" type="button" aria-label="Menu điều hướng" aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setMenuOpen((open) => !open)}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+        <nav id="primary-navigation" className={`editorial-topbar__tabs${menuOpen ? " is-open" : ""}`} aria-label="Điều hướng chính">
           {navigation.map(({ to, label, end }) => (
-            <NavLink key={to} to={to} end={end} className={({ isActive }) =>
+            <NavLink key={to} to={to} end={end} onClick={() => {
+              setMenuOpen(false);
+              if (menuOpen) menuButton.current?.focus();
+            }} className={({ isActive }) =>
               `editorial-topbar__tab ${isActive ? "editorial-topbar__tab--active" : ""}`
             }>{label}</NavLink>
           ))}
         </nav>
         <div className="editorial-topbar__right">
+          <span className="network-indicator" title={`Mạng ví: ${wallet.chainId ?? "Chưa đọc được"}`}>{deployment ? deployment.chain.name : apiBaseUrl ? "API · Chỉ đọc" : "Fixture BE01"}</span>
           <span className={`connection-status ${wallet.account ? deployment && wallet.chainId !== deployment.chainId ? "connection-status--wrong" : "connection-status--connected" : ""}`}><span aria-hidden="true" />
             {wallet.account ? deployment && wallet.chainId !== deployment.chainId ? "Sai mạng" : "Đã kết nối" : "Chưa kết nối"}
           </span>
@@ -47,24 +62,6 @@ function AppContent() {
         </div>
       </header>
       <div className="editorial-app-body">
-        <aside className="editorial-sidebar">
-          <div className="dao-selector-wrapper">
-            <div className="dao-selector-card">
-              <div className="dao-selector__avatar" aria-hidden="true"><span className="dao-selector__avatar-inner" /></div>
-              <div className="dao-selector__info"><strong>DAO Budget Simulator</strong>
-                <small>{deployment ? deployment.chain.name : apiBaseUrl ? "API · Chỉ đọc" : "Dữ liệu mô phỏng"}</small></div>
-            </div>
-          </div>
-          <nav className="editorial-nav" aria-label="Điều hướng sidebar">
-            {navigation.map(({ to, label, icon: Icon, end }) => (
-              <NavLink key={to} to={to} end={end} className={({ isActive }) =>
-                `editorial-nav__link ${isActive ? "editorial-nav__link--active" : ""}`
-              }><Icon className="w-5 h-5 editorial-nav__icon" /><span>{label}</span></NavLink>
-            ))}
-          </nav>
-          <div className="editorial-sidebar__wallet-section" id="wallet-panel"><WalletPanel /></div>
-          <div className="editorial-sidebar__bottom"><div className="sidebar-note"><span className="sidebar-note__mark" aria-hidden="true">DAO</span><strong>Minh bạch từng đề xuất.</strong><p>Khám phá ngân sách và cùng cộng đồng đưa ra quyết định.</p></div></div>
-        </aside>
         <main className="editorial-main-content" id="main-content" tabIndex={-1}>
           <div className="demo-banner" role="note">
             <span className="demo-banner__dot" aria-hidden="true" />
@@ -83,7 +80,11 @@ function AppContent() {
             <Route path="/proposals/:id" element={<ProposalDetailPage />} />
             <Route path="*" element={<div className="panel"><h1>Không tìm thấy trang</h1><p>Đường dẫn này không tồn tại.</p><NavLink to="/">Về tổng quan</NavLink></div>} />
           </Routes>
-          <footer className="editorial-footer">DAO Budget Simulator · Giao diện đang phát triển</footer>
+          <section className="explorer-wallet" id="wallet-panel" aria-label="Ví và quyền biểu quyết">
+            <div className="explorer-wallet__heading"><h2>Ví & quyền biểu quyết</h2><p>Thông tin tài khoản, mạng và ủy quyền GOV</p></div>
+            <WalletPanel />
+          </section>
+          <footer className="editorial-footer"><strong>DAO Budget Simulator</strong><span>Giao diện đang phát triển · {deployment ? deployment.chain.name : apiBaseUrl ? "API · Chỉ đọc" : "Fixture BE01"}</span></footer>
         </main>
       </div>
     </div>

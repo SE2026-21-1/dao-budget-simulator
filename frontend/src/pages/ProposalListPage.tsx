@@ -24,14 +24,17 @@ function ProposalListPage() {
   const currentProposals = filteredProposals.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   return (
-    <div>
+    <div className="editorial-page-view explorer-proposals-page">
       <div className="page-heading">
         <div>
-          <p className="page-heading__eyebrow">Đề xuất · Màn hình 02</p>
+          <p className="page-heading__eyebrow">Quản trị DAO · Đề xuất</p>
           <h1>Danh sách đề xuất</h1>
           <p className="page-heading__description">Tra cứu các yêu cầu chi BUD theo mã và trạng thái.</p>
         </div>
-        <Link to="/proposals/new" className="button-primary">Tạo đề xuất</Link>
+        <div className="explorer-page-actions">
+          <button type="button" className="button-secondary" onClick={retry}>Tải dữ liệu mới nhất</button>
+          <Link to="/proposals/new" className="button-primary">Tạo đề xuất</Link>
+        </div>
       </div>
 
       <section className="panel" aria-label="Bộ lọc đề xuất">
@@ -51,7 +54,6 @@ function ProposalListPage() {
           </div>
         </div>
       </section>
-      <button type="button" className="button-secondary" onClick={retry}>Tải dữ liệu mới nhất</button>
 
       {refreshing && <p role="status">Đang tải snapshot mới nhất; số liệu hiện tại vẫn ở block đã ghi.</p>}
       {refreshError && <p className="wallet-error" role="alert">{refreshError}</p>}
@@ -61,11 +63,11 @@ function ProposalListPage() {
       {state.status === "success" && <SnapshotInfo context={state.collection.context} />}
       {state.status !== "success" ? <FixtureLoadState status={state.status} message={state.status === "error" ? state.message : undefined} retry={retry} simulateError={simulateError} /> : <>
       {currentProposals.length === 0 ? <div className="empty-state">Không tìm thấy đề xuất phù hợp. Thử từ khóa hoặc trạng thái khác.</div> :
-        <div className="proposal-table-wrap"><table className="proposal-table"><thead><tr><th scope="col">Đề xuất</th><th scope="col">Người tạo</th><th scope="col">Người nhận</th><th scope="col">Số tiền</th><th scope="col">Deadline</th><th scope="col">Trạng thái</th></tr></thead><tbody>
+        <div className="proposal-table-wrap"><table className="proposal-table" aria-label="Danh sách đề xuất tại snapshot đang xem"><thead><tr><th scope="col">Đề xuất</th><th scope="col">Người tạo</th><th scope="col">Người nhận</th><th scope="col">Số tiền</th><th scope="col">Deadline</th><th scope="col">Trạng thái</th></tr></thead><tbody>
           {currentProposals.map((proposal) => <tr key={proposal.proposalId}>
-            <td data-label="Đề xuất"><Link to={`/proposals/${proposal.proposalId}`} className="proposal-table__title">{proposal.title || `Proposal ${proposal.proposalId}`}</Link><small title={proposal.proposalId}>#{proposal.proposalId.slice(0, 8)}…{proposal.proposalId.slice(-5)}</small></td>
-            <td data-label="Người tạo" title={proposal.proposer}><code>{proposal.proposer.slice(0, 7)}…{proposal.proposer.slice(-5)}</code></td>
-            <td data-label="Người nhận" title={proposal.recipient}><code>{proposal.recipient.slice(0, 7)}…{proposal.recipient.slice(-5)}</code></td>
+            <td data-label="Đề xuất"><Link to={`/proposals/${proposal.proposalId}`} className="proposal-table__title">{proposal.title || `Proposal ${proposal.proposalId}`}</Link><small title={proposal.proposalId}><span aria-hidden="true">#{proposal.proposalId.slice(0, 8)}…{proposal.proposalId.slice(-5)}</span><span className="sr-only">Proposal ID: {proposal.proposalId}</span></small></td>
+            <td data-label="Người tạo" title={proposal.proposer}><code aria-hidden="true">{proposal.proposer.slice(0, 7)}…{proposal.proposer.slice(-5)}</code><span className="sr-only">{proposal.proposer}</span></td>
+            <td data-label="Người nhận" title={proposal.recipient}><code aria-hidden="true">{proposal.recipient.slice(0, 7)}…{proposal.recipient.slice(-5)}</code><span className="sr-only">{proposal.recipient}</span></td>
             <td data-label="Số tiền" title={formatBUD(proposal.amount)} className="proposal-table__amount">{formatCompactBUD(proposal.amount)}</td>
             <td data-label="Deadline" title={proposal.deadline}>{dateTime(proposal.deadline)}</td>
             <td data-label="Trạng thái"><span className={`status-pill status-pill--${proposal.state.toLowerCase()}`}>{proposal.state}</span></td>

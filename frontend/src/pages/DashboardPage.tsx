@@ -53,6 +53,12 @@ function DashboardContent({ proposals, context, onSnapshotError }: { proposals: 
   return <div className="editorial-dashboard-content">
     <section className="editorial-stats-row" aria-label={`Chỉ số đề xuất tại block ${asOfBlock}`}>
       <div className="editorial-stat-card"><div className="editorial-stat-card__top">
+        <div className="editorial-stat-card__icon-wrap bg-amber-50"><IconAnalytics className="w-6 h-6" /></div>
+        <div className="editorial-stat-card__meta"><span className="editorial-stat-card__label">Treasury BUD</span>
+          <div className="editorial-stat-card__val-row"><strong className="editorial-stat-card__value editorial-stat-card__value--amount" title={currentTreasury?.summary ? formatBUD(currentTreasury.summary.treasury.balance) : undefined}>{currentTreasury?.summary ? formatCompactBUD(currentTreasury.summary.treasury.balance) : "—"}</strong></div>
+          <span className="editorial-stat-card__sub-hint">{currentTreasury?.error ?? (currentTreasury?.summary ? "Số dư tại cùng snapshot" : "Đang đối chiếu số dư…")}</span></div>
+      </div></div>
+      <div className="editorial-stat-card"><div className="editorial-stat-card__top">
         <div className="editorial-stat-card__icon-wrap bg-amber-50"><StatWalletIcon /></div>
         <div className="editorial-stat-card__meta"><span className="editorial-stat-card__label">Tổng đề xuất</span>
           <div className="editorial-stat-card__val-row"><strong className="editorial-stat-card__value">{proposals.length}</strong></div>
@@ -70,14 +76,23 @@ function DashboardContent({ proposals, context, onSnapshotError }: { proposals: 
           <div className="editorial-stat-card__val-row"><strong className="editorial-stat-card__value">{executed}</strong></div>
           <span className="editorial-stat-card__sub-hint">Trạng thái Executed</span></div>
       </div></div>
-      <div className="editorial-stat-card"><div className="editorial-stat-card__top">
-        <div className="editorial-stat-card__icon-wrap bg-amber-50"><IconAnalytics className="w-6 h-6" /></div>
-        <div className="editorial-stat-card__meta"><span className="editorial-stat-card__label">Treasury BUD</span>
-          <div className="editorial-stat-card__val-row"><strong className="editorial-stat-card__value editorial-stat-card__value--amount" title={currentTreasury?.summary ? formatBUD(currentTreasury.summary.treasury.balance) : undefined}>{currentTreasury?.summary ? formatCompactBUD(currentTreasury.summary.treasury.balance) : "—"}</strong></div>
-          <span className="editorial-stat-card__sub-hint">{currentTreasury?.error ?? (currentTreasury?.summary ? "Số dư tại cùng snapshot" : "Đang đối chiếu số dư…")}</span></div>
-      </div></div>
     </section>
 
+
+    <section className="editorial-card recent-proposals-card" aria-labelledby="recent-heading">
+      <div className="editorial-card__header"><div><h2 id="recent-heading" className="editorial-card__title">Đề xuất gần đây</h2>
+        <p className="editorial-card__subtitle">Dữ liệu từ cùng snapshot tại block {asOfBlock}</p></div>
+        <Link to="/proposals" className="editorial-card__action">Xem tất cả <span aria-hidden="true">→</span></Link></div>
+      {recent.length === 0 ? <p className="empty-state">Chưa có đề xuất.</p> :
+        <div className="editorial-table-wrap"><table className="editorial-table" aria-labelledby="recent-heading"><thead><tr>
+          <th scope="col">Proposal ID</th><th scope="col">Tiêu đề</th><th scope="col">Số tiền</th><th scope="col">Trạng thái</th>
+        </tr></thead><tbody>{recent.map((proposal) => <tr key={proposal.proposalId}>
+          <td className="editorial-table__num" title={proposal.proposalId}><code aria-hidden="true">{shortId(proposal.proposalId)}</code><span className="sr-only">{proposal.proposalId}</span></td>
+          <td><Link className="editorial-table__title-link" to={`/proposals/${proposal.proposalId}`}>{proposal.title || "Đề xuất không có tiêu đề"}</Link></td>
+          <td className="editorial-table__amount" title={formatBUD(proposal.amount)}>{formatCompactBUD(proposal.amount)}</td>
+          <td><span className={`status-pill status-pill--${proposal.state.toLowerCase()}`}>{proposal.state}</span></td>
+        </tr>)}</tbody></table></div>}
+    </section>
     <div className="dashboard-chart-grid">
     <section className="editorial-card status-chart-card" aria-labelledby="status-heading">
       <div className="editorial-card__header"><div><h2 id="status-heading" className="editorial-card__title">Trạng thái đề xuất</h2>
@@ -104,21 +119,6 @@ function DashboardContent({ proposals, context, onSnapshotError }: { proposals: 
       </>}
     </section>
     </div>
-
-    <section className="editorial-card recent-proposals-card mt-6" aria-labelledby="recent-heading">
-      <div className="editorial-card__header"><div><h2 id="recent-heading" className="editorial-card__title">Đề xuất gần đây</h2>
-        <p className="editorial-card__subtitle">Dữ liệu từ cùng snapshot tại block {asOfBlock}</p></div>
-        <Link to="/proposals" className="editorial-card__action">Xem tất cả <span aria-hidden="true">→</span></Link></div>
-      {recent.length === 0 ? <p className="empty-state">Chưa có đề xuất.</p> :
-        <div className="editorial-table-wrap"><table className="editorial-table"><thead><tr>
-          <th>Proposal ID</th><th>Tiêu đề</th><th>Số tiền</th><th>Trạng thái</th>
-        </tr></thead><tbody>{recent.map((proposal) => <tr key={proposal.proposalId}>
-          <td className="editorial-table__num" title={proposal.proposalId}>{shortId(proposal.proposalId)}</td>
-          <td><Link className="editorial-table__title-link" to={`/proposals/${proposal.proposalId}`}>{proposal.title || "Đề xuất không có tiêu đề"}</Link></td>
-          <td className="editorial-table__amount" title={formatBUD(proposal.amount)}>{formatCompactBUD(proposal.amount)}</td>
-          <td><span className={`status-pill status-pill--${proposal.state.toLowerCase()}`}>{proposal.state}</span></td>
-        </tr>)}</tbody></table></div>}
-    </section>
   </div>;
 }
 
@@ -126,11 +126,13 @@ export default function DashboardPage() {
   const { state, retry, simulateError, refreshing, refreshError, snapshotSignal, invalidateSnapshot } = useProposalFixtures();
   return <div className="editorial-page-view">
     <header className="editorial-page-header"><div className="editorial-page-header__left">
-      <p className="editorial-greeting">Chào mừng trở lại,</p>
+      <p className="editorial-greeting">Tổng quan DAO</p>
       <h1 className="editorial-title">Ngân sách DAO</h1>
       <p className="editorial-description">Theo dõi đề xuất và dòng tiền BUD theo snapshot của DAO.</p>
-    </div><Link to="/proposals/new" className="button-primary">Tạo đề xuất</Link></header>
-    <button type="button" className="button-secondary" onClick={retry}>Tải dữ liệu mới nhất</button>
+    </div><div className="explorer-page-actions">
+      <button type="button" className="button-secondary" onClick={retry}>Tải dữ liệu mới nhất</button>
+      <Link to="/proposals/new" className="button-primary">Tạo đề xuất</Link>
+    </div></header>
     {refreshing && <p role="status">Đang tải snapshot mới nhất; số liệu hiện tại vẫn ở block đã ghi.</p>}
     {refreshError && <p className="wallet-error" role="alert">Không tải được snapshot mới: {refreshError}</p>}
     {state.status === "success" && <SnapshotInfo context={state.collection.context} />}

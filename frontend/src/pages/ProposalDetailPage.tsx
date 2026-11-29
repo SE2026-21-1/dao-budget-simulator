@@ -77,17 +77,17 @@ function ProposalDetailPage() {
   const milestones = proposalTimeline(proposal);
 
   return (
-    <div>
+    <div className="editorial-page-view explorer-proposal-detail">
       <Link to="/proposals" className="back-link">← Danh sách đề xuất</Link>
       <div className="page-heading">
         <div>
-          <p className="page-heading__eyebrow">Đề xuất · Màn hình 03</p>
-          <h1 className="proposal-id">Proposal #{proposal.proposalId.slice(0, 8)}…{proposal.proposalId.slice(-5)}</h1>
-          <p className="proposal-full-id">ID đầy đủ: {proposal.proposalId}</p>
+          <p className="page-heading__eyebrow">Quản trị DAO · Chi tiết đề xuất</p>
+          <h1 className="proposal-id" title={proposal.proposalId}>Proposal #{proposal.proposalId.slice(0, 8)}…{proposal.proposalId.slice(-5)}</h1>
+          <p className="proposal-full-id">ID đầy đủ: <code title={proposal.proposalId}>{proposal.proposalId}</code></p>
           <p className="page-heading__description">Thông tin khoản chi và tiến trình quản trị · {actionContext.dataKind === "chain" ? "API BE05" : "Fixture BE01"} tại block {actionContext.asOfBlock}.</p>
         </div>
+        <div className="explorer-page-actions"><button type="button" className="button-secondary" onClick={retry}>Tải dữ liệu mới nhất</button></div>
       </div>
-      <button type="button" className="button-secondary" onClick={retry}>Tải dữ liệu mới nhất</button>
       <SnapshotInfo context={actionContext} />
       {refreshing && <p role="status">Đang tải snapshot mới nhất; số liệu hiện tại vẫn ở block đã ghi.</p>}
       {refreshError && <p className="wallet-error" role="alert">{refreshError}</p>}
@@ -95,16 +95,16 @@ function ProposalDetailPage() {
       {retained?.error && <p className="wallet-error" role="alert">{retained.error}</p>}
 
       <div className="detail-grid">
-        <section className="panel">
+        <section className="panel explorer-proposal-overview" aria-label="Thông tin đề xuất">
           <div className="detail-title">
             <h2>{proposal.title ?? `Proposal ${proposal.proposalId}`}</h2>
             <span className={`status-pill status-pill--${proposal.state.toLowerCase()}`}>{proposal.state}</span>
           </div>
           <p className="eyebrow">Số tiền đề xuất</p>
           <p className="detail-amount">{formatBUD(proposal.amount)}</p>
-          <dl className="detail-fields">
-            <div><dt>Người tạo</dt><dd>{proposal.proposer}</dd></div>
-            <div><dt>Địa chỉ nhận</dt><dd>{proposal.recipient}</dd></div>
+          <dl className="detail-fields explorer-definition-list">
+            <div><dt>Người tạo</dt><dd><code title={proposal.proposer}>{proposal.proposer}</code></dd></div>
+            <div><dt>Địa chỉ nhận</dt><dd><code title={proposal.recipient}>{proposal.recipient}</code></dd></div>
             <div><dt>Mô tả</dt><dd className="description-text">{proposal.body ?? proposal.description}</dd></div>
           </dl>
           {current?.data && <p className="muted">Đã đối chiếu {current.data.votes.length} phiếu và {current.data.transfers.length} Transfer liên kết tại cùng snapshot.</p>}
@@ -112,11 +112,11 @@ function ProposalDetailPage() {
 
         <aside className="panel">
           <div className="panel__header"><h2>Tiến trình đề xuất</h2></div>
-          <div className="vote-chart" aria-label="Kết quả biểu quyết">
+          <div className="vote-chart" role="group" aria-label="Kết quả biểu quyết">
             <div className="vote-chart__track" role="img" aria-label={voteParts.map(({ label, value }) => `${label}: ${formatGOV(value)}`).join(", ")}>{voteParts.map(({ label, value, className }) => <span key={label} className={className} style={{ width: `${totalVotes ? Number(value * 10000n / totalVotes) / 100 : 0}%` }} />)}</div>
             <div className="vote-chart__legend">{voteParts.map(({ label, value, className }) => <div key={label}><span className={className} />{label}<strong>{formatGOV(value)}</strong></div>)}</div>
           </div>
-          <dl className="detail-fields">
+          <dl className="detail-fields explorer-definition-list">
             <div><dt>Snapshot</dt><dd>{timestamp(proposal.snapshot)}</dd></div>
             <div><dt>Deadline</dt><dd>{timestamp(proposal.deadline)}</dd></div>
             <div><dt>ETA</dt><dd>{timestamp(proposal.operation?.eta)}</dd></div>
@@ -126,7 +126,7 @@ function ProposalDetailPage() {
           <div className="governance-timeline"><h3>Hành trình quản trị</h3><ol>{milestones.map(({ label, phase, detail }) => <li key={label} className={`is-${phase}`}><span className="timeline-dot" /><div><strong>{label}</strong><small>{detail}</small></div></li>)}</ol></div>
           {proposal.transactions && <div className="transaction-list"><h3>Giao dịch</h3>{Object.entries(proposal.transactions).filter(([, hash]) => hash).map(([kind, hash]) => {
             const url = transactionUrl(hash!);
-            return <p key={kind}>{kind}: {url ? <a href={url} target="_blank" rel="noreferrer">{hash}</a> : <code>{hash}</code>}</p>;
+            return <p key={kind}>{kind}: {url ? <a href={url} target="_blank" rel="noreferrer" title={hash ?? undefined}>{hash}</a> : <code title={hash ?? undefined}>{hash}</code>}</p>;
           })}</div>}
           <ProposalActions key={proposal.proposalId} proposal={proposal} context={actionContext} snapshotSignal={actionSignal} onConfirmed={retry} />
         </aside>

@@ -1,0 +1,248 @@
+{
+  ".editorial-brand__text": {
+    "fontFamily": "Roboto, Arial, sans-serif",
+    "fontSize": "20px",
+    "fontWeight": "600",
+    "lineHeight": "30px",
+    "width": 192.609375,
+    "height": 30,
+    "padding": "0px",
+    "color": "rgb(17, 24, 39)",
+    "text": "DAO Budget Simulator",
+    "rendered": [
+      {
+        "familyName": "Roboto",
+        "postScriptName": "Roboto-Regular",
+        "isCustomFont": true,
+        "glyphCount": 20
+      }
+    ]
+  },
+  ".editorial-topbar": {
+    "fontFamily": "Roboto, Arial, sans-serif",
+    "fontSize": "15px",
+    "fontWeight": "400",
+    "lineHeight": "22.5px",
+    "width": 1425,
+    "height": 68,
+    "padding": "0px 32px",
+    "color": "rgb(17, 24, 39)",
+    "text": "DAO Budget SimulatorTổng quanĐề xuấtTạo đề xuấtTreasuryGovernanceFixture BE01Chư"
+  },
+  ".editorial-brand img": {
+    "fontFamily": "Roboto, Arial, sans-serif",
+    "fontSize": "15px",
+    "fontWeight": "400",
+    "lineHeight": "22.5px",
+    "width": 40,
+    "height": 40,
+    "padding": "0px",
+    "color": "rgb(17, 24, 39)",
+    "text": ""
+  },
+  ".editorial-card": {
+    "fontFamily": "Roboto, Arial, sans-serif",
+    "fontSize": "15px",
+    "fontWeight": "400",
+    "lineHeight": "22.5px",
+    "width": 1361,
+    "height": 396.1875,
+    "padding": "20px",
+    "color": "rgb(17, 24, 39)",
+    "text": "Đề xuất gần đâyDữ liệu từ cùng snapshot tại block 9000Xem tất cả →Proposal IDTiê"
+  },
+  ".editorial-stat-card": {
+    "fontFamily": "Roboto, Arial, sans-serif",
+    "fontSize": "15px",
+    "fontWeight": "400",
+    "lineHeight": "22.5px",
+    "width": 417.765625,
+    "height": 148.5,
+    "padding": "20px",
+    "color": "rgb(17, 24, 39)",
+    "text": "Treasury BUD≈ 10.635,124 BUDSố dư tại cùng snapshot"
+  },
+  ".editorial-description": {
+    "fontFamily": "Roboto, Arial, sans-serif",
+    "fontSize": "15px",
+    "fontWeight": "400",
+    "lineHeight": "22.5px",
+    "width": 392.703125,
+    "height": 22.5,
+    "padding": "0px",
+    "color": "rgb(71, 85, 105)",
+    "text": "Theo dõi đề xuất và dòng tiền BUD theo snapshot của DAO.",
+    "rendered": [
+      {
+        "familyName": "Roboto",
+        "postScriptName": "Roboto-Regular",
+        "isCustomFont": true,
+        "glyphCount": 56
+      }
+    ]
+  },
+  ".editorial-card__title": {
+    "fontFamily": "Roboto, Arial, sans-serif",
+    "fontSize": "18px",
+    "fontWeight": "600",
+    "lineHeight": "25.2px",
+    "width": 229.0625,
+    "height": 25.1875,
+    "padding": "0px",
+    "color": "rgb(17, 24, 39)",
+    "text": "Đề xuất gần đây",
+    "rendered": [
+      {
+        "familyName": "Roboto",
+        "postScriptName": "Roboto-Regular",
+        "isCustomFont": true,
+        "glyphCount": 15
+      }
+    ]
+  },
+  ".editorial-table td:nth-child(2)": {
+    "fontFamily": "Roboto, Arial, sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "400",
+    "lineHeight": "21px",
+    "width": 404.546875,
+    "height": 48,
+    "padding": "10px 16px",
+    "color": "rgb(17, 24, 39)",
+    "text": "Budget proposal 42",
+    "rendered": [
+      {
+        "familyName": "Roboto",
+        "postScriptName": "Roboto-Regular",
+        "isCustomFont": true,
+        "glyphCount": 18
+      }
+    ]
+  },
+  ".editorial-table code": {
+    "fontFamily": "ui-monospace, SFMono-Regular, Consolas, monospace",
+    "fontSize": "13px",
+    "fontWeight": "400",
+    "lineHeight": "19.5px",
+    "width": 109.578125,
+    "height": 15,
+    "padding": "0px",
+    "color": "rgb(3, 105, 161)",
+    "text": "32591545…42286",
+    "rendered": [
+      {
+        "familyName": "DejaVu Sans Mono",
+        "postScriptName": "DejaVuSansMono",
+        "isCustomFont": false,
+        "glyphCount": 14
+      }
+    ]
+  },
+  ".api-health": {
+    "fontFamily": "Roboto, Arial, sans-serif",
+    "fontSize": "15px",
+    "fontWeight": "400",
+    "lineHeight": "22.5px",
+    "width": 1361,
+    "height": 100.59375,
+    "padding": "12px 16px",
+    "color": "rgb(17, 24, 39)",
+    "text": "System statusAPI, dữ liệu xuất bản và kết nối víAPIKhông cấu hìnhDatabaseChưa xá"
+  },
+  ".api-health__heading h2": {
+    "fontFamily": "Roboto, Arial, sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "600",
+    "lineHeight": "19.6px",
+    "width": 89.71875,
+    "height": 19.59375,
+    "padding": "0px",
+    "color": "rgb(71, 85, 105)",
+    "text": "System status",
+    "rendered": [
+      {
+        "familyName": "Roboto",
+        "postScriptName": "Roboto-Regular",
+        "isCustomFont": true,
+        "glyphCount": 13
+      }
+    ]
+  },
+  ".api-health__item dt": {
+    "fontFamily": "Roboto, Arial, sans-serif",
+    "fontSize": "13px",
+    "fontWeight": "400",
+    "lineHeight": "19.5px",
+    "width": 20.21875,
+    "height": 19.5,
+    "padding": "0px",
+    "color": "rgb(71, 85, 105)",
+    "text": "API",
+    "rendered": [
+      {
+        "familyName": "Roboto",
+        "postScriptName": "Roboto-Regular",
+        "isCustomFont": true,
+        "glyphCount": 3
+      }
+    ]
+  },
+  ".api-health__item dd": {
+    "fontFamily": "Roboto, Arial, sans-serif",
+    "fontSize": "13px",
+    "fontWeight": "500",
+    "lineHeight": "19.5px",
+    "width": 99.984375,
+    "height": 19.5,
+    "padding": "0px",
+    "color": "rgb(71, 85, 105)",
+    "text": "Không cấu hình",
+    "rendered": [
+      {
+        "familyName": "Roboto",
+        "postScriptName": "Roboto-Regular",
+        "isCustomFont": true,
+        "glyphCount": 14
+      }
+    ]
+  },
+  ".snapshot-info__summary": {
+    "fontFamily": "Roboto, Arial, sans-serif",
+    "fontSize": "13px",
+    "fontWeight": "400",
+    "lineHeight": "19.5px",
+    "width": 1359,
+    "height": 39.5,
+    "padding": "10px 12px",
+    "color": "rgb(71, 85, 105)",
+    "text": "Fixture · Block 9000 · Thông tin snapshot",
+    "rendered": [
+      {
+        "familyName": "Roboto",
+        "postScriptName": "Roboto-Regular",
+        "isCustomFont": true,
+        "glyphCount": 43
+      }
+    ]
+  },
+  ".status-pill": {
+    "fontFamily": "Roboto, Arial, sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "500",
+    "lineHeight": "18px",
+    "width": 67.921875,
+    "height": 26,
+    "padding": "3px 8px",
+    "color": "rgb(71, 85, 105)",
+    "text": "Canceled",
+    "rendered": [
+      {
+        "familyName": "Roboto",
+        "postScriptName": "Roboto-Regular",
+        "isCustomFont": true,
+        "glyphCount": 8
+      }
+    ]
+  },
+  "browserVersion": "Chrome/157.0.8103.78"
+}

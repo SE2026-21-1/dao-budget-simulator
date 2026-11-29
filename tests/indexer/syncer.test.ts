@@ -7,6 +7,7 @@ import { IndexerError } from '../../indexer/errors.js';
 import { readHeader } from '../../indexer/reader.js';
 import { quantity, type RpcTransport } from '../../indexer/rpc.js';
 import type { Checkpoint, IndexerConfig, LogBatch, SyncStorage } from '../../indexer/types.js';
+import { freshness } from '../../indexer/api/server.js';
 import { config, configInput, FixtureRpc, hash, rpcLog, treasury } from './helpers.js';
 
 class MemoryStorage implements SyncStorage {
@@ -128,6 +129,25 @@ test('restart with no new block still verifies hash; then continues from H+1', a
   await sync(c, rpc, db);
   assert.equal(db.batches.at(-1)!.fromBlock, 104n);
   assert.equal(db.cp?.number, 105n);
+});
+
+test('SQL completion delay cannot renew the RPC freshness clock during an outage', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-11-29T02:00:00Z') });
+  const c = input(); const db: MemoryStorage & Pick<SyncStorage, 'observe'> = new MemoryStorage();
+  const rpc = new FixtureRpc();
+  await sync(c, rpc, db);
+  const checkedAt = Date.now();
+  let observedAt: string | undefined;
+  db.completeSync = async () => { t.mock.timers.tick(3500); };
+  db.observe = async (_config, _head, _expected, verifiedAt) => { observedAt = verifiedAt; };
+  await sync(c, rpc, db);
+  const now = checkedAt + 31_250;
+  const state = freshness({ h: '103', head: '105', confirmations: 2, status: 'ready',
+    updatedAt: new Date(checkedAt).toISOString() }, '103',
+  { phase: 'ready', head: '105', confirmed: '103', lastCheckedAt: observedAt }, now);
+  assert.equal(state.status, 'lagging');
+  assert.equal(state.lagSeconds, '31');
+  assert.equal(Date.parse(observedAt!), checkedAt);
 });
 test('reorg replays from the most recent common ancestor, rather than adopting a new checkpoint hash', async () => {
   const c = input(); const db = new MemoryStorage(); const rpc = new FixtureRpc();

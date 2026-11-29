@@ -1,0 +1,178 @@
+[
+  {
+    "run": 46217949766,
+    "event": "push",
+    "head_sha": "498fcf5f15fadf38194612d89916ac519e88b59d",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 141206179081,
+        "name": "BE04 projection semantics and atomic PostgreSQL publication",
+        "conclusion": "success"
+      },
+      {
+        "id": 141206179249,
+        "name": "BE06 pinned-H rebuild and normalized compare",
+        "conclusion": "success"
+      },
+      {
+        "id": 141206179273,
+        "name": "Frontend lint and production build",
+        "conclusion": "success"
+      },
+      {
+        "id": 141206179275,
+        "name": "BE05 HTTP API and immutable PostgreSQL snapshots",
+        "conclusion": "success"
+      },
+      {
+        "id": 141206179289,
+        "name": "Container build, release validation and Compose smoke",
+        "conclusion": "success"
+      },
+      {
+        "id": 141206179325,
+        "name": "BE02 TypeScript and isolated PostgreSQL storage",
+        "conclusion": "success"
+      },
+      {
+        "id": 141206179332,
+        "name": "BE01 fixtures and PostgreSQL constraints",
+        "conclusion": "success"
+      },
+      {
+        "id": 141206179338,
+        "name": "be08-release-gate / be08",
+        "conclusion": "success"
+      },
+      {
+        "id": 141206179353,
+        "name": "Foundry, governance invariants and live PostgreSQL acceptance",
+        "conclusion": "success"
+      },
+      {
+        "id": 141206179413,
+        "name": "BE07 recovery, RPC failures and native database regressions",
+        "conclusion": "success"
+      },
+      {
+        "id": 141207606873,
+        "name": "Publish tested release image set",
+        "conclusion": "success"
+      }
+    ],
+    "checkout_proofs": [
+      {
+        "job": 141206179081,
+        "checkout_log_excerpt": [
+          "2026-11-29T02:55:00.1120919Z [command]/usr/bin/git log -1 --format=%H",
+          "2026-11-29T02:55:00.1143223Z 498fcf5f15fadf38194612d89916ac519e88b59d",
+          "2026-11-29T02:55:00.1151719Z ##[group]Removing auth"
+        ]
+      },
+      {
+        "job": 141206179249,
+        "checkout_log_excerpt": [
+          "2026-11-29T02:55:21.4956808Z [command]/usr/bin/git log -1 --format=%H",
+          "2026-11-29T02:55:21.4978471Z 498fcf5f15fadf38194612d89916ac519e88b59d",
+          "2026-11-29T02:55:21.4985594Z ##[group]Removing auth"
+        ]
+      },
+      {
+        "job": 141206179273,
+        "checkout_log_excerpt": [
+          "2026-11-29T02:55:01.5029498Z [command]/usr/bin/git log -1 --format=%H",
+          "2026-11-29T02:55:01.5051955Z 498fcf5f15fadf38194612d89916ac519e88b59d",
+          "2026-11-29T02:55:01.5059585Z ##[group]Removing auth"
+        ]
+      },
+      {
+        "job": 141206179275,
+        "checkout_log_excerpt": [
+          "2026-11-29T02:55:03.1417303Z [command]/usr/bin/git log -1 --format=%H",
+          "2026-11-29T02:55:03.1437588Z 498fcf5f15fadf38194612d89916ac519e88b59d",
+          "2026-11-29T02:55:03.1444608Z ##[group]Removing auth"
+        ]
+      },
+      {
+        "job": 141206179289,
+        "checkout_log_excerpt": [
+          "2026-11-29T02:55:02.4471839Z [command]/usr/bin/git log -1 --format=%H",
+          "2026-11-29T02:55:02.4491672Z 498fcf5f15fadf38194612d89916ac519e88b59d",
+          "2026-11-29T02:55:02.4505877Z ##[group]Removing auth"
+        ]
+      },
+      {
+        "job": 141206179325,
+        "checkout_log_excerpt": [
+          "2026-11-29T02:54:57.4772957Z [command]/usr/bin/git log -1 --format=%H",
+          "2026-11-29T02:54:57.4809407Z 498fcf5f15fadf38194612d89916ac519e88b59d",
+          "2026-11-29T02:54:57.4819924Z ##[group]Removing auth"
+        ]
+      },
+      {
+        "job": 141206179332,
+        "checkout_log_excerpt": [
+          "2026-11-29T02:55:02.1018169Z [command]/usr/bin/git log -1 --format=%H",
+          "2026-11-29T02:55:02.1039484Z 498fcf5f15fadf38194612d89916ac519e88b59d",
+          "2026-11-29T02:55:02.1050119Z ##[group]Removing auth"
+        ]
+      },
+      {
+        "job": 141206179338,
+        "checkout_log_excerpt": [
+          "2026-11-29T02:55:19.9129749Z [command]/usr/bin/git log -1 --format=%H",
+          "2026-11-29T02:55:19.9149041Z 498fcf5f15fadf38194612d89916ac519e88b59d",
+          "2026-11-29T02:55:19.9159403Z ##[group]Removing auth"
+        ]
+      },
+      {
+        "job": 141206179353,
+        "checkout_log_excerpt": [
+          "2026-11-29T02:55:01.1805422Z [command]/usr/bin/git log -1 --format=%H",
+          "2026-11-29T02:55:01.1853132Z 498fcf5f15fadf38194612d89916ac519e88b59d",
+          "2026-11-29T02:55:01.1863225Z ##[group]Removing auth"
+        ]
+      },
+      {
+        "job": 141206179413,
+        "checkout_log_excerpt": [
+          "2026-11-29T02:55:19.8617856Z [command]/usr/bin/git log -1 --format=%H",
+          "2026-11-29T02:55:19.8651228Z 498fcf5f15fadf38194612d89916ac519e88b59d",
+          "2026-11-29T02:55:19.8658648Z ##[group]Removing auth"
+        ]
+      },
+      {
+        "job": 141207606873,
+        "checkout_log_excerpt": [
+          "2026-11-29T03:01:15.5259358Z [command]/usr/bin/git log -1 --format=%H",
+          "2026-11-29T03:01:15.5280734Z 498fcf5f15fadf38194612d89916ac519e88b59d",
+          "2026-11-29T03:01:15.5288264Z ##[group]Removing auth"
+        ]
+      }
+    ]
+  },
+  {
+    "run": 46217949759,
+    "event": "push",
+    "head_sha": "498fcf5f15fadf38194612d89916ac519e88b59d",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 141206179145,
+        "name": "Anonymous attestation, extraction and contract gates",
+        "conclusion": "success"
+      }
+    ],
+    "checkout_proofs": [
+      {
+        "job": 141206179145,
+        "checkout_log_excerpt": [
+          "2026-11-29T02:55:00.7671637Z [command]/usr/bin/git log -1 --format=%H",
+          "2026-11-29T02:55:00.7709029Z 498fcf5f15fadf38194612d89916ac519e88b59d",
+          "2026-11-29T02:55:00.7718747Z ##[group]Removing auth"
+        ]
+      }
+    ]
+  }
+]

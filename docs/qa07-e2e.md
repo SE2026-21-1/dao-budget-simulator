@@ -1,9 +1,9 @@
 # QA07 — Browser → worker → API → UI trên môi trường dùng một lần
 
-> **Current disposition:** [r3 integration/review handoff](evidence/2026-11-27-r3-dev-merge-handoff.md).
-> #42 receiver API-only independently PASS scoped; old readiness text below is historical.
-> #41 local pipeline remains accepted; #19 boundary/session/raw503 and #40 access/lifecycle remain separate.
-> Dev-source merge does not establish release/testnet/demo acceptance.
+> **Hiện hành 29/11/2026:** [nghiệm thu và gates](evidence/tv4-20261129/acceptance.md).
+> #19 CLOSED/accepted với historical503 root cause UNKNOWN; #42 CLOSED/completed.
+> #41 local pipeline/H52 accepted, chỉ còn lifecycle #40; không yêu cầu rerun governance.
+> Dev merge/CI không là release, receiver lifecycle hoặc testnet acceptance.
 
 ## Phạm vi và điều kiện
 
@@ -11,7 +11,7 @@ Runner hẹp `scripts/check_qa07_e2e.mjs` tái sử dụng deployment/receipt/li
 
 **Chế độ tự động dùng adapter EIP-1193 với tài khoản Anvil unlocked do runner sở hữu, KHÔNG phải MetaMask.** Adapter công bố tên có chữ NOT MetaMask, chỉ gửi từ tài khoản A trên chain mới 31337 và đặt gas 8.000.000. Từ chối code 4001 và `chainChanged` sai mạng là fault injection ở adapter; không được ghi thành đã kiểm thử popup/extension thật. Không sử dụng ví người dùng, ký bên ngoài, fork hay RPC/DB caller. Chế độ `--serve` dưới đây không inject adapter hoặc tự thực hiện workflow.
 
-## Gate hiện hành — 27/11/2026
+## Gate ngày 27/11/2026 — lịch sử, không phải yêu cầu chạy lại
 
 - [#19 lượt hẹp mới đã review](evidence/2026-11-27-issue19-review.md):
   B-active + draft + lỗi sau Submit có ảnh trực tiếp; no-send vẫn **inference**, chưa provider trace.

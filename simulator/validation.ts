@@ -8,9 +8,13 @@ export type ValidationCode = 'INVALID_JSON' | 'INVALID_SHAPE' | 'INVALID_UINT256
   | 'INVALID_EXECUTION_ORDER' | 'UNKNOWN_PROPOSAL' | 'LIMIT_EXCEEDED';
 
 export class ScenarioValidationError extends Error {
-  constructor(readonly code: ValidationCode, readonly path: string) {
+  readonly code: ValidationCode;
+  readonly path: string;
+  constructor(code: ValidationCode, path: string) {
     super(`${code}: ${path}`);
     this.name = 'ScenarioValidationError';
+    this.code = code;
+    this.path = path;
   }
 }
 

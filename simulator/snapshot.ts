@@ -44,9 +44,13 @@ export interface PinnedBudgetInput {
 export type SnapshotReadCode = 'INVALID_SNAPSHOT' | 'RPC_READ_FAILED' | 'INVALID_RPC_DATA'
   | 'SNAPSHOT_MISMATCH' | 'CONTRACT_MISMATCH' | 'UNSUPPORTED_TOKEN' | 'READ_TIMEOUT' | 'READ_ABORTED';
 export class SnapshotReadError extends Error {
-  constructor(readonly code: SnapshotReadCode, readonly field: string) {
+  readonly code: SnapshotReadCode;
+  readonly field: string;
+  constructor(code: SnapshotReadCode, field: string) {
     super(`${code}: ${field}`);
     this.name = 'SnapshotReadError';
+    this.code = code;
+    this.field = field;
   }
 }
 const treasuryInterface = new Interface(treasuryAbi);

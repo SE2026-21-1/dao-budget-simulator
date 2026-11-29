@@ -1,0 +1,33 @@
+{
+  "integrationCommit": "c0a2144a8f752a7d74529d32a6d93f83dfbd5b67",
+  "parents": ["a9f9053926f121bacaf7979e2735ab1bcb47308e", "498fcf5f15fadf38194612d89916ac519e88b59d"],
+  "tree": "aeb930376fa0d1064292d51654e04c3ab170e575",
+  "method": "Clean existing worktree; git fetch origin Dev; git merge --no-ff origin/Dev. Automatic conflict-free integration commit, no rebase, force, push, or PR merge.",
+  "independentApproval": {"reviewId": 6101455635, "reviewedHead": "a9f9053926f121bacaf7979e2735ab1bcb47308e", "scope": "Approved remediation head, not this new integration commit"},
+  "existingCI": {
+    "prRun": 46217656465,
+    "pushRun": 46217651217,
+    "conclusion": "success",
+    "eventHead": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+    "actualPriorPrCheckout": "cd4252ed47f42d166b6bce7394f95090c0b6739d",
+    "priorPrParents": ["a1d574f92763e46efa1df6819f5a7569b290f8cc", "a9f9053926f121bacaf7979e2735ab1bcb47308e"],
+    "priorPrTree": "267f1b74d1532d9afefd6948b437f817e515fce4",
+    "limit": "Existing success does not establish CI success on this newer integrated tree. Event head metadata is not actual PR checkout identity."
+  },
+  "delta": {
+    "fromPriorTestedPrMerge": "Exactly 12 added PR67 toolkit files; no modified existing files.",
+    "fromAcceptedHead": "22 files from existing Dev PR66 documentation and PR67 toolkit. No indexer, package.json, package-lock.json, deploy, .dockerignore or tests/api delta. Code/workflow additions are solely the approved PR67 toolkit, its wrappers, guard, tests and workflow.",
+    "legacySealedPacket": "Unchanged from accepted head; raw logs and whitespace retained."
+  },
+  "environment": {"node": "v24.15.0", "npm": "11.12.1", "nodePath": "/home/ptdung/.nvm/versions/node/v24.15.0/bin", "dependencies": "Existing worktree node_modules; no fresh install claimed"},
+  "checks": [
+    {"command": "npm run build", "exit": 0},
+    {"command": "npm run typecheck", "exit": 0},
+    {"command": "npm run test:api:docs", "exit": 0, "pass": 1, "fail": 0, "skip": 0},
+    {"command": "node --import ./tests/helpers/sepolia-preparation-guard.mjs --test --test-name-pattern='^public role map locks chain, source, owner and distinct nonzero accounts$' tests/smoke/sepolia.test.mjs", "exit": 0, "pass": 1, "fail": 0, "skip": 0},
+    {"command": "docker info", "exit": 1, "limit": "Client available, daemon socket permission denied. No sudo, daemon modification, image build or Compose execution attempted."}
+  ],
+  "staticPackaging": "Exact indexer/api/openapi.json allowlist remains. Backend Dockerfile copies package manifests, performs build and omit=dev installs, and copies compiled dist; root privacy opt-out unchanged. Static inspection is not a Docker execution PASS.",
+  "excluded": "No full 22-test keystore campaign, wallet/sign/decrypt/receiver/RPC/broadcast operations or accepted historical campaigns repeated.",
+  "nextGate": "Parent owns evidence commit/push and GitHub actions. Require CI checkout/parents/tree confirmation for the current-base integration, including actual container build/Compose on an authorized runner, and applicable independent peer disposition of the new integration head. Existing TV1 approval and resolved thread remain scoped to a9f9053; no self-approval or merge authorization claimed."
+}

@@ -8,6 +8,7 @@
 !indexer/
 !indexer/**/
 !indexer/**/*.ts
+!indexer/api/openapi.json
 !database/
 !database/migrations/
 !database/migrations/*.sql

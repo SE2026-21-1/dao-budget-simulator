@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "markdownFilesParsedAndRendered": 6,
+  "relativeLinksAndAnchorsChecked": 149,
+  "namedSolidityTestsVerified": 24,
+  "documentedGovernorErrorsVerifiedAgainstSharedABI": 8,
+  "mermaidDiagrams": {
+    "count": 6,
+    "manualSourceSyntaxReview": "PASS",
+    "automaticRender": "SKIP",
+    "reason": "No Mermaid CLI/module available; no dependency installed."
+  },
+  "sourceSha256": {
+    "README.md": "e8bc0db03f7ef246d15e3b96dc7b46e2a4b44826053e4661e4feb670b8541150",
+    "docs/contracts.md": "2fc27938d73cfd6ca0d092651ddeb7ca13682df9922b3f43868f2d51a4667ae6",
+    "docs/sepolia-deployment.md": "508b25ca6b27b41da1857f6bdfb57ea472cff38a3bccf5689d4b81a165b9f553",
+    "docs/reviews/sc09-backend-data-review.md": "c92beb0387b532cec4432533faffac15125aaa289ed633f6b6f4a133a7815f3c",
+    "docs/report/tv1-smart-contracts.md": "3c040b0f6ab7ba13925e2d82b9527d09f622d086fd199d0cc4311647d1da9c24",
+    "docs/slides/tv1-smart-contracts.md": "01ec17d5a518b07e9f9ad3a3de4056d6d7bbd0e602e96bee347147350b080da7"
+  },
+  "scope": "Documentation structure/link/name/arithmetic checks only, not product tests."
+}

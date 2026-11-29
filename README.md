@@ -1,27 +1,34 @@
 # DAO Budget Simulator
 
 Mô phỏng quản lý ngân sách DAO: proposal → voting → queue → timelock → giải ngân BUD.
-Chỉ dùng local/testnet, không dùng tiền thật. Nhánh TV4 đã tích hợp GOV/BUD,
-Treasury, BudgetGovernor, BE02 đọc log RPC/lưu PostgreSQL và frontend TV3 `47f91d5`.
-Có deploy/seed/manifest/check-roles, xuất ABI bàn giao, invariant và smoke governance
-→ PostgreSQL/restart/raw replay thật. Frontend vẫn dùng fixture BE01 chung;
-BE05 HTTP API đọc PostgreSQL đã có, nhưng frontend/wallet chưa tích hợp API và
-chưa có demo UI→chain→API end-to-end.
+Chỉ dùng local/testnet, không dùng tiền thật. Source chung đã có GOV/BUD,
+Treasury, Governor/Timelock, worker/recovery, PostgreSQL projection/read API và UI ví.
+Không cấu hình API thì UI dùng fixture read-only; lỗi live API không fallback.
+TV4 đã chạy [browser governance cùng proposal bằng adapter Anvil](docs/qa07-e2e.md),
+không phải MetaMask Extension. [Nghiệm thu theo SHA và giới hạn](docs/evidence/tv4-20261123-acceptance.md)
+tách backend, evidence máy nhận lịch sử, E2E adapter, testnet và release.
+[Sepolia preparation](docs/sepolia-deployment.md) chỉ probe read-only khi chưa đủ
+owner/signers/gas/broadcast authorization. Chưa promote `Dev`→`main` hoặc chốt release.
 
 ## Trạng thái các task TV1
 
+Cập nhật SC09 ngày 28/11/2026 trên reviewed Dev `f15f19252957d9ca37b424facdbb13afc8da0b05`:
+[tài liệu contract](docs/contracts.md), [review dữ liệu same-H/ledger](docs/reviews/sc09-backend-data-review.md),
+[phần báo cáo TV1](docs/report/tv1-smart-contracts.md), [8 slide kỹ thuật](docs/slides/tv1-smart-contracts.md).
+Các mục evidence có ngày/SHA cũ bên dưới là lịch sử, không là current task disposition.
+
 | Task | Trạng thái |
 |---|---|
-| SC01 — Nền tảng và chuẩn tích hợp | Đã triển khai, còn các mục review/tái lập trong docs/contracts.md |
+| SC01 — Nền tảng và chuẩn tích hợp | Đã tích hợp; ABI/compiler checks và historical checklist được phân biệt trong docs/contracts.md |
 | SC02 — Token và voting power | Đã tích hợp từ Dev qua PR #10; có unit test và review TV4 |
 | SC03 — Treasury và chống chi lặp | Đã tích hợp từ Dev qua PR #11; review độc lập TV4 được ghi riêng |
 | SC04 — Governor và giới hạn proposal | Đã merge `f57fcfd` qua PR #13; có unit/security tests |
-| SC05 — Timelock và quyền sau deploy | TV1 có test tích hợp final roles/ETA/retry và tài liệu bàn giao; chờ peer review, deployment/testnet riêng |
+| SC05 — Timelock và quyền sau deploy | Final-role integration/audit đã có; TV1 review TC10 ở #60 chỉ thuộc contract, không thay backend/deployment/testnet approval |
 | SC06 — ABI và dữ liệu tích hợp | ABI Governor/Treasury chia sẻ, ABI token từ build; manifest/receipt local TV4 không thay testnet hay consumer acceptance |
 | SC07 — Hoàn thiện unit test và test biên | Có unit/security SC01–SC04 và QA TV4; còn peer review và nghiệm thu theo phạm vi |
-| SC08 — Tích hợp local | Có script contract local; E2E frontend/wallet/API còn chờ tích hợp consumer |
-| SC09 — Review dữ liệu và tài liệu contract | Chưa hoàn tất; đã có tài liệu nền tảng và token |
-| SC10 — Testnet và bàn giao | Chưa thực hiện |
+| SC08 — Tích hợp local | Browser adapter flow đã có; Issue19 CLOSED/COMPLETED với scoped MetaMask account-switch/guard acceptance và documented historical503 limitation; không suy thành full MetaMask governance campaign |
+| SC09 — Review dữ liệu và tài liệu contract | Architecture/roles/lifecycle, review FR13/FR15, report và slides đã bàn giao trong PR tài liệu; peer acceptance chờ TV2/TV4 |
+| SC10 — Testnet và bàn giao | TV4 dung0611 nhận owner/operator, pin chuẩn bị e17ef61; map/signers/funding/final packet/authorization pending, chưa deployment hoặc Executed/Defeated testnet |
 
 ## Môi trường Foundry — TV4 Operation
 
@@ -29,7 +36,7 @@ Cấu hình, thư viện và dữ liệu tích hợp SC01 được đồng bộ 
 commit `9a406fedfbac6c54237712a536b0700fdad9bb73`. Interface `ITreasury`, ABI chia sẻ,
 fixture tổng hợp và script kiểm tra fixture được giữ làm chuẩn tích hợp.
 Test selector TV1 đã được thay bằng bộ kiểm tra tương thích ABI dành cho TV4.
-GOV/BUD/Treasury đã tích hợp từ `Dev` tại `1f40748`; BudgetGovernor từ `f57fcfd`. TimelockController dùng dependency OpenZeppelin đã khóa; SC05 chưa được bàn giao riêng.
+GOV/BUD/Treasury đã tích hợp từ `Dev` tại `1f40748`; BudgetGovernor từ `f57fcfd`; SC05 từ `21e53e1`. TimelockController dùng dependency OpenZeppelin đã khóa; deployment/testnet acceptance là gate riêng.
 
 | Thành phần | Phiên bản |
 | --- | --- |
@@ -44,7 +51,7 @@ Dependency được khóa bằng Git submodule và `foundry.lock`. Cài Foundry 
 theo [hướng dẫn Foundry](https://getfoundry.sh/introduction/installation), rồi chạy:
 
 ```bash
-git clone --branch feature/tv4-operation https://github.com/SE2026-21-1/dao-budget-simulator.git
+git clone --branch Dev https://github.com/SE2026-21-1/dao-budget-simulator.git
 cd dao-budget-simulator
 git submodule update --init --recursive
 forge --version
@@ -142,7 +149,13 @@ Workflow bốn job mới chưa được push/chạy GitHub trong đợt này; k�
 `deploy/compose.yml` là cấu hình chung được `deploy/compose.smoke.yml` kế thừa
 để kiểm thử Anvil/PostgreSQL/API/indexer/frontend cô lập trên runner.
 Workflow `verify-release.yml` chỉ xác minh release; không kết nối hoặc deploy server.
-GHCR, Compose CI và Sepolia (#20) được theo dõi độc lập.
+CI chỉ phát hành image GHCR sau khi toàn bộ gate trên `Dev` thành công.
+GHCR, Compose CI và Sepolia (#20) được theo dõi độc lập; không coi CI là nghiệm thu
+server, testnet hoặc release cuối.
+
+[Đồng bộ PR60 với Dev896f93e](docs/evidence/tv4-20261124-pr60-dev-sync.md):
+giữ ba test migration/manifest cùng release tests; source nghiệm thu mới và lịch sử
+được tách theo SHA. Merge PR60 vào Dev vẫn chờ peer review và CI bản tích hợp.
 
 ## Unit test SC02
 
@@ -305,6 +318,10 @@ trên máy này hoặc GitHub. Raw replay không thay projection/state rebuild F
 checkpoint/resume, K-confirmations, reorg hoặc UI/API E2E.
 
 ## Frontend tích hợp — TV3 và nghiệm thu TV4
+
+Phần dưới giữ hướng dẫn và evidence **fixture ngày 22/10**; không mô tả toàn bộ
+UI live hiện hành. Cấu hình API/ví và các route hiện tại ở [frontend README](frontend/README.md);
+luồng nghiệm thu mới và giới hạn ở [QA07](docs/qa07-e2e.md) và [báo cáo TV4](docs/evidence/tv4-20261123-acceptance.md).
 
 Cần Node **24.15.0**. Dữ liệu lấy trực tiếp từ `fixtures/api/` của BE01, không
 giữ bản sao JSON trong frontend và không gọi API giả:

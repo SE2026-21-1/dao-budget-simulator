@@ -102,7 +102,59 @@ function assertContext(context: FixtureContext, pinned?: FixtureContext) {
 }
 
 function assertProposalId(id: string) {
-  if (!/^(0|[1-9]\d*)$/.test(id) || BigInt(id) >= 1n << 256n) throw new Error("Proposal ID phải là uint256 thập phân canonical.");
+  if (!isUint256(id)) throw new Error("Proposal ID phải là uint256 thập phân canonical.");
+}
+
+function isUint256(value: unknown): value is string {
+  return typeof value === "string" && /^(0|[1-9]\d*)$/.test(value) && value.length <= 78 && BigInt(value) < 1n << 256n;
+}
+
+function isHash(value: unknown): value is string {
+  return typeof value === "string" && /^0x[0-9a-f]{64}$/i.test(value);
+}
+
+function isProposalAddress(value: unknown): value is string {
+  return typeof value === "string" && isAddress(value) && !/^0x0{40}$/i.test(value);
+}
+
+function isTimestamp(value: unknown): value is string {
+  // These Governor timestamps are rendered with Date, whose range is narrower than uint256.
+  return isUint256(value) && BigInt(value) <= 8_640_000_000_000n;
+}
+
+function assertProposal(value: unknown): asserts value is ProposalCollection["proposals"][number] {
+  const invalid = () => { throw new Error("Proposal API sai cấu trúc."); };
+  if (!value || typeof value !== "object" || Array.isArray(value)) return invalid();
+  const proposal = value as ProposalCollection["proposals"][number];
+  if (!isUint256(proposal.proposalId) || !isHash(proposal.requestId) ||
+      !isProposalAddress(proposal.proposer) || !isProposalAddress(proposal.recipient) ||
+      !isUint256(proposal.amount) || proposal.amount === "0" ||
+      typeof proposal.description !== "string" || !isHash(proposal.descriptionHash) ||
+      (proposal.title !== null && typeof proposal.title !== "string") ||
+      (proposal.body !== null && typeof proposal.body !== "string") ||
+      !proposalStatuses.includes(proposal.state) ||
+      !isTimestamp(proposal.snapshot) || !isTimestamp(proposal.deadline) || BigInt(proposal.deadline) < BigInt(proposal.snapshot)) return invalid();
+
+  if (!Array.isArray(proposal.targets) || proposal.targets.length !== 1 || !proposal.targets.every(isProposalAddress) ||
+      !Array.isArray(proposal.values) || proposal.values.length !== 1 || proposal.values[0] !== "0" ||
+      !Array.isArray(proposal.calldatas) || proposal.calldatas.length !== 1 ||
+      typeof proposal.calldatas[0] !== "string" || !/^0x[0-9a-f]{200}$/i.test(proposal.calldatas[0])) return invalid();
+
+  const votes = proposal.votes;
+  if (!votes || typeof votes !== "object" || Array.isArray(votes) ||
+      !isUint256(votes.against) || !isUint256(votes.for) || !isUint256(votes.abstain) ||
+      (votes.quorum !== null && !isUint256(votes.quorum))) return invalid();
+  const operation = proposal.operation;
+  if (operation !== null && (!operation || typeof operation !== "object" || Array.isArray(operation) ||
+      !isTimestamp(operation.eta) || !("queuedAt" in operation) || !isTimestamp(operation.queuedAt) ||
+      !("operationId" in operation) || !isHash(operation.operationId) ||
+      !("predecessor" in operation) || !isHash(operation.predecessor) || !("salt" in operation) || !isHash(operation.salt) ||
+      !["Waiting", "Ready", "Done", "Canceled"].includes(operation.status))) return invalid();
+  const transactions = proposal.transactions;
+  const transactionKinds = ["created", "queued", "executed", "canceled"];
+  if (!transactions || typeof transactions !== "object" || Array.isArray(transactions) ||
+      transactionKinds.some((key) => !(key in transactions)) ||
+      Object.entries(transactions).some(([key, hash]) => !transactionKinds.includes(key) || (hash !== null && !isHash(hash)))) return invalid();
 }
 
 function assertTransfer(item: Transfer) {
@@ -142,6 +194,7 @@ export async function loadProposals(signal?: AbortSignal, filters: ProposalFilte
   if (filters.state !== undefined && !proposalStatuses.includes(filters.state)) throw new Error("State proposal không hợp lệ.");
   if (!apiBaseUrl) {
     const fixture = await loadProposalFixtures();
+    fixture.proposals.forEach(assertProposal);
     if (!filters.state && !filters.proposalId) return fixture;
     const proposals = fixture.proposals.filter((item) => (!filters.state || item.state === filters.state) && (!filters.proposalId || item.proposalId === filters.proposalId));
     return { ...fixture, proposals, totalCount: proposals.length, pageSizes: [proposals.length] };
@@ -160,10 +213,10 @@ export async function loadProposals(signal?: AbortSignal, filters: ProposalFilte
     if (cursor) query.set("cursor", cursor);
     const page = await get("proposals", query, signal) as { context: FixtureContext; data: ProposalCollection["proposals"]; pagination: { totalCount: number; nextCursor: string | null } };
     assertContext(page.context, context);
-    if (!Array.isArray(page.data) || !page.pagination || page.data.length > 20 || !Number.isSafeInteger(page.pagination.totalCount) || page.pagination.totalCount < 0 ||
-        page.data.some((item) => !item || !/^(0|[1-9]\d*)$/.test(item.proposalId) || BigInt(item.proposalId) >= 1n << 256n || !/^(0|[1-9]\d*)$/.test(item.amount) || !proposalStatuses.includes(item.state))) {
+    if (!Array.isArray(page.data) || !page.pagination || page.data.length > 20 || !Number.isSafeInteger(page.pagination.totalCount) || page.pagination.totalCount < 0) {
       throw new Error("Trang API proposal sai cấu trúc.");
     }
+    page.data.forEach(assertProposal);
     context ??= page.context;
     totalCount ??= page.pagination.totalCount;
     if (page.pagination.totalCount !== totalCount) throw new Error("Tổng số proposal thay đổi giữa các trang.");
@@ -185,11 +238,13 @@ export async function loadProposalDetail(id: string, context: FixtureContext, si
     const fixture = await loadProposalFixtures();
     const proposal = fixture.proposals.find((item) => item.proposalId === id);
     if (!proposal) throw new ApiError(404, "PROPOSAL_NOT_FOUND", "Proposal không tồn tại.");
+    assertProposal(proposal);
     return proposal;
   }
   const response = await get(`proposals/${id}`, snapshotQuery(context), signal) as { context: FixtureContext; data: ProposalCollection["proposals"][number] };
   assertContext(response.context, context);
-  if (!response.data || response.data.proposalId !== id || !proposalStatuses.includes(response.data.state)) throw new Error("Chi tiết proposal API sai cấu trúc.");
+  assertProposal(response.data);
+  if (response.data.proposalId !== id) throw new Error("Chi tiết proposal API sai cấu trúc.");
   return response.data;
 }
 

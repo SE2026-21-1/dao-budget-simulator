@@ -41,8 +41,17 @@ export default function ApiHealth() {
     { label: "Wallet", value: account ? "Connected" : "Disconnected", kind: account ? "good" : "neutral" },
     { label: "Network", value: !deployment ? "Chưa cấu hình mạng đích" : !account ? "Chưa kiểm tra" : chainId === deployment.chainId ? "Correct" : "Wrong network", kind: !deployment || !account ? "neutral" : chainId === deployment.chainId ? "good" : "bad" },
   ];
+  const bannerKind = entries.some((entry) => entry.kind === "bad") ? "bad"
+    : !apiBaseUrl || stale || entries.some((entry) => entry.kind === "warn") ? "warn"
+    : entries.every((entry) => entry.kind === "good") ? "good" : "neutral";
+  const bannerText = bannerKind === "bad" ? "Hệ thống cần kiểm tra"
+    : !apiBaseUrl ? "API chưa cấu hình"
+    : bannerKind === "warn" ? "Hệ thống có cảnh báo"
+    : bannerKind === "good" ? "Hệ thống hoạt động"
+    : "Chưa đủ tín hiệu trạng thái";
   return <section className="api-health api-health--compact" aria-label="Tình trạng hệ thống">
-    <div className="api-health__heading"><div><h2>System status</h2><p className="api-health__description">API, dữ liệu xuất bản và kết nối ví</p></div>{apiBaseUrl && <button type="button" className="button-secondary" onClick={() => setAttempt((value) => value + 1)}>Kiểm tra lại</button>}</div>
+    <div className="api-health__heading"><div><h2>Trạng thái hệ thống</h2><p className="api-health__description">API, dữ liệu xuất bản và kết nối ví</p></div>{apiBaseUrl && <button type="button" className="button-secondary" onClick={() => setAttempt((value) => value + 1)}>Kiểm tra lại</button>}</div>
+    <p className={`api-health__banner api-health__banner--${bannerKind}`} role="status"><span aria-hidden="true" />{bannerText}</p>
     <dl className="api-health__grid">{entries.map((entry) => <div key={entry.label} className="api-health__item"><dt>{entry.label}</dt><dd className={`system-state system-state--${entry.kind}`}>{entry.value}</dd></div>)}</dl>
     {current?.error && <p className="wallet-error" role="alert">{current.error}</p>}
     {!apiBaseUrl && <p className="muted">Đang xem fixture; chưa có tín hiệu health từ API, database hoặc indexer.</p>}

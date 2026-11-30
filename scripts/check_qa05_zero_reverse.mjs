@@ -3,29 +3,45 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
-import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Interface, ZeroHash, id, toQuantity } from 'ethers';
-import { createRpc, deployGovernance } from './governance_local.mjs';
-import { createSmokeLifecycle } from './smoke_lifecycle.mjs';
-import { assertReceiptStatus, waitForReceipt } from './receipt.mjs';
 
-assert.equal(process.argv.length, 3, 'Usage: node scripts/check_qa05_zero_reverse.mjs NEW_OUTPUT.json; forge build first');
-const output = resolve(process.argv[2]);
-const root = fileURLToPath(new URL('../', import.meta.url));
+const args = process.argv.slice(2);
+const apiUi = args[1] === '--api-ui';
+assert.ok(args.length === 1 || (apiUi && args.length === 6 && args[2] === '--project-root' && args[4] === '--postgres-bin'),
+  'Usage: node [--import tsx] scripts/check_qa05_zero_reverse.mjs NEW_OUTPUT.json [--api-ui --project-root CLEAN_CHECKOUT --postgres-bin PG16.15_BIN]; forge build first');
+const output = resolve(args[0]);
+const root = apiUi ? resolve(args[3]) : fileURLToPath(new URL('../', import.meta.url));
+const fromProject = path => import(pathToFileURL(resolve(root, path)).href);
+const { createRpc, deployGovernance } = await fromProject('scripts/governance_local.mjs');
+const { createSmokeLifecycle } = await fromProject('scripts/smoke_lifecycle.mjs');
+const { assertReceiptStatus, waitForReceipt } = await fromProject('scripts/receipt.mjs');
+if (apiUi) await mkdir(dirname(output), { mode: 0o700 }); // New evidence only.
 const lifecycle = createSmokeLifecycle();
 const U = 10n ** 18n;
-const report = { scope: 'QA05 zero request/P2-first: actual local receipts and pinned contract state only. API/UI SKIP; no testnet, receiver, personal campaign or full QA acceptance.', receipts: [], sourceCommit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), node: process.version };
+const report = { scope: apiUi
+  ? 'One bounded QA05 zero request/P2-first R/A/U case; owned unforked Anvil + PostgreSQL16.15 + real CLI worker/API/Vite/Chrome. NOT the PG18.4 QA07 campaign, MetaMask, testnet, receiver or full QA acceptance.'
+  : 'QA05 zero request/P2-first: actual local receipts and pinned contract state only. API/UI SKIP; no testnet, receiver, personal campaign or full QA acceptance.',
+  receipts: [], sourceCommit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), node: process.version };
 try {
   report.toolingSha256 = createHash('sha256').update(await readFile(fileURLToPath(import.meta.url))).digest('hex');
+  if (apiUi) {
+    report.command = [process.execPath, ...process.execArgv, ...process.argv.slice(1)];
+    report.projectRoot = root;
+    report.sourceTree = execFileSync('git', ['rev-parse', 'HEAD^{tree}'], { cwd: root, encoding: 'utf8' }).trim();
+    report.productStatus = execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], { cwd: root, encoding: 'utf8' });
+    assert.equal(report.productStatus, '', 'API/UI mode requires a clean product checkout');
+  }
   report.anvilVersion = execFileSync('anvil', ['--version'], { encoding: 'utf8' }).trim();
   const reservation = createServer();
   await new Promise((done, reject) => { reservation.once('error', reject); reservation.listen(0, '127.0.0.1', done); });
   const port = reservation.address().port;
   await new Promise((done, reject) => reservation.close(error => error ? reject(error) : done()));
   const child = lifecycle.spawn('anvil', ['--host', '127.0.0.1', '--port', String(port), '--chain-id', '31337', '--hardfork', 'osaka', '--timestamp', '1800000000', '--silent'], { stdio: ['ignore', 'pipe', 'pipe'] });
+  if (apiUi) report.ownedAnvil = { pid: child.pid, command: ['anvil', '--host', '127.0.0.1', '--port', String(port), '--chain-id', '31337', '--hardfork', 'osaka', '--timestamp', '1800000000', '--silent'] };
   let diagnostics = '';
   for (const stream of [child.stdout, child.stderr]) stream.on('data', data => { diagnostics += data; });
   const rpc = createRpc(`http://127.0.0.1:${port}`);
@@ -108,9 +124,23 @@ try {
   assert.equal((await rpc('eth_getBlockByNumber', [at, false])).hash, final.hash);
   report.proposals = proposals.map(proposal => ({ ...proposal, proposalId: String(proposal.proposalId), snapshot: String(proposal.snapshot), deadline: String(proposal.deadline), eta: String(proposal.eta) }));
   report.final = { block: String(BigInt(at)), hash: final.hash, balances, paid: true, winner: String(p2.proposalId), loser: String(p1.proposalId), winnerOperation: p2.operationId, loserOperation: p1.operationId, loserState: 'Queued/Ready/notDone', winnerState: 'Executed/Done' };
+  if (apiUi) {
+    const { reconcileZeroReversePipeline } = await import('./qa05_zero_reverse_pipeline.mjs');
+    await reconcileZeroReversePipeline({ root, output, pgBin: resolve(args[5]), lifecycle, report,
+      rpc, rpcUrl: `http://127.0.0.1:${port}`, accounts, abi, address, one, winner, loser });
+  }
   await lifecycle.stopChildren();
   report.cleanup = { ownedAnvilPid: child.pid, exitCode: child.exitCode, signalCode: child.signalCode };
-  await lifecycle.complete(output, report, 'QA05_ZERO_REVERSE PASS: one local case; winner receipt1/loser receipt0+RequestAlreadyPaid; pinned state/one BUD transfer; owned cleanup. API/UI SKIP.');
+  await lifecycle.complete(output, report, apiUi
+    ? 'QA05_ZERO_REVERSE R/A/U PASS: one bounded PG16.15 case; actual SQL/API/rendered UI and local no-send preflight; NOT QA07/full acceptance.'
+    : 'QA05_ZERO_REVERSE PASS: one local case; winner receipt1/loser receipt0+RequestAlreadyPaid; pinned state/one BUD transfer; owned cleanup. API/UI SKIP.');
+} catch (error) {
+  if (apiUi) {
+    report.status = 'FAIL'; report.error = error.stack;
+    await lifecycle.stopChildren();
+    await writeFile(output, JSON.stringify(report, null, 2) + '\n');
+  }
+  throw error;
 } finally {
   await lifecycle.cleanup();
   lifecycle.dispose();

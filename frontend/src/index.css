@@ -1411,6 +1411,8 @@ a {
   margin: 0;
   font-family: var(--font-serif);
   font-size: 24px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .detail-amount {

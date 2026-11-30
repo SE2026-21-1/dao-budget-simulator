@@ -1,0 +1,17 @@
+{
+  "initialCommand": [
+    "python3",
+    "ci_proofs.py",
+    "9e9a96dfee83e0d84677126beac8b16960282b8f",
+    "pr69-current-base-checkouts.json",
+    "46264306353",
+    "46264306352"
+  ],
+  "initialExit": 1,
+  "initialFailure": "Collector event_head assertion: passed virtual merge SHA where documented positional argument is event HEAD; GitHub run status completed/success. No job proof written by this invocation.",
+  "correctedEventHead": "fc2fa499679f5ae4efaae6fb0c61144bcbce786b",
+  "actualCheckout": "9e9a96dfee83e0d84677126beac8b16960282b8f",
+  "correctedExit": 0,
+  "ciRerun": false,
+  "scope": "own collector invocation error, not product/CI failure"
+}

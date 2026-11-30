@@ -1,9 +1,9 @@
 # TV4 — Tổng kết công việc đã thực hiện và tác dụng
 
-> **Hiện hành 29/11/2026:** [bảng công việc](evidence/tv4-20261129/work-matrix.md),
-> [nghiệm thu và evidence](evidence/tv4-20261129/acceptance.md).
-> PR60/61 đã merged qua PR63/e17ef61; PR64/f15f192 và PR66/a1d574f đã merge commit.
-> #19/#42 completed; #40/#41 lifecycle, #20 testnet và #44 release còn gate riêng.
+> **Hiện hành 29/11/2026:** [bảng công việc, nghiệm thu và evidence mới](evidence/tv4-followup-20261129/acceptance.md).
+> [Báo cáo QA/DevOps và demo/video checklist](report/tv4-qa-devops.md) dùng đúng nguồn, không phải rehearsal mới.
+> PR64/66/67 đã merge; PR65 `14d456d` và PR68 `cdc4a31` giữ feature commits bằng merge commit.
+> #19/#40/#41/#42/#43 completed; #6/#7/#16 còn partial theo inventory; #20 testnet và #44 release giữ gate riêng.
 
 Ngày tổng kết ban đầu: **20/10/2026**; cập nhật **21/10/2026** ở mục5–6 và **22/10/2026** ở mục7. Vai trò: kiểm thử bảo mật và vận hành. Các mục lịch sử giữ đúng source commit; kết quả candidate mới được ghi riêng.
 Repository: [DAO Budget Simulator](https://github.com/SE2026-21-1/dao-budget-simulator).

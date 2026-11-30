@@ -1,0 +1,547 @@
+{
+  "format": "cdc-proposal-title-overflow-finding-v1",
+  "sourceCommit": "cdc4a313392e3694f67bec87d051c46772a733ea",
+  "viewport": "1366x900 CSS pixels",
+  "classification": "Separate layout finding; not a payment/snapshot/preflight failure, not responsive-layout PASS. No frontend code changed. F43 DTO validation is not a title CSS fix.",
+  "finding": "Long fallback Proposal ID heading extends beyond its detail-title panel into the adjacent column; status badge is laid out outside the title panel but within the 1366px viewport. This is panel/column overflow, not proven document-wide viewport overflow.",
+  "selectors": [
+    ".detail-title",
+    ".detail-title h2",
+    ".detail-title .status-pill"
+  ],
+  "winner": {
+    "proposalId": "52558056851741924062661069155927576456208678268386742034053865218432208960691",
+    "layout": {
+      "viewport": {
+        "width": 1366,
+        "height": 900,
+        "scrollX": 0,
+        "scrollY": 0
+      },
+      "elements": [
+        {
+          "selector": "html",
+          "text": "Đến nội dung chính\nDAO Budget Simulator\nTổng quan\nĐề xuất\nTạo đề xuất\nTreasury\nGovernance\nChưa kết nối\nKết nối ví\nDAO Budget Simulator\nQA05 owned Anvil (NOT MetaMask)\nTổng quan\nĐề xuất\nTạo đề xuất\nTreasury\nGovernance\n\nVí & quyền biểu quyết\n\nVí: QA07 unlocked EIP-1193 adapter (NOT MetaMask)\n\nKết nối ví\nDAO\nMinh bạch từng đề xuất.\n\nKhám phá ngân sách và cùng cộng đồng đưa ra quyết định.\n\nDữ liệu API\nĐang đọc API TV2 theo deployment đã cấu hình.\nSystem status\n\nAPI, dữ liệu xuất bản và kết nối ví\n\nKiểm tra lại\nAPI\nConnected\nDatabase\nup\nIndexer\nsynced\nPublication\nready\nWallet\nDisconnected\nNetwork\nChưa kiểm tra\n\nĐộ trễ indexer: 0 block. Độ trễ projection: 0 block.\n\n← Danh sách đề xuất\nProposal #52558056…60691\n\nID đầy đủ: 52558056851741924062661069155927576456208678268386742034053865218432208960691\n\nThông tin khoản chi và tiến trình quản trị · API BE05 tại block 29.\n\nTải dữ liệu mới nhất\n\nAPI · Block 29 · Hash 0xfa20a3b9fd3224651b2ec1bf4edfdcb76baa87709e2d35515a49e3ceb41db2bd · Revision 3d4cc741-ecd7-418a-adf7-34861820c6e2 · Đồng bộ lúc tải: synced\n\nProposal 52558056851741924062661069155927576456208678268386742034053865218432208960691\nExecuted\n\nSố tiền đề xuất\n\n2.000 BUD\n\nNGƯỜI TẠO\n0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266\nĐỊA CHỈ NHẬN\n0xa0ee7a142d267c1f36714e4a8f75612f20a79720\nMÔ TẢ\nQA05 zero request P2\n\nĐã đối chiếu 2 phiếu và 1 Transfer liên kết tại cùng snapshot.\n\nTiến trình đề xuất\nFor\n700 GOV\nAgainst\n0 GOV\nAbstain\n0 GOV\nSNAPSHOT\n15:01:08 15/1/2027\nDEADLINE\n15:06:08 15/1/2027\nETA\n15:08:09 15/1/2027\nFOR / AGAINST / ABSTAIN\n700 GOV / 0 GOV / 0 GOV\nQUORUM TẠI SNAPSHOT\n200 GOV\nHành trình quản trị\nĐề xuấtĐã ghi nhận giao dịch tạo đề xuất\nBỏ phiếuĐã kết thúc · deadline 15:06:08 15/1/2027\nThông quaĐạt điều kiện biểu quyết\nXếp hàngĐã xếp hàng · ETA 15:08:09 15/1/2027\nThực thiĐã ghi nhận giao dịch thực thi\nGiao dịch\n\nqueued: 0x8eae44aa9c01a10ae0be6d2f621123fc4383b2ec4ba4417173a642ff7d5c5abb\n\ncreated: 0x3b61435aa43e30ebabc6bc1bc1439633ea083eac9ebf268bf2143e32bb37b038\n\nexecuted: 0x13ae1627a5b747ac98c59744078ac19fd4a9913c673d029d82c9a1c4ffc4c881\n\nThao tác quản trị\n\nQuyền biểu quyết của ví tại snapshot: —\n\nCần dữ liệu chain, deployment thật và ví đúng mạng để thao tác. Fixture không thể gửi giao dịch.\n\nSau receipt, giao diện tải snapshot mới nhất đã xuất bản. Nếu indexer chưa bắt kịp, bấm Tải dữ liệu mới nhất sau khi index.\n\nDAO Budget Simulator · Giao diện đang phát triển",
+          "clientWidth": 1366,
+          "scrollWidth": 1366,
+          "clientHeight": 900,
+          "scrollHeight": 2136,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "left": 0,
+            "right": 1366,
+            "top": 0,
+            "bottom": 2135.671875,
+            "width": 1366,
+            "height": 2135.671875
+          },
+          "css": {
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "selector": "body",
+          "text": "Đến nội dung chính\nDAO Budget Simulator\nTổng quan\nĐề xuất\nTạo đề xuất\nTreasury\nGovernance\nChưa kết nối\nKết nối ví\nDAO Budget Simulator\nQA05 owned Anvil (NOT MetaMask)\nTổng quan\nĐề xuất\nTạo đề xuất\nTreasury\nGovernance\n\nVí & quyền biểu quyết\n\nVí: QA07 unlocked EIP-1193 adapter (NOT MetaMask)\n\nKết nối ví\nDAO\nMinh bạch từng đề xuất.\n\nKhám phá ngân sách và cùng cộng đồng đưa ra quyết định.\n\nDữ liệu API\nĐang đọc API TV2 theo deployment đã cấu hình.\nSystem status\n\nAPI, dữ liệu xuất bản và kết nối ví\n\nKiểm tra lại\nAPI\nConnected\nDatabase\nup\nIndexer\nsynced\nPublication\nready\nWallet\nDisconnected\nNetwork\nChưa kiểm tra\n\nĐộ trễ indexer: 0 block. Độ trễ projection: 0 block.\n\n← Danh sách đề xuất\nProposal #52558056…60691\n\nID đầy đủ: 52558056851741924062661069155927576456208678268386742034053865218432208960691\n\nThông tin khoản chi và tiến trình quản trị · API BE05 tại block 29.\n\nTải dữ liệu mới nhất\n\nAPI · Block 29 · Hash 0xfa20a3b9fd3224651b2ec1bf4edfdcb76baa87709e2d35515a49e3ceb41db2bd · Revision 3d4cc741-ecd7-418a-adf7-34861820c6e2 · Đồng bộ lúc tải: synced\n\nProposal 52558056851741924062661069155927576456208678268386742034053865218432208960691\nExecuted\n\nSố tiền đề xuất\n\n2.000 BUD\n\nNGƯỜI TẠO\n0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266\nĐỊA CHỈ NHẬN\n0xa0ee7a142d267c1f36714e4a8f75612f20a79720\nMÔ TẢ\nQA05 zero request P2\n\nĐã đối chiếu 2 phiếu và 1 Transfer liên kết tại cùng snapshot.\n\nTiến trình đề xuất\nFor\n700 GOV\nAgainst\n0 GOV\nAbstain\n0 GOV\nSNAPSHOT\n15:01:08 15/1/2027\nDEADLINE\n15:06:08 15/1/2027\nETA\n15:08:09 15/1/2027\nFOR / AGAINST / ABSTAIN\n700 GOV / 0 GOV / 0 GOV\nQUORUM TẠI SNAPSHOT\n200 GOV\nHành trình quản trị\nĐề xuấtĐã ghi nhận giao dịch tạo đề xuất\nBỏ phiếuĐã kết thúc · deadline 15:06:08 15/1/2027\nThông quaĐạt điều kiện biểu quyết\nXếp hàngĐã xếp hàng · ETA 15:08:09 15/1/2027\nThực thiĐã ghi nhận giao dịch thực thi\nGiao dịch\n\nqueued: 0x8eae44aa9c01a10ae0be6d2f621123fc4383b2ec4ba4417173a642ff7d5c5abb\n\ncreated: 0x3b61435aa43e30ebabc6bc1bc1439633ea083eac9ebf268bf2143e32bb37b038\n\nexecuted: 0x13ae1627a5b747ac98c59744078ac19fd4a9913c673d029d82c9a1c4ffc4c881\n\nThao tác quản trị\n\nQuyền biểu quyết của ví tại snapshot: —\n\nCần dữ liệu chain, deployment thật và ví đúng mạng để thao tác. Fixture không thể gửi giao dịch.\n\nSau receipt, giao diện tải snapshot mới nhất đã xuất bản. Nếu indexer chưa bắt kịp, bấm Tải dữ liệu mới nhất sau khi index.\n\nDAO Budget Simulator · Giao diện đang phát triển",
+          "clientWidth": 1366,
+          "scrollWidth": 1366,
+          "clientHeight": 2136,
+          "scrollHeight": 2136,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "left": 0,
+            "right": 1366,
+            "top": 0,
+            "bottom": 2135.671875,
+            "width": 1366,
+            "height": 2135.671875
+          },
+          "css": {
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "selector": ".detail-grid",
+          "text": "Proposal 52558056851741924062661069155927576456208678268386742034053865218432208960691\nExecuted\n\nSố tiền đề xuất\n\n2.000 BUD\n\nNGƯỜI TẠO\n0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266\nĐỊA CHỈ NHẬN\n0xa0ee7a142d267c1f36714e4a8f75612f20a79720\nMÔ TẢ\nQA05 zero request P2\n\nĐã đối chiếu 2 phiếu và 1 Transfer liên kết tại cùng snapshot.\n\nTiến trình đề xuất\nFor\n700 GOV\nAgainst\n0 GOV\nAbstain\n0 GOV\nSNAPSHOT\n15:01:08 15/1/2027\nDEADLINE\n15:06:08 15/1/2027\nETA\n15:08:09 15/1/2027\nFOR / AGAINST / ABSTAIN\n700 GOV / 0 GOV / 0 GOV\nQUORUM TẠI SNAPSHOT\n200 GOV\nHành trình quản trị\nĐề xuấtĐã ghi nhận giao dịch tạo đề xuất\nBỏ phiếuĐã kết thúc · deadline 15:06:08 15/1/2027\nThông quaĐạt điều kiện biểu quyết\nXếp hàngĐã xếp hàng · ETA 15:08:09 15/1/2027\nThực thiĐã ghi nhận giao dịch thực thi\nGiao dịch\n\nqueued: 0x8eae44aa9c01a10ae0be6d2f621123fc4383b2ec4ba4417173a642ff7d5c5abb\n\ncreated: 0x3b61435aa43e30ebabc6bc1bc1439633ea083eac9ebf268bf2143e32bb37b038\n\nexecuted: 0x13ae1627a5b747ac98c59744078ac19fd4a9913c673d029d82c9a1c4ffc4c881\n\nThao tác quản trị\n\nQuyền biểu quyết của ví tại snapshot: —\n\nCần dữ liệu chain, deployment thật và ví đúng mạng để thao tác. Fixture không thể gửi giao dịch.\n\nSau receipt, giao diện tải snapshot mới nhất đã xuất bản. Nếu indexer chưa bắt kịp, bấm Tải dữ liệu mới nhất sau khi index.",
+          "clientWidth": 1034,
+          "scrollWidth": 1034,
+          "clientHeight": 1363,
+          "scrollHeight": 1363,
+          "rect": {
+            "x": 290.96875,
+            "y": 652.828125,
+            "left": 290.96875,
+            "right": 1325.03125,
+            "top": 652.828125,
+            "bottom": 2015.484375,
+            "width": 1034.0625,
+            "height": 1362.65625
+          },
+          "css": {
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "selector": ".detail-grid > .panel",
+          "text": "Proposal 52558056851741924062661069155927576456208678268386742034053865218432208960691\nExecuted\n\nSố tiền đề xuất\n\n2.000 BUD\n\nNGƯỜI TẠO\n0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266\nĐỊA CHỈ NHẬN\n0xa0ee7a142d267c1f36714e4a8f75612f20a79720\nMÔ TẢ\nQA05 zero request P2\n\nĐã đối chiếu 2 phiếu và 1 Transfer liên kết tại cùng snapshot.",
+          "clientWidth": 591,
+          "scrollWidth": 834,
+          "clientHeight": 1361,
+          "scrollHeight": 1361,
+          "rect": {
+            "x": 290.96875,
+            "y": 652.828125,
+            "left": 290.96875,
+            "right": 883.65625,
+            "top": 652.828125,
+            "bottom": 2015.484375,
+            "width": 592.6875,
+            "height": 1362.65625
+          },
+          "css": {
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "selector": ".detail-grid > .panel",
+          "text": "Tiến trình đề xuất\nFor\n700 GOV\nAgainst\n0 GOV\nAbstain\n0 GOV\nSNAPSHOT\n15:01:08 15/1/2027\nDEADLINE\n15:06:08 15/1/2027\nETA\n15:08:09 15/1/2027\nFOR / AGAINST / ABSTAIN\n700 GOV / 0 GOV / 0 GOV\nQUORUM TẠI SNAPSHOT\n200 GOV\nHành trình quản trị\nĐề xuấtĐã ghi nhận giao dịch tạo đề xuất\nBỏ phiếuĐã kết thúc · deadline 15:06:08 15/1/2027\nThông quaĐạt điều kiện biểu quyết\nXếp hàngĐã xếp hàng · ETA 15:08:09 15/1/2027\nThực thiĐã ghi nhận giao dịch thực thi\nGiao dịch\n\nqueued: 0x8eae44aa9c01a10ae0be6d2f621123fc4383b2ec4ba4417173a642ff7d5c5abb\n\ncreated: 0x3b61435aa43e30ebabc6bc1bc1439633ea083eac9ebf268bf2143e32bb37b038\n\nexecuted: 0x13ae1627a5b747ac98c59744078ac19fd4a9913c673d029d82c9a1c4ffc4c881\n\nThao tác quản trị\n\nQuyền biểu quyết của ví tại snapshot: —\n\nCần dữ liệu chain, deployment thật và ví đúng mạng để thao tác. Fixture không thể gửi giao dịch.\n\nSau receipt, giao diện tải snapshot mới nhất đã xuất bản. Nếu indexer chưa bắt kịp, bấm Tải dữ liệu mới nhất sau khi index.",
+          "clientWidth": 421,
+          "scrollWidth": 421,
+          "clientHeight": 1361,
+          "scrollHeight": 1361,
+          "rect": {
+            "x": 901.65625,
+            "y": 652.828125,
+            "left": 901.65625,
+            "right": 1325.015625,
+            "top": 652.828125,
+            "bottom": 2015.484375,
+            "width": 423.359375,
+            "height": 1362.65625
+          },
+          "css": {
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "selector": ".detail-title",
+          "text": "Proposal 52558056851741924062661069155927576456208678268386742034053865218432208960691\nExecuted",
+          "clientWidth": 555,
+          "scrollWidth": 816,
+          "clientHeight": 46,
+          "scrollHeight": 46,
+          "rect": {
+            "x": 309.96875,
+            "y": 671.828125,
+            "left": 309.96875,
+            "right": 864.65625,
+            "top": 671.828125,
+            "bottom": 717.703125,
+            "width": 554.6875,
+            "height": 45.875
+          },
+          "css": {
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "selector": ".detail-title h2",
+          "text": "Proposal 52558056851741924062661069155927576456208678268386742034053865218432208960691",
+          "clientWidth": 715,
+          "scrollWidth": 715,
+          "clientHeight": 46,
+          "scrollHeight": 46,
+          "rect": {
+            "x": 309.96875,
+            "y": 671.828125,
+            "left": 309.96875,
+            "right": 1024.890625,
+            "top": 671.828125,
+            "bottom": 717.703125,
+            "width": 714.921875,
+            "height": 45.875
+          },
+          "css": {
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "selector": ".detail-title .status-pill",
+          "text": "Executed",
+          "clientWidth": 85,
+          "scrollWidth": 85,
+          "clientHeight": 23,
+          "scrollHeight": 23,
+          "rect": {
+            "x": 1040.890625,
+            "y": 671.828125,
+            "left": 1040.890625,
+            "right": 1126.25,
+            "top": 671.828125,
+            "bottom": 694.625,
+            "width": 85.359375,
+            "height": 22.796875
+          },
+          "css": {
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "whiteSpace": "nowrap",
+            "overflowWrap": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "selector": ".proposal-full-id",
+          "text": "ID đầy đủ: 52558056851741924062661069155927576456208678268386742034053865218432208960691",
+          "clientWidth": 636,
+          "scrollWidth": 636,
+          "clientHeight": 18,
+          "scrollHeight": 18,
+          "rect": {
+            "x": 290.96875,
+            "y": 464.828125,
+            "left": 290.96875,
+            "right": 926.75,
+            "top": 464.828125,
+            "bottom": 482.828125,
+            "width": 635.78125,
+            "height": 18
+          },
+          "css": {
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "whiteSpace": "normal",
+            "overflowWrap": "anywhere",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "selector": ".snapshot-info",
+          "text": "API · Block 29 · Hash 0xfa20a3b9fd3224651b2ec1bf4edfdcb76baa87709e2d35515a49e3ceb41db2bd · Revision 3d4cc741-ecd7-418a-adf7-34861820c6e2 · Đồng bộ lúc tải: synced",
+          "clientWidth": 1034,
+          "scrollWidth": 1034,
+          "clientHeight": 36,
+          "scrollHeight": 36,
+          "rect": {
+            "x": 290.96875,
+            "y": 598.828125,
+            "left": 290.96875,
+            "right": 1325.03125,
+            "top": 598.828125,
+            "bottom": 634.828125,
+            "width": 1034.0625,
+            "height": 36
+          },
+          "css": {
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "whiteSpace": "normal",
+            "overflowWrap": "anywhere",
+            "wordBreak": "normal"
+          }
+        }
+      ]
+    },
+    "screenshot": "final-measured/01-winner-executed.png",
+    "domText": "final-measured/01-winner-executed.txt",
+    "html": "final-measured/01-winner-executed.html.txt",
+    "rawApi": "final-measured/report.json#/pipeline/reconciliation/winner/detail"
+  },
+  "loser": {
+    "proposalId": "112947180991349751077779376070914749281620367575295293119936485342095554793294",
+    "layout": {
+      "viewport": {
+        "width": 1366,
+        "height": 900,
+        "scrollX": 0,
+        "scrollY": 1141
+      },
+      "elements": [
+        {
+          "selector": "html",
+          "text": "Đến nội dung chính\nDAO Budget Simulator\nTổng quan\nĐề xuất\nTạo đề xuất\nTreasury\nGovernance\nĐã kết nối\n0xf39f…2266\nDAO Budget Simulator\nQA05 owned Anvil (NOT MetaMask)\nTổng quan\nĐề xuất\nTạo đề xuất\nTreasury\nGovernance\n\nVí & quyền biểu quyết\n\nVí: QA07 unlocked EIP-1193 adapter (NOT MetaMask)\n\n0xf39fd…92266\n\nChain: 31337 ✓\n\nSố dư: 400 GOV\n\nVoting power: 400 GOV\n\nDelegate: 0xf39Fd…92266\n\nSelf-delegate\nẨn tài khoản\nDAO\nMinh bạch từng đề xuất.\n\nKhám phá ngân sách và cùng cộng đồng đưa ra quyết định.\n\nDữ liệu API\nĐang đọc API TV2 theo deployment đã cấu hình.\nSystem status\n\nAPI, dữ liệu xuất bản và kết nối ví\n\nKiểm tra lại\nAPI\nConnected\nDatabase\nup\nIndexer\nsynced\nPublication\nready\nWallet\nConnected\nNetwork\nCorrect\n\nĐộ trễ indexer: 0 block. Độ trễ projection: 0 block.\n\n← Danh sách đề xuất\nProposal #11294718…93294\n\nID đầy đủ: 112947180991349751077779376070914749281620367575295293119936485342095554793294\n\nThông tin khoản chi và tiến trình quản trị · API BE05 tại block 29.\n\nTải dữ liệu mới nhất\n\nAPI · Block 29 · Hash 0xfa20a3b9fd3224651b2ec1bf4edfdcb76baa87709e2d35515a49e3ceb41db2bd · Revision 3d4cc741-ecd7-418a-adf7-34861820c6e2 · Đồng bộ lúc tải: synced\n\nProposal 112947180991349751077779376070914749281620367575295293119936485342095554793294\nQueued\n\nSố tiền đề xuất\n\n1.000 BUD\n\nNGƯỜI TẠO\n0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266\nĐỊA CHỈ NHẬN\n0x14dc79964da2c08b23698b3d3cc7ca32193d9955\nMÔ TẢ\nQA05 zero request P1\n\nĐã đối chiếu 2 phiếu và 0 Transfer liên kết tại cùng snapshot.\n\nTiến trình đề xuất\nFor\n700 GOV\nAgainst\n0 GOV\nAbstain\n0 GOV\nSNAPSHOT\n15:01:08 15/1/2027\nDEADLINE\n15:06:08 15/1/2027\nETA\n15:08:09 15/1/2027\nFOR / AGAINST / ABSTAIN\n700 GOV / 0 GOV / 0 GOV\nQUORUM TẠI SNAPSHOT\n200 GOV\nHành trình quản trị\nĐề xuấtĐã ghi nhận giao dịch tạo đề xuất\nBỏ phiếuĐã kết thúc · deadline 15:06:08 15/1/2027\nThông quaĐạt điều kiện biểu quyết\nXếp hàngĐã xếp hàng · ETA 15:08:09 15/1/2027\nThực thiChưa có giao dịch thực thi\nGiao dịch\n\nqueued: 0x84041899c504bda96c3c67eebdd0db8fd600e5541b5a48f3a251a9565b7f3e31\n\ncreated: 0x9e9eb2de0ba12137383f431270e3098a69a16821c0d5482e5aeca70cb6b00b11\n\nThao tác quản trị\n\nQuyền biểu quyết của ví tại snapshot: 400 GOV · Đã bỏ phiếu\n\nExecute\nKhông gửi được giao dịch.\n\nRequest ID đã được Treasury thanh toán.\n\nSau receipt, giao diện tải snapshot mới nhất đã xuất bản. Nếu indexer chưa bắt kịp, bấm Tải dữ liệu mới nhất sau khi index.\n\nDAO Budget Simulator · Giao diện đang phát triển",
+          "clientWidth": 1366,
+          "scrollWidth": 1366,
+          "clientHeight": 900,
+          "scrollHeight": 2116,
+          "rect": {
+            "x": 0,
+            "y": -1141,
+            "left": 0,
+            "right": 1366,
+            "top": -1141,
+            "bottom": 974.765625,
+            "width": 1366,
+            "height": 2115.765625
+          },
+          "css": {
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "selector": "body",
+          "text": "Đến nội dung chính\nDAO Budget Simulator\nTổng quan\nĐề xuất\nTạo đề xuất\nTreasury\nGovernance\nĐã kết nối\n0xf39f…2266\nDAO Budget Simulator\nQA05 owned Anvil (NOT MetaMask)\nTổng quan\nĐề xuất\nTạo đề xuất\nTreasury\nGovernance\n\nVí & quyền biểu quyết\n\nVí: QA07 unlocked EIP-1193 adapter (NOT MetaMask)\n\n0xf39fd…92266\n\nChain: 31337 ✓\n\nSố dư: 400 GOV\n\nVoting power: 400 GOV\n\nDelegate: 0xf39Fd…92266\n\nSelf-delegate\nẨn tài khoản\nDAO\nMinh bạch từng đề xuất.\n\nKhám phá ngân sách và cùng cộng đồng đưa ra quyết định.\n\nDữ liệu API\nĐang đọc API TV2 theo deployment đã cấu hình.\nSystem status\n\nAPI, dữ liệu xuất bản và kết nối ví\n\nKiểm tra lại\nAPI\nConnected\nDatabase\nup\nIndexer\nsynced\nPublication\nready\nWallet\nConnected\nNetwork\nCorrect\n\nĐộ trễ indexer: 0 block. Độ trễ projection: 0 block.\n\n← Danh sách đề xuất\nProposal #11294718…93294\n\nID đầy đủ: 112947180991349751077779376070914749281620367575295293119936485342095554793294\n\nThông tin khoản chi và tiến trình quản trị · API BE05 tại block 29.\n\nTải dữ liệu mới nhất\n\nAPI · Block 29 · Hash 0xfa20a3b9fd3224651b2ec1bf4edfdcb76baa87709e2d35515a49e3ceb41db2bd · Revision 3d4cc741-ecd7-418a-adf7-34861820c6e2 · Đồng bộ lúc tải: synced\n\nProposal 112947180991349751077779376070914749281620367575295293119936485342095554793294\nQueued\n\nSố tiền đề xuất\n\n1.000 BUD\n\nNGƯỜI TẠO\n0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266\nĐỊA CHỈ NHẬN\n0x14dc79964da2c08b23698b3d3cc7ca32193d9955\nMÔ TẢ\nQA05 zero request P1\n\nĐã đối chiếu 2 phiếu và 0 Transfer liên kết tại cùng snapshot.\n\nTiến trình đề xuất\nFor\n700 GOV\nAgainst\n0 GOV\nAbstain\n0 GOV\nSNAPSHOT\n15:01:08 15/1/2027\nDEADLINE\n15:06:08 15/1/2027\nETA\n15:08:09 15/1/2027\nFOR / AGAINST / ABSTAIN\n700 GOV / 0 GOV / 0 GOV\nQUORUM TẠI SNAPSHOT\n200 GOV\nHành trình quản trị\nĐề xuấtĐã ghi nhận giao dịch tạo đề xuất\nBỏ phiếuĐã kết thúc · deadline 15:06:08 15/1/2027\nThông quaĐạt điều kiện biểu quyết\nXếp hàngĐã xếp hàng · ETA 15:08:09 15/1/2027\nThực thiChưa có giao dịch thực thi\nGiao dịch\n\nqueued: 0x84041899c504bda96c3c67eebdd0db8fd600e5541b5a48f3a251a9565b7f3e31\n\ncreated: 0x9e9eb2de0ba12137383f431270e3098a69a16821c0d5482e5aeca70cb6b00b11\n\nThao tác quản trị\n\nQuyền biểu quyết của ví tại snapshot: 400 GOV · Đã bỏ phiếu\n\nExecute\nKhông gửi được giao dịch.\n\nRequest ID đã được Treasury thanh toán.\n\nSau receipt, giao diện tải snapshot mới nhất đã xuất bản. Nếu indexer chưa bắt kịp, bấm Tải dữ liệu mới nhất sau khi index.\n\nDAO Budget Simulator · Giao diện đang phát triển",
+          "clientWidth": 1366,
+          "scrollWidth": 1366,
+          "clientHeight": 2116,
+          "scrollHeight": 2116,
+          "rect": {
+            "x": 0,
+            "y": -1141,
+            "left": 0,
+            "right": 1366,
+            "top": -1141,
+            "bottom": 974.765625,
+            "width": 1366,
+            "height": 2115.765625
+          },
+          "css": {
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "selector": ".detail-grid",
+          "text": "Proposal 112947180991349751077779376070914749281620367575295293119936485342095554793294\nQueued\n\nSố tiền đề xuất\n\n1.000 BUD\n\nNGƯỜI TẠO\n0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266\nĐỊA CHỈ NHẬN\n0x14dc79964da2c08b23698b3d3cc7ca32193d9955\nMÔ TẢ\nQA05 zero request P1\n\nĐã đối chiếu 2 phiếu và 0 Transfer liên kết tại cùng snapshot.\n\nTiến trình đề xuất\nFor\n700 GOV\nAgainst\n0 GOV\nAbstain\n0 GOV\nSNAPSHOT\n15:01:08 15/1/2027\nDEADLINE\n15:06:08 15/1/2027\nETA\n15:08:09 15/1/2027\nFOR / AGAINST / ABSTAIN\n700 GOV / 0 GOV / 0 GOV\nQUORUM TẠI SNAPSHOT\n200 GOV\nHành trình quản trị\nĐề xuấtĐã ghi nhận giao dịch tạo đề xuất\nBỏ phiếuĐã kết thúc · deadline 15:06:08 15/1/2027\nThông quaĐạt điều kiện biểu quyết\nXếp hàngĐã xếp hàng · ETA 15:08:09 15/1/2027\nThực thiChưa có giao dịch thực thi\nGiao dịch\n\nqueued: 0x84041899c504bda96c3c67eebdd0db8fd600e5541b5a48f3a251a9565b7f3e31\n\ncreated: 0x9e9eb2de0ba12137383f431270e3098a69a16821c0d5482e5aeca70cb6b00b11\n\nThao tác quản trị\n\nQuyền biểu quyết của ví tại snapshot: 400 GOV · Đã bỏ phiếu\n\nExecute\nKhông gửi được giao dịch.\n\nRequest ID đã được Treasury thanh toán.\n\nSau receipt, giao diện tải snapshot mới nhất đã xuất bản. Nếu indexer chưa bắt kịp, bấm Tải dữ liệu mới nhất sau khi index.",
+          "clientWidth": 1034,
+          "scrollWidth": 1034,
+          "clientHeight": 1343,
+          "scrollHeight": 1343,
+          "rect": {
+            "x": 290.96875,
+            "y": -488.171875,
+            "left": 290.96875,
+            "right": 1325.03125,
+            "top": -488.171875,
+            "bottom": 854.578125,
+            "width": 1034.0625,
+            "height": 1342.75
+          },
+          "css": {
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "selector": ".detail-grid > .panel",
+          "text": "Proposal 112947180991349751077779376070914749281620367575295293119936485342095554793294\nQueued\n\nSố tiền đề xuất\n\n1.000 BUD\n\nNGƯỜI TẠO\n0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266\nĐỊA CHỈ NHẬN\n0x14dc79964da2c08b23698b3d3cc7ca32193d9955\nMÔ TẢ\nQA05 zero request P1\n\nĐã đối chiếu 2 phiếu và 0 Transfer liên kết tại cùng snapshot.",
+          "clientWidth": 591,
+          "scrollWidth": 833,
+          "clientHeight": 1341,
+          "scrollHeight": 1341,
+          "rect": {
+            "x": 290.96875,
+            "y": -488.171875,
+            "left": 290.96875,
+            "right": 883.65625,
+            "top": -488.171875,
+            "bottom": 854.578125,
+            "width": 592.6875,
+            "height": 1342.75
+          },
+          "css": {
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "selector": ".detail-grid > .panel",
+          "text": "Tiến trình đề xuất\nFor\n700 GOV\nAgainst\n0 GOV\nAbstain\n0 GOV\nSNAPSHOT\n15:01:08 15/1/2027\nDEADLINE\n15:06:08 15/1/2027\nETA\n15:08:09 15/1/2027\nFOR / AGAINST / ABSTAIN\n700 GOV / 0 GOV / 0 GOV\nQUORUM TẠI SNAPSHOT\n200 GOV\nHành trình quản trị\nĐề xuấtĐã ghi nhận giao dịch tạo đề xuất\nBỏ phiếuĐã kết thúc · deadline 15:06:08 15/1/2027\nThông quaĐạt điều kiện biểu quyết\nXếp hàngĐã xếp hàng · ETA 15:08:09 15/1/2027\nThực thiChưa có giao dịch thực thi\nGiao dịch\n\nqueued: 0x84041899c504bda96c3c67eebdd0db8fd600e5541b5a48f3a251a9565b7f3e31\n\ncreated: 0x9e9eb2de0ba12137383f431270e3098a69a16821c0d5482e5aeca70cb6b00b11\n\nThao tác quản trị\n\nQuyền biểu quyết của ví tại snapshot: 400 GOV · Đã bỏ phiếu\n\nExecute\nKhông gửi được giao dịch.\n\nRequest ID đã được Treasury thanh toán.\n\nSau receipt, giao diện tải snapshot mới nhất đã xuất bản. Nếu indexer chưa bắt kịp, bấm Tải dữ liệu mới nhất sau khi index.",
+          "clientWidth": 421,
+          "scrollWidth": 421,
+          "clientHeight": 1341,
+          "scrollHeight": 1341,
+          "rect": {
+            "x": 901.65625,
+            "y": -488.171875,
+            "left": 901.65625,
+            "right": 1325.015625,
+            "top": -488.171875,
+            "bottom": 854.578125,
+            "width": 423.359375,
+            "height": 1342.75
+          },
+          "css": {
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "selector": ".detail-title",
+          "text": "Proposal 112947180991349751077779376070914749281620367575295293119936485342095554793294\nQueued",
+          "clientWidth": 555,
+          "scrollWidth": 815,
+          "clientHeight": 46,
+          "scrollHeight": 46,
+          "rect": {
+            "x": 309.96875,
+            "y": -469.171875,
+            "left": 309.96875,
+            "right": 864.65625,
+            "top": -469.171875,
+            "bottom": -423.296875,
+            "width": 554.6875,
+            "height": 45.875
+          },
+          "css": {
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "selector": ".detail-title h2",
+          "text": "Proposal 112947180991349751077779376070914749281620367575295293119936485342095554793294",
+          "clientWidth": 722,
+          "scrollWidth": 722,
+          "clientHeight": 46,
+          "scrollHeight": 46,
+          "rect": {
+            "x": 309.96875,
+            "y": -469.171875,
+            "left": 309.96875,
+            "right": 1032.296875,
+            "top": -469.171875,
+            "bottom": -423.296875,
+            "width": 722.328125,
+            "height": 45.875
+          },
+          "css": {
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "selector": ".detail-title .status-pill",
+          "text": "Queued",
+          "clientWidth": 77,
+          "scrollWidth": 77,
+          "clientHeight": 23,
+          "scrollHeight": 23,
+          "rect": {
+            "x": 1048.296875,
+            "y": -469.171875,
+            "left": 1048.296875,
+            "right": 1124.96875,
+            "top": -469.171875,
+            "bottom": -446.375,
+            "width": 76.671875,
+            "height": 22.796875
+          },
+          "css": {
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "whiteSpace": "nowrap",
+            "overflowWrap": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "selector": ".proposal-full-id",
+          "text": "ID đầy đủ: 112947180991349751077779376070914749281620367575295293119936485342095554793294",
+          "clientWidth": 643,
+          "scrollWidth": 643,
+          "clientHeight": 18,
+          "scrollHeight": 18,
+          "rect": {
+            "x": 290.96875,
+            "y": -676.171875,
+            "left": 290.96875,
+            "right": 933.984375,
+            "top": -676.171875,
+            "bottom": -658.171875,
+            "width": 643.015625,
+            "height": 18
+          },
+          "css": {
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "whiteSpace": "normal",
+            "overflowWrap": "anywhere",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "selector": ".snapshot-info",
+          "text": "API · Block 29 · Hash 0xfa20a3b9fd3224651b2ec1bf4edfdcb76baa87709e2d35515a49e3ceb41db2bd · Revision 3d4cc741-ecd7-418a-adf7-34861820c6e2 · Đồng bộ lúc tải: synced",
+          "clientWidth": 1034,
+          "scrollWidth": 1034,
+          "clientHeight": 36,
+          "scrollHeight": 36,
+          "rect": {
+            "x": 290.96875,
+            "y": -542.171875,
+            "left": 290.96875,
+            "right": 1325.03125,
+            "top": -542.171875,
+            "bottom": -506.171875,
+            "width": 1034.0625,
+            "height": 36
+          },
+          "css": {
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "whiteSpace": "normal",
+            "overflowWrap": "anywhere",
+            "wordBreak": "normal"
+          }
+        }
+      ]
+    },
+    "screenshot": "final-measured/02-loser-paid-preflight-no-send.png",
+    "domText": "final-measured/02-loser-paid-preflight-no-send.txt",
+    "html": "final-measured/02-loser-paid-preflight-no-send.html.txt",
+    "rawApi": "final-measured/report.json#/pipeline/reconciliation/loser/detail"
+  },
+  "metrics": "Read-only DOM measurements captured before each screenshot with current scroll position, client/scroll bounds, rects and computed overflow/wrapping CSS. No DOM/app-state changes."
+}

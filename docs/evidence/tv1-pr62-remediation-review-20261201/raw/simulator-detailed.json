@@ -1,0 +1,14 @@
+{
+  "command": [
+    "node",
+    "--import",
+    "tsx",
+    "--test",
+    "--test-reporter=tap",
+    "tests/simulator/validation.test.ts"
+  ],
+  "cwd": "isolated PR62 exact-HEAD worktree",
+  "startedUTC": "2026-11-30T22:56:07.986989+00:00",
+  "finishedUTC": "2026-11-30T22:56:08.421629+00:00",
+  "exitCode": 0
+}

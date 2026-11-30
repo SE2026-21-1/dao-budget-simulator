@@ -1,0 +1,319 @@
+{
+  "commits": {
+    "original": {
+      "sha": "d4a0fb563e66be951760167a6f62b246821dc17c",
+      "parents": "6952f94d5240dc3b0fdb4175ecff3295bd7bc4ba d63842ae50dc9a29a42529ce7cd08ca7c569759e",
+      "tree": "3cb42e8aeaa9b021d96bb9ca73d920ca31fd10e0",
+      "subject": "chore(simulator): merge Dev and preserve README handoff sections",
+      "sources": {
+        "simulator/comparison.ts": {
+          "gitBlob": "16082bb8f8cf41d38f9f7e946372a231487292a0",
+          "sha256": "da892b999bb85145b94034229f2431720f2400c0f3e990dbe2ed965d1ee40f41"
+        },
+        "simulator/engine.ts": {
+          "gitBlob": "d47856b73a3d04c1a7288be3fce4864b6ab9ef9a",
+          "sha256": "105a95831bc6be8bc254954f20d2c0c05e5aeda26680b24faa627bbdeadc7442"
+        },
+        "simulator/formatting.ts": {
+          "gitBlob": "2e34ef58e34535065c44ed883decf791d568098b",
+          "sha256": "0cdfbe3a3b7349c303f601fc63bc944a1d50293aa25c8cd57e5e7f120c1efc07"
+        },
+        "simulator/index.ts": {
+          "gitBlob": "92ebcd40d0e686a7a7c96f32e3a8d513373c8f8c",
+          "sha256": "e44dcf70b2832523cc1c5d3d66f54657377b9716dd5fd6aa9a016ccf5892e853"
+        },
+        "simulator/scenarios.ts": {
+          "gitBlob": "be9ab6bfd122b790cb53d55180148c39b804bc6a",
+          "sha256": "2ba1d7e384fe1da2f4f47f3bf0a46091ef1afa230870bddfc39d64f4ce604b7f"
+        },
+        "simulator/snapshot.ts": {
+          "gitBlob": "ca606ea1489f74c58d7db8fa7e1aba83d80313d3",
+          "sha256": "aa641144fc86bb1fc5a041da7cb3b07f2642f08833a35e8c6d1539eb5a75da2c"
+        },
+        "simulator/types.ts": {
+          "gitBlob": "eeb788bf278498403472ed7f89ba8a740ba6ad05",
+          "sha256": "bd60042da3f22549ef1b73fcff0d24f9d52944617204b1fbad81dcbe87aeebaf"
+        },
+        "simulator/validation.ts": {
+          "gitBlob": "d2e32d409b227eb240561f72afd2437e7f62eeee",
+          "sha256": "479064b0b1edb9c2c13068e04438cbfe4a333bcb99c671b975a2e50d012f45ce"
+        }
+      }
+    },
+    "fix": {
+      "sha": "63239bc05c2d6e2277fae079594f33efdea20040",
+      "parents": "d4a0fb563e66be951760167a6f62b246821dc17c",
+      "tree": "d39ba1eee1bb943059a3a9deadbf6549629dbc72",
+      "subject": "fix(simulator): support erasable frontend TypeScript consumers",
+      "sources": {
+        "simulator/comparison.ts": {
+          "gitBlob": "16082bb8f8cf41d38f9f7e946372a231487292a0",
+          "sha256": "da892b999bb85145b94034229f2431720f2400c0f3e990dbe2ed965d1ee40f41"
+        },
+        "simulator/engine.ts": {
+          "gitBlob": "d47856b73a3d04c1a7288be3fce4864b6ab9ef9a",
+          "sha256": "105a95831bc6be8bc254954f20d2c0c05e5aeda26680b24faa627bbdeadc7442"
+        },
+        "simulator/formatting.ts": {
+          "gitBlob": "2e34ef58e34535065c44ed883decf791d568098b",
+          "sha256": "0cdfbe3a3b7349c303f601fc63bc944a1d50293aa25c8cd57e5e7f120c1efc07"
+        },
+        "simulator/index.ts": {
+          "gitBlob": "92ebcd40d0e686a7a7c96f32e3a8d513373c8f8c",
+          "sha256": "e44dcf70b2832523cc1c5d3d66f54657377b9716dd5fd6aa9a016ccf5892e853"
+        },
+        "simulator/scenarios.ts": {
+          "gitBlob": "be9ab6bfd122b790cb53d55180148c39b804bc6a",
+          "sha256": "2ba1d7e384fe1da2f4f47f3bf0a46091ef1afa230870bddfc39d64f4ce604b7f"
+        },
+        "simulator/snapshot.ts": {
+          "gitBlob": "eaac4a3331a25498b53e050ec96726af72a5506a",
+          "sha256": "4f4e95682023c986986d0a06e5bfc860348ab10f756f1e64575c1b9120bd5358"
+        },
+        "simulator/types.ts": {
+          "gitBlob": "eeb788bf278498403472ed7f89ba8a740ba6ad05",
+          "sha256": "bd60042da3f22549ef1b73fcff0d24f9d52944617204b1fbad81dcbe87aeebaf"
+        },
+        "simulator/validation.ts": {
+          "gitBlob": "21cf615f6ca768b87afb02eb4641d01b88a7db77",
+          "sha256": "436c8fb0890d3b94d0ba0c46a6d76acd9ecc4035787da708088677cd70fe5a91"
+        }
+      }
+    },
+    "tv4Evidence": {
+      "sha": "231c821456010f590719caa1b10df16ac83c0681",
+      "parents": "63239bc05c2d6e2277fae079594f33efdea20040",
+      "tree": "9e3442636b56ac8be286cf663c5771cb3a453a8e",
+      "subject": "docs(tv4): record PR62 direct-import remediation evidence",
+      "sources": {
+        "simulator/comparison.ts": {
+          "gitBlob": "16082bb8f8cf41d38f9f7e946372a231487292a0",
+          "sha256": "da892b999bb85145b94034229f2431720f2400c0f3e990dbe2ed965d1ee40f41"
+        },
+        "simulator/engine.ts": {
+          "gitBlob": "d47856b73a3d04c1a7288be3fce4864b6ab9ef9a",
+          "sha256": "105a95831bc6be8bc254954f20d2c0c05e5aeda26680b24faa627bbdeadc7442"
+        },
+        "simulator/formatting.ts": {
+          "gitBlob": "2e34ef58e34535065c44ed883decf791d568098b",
+          "sha256": "0cdfbe3a3b7349c303f601fc63bc944a1d50293aa25c8cd57e5e7f120c1efc07"
+        },
+        "simulator/index.ts": {
+          "gitBlob": "92ebcd40d0e686a7a7c96f32e3a8d513373c8f8c",
+          "sha256": "e44dcf70b2832523cc1c5d3d66f54657377b9716dd5fd6aa9a016ccf5892e853"
+        },
+        "simulator/scenarios.ts": {
+          "gitBlob": "be9ab6bfd122b790cb53d55180148c39b804bc6a",
+          "sha256": "2ba1d7e384fe1da2f4f47f3bf0a46091ef1afa230870bddfc39d64f4ce604b7f"
+        },
+        "simulator/snapshot.ts": {
+          "gitBlob": "eaac4a3331a25498b53e050ec96726af72a5506a",
+          "sha256": "4f4e95682023c986986d0a06e5bfc860348ab10f756f1e64575c1b9120bd5358"
+        },
+        "simulator/types.ts": {
+          "gitBlob": "eeb788bf278498403472ed7f89ba8a740ba6ad05",
+          "sha256": "bd60042da3f22549ef1b73fcff0d24f9d52944617204b1fbad81dcbe87aeebaf"
+        },
+        "simulator/validation.ts": {
+          "gitBlob": "21cf615f6ca768b87afb02eb4641d01b88a7db77",
+          "sha256": "436c8fb0890d3b94d0ba0c46a6d76acd9ecc4035787da708088677cd70fe5a91"
+        }
+      }
+    },
+    "integration": {
+      "sha": "ce1c89ac227876e429e322a7dff9d3b3dcf215db",
+      "parents": "231c821456010f590719caa1b10df16ac83c0681 cdc4a313392e3694f67bec87d051c46772a733ea",
+      "tree": "72202b04c9e5ee21cfca77457da27b62b64c4744",
+      "subject": "Merge current reviewed Dev into PR62 for offline consumer validation",
+      "sources": {
+        "simulator/comparison.ts": {
+          "gitBlob": "16082bb8f8cf41d38f9f7e946372a231487292a0",
+          "sha256": "da892b999bb85145b94034229f2431720f2400c0f3e990dbe2ed965d1ee40f41"
+        },
+        "simulator/engine.ts": {
+          "gitBlob": "d47856b73a3d04c1a7288be3fce4864b6ab9ef9a",
+          "sha256": "105a95831bc6be8bc254954f20d2c0c05e5aeda26680b24faa627bbdeadc7442"
+        },
+        "simulator/formatting.ts": {
+          "gitBlob": "2e34ef58e34535065c44ed883decf791d568098b",
+          "sha256": "0cdfbe3a3b7349c303f601fc63bc944a1d50293aa25c8cd57e5e7f120c1efc07"
+        },
+        "simulator/index.ts": {
+          "gitBlob": "92ebcd40d0e686a7a7c96f32e3a8d513373c8f8c",
+          "sha256": "e44dcf70b2832523cc1c5d3d66f54657377b9716dd5fd6aa9a016ccf5892e853"
+        },
+        "simulator/scenarios.ts": {
+          "gitBlob": "be9ab6bfd122b790cb53d55180148c39b804bc6a",
+          "sha256": "2ba1d7e384fe1da2f4f47f3bf0a46091ef1afa230870bddfc39d64f4ce604b7f"
+        },
+        "simulator/snapshot.ts": {
+          "gitBlob": "eaac4a3331a25498b53e050ec96726af72a5506a",
+          "sha256": "4f4e95682023c986986d0a06e5bfc860348ab10f756f1e64575c1b9120bd5358"
+        },
+        "simulator/types.ts": {
+          "gitBlob": "eeb788bf278498403472ed7f89ba8a740ba6ad05",
+          "sha256": "bd60042da3f22549ef1b73fcff0d24f9d52944617204b1fbad81dcbe87aeebaf"
+        },
+        "simulator/validation.ts": {
+          "gitBlob": "21cf615f6ca768b87afb02eb4641d01b88a7db77",
+          "sha256": "436c8fb0890d3b94d0ba0c46a6d76acd9ecc4035787da708088677cd70fe5a91"
+        }
+      }
+    },
+    "head": {
+      "sha": "0dde7d3935fb761854de9a5d6df98ebc7a8fba17",
+      "parents": "ce1c89ac227876e429e322a7dff9d3b3dcf215db",
+      "tree": "c5aa96de6e23a8353307ccf5a1edcfbf07678a8e",
+      "subject": "docs(tv4): record PR62 static compatibility on current reviewed Dev",
+      "sources": {
+        "simulator/comparison.ts": {
+          "gitBlob": "16082bb8f8cf41d38f9f7e946372a231487292a0",
+          "sha256": "da892b999bb85145b94034229f2431720f2400c0f3e990dbe2ed965d1ee40f41"
+        },
+        "simulator/engine.ts": {
+          "gitBlob": "d47856b73a3d04c1a7288be3fce4864b6ab9ef9a",
+          "sha256": "105a95831bc6be8bc254954f20d2c0c05e5aeda26680b24faa627bbdeadc7442"
+        },
+        "simulator/formatting.ts": {
+          "gitBlob": "2e34ef58e34535065c44ed883decf791d568098b",
+          "sha256": "0cdfbe3a3b7349c303f601fc63bc944a1d50293aa25c8cd57e5e7f120c1efc07"
+        },
+        "simulator/index.ts": {
+          "gitBlob": "92ebcd40d0e686a7a7c96f32e3a8d513373c8f8c",
+          "sha256": "e44dcf70b2832523cc1c5d3d66f54657377b9716dd5fd6aa9a016ccf5892e853"
+        },
+        "simulator/scenarios.ts": {
+          "gitBlob": "be9ab6bfd122b790cb53d55180148c39b804bc6a",
+          "sha256": "2ba1d7e384fe1da2f4f47f3bf0a46091ef1afa230870bddfc39d64f4ce604b7f"
+        },
+        "simulator/snapshot.ts": {
+          "gitBlob": "eaac4a3331a25498b53e050ec96726af72a5506a",
+          "sha256": "4f4e95682023c986986d0a06e5bfc860348ab10f756f1e64575c1b9120bd5358"
+        },
+        "simulator/types.ts": {
+          "gitBlob": "eeb788bf278498403472ed7f89ba8a740ba6ad05",
+          "sha256": "bd60042da3f22549ef1b73fcff0d24f9d52944617204b1fbad81dcbe87aeebaf"
+        },
+        "simulator/validation.ts": {
+          "gitBlob": "21cf615f6ca768b87afb02eb4641d01b88a7db77",
+          "sha256": "436c8fb0890d3b94d0ba0c46a6d76acd9ecc4035787da708088677cd70fe5a91"
+        }
+      }
+    },
+    "base": {
+      "sha": "cdc4a313392e3694f67bec87d051c46772a733ea",
+      "parents": "14d456de25c1827190bab8ba8aa9112d43821095 f24de9242ddb2432a7b45785e5208de23fb1c30b",
+      "tree": "4a6b34fe0dc0ccbb7dd90162160f7dd057eca37b",
+      "subject": "Merge PR #68: preserve verified RPC freshness across SQL waits"
+    },
+    "mergeCandidate": {
+      "sha": "2a8cbaffe281b0930ae47dd514a2cd017a08c869",
+      "parents": "cdc4a313392e3694f67bec87d051c46772a733ea 0dde7d3935fb761854de9a5d6df98ebc7a8fba17",
+      "tree": "c5aa96de6e23a8353307ccf5a1edcfbf07678a8e",
+      "subject": "Merge 0dde7d3935fb761854de9a5d6df98ebc7a8fba17 into cdc4a313392e3694f67bec87d051c46772a733ea",
+      "sources": {
+        "simulator/comparison.ts": {
+          "gitBlob": "16082bb8f8cf41d38f9f7e946372a231487292a0",
+          "sha256": "da892b999bb85145b94034229f2431720f2400c0f3e990dbe2ed965d1ee40f41"
+        },
+        "simulator/engine.ts": {
+          "gitBlob": "d47856b73a3d04c1a7288be3fce4864b6ab9ef9a",
+          "sha256": "105a95831bc6be8bc254954f20d2c0c05e5aeda26680b24faa627bbdeadc7442"
+        },
+        "simulator/formatting.ts": {
+          "gitBlob": "2e34ef58e34535065c44ed883decf791d568098b",
+          "sha256": "0cdfbe3a3b7349c303f601fc63bc944a1d50293aa25c8cd57e5e7f120c1efc07"
+        },
+        "simulator/index.ts": {
+          "gitBlob": "92ebcd40d0e686a7a7c96f32e3a8d513373c8f8c",
+          "sha256": "e44dcf70b2832523cc1c5d3d66f54657377b9716dd5fd6aa9a016ccf5892e853"
+        },
+        "simulator/scenarios.ts": {
+          "gitBlob": "be9ab6bfd122b790cb53d55180148c39b804bc6a",
+          "sha256": "2ba1d7e384fe1da2f4f47f3bf0a46091ef1afa230870bddfc39d64f4ce604b7f"
+        },
+        "simulator/snapshot.ts": {
+          "gitBlob": "eaac4a3331a25498b53e050ec96726af72a5506a",
+          "sha256": "4f4e95682023c986986d0a06e5bfc860348ab10f756f1e64575c1b9120bd5358"
+        },
+        "simulator/types.ts": {
+          "gitBlob": "eeb788bf278498403472ed7f89ba8a740ba6ad05",
+          "sha256": "bd60042da3f22549ef1b73fcff0d24f9d52944617204b1fbad81dcbe87aeebaf"
+        },
+        "simulator/validation.ts": {
+          "gitBlob": "21cf615f6ca768b87afb02eb4641d01b88a7db77",
+          "sha256": "436c8fb0890d3b94d0ba0c46a6d76acd9ecc4035787da708088677cd70fe5a91"
+        }
+      }
+    }
+  },
+  "unchangedFromOriginal": [
+    "simulator/comparison.ts",
+    "simulator/engine.ts",
+    "simulator/formatting.ts",
+    "simulator/index.ts",
+    "simulator/scenarios.ts",
+    "simulator/types.ts"
+  ],
+  "protectedPathsByteIdenticalToCurrentDev": [
+    "contracts",
+    "shared",
+    "indexer",
+    "frontend",
+    "deploy",
+    "scripts",
+    "package-lock.json",
+    "frontend/package-lock.json"
+  ],
+  "currentBaseChangedFiles": [
+    "A\t.github/workflows/simulator.yml",
+    "M\tREADME.md",
+    "A\tdocs/evidence/tv4-followup-20261129/pr62-compat/README.md",
+    "A\tdocs/evidence/tv4-followup-20261129/pr62-compat/checks.txt",
+    "A\tdocs/evidence/tv4-followup-20261129/pr62-compat/consumer-tsconfig.json.txt",
+    "A\tdocs/evidence/tv4-followup-20261129/pr62-compat/consumer.ts.txt",
+    "A\tdocs/evidence/tv4-followup-20261129/pr62-compat/delivery-check.txt",
+    "A\tdocs/evidence/tv4-followup-20261129/pr62-compat/source-hashes.json",
+    "A\tdocs/evidence/tv4-followup-20261129/pr62-current-base/README.md",
+    "A\tdocs/evidence/tv4-followup-20261129/pr62-current-base/checks.txt",
+    "A\tdocs/evidence/tv4-followup-20261129/pr62-current-base/source-continuity.json",
+    "A\tdocs/what-if-budget-examples.md",
+    "A\tdocs/what-if-budget-snapshots.md",
+    "A\tdocs/what-if-budget-verification.md",
+    "A\tdocs/what-if-budget.md",
+    "M\tpackage.json",
+    "A\tsimulator/comparison.ts",
+    "A\tsimulator/engine.ts",
+    "A\tsimulator/formatting.ts",
+    "A\tsimulator/index.ts",
+    "A\tsimulator/scenarios.ts",
+    "A\tsimulator/snapshot.ts",
+    "A\tsimulator/types.ts",
+    "A\tsimulator/validation.ts",
+    "A\ttests/simulator/TreasuryDifferential.t.sol",
+    "A\ttests/simulator/comparison.test.ts",
+    "A\ttests/simulator/engine.test.ts",
+    "A\ttests/simulator/formatting.test.ts",
+    "A\ttests/simulator/helpers.ts",
+    "A\ttests/simulator/invariants.test.ts",
+    "A\ttests/simulator/ordering.test.ts",
+    "A\ttests/simulator/retry.test.ts",
+    "A\ttests/simulator/snapshot.test.ts",
+    "A\ttests/simulator/treasury-differential.integration.ts",
+    "A\ttests/simulator/validation.test.ts",
+    "M\ttsconfig.build.json",
+    "M\ttsconfig.json"
+  ],
+  "baseIsAncestorOfHead": true,
+  "aheadBehindCurrentDev": "0\t23",
+  "dependencyReuse": {
+    "package-lock.json": {
+      "sha256": "d94981e7893c37325fc636eef749fad984bf163f24d38b6c776644af4af90c68",
+      "cacheLockByteIdentical": true
+    },
+    "frontend/package-lock.json": {
+      "sha256": "71af45e0f18441b6d0f4eb2463b951748390504ca501b875012a21a202221b3e",
+      "cacheLockByteIdentical": true
+    }
+  }
+}

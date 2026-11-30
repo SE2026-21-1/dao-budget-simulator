@@ -1,0 +1,20 @@
+2026-11-29T12:56:22.9997066Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +2a8cbaffe281b0930ae47dd514a2cd017a08c869:refs/remotes/pull/62/merge
+2026-11-29T12:56:24.5870239Z  * [new ref]         2a8cbaffe281b0930ae47dd514a2cd017a08c869 -> pull/62/merge
+2026-11-29T12:56:24.8101617Z HEAD is now at 2a8cbaf Merge 0dde7d3935fb761854de9a5d6df98ebc7a8fba17 into cdc4a313392e3694f67bec87d051c46772a733ea
+2026-11-29T12:56:24.8169414Z [command]/usr/bin/git log -1 --format=%H
+2026-11-29T12:56:24.8203930Z 2a8cbaffe281b0930ae47dd514a2cd017a08c869
+2026-11-29T12:56:24.8214645Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T12:56:32.9281175Z ##[group]Run npm run typecheck
+2026-11-29T12:56:32.9281470Z [36;1mnpm run typecheck[0m
+2026-11-29T12:56:33.0143960Z > tsc --noEmit
+2026-11-29T12:56:34.9123061Z ##[group]Run npm run build
+2026-11-29T12:56:34.9123323Z [36;1mnpm run build[0m
+2026-11-29T12:56:34.9976812Z > tsc -p tsconfig.build.json
+2026-11-29T12:56:36.5634794Z ##[group]Run npm run test:simulator
+2026-11-29T12:56:36.5635074Z [36;1mnpm run test:simulator[0m
+2026-11-29T12:56:38.3441469Z ✔ reject initial balance -1 (0.281439ms)
+2026-11-29T12:56:38.3448045Z ✔ reject recipient alice.eth (0.192146ms)
+2026-11-29T12:56:38.3458921Z ℹ tests 146
+2026-11-29T12:56:38.3459273Z ℹ pass 146
+2026-11-29T12:56:38.3459437Z ℹ fail 0
+2026-11-29T12:56:38.3459870Z ℹ skipped 0

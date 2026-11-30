@@ -1,0 +1,8 @@
+import { ScenarioValidationError } from '../../simulator/index.ts';
+import { SnapshotReadError } from '../../simulator/snapshot.ts';
+const scenario = new ScenarioValidationError('INVALID_SHAPE', 'scenario');
+const snapshot = new SnapshotReadError('READ_ABORTED', 'eth_chainId');
+scenario.code = 'INVALID_JSON';
+scenario.path = 'changed';
+snapshot.code = 'READ_TIMEOUT';
+snapshot.field = 'changed';

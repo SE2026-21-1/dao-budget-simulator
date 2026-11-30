@@ -1,0 +1,49 @@
+/** The adapter has no signer/URL and invokes only these read methods. Transport supplies timeouts. */
+export type SnapshotReadMethod = 'eth_chainId' | 'eth_getBlockByNumber' | 'eth_getCode' | 'eth_call';
+export type SnapshotReadRpc = (method: SnapshotReadMethod, params: readonly unknown[]) => Promise<unknown>;
+export interface SnapshotReadOptions {
+  /** Deadline for the whole read, not a fresh timeout per request. Default 30s; maximum 120s. */
+  readonly timeoutMs?: number;
+  readonly signal?: AbortSignal;
+}
+export interface PinnedChainSnapshot {
+  readonly chainId: bigint;
+  readonly blockNumber: bigint;
+  readonly blockHash: string;
+}
+export interface TreasuryIdentity {
+  readonly treasuryAddress: string;
+  readonly budgetTokenAddress: string;
+  /** Exact runtime keccak hashes from a separately trusted deployment, not fetched as expectations. */
+  readonly treasuryCodeHash: string;
+  readonly budgetTokenCodeHash: string;
+}
+export interface PinnedScenarioRequest {
+  readonly snapshot: PinnedChainSnapshot;
+  readonly contracts: TreasuryIdentity;
+  readonly proposals: readonly HypotheticalProposal[];
+  readonly steps: readonly ScenarioStep[];
+}
+export interface PinnedBudgetInput {
+  readonly kind: 'hypothetical-budget-input-from-pinned-chain-v1';
+  readonly source: {
+    readonly snapshot: PinnedChainSnapshot;
+    readonly contracts: TreasuryIdentity;
+    readonly paidRequestScope: 'supplied-proposals-only';
+    readonly queriedRequestIds: readonly string[];
+  };
+  /** Initial balance and relevant paid flags were read; eligibility/top-ups remain assumptions. */
+  readonly scenario: TreasuryScenario;
+}
+export type SnapshotReadCode = 'INVALID_SNAPSHOT' | 'RPC_READ_FAILED' | 'INVALID_RPC_DATA'
+  | 'SNAPSHOT_MISMATCH' | 'CONTRACT_MISMATCH' | 'UNSUPPORTED_TOKEN' | 'READ_TIMEOUT' | 'READ_ABORTED';
+export class SnapshotReadError extends Error {
+  readonly code: SnapshotReadCode;
+  readonly field: string;
+  constructor(code: SnapshotReadCode, field: string) {
+    super(`${code}: ${field}`);
+    this.name = 'SnapshotReadError';
+    this.code = code;
+    this.field = field;
+  }
+}

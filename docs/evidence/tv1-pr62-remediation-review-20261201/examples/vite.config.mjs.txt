@@ -1,0 +1,15 @@
+export default {
+  "root": "/tmp/dao-pr62-tv1-remediation-0dde7d3/frontend",
+  "cacheDir": "/tmp/dao-pr62-tv1-review-20261201/vite-cache",
+  "build": {
+    "outDir": "/tmp/dao-pr62-tv1-review-20261201/browser-bundle",
+    "emptyOutDir": false,
+    "lib": {
+      "entry": "/tmp/dao-pr62-tv1-remediation-0dde7d3/frontend/src/__tv1_pr62_consumer.ts",
+      "formats": [
+        "es"
+      ],
+      "fileName": "consumer"
+    }
+  }
+};

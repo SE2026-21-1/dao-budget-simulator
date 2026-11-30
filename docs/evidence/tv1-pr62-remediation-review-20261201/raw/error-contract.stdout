@@ -1,0 +1,78 @@
+TV1 offline consumer verified: {
+  "kind": "hypothetical-budget-result-v1",
+  "treasuryAddress": "0x1111111111111111111111111111111111111111",
+  "initialBalance": "1000000000000000000000",
+  "finalBalance": "200000000000000000000",
+  "totalDisbursed": "800000000000000000000",
+  "totalTopUps": "0",
+  "paidRequestIds": [
+    "0x0101010101010101010101010101010101010101010101010101010101010101"
+  ],
+  "trace": [
+    {
+      "kind": "execute",
+      "stepIndex": 0,
+      "proposalId": "A",
+      "requestId": "0x0101010101010101010101010101010101010101010101010101010101010101",
+      "recipient": "0x2222222222222222222222222222222222222222",
+      "amount": "800000000000000000000",
+      "outcome": "executed",
+      "balanceBefore": "1000000000000000000000",
+      "balanceAfter": "200000000000000000000"
+    },
+    {
+      "kind": "execute",
+      "stepIndex": 1,
+      "proposalId": "B",
+      "requestId": "0x0202020202020202020202020202020202020202020202020202020202020202",
+      "recipient": "0x2222222222222222222222222222222222222222",
+      "amount": "400000000000000000000",
+      "outcome": "insufficient-budget",
+      "balanceBefore": "200000000000000000000",
+      "balanceAfter": "200000000000000000000"
+    }
+  ],
+  "proposals": [
+    {
+      "proposalId": "A",
+      "requestId": "0x0101010101010101010101010101010101010101010101010101010101010101",
+      "attempts": 1,
+      "executed": true,
+      "lastOutcome": "executed"
+    },
+    {
+      "proposalId": "B",
+      "requestId": "0x0202020202020202020202020202020202020202020202020202020202020202",
+      "attempts": 1,
+      "executed": false,
+      "lastOutcome": "insufficient-budget"
+    }
+  ],
+  "executedProposalIds": [
+    "A"
+  ],
+  "failedProposalIds": [
+    "B"
+  ],
+  "unattemptedProposalIds": []
+}
+✔ scenario shape preserves full error identity (1.6712ms)
+✔ uint256 error preserves caller path (0.2676ms)
+✔ JSON error preserves error identity (0.2126ms)
+✔ scenario limit preserves path and error identity (0.3223ms)
+✔ snapshot options validation preserves full error identity (0.6081ms)
+✔ nested snapshot uint validation remains ScenarioValidationError (0.2776ms)
+✔ transport rejection is sanitized and preserves full error identity (0.9033ms)
+✔ canonical anchor mismatch preserves full error identity (0.7153ms)
+✔ trusted runtime mismatch preserves full error identity (3.115ms)
+✔ whole-read timeout preserves full error identity (20.7564ms)
+✔ abort preserves full error identity before transport is invoked (0.6582ms)
+✔ compiled pinned consumer executes against synthetic transport and retains exact source metadata (7.9046ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 476.1119

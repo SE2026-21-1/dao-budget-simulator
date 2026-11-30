@@ -1,0 +1,20 @@
+
+> dao-budget-simulator@0.0.0 test:simulator
+> node --import tsx --test tests/simulator/*.test.ts
+
+✔ tests/simulator/comparison.test.ts (7365.0743ms)
+✔ tests/simulator/engine.test.ts (7648.4274ms)
+✔ tests/simulator/formatting.test.ts (7641.1802ms)
+✔ tests/simulator/invariants.test.ts (7461.975ms)
+✔ tests/simulator/ordering.test.ts (7636.3284ms)
+✔ tests/simulator/retry.test.ts (7281.2783ms)
+✔ tests/simulator/snapshot.test.ts (7282.9024ms)
+✔ tests/simulator/validation.test.ts (943.6028ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8283.1216

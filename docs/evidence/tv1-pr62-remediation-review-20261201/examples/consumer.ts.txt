@@ -1,0 +1,65 @@
+import {
+  compareExecutionOrders, compareScenarios, formatBUD, parseBUD, parseScenarioJSON,
+  simulateBudget, stringifySimulation, withExecutionOrder, ScenarioValidationError,
+} from '../../simulator/index.ts';
+import type { ScenarioDefinition, SimulationPlan, SimulationResult } from '../../simulator/index.ts';
+import { readPinnedScenario, SnapshotReadError } from '../../simulator/snapshot.ts';
+import type { PinnedScenarioRequest, SnapshotReadOptions, SnapshotReadRpc } from '../../simulator/snapshot.ts';
+
+function check(value: unknown, message: string): asserts value {
+  if (!value) throw new Error(message);
+}
+
+/** Synthetic assumptions: no wallet, URL, RPC, Governor authorization or transactions. */
+export function runOfflineExample(): SimulationResult {
+  const base: ScenarioDefinition = {
+    treasuryAddress: '0x1111111111111111111111111111111111111111',
+    initialBalance: parseBUD('1000'),
+    initialPaidRequestIds: [],
+    proposals: [
+      { proposalId: 'A', executionAllowed: true, request: {
+        requestId: '0x' + '01'.repeat(32), recipient: '0x2222222222222222222222222222222222222222', amount: parseBUD('800'),
+      } },
+      { proposalId: 'B', executionAllowed: true, request: {
+        requestId: '0x' + '02'.repeat(32), recipient: '0x2222222222222222222222222222222222222222', amount: parseBUD('400'),
+      } },
+    ],
+  };
+  const ordered = withExecutionOrder(base, ['A', 'B']);
+  const result = simulateBudget(ordered);
+  check(formatBUD(result.finalBalance) === '200', 'exact balance');
+  check(result.trace[1]?.outcome === 'insufficient-budget', 'ordered failure');
+  const comparison = compareExecutionOrders(base, [
+    { name: 'A first', proposalIds: ['A', 'B'] }, { name: 'B first', proposalIds: ['B', 'A'] },
+  ]);
+  check(comparison.differences[0]?.totalDisbursedDelta === -parseBUD('400'), 'signed delta');
+  const plans: readonly SimulationPlan[] = [{ name: 'retry', steps: [
+    { kind: 'execute', proposalId: 'A' }, { kind: 'execute', proposalId: 'B' },
+    { kind: 'top-up', amount: parseBUD('200') }, { kind: 'execute', proposalId: 'B' },
+  ] }];
+  check(compareScenarios(base, plans).variants[0]?.result.finalBalance === 0n, 'top-up/retry');
+  check(parseScenarioJSON(stringifySimulation(ordered)).initialBalance === base.initialBalance, 'integer-string JSON');
+  try { parseBUD('1e3'); throw new Error('expected validation rejection'); }
+  catch (error: unknown) {
+    if (!(error instanceof ScenarioValidationError)) throw error;
+    check(error.code === 'INVALID_UINT256' && error.path === 'BUD', 'field validation');
+  }
+  return result;
+}
+
+/** Caller supplies approved transport/context; this example never creates or contacts an endpoint. */
+export async function runPinnedExample(rpc: SnapshotReadRpc, request: PinnedScenarioRequest,
+  options: SnapshotReadOptions = {}) {
+  try {
+    const input = await readPinnedScenario(rpc, request, options);
+    return { source: input.source, result: simulateBudget(input.scenario) };
+  } catch (error: unknown) {
+    if (error instanceof SnapshotReadError) {
+      check(error.message === `${error.code}: ${error.field}`, 'sanitized adapter error contract');
+    }
+    // Preserve adapter and nested ScenarioValidationError identities for the UI boundary.
+    throw error;
+  }
+}
+
+console.log('TV1 offline consumer verified:', stringifySimulation(runOfflineExample()));

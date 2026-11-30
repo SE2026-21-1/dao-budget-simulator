@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import { simulateBudget, parseBUD, stringifySimulation } from './simulator/index.ts';
+
+const result = simulateBudget({
+  treasuryAddress: '0x1111111111111111111111111111111111111111',
+  initialBalance: parseBUD('100'),
+  proposals: [{ proposalId: 'P', executionAllowed: true, request: {
+    requestId: '0x' + '03'.repeat(32), recipient: '0x2222222222222222222222222222222222222222',
+    amount: parseBUD('1000'),
+  } }],
+  steps: [
+    { kind: 'execute', proposalId: 'P' },
+    { kind: 'top-up', amount: parseBUD('900') },
+    { kind: 'execute', proposalId: 'P' },
+    { kind: 'execute', proposalId: 'P' },
+  ],
+});
+assert.deepEqual(result.trace.map(t => t.outcome), [
+  'insufficient-budget', 'applied', 'executed', 'proposal-already-executed',
+]);
+assert.equal(result.totalDisbursed, parseBUD('1000'));
+assert.equal(result.finalBalance, 0n);
+assert.equal(result.paidRequestIds.length, 1);
+console.log(stringifySimulation(result));

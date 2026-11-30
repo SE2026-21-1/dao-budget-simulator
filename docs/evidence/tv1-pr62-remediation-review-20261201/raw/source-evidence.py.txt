@@ -1,0 +1,57 @@
+import hashlib, json, pathlib, subprocess
+ROOT = pathlib.Path('/tmp/dao-pr62-tv1-remediation-0dde7d3')
+OUT = pathlib.Path('/tmp/dao-pr62-tv1-review-20261201')
+def git(*args):
+    return subprocess.run(['git', *args], cwd=ROOT, capture_output=True, check=True).stdout
+revs = {
+    'original': 'd4a0fb563e66be951760167a6f62b246821dc17c',
+    'fix': '63239bc05c2d6e2277fae079594f33efdea20040',
+    'tv4Evidence': '231c821456010f590719caa1b10df16ac83c0681',
+    'integration': 'ce1c89ac227876e429e322a7dff9d3b3dcf215db',
+    'head': '0dde7d3935fb761854de9a5d6df98ebc7a8fba17',
+    'base': 'cdc4a313392e3694f67bec87d051c46772a733ea',
+    'mergeCandidate': '2a8cbaffe281b0930ae47dd514a2cd017a08c869',
+}
+assert git('rev-parse', 'HEAD').decode().strip() == revs['head']
+assert git('rev-parse', 'origin/Dev').decode().strip() == revs['base']
+assert git('rev-parse', 'origin/review/pr62-head').decode().strip() == revs['head']
+assert git('rev-parse', 'origin/review/pr62-merge').decode().strip() == revs['mergeCandidate']
+files = git('ls-tree', '-r', '--name-only', revs['head'], 'simulator').decode().splitlines()
+commits = {}
+for name, rev in revs.items():
+    commits[name] = json.loads(git('show', '-s', '--format={"sha":"%H","parents":"%P","tree":"%T","subject":"%s"}', rev))
+    if name not in ['base']:
+        commits[name]['sources'] = {p: {
+            'gitBlob': git('rev-parse', rev + ':' + p).decode().strip(),
+            'sha256': hashlib.sha256(git('show', rev + ':' + p)).hexdigest()
+        } for p in files}
+for after in ['fix','tv4Evidence','integration','head','mergeCandidate']:
+    expected = commits['fix']['sources']
+    assert commits[after]['sources'] == expected
+assert commits['head']['tree'] == commits['mergeCandidate']['tree']
+core_unchanged = [p for p in files if commits['original']['sources'][p] == commits['head']['sources'][p]]
+assert len(core_unchanged) == 6
+assert git('diff', '--name-only', revs['original'], revs['fix'], '--', 'simulator').decode().splitlines() == ['simulator/snapshot.ts','simulator/validation.ts']
+protected = ['contracts', 'shared', 'indexer', 'frontend', 'deploy', 'scripts', 'package-lock.json', 'frontend/package-lock.json']
+assert not git('diff', revs['base'], revs['head'], '--', *protected)
+locks = {}
+for target, cache in [('package-lock.json', pathlib.Path('/tmp/dao-pr65-tv1-remediation-a9f9053/package-lock.json')),
+                      ('frontend/package-lock.json', pathlib.Path('/tmp/dao-pr58-review/frontend/package-lock.json'))]:
+    current = (ROOT/target).read_bytes()
+    assert current == cache.read_bytes()
+    locks[target] = {'sha256': hashlib.sha256(current).hexdigest(), 'cacheLockByteIdentical': True}
+result = {
+    'commits': commits, 'unchangedFromOriginal': core_unchanged,
+    'protectedPathsByteIdenticalToCurrentDev': protected,
+    'currentBaseChangedFiles': git('diff', '--name-status', revs['base'], revs['head']).decode().splitlines(),
+    'baseIsAncestorOfHead': subprocess.run(['git','merge-base','--is-ancestor',revs['base'],revs['head']],cwd=ROOT).returncode == 0,
+    'aheadBehindCurrentDev': git('rev-list','--left-right','--count',revs['base']+'...'+revs['head']).decode().strip(),
+    'dependencyReuse': locks,
+}
+(OUT/'source-comparison.json').write_text(json.dumps(result,indent=2)+'\n')
+(OUT/'remediation.diff').write_bytes(git('diff',revs['original'],revs['fix'],'--','simulator'))
+(OUT/'current-base-files.txt').write_bytes(git('diff','--name-status',revs['base'],revs['head']))
+(OUT/'integration-first-parent.txt').write_bytes(git('log','--first-parent','--format=%H %s',revs['original']+'..'+revs['head']))
+print('PASS: 8 simulator files compared at every revision; 6 unchanged since original; only two error-class syntax changes.')
+print('PASS: protected production paths/lockfiles identical to current Dev; merge-candidate tree equals HEAD tree.')
+print('PASS: both reused install lockfiles byte-identical to exact source.')

@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "-c",
+    "import pathlib, subprocess; root=pathlib.Path.cwd(); scratch=pathlib.Path(\"/tmp/dao-pr62-tv1-review-20261201\"); results=[subprocess.run([\"node\",\"--import\",\"tsx\",\"--input-type=module\"],input=(scratch/f\"doc-example-{n}.mjs\").read_text(),text=True,cwd=root) for n in [1,2]]; assert all(r.returncode==0 for r in results); print(\"2 existing documentation examples PASS\")"
+  ],
+  "cwd": "isolated PR62 exact-HEAD worktree",
+  "startedUTC": "2026-11-30T22:57:53.668531+00:00",
+  "finishedUTC": "2026-11-30T22:57:54.434128+00:00",
+  "exitCode": 0
+}

@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Interface, keccak256 } from 'ethers';
+import { LIMITS, ScenarioValidationError, parseBaseUnits, parseBUD, parseScenarioJSON, validateScenario } from '../../simulator/index.ts';
+import { SnapshotReadError, readPinnedScenario } from '../../simulator/snapshot.ts';
+import type { PinnedScenarioRequest, SnapshotReadRpc } from '../../simulator/snapshot.ts';
+import treasuryAbi from '../../shared/abi/Treasury.json' with { type: 'json' };
+import budgetAbi from '../../shared/abi/BudgetToken.json' with { type: 'json' };
+import { runPinnedExample } from '../../frontend/src/__tv1_pr62_consumer.ts';
+
+const treasury = '0x1111111111111111111111111111111111111111';
+const token = '0x4444444444444444444444444444444444444444';
+const code = '0x60006000'; // synthetic runtime, never claimed as a deployed contract
+const blockHash = '0x' + 'ab'.repeat(32);
+const request: PinnedScenarioRequest = {
+  snapshot: { chainId: 31337n, blockNumber: 10n, blockHash },
+  contracts: { treasuryAddress: treasury, budgetTokenAddress: token,
+    treasuryCodeHash: keccak256(code), budgetTokenCodeHash: keccak256(code) },
+  proposals: [{ proposalId: 'P', executionAllowed: true, request: {
+    requestId: '0x' + '01'.repeat(32), recipient: '0x2222222222222222222222222222222222222222', amount: parseBUD('1'),
+  } }], steps: [{ kind: 'execute', proposalId: 'P' }],
+};
+const ti = new Interface(treasuryAbi);
+const bi = new Interface(budgetAbi);
+const synthetic: SnapshotReadRpc = async (method, params) => {
+  if (method === 'eth_chainId') return '0x7a69';
+  if (method === 'eth_getBlockByNumber') { assert.deepEqual(params, ['0xa', false]); return { number: '0xa', hash: blockHash }; }
+  if (method === 'eth_getCode') { assert.deepEqual(params[1], { blockHash, requireCanonical: true }); return code; }
+  assert.equal(method, 'eth_call');
+  assert.deepEqual(params[1], { blockHash, requireCanonical: true });
+  const call = params[0] as { to: string; data: string };
+  const iface = call.to === treasury ? ti : bi;
+  const parsed = iface.parseTransaction(call);
+  assert.ok(parsed);
+  const values: Record<string, readonly unknown[]> = {
+    budgetToken: [token], decimals: [18n], balanceOf: [parseBUD('2')], paidRequests: [false],
+  };
+  const result = values[parsed.name];
+  assert.ok(result);
+  return iface.encodeFunctionResult(parsed.name, result);
+};
+function scenarioError(error: unknown, expectedCode: string, path: string): boolean {
+  assert.ok(error instanceof ScenarioValidationError);
+  assert.ok(error instanceof Error);
+  assert.equal(Object.getPrototypeOf(error), ScenarioValidationError.prototype);
+  assert.equal(Object.getPrototypeOf(ScenarioValidationError.prototype), Error.prototype);
+  assert.equal(error.name, 'ScenarioValidationError');
+  assert.equal(error.code, expectedCode);
+  assert.equal(error.path, path);
+  assert.equal(error.message, `${expectedCode}: ${path}`);
+  return true;
+}
+function snapshotError(error: unknown, expectedCode: string, field: string): boolean {
+  assert.ok(error instanceof SnapshotReadError);
+  assert.ok(error instanceof Error);
+  assert.equal(Object.getPrototypeOf(error), SnapshotReadError.prototype);
+  assert.equal(Object.getPrototypeOf(SnapshotReadError.prototype), Error.prototype);
+  assert.equal(error.name, 'SnapshotReadError');
+  assert.equal(error.code, expectedCode);
+  assert.equal(error.field, field);
+  assert.equal(error.message, `${expectedCode}: ${field}`);
+  return true;
+}
+test('scenario shape preserves full error identity', () => {
+  assert.throws(() => validateScenario(null), error => scenarioError(error, 'INVALID_SHAPE', 'scenario'));
+});
+test('uint256 error preserves caller path', () => {
+  assert.throws(() => parseBaseUnits('01', 'editor.amount'), error => scenarioError(error, 'INVALID_UINT256', 'editor.amount'));
+});
+test('JSON error preserves error identity', () => {
+  assert.throws(() => parseScenarioJSON('{'), error => scenarioError(error, 'INVALID_JSON', 'scenario'));
+});
+test('scenario limit preserves path and error identity', () => {
+  assert.throws(() => validateScenario({ treasuryAddress: treasury, initialBalance: 0n,
+    proposals: Array(LIMITS.proposals + 1), steps: [] }), error => scenarioError(error, 'LIMIT_EXCEEDED', 'proposals'));
+});
+test('snapshot options validation preserves full error identity', async () => {
+  await assert.rejects(readPinnedScenario(synthetic, request, { timeoutMs: 0 }),
+    error => snapshotError(error, 'INVALID_SNAPSHOT', 'timeoutMs'));
+});
+test('nested snapshot uint validation remains ScenarioValidationError', async () => {
+  await assert.rejects(readPinnedScenario(synthetic, { ...request, snapshot: { ...request.snapshot, chainId: -1n } }),
+    error => scenarioError(error, 'INVALID_UINT256', 'snapshot.chainId'));
+});
+test('transport rejection is sanitized and preserves full error identity', async () => {
+  const secretMarker = 'SYNTHETIC_TRANSPORT_DETAIL_NOT_REAL_SECRET';
+  await assert.rejects(readPinnedScenario(async () => { throw new Error(secretMarker); }, request), error => {
+    snapshotError(error, 'RPC_READ_FAILED', 'eth_chainId');
+    assert.ok(error instanceof Error);
+    assert.equal(error.message.includes(secretMarker), false);
+    assert.equal('cause' in error, false);
+    return true;
+  });
+});
+test('canonical anchor mismatch preserves full error identity', async () => {
+  const rpc: SnapshotReadRpc = async (method, params) => method === 'eth_getBlockByNumber'
+    ? { number: '0xa', hash: '0x' + 'cd'.repeat(32) } : synthetic(method, params);
+  await assert.rejects(readPinnedScenario(rpc, request), error => snapshotError(error, 'SNAPSHOT_MISMATCH', 'block'));
+});
+test('trusted runtime mismatch preserves full error identity', async () => {
+  await assert.rejects(readPinnedScenario(synthetic, { ...request, contracts: {
+    ...request.contracts, treasuryCodeHash: '0x' + '00'.repeat(32),
+  } }), error => snapshotError(error, 'CONTRACT_MISMATCH', 'runtimeCodeHash'));
+});
+test('whole-read timeout preserves full error identity', async () => {
+  await assert.rejects(readPinnedScenario(() => new Promise<unknown>(() => {}), request, { timeoutMs: 20 }),
+    error => snapshotError(error, 'READ_TIMEOUT', 'eth_chainId'));
+});
+test('abort preserves full error identity before transport is invoked', async () => {
+  const controller = new AbortController(); controller.abort(); let calls = 0;
+  await assert.rejects(readPinnedScenario(async () => { calls++; return '0x7a69'; }, request, { signal: controller.signal }),
+    error => snapshotError(error, 'READ_ABORTED', 'eth_chainId'));
+  assert.equal(calls, 0);
+});
+test('compiled pinned consumer executes against synthetic transport and retains exact source metadata', async () => {
+  const result = await runPinnedExample(synthetic, request);
+  assert.deepEqual(result.source.snapshot, request.snapshot);
+  assert.equal(result.source.paidRequestScope, 'supplied-proposals-only');
+  assert.deepEqual(result.source.queriedRequestIds, [request.proposals[0]?.request.requestId]);
+  assert.equal(result.result.finalBalance, parseBUD('1'));
+  assert.equal(result.result.totalDisbursed, parseBUD('1'));
+  assert.equal(result.result.trace[0]?.outcome, 'executed');
+});

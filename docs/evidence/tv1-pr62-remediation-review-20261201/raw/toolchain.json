@@ -1,0 +1,12 @@
+{
+  "command": [
+    "node",
+    "--input-type=module",
+    "-e",
+    "import fs from \"node:fs\"; console.log(JSON.stringify({node:process.version,rootTypeScript:JSON.parse(fs.readFileSync(\"node_modules/typescript/package.json\")).version,frontendTypeScript:JSON.parse(fs.readFileSync(\"frontend/node_modules/typescript/package.json\")).version,ethers:JSON.parse(fs.readFileSync(\"node_modules/ethers/package.json\")).version,tsx:JSON.parse(fs.readFileSync(\"node_modules/tsx/package.json\")).version,vite:JSON.parse(fs.readFileSync(\"frontend/node_modules/vite/package.json\")).version,frontendHasOwnEthers:fs.existsSync(\"frontend/node_modules/ethers\")},null,2))"
+  ],
+  "cwd": "isolated PR62 exact-HEAD worktree",
+  "startedUTC": "2026-11-30T22:59:07.703915+00:00",
+  "finishedUTC": "2026-11-30T22:59:07.742368+00:00",
+  "exitCode": 0
+}

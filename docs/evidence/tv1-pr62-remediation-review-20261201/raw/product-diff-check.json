@@ -1,0 +1,16 @@
+{
+  "command": [
+    "git",
+    "diff",
+    "--check",
+    "origin/Dev",
+    "HEAD",
+    "--",
+    ".",
+    ":!docs/evidence"
+  ],
+  "cwd": "isolated PR62 exact-HEAD worktree",
+  "startedUTC": "2026-11-30T22:57:53.683313+00:00",
+  "finishedUTC": "2026-11-30T22:57:53.689111+00:00",
+  "exitCode": 0
+}

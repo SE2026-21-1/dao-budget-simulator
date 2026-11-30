@@ -1,0 +1,46 @@
+✔ reject amount -1 (bigint) (4.9809ms)
+✔ reject amount 0 (bigint) (1.1081ms)
+✔ reject amount 115792089237316195423570985008687907853269984665640564039457584007913129639936 (bigint) (0.6688ms)
+✔ reject amount 1 (number) (0.3214ms)
+✔ reject amount 0.1 (number) (0.4404ms)
+✔ reject amount 1 (string) (0.336ms)
+✔ reject amount null (object) (0.4163ms)
+✔ reject amount undefined (undefined) (0.2999ms)
+✔ reject initial balance -1 (0.495ms)
+✔ reject initial balance 115792089237316195423570985008687907853269984665640564039457584007913129639936 (0.408ms)
+✔ reject initial balance 1 (0.3102ms)
+✔ reject initial balance 100 (0.1706ms)
+✔ reject initial balance NaN (0.2229ms)
+✔ reject initial balance Infinity (0.2115ms)
+✔ reject initial balance null (0.147ms)
+✔ reject recipient 0x0000000000000000000000000000000000000000 (0.3059ms)
+✔ reject recipient 0x1111111111111111111111111111111111111111 (0.2027ms)
+✔ reject recipient alice.eth (0.1396ms)
+✔ reject recipient 0x1234 (0.1391ms)
+✔ reject recipient 0xgggggggggggggggggggggggggggggggggggggggg (0.1585ms)
+✔ reject recipient 0x5A384227B65FA093DEC03Ec34e111Db80A0406153 (0.1454ms)
+✔ reject request ID  (0.2406ms)
+✔ reject request ID 0x01 (0.2442ms)
+✔ reject request ID 0xgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg (0.2044ms)
+✔ reject request ID 5 (0.2622ms)
+✔ reject request ID null (0.195ms)
+✔ accept uint256 limits, normalize hex case, preserve zero requestId and opaque proposal IDs (0.8202ms)
+✔ duplicate request IDs across proposals are valid scenario inputs (0.4498ms)
+✔ duplicate proposal IDs and case-insensitive initial paid IDs are rejected (0.3965ms)
+✔ eligibility must be explicit and boolean (0.1795ms)
+✔ reject invalid steps [{"kind":"execute","proposalId":"absent"}] (0.2757ms)
+✔ reject invalid steps [{"kind":"unknown"}] (0.2796ms)
+✔ reject invalid steps [null] (0.2939ms)
+✔ reject invalid steps [null] (0.3743ms)
+✔ structural input validation rejects batches, unknown fields and sparse proposals (0.6993ms)
+✔ bounded inputs fail before iterating unbounded work (0.5794ms)
+✔ validation returns an independent copy without changing input (1.1993ms)
+✔ explicit null is not an omitted initial paid-request list (0.3401ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37.7823

@@ -1,0 +1,211 @@
+{
+  "kind": "hypothetical-budget-comparison-v1",
+  "baselineName": "A trước",
+  "variants": [
+    {
+      "name": "A trước",
+      "result": {
+        "kind": "hypothetical-budget-result-v1",
+        "treasuryAddress": "0x1111111111111111111111111111111111111111",
+        "initialBalance": "1000000000000000000000",
+        "finalBalance": "200000000000000000000",
+        "totalDisbursed": "800000000000000000000",
+        "totalTopUps": "0",
+        "paidRequestIds": [
+          "0x0101010101010101010101010101010101010101010101010101010101010101"
+        ],
+        "trace": [
+          {
+            "kind": "execute",
+            "stepIndex": 0,
+            "proposalId": "A",
+            "requestId": "0x0101010101010101010101010101010101010101010101010101010101010101",
+            "recipient": "0x2222222222222222222222222222222222222222",
+            "amount": "800000000000000000000",
+            "outcome": "executed",
+            "balanceBefore": "1000000000000000000000",
+            "balanceAfter": "200000000000000000000"
+          },
+          {
+            "kind": "execute",
+            "stepIndex": 1,
+            "proposalId": "B",
+            "requestId": "0x0202020202020202020202020202020202020202020202020202020202020202",
+            "recipient": "0x2222222222222222222222222222222222222222",
+            "amount": "400000000000000000000",
+            "outcome": "insufficient-budget",
+            "balanceBefore": "200000000000000000000",
+            "balanceAfter": "200000000000000000000"
+          }
+        ],
+        "proposals": [
+          {
+            "proposalId": "A",
+            "requestId": "0x0101010101010101010101010101010101010101010101010101010101010101",
+            "attempts": 1,
+            "executed": true,
+            "lastOutcome": "executed"
+          },
+          {
+            "proposalId": "B",
+            "requestId": "0x0202020202020202020202020202020202020202020202020202020202020202",
+            "attempts": 1,
+            "executed": false,
+            "lastOutcome": "insufficient-budget"
+          }
+        ],
+        "executedProposalIds": [
+          "A"
+        ],
+        "failedProposalIds": [
+          "B"
+        ],
+        "unattemptedProposalIds": []
+      }
+    },
+    {
+      "name": "B trước",
+      "result": {
+        "kind": "hypothetical-budget-result-v1",
+        "treasuryAddress": "0x1111111111111111111111111111111111111111",
+        "initialBalance": "1000000000000000000000",
+        "finalBalance": "600000000000000000000",
+        "totalDisbursed": "400000000000000000000",
+        "totalTopUps": "0",
+        "paidRequestIds": [
+          "0x0202020202020202020202020202020202020202020202020202020202020202"
+        ],
+        "trace": [
+          {
+            "kind": "execute",
+            "stepIndex": 0,
+            "proposalId": "B",
+            "requestId": "0x0202020202020202020202020202020202020202020202020202020202020202",
+            "recipient": "0x2222222222222222222222222222222222222222",
+            "amount": "400000000000000000000",
+            "outcome": "executed",
+            "balanceBefore": "1000000000000000000000",
+            "balanceAfter": "600000000000000000000"
+          },
+          {
+            "kind": "execute",
+            "stepIndex": 1,
+            "proposalId": "A",
+            "requestId": "0x0101010101010101010101010101010101010101010101010101010101010101",
+            "recipient": "0x2222222222222222222222222222222222222222",
+            "amount": "800000000000000000000",
+            "outcome": "insufficient-budget",
+            "balanceBefore": "600000000000000000000",
+            "balanceAfter": "600000000000000000000"
+          }
+        ],
+        "proposals": [
+          {
+            "proposalId": "A",
+            "requestId": "0x0101010101010101010101010101010101010101010101010101010101010101",
+            "attempts": 1,
+            "executed": false,
+            "lastOutcome": "insufficient-budget"
+          },
+          {
+            "proposalId": "B",
+            "requestId": "0x0202020202020202020202020202020202020202020202020202020202020202",
+            "attempts": 1,
+            "executed": true,
+            "lastOutcome": "executed"
+          }
+        ],
+        "executedProposalIds": [
+          "B"
+        ],
+        "failedProposalIds": [
+          "A"
+        ],
+        "unattemptedProposalIds": []
+      }
+    }
+  ],
+  "differences": [
+    {
+      "name": "B trước",
+      "newlyExecutedProposalIds": [
+        "B"
+      ],
+      "noLongerExecutedProposalIds": [
+        "A"
+      ],
+      "totalDisbursedDelta": "-400000000000000000000",
+      "totalTopUpsDelta": "0",
+      "finalBalanceDelta": "400000000000000000000"
+    }
+  ]
+}
+{
+  "kind": "hypothetical-budget-result-v1",
+  "treasuryAddress": "0x1111111111111111111111111111111111111111",
+  "initialBalance": "100000000000000000000",
+  "finalBalance": "0",
+  "totalDisbursed": "1000000000000000000000",
+  "totalTopUps": "900000000000000000000",
+  "paidRequestIds": [
+    "0x0303030303030303030303030303030303030303030303030303030303030303"
+  ],
+  "trace": [
+    {
+      "kind": "execute",
+      "stepIndex": 0,
+      "proposalId": "P",
+      "requestId": "0x0303030303030303030303030303030303030303030303030303030303030303",
+      "recipient": "0x2222222222222222222222222222222222222222",
+      "amount": "1000000000000000000000",
+      "outcome": "insufficient-budget",
+      "balanceBefore": "100000000000000000000",
+      "balanceAfter": "100000000000000000000"
+    },
+    {
+      "kind": "top-up",
+      "stepIndex": 1,
+      "amount": "900000000000000000000",
+      "outcome": "applied",
+      "balanceBefore": "100000000000000000000",
+      "balanceAfter": "1000000000000000000000"
+    },
+    {
+      "kind": "execute",
+      "stepIndex": 2,
+      "proposalId": "P",
+      "requestId": "0x0303030303030303030303030303030303030303030303030303030303030303",
+      "recipient": "0x2222222222222222222222222222222222222222",
+      "amount": "1000000000000000000000",
+      "outcome": "executed",
+      "balanceBefore": "1000000000000000000000",
+      "balanceAfter": "0"
+    },
+    {
+      "kind": "execute",
+      "stepIndex": 3,
+      "proposalId": "P",
+      "requestId": "0x0303030303030303030303030303030303030303030303030303030303030303",
+      "recipient": "0x2222222222222222222222222222222222222222",
+      "amount": "1000000000000000000000",
+      "outcome": "proposal-already-executed",
+      "balanceBefore": "0",
+      "balanceAfter": "0"
+    }
+  ],
+  "proposals": [
+    {
+      "proposalId": "P",
+      "requestId": "0x0303030303030303030303030303030303030303030303030303030303030303",
+      "attempts": 3,
+      "executed": true,
+      "lastOutcome": "proposal-already-executed"
+    }
+  ],
+  "executedProposalIds": [
+    "P"
+  ],
+  "failedProposalIds": [],
+  "unattemptedProposalIds": []
+}
+2 existing documentation examples PASS

@@ -1,0 +1,17 @@
+2026-11-29T12:56:43.2084146Z ##[endgroup]
+2026-11-29T12:56:43.3142276Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +2a8cbaffe281b0930ae47dd514a2cd017a08c869:refs/remotes/pull/62/merge
+2026-11-29T12:56:44.3184026Z  * [new ref]         2a8cbaffe281b0930ae47dd514a2cd017a08c869 -> pull/62/merge
+2026-11-29T12:56:44.5243788Z HEAD is now at 2a8cbaf Merge 0dde7d3935fb761854de9a5d6df98ebc7a8fba17 into cdc4a313392e3694f67bec87d051c46772a733ea
+2026-11-29T12:56:44.5442341Z [command]/usr/bin/git log -1 --format=%H
+2026-11-29T12:56:44.5464511Z 2a8cbaffe281b0930ae47dd514a2cd017a08c869
+2026-11-29T12:56:54.1671460Z 
+2026-11-29T12:56:54.2527735Z ##[group]Run npm run build --prefix frontend 2>&1 | tee reports/frontend-build.log
+2026-11-29T12:56:54.2528273Z [36;1mnpm run build --prefix frontend 2>&1 | tee reports/frontend-build.log[0m
+2026-11-29T12:56:54.3246430Z > tsc -b && vite build
+2026-11-29T12:56:57.8961534Z [36mvite v8.3.4 [32mbuilding client environment for production...[36m[39m
+2026-11-29T12:56:58.1963275Z [33m[plugin builtin:vite-reporter] 
+2026-11-29T12:56:58.2244650Z [36;1mprintf '%s\n' '2a8cbaffe281b0930ae47dd514a2cd017a08c869' > reports/event-sha.txt[0m
+2026-11-29T12:56:58.4857242Z   name: tv4-frontend-2a8cbaffe281b0930ae47dd514a2cd017a08c869
+2026-11-29T12:56:58.8795837Z Uploading artifact: tv4-frontend-2a8cbaffe281b0930ae47dd514a2cd017a08c869.zip
+2026-11-29T12:56:59.6999279Z Artifact tv4-frontend-2a8cbaffe281b0930ae47dd514a2cd017a08c869 successfully finalized. Artifact ID 15310729933
+2026-11-29T12:56:59.7000466Z Artifact tv4-frontend-2a8cbaffe281b0930ae47dd514a2cd017a08c869 has been successfully uploaded! Final size is 457517 bytes. Artifact ID is 15310729933

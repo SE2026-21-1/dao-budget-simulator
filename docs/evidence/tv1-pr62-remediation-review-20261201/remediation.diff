@@ -1,0 +1,38 @@
+diff --git a/simulator/snapshot.ts b/simulator/snapshot.ts
+index ca606ea..eaac4a3 100644
+--- a/simulator/snapshot.ts
++++ b/simulator/snapshot.ts
+@@ -44,9 +44,13 @@ export interface PinnedBudgetInput {
+ export type SnapshotReadCode = 'INVALID_SNAPSHOT' | 'RPC_READ_FAILED' | 'INVALID_RPC_DATA'
+   | 'SNAPSHOT_MISMATCH' | 'CONTRACT_MISMATCH' | 'UNSUPPORTED_TOKEN' | 'READ_TIMEOUT' | 'READ_ABORTED';
+ export class SnapshotReadError extends Error {
+-  constructor(readonly code: SnapshotReadCode, readonly field: string) {
++  readonly code: SnapshotReadCode;
++  readonly field: string;
++  constructor(code: SnapshotReadCode, field: string) {
+     super(`${code}: ${field}`);
+     this.name = 'SnapshotReadError';
++    this.code = code;
++    this.field = field;
+   }
+ }
+ const treasuryInterface = new Interface(treasuryAbi);
+diff --git a/simulator/validation.ts b/simulator/validation.ts
+index d2e32d4..21cf615 100644
+--- a/simulator/validation.ts
++++ b/simulator/validation.ts
+@@ -8,9 +8,13 @@ export type ValidationCode = 'INVALID_JSON' | 'INVALID_SHAPE' | 'INVALID_UINT256
+   | 'INVALID_EXECUTION_ORDER' | 'UNKNOWN_PROPOSAL' | 'LIMIT_EXCEEDED';
+ 
+ export class ScenarioValidationError extends Error {
+-  constructor(readonly code: ValidationCode, readonly path: string) {
++  readonly code: ValidationCode;
++  readonly path: string;
++  constructor(code: ValidationCode, path: string) {
+     super(`${code}: ${path}`);
+     this.name = 'ScenarioValidationError';
++    this.code = code;
++    this.path = path;
+   }
+ }
+ 

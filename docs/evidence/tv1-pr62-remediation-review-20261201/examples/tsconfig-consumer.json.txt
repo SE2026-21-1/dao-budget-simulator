@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "/tmp/dao-pr62-tv1-review-20261201/consumer.tsbuildinfo"
+  },
+  "include": [
+    "src/__tv1_pr62_consumer.ts"
+  ]
+}

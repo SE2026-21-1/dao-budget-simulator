@@ -57,6 +57,7 @@
 .snapshot-info__metadata dd { margin:0; color:#111827; text-align:right; min-width:0; font-size:14px; font-weight:500; }
 .snapshot-info__source { background:#edf9f2; color:#086647; border-radius:4px; padding:3px 6px; font-size:12px; }
 .snapshot-info__hash { font-family:var(--font-sans); font-size:13px; overflow-wrap:anywhere; }
+.snapshot-info__block { font-family:var(--font-mono); font-size:13px; overflow-wrap:anywhere; }
 .snapshot-info__refresh { width:100%; margin-top:18px; color:#076b50; border-color:#eef2f5; }
 .dashboard-treasury { grid-column:1 / -1; grid-row:4; margin-top:8px; }
 .dashboard-notice { grid-column:1 / -1; }

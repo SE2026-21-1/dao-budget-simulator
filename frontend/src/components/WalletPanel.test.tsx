@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { encodeEventTopics, type Address, type Hex } from "viem";
 import type * as Viem from "viem";
@@ -13,22 +14,32 @@ import { useTransaction } from "../chain/useTransaction";
 
 const state = vi.hoisted(() => ({
   account: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-  connected: true, disconnect: vi.fn(),
+  connected: true,
+  configured: true, chainId: 31337 as number | null,
+  busy: false, disconnecting: false,
+  balance: 1n as bigint | null, votingPower: 0n as bigint | null,
+  delegatee: "0x2222222222222222222222222222222222222222" as string | null,
+  wallets: [{ id: "wallet", name: "Test wallet" }],
+  selectedWalletId: "wallet",
+  connect: vi.fn(), discover: vi.fn(), selectWallet: vi.fn(), switchNetwork: vi.fn(),
   token: "0x1111111111111111111111111111111111111111",
   other: "0x2222222222222222222222222222222222222222",
   hash: `0x${"ab".repeat(32)}`,
   send: vi.fn(), session: vi.fn(), refresh: vi.fn(), waitForReceipt: vi.fn(),
 }));
 vi.mock("../chain/config", () => ({
-  deployment: { chainId: 31337, govToken: state.token }, transactionUrl: () => null,
+  get deployment() { return state.configured ? { chainId: 31337, govToken: state.token, chain: { name: "Local DAO" } } : null; },
+  transactionUrl: () => null,
 }));
 vi.mock("viem", async (original) => ({ ...await original<typeof Viem>(), createPublicClient: () => ({}) }));
 vi.mock("../chain/wallet", async (original) => ({
   ...await original<typeof Wallet>(),
   useWallet: () => ({
-    account: state.connected ? state.account : null, chainId: 31337, wallets: [{ id: "wallet", name: "Test wallet" }],
-    busy: false, balance: 1n, votingPower: 0n, delegatee: state.other, refresh: state.refresh,
-    disconnect: state.disconnect, disconnecting: false, notice: null,
+    account: state.connected ? state.account : null, chainId: state.chainId, wallets: state.wallets,
+    selectedWalletId: state.selectedWalletId, selectWallet: state.selectWallet,
+    busy: state.busy, balance: state.balance, votingPower: state.votingPower, delegatee: state.delegatee, refresh: state.refresh,
+    disconnecting: state.disconnecting, notice: null, error: null,
+    connect: state.connect, discover: state.discover, switchNetwork: state.switchNetwork,
   }),
   sendTokenTransaction: state.send, walletSession: state.session,
 }));
@@ -49,19 +60,46 @@ function delegationLog(delegator = state.account, delegatee = state.account, add
 const receipt = () => ({ transactionHash: state.hash, status: "success", from: state.account, to: state.token, logs: [delegationLog()] });
 function WalletController() {
   const transaction = useTransaction();
-  return <WalletPanel transaction={transaction} />;
+  return <MemoryRouter><WalletPanel transaction={transaction} /></MemoryRouter>;
+}
+async function renderPanel() {
+  await act(async () => { root.render(<WalletController />); });
+}
+function button(label: string) {
+  const found = [...container.querySelectorAll("button")].find((candidate) => candidate.textContent?.trim() === label);
+  if (!found) throw new Error(`Missing button: ${label}`);
+  return found;
+}
+async function disconnectAccount() {
+  await act(async () => {
+    state.connected = false;
+    root.render(<WalletController />);
+  });
 }
 async function delegate() {
-  await act(async () => { root.render(<WalletController />); });
-  await act(async () => { [...container.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Self-delegate")!.click(); });
+  await renderPanel();
+  await act(async () => { button("Kích hoạt quyền biểu quyết").click(); });
   expect(state.send).toHaveBeenCalledWith(expect.objectContaining({ send: expect.any(Function) }), "delegate", [state.account]);
+  expect(state.session).toHaveBeenCalledWith(state.account);
 }
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   container = document.body.appendChild(document.createElement("div"));
   root = createRoot(container);
   state.connected = true;
-  state.disconnect.mockReset().mockImplementation(async () => { state.connected = false; root.render(<WalletController />); });
+  state.configured = true;
+  state.chainId = 31337;
+  state.busy = false;
+  state.disconnecting = false;
+  state.balance = 1n;
+  state.votingPower = 0n;
+  state.delegatee = state.other;
+  state.wallets = [{ id: "wallet", name: "Test wallet" }];
+  state.selectedWalletId = "wallet";
+  state.connect.mockReset().mockResolvedValue(undefined);
+  state.discover.mockReset();
+  state.selectWallet.mockReset().mockImplementation((id: string) => { state.selectedWalletId = id; });
+  state.switchNetwork.mockReset().mockResolvedValue(undefined);
   state.send.mockReset().mockResolvedValue(state.hash);
   state.session.mockReset().mockReturnValue({ send: vi.fn() });
   state.refresh.mockReset().mockResolvedValue(undefined);
@@ -106,9 +144,8 @@ describe("self-delegate receipt verification", () => {
     await delegate();
     expect(container.textContent).toContain(state.hash);
     expect(container.textContent).toContain("Đang chờ xác nhận");
-    await act(async () => { container.querySelector<HTMLButtonElement>(".wallet-disconnect")!.click(); });
-    expect(state.disconnect).toHaveBeenCalledTimes(1);
-    expect(container.querySelector(".wallet-address")).toBeNull();
+    await disconnectAccount();
+    expect(container.querySelector(".governance-address")).toBeNull();
     expect(container.textContent).toContain(state.hash);
     expect(state.waitForReceipt).toHaveBeenCalledTimes(1);
     await act(async () => { confirmation.resolve(receipt()); });
@@ -120,7 +157,7 @@ describe("self-delegate receipt verification", () => {
     const signing = deferred<string>();
     state.send.mockReturnValueOnce(signing.promise);
     await delegate();
-    await act(async () => { container.querySelector<HTMLButtonElement>(".wallet-disconnect")!.click(); });
+    await disconnectAccount();
     expect(container.textContent).toContain("vẫn có thể đang chờ ký");
     expect(state.waitForReceipt).not.toHaveBeenCalled();
     await act(async () => { signing.resolve(state.hash); });
@@ -135,11 +172,266 @@ it("reports an actual mock signature rejection after application disconnect with
   const signing = deferred<string>();
   state.send.mockReturnValueOnce(signing.promise);
   await delegate();
-  await act(async () => { container.querySelector<HTMLButtonElement>(".wallet-disconnect")!.click(); });
+  await disconnectAccount();
   await act(async () => { signing.reject({ code: 4001, message: "User rejected" }); });
   expect(container.textContent).toContain("Bạn đã từ chối ký trong ví");
   expect(container.textContent).not.toContain("Giao dịch đã được xác nhận.");
   expect(container.textContent).not.toContain(state.hash);
   expect(state.waitForReceipt).not.toHaveBeenCalled();
   expect(state.send).toHaveBeenCalledTimes(1);
+});
+
+describe("governance account states", () => {
+  it("shows the disconnected empty state with a real connect action and no unavailable metrics", async () => {
+    state.connected = false;
+    await renderPanel();
+    expect(container.textContent).toContain("Bạn chưa kết nối ví");
+    expect(container.textContent).toContain("Test wallet");
+    expect(container.querySelector(".governance-metrics")).toBeNull();
+    expect(container.textContent).not.toContain("—");
+    await act(async () => { button("Kết nối ví").click(); });
+    expect(state.connect).toHaveBeenCalledTimes(1);
+    expect(container.querySelector(".wallet-disconnect")).toBeNull();
+  });
+
+  it("offers discovery from both connect and retry when no provider is available", async () => {
+    state.connected = false;
+    state.wallets = [];
+    await renderPanel();
+    expect(container.textContent).toContain("Chưa phát hiện ví");
+    expect(container.textContent).toContain("tiện ích ví EVM");
+    await act(async () => { button("Kết nối ví").click(); button("Tìm lại ví").click(); });
+    expect(state.discover).toHaveBeenCalledTimes(2);
+    expect(state.connect).not.toHaveBeenCalled();
+    state.wallets = [{ id: "late-wallet", name: "Late EIP-6963 wallet" }];
+    state.selectedWalletId = "late-wallet";
+    await renderPanel();
+    expect(container.textContent).not.toContain("Chưa phát hiện ví");
+    await act(async () => { button("Kết nối ví").click(); });
+    expect(state.connect).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["busy", "disconnecting"] as const)("disables connection while wallet %s", async (flag) => {
+    state.connected = false;
+    state[flag] = true;
+    await renderPanel();
+    expect(button(flag === "busy" ? "Đang chờ ví…" : "Đang kiểm tra quyền ví…").disabled).toBe(true);
+    expect(state.connect).not.toHaveBeenCalled();
+  });
+
+  it("uses the selected provider name and retains a real EIP-6963 picker", async () => {
+    state.wallets = [{ id: "wallet", name: "First provider" }, { id: "second", name: "Rabby announced name" }];
+    state.selectedWalletId = "second";
+    await renderPanel();
+    expect(container.querySelector("h3")?.textContent).toBe("Rabby announced name");
+    const select = container.querySelector("select")!;
+    expect(select.value).toBe("second");
+    await act(async () => {
+      select.value = "wallet";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(state.selectWallet).toHaveBeenCalledWith("wallet");
+    await renderPanel();
+    expect(container.querySelector("h3")?.textContent).toBe("First provider");
+    state.busy = true;
+    await renderPanel();
+    expect(container.querySelector("select")!.disabled).toBe(true);
+    state.busy = false;
+    state.disconnecting = true;
+    await renderPanel();
+    expect(container.querySelector("select")!.disabled).toBe(true);
+  });
+
+  it("copies the full actual account only after clipboard completion", async () => {
+    const clipboard = deferred<void>();
+    const writeText = vi.fn().mockReturnValue(clipboard.promise);
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    await renderPanel();
+    const address = container.querySelector(".governance-address")!;
+    expect(address.textContent).toContain("0xaaaaaa…aaaaaa");
+    expect(address.getAttribute("title")).toBe(state.account);
+    expect(address.querySelector(".sr-only")?.textContent).toBe(state.account);
+    await act(async () => { container.querySelector<HTMLButtonElement>(`button[aria-label="Sao chép địa chỉ ví: ${state.account}"]`)!.click(); });
+    expect(writeText).toHaveBeenCalledWith(state.account);
+    expect(container.textContent).not.toContain("Đã sao chép địa chỉ đầy đủ.");
+    await act(async () => { clipboard.resolve(); });
+    expect(container.textContent).toContain("Đã sao chép địa chỉ đầy đủ.");
+  });
+
+  it("reports copy failure without claiming success", async () => {
+    vi.stubGlobal("navigator", { clipboard: { writeText: vi.fn().mockRejectedValue(new Error("Denied")) } });
+    await renderPanel();
+    await act(async () => { container.querySelector<HTMLButtonElement>(`button[aria-label="Sao chép địa chỉ ví: ${state.account}"]`)!.click(); });
+    expect(container.textContent).toContain("Không sao chép được");
+    expect(container.textContent).not.toContain("Đã sao chép địa chỉ đầy đủ.");
+  });
+
+  it("does not show a stale copy result after switching accounts", async () => {
+    const clipboard = deferred<void>();
+    vi.stubGlobal("navigator", { clipboard: { writeText: vi.fn().mockReturnValue(clipboard.promise) } });
+    await renderPanel();
+    await act(async () => { container.querySelector<HTMLButtonElement>(`button[aria-label="Sao chép địa chỉ ví: ${state.account}"]`)!.click(); });
+    const originalAccount = state.account;
+    try {
+      state.account = state.other;
+      await renderPanel();
+      await act(async () => { clipboard.resolve(); });
+      expect(container.textContent).not.toContain("Đã sao chép địa chỉ đầy đủ.");
+    } finally {
+      state.account = originalAccount;
+    }
+  });
+
+  it("renders actual exact token amounts and distinguishes current from historical power", async () => {
+    state.balance = 0n;
+    state.votingPower = 0n;
+    await renderPanel();
+    expect([...container.querySelectorAll(".governance-metric dt")].map((label) => label.textContent)).toEqual(["Số dư GOV", "Quyền biểu quyết"]);
+    expect([...container.querySelectorAll(".token-amount")].map((amount) => amount.textContent)).toEqual(["0 GOV", "0 GOV"]);
+    expect(container.textContent).toContain("checkpoint lịch sử");
+    expect(container.textContent).toContain("không thay đổi quyền trong quá khứ");
+    expect(container.textContent).toContain("Bạn chưa có GOV");
+    expect(button("Kích hoạt quyền biểu quyết").disabled).toBe(false);
+    state.balance = 900719925474099312345678901234567890n;
+    await renderPanel();
+    expect(container.querySelectorAll(".token-amount")).toHaveLength(2);
+  });
+
+  it("labels missing values unavailable rather than substituting zero and offers refresh", async () => {
+    state.balance = null;
+    state.votingPower = null;
+    state.delegatee = null;
+    await renderPanel();
+    expect(container.querySelector('[aria-label="Số dư GOV chưa khả dụng"]')?.textContent).toBe("—");
+    expect(container.querySelector('[aria-label="Quyền biểu quyết chưa khả dụng"]')?.textContent).toBe("—");
+    expect(container.querySelector(".token-amount")).toBeNull();
+    expect(container.textContent).toContain("Dữ liệu ủy quyền chưa khả dụng");
+    expect(container.textContent).not.toContain("Chưa ủy quyền.");
+    expect(button("Kích hoạt quyền biểu quyết").disabled).toBe(true);
+    await act(async () => { button("Tải lại dữ liệu").click(); });
+    expect(state.refresh).toHaveBeenCalledTimes(1);
+    expect(state.send).not.toHaveBeenCalled();
+  });
+
+  it.each(["balance", "votingPower"] as const)("does not activate with unavailable %s", async (field) => {
+    state[field] = null;
+    await renderPanel();
+    expect(button("Kích hoạt quyền biểu quyết").disabled).toBe(true);
+    expect(button("Tải lại dữ liệu")).toBeDefined();
+  });
+
+  it("recognizes a zero-address delegate as no delegation without guessing from voting power", async () => {
+    state.delegatee = "0x0000000000000000000000000000000000000000";
+    state.votingPower = 10n ** 18n;
+    await renderPanel();
+    expect(container.textContent).toContain("Chưa ủy quyền.");
+    expect(button("Kích hoạt quyền biểu quyết").disabled).toBe(false);
+  });
+
+  it("recognizes self-delegation case-insensitively even with zero voting power", async () => {
+    state.delegatee = state.account.toUpperCase();
+    state.balance = 0n;
+    state.votingPower = 0n;
+    await renderPanel();
+    expect(container.textContent).toContain("Đã tự ủy quyền cho chính tài khoản này.");
+    expect(button("Đã kích hoạt").disabled).toBe(true);
+    expect(container.textContent).not.toContain("Chưa ủy quyền.");
+    await act(async () => { button("Đã kích hoạt").click(); });
+    expect(state.send).not.toHaveBeenCalled();
+  });
+
+  it("shows an actual other delegate and allows returning to self-delegation", async () => {
+    await renderPanel();
+    expect(container.textContent).toContain("Đang ủy quyền cho địa chỉ khác.");
+    expect(container.querySelector(`.governance-address[title="${state.other}"]`)).not.toBeNull();
+    expect(button("Kích hoạt quyền biểu quyết").disabled).toBe(false);
+  });
+
+  it("keeps an unknown chain ID truthful and recovers through the real network action", async () => {
+    state.chainId = 987654;
+    await renderPanel();
+    expect(container.textContent).toContain("Chain ID: 987654");
+    expect(container.querySelector(".governance-accountstatus")?.textContent).not.toContain("Local DAO");
+    expect(container.textContent).not.toContain("Sepolia");
+    expect(container.textContent).not.toContain("MetaMask");
+    expect(button("Kích hoạt quyền biểu quyết").disabled).toBe(true);
+    expect(container.querySelectorAll(".token-amount")).toHaveLength(0);
+    await act(async () => { button("Chuyển sang Local DAO").click(); });
+    expect(state.switchNetwork).toHaveBeenCalledTimes(1);
+    state.chainId = 31337;
+    await renderPanel();
+    expect(container.textContent).toContain("Local DAO · Chain ID: 31337");
+    expect(button("Kích hoạt quyền biểu quyết").disabled).toBe(false);
+  });
+
+  it("does not invent a network when its ID is unavailable", async () => {
+    state.chainId = null;
+    await renderPanel();
+    expect(container.textContent).toContain("Chain ID: Chưa đọc được");
+    expect(container.querySelector(".governance-accountstatus")?.textContent).not.toContain("Local DAO");
+    expect(button("Kích hoạt quyền biểu quyết").disabled).toBe(true);
+  });
+
+  it("keeps missing-deployment actions disabled and explains how to restore them", async () => {
+    state.configured = false;
+    await renderPanel();
+    expect(container.textContent).toContain("Chưa cấu hình deployment");
+    expect(container.textContent).toContain("Chain ID: 31337");
+    expect(container.querySelector(".governance-accountstatus")?.textContent).not.toContain("Local DAO");
+    expect(button("Kích hoạt quyền biểu quyết").disabled).toBe(true);
+    expect([...container.querySelectorAll("button")].some((candidate) => candidate.textContent?.includes("Chuyển sang"))).toBe(false);
+  });
+
+  it("blocks activation while wallet data is being refreshed", async () => {
+    state.busy = true;
+    await renderPanel();
+    expect(button("Đang tải dữ liệu…").disabled).toBe(true);
+    expect(container.textContent).toContain("Đang cập nhật dữ liệu ủy quyền");
+    expect(state.send).not.toHaveBeenCalled();
+  });
+
+  it("retains the controller duplicate-submit guard during signing and confirmation", async () => {
+    const signing = deferred<string>();
+    const mined = receipt();
+    const confirmation = deferred<typeof mined>();
+    state.send.mockReturnValueOnce(signing.promise);
+    state.waitForReceipt.mockReturnValueOnce(confirmation.promise);
+    await renderPanel();
+    await act(async () => {
+      const activate = button("Kích hoạt quyền biểu quyết");
+      activate.click();
+      activate.click();
+    });
+    expect(state.send).toHaveBeenCalledTimes(1);
+    expect(button("Đang chờ ký…").disabled).toBe(true);
+    await act(async () => { signing.resolve(state.hash); });
+    expect(button("Đang chờ xác nhận…").disabled).toBe(true);
+    expect(container.textContent).toContain(state.hash);
+    expect(state.waitForReceipt).toHaveBeenCalledTimes(1);
+    await act(async () => { confirmation.resolve(receipt()); });
+    expect(state.send).toHaveBeenCalledTimes(1);
+    expect(state.refresh).toHaveBeenCalledTimes(1);
+  });
+});
+
+it("passes all raw GOV digits through the exact amount disclosure and copy action", async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  state.balance = 900719925474099312345678901234567890n;
+  await renderPanel();
+  expect(container.querySelector(".wallet-disconnect")).toBeNull();
+  await act(async () => { container.querySelector<HTMLElement>(".token-amount")!.click(); });
+  const disclosure = document.body.querySelector('[role="dialog"]')!;
+  expect(disclosure.textContent).toContain("Giá trị chính xác");
+  await act(async () => { disclosure.querySelector<HTMLButtonElement>(".token-amount-popover__copy")!.click(); });
+  expect(writeText).toHaveBeenCalledWith("900719925474099312.34567890123456789");
+});
+
+it("disables activation while disconnect permissions are being checked", async () => {
+  await renderPanel();
+  expect(container.querySelector(".wallet-panel")).not.toBeNull();
+  state.disconnecting = true;
+  await renderPanel();
+  expect(button("Kích hoạt quyền biểu quyết").disabled).toBe(true);
+  expect(state.send).not.toHaveBeenCalled();
 });

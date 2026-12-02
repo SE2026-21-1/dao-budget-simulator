@@ -9,7 +9,19 @@ export interface Summary {
   context: FixtureContext;
   treasury: { address: string; token: { address: string }; balance: string; totalIn: string; totalOut: string };
   proposalCounts: { total: number; byState: Record<string, number> };
-  governance: { governor: string; timelock: string; govToken: { address: string }; proposalThreshold: string };
+  governance: {
+    governor: string;
+    timelock: string;
+    govToken: { address: string };
+    proposalThreshold: string;
+    totalSupply: string;
+    votingDelay: string;
+    votingPeriod: string;
+    timelockDelay: string;
+    quorumNumerator: string;
+    quorumDenominator: string;
+    clockMode: string;
+  };
   recentActivity: Transfer[];
 }
 
@@ -236,19 +248,30 @@ export async function loadProposalSnapshot(listItem: ProposalCollection["proposa
   return { proposal: detail, votes, transfers };
 }
 
+function isUint256(value: unknown): value is string {
+  return typeof value === "string" && /^(0|[1-9]\d*)$/.test(value) && BigInt(value) < 1n << 256n;
+}
+
 export async function loadSummary(context?: FixtureContext, signal?: AbortSignal): Promise<Summary> {
-  if (!apiBaseUrl) {
-    return { context: summaryFixture.context, ...summaryFixture.data };
-  }
-  const response = await get("summary", snapshotQuery(context), signal) as { context: FixtureContext; data: Omit<Summary, "context"> };
-  assertContext(response.context, context);
-  if (!response.data?.treasury?.token || !response.data?.governance?.govToken || !response.data.proposalCounts?.byState ||
-      typeof response.data.treasury.address !== "string" || !isAddress(response.data.treasury.address) ||
-      !Array.isArray(response.data.recentActivity) || !Number.isSafeInteger(response.data.proposalCounts.total) ||
-      [response.data.treasury.balance, response.data.treasury.totalIn, response.data.treasury.totalOut].some((value) => !/^(0|[1-9]\d*)$/.test(value)))
+  const response = apiBaseUrl
+    ? await get("summary", snapshotQuery(context), signal) as { context: FixtureContext; data: Omit<Summary, "context"> }
+    : summaryFixture;
+  if (apiBaseUrl) assertContext(response.context, context);
+  const data = response.data;
+  const governance = data?.governance;
+  if (!data?.treasury?.token || !governance?.govToken || !data.proposalCounts?.byState ||
+      [data.treasury.address, data.treasury.token.address, governance.governor, governance.timelock, governance.govToken.address]
+        .some((value) => typeof value !== "string" || !isAddress(value)) ||
+      !Array.isArray(data.recentActivity) || !Number.isSafeInteger(data.proposalCounts.total) ||
+      [data.treasury.balance, data.treasury.totalIn, data.treasury.totalOut]
+        .some((value) => typeof value !== "string" || !/^(0|[1-9]\d*)$/.test(value)) ||
+      [governance.proposalThreshold, governance.totalSupply, governance.votingDelay, governance.votingPeriod,
+        governance.timelockDelay, governance.quorumNumerator, governance.quorumDenominator].some((value) => !isUint256(value)) ||
+      typeof governance.clockMode !== "string" || !governance.clockMode.trim() ||
+      BigInt(governance.quorumDenominator) === 0n || BigInt(governance.quorumNumerator) > BigInt(governance.quorumDenominator))
     throw new Error("Summary API sai cấu trúc.");
-  response.data.recentActivity.forEach(assertTransfer);
-  if (deployment && (response.data.treasury.address.toLowerCase() !== deployment.treasury.toLowerCase() ||
+  data.recentActivity.forEach(assertTransfer);
+  if (apiBaseUrl && deployment && (data.treasury.address.toLowerCase() !== deployment.treasury.toLowerCase() ||
       response.data.treasury.token.address.toLowerCase() !== deployment.budToken.toLowerCase() ||
       response.data.governance.governor.toLowerCase() !== deployment.governor.toLowerCase() ||
       response.data.governance.timelock.toLowerCase() !== deployment.timelock.toLowerCase() ||

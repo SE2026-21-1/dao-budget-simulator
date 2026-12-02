@@ -73,7 +73,7 @@ const summary: Summary = {
   context,
   treasury: { address: state.deployment.treasury, token: { address: "0x2222222222222222222222222222222222222222" }, balance: "1000000000000000000", totalIn: "1000000000000000000", totalOut: "0" },
   proposalCounts: { total: 0, byState: {} },
-  governance: { governor: "0x3333333333333333333333333333333333333333", timelock: "0x4444444444444444444444444444444444444444", govToken: { address: "0x5555555555555555555555555555555555555555" }, proposalThreshold: "1" },
+  governance: { governor: "0x3333333333333333333333333333333333333333", timelock: "0x4444444444444444444444444444444444444444", govToken: { address: "0x5555555555555555555555555555555555555555" }, proposalThreshold: "1", totalSupply: "1000", votingDelay: "60", votingPeriod: "300", timelockDelay: "120", quorumNumerator: "20", quorumDenominator: "100", clockMode: "mode=timestamp" },
   recentActivity: [],
 };
 const collection: ProposalCollection = { context, proposals: [], totalCount: 0, pageSizes: [0] };

@@ -11,7 +11,7 @@ const summary: Summary = {
   context,
   treasury: { address: "0x1111111111111111111111111111111111111111", token: { address: "0x2222222222222222222222222222222222222222" }, balance: "120", totalIn: "150", totalOut: "30" },
   proposalCounts: { total: 0, byState: {} },
-  governance: { governor: "0x3333333333333333333333333333333333333333", timelock: "0x4444444444444444444444444444444444444444", govToken: { address: "0x5555555555555555555555555555555555555555" }, proposalThreshold: "1" },
+  governance: { governor: "0x3333333333333333333333333333333333333333", timelock: "0x4444444444444444444444444444444444444444", govToken: { address: "0x5555555555555555555555555555555555555555" }, proposalThreshold: "1", totalSupply: "1000", votingDelay: "60", votingPeriod: "300", timelockDelay: "120", quorumNumerator: "20", quorumDenominator: "100", clockMode: "mode=timestamp" },
   recentActivity: [],
 };
 function transfer(direction: string, amount: string, blockNumber: string, logIndex = "0", transactionIndex = "0"): Transfer {

@@ -20,7 +20,7 @@ const session = vi.hoisted(() => ({
   send: vi.fn(), walletSession: vi.fn(), waitForReceipt: vi.fn(),
 }));
 vi.mock("./chain/config", () => ({
-  apiBaseUrl: "", configurationError: null, get deployment() { return session.deployment; }, transactionUrl: () => null,
+  apiBaseUrl: "", configurationError: null, explorerUrl: "", get deployment() { return session.deployment; }, transactionUrl: () => null,
 }));
 vi.mock("./chain/wallet", async (original) => {
   return {
@@ -49,7 +49,7 @@ let container: HTMLDivElement;
 async function navigate(route: string) {
   await act(async () => container.querySelector<HTMLAnchorElement>(`#primary-navigation a[href="${route}"]`)!.click());
 }
-const delegateButton = () => [...container.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Self-delegate")!;
+const delegateButton = () => container.querySelector<HTMLButtonElement>(".governance-delegate > button")!;
 function receipt(): TransactionReceipt {
   return {
     transactionHash: session.hash, status: "success", from: session.account, to: session.token,
@@ -104,7 +104,7 @@ it("closes the keyboard menu with Escape, returns focus, and leaves the governan
 });
 
 it("keeps every original route reachable with wallet management only in Governance and no connection side effects", async () => {
-  for (const [route, heading] of [["/proposals", "Proposals fixture"], ["/proposals/new", "Create fixture"], ["/treasury", "Treasury fixture"], ["/governance", "Governance"], ["/", "Overview fixture"]]) {
+  for (const [route, heading] of [["/proposals", "Proposals fixture"], ["/proposals/new", "Create fixture"], ["/treasury", "Treasury fixture"], ["/governance", "Quản trị DAO"], ["/", "Overview fixture"]]) {
     const menu = container.querySelector<HTMLButtonElement>('button[aria-controls="primary-navigation"]')!;
     await act(async () => menu.click());
     await navigate(route);
@@ -115,8 +115,8 @@ it("keeps every original route reachable with wallet management only in Governan
     expect(container.querySelectorAll("#wallet-panel")).toHaveLength(route === "/governance" ? 1 : 0);
     expect(container.querySelectorAll(".app-status-sidebar")).toHaveLength(route === "/" ? 1 : 0);
     if (route === "/governance") {
-      expect(container.querySelectorAll(".governance-metrics")).toHaveLength(1);
-      expect([...container.querySelectorAll("dt")].map((term) => term.textContent)).toEqual(["GOV balance", "Voting power"]);
+      expect(container.querySelectorAll(".governance-metrics")).toHaveLength(0);
+      expect(container.querySelector(".governance-empty")?.textContent).toContain("Bạn chưa kết nối ví");
     }
   }
   await act(async () => {
@@ -141,14 +141,14 @@ it("opens account management at the real focusable Governance section without du
   await act(async () => manage.click());
   expect(window.location.pathname).toBe("/governance");
   expect(window.location.hash).toBe("#wallet-panel");
-  expect(container.querySelector("h1")?.textContent).toBe("Governance");
+  expect(container.querySelector("h1")?.textContent).toBe("Quản trị DAO");
   expect(document.querySelector(".wallet-account-menu__panel")).toBeNull();
   expect(document.activeElement).toBe(container.querySelector("#wallet-panel"));
   expect(container.querySelector("#wallet-panel")?.tagName).toBe("SECTION");
   expect(container.querySelectorAll(".wallet-panel")).toHaveLength(1);
   expect(container.querySelectorAll("#wallet-panel")).toHaveLength(1);
   expect(container.querySelectorAll(".governance-metrics")).toHaveLength(1);
-  expect(container.querySelector(".wallet-address")?.getAttribute("title")).toBe(session.account);
+  expect(container.querySelector("#wallet-panel .governance-address")?.getAttribute("title")).toBe(session.account);
   await act(async () => trigger.click());
   await navigate("/proposals");
   expect(document.querySelector(".wallet-account-menu__panel")).toBeNull();
@@ -159,12 +159,12 @@ it("opens account management at the real focusable Governance section without du
   expect(session.disconnect).not.toHaveBeenCalled();
 });
 
-it.each(["/", "/proposals", "/governance"])("announces wallet errors and disconnect notices beside the global account control on %s", async (route) => {
+it.each(["/", "/proposals", "/governance"])("announces wallet errors and disconnect notices in the global notification surface on %s", async (route) => {
   session.error = "Không kết nối được ví.";
   session.notice = "Đã ngắt kết nối trên trang. Thao tác này không hủy yêu cầu ký đang chờ trong ví.";
   await act(async () => root.render(<App />));
   await navigate(route);
-  const feedback = container.querySelector(".editorial-topbar .wallet-control__feedback")!;
+  const feedback = container.querySelector(".wallet-feedback")!;
   expect(feedback.querySelector('[role="alert"]')?.textContent).toBe(session.error);
   expect(feedback.querySelector('[role="status"]')?.textContent).toBe(session.notice);
   expect(container.querySelectorAll('[role="alert"]')).toHaveLength(1);
@@ -190,6 +190,7 @@ it("retains self-delegate signing, hash, duplicate guard and verified completion
   expect(session.waitForReceipt).not.toHaveBeenCalled();
   await navigate("/proposals");
   expect(container.querySelector(".wallet-panel")).toBeNull();
+  expect(container.querySelector(".wallet-feedback .transaction-status")?.textContent).toContain("Đang chờ ký trong ví");
   await navigate("/governance");
   expect(container.textContent).toContain("Đang chờ ký trong ví");
   expect(delegateButton().disabled).toBe(true);
@@ -198,6 +199,7 @@ it("retains self-delegate signing, hash, duplicate guard and verified completion
   await navigate("/treasury");
   await act(async () => signing.resolve(session.hash));
   expect(session.waitForReceipt).toHaveBeenCalledExactlyOnceWith(session.hash);
+  expect(container.querySelector(".wallet-feedback .transaction-status")?.textContent).toContain(session.hash);
   await navigate("/governance");
   expect(container.textContent).toContain("Đang chờ xác nhận");
   expect(container.textContent).toContain(session.hash);
@@ -207,6 +209,7 @@ it("retains self-delegate signing, hash, duplicate guard and verified completion
   await navigate("/");
   await act(async () => confirmation.resolve(receipt()));
   expect(session.refresh).toHaveBeenCalledTimes(1);
+  expect(container.querySelector(".wallet-transaction-feedback")).toBeNull();
   await navigate("/governance");
   expect(container.textContent).toContain("Giao dịch đã được xác nhận.");
   expect(container.textContent).toContain(session.hash);
@@ -263,4 +266,55 @@ it.each(["/proposals", "/proposals/new", "/treasury", "/governance"])("keeps net
   expect(alert?.textContent).toContain("Configured test network");
   expect(alert?.querySelector("a")?.getAttribute("href")).toBe("/governance#wallet-panel");
   expect(session.connect).not.toHaveBeenCalled();
+});
+
+it("dismisses only the notice presentation without clearing disconnect preference or hiding errors", async () => {
+  const key = "dao-budget:wallet-disconnected";
+  const previous = localStorage.getItem(key);
+  localStorage.setItem(key, "1");
+  try {
+    session.notice = "Trang đang giữ lựa chọn ngắt kết nối. Bấm Kết nối ví khi bạn muốn dùng lại.";
+    session.error = "Không đọc được thông tin GOV từ RPC.";
+    await act(async () => root.render(<App />));
+    await act(async () => container.querySelector<HTMLButtonElement>(".wallet-notice-dismiss")!.click());
+    expect(container.querySelector(".wallet-notice")).toBeNull();
+    expect(container.querySelector(".wallet-feedback [role=alert]")?.textContent).toBe(session.error);
+    expect(localStorage.getItem(key)).toBe("1");
+    expect(session.notice).not.toBeNull();
+    await navigate("/governance");
+    expect(container.querySelector(".wallet-notice")).toBeNull();
+    session.notice = null;
+    await act(async () => root.render(<App />));
+    session.notice = "Đã ngắt kết nối trên trang. Đã xác minh quyền.";
+    await act(async () => root.render(<App />));
+    expect(container.querySelector(".wallet-notice [role=status]")?.textContent).toBe(session.notice);
+    expect(session.connect).not.toHaveBeenCalled();
+    expect(session.disconnect).not.toHaveBeenCalled();
+    expect(session.send).not.toHaveBeenCalled();
+  } finally {
+    if (previous === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, previous);
+  }
+});
+
+it("announces a delegation rejection off-route and returns to the same accessible failure", async () => {
+  session.account = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+  session.deployment = { chainId: 31337, govToken: session.token, chain: { name: "Configured test network" } };
+  const signing = deferred<string>();
+  session.send.mockReturnValueOnce(signing.promise);
+  await act(async () => root.render(<App />));
+  await navigate("/governance");
+  await act(async () => delegateButton().click());
+  await navigate("/proposals");
+  await act(async () => signing.reject(new Error("Mock wallet signature rejected")));
+  expect(container.querySelector(".wallet-feedback .transaction-status--error")?.textContent).toContain("Mock wallet signature rejected");
+  expect(container.querySelector(".wallet-panel")).toBeNull();
+  expect(container.textContent).not.toContain("Giao dịch đã được xác nhận.");
+  expect(session.send).toHaveBeenCalledTimes(1);
+  expect(session.waitForReceipt).not.toHaveBeenCalled();
+  await act(async () => container.querySelector<HTMLAnchorElement>('.wallet-transaction-feedback a[href="/governance#wallet-panel"]')!.click());
+  expect(document.activeElement).toBe(container.querySelector("#wallet-panel"));
+  expect(container.querySelector("#wallet-panel .transaction-status--error")?.textContent).toContain("Mock wallet signature rejected");
+  expect(container.querySelector(".wallet-transaction-feedback")).toBeNull();
+  expect(session.send).toHaveBeenCalledTimes(1);
 });

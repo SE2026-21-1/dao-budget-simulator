@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BrowserRouter, NavLink, Route, Routes, useLocation } from "react-router";
 import DashboardPage from "./pages/DashboardPage";
 import ProposalListPage from "./pages/ProposalListPage";
@@ -6,6 +6,7 @@ import ProposalDetailPage from "./pages/ProposalDetailPage";
 import CreateProposalPage from "./pages/CreateProposalPage";
 import { useTransaction } from "./chain/useTransaction";
 import WalletAccountMenu from "./components/WalletAccountMenu";
+import TransactionStatus from "./components/TransactionStatus";
 import { useWallet } from "./chain/wallet";
 import { apiBaseUrl, configurationError, deployment } from "./chain/config";
 import ApiHealth from "./components/ApiHealth";
@@ -27,6 +28,10 @@ function AppContent() {
   const location = useLocation();
   const isDashboard = location.pathname === "/";
   const [menuOpen, setMenuOpen] = useState(false);
+  const noticeSession = useMemo(() => ({ message: wallet.notice }), [wallet.notice]);
+  const [dismissedNotice, setDismissedNotice] = useState<typeof noticeSession | null>(null);
+  const visibleNotice = Boolean(wallet.notice && dismissedNotice !== noticeSession);
+  const offPageDelegation = location.pathname !== "/governance" && (delegation.busy || Boolean(delegation.error));
   const menuButton = useRef<HTMLButtonElement>(null);
   const layout = useRef<HTMLDivElement>(null);
   const statusSidebar = useRef<HTMLElement>(null);
@@ -83,14 +88,15 @@ function AppContent() {
           </span>
           <div className="wallet-control" role="group" aria-label="Tài khoản ví">
             <WalletAccountMenu />
-            {(wallet.error || wallet.notice) && <div className="wallet-control__feedback">
-              {wallet.error && <p className="wallet-error" role="alert">{wallet.error}</p>}
-              {wallet.notice && <p className="wallet-meta" role="status">{wallet.notice}</p>}
-            </div>}
           </div>
         </div>
         </div>
       </header>
+      {(wallet.error || visibleNotice || offPageDelegation) && <section className="shell wallet-feedback" aria-label="Thông báo ví">
+        {wallet.error && <p className="wallet-error" role="alert">{wallet.error}</p>}
+        {visibleNotice && <div className="wallet-notice"><p className="wallet-meta" role="status">{wallet.notice}</p><button type="button" className="wallet-notice-dismiss" aria-label="Ẩn thông báo ví" onClick={() => setDismissedNotice(noticeSession)}>Ẩn thông báo</button></div>}
+        {offPageDelegation && <div className="wallet-transaction-feedback"><TransactionStatus {...delegation} /><NavLink to="/governance#wallet-panel">Xem tiến trình ủy quyền</NavLink></div>}
+      </section>}
       <div className="editorial-app-body">
         <main className="editorial-main-content shell" id="main-content" tabIndex={-1}>
           <div className="demo-banner warning" role="note">
@@ -101,7 +107,7 @@ function AppContent() {
               : "Giao dịch với dữ liệu mô phỏng bị khóa."}</span>
           </div>
           {wallet.account && deployment && wallet.chainId !== deployment.chainId && <p className="notice" role="alert">Ví đang ở sai mạng. Chuyển sang {deployment.chain.name} trong <NavLink to="/governance#wallet-panel">Quản lý ví</NavLink> trước khi gửi giao dịch.</p>}
-          {!isDashboard && !deployment && <p className="notice" role="status">Chưa cấu hình deployment; giao dịch on-chain chưa khả dụng.</p>}
+          {!isDashboard && location.pathname !== "/governance" && !deployment && <p className="notice" role="status">Chưa cấu hình deployment; giao dịch on-chain chưa khả dụng.</p>}
           <div ref={layout} className={`app-route-layout${isDashboard ? " app-route-layout--dashboard dashboard" : ""}`}>
           <div className="app-route-content">
           <Routes>

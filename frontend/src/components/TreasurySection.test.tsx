@@ -15,9 +15,14 @@ import type * as Wallet from "../chain/wallet";
 import { tokenAbi, WalletProvider } from "../chain/wallet";
 import type * as Transactions from "../chain/transactions";
 import { deferred } from "../test/deferred";
+import type * as TreasuryChart from "./TreasuryTrend";
+import summaryFixture from "../../../fixtures/api/summary.json";
+import transfersPage1 from "../../../fixtures/api/transfers-page-1.json";
+import transfersPage2 from "../../../fixtures/api/transfers-page-2.json";
 
 const state = vi.hoisted(() => ({
   account: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  walletAccount: null as Address | null, walletChainId: 31337,
   hash: `0x${"ab".repeat(32)}`,
   deployment: {
     chainId: 31337, deploymentId: "receipt-lifecycle", rpcUrl: "http://127.0.0.1:8545",
@@ -29,14 +34,14 @@ const state = vi.hoisted(() => ({
     chain: { id: 31337, name: "Local", nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }, rpcUrls: { default: { http: ["http://127.0.0.1:8545"] } } },
   },
   sendTokenTransaction: vi.fn(), walletSession: vi.fn(), verifyDeployment: vi.fn(), waitForReceipt: vi.fn(),
-  loadSummary: vi.fn(), loadTransfers: vi.fn(), loadProposals: vi.fn(),
+  loadSummary: vi.fn(), loadTransfers: vi.fn(), loadProposals: vi.fn(), trendProps: vi.fn(), transactionUrl: vi.fn(),
   rpc: { readContract: vi.fn(), getBytecode: vi.fn(), getChainId: vi.fn() },
 }));
-vi.mock("../chain/config", () => ({ deployment: state.deployment, apiBaseUrl: "http://api.local", transactionUrl: () => null }));
+vi.mock("../chain/config", () => ({ deployment: state.deployment, apiBaseUrl: "http://api.local", transactionUrl: state.transactionUrl }));
 vi.mock("viem", async (original) => ({ ...await original<typeof Viem>(), createPublicClient: () => state.rpc }));
 vi.mock("../chain/wallet", async (original) => ({
   ...await original<typeof Wallet>(),
-  useWallet: () => ({ account: state.account, chainId: 31337 }),
+  useWallet: () => ({ account: state.walletAccount, chainId: state.walletChainId }),
   sendTokenTransaction: state.sendTokenTransaction, walletSession: state.walletSession,
 }));
 vi.mock("../chain/transactions", async (original) => ({
@@ -50,10 +55,19 @@ vi.mock("../data/api", async (original) => ({
     return { summary, transfers };
   },
 }));
+vi.mock("./TreasuryTrend", async (original) => {
+  const { default: Trend } = await original<typeof TreasuryChart>();
+  return { default: (props: Parameters<typeof Trend>[0]) => {
+    state.trendProps(props);
+    return <Trend {...props} />;
+  } };
+});
 
 let root: Root;
 let container: HTMLDivElement;
 let removeAnnouncements: (() => void) | undefined;
+let clipboardDescriptor: PropertyDescriptor | undefined;
+const writeText = vi.fn<Clipboard["writeText"]>();
 const context: FixtureContext = { chainId: "31337", deploymentId: "receipt-lifecycle", dataKind: "chain", snapshotRevision: "1", asOfBlock: "10", asOfBlockHash: `0x${"01".repeat(32)}` };
 const summary: Summary = {
   context,
@@ -63,6 +77,25 @@ const summary: Summary = {
   recentActivity: [],
 };
 const collection: ProposalCollection = { context, proposals: [], totalCount: 0, pageSizes: [0] };
+const fixtureContext: FixtureContext = summaryFixture.context;
+const fixtureSummary: Summary = { context: fixtureContext, ...summaryFixture.data };
+const fixtureTransfers: Api.Transfer[] = [...transfersPage1.data, ...transfersPage2.data];
+const rows = () => [...container.querySelectorAll<HTMLTableRowElement>(".explorer-transfer-table tbody tr")];
+const historyPagination = () => container.querySelector('[aria-label="Phân trang lịch sử"]')!;
+
+async function filterDirection(value: string) {
+  await act(async () => {
+    const select = container.querySelector<HTMLSelectElement>("#treasury-direction")!;
+    select.value = value;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+}
+
+async function renderFixture() {
+  state.loadSummary.mockResolvedValue(fixtureSummary);
+  state.loadTransfers.mockResolvedValue(fixtureTransfers);
+  await act(async () => root.render(<MemoryRouter><TreasurySection context={fixtureContext} snapshotSignal={new AbortController().signal} onConfirmed={vi.fn()} onSnapshotError={vi.fn()} /></MemoryRouter>));
+}
 
 function transferLog(from = state.account, to = state.deployment.treasury, amount = 2n * 10n ** 18n, address = state.deployment.budToken) {
   return {
@@ -92,6 +125,8 @@ beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   container = document.body.appendChild(document.createElement("div"));
   root = createRoot(container);
+  state.walletAccount = state.account as Address;
+  state.walletChainId = 31337;
   state.sendTokenTransaction.mockReset().mockResolvedValue(state.hash);
   state.walletSession.mockReset().mockReturnValue({ send: vi.fn() });
   state.rpc.readContract.mockReset().mockResolvedValue(1n);
@@ -102,50 +137,233 @@ beforeEach(() => {
   state.loadSummary.mockReset().mockResolvedValue(summary);
   state.loadTransfers.mockReset().mockResolvedValue([]);
   state.loadProposals.mockReset().mockResolvedValue(collection);
+  state.trendProps.mockClear();
+  state.transactionUrl.mockReset().mockImplementation((hash: string) => `https://explorer.example/tx/${hash}`);
+  clipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+  writeText.mockReset().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
 });
 afterEach(async () => {
   await act(async () => { root.unmount(); });
   removeAnnouncements?.();
   removeAnnouncements = undefined;
   container.remove();
+  if (clipboardDescriptor) Object.defineProperty(navigator, "clipboard", clipboardDescriptor);
+  else Reflect.deleteProperty(navigator, "clipboard");
   vi.unstubAllGlobals();
 });
 
 describe("Treasury history pagination", () => {
-  it("keeps the complete history accessible through bounded page controls", async () => {
-    const transfers: Api.Transfer[] = Array.from({ length: 23 }, (_, index) => ({
-      from: state.account, to: state.deployment.treasury, amount: "1000000000000000000",
-      direction: index === 0 ? "self" : index === 1 ? "out" : "in",
-      transactionHash: `0x${index.toString(16).padStart(64, "0")}`,
-      transactionIndex: "0", logIndex: "0", blockNumber: String(100 - index), proposalId: null,
-    }));
-    state.loadTransfers.mockResolvedValue(transfers);
-    await act(async () => { root.render(<MemoryRouter><TreasuryPage /></MemoryRouter>); });
-    const rows = () => [...container.querySelectorAll<HTMLTableRowElement>(".explorer-transfer-table tbody tr")];
-    const pagination = container.querySelector('[aria-label="Phân trang lịch sử"]')!;
+  it("keeps all 29 fixture transfers accessible in 10/10/9 rows", async () => {
+    await renderFixture();
+    expect(fixtureTransfers).toHaveLength(29);
     expect(rows()).toHaveLength(10);
-    expect(rows()[0].textContent).toContain("Chuyển nội bộ");
-    expect(rows()[1].textContent).toContain("Chi");
-    expect(rows()[2].textContent).toContain("Nạp");
+    expect(rows()[0].cells[3].textContent).toBe("Nội bộ");
+    expect(rows()[1].cells[3].textContent).toBe("Nạp");
+    expect(rows()[2].cells[3].textContent).toBe("Chi");
+    expect([...container.querySelectorAll("th")].map((cell) => cell.textContent)).toEqual(["Giao dịch", "Block", "Người gửi", "Hướng", "Người nhận", "Số tiền"]);
     expect(button("Trước").disabled).toBe(true);
     expect(button("Sau").disabled).toBe(false);
-    expect(pagination.textContent).toContain("1 / 3");
-    const seen = rows().map((row) => row.cells[2].textContent);
+    expect(historyPagination().textContent).toContain("1 / 3");
+    const seen = rows().map((row) => row.cells[1].textContent);
     await act(async () => button("Sau").click());
     expect(rows()).toHaveLength(10);
-    expect(pagination.textContent).toContain("2 / 3");
+    expect(historyPagination().textContent).toContain("2 / 3");
     expect(button("Trước").disabled).toBe(false);
-    seen.push(...rows().map((row) => row.cells[2].textContent));
+    seen.push(...rows().map((row) => row.cells[1].textContent));
     await act(async () => button("Sau").click());
-    expect(rows()).toHaveLength(3);
-    expect(pagination.textContent).toContain("3 / 3");
+    expect(rows()).toHaveLength(9);
+    expect(historyPagination().textContent).toContain("3 / 3");
     expect(button("Sau").disabled).toBe(true);
-    seen.push(...rows().map((row) => row.cells[2].textContent));
-    expect(seen).toEqual(transfers.map((transfer) => `Block ${transfer.blockNumber}`));
+    seen.push(...rows().map((row) => row.cells[1].textContent));
+    expect(seen).toEqual(fixtureTransfers.map((transfer) => transfer.blockNumber));
     await act(async () => button("Trước").click());
-    expect(pagination.textContent).toContain("2 / 3");
-    expect(rows()[0].cells[2].textContent).toBe("Block 90");
+    expect(historyPagination().textContent).toContain("2 / 3");
+    expect(rows()[0].cells[1].textContent).toBe(fixtureTransfers[10].blockNumber);
     expect(container.querySelector('[aria-label="Cuộn bảng Transfer BUD"]')?.getAttribute("tabindex")).toBe("0");
+  });
+
+  it("filters only the table, resets its page and keeps summary and chart inputs complete", async () => {
+    await renderFixture();
+    const summaryMarkup = container.querySelector(".treasury-summary")!.innerHTML;
+    await act(async () => button("Sau").click());
+    await filterDirection("in");
+    const incoming = fixtureTransfers.filter((transfer) => transfer.direction === "in");
+    expect(rows()).toHaveLength(10);
+    expect(rows().map((row) => row.cells[1].textContent)).toEqual(incoming.slice(0, 10).map((transfer) => transfer.blockNumber));
+    expect(historyPagination().textContent).toContain("1 / 3");
+    await act(async () => button("Sau").click());
+    expect(rows()).toHaveLength(10);
+    await act(async () => button("Sau").click());
+    expect(rows()).toHaveLength(1);
+    expect(button("Sau").disabled).toBe(true);
+    await filterDirection("out");
+    expect(rows()).toHaveLength(7);
+    expect(rows().every((row) => row.cells[3].textContent === "Chi")).toBe(true);
+    expect(historyPagination().textContent).toContain("1 / 1");
+    expect(button("Trước").disabled).toBe(true);
+    await filterDirection("self");
+    expect(rows()).toHaveLength(1);
+    expect(rows()[0].cells[3].textContent).toBe("Nội bộ");
+    await filterDirection("all");
+    expect(rows()).toHaveLength(10);
+    expect(container.querySelector(".treasury-summary")!.innerHTML).toBe(summaryMarkup);
+    for (const [props] of state.trendProps.mock.calls) {
+      expect(props.context).toBe(fixtureContext);
+      expect(props.summary).toBe(fixtureSummary);
+      expect(props.transfers).toBe(fixtureTransfers);
+    }
+    expect(state.loadSummary).toHaveBeenCalledTimes(1);
+    expect(state.loadTransfers).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a chart with the complete empty history and a bounded empty filter", async () => {
+    state.loadTransfers.mockResolvedValue([]);
+    await act(async () => root.render(<MemoryRouter><TreasurySection context={context} snapshotSignal={new AbortController().signal} onConfirmed={vi.fn()} onSnapshotError={vi.fn()} /></MemoryRouter>));
+    expect(state.trendProps).toHaveBeenLastCalledWith({ context, summary, transfers: [] });
+    expect(container.textContent).toContain("Chưa có Transfer BUD.");
+    await filterDirection("out");
+    expect(rows()).toHaveLength(0);
+    expect(historyPagination().textContent).toContain("1 / 1");
+    expect(button("Trước").disabled).toBe(true);
+    expect(button("Sau").disabled).toBe(true);
+    expect(state.trendProps).toHaveBeenLastCalledWith({ context, summary, transfers: [] });
+  });
+
+  it("resets direction and pagination for a new context without reviving a stale snapshot", async () => {
+    const onSnapshotError = vi.fn();
+    const onConfirmed = vi.fn();
+    const signal = new AbortController().signal;
+    const render = (value: FixtureContext) => root.render(<MemoryRouter><TreasurySection context={value} snapshotSignal={signal} onConfirmed={onConfirmed} onSnapshotError={onSnapshotError} /></MemoryRouter>);
+    state.loadSummary.mockResolvedValue(fixtureSummary);
+    state.loadTransfers.mockResolvedValue(fixtureTransfers);
+    await act(async () => render(fixtureContext));
+    await filterDirection("in");
+    await act(async () => button("Sau").click());
+    const stale = { ...fixtureContext, snapshotRevision: "stale" };
+    const pending = deferred<Summary>();
+    state.loadSummary.mockReturnValueOnce(pending.promise);
+    await act(async () => render(stale));
+    expect(rows()).toHaveLength(0);
+    const canonical = { ...fixtureContext, snapshotRevision: "canonical" };
+    const canonicalSummary = { ...fixtureSummary, context: canonical };
+    state.loadSummary.mockResolvedValueOnce(canonicalSummary);
+    await act(async () => render(canonical));
+    expect(container.querySelector<HTMLSelectElement>("#treasury-direction")!.value).toBe("all");
+    expect(historyPagination().textContent).toContain("1 / 3");
+    expect(rows()[0].cells[1].textContent).toBe(fixtureTransfers[0].blockNumber);
+    await act(async () => pending.reject(new ApiError(409, "SNAPSHOT_INVALIDATED", "Old publication")));
+    expect(onSnapshotError).not.toHaveBeenCalled();
+    expect(container.textContent).not.toContain("Old publication");
+    expect(state.trendProps).toHaveBeenLastCalledWith({ context: canonical, summary: canonicalSummary, transfers: fixtureTransfers });
+  });
+
+  it("uses actual from/to values and labels Treasury only for a case-insensitive verified address match", async () => {
+    const treasury = `0x${"Ab".repeat(20)}`;
+    const other = `0x${"Cd".repeat(20)}`;
+    state.loadSummary.mockResolvedValue({ ...summary, treasury: { ...summary.treasury, address: treasury } });
+    state.loadTransfers.mockResolvedValue([
+      { ...fixtureTransfers[0], from: treasury.toLowerCase(), to: other, direction: "out" },
+      { ...fixtureTransfers[1], from: other, to: treasury.toUpperCase(), direction: "in" },
+    ]);
+    await act(async () => root.render(<MemoryRouter><TreasurySection context={context} snapshotSignal={new AbortController().signal} onConfirmed={vi.fn()} onSnapshotError={vi.fn()} /></MemoryRouter>));
+    expect(rows()[0].cells[2].querySelector('[aria-hidden="true"]')!.textContent).toBe("Treasury");
+    expect(rows()[0].cells[2].querySelector("[title]")!.getAttribute("title")).toBe(treasury.toLowerCase());
+    expect(rows()[0].cells[4].textContent).not.toContain("Treasury");
+    expect(rows()[0].cells[4].querySelector(".sr-only")!.textContent).toBe(other);
+    expect(rows()[1].cells[2].textContent).not.toContain("Treasury");
+    expect(rows()[1].cells[4].querySelector(".sr-only")!.textContent).toBe(`Treasury: ${treasury.toUpperCase()}`);
+    expect(container.querySelector(".treasury-address-line [title]")!.getAttribute("title")).toBe(treasury);
+    expect(container.querySelector(".treasury-address-line code")!.textContent).toBe(treasury);
+  });
+
+  it("links only real chain transactions and proposals with a validated relationship", async () => {
+    await renderFixture();
+    expect(container.querySelectorAll('.treasury-history a[target="_blank"]')).toHaveLength(0);
+    expect(state.transactionUrl).not.toHaveBeenCalled();
+    expect(rows()[0].querySelector(".treasury-proposal-link")).toBeNull();
+    expect(rows()[1].querySelector(".treasury-proposal-link")).toBeNull();
+    expect(rows()[2].querySelector(".treasury-proposal-link")!.getAttribute("href")).toBe(`/proposals/${fixtureTransfers[2].proposalId}`);
+    const chainContext = { ...context, asOfBlock: "9000" };
+    state.loadSummary.mockResolvedValue({ ...fixtureSummary, context: chainContext });
+    await act(async () => root.render(<MemoryRouter><TreasurySection context={chainContext} snapshotSignal={new AbortController().signal} onConfirmed={vi.fn()} onSnapshotError={vi.fn()} /></MemoryRouter>));
+    expect(rows()[0].querySelector('a[target="_blank"]')!.getAttribute("href")).toBe(`https://explorer.example/tx/${fixtureTransfers[0].transactionHash}`);
+    expect(rows()[0].querySelector('a[target="_blank"]')!.getAttribute("aria-label")).toContain(fixtureTransfers[0].transactionHash);
+    state.transactionUrl.mockReturnValue(null);
+    await filterDirection("self");
+    expect(container.querySelectorAll('.treasury-history a[target="_blank"]')).toHaveLength(0);
+  });
+
+  it.each(["address", "hash"] as const)("copies the full %s only after the asynchronous clipboard succeeds and reports rejection", async (kind) => {
+    await renderFixture();
+    const value = kind === "address" ? fixtureSummary.treasury.address : fixtureTransfers[0].transactionHash;
+    const copy = () => container.querySelector<HTMLButtonElement>(kind === "address" ? ".treasury-address-line .treasury-copy" : ".treasury-hash-line .treasury-copy")!;
+    const feedback = () => copy().parentElement!.querySelector('[role="status"]')!.textContent;
+    expect(copy().getAttribute("aria-label")).toContain(value);
+    const pending = deferred<void>();
+    writeText.mockReturnValueOnce(pending.promise);
+    await act(async () => copy().click());
+    expect(writeText).toHaveBeenCalledWith(value);
+    expect(feedback()).toBe("");
+    await act(async () => pending.resolve());
+    expect(feedback()).toContain("Đã sao chép");
+    writeText.mockRejectedValueOnce(new Error("Clipboard denied"));
+    await act(async () => copy().click());
+    expect(feedback()).toBe("Không thể sao chép. Vui lòng thử lại.");
+    expect(feedback()).not.toContain("Đã sao chép");
+  });
+
+  it.each(["address", "hash"] as const)("ignores superseded %s clipboard results and completion after snapshot replacement", async (kind) => {
+    await renderFixture();
+    const copy = () => container.querySelector<HTMLButtonElement>(kind === "address" ? ".treasury-address-line .treasury-copy" : ".treasury-hash-line .treasury-copy")!;
+    const feedback = () => copy().parentElement!.querySelector('[role="status"]')!.textContent;
+    const first = deferred<void>();
+    const second = deferred<void>();
+    writeText.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+    await act(async () => copy().click());
+    await act(async () => copy().click());
+    await act(async () => second.reject(new Error("New request denied")));
+    await act(async () => first.resolve());
+    expect(feedback()).toBe("Không thể sao chép. Vui lòng thử lại.");
+    const stale = deferred<void>();
+    writeText.mockReturnValueOnce(stale.promise);
+    await act(async () => copy().click());
+    const nextContext = { ...fixtureContext, snapshotRevision: "new-copy-context" };
+    state.loadSummary.mockResolvedValueOnce({ ...fixtureSummary, context: nextContext });
+    await act(async () => root.render(<MemoryRouter><TreasurySection context={nextContext} snapshotSignal={new AbortController().signal} onConfirmed={vi.fn()} onSnapshotError={vi.fn()} /></MemoryRouter>));
+    await act(async () => stale.resolve());
+    expect(feedback()).toBe("");
+    const unmounted = deferred<void>();
+    writeText.mockReturnValueOnce(unmounted.promise);
+    await act(async () => copy().click());
+    await act(async () => root.render(<MemoryRouter><p>Đã rời Treasury</p></MemoryRouter>));
+    await act(async () => unmounted.reject(new Error("Late rejection")));
+    expect(container.textContent).toBe("Đã rời Treasury");
+  });
+
+  it.each([
+    ["synthetic", "Chưa thể nạp quỹ trong dữ liệu mô phỏng."],
+    ["disconnected", "Kết nối ví để nạp BUD vào quỹ."],
+    ["wrong chain", "Ví đang ở sai mạng."],
+    ["not ready", "API chưa sẵn sàng."],
+    ["aborted", "Snapshot không còn dùng để ký giao dịch."],
+    ["deployment mismatch", "Dữ liệu API không khớp deployment"],
+    ["treasury mismatch", "Treasury API không khớp deployment."],
+  ])("explains the current %s deposit guard without starting a transaction", async (guard, explanation) => {
+    let guardedContext = context;
+    const controller = new AbortController();
+    if (guard === "synthetic") guardedContext = fixtureContext;
+    if (guard === "disconnected") state.walletAccount = null;
+    if (guard === "wrong chain") state.walletChainId = 1;
+    if (guard === "not ready") guardedContext = { ...context, sync: { ...fixtureContext.sync!, status: "not_ready" } };
+    if (guard === "aborted") controller.abort();
+    if (guard === "deployment mismatch") guardedContext = { ...context, deploymentId: "different-deployment" };
+    if (guard === "treasury mismatch") state.loadSummary.mockResolvedValue({ ...summary, treasury: { ...summary.treasury, address: state.account } });
+    await act(async () => root.render(<MemoryRouter><TreasurySection context={guardedContext} snapshotSignal={controller.signal} onConfirmed={vi.fn()} onSnapshotError={vi.fn()} /></MemoryRouter>));
+    expect(button("Nạp quỹ").disabled).toBe(true);
+    expect(container.querySelector("#deposit-guard-help")!.textContent).toContain(explanation);
+    expect(state.sendTokenTransaction).not.toHaveBeenCalled();
+    expect(state.walletSession).not.toHaveBeenCalled();
   });
 });
 
@@ -155,7 +373,7 @@ describe("Treasury receipt lifecycle", () => {
     state.loadSummary.mockResolvedValue({ ...summary, treasury: { ...summary.treasury, balance: raw.toString() } });
     state.waitForReceipt.mockResolvedValue({ ...depositReceipt(), logs: [transferLog(state.account, state.deployment.treasury, raw)] });
     const onConfirmed = vi.fn();
-    await act(async () => root.render(<TreasurySection context={context} snapshotSignal={new AbortController().signal} onConfirmed={onConfirmed} onSnapshotError={vi.fn()} />));
+    await act(async () => root.render(<MemoryRouter><TreasurySection context={context} snapshotSignal={new AbortController().signal} onConfirmed={onConfirmed} onSnapshotError={vi.fn()} /></MemoryRouter>));
     expect(container.querySelector(".treasury-stats strong")?.textContent).toBe("61 BUD");
     const input = container.querySelector<HTMLInputElement>("#deposit-amount")!;
     await act(async () => {
@@ -181,7 +399,7 @@ describe("Treasury receipt lifecycle", () => {
       if (mismatch === "transaction sender") receipt.from = state.deployment.governor;
       if (mismatch === "malformed") receipt.logs[0].data = "0x";
       state.waitForReceipt.mockResolvedValueOnce(receipt);
-      await act(async () => { root.render(<TreasurySection context={context} snapshotSignal={new AbortController().signal} onConfirmed={vi.fn()} onSnapshotError={vi.fn()} />); });
+      await act(async () => { root.render(<MemoryRouter><TreasurySection context={context} snapshotSignal={new AbortController().signal} onConfirmed={vi.fn()} onSnapshotError={vi.fn()} /></MemoryRouter>); });
       await deposit();
       expect(container.textContent).not.toContain("Giao dịch đã được xác nhận.");
       expect(container.textContent).toContain("Receipt");
@@ -264,11 +482,11 @@ describe("Treasury receipt lifecycle", () => {
     const onConfirmed = vi.fn();
     const onSnapshotError = vi.fn();
     const snapshotSignal = new AbortController().signal;
-    await act(async () => { root.render(<TreasurySection context={context} snapshotSignal={snapshotSignal} onConfirmed={onConfirmed} onSnapshotError={onSnapshotError} />); });
+    await act(async () => { root.render(<MemoryRouter><TreasurySection context={context} snapshotSignal={snapshotSignal} onConfirmed={onConfirmed} onSnapshotError={onSnapshotError} /></MemoryRouter>); });
     await deposit();
     const pending = deferred<Summary>();
     state.loadSummary.mockReturnValueOnce(pending.promise);
-    await act(async () => { root.render(<TreasurySection context={{ ...context, asOfBlock: "11" }} snapshotSignal={snapshotSignal} onConfirmed={onConfirmed} onSnapshotError={onSnapshotError} />); });
+    await act(async () => { root.render(<MemoryRouter><TreasurySection context={{ ...context, asOfBlock: "11" }} snapshotSignal={snapshotSignal} onConfirmed={onConfirmed} onSnapshotError={onSnapshotError} /></MemoryRouter>); });
     expect(container.textContent).toContain("Đang tải dữ liệu Treasury");
     expect(container.textContent).toContain(state.hash);
     await act(async () => { pending.reject(new Error("Snapshot invalidated")); });
@@ -297,7 +515,7 @@ describe("Treasury receipt lifecycle", () => {
     const controller = new AbortController();
     const onConfirmed = vi.fn();
     const onSnapshotError = vi.fn();
-    await act(async () => { root.render(<WalletProvider><TreasurySection context={context} snapshotSignal={controller.signal} onConfirmed={onConfirmed} onSnapshotError={onSnapshotError} /></WalletProvider>); });
+    await act(async () => { root.render(<MemoryRouter><WalletProvider><TreasurySection context={context} snapshotSignal={controller.signal} onConfirmed={onConfirmed} onSnapshotError={onSnapshotError} /></WalletProvider></MemoryRouter>); });
     const bytecode = deferred<Hex>();
     state.rpc.getBytecode.mockReturnValueOnce(bytecode.promise);
     await deposit();
@@ -305,7 +523,7 @@ describe("Treasury receipt lifecycle", () => {
     expect(request.mock.calls.some(([args]) => args.method === "eth_sendTransaction")).toBe(false);
     await act(async () => {
       if (invalidation === "snapshot lease") controller.abort();
-      else root.render(<WalletProvider><TreasurySection context={{ ...context, snapshotRevision: "2", asOfBlock: "11", asOfBlockHash: `0x${"02".repeat(32)}` }} snapshotSignal={controller.signal} onConfirmed={onConfirmed} onSnapshotError={onSnapshotError} /></WalletProvider>);
+      else root.render(<MemoryRouter><WalletProvider><TreasurySection context={{ ...context, snapshotRevision: "2", asOfBlock: "11", asOfBlockHash: `0x${"02".repeat(32)}` }} snapshotSignal={controller.signal} onConfirmed={onConfirmed} onSnapshotError={onSnapshotError} /></WalletProvider></MemoryRouter>);
     });
     await act(async () => { bytecode.resolve("0x6000"); });
     expect(request.mock.calls.some(([args]) => args.method === "eth_sendTransaction")).toBe(false);

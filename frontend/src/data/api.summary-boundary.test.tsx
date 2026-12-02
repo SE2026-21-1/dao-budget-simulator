@@ -60,7 +60,6 @@ describe("read-only summary identity before Treasury rendering", () => {
     await act(async () => root.render(<Harness />));
     expect(container.querySelector('[role="alert"]')?.textContent).toContain("Summary API sai cấu trúc.");
     expect(onSnapshotError).toHaveBeenCalledWith(expect.objectContaining({ message: "Summary API sai cấu trúc." }));
-    expect(container.textContent).toContain("Treasury BUD");
     malformed = false;
     const button = [...container.querySelectorAll("button")].find(element => element.textContent === "Tải dữ liệu mới nhất");
     expect(button).toBeDefined();

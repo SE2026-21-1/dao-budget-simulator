@@ -58,6 +58,13 @@ Ngày và giờ hạn bỏ phiếu tách hai dòng, giữ locale vi-VN và múi 
 Trên điện thoại, mỗi hàng chuyển thành thẻ có đủ trường; tìm kiếm, lọc và phân
 trang vẫn dùng toàn bộ tập dữ liệu đã xác thực, 20 đề xuất mỗi trang.
 
+Ngân quỹ dùng các card độc lập: snapshot ngang, địa chỉ/các chỉ số tài chính,
+biểu đồ bậc thang theo block, nạp BUD và lịch sử sáu cột. Có thể sao chép đầy đủ
+địa chỉ Treasury/hash; liên kết explorer chỉ xuất hiện với dữ liệu chain.
+Lọc hướng và phân trang 10 Transfer chỉ tác động lịch sử, không đổi KPI/biểu đồ.
+Biểu đồ dựng bằng BigInt từ toàn bộ lịch sử đã đối chiếu, hỗ trợ chọn mốc bằng
+chuột, chạm hoặc bàn phím; các mốc số dư không được gán hash giao dịch giả.
+
 Loader kiểm tra chain/deployment, H/hash/revision, tính đầy đủ của phân trang và
 không trùng ID. Số tiền và ID giữ dạng chuỗi/BigInt, không làm mất wei.
 Fixture không cho phép ký. Phản hồi API 409/503 thu hồi phiên ghi ngay cả khi body

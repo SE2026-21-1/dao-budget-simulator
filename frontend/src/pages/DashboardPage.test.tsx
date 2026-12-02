@@ -75,8 +75,8 @@ it("opens the full Treasury page through navigation while keeping its trend and 
   await render();
   await act(async () => container.querySelector<HTMLAnchorElement>('nav a[href="/treasury"]')!.click());
   expect(window.location.pathname).toBe("/treasury");
-  expect(container.querySelector("h1")?.textContent).toBe("Treasury");
-  expect(container.querySelector(".treasury-contract")?.textContent).toContain("0x1111111111111111111111111111111111111111");
+  expect(container.querySelector("h1")?.textContent).toBe("Ngân quỹ");
+  expect(container.querySelector(".treasury-address-line")?.textContent).toContain("0x1111111111111111111111111111111111111111");
   expect(container.querySelectorAll(".treasury-stats")).toHaveLength(1);
   expect(container.querySelector(".treasury-trend svg")).not.toBeNull();
   expect(container.querySelector("#deposit-amount")).not.toBeNull();

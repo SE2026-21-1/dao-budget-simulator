@@ -401,3 +401,96 @@ html { font-size:15px; }
  .explorer-proposals-page .proposal-table__time { display:inline; margin:0 0 0 5px; }
  .explorer-proposals-page .proposal-table__status { justify-self:start; }
 }
+
+/* Treasury design reference: scoped cards and interaction, never shared navbar rules. */
+.explorer-treasury-page,.explorer-treasury-page .treasury-section { display:grid; gap:18px; min-width:0; }
+.explorer-treasury-page .editorial-page-header { margin:0 0 2px; align-items:center; }
+.explorer-treasury-page .editorial-title { font-size:34px; line-height:1.15; letter-spacing:-1.1px; }
+.explorer-treasury-page .editorial-description { margin:5px 0 0; color:var(--secondary); font-size:15px; }
+.explorer-treasury-page .snapshot-info--wide { margin:0; }
+.explorer-treasury-page .panel,.explorer-treasury-page .treasury-card { background:var(--color-surface); border:1px solid var(--line); border-radius:13px; box-shadow:var(--shadow); padding:20px; min-width:0; }
+.explorer-treasury-page h2 { font-size:19px; margin:0; letter-spacing:-.35px; }
+.explorer-treasury-page .muted { color:var(--muted); font-size:13px; }
+.explorer-treasury-page .treasury-address-line { display:flex; gap:9px; align-items:center; flex-wrap:wrap; margin:0 0 14px; }
+.explorer-treasury-page .treasury-address-line > span:first-child { color:var(--muted); font-size:13px; }
+.explorer-treasury-page .treasury-address-line code { overflow-wrap:anywhere; min-width:0; color:var(--blue); font-size:13px; }
+.explorer-treasury-page .treasury-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:0; }
+.explorer-treasury-page .treasury-stat { padding:20px 22px; min-width:0; border:1px solid var(--line); border-radius:13px; box-shadow:var(--shadow); overflow-wrap:anywhere; }
+.explorer-treasury-page .treasury-stat--balance { background:linear-gradient(120deg,#075747,#006b53); color:white; border-color:transparent; }
+.explorer-treasury-page .treasury-stat small { color:var(--muted); font-size:13px; }
+.explorer-treasury-page .treasury-stat > span { color:var(--muted); font-size:13px; }
+.explorer-treasury-page .treasury-stat--balance > span { color:#d4e8e2; }
+.explorer-treasury-page .treasury-stat--balance small { color:#d4e8e2; }
+.explorer-treasury-page .treasury-stat strong { font-size:clamp(21px,2.3vw,32px); display:block; margin:8px 0 2px; letter-spacing:-.8px; overflow-wrap:anywhere; font-weight:650; }
+.explorer-treasury-page .treasury-rounding-note { margin:12px 0 0; color:var(--muted); font-size:13px; }
+.explorer-treasury-page .treasury-copy { display:inline-flex; align-items:center; justify-content:center; flex:none; gap:4px; background:transparent; border:0; padding:4px 6px; min-width:28px; min-height:28px; color:var(--blue); border-radius:4px; }
+.explorer-treasury-page .treasury-copy svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.6; }
+.explorer-treasury-page .section-head > div,.explorer-treasury-page .treasury-history__header > div { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+.explorer-treasury-page .treasury-copy-feedback { font-size:12px; color:var(--green); overflow-wrap:anywhere; }
+.explorer-treasury-page .treasury-copy-feedback:empty { display:none; }
+.explorer-treasury-page .section-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin:0; }
+.explorer-treasury-page .section-head p { margin:4px 0 0; }
+.explorer-treasury-page .chart-selected { display:flex; gap:16px; justify-content:space-between; align-items:center; flex-wrap:wrap; margin:15px 0 8px; background:#f5f9f7; border:1px solid #dcebe4; border-radius:8px; padding:12px 15px; min-width:0; overflow-wrap:anywhere; }
+.explorer-treasury-page .chart-selected > div { min-width:0; }
+.explorer-treasury-page .chart-selected strong { font-size:23px; letter-spacing:-.4px; }
+.explorer-treasury-page .chart-selected .muted { display:block; }
+.explorer-treasury-page .chart-transfer-detail code { overflow-wrap:anywhere; font-size:12px; }
+.explorer-treasury-page .chart-svg { display:block; width:100%; height:280px; touch-action:pan-y; }
+.explorer-treasury-page .chart-svg text { font-family:inherit; font-size:12px; fill:var(--muted); }
+.explorer-treasury-page .chart-range { width:100%; accent-color:var(--green); min-height:32px; }
+.explorer-treasury-page .chart-selection-label { display:block; font-size:13px; color:var(--muted); }
+.explorer-treasury-page .chart-axis-note { margin:6px 0; color:var(--muted); font-size:12px; overflow-wrap:anywhere; }
+.explorer-treasury-page .chart-axis-note code { font:inherit; overflow-wrap:anywhere; }
+.explorer-treasury-page .treasury-deposit > p { font-size:13px; color:var(--muted); margin:8px 0 0; }
+.explorer-treasury-page .treasury-deposit__row { display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-top:14px; }
+.explorer-treasury-page .treasury-deposit__field { flex:0 1 360px; min-width:0; }
+.explorer-treasury-page .treasury-deposit__field label { display:block; font-size:13px; margin-bottom:5px; }
+.explorer-treasury-page .treasury-deposit .transaction-status { margin-bottom:0; }
+.explorer-treasury-page .treasury-history__header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.explorer-treasury-page .treasury-history__header p { margin:4px 0 0; color:var(--muted); font-size:13px; }
+.explorer-treasury-page .treasury-history__filter select { width:100%; border:1px solid var(--color-border-hover); border-radius:7px; padding:10px 12px; background:var(--color-surface); color:var(--ink); }
+.explorer-treasury-page .treasury-history__filter { width:180px; max-width:100%; }
+.explorer-treasury-page .treasury-history__list { margin-top:16px; border-radius:8px; }
+.explorer-treasury-page .explorer-transfer-table { table-layout:fixed; width:100%; text-align:left; }
+.explorer-treasury-page .treasury-col--hash { width:24%; }
+.explorer-treasury-page .treasury-col--block { width:10%; }
+.explorer-treasury-page .treasury-col--from,.explorer-treasury-page .treasury-col--to,.explorer-treasury-page .treasury-col--amount { width:18%; }
+.explorer-treasury-page .treasury-col--direction { width:12%; }
+.explorer-treasury-page .explorer-transfer-table th { background:#f0f2f5; color:#344054; font-size:13px; font-weight:600; padding:12px 13px; white-space:normal; }
+.explorer-treasury-page .explorer-transfer-table td { padding:12px 13px; border-top:1px solid var(--line); vertical-align:middle; overflow-wrap:anywhere; height:auto; }
+.explorer-treasury-page .explorer-transfer-table th:last-child,.explorer-treasury-page .explorer-transfer-table td:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+.explorer-treasury-page .explorer-transfer-table code { color:var(--blue); font-size:12px; overflow-wrap:anywhere; }
+.explorer-treasury-page .treasury-hash-line { display:flex; align-items:center; gap:3px; flex-wrap:wrap; }
+.explorer-treasury-page .treasury-proposal-link { display:block; font-size:12px; margin-top:3px; overflow-wrap:anywhere; }
+.explorer-treasury-page .treasury-history .pagination { justify-content:space-between; margin-top:15px; font-size:13px; }
+@media(max-width:1000px) {
+ .explorer-treasury-page .explorer-transfer-table { min-width:850px; }
+}
+@media(max-width:800px) {
+ .explorer-treasury-page .chart-svg { height:220px; }
+}
+@media(max-width:540px) {
+ .explorer-treasury-page .editorial-page-header { flex-direction:row; align-items:flex-start; gap:12px; }
+ .explorer-treasury-page .editorial-title { font-size:28px; }
+ .explorer-treasury-page .editorial-description { font-size:13px; }
+ .explorer-treasury-page .editorial-page-header .button-secondary { font-size:12px; padding:9px 11px; flex:none; max-width:140px; }
+ .explorer-treasury-page .panel,.explorer-treasury-page .treasury-card { padding:15px; }
+ .explorer-treasury-page .treasury-stats { grid-template-columns:minmax(0,1fr); gap:10px; }
+ .explorer-treasury-page .treasury-stat { padding:15px; }
+ .explorer-treasury-page .treasury-stat strong { font-size:27px; }
+ .explorer-treasury-page .chart-selected { padding:10px; gap:7px; }
+ .explorer-treasury-page .chart-selected strong { font-size:20px; }
+ .explorer-treasury-page .chart-svg { height:210px; }
+ .explorer-treasury-page .treasury-deposit__field { flex:1 1 180px; }
+ .explorer-treasury-page .treasury-history__filter { width:100%; }
+ .explorer-treasury-page .treasury-copy { min-width:44px; min-height:44px; }
+ .explorer-treasury-page .treasury-history__list { border:0; overflow:visible; }
+ .explorer-treasury-page .explorer-transfer-table { min-width:0; display:block; }
+ .explorer-treasury-page .explorer-transfer-table colgroup { display:none; }
+ .explorer-treasury-page .explorer-transfer-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+ .explorer-treasury-page .explorer-transfer-table tbody { display:grid; gap:10px; }
+ .explorer-treasury-page .explorer-transfer-table tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border:1px solid var(--line); border-radius:8px; padding:9px; }
+ .explorer-treasury-page .explorer-transfer-table td { display:block; border:0; padding:6px; min-width:0; text-align:left; }
+ .explorer-treasury-page .explorer-transfer-table td:first-child { grid-column:1 / -1; }
+ .explorer-treasury-page .explorer-transfer-table td::before { content:attr(data-label); display:block; font-size:11px; color:var(--muted); margin-bottom:3px; }
+}

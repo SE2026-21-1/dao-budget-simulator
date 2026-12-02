@@ -112,6 +112,25 @@ afterEach(async () => {
 });
 
 describe("Treasury receipt lifecycle", () => {
+  it("rounds the summary without rounding a fractional deposit or its receipt", async () => {
+    const raw = 60999999999999999999n;
+    state.loadSummary.mockResolvedValue({ ...summary, treasury: { ...summary.treasury, balance: raw.toString() } });
+    state.waitForReceipt.mockResolvedValue({ ...depositReceipt(), logs: [transferLog(state.account, state.deployment.treasury, raw)] });
+    const onConfirmed = vi.fn();
+    await act(async () => root.render(<TreasurySection context={context} snapshotSignal={new AbortController().signal} onConfirmed={onConfirmed} onSnapshotError={vi.fn()} />));
+    expect(container.querySelector(".treasury-stats strong")?.textContent).toBe("61 BUD");
+    const input = container.querySelector<HTMLInputElement>("#deposit-amount")!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "60.999999999999999999");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await act(async () => button("Nạp quỹ").click());
+    expect(input.value).toBe("60.999999999999999999");
+    expect(state.sendTokenTransaction).toHaveBeenCalledWith(expect.objectContaining({ send: expect.any(Function) }), "transfer", [state.deployment.treasury, raw]);
+    expect(container.textContent).toContain("Giao dịch đã được xác nhận.");
+    expect(onConfirmed).toHaveBeenCalledTimes(1);
+  });
+
   it.each(["missing", "emitter", "sender", "recipient", "amount", "target", "transaction sender", "malformed"] as const)(
     "does not report a successful deposit for a mined receipt with the wrong %s outcome", async (mismatch) => {
       const receipt = depositReceipt();

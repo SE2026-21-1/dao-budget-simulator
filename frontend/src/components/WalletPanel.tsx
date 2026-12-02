@@ -1,5 +1,6 @@
 import { useId } from "react";
-import { useWallet, formatGOV, sendTokenTransaction, walletSession } from "../chain/wallet";
+import { useWallet, sendTokenTransaction, walletSession } from "../chain/wallet";
+import TokenAmount from "./TokenAmount";
 import { deployment } from "../chain/config";
 import { useTransaction } from "../chain/useTransaction";
 import { verifyTokenOutcome } from "../chain/transactions";
@@ -19,8 +20,8 @@ export default function WalletPanel() {
       <p className="wallet-meta">Chain: {wallet.chainId ?? "Chưa đọc được"} {deployment ? correctNetwork ? "✓" : "· Sai mạng" : "· Chưa cấu hình mạng đích"}</p>
       {!correctNetwork && deployment && <button type="button" className="button-secondary" onClick={() => void wallet.switchNetwork()} disabled={wallet.busy}>Chuyển sang {deployment.chain.name}</button>}
       {correctNetwork && <>
-        <p className="wallet-meta">Số dư: {formatGOV(wallet.balance)}</p>
-        <p className="wallet-meta">Voting power: {formatGOV(wallet.votingPower)}</p>
+        <p className="wallet-meta">Số dư: {wallet.balance !== null ? <TokenAmount rawAmount={wallet.balance} symbol="GOV" /> : "—"}</p>
+        <p className="wallet-meta">Voting power: {wallet.votingPower !== null ? <TokenAmount rawAmount={wallet.votingPower} symbol="GOV" /> : "—"}</p>
         <p className="wallet-meta">Delegate: {wallet.delegatee ? `${wallet.delegatee.slice(0, 7)}…${wallet.delegatee.slice(-5)}` : "—"}</p>
         <button type="button" className="button-secondary" disabled={transaction.busy || wallet.delegatee?.toLowerCase() === wallet.account.toLowerCase()}
           onClick={() => {

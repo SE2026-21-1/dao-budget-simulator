@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { parseAbi, type Address } from "viem";
 import { deployment } from "../chain/config";
-import { useWallet, pastVotingPower, publicClient, formatGOV, walletSession } from "../chain/wallet";
+import { useWallet, pastVotingPower, publicClient, walletSession } from "../chain/wallet";
+import TokenAmount from "./TokenAmount";
 import { assertWritable, governorAbi, sendGovernor, treasuryAbi } from "../chain/transactions";
 import { preflightGovernanceAction, verifyGovernanceOutcome, type GovernanceAction, type GovernanceReads } from "../chain/governanceActions";
 import { useTransaction } from "../chain/useTransaction";
@@ -63,7 +64,7 @@ export default function ProposalActions({ proposal, context, snapshotSignal, onC
 
   return <div className="proposal-actions">
     <h3>Thao tác quản trị</h3>
-    <p className="muted">Quyền biểu quyết của ví tại snapshot: {formatGOV(snapshotPower)}{hasVoted === true ? " · Đã bỏ phiếu" : ""}</p>
+    <p className="muted">Quyền biểu quyết của ví tại snapshot: {snapshotPower !== null ? <TokenAmount rawAmount={snapshotPower} symbol="GOV" /> : "—"}{hasVoted === true ? " · Đã bỏ phiếu" : ""}</p>
     {readError && <p className="wallet-error" role="alert">{readError}</p>}
     {(snapshotSignal.aborted || context.sync?.status === "not_ready") && <p className="wallet-error" role="alert">Snapshot không còn dùng để ký giao dịch hoặc API chưa sẵn sàng. Receipt/hash vẫn được giữ; tải snapshot canonical mới để thao tác tiếp.</p>}
     {!writable && <p className="notice">Cần dữ liệu chain, deployment thật và ví đúng mạng để thao tác. Fixture không thể gửi giao dịch.</p>}

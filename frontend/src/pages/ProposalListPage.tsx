@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import FixtureLoadState from "../components/FixtureLoadState";
-import { formatCompactBUD, formatBUD } from "../data/formatBUD";
+import TokenAmount from "../components/TokenAmount";
 import { proposalStatuses } from "../data/proposals";
 import { useProposalFixtures } from "../data/useProposalFixtures";
 import SnapshotInfo from "../components/SnapshotInfo";
@@ -69,7 +69,7 @@ function ProposalListPage() {
             <td data-label="Proposal ID"><small title={proposal.proposalId}><span aria-hidden="true">#{proposal.proposalId.slice(0, 8)}…{proposal.proposalId.slice(-5)}</span><span className="sr-only">Proposal ID: {proposal.proposalId}</span></small></td>
             <td data-label="Người tạo" title={proposal.proposer}><code aria-hidden="true">{proposal.proposer.slice(0, 7)}…{proposal.proposer.slice(-5)}</code><span className="sr-only">{proposal.proposer}</span></td>
             <td data-label="Người nhận" title={proposal.recipient}><code aria-hidden="true">{proposal.recipient.slice(0, 7)}…{proposal.recipient.slice(-5)}</code><span className="sr-only">{proposal.recipient}</span></td>
-            <td data-label="Số tiền" title={formatBUD(proposal.amount)} className="proposal-table__amount">{formatCompactBUD(proposal.amount)}</td>
+            <td data-label="Số tiền" className="proposal-table__amount"><TokenAmount rawAmount={proposal.amount} /></td>
             <td data-label="Deadline" title={proposal.deadline}>{dateTime(proposal.deadline)}</td>
             <td data-label="Trạng thái"><span className={`status-pill status-pill--${proposal.state.toLowerCase()}`}>{proposal.state}</span></td>
           </tr>)}

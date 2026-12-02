@@ -52,6 +52,26 @@ Nạp BUD và self-delegate chỉ báo thành công khi receipt khớp token/tà
 gửi và có Transfer đúng người nhận/số tiền hoặc DelegateChanged đúng delegatee;
 hash đã mined nhưng thiếu/sai sự kiện vẫn được giữ và hiển thị lỗi.
 
+### Menu tài khoản và ngắt kết nối
+
+Nút địa chỉ trên thanh điều hướng mở menu tài khoản: sao chép địa chỉ đầy đủ,
+đến Quản trị để quản lý ví, hướng dẫn đổi tài khoản trong tiện ích, hoặc ngắt
+kết nối. Menu không tự hỏi quyền ví. Chỉ có một bảng ví dùng chung xuyên các route.
+
+Ngắt kết nối thu hồi ngay phiên ký của ứng dụng và xóa dữ liệu tài khoản.
+Một tùy chọn cục bộ không chứa địa chỉ ghi nhớ lựa chọn này qua lần tải lại;
+chỉ kết nối chủ động thành công mới cho phép tự cập nhật tài khoản trở lại.
+Nếu trình duyệt chặn lưu trữ, giao diện báo không bảo đảm ghi nhớ qua lần tải lại.
+Với provider MetaMask, ứng dụng thử thu hồi quyền `eth_accounts` của chính website
+bằng `wallet_revokePermissions`, rồi kiểm tra `wallet_getPermissions`.
+Provider không hỗ trợ, từ chối hoặc không xác minh được kết quả vẫn giữ phiên
+ứng dụng đã ngắt; người dùng cần kiểm tra/xóa quyền website trong tiện ích ví.
+Không khóa ví hoặc ngắt quyền của website khác.
+
+Ngắt phiên ứng dụng không hủy yêu cầu ký đã chuyển tới ví và không hủy giao dịch
+đã broadcast. Bảng ví vẫn giữ hash và tiếp tục chờ/xác minh receipt; hãy kiểm tra
+yêu cầu ký còn chờ trong tiện ích ví.
+
 ## Container và kiểm tra
 
 Container build đặt `VITE_CONTAINER_RUNTIME=1`. `index.html` nạp

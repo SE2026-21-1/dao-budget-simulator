@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { discoverWallets, parseWalletChain, switchWalletNetwork, walletErrorMessage, type InjectedProvider, type WalletOption } from "./walletProviders";
+import { discoverWallets, parseWalletChain, revokeWalletAccountPermission, switchWalletNetwork, walletErrorMessage, type InjectedProvider, type WalletOption } from "./walletProviders";
 
 afterEach(() => { vi.unstubAllGlobals(); });
 
@@ -112,5 +112,54 @@ describe("wallet network switching", () => {
     expect(rejected).toHaveBeenCalledTimes(1);
     const wrongChain = vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce("0x1");
     await expect(switchWalletNetwork({ request: wrongChain } as unknown as InjectedProvider, network)).rejects.toThrow("Ví chưa chuyển sang mạng");
+  });
+});
+
+describe("account permission revocation (mock providers, not extension evidence)", () => {
+  it("does not assume arbitrary providers support MetaMask's extension-only RPC", async () => {
+    const wallet = provider();
+    expect(await revokeWalletAccountPermission(wallet)).toBe(false);
+    expect(wallet.request).not.toHaveBeenCalled();
+  });
+
+  it("uses documented MetaMask parameters and verifies the permission is absent", async () => {
+    const request = vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce([{ parentCapability: "other_permission" }]);
+    expect(await revokeWalletAccountPermission({ request, isMetaMask: true } as unknown as InjectedProvider)).toBe(true);
+    expect(request.mock.calls).toEqual([
+      [{ method: "wallet_revokePermissions", params: [{ eth_accounts: {} }] }],
+      [{ method: "wallet_getPermissions" }],
+    ]);
+  });
+
+  it("accepts an empty verified permission list", async () => {
+    const request = vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce([]);
+    expect(await revokeWalletAccountPermission({ request, isMetaMask: true } as unknown as InjectedProvider)).toBe(true);
+  });
+
+  it.each([4001, 4200, -32601])("does not claim revocation after RPC rejection %s", async (code) => {
+    const request = vi.fn().mockRejectedValue({ code });
+    await expect(revokeWalletAccountPermission({ request, isMetaMask: true } as unknown as InjectedProvider)).rejects.toMatchObject({ code });
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not claim success if permission verification fails", async () => {
+    const request = vi.fn().mockResolvedValueOnce(null).mockRejectedValueOnce(new Error("verification unavailable"));
+    await expect(revokeWalletAccountPermission({ request, isMetaMask: true } as unknown as InjectedProvider)).rejects.toThrow("verification unavailable");
+  });
+
+  it.each([{}, null, [{}], [{ parentCapability: null }], [{ parentCapability: "" }]].map((permissions) => [permissions]))("rejects malformed permission responses %j", async (permissions) => {
+    const request = vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce(permissions);
+    await expect(revokeWalletAccountPermission({ request, isMetaMask: true } as unknown as InjectedProvider)).rejects.toThrow("danh sách quyền hợp lệ");
+  });
+
+  it("does not claim success when eth_accounts permission remains", async () => {
+    const request = vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce([{ parentCapability: "eth_accounts" }]);
+    await expect(revokeWalletAccountPermission({ request, isMetaMask: true } as unknown as InjectedProvider)).rejects.toThrow("vẫn còn cấp quyền");
+  });
+
+  it.each([undefined, true, [], {}].map((result) => [result]))("does not claim success from an undocumented revoke result %j", async (result) => {
+    const request = vi.fn().mockResolvedValue(result);
+    await expect(revokeWalletAccountPermission({ request, isMetaMask: true } as unknown as InjectedProvider)).rejects.toThrow("chưa xác nhận");
+    expect(request).toHaveBeenCalledTimes(1);
   });
 });

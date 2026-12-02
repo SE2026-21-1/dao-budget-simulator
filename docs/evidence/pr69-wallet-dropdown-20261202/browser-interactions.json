@@ -1,0 +1,66 @@
+{
+  "kind": "Actual React Chromium interactions; injected mock EIP6963 provider, NOT MetaMask",
+  "escapeFocus": true,
+  "tabs": [
+    "Sao chép địa chỉ ví",
+    "Quản lý ví",
+    "Đổi tài khoản",
+    "Ngắt kết nối ví"
+  ],
+  "clipboardFeedback": "Không sao chép được địa chỉ ví. Hãy sao chép địa chỉ trong tiện ích ví.",
+  "clipboardLimitation": "Headless browser rejected clipboard write despite granted context permissions; real failure feedback observed. Complete-address success covered by deterministic unit mock, not claimed as actual browser clipboard success.",
+  "management": {
+    "samePanel": true,
+    "focused": true,
+    "count": 1
+  },
+  "disconnected": {
+    "preference": "1",
+    "notice": [
+      "Đã ngắt kết nối trên trang. Thao tác này không hủy yêu cầu ký đang chờ trong ví. Ví này chưa có cách thu hồi quyền được hỗ trợ trên trang. Để thu hồi quyền, mở tiện ích ví → các trang đã kết nối/quyền của trang → ngắt kết nối trang này."
+    ],
+    "requests": [
+      "eth_accounts",
+      "eth_chainId"
+    ]
+  },
+  "afterReload": {
+    "trigger": "Kết nối ví",
+    "requests": [],
+    "panels": 1
+  },
+  "screenshots": [
+    {
+      "width": 1366,
+      "height": 768,
+      "documentWidth": 1366
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "documentWidth": 1440
+    },
+    {
+      "width": 1650,
+      "height": 928,
+      "documentWidth": 1650
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "documentWidth": 1920
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "documentWidth": 375
+    }
+  ],
+  "explicitReconnect": {
+    "requests": [
+      "eth_requestAccounts",
+      "eth_chainId"
+    ],
+    "preference": null
+  }
+}

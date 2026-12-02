@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from "react-router";
+import { BrowserRouter, NavLink, Route, Routes, useLocation } from "react-router";
 import DashboardPage from "./pages/DashboardPage";
 import ProposalListPage from "./pages/ProposalListPage";
 import ProposalDetailPage from "./pages/ProposalDetailPage";
 import CreateProposalPage from "./pages/CreateProposalPage";
 import WalletPanel from "./components/WalletPanel";
+import WalletAccountMenu from "./components/WalletAccountMenu";
 import { useWallet } from "./chain/wallet";
 import { apiBaseUrl, configurationError, deployment } from "./chain/config";
 import ApiHealth from "./components/ApiHealth";
@@ -36,6 +37,12 @@ function AppContent() {
     observer.observe(sidebar);
     return () => observer.disconnect();
   }, []);
+  useEffect(() => {
+    if (location.pathname !== "/governance" || location.hash !== "#wallet-panel") return;
+    const panel = document.getElementById("wallet-panel");
+    panel?.scrollIntoView?.({ block: "start" });
+    panel?.focus({ preventScroll: true });
+  }, [location.key, location.pathname, location.hash]);
   return (
     <div className="editorial-app-shell">
       <a className="skip-link" href="#main-content">Đến nội dung chính</a>
@@ -70,8 +77,7 @@ function AppContent() {
           <span className={`connection-status ${wallet.account ? deployment && wallet.chainId !== deployment.chainId ? "connection-status--wrong" : "connection-status--connected" : ""}`}><span aria-hidden="true" />
             {wallet.account ? deployment && wallet.chainId !== deployment.chainId ? "Sai mạng" : "Đã kết nối" : "Chưa kết nối"}
           </span>
-          {wallet.account ? <Link className="header-wallet btn" to="/governance" title={`Xem ví ${wallet.account}`}>{wallet.account.slice(0, 6)}…{wallet.account.slice(-4)}</Link> :
-            <button className="header-wallet btn" type="button" onClick={() => void (wallet.wallets.length ? wallet.connect() : wallet.discover())} disabled={wallet.busy}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2" /><path d="M3 8V5l13-3v3M21 11h-6v5h6" /></svg>{wallet.busy ? "Đang chờ ví…" : "Kết nối ví"}</button>}
+          <WalletAccountMenu />
         </div>
         </div>
       </header>
@@ -98,7 +104,7 @@ function AppContent() {
           </div>
           <aside ref={statusSidebar} className="app-status-sidebar side" aria-label="Trạng thái hệ thống"><ApiHealth /></aside>
           </div>
-          <section className="explorer-wallet" id="wallet-panel" aria-label="Ví và quyền biểu quyết">
+          <section className="explorer-wallet" id="wallet-panel" aria-label="Ví và quyền biểu quyết" tabIndex={-1}>
             <div className="explorer-wallet__heading"><h2>Ví & quyền biểu quyết</h2><p>Thông tin tài khoản, mạng và ủy quyền GOV</p></div>
             <WalletPanel />
           </section>

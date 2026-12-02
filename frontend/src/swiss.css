@@ -92,7 +92,7 @@ button:disabled {cursor:not-allowed;opacity:.58}
 .proposal-table th {padding:12px 14px;background:#f4f7f4;color:var(--ink-secondary);font-weight:700;white-space:nowrap}
 .proposal-table td {padding:15px 14px;border-top:1px solid var(--border-subtle);color:var(--ink-primary);white-space:nowrap}
 .proposal-table tbody tr:hover {background:#f8fbf8}
-.proposal-table__title {display:block;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-primary);font-weight:700;font-size:13px}
+.proposal-table__title {display:block;max-width:260px;overflow-wrap:anywhere;white-space:normal;color:var(--ink-primary);font-weight:700;font-size:13px}
 .proposal-table__title:hover {color:var(--brand-green);text-decoration:underline}
 .proposal-table small {display:block;margin-top:4px;color:var(--ink-muted);font-family:var(--font-mono)}
 .proposal-table code {font-family:var(--font-mono);font-size:11px;color:var(--ink-secondary)}

@@ -166,7 +166,8 @@ describe("proposal runtime boundary before list/detail success", () => {
     },
   );
 
-  it.each(["object For weight", "invalid operation ETA", "unexpected rendered transaction field"])(
+  it.each(["null proposer (F43-TV3-01)", "noninteger deadline (F43-TV3-01)",
+    "object For weight", "invalid operation ETA", "unexpected rendered transaction field"])(
     "shows detail verification error for %s and recovers without rendering malformed fields", async (name) => {
       const patch = invalidFields.find(([candidate]) => candidate === name)![1];
       let malformed = true;

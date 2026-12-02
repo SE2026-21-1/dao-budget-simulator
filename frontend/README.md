@@ -41,11 +41,11 @@ unforked chain 31337 còn rỗng. Manifest này chưa tự đăng ký metadata A
 | `/treasury` | Số dư/dòng tiền cùng snapshot và chuyển BUD khi có ví hợp lệ. |
 | `/governance` | GOV balance, quyền biểu quyết và ủy quyền. |
 
-Tổng quan giữ số dư/dòng tiền tổng hợp, KPI, đề xuất gần đây, phân bố đủ bảy trạng
-thái Governor và biểu đồ biến động ngân sách tại cùng snapshot. Phân bố dùng
-toàn bộ danh sách đã xác thực, không chỉ năm đề xuất gần đây; Ready thuộc Queued.
-Nạp BUD, địa chỉ Treasury và lịch sử dòng tiền có phân trang nằm tại `/treasury`,
-truy cập bằng liên kết “Xem chi tiết ngân quỹ →” trên biểu đồ.
+Tổng quan giữ KPI, đề xuất gần đây và phân bố đủ bảy trạng thái Governor tại cùng
+snapshot. Phân bố dùng toàn bộ danh sách đã xác thực, không chỉ năm đề xuất gần
+đây; Ready thuộc Queued. Lịch sử ngân quỹ vẫn được đối chiếu để kiểm tra số dư.
+Biểu đồ biến động ngân sách, nạp BUD, địa chỉ Treasury và lịch sử dòng tiền có
+phân trang nằm tại `/treasury`.
 
 Loader kiểm tra chain/deployment, H/hash/revision, tính đầy đủ của phân trang và
 không trùng ID. Số tiền và ID giữ dạng chuỗi/BigInt, không làm mất wei.
@@ -62,7 +62,14 @@ hash đã mined nhưng thiếu/sai sự kiện vẫn được giữ và hiển t
 
 Nút địa chỉ trên thanh điều hướng mở menu tài khoản: sao chép địa chỉ đầy đủ,
 đến Quản trị để quản lý ví, hướng dẫn đổi tài khoản trong tiện ích, hoặc ngắt
-kết nối. Menu không tự hỏi quyền ví. Chỉ có một bảng ví dùng chung xuyên các route.
+kết nối. Menu không tự hỏi quyền ví. Bảng ví chỉ nằm trong phần Quản trị, không
+lặp lại GOV balance hoặc quyền biểu quyết. Lỗi và thông báo ví nằm cạnh nút tài
+khoản trên mọi route.
+
+Controller self-delegate (`useTransaction`) nằm ở App, phía trên Routes, và được
+truyền xuống Quản trị/bảng ví. Chuyển route chỉ tháo giao diện bảng ví, không tạo
+lại phiên ví hay controller: yêu cầu ký, hash, receipt và chặn gửi trùng vẫn được
+giữ; quay lại Quản trị thấy trạng thái mới nhất.
 
 Ngắt kết nối thu hồi ngay phiên ký của ứng dụng và xóa dữ liệu tài khoản.
 Một tùy chọn cục bộ không chứa địa chỉ ghi nhớ lựa chọn này qua lần tải lại;

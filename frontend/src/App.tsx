@@ -4,7 +4,7 @@ import DashboardPage from "./pages/DashboardPage";
 import ProposalListPage from "./pages/ProposalListPage";
 import ProposalDetailPage from "./pages/ProposalDetailPage";
 import CreateProposalPage from "./pages/CreateProposalPage";
-import WalletPanel from "./components/WalletPanel";
+import { useTransaction } from "./chain/useTransaction";
 import WalletAccountMenu from "./components/WalletAccountMenu";
 import { useWallet } from "./chain/wallet";
 import { apiBaseUrl, configurationError, deployment } from "./chain/config";
@@ -23,6 +23,7 @@ const navigation = [
 
 function AppContent() {
   const wallet = useWallet();
+  const delegation = useTransaction();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -73,11 +74,17 @@ function AppContent() {
           <span className="editorial-topbar__coming-soon nav"><svg className="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v16M12 5C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 1z" /></svg>API Docs <span className="coming-soon-badge soon">Sắp có</span></span>
         </nav>
         <div className="editorial-topbar__right wallet">
-          <span className="network-indicator fixture" title={`Mạng ví: ${wallet.chainId ?? "Chưa đọc được"}`}>{deployment ? deployment.chain.name : apiBaseUrl ? "API · Chỉ đọc" : "Fixture BE01"}</span>
+          {(deployment || apiBaseUrl) && <span className="network-indicator" title={`Mạng ví: ${wallet.chainId ?? "Chưa đọc được"}`}>{deployment ? deployment.chain.name : "API · Chỉ đọc"}</span>}
           <span className={`connection-status ${wallet.account ? deployment && wallet.chainId !== deployment.chainId ? "connection-status--wrong" : "connection-status--connected" : ""}`}><span aria-hidden="true" />
             {wallet.account ? deployment && wallet.chainId !== deployment.chainId ? "Sai mạng" : "Đã kết nối" : "Chưa kết nối"}
           </span>
-          <WalletAccountMenu />
+          <div className="wallet-control" role="group" aria-label="Tài khoản ví">
+            <WalletAccountMenu />
+            {(wallet.error || wallet.notice) && <div className="wallet-control__feedback">
+              {wallet.error && <p className="wallet-error" role="alert">{wallet.error}</p>}
+              {wallet.notice && <p className="wallet-meta" role="status">{wallet.notice}</p>}
+            </div>}
+          </div>
         </div>
         </div>
       </header>
@@ -88,7 +95,7 @@ function AppContent() {
             <span><strong>{apiBaseUrl ? "Dữ liệu API" : "Dữ liệu mô phỏng"}</strong>{" \u00a0·\u00a0 "}
             {apiBaseUrl
               ? configurationError ?? (deployment ? "Đang đọc API TV2 theo deployment đã cấu hình." : "Đang đọc API TV2; cấu hình RPC và địa chỉ contract để bật giao dịch ví.")
-              : "Đang xem fixture BE01; giao dịch với dữ liệu này bị khóa."}</span>
+              : "Giao dịch với dữ liệu mô phỏng bị khóa."}</span>
           </div>
           <div ref={layout} className={`app-route-layout${location.pathname === "/" ? " app-route-layout--dashboard dashboard" : ""}`}>
           <div className="app-route-content">
@@ -97,18 +104,14 @@ function AppContent() {
             <Route path="/proposals" element={<ProposalListPage />} />
             <Route path="/proposals/new" element={<CreateProposalPage />} />
             <Route path="/treasury" element={<TreasuryPage />} />
-            <Route path="/governance" element={<GovernancePage />} />
+            <Route path="/governance" element={<GovernancePage transaction={delegation} />} />
             <Route path="/proposals/:id" element={<ProposalDetailPage />} />
             <Route path="*" element={<div className="panel"><h1>Không tìm thấy trang</h1><p>Đường dẫn này không tồn tại.</p><NavLink to="/">Về tổng quan</NavLink></div>} />
           </Routes>
           </div>
           <aside ref={statusSidebar} className="app-status-sidebar side" aria-label="Trạng thái hệ thống"><ApiHealth /></aside>
           </div>
-          <section className="explorer-wallet" id="wallet-panel" aria-label="Ví và quyền biểu quyết" tabIndex={-1}>
-            <div className="explorer-wallet__heading"><h2>Ví & quyền biểu quyết</h2><p>Thông tin tài khoản, mạng và ủy quyền GOV</p></div>
-            <WalletPanel />
-          </section>
-          <footer className="editorial-footer"><strong>DAO Budget Simulator</strong><span>Giao diện đang phát triển · {deployment ? deployment.chain.name : apiBaseUrl ? "API · Chỉ đọc" : "Fixture BE01"}</span></footer>
+          <footer className="editorial-footer"><strong>DAO Budget Simulator</strong><span>Giao diện đang phát triển{deployment ? ` · ${deployment.chain.name}` : apiBaseUrl ? " · API · Chỉ đọc" : ""}</span></footer>
         </main>
       </div>
     </div>

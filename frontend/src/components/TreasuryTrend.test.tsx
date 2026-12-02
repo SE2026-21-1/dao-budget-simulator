@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import TreasuryTrend from "./TreasuryTrend";
 import type { Summary, Transfer } from "../data/api";
@@ -60,22 +59,4 @@ describe("TreasuryTrend", () => {
     expect(container.innerHTML).toBe("");
   });
 
-  it("renders the standalone title, Treasury route and truthful zero-transfer state without a fabricated chart", async () => {
-    await act(async () => root.render(<MemoryRouter><TreasuryTrend context={context} summary={summary} transfers={[]} standalone /></MemoryRouter>));
-    expect(container.querySelector("section.dashboard-budget-trend.card")).not.toBeNull();
-    expect(container.querySelector("h2")?.textContent).toBe("Biến động ngân sách");
-    expect(container.querySelector("a")?.getAttribute("href")).toBe("/treasury");
-    expect(container.querySelector("a")?.textContent).toBe("Xem chi tiết ngân quỹ →");
-    expect(container.textContent).toContain("Chưa có Transfer BUD để dựng biến động ngân sách tại block 20.");
-    expect(container.querySelector(".amount-rounding-note")?.textContent).toBe("Số liệu hiển thị có thể được làm tròn.");
-    expect(container.querySelector("svg")).toBeNull();
-    expect(container.querySelector("input, button")).toBeNull();
-  });
-
-  it("renders the same reconstructed chart in the standalone card", async () => {
-    await act(async () => root.render(<MemoryRouter><TreasuryTrend context={context} summary={summary} transfers={[transfer("in", "120", "20")]} standalone /></MemoryRouter>));
-    expect(container.querySelector("polyline")?.getAttribute("points")).toBe("0.00,84.00 100.00,16.00");
-    expect(container.querySelector("h3")).toBeNull();
-    expect(container.textContent).toContain("1 Transfer BUD, kết thúc tại block 20.");
-  });
 });

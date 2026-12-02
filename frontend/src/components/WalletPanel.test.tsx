@@ -9,6 +9,7 @@ import type * as Transactions from "../chain/transactions";
 import { tokenAbi } from "../chain/wallet";
 import WalletPanel from "./WalletPanel";
 import { deferred } from "../test/deferred";
+import { useTransaction } from "../chain/useTransaction";
 
 const state = vi.hoisted(() => ({
   account: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -46,8 +47,12 @@ function delegationLog(delegator = state.account, delegatee = state.account, add
   };
 }
 const receipt = () => ({ transactionHash: state.hash, status: "success", from: state.account, to: state.token, logs: [delegationLog()] });
+function WalletController() {
+  const transaction = useTransaction();
+  return <WalletPanel transaction={transaction} />;
+}
 async function delegate() {
-  await act(async () => { root.render(<WalletPanel />); });
+  await act(async () => { root.render(<WalletController />); });
   await act(async () => { [...container.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Self-delegate")!.click(); });
   expect(state.send).toHaveBeenCalledWith(expect.objectContaining({ send: expect.any(Function) }), "delegate", [state.account]);
 }
@@ -56,7 +61,7 @@ beforeEach(() => {
   container = document.body.appendChild(document.createElement("div"));
   root = createRoot(container);
   state.connected = true;
-  state.disconnect.mockReset().mockImplementation(async () => { state.connected = false; root.render(<WalletPanel />); });
+  state.disconnect.mockReset().mockImplementation(async () => { state.connected = false; root.render(<WalletController />); });
   state.send.mockReset().mockResolvedValue(state.hash);
   state.session.mockReset().mockReturnValue({ send: vi.fn() });
   state.refresh.mockReset().mockResolvedValue(undefined);

@@ -50,20 +50,20 @@ it("renders the complete fixture overview once, without detailed Treasury contro
   expect(distributionTotal()).toBe("45");
   expect([...container.querySelectorAll(".distribution-count")].reduce((sum, node) => sum + Number(node.textContent), 0)).toBe(45);
   expect(container.querySelectorAll(".distribution-legend tbody tr")).toHaveLength(7);
-  expect(container.querySelector('.dashboard-budget-trend svg[role="img"]')).not.toBeNull();
-  expect(container.querySelector('.dashboard-budget-trend a[href="/treasury"]')?.textContent).toBe("Xem chi tiết ngân quỹ →");
-  expect(container.querySelector(".dashboard-budget-trend .amount-rounding-note")?.textContent).toBe("Số liệu hiển thị có thể được làm tròn.");
+  expect(container.querySelector(".dashboard-budget-trend,.treasury-trend")).toBeNull();
+  expect(container.textContent).not.toContain("Biến động ngân sách");
+  expect(container.querySelector('.editorial-dashboard-content a[href="/treasury"]')).toBeNull();
+  expect(hero.querySelector(".amount-rounding-note")?.textContent).toBe("Số liệu hiển thị có thể được làm tròn.");
   const sections = [...container.querySelector(".editorial-dashboard-content")!.children];
   expect(sections.map(node => node.className)).toEqual([
     expect.stringContaining("dashboard-summary"), expect.stringContaining("recent-proposals-card"),
-    expect.stringContaining("proposal-distribution"), expect.stringContaining("dashboard-budget-trend"),
+    expect.stringContaining("proposal-distribution"),
   ]);
   expect(container.querySelectorAll(".treasury-section,.treasury-stats,.treasury-contract,.treasury-history,.treasury-deposit,#deposit-amount")).toHaveLength(0);
   expect(container.textContent).not.toContain("Lịch sử dòng tiền");
   expect(container.textContent).not.toContain("Nạp BUD vào quỹ");
   expect(container.querySelectorAll(".dashboard-summary")).toHaveLength(1);
-  expect(container.querySelectorAll(".wallet-panel")).toHaveLength(1);
-  expect(container.querySelectorAll("#wallet-panel")).toHaveLength(1);
+  expect(container.querySelectorAll(".wallet-panel,#wallet-panel")).toHaveLength(0);
   expect(container.querySelector('[aria-label="Thông tin snapshot"]')?.textContent).toContain(fixtures.context.asOfBlockHash);
   expect(container.querySelector('[aria-label="Trạng thái hệ thống"]')).not.toBeNull();
   expect(reads.proposals).toHaveBeenCalledTimes(1);
@@ -71,10 +71,9 @@ it("renders the complete fixture overview once, without detailed Treasury contro
   expect(reads.treasury).toHaveBeenCalledWith(fixtures.context, expect.any(AbortSignal));
 });
 
-it("opens the full Treasury page through the trend link while retaining the original global WalletPanel", async () => {
+it("opens the full Treasury page through navigation while keeping its trend and financial controls", async () => {
   await render();
-  const wallet = container.querySelector(".wallet-panel");
-  await act(async () => container.querySelector<HTMLAnchorElement>('.dashboard-budget-trend a[href="/treasury"]')!.click());
+  await act(async () => container.querySelector<HTMLAnchorElement>('nav a[href="/treasury"]')!.click());
   expect(window.location.pathname).toBe("/treasury");
   expect(container.querySelector("h1")?.textContent).toBe("Treasury");
   expect(container.querySelector(".treasury-contract")?.textContent).toContain("0x1111111111111111111111111111111111111111");
@@ -85,8 +84,7 @@ it("opens the full Treasury page through the trend link while retaining the orig
   expect(container.querySelector('.treasury-history table[aria-label="Lịch sử Transfer BUD"]')).not.toBeNull();
   expect(container.querySelector('.treasury-history nav[aria-label="Phân trang lịch sử"]')).not.toBeNull();
   expect(container.querySelector(".proposal-distribution")).toBeNull();
-  expect(container.querySelectorAll(".wallet-panel")).toHaveLength(1);
-  expect(container.querySelector(".wallet-panel")).toBe(wallet);
+  expect(container.querySelectorAll(".wallet-panel")).toHaveLength(0);
 });
 
 it("refreshes distribution and financial data against the new context without displaying old Treasury values", async () => {
@@ -105,13 +103,13 @@ it("refreshes distribution and financial data against the new context without di
   expect(distributionTotal()).toBe("1");
   expect(container.querySelector(".distribution-sub")?.textContent).toContain("9001");
   expect(container.querySelector(".dashboard-treasury-hero__balance")?.textContent).toBe("—");
-  expect(container.querySelector(".dashboard-budget-trend")?.textContent).toContain("Đang tải dữ liệu Treasury");
-  expect(container.querySelector(".dashboard-budget-trend svg")).toBeNull();
+  expect(container.querySelector(".dashboard-treasury-hero__hint")?.textContent).toBe("Đang đối chiếu số dư…");
+  expect(container.querySelector(".dashboard-budget-trend,.treasury-trend")).toBeNull();
   const original = await api.loadTreasurySnapshot(fixtures.context);
   const nextSummary = { ...original.summary, context: nextContext, treasury: { ...original.summary.treasury, balance: "2000000000000000000", totalIn: "2000000000000000000", totalOut: "0" } };
   await act(async () => treasury.resolve({ summary: nextSummary, transfers: [] }));
   expect(container.querySelector(".dashboard-treasury-hero__balance")?.textContent).toBe("2 BUD");
-  expect(container.querySelector(".dashboard-budget-trend")?.textContent).toContain("9001");
+  expect(container.querySelector(".dashboard-treasury-hero__hint")?.textContent).toContain("9001");
   expect(container.querySelector('[aria-label="Thông tin snapshot"]')?.textContent).toContain("fixture-next");
   expect(reads.treasury).toHaveBeenLastCalledWith(nextContext, expect.any(AbortSignal));
   expect([...container.querySelectorAll(".distribution-count")].map(node => Number(node.textContent))).toEqual([0, 1, 0, 0, 0, 0, 0]);
@@ -132,12 +130,28 @@ it("preserves financial loading/error and snapshot invalidation warnings without
   reads.treasury.mockReturnValueOnce(pending.promise);
   await render();
   expect(distributionTotal()).toBe("45");
-  expect(container.querySelector(".dashboard-budget-trend")?.textContent).toContain("Đang tải dữ liệu Treasury");
+  expect(container.querySelector(".dashboard-treasury-hero__hint")?.textContent).toBe("Đang đối chiếu số dư…");
+  expect(container.querySelector(".dashboard-budget-trend,.treasury-trend")).toBeNull();
   await act(async () => pending.reject(new ApiError(409, "SNAPSHOT_INVALIDATED", "Snapshot unavailable")));
-  expect(container.querySelector(".dashboard-budget-trend [role=alert]")?.textContent).toContain("SNAPSHOT_INVALIDATED");
+  expect(container.querySelector(".dashboard-treasury-hero__hint")?.textContent).toContain("SNAPSHOT_INVALIDATED");
   expect(container.textContent).toContain("Snapshot không còn hợp lệ hoặc API chưa sẵn sàng");
   expect(container.querySelector('[aria-label="Thông tin snapshot"]')?.textContent).toContain(fixtures.context.asOfBlockHash);
   expect(container.querySelector("#deposit-amount")).toBeNull();
+});
+
+it.each([
+  "Summary API sai cấu trúc.",
+  "Địa chỉ contract trong API không khớp deployment đã cấu hình.",
+  "Summary Treasury không khớp lịch sử Transfer tại cùng snapshot.",
+])("does not display unvalidated hero amounts when the snapshot loader rejects: %s", async (message) => {
+  reads.treasury.mockRejectedValueOnce(new Error(message));
+  await render();
+  expect(reads.treasury).toHaveBeenCalledWith(fixtures.context, expect.any(AbortSignal));
+  expect(container.querySelector(".dashboard-treasury-hero__balance")?.textContent).toBe("—");
+  expect([...container.querySelectorAll(".dashboard-treasury-hero__flows strong")].map(node => node.textContent)).toEqual(["—", "—"]);
+  expect(container.querySelector(".dashboard-treasury-hero__hint")?.textContent).toBe(message);
+  expect(distributionTotal()).toBe("45");
+  expect(container.querySelector(".dashboard-budget-trend,.treasury-trend")).toBeNull();
 });
 
 it("keeps initial collection errors retryable and synchronization warnings visible", async () => {

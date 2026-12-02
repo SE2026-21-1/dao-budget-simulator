@@ -1,92 +1,134 @@
 // @vitest-environment happy-dom
-import { act, useEffect, useState } from "react";
+import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { encodeEventTopics, type Address, type Hex, type TransactionReceipt } from "viem";
+import type * as Transactions from "./chain/transactions";
+import type * as Wallet from "./chain/wallet";
+import { tokenAbi } from "./chain/wallet";
+import { deferred } from "./test/deferred";
 import App from "./App";
 
-const session = vi.hoisted(() => ({ mounts: 0, unmounts: 0, account: null as string | null, connect: vi.fn(), discover: vi.fn(), disconnect: vi.fn() }));
-vi.mock("./chain/config", () => ({ apiBaseUrl: "", configurationError: null, deployment: null, transactionUrl: () => null }));
-vi.mock("./chain/wallet", () => ({
-  useWallet: () => ({ account: session.account, chainId: 1, wallets: [{ id: "test", name: "Test wallet" }], selectedWalletId: "test", busy: false, disconnecting: false, notice: null, connect: session.connect, discover: session.discover, disconnect: session.disconnect }),
+const session = vi.hoisted(() => ({
+  account: null as string | null, chainId: 31337,
+  error: null as string | null, notice: null as string | null,
+  token: "0x1111111111111111111111111111111111111111",
+  other: "0x2222222222222222222222222222222222222222",
+  hash: `0x${"ab".repeat(32)}`,
+  deployment: null as { chainId: number; govToken: string; chain: { name: string } } | null,
+  connect: vi.fn(), discover: vi.fn(), disconnect: vi.fn(), refresh: vi.fn(),
+  send: vi.fn(), walletSession: vi.fn(), waitForReceipt: vi.fn(),
 }));
-// Stateful seam detects a user-visible draft reset if the persistent wallet is remounted.
-vi.mock("./components/WalletPanel", () => ({ default: function WalletDraft() {
-  const [draft, setDraft] = useState("");
-  useEffect(() => { session.mounts++; return () => { session.unmounts++; }; }, []);
-  return <div className="wallet-panel"><label>Test wallet draft<input value={draft} onInput={(event) => setDraft(event.currentTarget.value)} /></label></div>;
-} }));
+vi.mock("./chain/config", () => ({
+  apiBaseUrl: "", configurationError: null, get deployment() { return session.deployment; }, transactionUrl: () => null,
+}));
+vi.mock("./chain/wallet", async (original) => {
+  return {
+    ...await original<typeof Wallet>(),
+    useWallet: () => ({
+      account: session.account, chainId: session.chainId, wallets: [{ id: "test", name: "Test wallet" }],
+      selectedWalletId: "test", busy: false, disconnecting: false, error: session.error, notice: session.notice,
+      balance: 1n, votingPower: 0n, delegatee: session.other,
+      connect: session.connect, discover: session.discover, disconnect: session.disconnect, refresh: session.refresh,
+    }),
+    sendTokenTransaction: session.send, walletSession: session.walletSession,
+  };
+});
+vi.mock("./chain/transactions", async (original) => ({
+  ...await original<typeof Transactions>(), waitForReceipt: session.waitForReceipt,
+}));
 vi.mock("./components/ApiHealth", () => ({ default: () => null }));
 vi.mock("./pages/DashboardPage", () => ({ default: () => <h1>Overview fixture</h1> }));
 vi.mock("./pages/ProposalListPage", () => ({ default: () => <h1>Proposals fixture</h1> }));
 vi.mock("./pages/ProposalDetailPage", () => ({ default: () => <h1>Proposal detail fixture</h1> }));
 vi.mock("./pages/CreateProposalPage", () => ({ default: () => <h1>Create fixture</h1> }));
 vi.mock("./pages/TreasuryPage", () => ({ default: () => <h1>Treasury fixture</h1> }));
+
 let root: Root;
 let container: HTMLDivElement;
+async function navigate(route: string) {
+  await act(async () => container.querySelector<HTMLAnchorElement>(`#primary-navigation a[href="${route}"]`)!.click());
+}
+const delegateButton = () => [...container.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Self-delegate")!;
+function receipt(): TransactionReceipt {
+  return {
+    transactionHash: session.hash, status: "success", from: session.account, to: session.token,
+    logs: [{
+      address: session.token, data: "0x" as Hex,
+      topics: encodeEventTopics({ abi: tokenAbi, eventName: "DelegateChanged", args: {
+        delegator: session.account as Address, fromDelegate: session.other as Address, toDelegate: session.account as Address,
+      } }),
+    }],
+  } as TransactionReceipt;
+}
 beforeEach(async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   window.history.replaceState(null, "", "/");
-  session.mounts = 0; session.unmounts = 0; session.account = null; session.connect.mockReset(); session.discover.mockReset(); session.disconnect.mockReset().mockResolvedValue(undefined);
+  session.account = null; session.chainId = 31337; session.deployment = null; session.error = null; session.notice = null;
+  session.connect.mockReset(); session.discover.mockReset(); session.disconnect.mockReset().mockResolvedValue(undefined);
+  session.refresh.mockReset().mockResolvedValue(undefined);
+  session.send.mockReset().mockResolvedValue(session.hash);
+  session.walletSession.mockReset().mockReturnValue({ send: vi.fn() });
+  session.waitForReceipt.mockReset();
   container = document.body.appendChild(document.createElement("div"));
   root = createRoot(container);
   await act(async () => { root.render(<App />); });
 });
 afterEach(async () => { await act(async () => root.unmount()); container.remove(); vi.unstubAllGlobals(); });
 
-it("renders the disconnected shell without requesting wallet access", () => {
+it("renders the disconnected shell without a global wallet panel or requesting access", () => {
   expect(container.querySelector(".wallet-account-menu__trigger")).toBeNull();
   expect(container.querySelector(".header-wallet")?.textContent).toContain("Kết nối ví");
-  expect(container.querySelectorAll(".wallet-panel")).toHaveLength(1);
-  expect(container.querySelectorAll("#wallet-panel")).toHaveLength(1);
+  expect(container.querySelector(".wallet-panel")).toBeNull();
+  expect(container.querySelector("#wallet-panel")).toBeNull();
+  expect(container.querySelector(".network-indicator")).toBeNull();
+  expect(container.querySelector(".editorial-topbar")?.textContent).not.toContain("Fixture BE01");
+  expect(container.querySelector(".editorial-footer")?.textContent).not.toContain("Fixture BE01");
+  expect(container.querySelector(".demo-banner")?.textContent).toContain("Dữ liệu mô phỏng");
+  expect(container.querySelector(".demo-banner")?.textContent).toContain("bị khóa");
   expect(session.connect).not.toHaveBeenCalled();
   expect(session.discover).not.toHaveBeenCalled();
 });
 
-it("closes the keyboard menu with Escape, returns focus, and retains the wallet draft", async () => {
+it("closes the keyboard menu with Escape, returns focus, and leaves the governance section mounted", async () => {
+  await navigate("/governance");
+  const panel = container.querySelector("#wallet-panel");
   const menu = container.querySelector<HTMLButtonElement>('button[aria-controls="primary-navigation"]')!;
-  const draft = container.querySelector<HTMLInputElement>("input")!;
-  await act(async () => { draft.value = "keep my delegation draft"; draft.dispatchEvent(new Event("input", { bubbles: true })); });
   await act(async () => menu.click());
   expect(menu.getAttribute("aria-expanded")).toBe("true");
   const nav = container.querySelector("#primary-navigation")!;
   await act(async () => nav.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
   expect(menu.getAttribute("aria-expanded")).toBe("false");
   expect(document.activeElement).toBe(menu);
-  expect(container.querySelector("input")).toBe(draft);
-  expect(draft.value).toBe("keep my delegation draft");
-  expect(session.mounts).toBe(1); expect(session.unmounts).toBe(0);
+  expect(container.querySelector("#wallet-panel")).toBe(panel);
 });
 
-it("keeps every original route reachable without resetting persistent wallet state or invoking connection", async () => {
-  const draft = container.querySelector<HTMLInputElement>("input")!;
-  await act(async () => { draft.value = "retained across routes"; draft.dispatchEvent(new Event("input", { bubbles: true })); });
+it("keeps every original route reachable with wallet management only in Governance and no connection side effects", async () => {
   for (const [route, heading] of [["/proposals", "Proposals fixture"], ["/proposals/new", "Create fixture"], ["/treasury", "Treasury fixture"], ["/governance", "Governance"], ["/", "Overview fixture"]]) {
     const menu = container.querySelector<HTMLButtonElement>('button[aria-controls="primary-navigation"]')!;
     await act(async () => menu.click());
-    const link = container.querySelector<HTMLAnchorElement>(`#primary-navigation a[href="${route}"]`)!;
-    await act(async () => link.dispatchEvent(new MouseEvent("click", { bubbles: true, button: 0 })));
+    await navigate(route);
     expect(container.querySelector("h1")?.textContent).toBe(heading);
     expect(menu.getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(menu);
-    expect(container.querySelector("input")).toBe(draft); expect(draft.value).toBe("retained across routes");
-    expect(container.querySelectorAll(".wallet-panel")).toHaveLength(1);
-    expect(container.querySelectorAll("#wallet-panel")).toHaveLength(1);
+    expect(container.querySelectorAll(".wallet-panel")).toHaveLength(route === "/governance" ? 1 : 0);
+    expect(container.querySelectorAll("#wallet-panel")).toHaveLength(route === "/governance" ? 1 : 0);
+    if (route === "/governance") {
+      expect(container.querySelectorAll(".governance-metrics")).toHaveLength(1);
+      expect([...container.querySelectorAll("dt")].map((term) => term.textContent)).toEqual(["GOV balance", "Voting power"]);
+    }
   }
   await act(async () => {
     window.history.pushState(null, "", "/proposals/42");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
   expect(container.querySelector("h1")?.textContent).toBe("Proposal detail fixture");
-  expect(container.querySelector("input")).toBe(draft);
-  expect(session.mounts).toBe(1); expect(session.unmounts).toBe(0);
+  expect(container.querySelector(".wallet-panel")).toBeNull();
   expect(session.connect).not.toHaveBeenCalled(); expect(session.discover).not.toHaveBeenCalled();
 });
 
-it("opens connected account management at the real governance route without duplicating or resetting the persistent wallet", async () => {
-  const draft = container.querySelector<HTMLInputElement>("input")!;
+it("opens account management at the real focusable Governance section without duplicating account or GOV state", async () => {
   await act(async () => {
-    draft.value = "keep the original delegation draft";
-    draft.dispatchEvent(new Event("input", { bubbles: true }));
     session.account = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
     root.render(<App />);
   });
@@ -101,23 +143,80 @@ it("opens connected account management at the real governance route without dupl
   expect(container.querySelector("h1")?.textContent).toBe("Governance");
   expect(document.querySelector(".wallet-account-menu__panel")).toBeNull();
   expect(document.activeElement).toBe(container.querySelector("#wallet-panel"));
+  expect(container.querySelector("#wallet-panel")?.tagName).toBe("SECTION");
   expect(container.querySelectorAll(".wallet-panel")).toHaveLength(1);
   expect(container.querySelectorAll("#wallet-panel")).toHaveLength(1);
-  expect(container.querySelector("input")).toBe(draft);
-  expect(draft.value).toBe("keep the original delegation draft");
-  expect(session.mounts).toBe(1);
-  expect(session.unmounts).toBe(0);
+  expect(container.querySelectorAll(".governance-metrics")).toHaveLength(1);
+  expect(container.querySelector(".wallet-address")?.getAttribute("title")).toBe(session.account);
   await act(async () => trigger.click());
-  await act(async () => {
-    window.history.pushState(null, "", "/proposals");
-    window.dispatchEvent(new PopStateEvent("popstate"));
-  });
+  await navigate("/proposals");
   expect(document.querySelector(".wallet-account-menu__panel")).toBeNull();
-  expect(container.querySelector("input")).toBe(draft);
-  expect(draft.value).toBe("keep the original delegation draft");
-  expect(session.mounts).toBe(1);
-  expect(session.unmounts).toBe(0);
+  expect(container.querySelector(".wallet-panel")).toBeNull();
+  expect(trigger.textContent).toContain("0xaaaa…aaaa");
   expect(session.connect).not.toHaveBeenCalled();
   expect(session.discover).not.toHaveBeenCalled();
+  expect(session.disconnect).not.toHaveBeenCalled();
+});
+
+it.each(["/", "/proposals", "/governance"])("announces wallet errors and disconnect notices beside the global account control on %s", async (route) => {
+  session.error = "Không kết nối được ví.";
+  session.notice = "Đã ngắt kết nối trên trang. Thao tác này không hủy yêu cầu ký đang chờ trong ví.";
+  await act(async () => root.render(<App />));
+  await navigate(route);
+  const feedback = container.querySelector(".editorial-topbar .wallet-control__feedback")!;
+  expect(feedback.querySelector('[role="alert"]')?.textContent).toBe(session.error);
+  expect(feedback.querySelector('[role="status"]')?.textContent).toBe(session.notice);
+  expect(container.querySelectorAll('[role="alert"]')).toHaveLength(1);
+  expect(document.querySelector(".wallet-account-menu__panel")).toBeNull();
+  expect(session.connect).not.toHaveBeenCalled();
+  expect(session.discover).not.toHaveBeenCalled();
+});
+
+it("retains self-delegate signing, hash, duplicate guard and verified completion across route unmounts", async () => {
+  session.account = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+  session.deployment = { chainId: 31337, govToken: session.token, chain: { name: "Configured test network" } };
+  const signing = deferred<string>();
+  const confirmation = deferred<TransactionReceipt>();
+  session.send.mockReturnValueOnce(signing.promise);
+  session.waitForReceipt.mockReturnValueOnce(confirmation.promise);
+  await act(async () => root.render(<App />));
+  expect(container.querySelector(".network-indicator")?.textContent).toBe("Configured test network");
+  await navigate("/governance");
+  await act(async () => { delegateButton().click(); delegateButton().click(); });
+  expect(session.send).toHaveBeenCalledTimes(1);
+  expect(session.send).toHaveBeenCalledWith(expect.objectContaining({ send: expect.any(Function) }), "delegate", [session.account]);
+  expect(container.textContent).toContain("Đang chờ ký trong ví");
+  expect(session.waitForReceipt).not.toHaveBeenCalled();
+  await navigate("/proposals");
+  expect(container.querySelector(".wallet-panel")).toBeNull();
+  await navigate("/governance");
+  expect(container.textContent).toContain("Đang chờ ký trong ví");
+  expect(delegateButton().disabled).toBe(true);
+  await act(async () => delegateButton().click());
+  expect(session.send).toHaveBeenCalledTimes(1);
+  await navigate("/treasury");
+  await act(async () => signing.resolve(session.hash));
+  expect(session.waitForReceipt).toHaveBeenCalledExactlyOnceWith(session.hash);
+  await navigate("/governance");
+  expect(container.textContent).toContain("Đang chờ xác nhận");
+  expect(container.textContent).toContain(session.hash);
+  expect(delegateButton().disabled).toBe(true);
+  await act(async () => delegateButton().click());
+  expect(session.send).toHaveBeenCalledTimes(1);
+  await navigate("/");
+  await act(async () => confirmation.resolve(receipt()));
+  expect(session.refresh).toHaveBeenCalledTimes(1);
+  await navigate("/governance");
+  expect(container.textContent).toContain("Giao dịch đã được xác nhận.");
+  expect(container.textContent).toContain(session.hash);
+  expect(delegateButton().disabled).toBe(false);
+  await navigate("/proposals");
+  await navigate("/governance");
+  expect(container.textContent).toContain("Giao dịch đã được xác nhận.");
+  expect(container.textContent).toContain(session.hash);
+  expect(session.send).toHaveBeenCalledTimes(1);
+  expect(session.waitForReceipt).toHaveBeenCalledTimes(1);
+  expect(session.walletSession).toHaveBeenCalledTimes(1);
+  expect(session.connect).not.toHaveBeenCalled();
   expect(session.disconnect).not.toHaveBeenCalled();
 });

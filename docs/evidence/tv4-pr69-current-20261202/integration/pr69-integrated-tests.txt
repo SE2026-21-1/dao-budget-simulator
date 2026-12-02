@@ -1,0 +1,14 @@
+v24.15.0
+
+> frontend@0.0.0 test
+> vitest run src/App.test.tsx src/chain/wallet.test.tsx src/components/WalletPanel.test.tsx
+
+
+ RUN  v4.1.12 /tmp/dao-tv4-69/frontend
+
+
+ Test Files  3 passed (3)
+      Tests  24 passed (24)
+   Start at  16:27:25
+   Duration  5.06s (transform 1.38s, setup 0ms, import 5.03s, tests 1.63s, environment 5.02s)
+

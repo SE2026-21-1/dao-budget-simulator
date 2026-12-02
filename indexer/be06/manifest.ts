@@ -10,10 +10,12 @@ const ROLE_KEYS = new Map<string, ContractConfig['role']>([
   ['treasury', 'treasury'], ['Treasury', 'treasury'],
   ['budget_token', 'budget_token'], ['BUD', 'budget_token'],
 ]);
+const SEPOLIA_FORMAT = 'dao-budget-sepolia-governance-v1';
 const VALID_FORMATS = new Set([
   'dao-budget-local-handoff-v1',
   'dao-budget-local-governance-v1',
   'dao-budget-be06-manifest-v1',
+  SEPOLIA_FORMAT,
 ]);
 
 export interface LoadedManifest {
@@ -47,6 +49,10 @@ export function parseBe06Manifest(value: unknown, rpcUrl: string, atBlock: strin
     throw new IndexerError('INVALID_CONFIG', 'Manifest format is not a verified DAO deployment handoff format.');
   }
   const chainId = decimal(input.chainId, 'chainId');
+  if (format === SEPOLIA_FORMAT && (chainId !== '11155111' || input.mode !== 'SEPOLIA'
+      || input.status !== 'DEPLOYED_K2' || input.confirmations !== '2')) {
+    throw new IndexerError('INVALID_CONFIG', 'Sepolia handoff requires chain 11155111, SEPOLIA mode and DEPLOYED_K2 with two confirmations.');
+  }
   const sourceCommit = input.sourceCommit;
   if (typeof sourceCommit !== 'string' || !/^[0-9a-f]{40}$/i.test(sourceCommit)) {
     throw new IndexerError('INVALID_CONFIG', 'Manifest sourceCommit must be a full 40-hex commit SHA.');

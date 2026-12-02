@@ -81,3 +81,19 @@ test('normalized compare reports precise values for data, scope, H and hash mism
     'proposals',
   ), [{ path: 'proposals[proposal:2]', reference: { proposalId: '2', requestId: zeroRequest }, rebuild: null }]);
 });
+
+test('BE06 parses a SYNTHETIC finalized Sepolia handoff and rejects invalid network or lifecycle metadata', () => {
+  const synthetic = {
+    ...manifest(), format: 'dao-budget-sepolia-governance-v1', chainId: '11155111',
+    mode: 'SEPOLIA', status: 'DEPLOYED_K2', confirmations: '2', scanFromBlock: '9',
+  };
+  const rpc = 'http://127.0.0.1:8545';
+  const parsed = parseBe06Manifest(synthetic, rpc, '80');
+  assert.equal(parsed.config.chainId, 11155111n);
+  assert.equal(parsed.config.fromBlock, 9n);
+  assert.equal(parsed.config.confirmations, 2);
+  for (const invalid of [{ chainId: '31337' }, { mode: 'DISPOSABLE_FORK_NOT_TESTNET' },
+    { status: 'IN_PROGRESS' }, { confirmations: '1' }]) {
+    assert.throws(() => parseBe06Manifest({ ...synthetic, ...invalid }, rpc, '80'), /Sepolia handoff requires/);
+  }
+});

@@ -11,7 +11,7 @@ export default function TreasuryPage() {
     {refreshError && <p className="wallet-error" role="alert">{refreshError}</p>}
     {state.status === "success" ? <>
       <button type="button" className="button-secondary" onClick={retry}>Tải dữ liệu mới nhất</button>
-      <SnapshotInfo context={state.collection.context} />
+      <SnapshotInfo variant="wide" context={state.collection.context} />
       <TreasurySection context={state.collection.context} snapshotSignal={snapshotSignal!} onConfirmed={retry} onSnapshotError={invalidateSnapshot} />
     </> :
       <FixtureLoadState status={state.status} message={state.status === "error" ? state.message : undefined} retry={retry} simulateError={simulateError} />}

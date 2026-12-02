@@ -73,6 +73,8 @@ function CreateProposalPage() {
       {loadError && <p className="wallet-error" role="alert">{loadError}</p>}
       <button type="button" className="button-secondary" onClick={() => setLoadAttempt((value) => value + 1)}>Tải dữ liệu mới nhất</button>
       {!ready && <p className="notice">Có thể chuẩn bị nội dung tại đây. Để gửi proposal, cần API dữ liệu chain, deployment thật và ví ở đúng mạng.</p>}
+      {summary?.context.sync?.status === "not_ready" && <p className="wallet-error" role="alert">API chưa sẵn sàng; tải snapshot canonical mới trước khi gửi đề xuất.</p>}
+      {(summary?.context.sync?.status === "lagging" || (summary?.context.sync?.lagSeconds != null && BigInt(summary.context.sync.lagSeconds) > 30n)) && <p className="notice" role="alert">Indexer đang đồng bộ chậm; số liệu có thể cũ.</p>}
       <div className="explorer-form-field">
         <label className="field-label" htmlFor="proposal-title">Tiêu đề · 5–120 ký tự</label>
         <input id="proposal-title" className="field-control" aria-describedby="proposal-title-help" value={title} onChange={(event) => { setTitle(event.target.value); setReviewing(false); }} required />

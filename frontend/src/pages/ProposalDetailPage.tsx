@@ -50,7 +50,7 @@ function ProposalDetailPage() {
         <p className="page-heading__eyebrow">Đề xuất · Màn hình 03</p>
         <h1>Không tìm thấy đề xuất</h1>
         <p className="muted">Proposal ID này không tồn tại trong snapshot đang xem. Nếu vừa gửi giao dịch, hãy đợi indexer xuất bản dữ liệu mới.</p>
-        <SnapshotInfo context={state.collection.context} />
+        <SnapshotInfo variant="wide" context={state.collection.context} />
         <button type="button" className="button-secondary" onClick={retry}>Tải dữ liệu mới nhất</button>
         {refreshError && <p className="wallet-error" role="alert">{refreshError}</p>}
         <Link to="/proposals" className="button-primary">Quay lại danh sách</Link>
@@ -60,7 +60,7 @@ function ProposalDetailPage() {
 
   const current = verified?.key === key && verified.signal === snapshotSignal ? verified : undefined;
   if (apiBaseUrl && !current?.data && !retained?.data) {
-    return <div className="panel"><h1>Đối chiếu đề xuất</h1><SnapshotInfo context={state.collection.context} /><p role={current?.error ? "alert" : "status"}>{current?.error ?? "Đang đối chiếu detail, phiếu và Transfer tại cùng snapshot…"}</p>{refreshError && <p className="wallet-error" role="alert">{refreshError}</p>}<button type="button" className="button-secondary" onClick={retry}>Tải dữ liệu mới nhất</button></div>;
+    return <div className="panel"><h1>Đối chiếu đề xuất</h1><SnapshotInfo variant="wide" context={state.collection.context} /><p role={current?.error ? "alert" : "status"}>{current?.error ?? "Đang đối chiếu detail, phiếu và Transfer tại cùng snapshot…"}</p>{refreshError && <p className="wallet-error" role="alert">{refreshError}</p>}<button type="button" className="button-secondary" onClick={retry}>Tải dữ liệu mới nhất</button></div>;
   }
   const proposal = current?.data?.proposal ?? retained?.data?.proposal ?? listProposal;
   const actionContext = current?.data ? context! : retained?.context ?? context!;
@@ -88,7 +88,7 @@ function ProposalDetailPage() {
         </div>
         <div className="explorer-page-actions"><button type="button" className="button-secondary" onClick={retry}>Tải dữ liệu mới nhất</button></div>
       </div>
-      <SnapshotInfo context={actionContext} />
+      <SnapshotInfo variant="wide" context={actionContext} />
       {refreshing && <p role="status">Đang tải snapshot mới nhất; số liệu hiện tại vẫn ở block đã ghi.</p>}
       {refreshError && <p className="wallet-error" role="alert">{refreshError}</p>}
       {apiBaseUrl && !current?.data && <p role="status">Đang giữ chi tiết snapshot trước; thao tác chỉ mở lại sau khi đối chiếu canonical thành công.</p>}

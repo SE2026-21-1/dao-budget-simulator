@@ -93,9 +93,8 @@ export default function DashboardPage() {
     </div></header>
     {refreshing && <p className="dashboard-notice" role="status">Đang tải snapshot mới nhất; số liệu hiện tại vẫn ở block đã ghi.</p>}
     {refreshError && <p className="wallet-error dashboard-notice" role="alert">Không tải được snapshot mới: {refreshError}</p>}
-    {state.status === "success" && state.collection.context.sync?.status === "lagging" && <p className="notice dashboard-notice">Indexer đang đồng bộ chậm; số liệu có thể cũ.</p>}
-    {state.status === "success" && (snapshotSignal?.aborted || state.collection.context.sync?.status === "not_ready") && <p className="wallet-error dashboard-notice" role="alert">Snapshot không còn hợp lệ hoặc API chưa sẵn sàng. Tải snapshot canonical mới để cập nhật số liệu.</p>}
-    {state.status === "success" && <div className="dashboard-snapshot"><SnapshotInfo context={state.collection.context} onRefresh={retry} /></div>}
+    {state.status === "success" && snapshotSignal?.aborted && <p className="wallet-error dashboard-notice" role="alert">Snapshot không còn hợp lệ hoặc API chưa sẵn sàng. Tải snapshot canonical mới để cập nhật số liệu.</p>}
+    {state.status === "success" && <div className="dashboard-snapshot"><SnapshotInfo variant="sidebar" context={state.collection.context} onRefresh={retry} /></div>}
     {state.status === "success" ? <DashboardContent proposals={state.collection.proposals} context={state.collection.context} onSnapshotError={invalidateSnapshot} /> :
       <FixtureLoadState status={state.status} message={state.status === "error" ? state.message : undefined} retry={retry} simulateError={simulateError} />}
   </div>;

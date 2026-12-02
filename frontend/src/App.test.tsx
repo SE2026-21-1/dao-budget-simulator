@@ -113,6 +113,7 @@ it("keeps every original route reachable with wallet management only in Governan
     expect(document.activeElement).toBe(menu);
     expect(container.querySelectorAll(".wallet-panel")).toHaveLength(route === "/governance" ? 1 : 0);
     expect(container.querySelectorAll("#wallet-panel")).toHaveLength(route === "/governance" ? 1 : 0);
+    expect(container.querySelectorAll(".app-status-sidebar")).toHaveLength(route === "/" ? 1 : 0);
     if (route === "/governance") {
       expect(container.querySelectorAll(".governance-metrics")).toHaveLength(1);
       expect([...container.querySelectorAll("dt")].map((term) => term.textContent)).toEqual(["GOV balance", "Voting power"]);
@@ -219,4 +220,47 @@ it("retains self-delegate signing, hash, duplicate guard and verified completion
   expect(session.walletSession).toHaveBeenCalledTimes(1);
   expect(session.connect).not.toHaveBeenCalled();
   expect(session.disconnect).not.toHaveBeenCalled();
+});
+
+it("reattaches one status observer and updates snapshot positioning after returning to Overview", async () => {
+  await navigate("/proposals");
+  const observers: StatusObserver[] = [];
+  class StatusObserver {
+    measure: () => void;
+    observe = vi.fn();
+    disconnect = vi.fn();
+    constructor(measure: () => void) { this.measure = measure; observers.push(this); }
+  }
+  vi.stubGlobal("ResizeObserver", StatusObserver);
+  await navigate("/");
+  const first = container.querySelector<HTMLElement>(".app-status-sidebar")!;
+  vi.spyOn(first, "getBoundingClientRect").mockReturnValue({ height: 420 } as DOMRect);
+  observers[0].measure();
+  expect(observers[0].observe).toHaveBeenCalledExactlyOnceWith(first);
+  expect(container.querySelector<HTMLElement>(".app-route-layout")?.style.getPropertyValue("--system-status-height")).toBe("420px");
+  await navigate("/treasury");
+  expect(observers[0].disconnect).toHaveBeenCalledTimes(1);
+  expect(container.querySelector(".app-status-sidebar")).toBeNull();
+  await navigate("/");
+  const second = container.querySelector<HTMLElement>(".app-status-sidebar")!;
+  vi.spyOn(second, "getBoundingClientRect").mockReturnValue({ height: 480 } as DOMRect);
+  observers[1].measure();
+  expect(observers).toHaveLength(2);
+  expect(observers[1].observe).toHaveBeenCalledExactlyOnceWith(second);
+  expect(observers[1].disconnect).not.toHaveBeenCalled();
+  expect(container.querySelector<HTMLElement>(".app-route-layout")?.style.getPropertyValue("--system-status-height")).toBe("480px");
+});
+
+it.each(["/proposals", "/proposals/new", "/treasury", "/governance"])("keeps network and missing-deployment warnings accessible without a system sidebar on %s", async (route) => {
+  await navigate(route);
+  expect(container.querySelector(".app-status-sidebar")).toBeNull();
+  expect([...container.querySelectorAll('[role="status"]')].some((node) => node.textContent?.includes("Chưa cấu hình deployment"))).toBe(true);
+  session.account = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+  session.chainId = 1;
+  session.deployment = { chainId: 31337, govToken: session.token, chain: { name: "Configured test network" } };
+  await act(async () => root.render(<App />));
+  const alert = [...container.querySelectorAll('[role="alert"]')].find((node) => node.textContent?.includes("sai mạng"));
+  expect(alert?.textContent).toContain("Configured test network");
+  expect(alert?.querySelector("a")?.getAttribute("href")).toBe("/governance#wallet-panel");
+  expect(session.connect).not.toHaveBeenCalled();
 });

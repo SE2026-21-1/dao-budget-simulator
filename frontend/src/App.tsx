@@ -25,6 +25,7 @@ function AppContent() {
   const wallet = useWallet();
   const delegation = useTransaction();
   const location = useLocation();
+  const isDashboard = location.pathname === "/";
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const layout = useRef<HTMLDivElement>(null);
@@ -32,12 +33,14 @@ function AppContent() {
   useEffect(() => {
     const sidebar = statusSidebar.current;
     if (!sidebar || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => {
+    const measure = () => {
       layout.current?.style.setProperty("--system-status-height", `${sidebar.getBoundingClientRect().height}px`);
-    });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
     observer.observe(sidebar);
     return () => observer.disconnect();
-  }, []);
+  }, [isDashboard]);
   useEffect(() => {
     if (location.pathname !== "/governance" || location.hash !== "#wallet-panel") return;
     const panel = document.getElementById("wallet-panel");
@@ -97,7 +100,9 @@ function AppContent() {
               ? configurationError ?? (deployment ? "Đang đọc API TV2 theo deployment đã cấu hình." : "Đang đọc API TV2; cấu hình RPC và địa chỉ contract để bật giao dịch ví.")
               : "Giao dịch với dữ liệu mô phỏng bị khóa."}</span>
           </div>
-          <div ref={layout} className={`app-route-layout${location.pathname === "/" ? " app-route-layout--dashboard dashboard" : ""}`}>
+          {wallet.account && deployment && wallet.chainId !== deployment.chainId && <p className="notice" role="alert">Ví đang ở sai mạng. Chuyển sang {deployment.chain.name} trong <NavLink to="/governance#wallet-panel">Quản lý ví</NavLink> trước khi gửi giao dịch.</p>}
+          {!isDashboard && !deployment && <p className="notice" role="status">Chưa cấu hình deployment; giao dịch on-chain chưa khả dụng.</p>}
+          <div ref={layout} className={`app-route-layout${isDashboard ? " app-route-layout--dashboard dashboard" : ""}`}>
           <div className="app-route-content">
           <Routes>
             <Route path="/" element={<DashboardPage />} />
@@ -109,7 +114,7 @@ function AppContent() {
             <Route path="*" element={<div className="panel"><h1>Không tìm thấy trang</h1><p>Đường dẫn này không tồn tại.</p><NavLink to="/">Về tổng quan</NavLink></div>} />
           </Routes>
           </div>
-          <aside ref={statusSidebar} className="app-status-sidebar side" aria-label="Trạng thái hệ thống"><ApiHealth /></aside>
+          {isDashboard && <aside ref={statusSidebar} className="app-status-sidebar side" aria-label="Trạng thái hệ thống"><ApiHealth /></aside>}
           </div>
           <footer className="editorial-footer"><strong>DAO Budget Simulator</strong><span>Giao diện đang phát triển{deployment ? ` · ${deployment.chain.name}` : apiBaseUrl ? " · API · Chỉ đọc" : ""}</span></footer>
         </main>

@@ -47,6 +47,17 @@ snapshot. Phân bố dùng toàn bộ danh sách đã xác thực, không chỉ 
 Biểu đồ biến động ngân sách, nạp BUD, địa chỉ Treasury và lịch sử dòng tiền có
 phân trang nằm tại `/treasury`.
 
+Chỉ Tổng quan có sidebar Trạng thái hệ thống. Các route khác dùng toàn bộ chiều
+rộng shell; form tạo đề xuất được căn giữa, giới hạn 960px. Snapshot có hai kiểu
+hiển thị rõ ràng: `sidebar` trên Tổng quan, `wide` với bốn nhóm nhãn/giá trị trên
+danh sách, chi tiết và ngân quỹ (hai cột trên màn hình hẹp). Hash canonical,
+revision, block và chain/deployment vẫn đầy đủ trong DOM cho consumer QA07.
+
+Danh sách có sáu cột; ID nằm dưới tiêu đề và nút sao chép dùng chuỗi ID đầy đủ.
+Ngày và giờ hạn bỏ phiếu tách hai dòng, giữ locale vi-VN và múi giờ trình duyệt.
+Trên điện thoại, mỗi hàng chuyển thành thẻ có đủ trường; tìm kiếm, lọc và phân
+trang vẫn dùng toàn bộ tập dữ liệu đã xác thực, 20 đề xuất mỗi trang.
+
 Loader kiểm tra chain/deployment, H/hash/revision, tính đầy đủ của phân trang và
 không trùng ID. Số tiền và ID giữ dạng chuỗi/BigInt, không làm mất wei.
 Fixture không cho phép ký. Phản hồi API 409/503 thu hồi phiên ghi ngay cả khi body

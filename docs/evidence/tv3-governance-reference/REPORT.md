@@ -112,4 +112,8 @@ Additional actual interaction screenshots:
 
 Preview alias: https://deploy-preview-69--dao-budget-simulator.netlify.app/
 
+**Preview publication is blocked, not accepted as updated.** After normal push of implementation commit `8b0e855adec0e8879a9f708302f09cc9433bafc7`, the public Netlify deployment list still contained only the prior PR69 deployment `6b103da40d39764267a85956` at `1d4e078a6f2641f73380465459037b69677329b0`. The preview HTML still referenced the prior Treasury asset bundle. There was no Netlify status or deployment entry for the implementation SHA, despite completed GitHub checks.
+
+The available environment has no Netlify authentication token, Netlify CLI or authenticated browser relay. Read-only Netlify API and preview checks were possible, but publishing/retrying that preview was not reachable with available credentials. The existing alias above must not be presented as the redesigned Governance preview until an authorized Netlify deployment publishes this branch. No production deployment or deployment-configuration change was attempted. See the PR delivery comment for the latest publication status.
+
 Use the application's Quản trị navigation. The existing Netlify deep-link fallback limitation was already present; deployment configuration was deliberately not changed. Real injected-wallet, RPC/deployment and Sepolia acceptance still require human/environment review; mock evidence does not claim them. Existing wallet lint warnings and the large production-chunk warning remain outside this redesign. PR69 remains open for visual acceptance and independent technical review; no production deployment, self-approval or merge is requested.

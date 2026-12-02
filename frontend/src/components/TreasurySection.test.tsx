@@ -5,7 +5,7 @@ import type { Root } from "react-dom/client";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import TreasurySection from "./TreasurySection";
-import DashboardPage from "../pages/DashboardPage";
+import TreasuryPage from "../pages/TreasuryPage";
 import type { FixtureContext, ProposalCollection } from "../data/proposals";
 import { ApiError, type Summary } from "../data/api";
 import type * as Api from "../data/api";
@@ -111,6 +111,44 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
+describe("Treasury history pagination", () => {
+  it("keeps the complete history accessible through bounded page controls", async () => {
+    const transfers: Api.Transfer[] = Array.from({ length: 23 }, (_, index) => ({
+      from: state.account, to: state.deployment.treasury, amount: "1000000000000000000",
+      direction: index === 0 ? "self" : index === 1 ? "out" : "in",
+      transactionHash: `0x${index.toString(16).padStart(64, "0")}`,
+      transactionIndex: "0", logIndex: "0", blockNumber: String(100 - index), proposalId: null,
+    }));
+    state.loadTransfers.mockResolvedValue(transfers);
+    await act(async () => { root.render(<MemoryRouter><TreasuryPage /></MemoryRouter>); });
+    const rows = () => [...container.querySelectorAll<HTMLTableRowElement>(".explorer-transfer-table tbody tr")];
+    const pagination = container.querySelector('[aria-label="Phân trang lịch sử"]')!;
+    expect(rows()).toHaveLength(10);
+    expect(rows()[0].textContent).toContain("Chuyển nội bộ");
+    expect(rows()[1].textContent).toContain("Chi");
+    expect(rows()[2].textContent).toContain("Nạp");
+    expect(button("Trước").disabled).toBe(true);
+    expect(button("Sau").disabled).toBe(false);
+    expect(pagination.textContent).toContain("1 / 3");
+    const seen = rows().map((row) => row.cells[2].textContent);
+    await act(async () => button("Sau").click());
+    expect(rows()).toHaveLength(10);
+    expect(pagination.textContent).toContain("2 / 3");
+    expect(button("Trước").disabled).toBe(false);
+    seen.push(...rows().map((row) => row.cells[2].textContent));
+    await act(async () => button("Sau").click());
+    expect(rows()).toHaveLength(3);
+    expect(pagination.textContent).toContain("3 / 3");
+    expect(button("Sau").disabled).toBe(true);
+    seen.push(...rows().map((row) => row.cells[2].textContent));
+    expect(seen).toEqual(transfers.map((transfer) => `Block ${transfer.blockNumber}`));
+    await act(async () => button("Trước").click());
+    expect(pagination.textContent).toContain("2 / 3");
+    expect(rows()[0].cells[2].textContent).toBe("Block 90");
+    expect(container.querySelector('[aria-label="Cuộn bảng Transfer BUD"]')?.getAttribute("tabindex")).toBe("0");
+  });
+});
+
 describe("Treasury receipt lifecycle", () => {
   it("rounds the summary without rounding a fractional deposit or its receipt", async () => {
     const raw = 60999999999999999999n;
@@ -154,7 +192,7 @@ describe("Treasury receipt lifecycle", () => {
 
   it("keeps a confirmed deposit visible when the automatic proposal refresh fails, then recovers", async () => {
     state.loadProposals.mockResolvedValueOnce(collection).mockRejectedValueOnce(new Error("Publication unavailable"));
-    await act(async () => { root.render(<MemoryRouter><DashboardPage /></MemoryRouter>); });
+    await act(async () => { root.render(<MemoryRouter><TreasuryPage /></MemoryRouter>); });
     await deposit();
     expect(container.textContent).toContain("Publication unavailable");
     expect(container.textContent).toContain("Giao dịch đã được xác nhận.");
@@ -176,7 +214,7 @@ describe("Treasury receipt lifecycle", () => {
     { status: 503, code: "SNAPSHOT_NOT_READY" },
   ])("retains a confirmed deposit but blocks stale signing after collection refresh $status until canonical recovery", async ({ status, code }) => {
     state.loadProposals.mockResolvedValueOnce(collection).mockRejectedValueOnce(new ApiError(status, code, "Snapshot unavailable"));
-    await act(async () => { root.render(<MemoryRouter><DashboardPage /></MemoryRouter>); });
+    await act(async () => { root.render(<MemoryRouter><TreasuryPage /></MemoryRouter>); });
     const input = container.querySelector<HTMLInputElement>("#deposit-amount")!;
     await deposit();
     expect(container.textContent).toContain(`${code}: Snapshot unavailable`);

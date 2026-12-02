@@ -41,6 +41,12 @@ unforked chain 31337 còn rỗng. Manifest này chưa tự đăng ký metadata A
 | `/treasury` | Số dư/dòng tiền cùng snapshot và chuyển BUD khi có ví hợp lệ. |
 | `/governance` | GOV balance, quyền biểu quyết và ủy quyền. |
 
+Tổng quan giữ số dư/dòng tiền tổng hợp, KPI, đề xuất gần đây, phân bố đủ bảy trạng
+thái Governor và biểu đồ biến động ngân sách tại cùng snapshot. Phân bố dùng
+toàn bộ danh sách đã xác thực, không chỉ năm đề xuất gần đây; Ready thuộc Queued.
+Nạp BUD, địa chỉ Treasury và lịch sử dòng tiền có phân trang nằm tại `/treasury`,
+truy cập bằng liên kết “Xem chi tiết ngân quỹ →” trên biểu đồ.
+
 Loader kiểm tra chain/deployment, H/hash/revision, tính đầy đủ của phân trang và
 không trùng ID. Số tiền và ID giữ dạng chuỗi/BigInt, không làm mất wei.
 Fixture không cho phép ký. Phản hồi API 409/503 thu hồi phiên ghi ngay cả khi body

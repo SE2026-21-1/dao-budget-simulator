@@ -1,0 +1,680 @@
+{
+  "kind": "Actual React UI, BE01 synthetic fixture; fresh owned Chromium profile; no wallet injection, RPC, signing or backend live verification",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+  "font": {
+    "fonts": [
+      {
+        "familyName": "Inter Variable",
+        "postScriptName": "InterVariable",
+        "isCustomFont": true,
+        "glyphCount": 26
+      }
+    ]
+  },
+  "overview": [
+    {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "width": 1366,
+      "documentWidth": 1351,
+      "recent": {
+        "left": 28,
+        "right": 1015,
+        "top": 468.984375,
+        "bottom": 874.375,
+        "width": 987,
+        "height": 405.390625
+      },
+      "distribution": {
+        "left": 28,
+        "right": 1015,
+        "top": 892.375,
+        "bottom": 1302.15625,
+        "width": 987,
+        "height": 409.78125
+      },
+      "trend": {
+        "left": 28,
+        "right": 1323,
+        "top": 1320.15625,
+        "bottom": 1587.640625,
+        "width": 1295,
+        "height": 267.484375
+      },
+      "status": {
+        "left": 1033,
+        "right": 1323,
+        "top": 218.390625,
+        "bottom": 540.8125,
+        "width": 290,
+        "height": 322.421875
+      },
+      "snapshot": {
+        "left": 1033,
+        "right": 1323,
+        "top": 558.8125,
+        "bottom": 850.0625,
+        "width": 290,
+        "height": 291.25
+      },
+      "chart": {
+        "left": 101.21875,
+        "right": 311.21875,
+        "top": 1006.609375,
+        "bottom": 1216.609375,
+        "width": 210,
+        "height": 210
+      },
+      "legend": {
+        "left": 386.453125,
+        "right": 993,
+        "top": 980.46875,
+        "bottom": 1242.765625,
+        "width": 606.546875,
+        "height": 262.296875
+      },
+      "gridColumns": "312.453px 606.547px",
+      "total": "45",
+      "states": [
+        [
+          "Chờ bỏ phiếu (Pending)",
+          "7",
+          "15,6%"
+        ],
+        [
+          "Đang bỏ phiếu (Active)",
+          "7",
+          "15,6%"
+        ],
+        [
+          "Đã thông qua (Succeeded)",
+          "6",
+          "13,3%"
+        ],
+        [
+          "Đã xếp hàng (Queued)",
+          "6",
+          "13,3%"
+        ],
+        [
+          "Đã thực thi (Executed)",
+          "7",
+          "15,6%"
+        ],
+        [
+          "Không thông qua (Defeated)",
+          "6",
+          "13,3%"
+        ],
+        [
+          "Đã hủy (Canceled)",
+          "6",
+          "13,3%"
+        ]
+      ],
+      "walletPanels": 1,
+      "depositControls": 0,
+      "recentRows": 5
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "width": 1440,
+      "documentWidth": 1425,
+      "recent": {
+        "left": 40,
+        "right": 1053.65625,
+        "top": 475.296875,
+        "bottom": 880.6875,
+        "width": 1013.65625,
+        "height": 405.390625
+      },
+      "distribution": {
+        "left": 40,
+        "right": 1053.65625,
+        "top": 902.6875,
+        "bottom": 1312.46875,
+        "width": 1013.65625,
+        "height": 409.78125
+      },
+      "trend": {
+        "left": 40,
+        "right": 1385,
+        "top": 1334.46875,
+        "bottom": 1601.953125,
+        "width": 1345,
+        "height": 267.484375
+      },
+      "status": {
+        "left": 1075.65625,
+        "right": 1385,
+        "top": 218.390625,
+        "bottom": 543.8125,
+        "width": 309.34375,
+        "height": 325.421875
+      },
+      "snapshot": {
+        "left": 1075.65625,
+        "right": 1385,
+        "top": 565.8125,
+        "bottom": 860.0625,
+        "width": 309.34375,
+        "height": 294.25
+      },
+      "chart": {
+        "left": 117.75,
+        "right": 327.75,
+        "top": 1016.921875,
+        "bottom": 1226.921875,
+        "width": 210,
+        "height": 210
+      },
+      "legend": {
+        "left": 407.515625,
+        "right": 1031.65625,
+        "top": 990.78125,
+        "bottom": 1253.078125,
+        "width": 624.140625,
+        "height": 262.296875
+      },
+      "gridColumns": "321.516px 624.141px",
+      "total": "45",
+      "states": [
+        [
+          "Chờ bỏ phiếu (Pending)",
+          "7",
+          "15,6%"
+        ],
+        [
+          "Đang bỏ phiếu (Active)",
+          "7",
+          "15,6%"
+        ],
+        [
+          "Đã thông qua (Succeeded)",
+          "6",
+          "13,3%"
+        ],
+        [
+          "Đã xếp hàng (Queued)",
+          "6",
+          "13,3%"
+        ],
+        [
+          "Đã thực thi (Executed)",
+          "7",
+          "15,6%"
+        ],
+        [
+          "Không thông qua (Defeated)",
+          "6",
+          "13,3%"
+        ],
+        [
+          "Đã hủy (Canceled)",
+          "6",
+          "13,3%"
+        ]
+      ],
+      "walletPanels": 1,
+      "depositControls": 0,
+      "recentRows": 5
+    },
+    {
+      "viewport": {
+        "width": 1650,
+        "height": 928
+      },
+      "width": 1650,
+      "documentWidth": 1635,
+      "recent": {
+        "left": 52.5,
+        "right": 1208.609375,
+        "top": 478.375,
+        "bottom": 883.765625,
+        "width": 1156.109375,
+        "height": 405.390625
+      },
+      "distribution": {
+        "left": 52.5,
+        "right": 1208.609375,
+        "top": 905.765625,
+        "bottom": 1315.546875,
+        "width": 1156.109375,
+        "height": 409.78125
+      },
+      "trend": {
+        "left": 52.5,
+        "right": 1582.5,
+        "top": 1337.546875,
+        "bottom": 1605.03125,
+        "width": 1530,
+        "height": 267.484375
+      },
+      "status": {
+        "left": 1230.609375,
+        "right": 1582.5,
+        "top": 218.390625,
+        "bottom": 528.421875,
+        "width": 351.890625,
+        "height": 310.03125
+      },
+      "snapshot": {
+        "left": 1230.609375,
+        "right": 1582.5,
+        "top": 550.421875,
+        "bottom": 844.671875,
+        "width": 351.890625,
+        "height": 294.25
+      },
+      "chart": {
+        "left": 154.46875,
+        "right": 364.46875,
+        "top": 1020,
+        "bottom": 1230,
+        "width": 210,
+        "height": 210
+      },
+      "legend": {
+        "left": 468.453125,
+        "right": 1186.609375,
+        "top": 993.859375,
+        "bottom": 1256.15625,
+        "width": 718.15625,
+        "height": 262.296875
+      },
+      "gridColumns": "369.953px 718.156px",
+      "total": "45",
+      "states": [
+        [
+          "Chờ bỏ phiếu (Pending)",
+          "7",
+          "15,6%"
+        ],
+        [
+          "Đang bỏ phiếu (Active)",
+          "7",
+          "15,6%"
+        ],
+        [
+          "Đã thông qua (Succeeded)",
+          "6",
+          "13,3%"
+        ],
+        [
+          "Đã xếp hàng (Queued)",
+          "6",
+          "13,3%"
+        ],
+        [
+          "Đã thực thi (Executed)",
+          "7",
+          "15,6%"
+        ],
+        [
+          "Không thông qua (Defeated)",
+          "6",
+          "13,3%"
+        ],
+        [
+          "Đã hủy (Canceled)",
+          "6",
+          "13,3%"
+        ]
+      ],
+      "walletPanels": 1,
+      "depositControls": 0,
+      "recentRows": 5
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "documentWidth": 1905,
+      "recent": {
+        "left": 187.5,
+        "right": 1343.609375,
+        "top": 478.375,
+        "bottom": 883.765625,
+        "width": 1156.109375,
+        "height": 405.390625
+      },
+      "distribution": {
+        "left": 187.5,
+        "right": 1343.609375,
+        "top": 905.765625,
+        "bottom": 1315.546875,
+        "width": 1156.109375,
+        "height": 409.78125
+      },
+      "trend": {
+        "left": 187.5,
+        "right": 1717.5,
+        "top": 1337.546875,
+        "bottom": 1605.03125,
+        "width": 1530,
+        "height": 267.484375
+      },
+      "status": {
+        "left": 1365.609375,
+        "right": 1717.5,
+        "top": 218.390625,
+        "bottom": 528.421875,
+        "width": 351.890625,
+        "height": 310.03125
+      },
+      "snapshot": {
+        "left": 1365.609375,
+        "right": 1717.5,
+        "top": 550.421875,
+        "bottom": 844.671875,
+        "width": 351.890625,
+        "height": 294.25
+      },
+      "chart": {
+        "left": 289.46875,
+        "right": 499.46875,
+        "top": 1020,
+        "bottom": 1230,
+        "width": 210,
+        "height": 210
+      },
+      "legend": {
+        "left": 603.453125,
+        "right": 1321.609375,
+        "top": 993.859375,
+        "bottom": 1256.15625,
+        "width": 718.15625,
+        "height": 262.296875
+      },
+      "gridColumns": "369.953px 718.156px",
+      "total": "45",
+      "states": [
+        [
+          "Chờ bỏ phiếu (Pending)",
+          "7",
+          "15,6%"
+        ],
+        [
+          "Đang bỏ phiếu (Active)",
+          "7",
+          "15,6%"
+        ],
+        [
+          "Đã thông qua (Succeeded)",
+          "6",
+          "13,3%"
+        ],
+        [
+          "Đã xếp hàng (Queued)",
+          "6",
+          "13,3%"
+        ],
+        [
+          "Đã thực thi (Executed)",
+          "7",
+          "15,6%"
+        ],
+        [
+          "Không thông qua (Defeated)",
+          "6",
+          "13,3%"
+        ],
+        [
+          "Đã hủy (Canceled)",
+          "6",
+          "13,3%"
+        ]
+      ],
+      "walletPanels": 1,
+      "depositControls": 0,
+      "recentRows": 5
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "documentWidth": 375,
+      "recent": {
+        "left": 14,
+        "right": 361,
+        "top": 735.484375,
+        "bottom": 1165.96875,
+        "width": 347,
+        "height": 430.484375
+      },
+      "distribution": {
+        "left": 14,
+        "right": 361,
+        "top": 1183.96875,
+        "bottom": 1790.390625,
+        "width": 347,
+        "height": 606.421875
+      },
+      "trend": {
+        "left": 14,
+        "right": 361,
+        "top": 1808.390625,
+        "bottom": 2120.8125,
+        "width": 347,
+        "height": 312.421875
+      },
+      "status": {
+        "left": 14,
+        "right": 361,
+        "top": 2138.8125,
+        "bottom": 2447.09375,
+        "width": 347,
+        "height": 308.28125
+      },
+      "snapshot": {
+        "left": 14,
+        "right": 361,
+        "top": 2465.09375,
+        "bottom": 2757.59375,
+        "width": 347,
+        "height": 292.5
+      },
+      "chart": {
+        "left": 101.5,
+        "right": 273.5,
+        "top": 1264.3125,
+        "bottom": 1436.3125,
+        "width": 172,
+        "height": 172
+      },
+      "legend": {
+        "left": 31,
+        "right": 344,
+        "top": 1452.3125,
+        "bottom": 1714.609375,
+        "width": 313,
+        "height": 262.296875
+      },
+      "gridColumns": "313px",
+      "total": "45",
+      "states": [
+        [
+          "Chờ bỏ phiếu (Pending)",
+          "7",
+          "15,6%"
+        ],
+        [
+          "Đang bỏ phiếu (Active)",
+          "7",
+          "15,6%"
+        ],
+        [
+          "Đã thông qua (Succeeded)",
+          "6",
+          "13,3%"
+        ],
+        [
+          "Đã xếp hàng (Queued)",
+          "6",
+          "13,3%"
+        ],
+        [
+          "Đã thực thi (Executed)",
+          "7",
+          "15,6%"
+        ],
+        [
+          "Không thông qua (Defeated)",
+          "6",
+          "13,3%"
+        ],
+        [
+          "Đã hủy (Canceled)",
+          "6",
+          "13,3%"
+        ]
+      ],
+      "walletPanels": 1,
+      "depositControls": 0,
+      "recentRows": 5
+    }
+  ],
+  "treasury": [
+    {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "width": 1366,
+      "documentWidth": 1351,
+      "stats": 1,
+      "contract": "Địa chỉ Treasury0x1111111111111111111111111111111111111111",
+      "trendCharts": 1,
+      "depositInputs": 1,
+      "depositDisabled": true,
+      "historyRows": 10,
+      "pagination": "Trước\n1 / 3\nSau",
+      "walletPanels": 1
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "width": 1440,
+      "documentWidth": 1425,
+      "stats": 1,
+      "contract": "Địa chỉ Treasury0x1111111111111111111111111111111111111111",
+      "trendCharts": 1,
+      "depositInputs": 1,
+      "depositDisabled": true,
+      "historyRows": 10,
+      "pagination": "Trước\n1 / 3\nSau",
+      "walletPanels": 1
+    },
+    {
+      "viewport": {
+        "width": 1650,
+        "height": 928
+      },
+      "width": 1650,
+      "documentWidth": 1635,
+      "stats": 1,
+      "contract": "Địa chỉ Treasury0x1111111111111111111111111111111111111111",
+      "trendCharts": 1,
+      "depositInputs": 1,
+      "depositDisabled": true,
+      "historyRows": 10,
+      "pagination": "Trước\n1 / 3\nSau",
+      "walletPanels": 1
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "documentWidth": 1905,
+      "stats": 1,
+      "contract": "Địa chỉ Treasury0x1111111111111111111111111111111111111111",
+      "trendCharts": 1,
+      "depositInputs": 1,
+      "depositDisabled": true,
+      "historyRows": 10,
+      "pagination": "Trước\n1 / 3\nSau",
+      "walletPanels": 1
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "documentWidth": 375,
+      "stats": 1,
+      "contract": "Địa chỉ Treasury0x1111111111111111111111111111111111111111",
+      "trendCharts": 1,
+      "depositInputs": 1,
+      "depositDisabled": true,
+      "historyRows": 10,
+      "pagination": "Trước\n1 / 3\nSau",
+      "walletPanels": 1
+    }
+  ],
+  "sameWallet": true,
+  "pagination": {
+    "pages": [
+      {
+        "page": "1 / 3",
+        "rows": [
+          "Chuyển nội bộ0,5 BUDBlock 89990x3135fefb…0x3135fefbec4b5e7ffa5f622c0dbb75065dfbbfb51ff087e111f64e80c6a2c3ca",
+          "Nạp0 BUDBlock 89980x7a3bd971…0x7a3bd9714c9777d8449109abcef3cec701956ab3ebe35606f2d94ea757a9e833",
+          "Chi1.000 BUDBlock 89770x4c14efe7…0x4c14efe7841cd9d227985af8bf936a8594e97ae56382669eb17891f30fcf15cb",
+          "Chi27,125 BUDBlock 89760xeae2da96…0xeae2da96746de635832a6365e5faf1f8944f3a7d4bcd3f91439f29a3825e6cb5",
+          "Chi34 BUDBlock 89750x57833e96…0x57833e969c456cc3b92b7f8bc0ac0fbeb7be6cf0fc0da55edc0ea9a777ff64b0",
+          "Chi41 BUDBlock 89740xacaf78f3…0xacaf78f3919522f2dd3d65ba8f574552a8b03114c8f283886da7091c52d9a5f3",
+          "Chi48,125 BUDBlock 89730x00927417…0x009274173ef2dc1186f495b2e281707a660d1c4dbe66bba3b543fdfbbe0980bb",
+          "Chi55 BUDBlock 89720x7664c9e3…0x7664c9e33da3fe8aab2a8c70c49c7bccb35cdcc836ed07658d08e70ce0b2288c",
+          "Chi62 BUDBlock 89710xa434998f…0xa434998f3e820c9e32c588be675da0cc047dcfefddb12d35b190625f7fcca665",
+          "Nạp100,125 BUDBlock 89150x2c8dbafd…0x2c8dbafdb3d8d487707fb968ceb7b79b555f628a6175187805a0e18999441408"
+        ]
+      },
+      {
+        "page": "2 / 3",
+        "rows": [
+          "Nạp100,125 BUDBlock 89140xb3813bfc…0xb3813bfc1c5426d7442eb6efd18352e1f2900cec74d6c3f364e16d19595e9918",
+          "Nạp100,125 BUDBlock 89130x51b04bce…0x51b04bce2b632701c9fc3a3319d6ef082acbecccd2e71e9d3707c29c6b864ff5",
+          "Nạp100,125 BUDBlock 89120x956ec2a2…0x956ec2a2d4bb8a73e2fdbd067ae24a6cee6c0d5c97aa1198802ad31a6d0ae50e",
+          "Nạp100,125 BUDBlock 89110xea377a77…0xea377a77751b647566771e3e0c83ff3b7144640bf7bbd3fe16a8a6d0ab60c5a6",
+          "Nạp100,125 BUDBlock 89100xc94390a9…0xc94390a98b64b30312e11bd54e63c687d453218be14625eda1712493fc7efee9",
+          "Nạp100,125 BUDBlock 89090x77ec1172…0x77ec117207608cacc5c14c350f9bbd9afc685478f1e32e9ecac4dbb9d82d1cb6",
+          "Nạp100,125 BUDBlock 89080x5a46cff1…0x5a46cff1a63c53b83ebd76099e5a33300b1f69da38bce0f7cd65b9a2ef06542f",
+          "Nạp100,125 BUDBlock 89070xdcf067ba…0xdcf067ba44e3d31145bb79bac0c975db70fadf97e08f137b6b5dc90b4c5e9ace",
+          "Nạp100,125 BUDBlock 89060x00169760…0x0016976022bafeba438c2d1277b2befb0456bcc3ed52f9353285de3c6777bb17",
+          "Nạp100,125 BUDBlock 89050xc239e817…0xc239e817cd90588841e1f7471d3538fae731ba59c999b86c1b1e6067c1453e5a"
+        ]
+      },
+      {
+        "page": "3 / 3",
+        "rows": [
+          "Nạp100,125 BUDBlock 89040x3a085d98…0x3a085d98c2c309943738e34e1be6df4929418ff23c6bd37d380c6e1ac9d768e8",
+          "Nạp100,125 BUDBlock 89030x261e105b…0x261e105bfcf85dac5d00d488315e9caed8f12aa4b7b16906f3cd60af049cce9a",
+          "Nạp100,125 BUDBlock 89020x4c7d68a4…0x4c7d68a4fc25da23af7682daa50c12e22925f243f4823a0ecf92803913089279",
+          "Nạp100,125 BUDBlock 89010x5f5495bc…0x5f5495bc5a0fc88afbe8a540418b128325dc2f1c082ee85ec6718a564d1889f3",
+          "Nạp100,125 BUDBlock 89000x9c9abbbc…0x9c9abbbc0b40e5d41e54b285f8772fe18e620ad81fc55b8de88f5d15b89d1e65",
+          "Nạp100,125 BUDBlock 88990x30ad7e3e…0x30ad7e3ea2193877a8156b9000b5024953affc4fc5dfe56f16c02dabd54f1b99",
+          "Nạp100,125 BUDBlock 88980xb64ff3c5…0xb64ff3c506dc31a928c7a055c0faf2309582b484345a3e86dfe13288ba31c334",
+          "Nạp100,125 BUDBlock 88970x1b04f1b7…0x1b04f1b707329aaddfd885e27ac43850ff503265d20350e4eacd11d304acc826",
+          "Nạp10.000 BUDBlock 88960x6470f367…0x6470f367285612476c3546cc1acb4898aaf13df44ef173af0d0b5689ca79a6cc"
+        ]
+      }
+    ],
+    "lastDisabled": true,
+    "previous": "2 / 3"
+  },
+  "errors": []
+}

@@ -4,28 +4,11 @@ import { deployment, transactionUrl } from "../chain/config";
 import { useWallet, sendTokenTransaction, walletSession } from "../chain/wallet";
 import { useTransaction } from "../chain/useTransaction";
 import { assertWritable, parseBUD, verifyDeployment, verifyTokenOutcome } from "../chain/transactions";
-import { formatBUD } from "../data/formatBUD";
+import TreasuryTrend from "./TreasuryTrend";
 import TokenAmount from "./TokenAmount";
 import { loadTreasurySnapshot, type Summary, type Transfer } from "../data/api";
 import type { FixtureContext } from "../data/proposals";
 import TransactionStatus from "./TransactionStatus";
-
-function balancePath(balance: string, transfers: Transfer[]) {
-  const ordered = [...transfers].sort((a, b) => BigInt(a.blockNumber) === BigInt(b.blockNumber)
-    ? Number(BigInt(b.logIndex) - BigInt(a.logIndex)) : BigInt(a.blockNumber) > BigInt(b.blockNumber) ? -1 : 1);
-  let value = BigInt(balance);
-  const history = [value];
-  for (const transfer of ordered) {
-    if (transfer.direction === "in") value -= BigInt(transfer.amount);
-    if (transfer.direction === "out") value += BigInt(transfer.amount);
-    history.push(value);
-  }
-  history.reverse();
-  const low = history.reduce((a, b) => a < b ? a : b);
-  const high = history.reduce((a, b) => a > b ? a : b);
-  const span = high - low || 1n;
-  return history.map((amount, index) => `${(index * 100 / Math.max(1, history.length - 1)).toFixed(2)},${(84 - Number((amount - low) * 68n / span)).toFixed(2)}`).join(" ");
-}
 
 export default function TreasurySection({ context, snapshotSignal, onConfirmed, onSnapshotError }: { context: FixtureContext; snapshotSignal: AbortSignal; onConfirmed: () => void; onSnapshotError: (error: unknown) => void }) {
   const wallet = useWallet();
@@ -74,7 +57,7 @@ export default function TreasurySection({ context, snapshotSignal, onConfirmed, 
       {context.sync?.status === "lagging" && <p className="notice">Indexer đang đồng bộ chậm; số liệu có thể cũ.</p>}
       <dl className="treasury-contract explorer-definition-list"><div><dt>Địa chỉ Treasury</dt><dd><code title={summary.treasury.address}>{summary.treasury.address}</code></dd></div></dl>
       <div className="treasury-stats"><div><span>Số dư</span><strong><TokenAmount rawAmount={summary.treasury.balance} /></strong></div><div><span>Tổng vào</span><strong><TokenAmount rawAmount={summary.treasury.totalIn} /></strong></div><div><span>Tổng ra</span><strong><TokenAmount rawAmount={summary.treasury.totalOut} /></strong></div></div>
-      {transfers.length > 0 && <div className="treasury-trend"><div><h3>Biến động ngân sách</h3><p>Số dư dựng lại từ {transfers.length} Transfer BUD, kết thúc tại block {context.asOfBlock}.</p></div><svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={`Biến động số dư Treasury, hiện tại ${formatBUD(summary.treasury.balance)}`}><line x1="0" y1="84" x2="100" y2="84" stroke="#dce6de" strokeWidth=".6" /><line x1="0" y1="50" x2="100" y2="50" stroke="#e6ece8" strokeWidth=".6" /><polyline fill="none" stroke="#087f5b" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" points={balancePath(summary.treasury.balance, transfers)} /></svg></div>}
+      {transfers.length > 0 && <TreasuryTrend context={context} summary={summary} transfers={transfers} />}
       <div className="treasury-deposit">
         <h3>Nạp BUD vào quỹ</h3><p id="deposit-amount-help">Ví gửi BUD trực tiếp tới Treasury. Sau receipt, giao diện tải snapshot mới nhất đã xuất bản; nếu indexer chưa bắt kịp, bấm Tải dữ liệu mới nhất sau khi index.</p>
         <div className="action-row"><label className="field-label" htmlFor="deposit-amount">Số BUD</label><input id="deposit-amount" className="field-control" aria-describedby="deposit-amount-help" inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="100" /><button type="button" className="button-primary" disabled={snapshotSignal.aborted || context.sync?.status === "not_ready" || transaction.busy || context.dataKind !== "chain" || !deployment || !wallet.account || wallet.chainId !== deployment.chainId} onClick={() => void deposit()}>Nạp quỹ</button></div>

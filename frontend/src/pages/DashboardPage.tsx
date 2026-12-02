@@ -4,20 +4,21 @@ import FixtureLoadState from "../components/FixtureLoadState";
 import TokenAmount from "../components/TokenAmount";
 import type { Proposal } from "../data/proposals";
 import { useProposalFixtures } from "../data/useProposalFixtures";
-import TreasurySection from "../components/TreasurySection";
+import TreasuryTrend from "../components/TreasuryTrend";
+import ProposalStatusDistribution from "../components/ProposalStatusDistribution";
 import SnapshotInfo from "../components/SnapshotInfo";
-import { loadSummary, type Summary } from "../data/api";
+import { loadTreasurySnapshot, type Summary, type Transfer } from "../data/api";
 import type { FixtureContext } from "../data/proposals";
 
 const shortId = (id: string) => `${id.slice(0, 8)}…${id.slice(-5)}`;
 
 function DashboardContent({ proposals, context, onSnapshotError }: { proposals: Proposal[]; context: FixtureContext; onSnapshotError: (error: unknown) => void }) {
   const asOfBlock = context.asOfBlock;
-  const [treasury, setTreasury] = useState<{ context: FixtureContext; summary?: Summary; error?: string }>();
+  const [treasury, setTreasury] = useState<{ context: FixtureContext; summary?: Summary; transfers?: Transfer[]; error?: string }>();
   useEffect(() => {
     const controller = new AbortController();
-    loadSummary(context, controller.signal).then(
-      (summary) => { if (!controller.signal.aborted) setTreasury({ context, summary }); },
+    loadTreasurySnapshot(context, controller.signal).then(
+      ({ summary, transfers }) => { if (!controller.signal.aborted) setTreasury({ context, summary, transfers }); },
       (cause: unknown) => { if (!controller.signal.aborted) { onSnapshotError(cause); setTreasury({ context, error: cause instanceof Error ? cause.message : "Không tải được số dư Treasury." }); } },
     );
     return () => controller.abort();
@@ -76,6 +77,12 @@ function DashboardContent({ proposals, context, onSnapshotError }: { proposals: 
           <td className="end"><Link className="editorial-table__detail" to={`/proposals/${proposal.proposalId}`} aria-label={`Chi tiết ${proposal.title || `đề xuất ${proposal.proposalId}`}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg></Link></td>
         </tr>)}</tbody></table></div>}
     </section>
+    <ProposalStatusDistribution proposals={proposals} context={context} />
+    {currentTreasury?.summary && currentTreasury.transfers ? <TreasuryTrend context={context} summary={currentTreasury.summary} transfers={currentTreasury.transfers} standalone /> :
+      <section className="dashboard-budget-trend card section" aria-label="Biến động ngân sách">
+        <header className="section-head"><h2 className="heading">Biến động ngân sách</h2><Link className="link" to="/treasury">Xem chi tiết ngân quỹ →</Link></header>
+        <p role={currentTreasury?.error ? "alert" : "status"}>{currentTreasury?.error ?? "Đang tải dữ liệu Treasury…"}</p>
+      </section>}
   </div>;
 }
 
@@ -91,11 +98,10 @@ export default function DashboardPage() {
     </div></header>
     {refreshing && <p className="dashboard-notice" role="status">Đang tải snapshot mới nhất; số liệu hiện tại vẫn ở block đã ghi.</p>}
     {refreshError && <p className="wallet-error dashboard-notice" role="alert">Không tải được snapshot mới: {refreshError}</p>}
+    {state.status === "success" && state.collection.context.sync?.status === "lagging" && <p className="notice dashboard-notice">Indexer đang đồng bộ chậm; số liệu có thể cũ.</p>}
+    {state.status === "success" && (snapshotSignal?.aborted || state.collection.context.sync?.status === "not_ready") && <p className="wallet-error dashboard-notice" role="alert">Snapshot không còn hợp lệ hoặc API chưa sẵn sàng. Tải snapshot canonical mới để cập nhật số liệu.</p>}
     {state.status === "success" && <div className="dashboard-snapshot"><SnapshotInfo context={state.collection.context} onRefresh={retry} /></div>}
-    {state.status === "success" ? <>
-      <DashboardContent proposals={state.collection.proposals} context={state.collection.context} onSnapshotError={invalidateSnapshot} />
-      <p className="muted amount-rounding-note">Số liệu hiển thị có thể được làm tròn.</p>
-      <div id="treasury" className="mt-8 dashboard-treasury"><TreasurySection context={state.collection.context} snapshotSignal={snapshotSignal!} onConfirmed={retry} onSnapshotError={invalidateSnapshot} /></div>
-    </> : <FixtureLoadState status={state.status} message={state.status === "error" ? state.message : undefined} retry={retry} simulateError={simulateError} />}
+    {state.status === "success" ? <DashboardContent proposals={state.collection.proposals} context={state.collection.context} onSnapshotError={invalidateSnapshot} /> :
+      <FixtureLoadState status={state.status} message={state.status === "error" ? state.message : undefined} retry={retry} simulateError={simulateError} />}
   </div>;
 }

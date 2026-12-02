@@ -226,13 +226,14 @@ html { font-size:15px; }
 .snapshot-info__metadata code { font:inherit; }
 .snapshot-info__hash { overflow-wrap:anywhere; }
 .snapshot-info__refresh { margin-top:16px; }
-.dashboard-treasury { grid-column:1 / -1; grid-row:4; margin-top:22px; }
+.proposal-distribution { grid-column:1; grid-row:4; margin-top:22px; }
+.dashboard-budget-trend { grid-column:1 / -1; grid-row:5; margin-top:22px; }
 .dashboard-notice { grid-column:1 / -1; }
 .explorer-wallet { margin-top:22px; }
 .editorial-footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; }
 @media(max-width:1390px) {
  .app-route-layout { grid-template-columns:minmax(0,1fr) 290px; column-gap:18px; }
- .recent-proposals-card,.dashboard-treasury { margin-top:18px; }
+ .recent-proposals-card,.proposal-distribution,.dashboard-budget-trend { margin-top:18px; }
  .dashboard-snapshot { margin-top:calc(81px + var(--system-status-height,310px) + 18px); }
 }
 @media(max-width:1160px) {
@@ -244,9 +245,8 @@ html { font-size:15px; }
 @media(max-width:800px) {
  .app-route-layout { grid-template-columns:minmax(0,1fr); }
  .dashboard-page-header { margin-bottom:16px; }
- .app-route-layout--dashboard .app-status-sidebar { grid-column:1; grid-row:4; margin-top:18px; }
- .dashboard-snapshot { grid-column:1; grid-row:5; margin-top:18px; }
- .dashboard-treasury { grid-row:6; }
+ .app-route-layout--dashboard .app-status-sidebar { grid-column:1; grid-row:6; margin-top:18px; }
+ .dashboard-snapshot { grid-column:1; grid-row:7; margin-top:18px; }
  .recent-proposals-card .heading { font-size:18px; }
  .recent-proposals-card .section-head p { margin-left:0; }
  .recent-proposals-card table { min-width:570px; }
@@ -310,4 +310,37 @@ html { font-size:15px; }
 @media(min-width:1391px) {
  .header-inner:has(.wallet-account-menu__trigger) .editorial-brand { flex-shrink:0; }
  .header-inner:has(.wallet-account-menu__trigger) .nav { font-size:clamp(13px,calc(1vw - 1px),14px); padding-inline:clamp(7px,calc(4vw - 49px),11px); }
+}
+
+/* Scoped proposal distribution from the supplied PR69 component reference. */
+.proposal-distribution { min-width:0; padding:20px 21px 17px; }
+.proposal-distribution .distribution-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:18px; }
+.proposal-distribution .distribution-heading { display:flex; align-items:center; gap:10px; margin:0; font-size:21px; letter-spacing:-.5px; font-weight:700; line-height:1.25; }
+.proposal-distribution .distribution-heading svg { width:22px; height:22px; flex:none; fill:none; stroke:var(--green); stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.proposal-distribution .distribution-sub { margin:4px 0 0 32px; color:var(--secondary); font-size:13px; }
+.proposal-distribution .distribution-body { display:grid; grid-template-columns:minmax(160px,.85fr) minmax(0,1.65fr); align-items:center; gap:24px; }
+.proposal-distribution .distribution-chart { width:100%; max-width:210px; aspect-ratio:1; display:block; margin:auto; overflow:visible; }
+.proposal-distribution .distribution-total { fill:var(--ink); font-size:32px; font-weight:750; letter-spacing:-1px; }
+.proposal-distribution .distribution-unit { fill:var(--muted); font-size:12px; }
+.proposal-distribution .distribution-legend { width:100%; border-collapse:collapse; table-layout:fixed; font-size:13px; color:var(--secondary); }
+.proposal-distribution .distribution-legend th { background:transparent; border-radius:0; font-size:12px; font-weight:600; color:var(--muted); text-align:left; padding:0 0 8px; }
+.proposal-distribution .distribution-legend td { height:auto; padding:7px 0; border-top:1px solid var(--line); border-bottom:0; vertical-align:middle; }
+.proposal-distribution .distribution-legend th:nth-child(2),.proposal-distribution .distribution-legend td:nth-child(2) { text-align:right; width:64px; }
+.proposal-distribution .distribution-legend th:last-child,.proposal-distribution .distribution-legend td:last-child { text-align:right; width:66px; }
+.proposal-distribution .distribution-label { display:flex; align-items:center; gap:9px; min-width:0; line-height:1.35; }
+.proposal-distribution .distribution-state { color:var(--muted); font-size:11px; }
+.proposal-distribution .distribution-dot { width:9px; height:9px; border-radius:50%; flex:none; background:var(--state-color); }
+.proposal-distribution .distribution-count { font-weight:650; color:var(--ink); font-variant-numeric:tabular-nums; }
+.proposal-distribution .distribution-percent { font-variant-numeric:tabular-nums; }
+.proposal-distribution .distribution-foot { font-size:12px; color:var(--muted); margin:12px 0 0; padding-top:11px; border-top:1px solid var(--line); }
+.dashboard-budget-trend .section-head { flex-wrap:wrap; }
+.dashboard-budget-trend .treasury-trend { padding:0; margin:0; border:0; }
+@media(max-width:540px) {
+ .proposal-distribution { padding:16px; }
+ .proposal-distribution .distribution-heading { font-size:18px; }
+ .proposal-distribution .distribution-sub { margin-left:0; }
+ .proposal-distribution .distribution-body { grid-template-columns:1fr; gap:16px; }
+ .proposal-distribution .distribution-chart { max-width:172px; }
+ .proposal-distribution .distribution-legend th:nth-child(2),.proposal-distribution .distribution-legend td:nth-child(2) { width:58px; }
+ .proposal-distribution .distribution-legend th:last-child,.proposal-distribution .distribution-legend td:last-child { width:60px; }
 }

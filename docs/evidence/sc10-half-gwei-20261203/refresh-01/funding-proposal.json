@@ -1,0 +1,186 @@
+{
+  "format": "dao-budget-sepolia-native-funding-v1",
+  "status": "PROPOSED_UNSIGNED_NOT_AUTHORIZED",
+  "deploymentSource": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "accountsSha256": "edfcd6e5de9d3368fd5e07190b4f47639829656e329da4e03fe604df19a9c87d",
+  "owner": "dung0611",
+  "chainId": "11155111",
+  "endpoint": "https://ethereum-sepolia-rpc.publicnode.com",
+  "feeCapWei": "500000000",
+  "totalFundingOutflowCapWei": "2785363000000000",
+  "preserveDeployerReserveWei": "35854554500000000",
+  "totalCampaignReserveWei": "38639917500000000",
+  "validity": {
+    "createdAt": "2026-12-03T16:27:07.753Z",
+    "expiresAt": "2026-12-03T16:32:07.753Z",
+    "maxAgeSeconds": 300
+  },
+  "anchor": {
+    "number": "12264091",
+    "hash": "0x73445c2c380571fc3c5e73258bfcacfe562165c224826989c4251562052eaf0a"
+  },
+  "startingNonce": "0",
+  "initialBalancesWei": {
+    "deployer": "50000000000000000",
+    "funding": "0",
+    "A": "0",
+    "B": "0",
+    "C": "0",
+    "D": "0",
+    "caller": "0",
+    "recipient": "0",
+    "outsider": "0"
+  },
+  "expectedActorNonces": {
+    "deployer": {
+      "latest": "0",
+      "pending": "0"
+    },
+    "funding": {
+      "latest": "0",
+      "pending": "0"
+    },
+    "A": {
+      "latest": "0",
+      "pending": "0"
+    },
+    "B": {
+      "latest": "0",
+      "pending": "0"
+    },
+    "C": {
+      "latest": "0",
+      "pending": "0"
+    },
+    "D": {
+      "latest": "0",
+      "pending": "0"
+    },
+    "caller": {
+      "latest": "0",
+      "pending": "0"
+    },
+    "recipient": {
+      "latest": "0",
+      "pending": "0"
+    },
+    "outsider": {
+      "latest": "0",
+      "pending": "0"
+    }
+  },
+  "transactions": [
+    {
+      "role": "A",
+      "from": "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569",
+      "to": "0x0E0c689Ee084a070dB5159e2c0767b83e3f88b08",
+      "valueWei": "484175500000000",
+      "nonce": "0",
+      "gasLimit": "248870",
+      "gasEstimate": "207391"
+    },
+    {
+      "role": "B",
+      "from": "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569",
+      "to": "0x68C2050c27540AA9527bfaF99284C987B1df5332",
+      "valueWei": "308821000000000",
+      "nonce": "1",
+      "gasLimit": "248870",
+      "gasEstimate": "207391"
+    },
+    {
+      "role": "C",
+      "from": "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569",
+      "to": "0xF5e7EfcE7bb736c16b838cB80603751Eb84426AD",
+      "valueWei": "214547000000000",
+      "nonce": "2",
+      "gasLimit": "248870",
+      "gasEstimate": "207391"
+    },
+    {
+      "role": "D",
+      "from": "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569",
+      "to": "0x3502b790a92bd3e2F473466a51e2D60360b7fe12",
+      "valueWei": "484175500000000",
+      "nonce": "3",
+      "gasLimit": "248870",
+      "gasEstimate": "207391"
+    },
+    {
+      "role": "funding",
+      "from": "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569",
+      "to": "0x3d5078911c9Ae8e547499F6e288260F8765C797F",
+      "valueWei": "85199500000000",
+      "nonce": "4",
+      "gasLimit": "248870",
+      "gasEstimate": "207391"
+    },
+    {
+      "role": "caller",
+      "from": "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569",
+      "to": "0x1d00c05a2B6418cf99B728431e9EDfb405F29283",
+      "valueWei": "461834500000000",
+      "nonce": "5",
+      "gasLimit": "248870",
+      "gasEstimate": "207391"
+    }
+  ],
+  "senderReserves": {
+    "deployer": {
+      "address": "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569",
+      "transactions": 12,
+      "paddedGas": "71709109",
+      "reserveWei": "35854554500000000"
+    },
+    "funding": {
+      "address": "0x3d5078911c9Ae8e547499F6e288260F8765C797F",
+      "transactions": 1,
+      "paddedGas": "170399",
+      "reserveWei": "85199500000000"
+    },
+    "A": {
+      "address": "0x0E0c689Ee084a070dB5159e2c0767b83e3f88b08",
+      "transactions": 3,
+      "paddedGas": "968351",
+      "reserveWei": "484175500000000"
+    },
+    "B": {
+      "address": "0x68C2050c27540AA9527bfaF99284C987B1df5332",
+      "transactions": 2,
+      "paddedGas": "617642",
+      "reserveWei": "308821000000000"
+    },
+    "C": {
+      "address": "0xF5e7EfcE7bb736c16b838cB80603751Eb84426AD",
+      "transactions": 1,
+      "paddedGas": "429094",
+      "reserveWei": "214547000000000"
+    },
+    "D": {
+      "address": "0x3502b790a92bd3e2F473466a51e2D60360b7fe12",
+      "transactions": 3,
+      "paddedGas": "968351",
+      "reserveWei": "484175500000000"
+    },
+    "caller": {
+      "address": "0x1d00c05a2B6418cf99B728431e9EDfb405F29283",
+      "transactions": 2,
+      "paddedGas": "923669",
+      "reserveWei": "461834500000000"
+    },
+    "recipient": {
+      "address": "0x8388AecB12F01862Df208F424f781d276927cb2F",
+      "transactions": 0,
+      "paddedGas": "0",
+      "reserveWei": "0"
+    },
+    "outsider": {
+      "address": "0x07032517510d2287830113311dcbaC17fD0d7Fd0",
+      "transactions": 0,
+      "paddedGas": "0",
+      "reserveWei": "0"
+    }
+  },
+  "predecessor": "3ef7e788dfd43764c7f9236a9d0467e03545ae51",
+  "classification": "PUBLIC_UNSIGNED_PROPOSAL_ONLY; explicit separate human authority required"
+}

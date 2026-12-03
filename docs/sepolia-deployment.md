@@ -2,6 +2,33 @@
 
 ## TV4 — chuẩn bị hiện hành 03/12/2026
 
+### Addendum hiện hành — phương án0.5gwei trong0.05ETH, chưa authority
+
+[Packet0.5gwei riêng](evidence/sc10-half-gwei-20261203/README.md) giữ sourcee17,
+mapchecksum và toàn bộ77279835padded gas/+20% từngtx. Tổng reserve
+0.0386399175ETH gồm6native fees0.00074661; không cộng trùng funding values
+0.002038753ETH. Proposed deployer gross funding outflow0.002785363ETH,
+own12tx reserve0.0358545545, remainder lower bound0.0113600825ETH.
+Không cần topup theo phép tính này; chưa actual campaign funding hoặc quyền chi.
+
+Fresh read-only16:26:26–16:27:08UTC03/12/H12264091/hash
+`0x73445c2c380571fc3c5e73258bfcacfe562165c224826989c4251562052eaf0a`:
+deployer0.05ETH,8balances0,9nonce0/0/code0x. Quote53wei/pending basefee52
+fits500000000wei cap tại snapshot.6native estimates vẫn207391/+20%248870;
+Governor29437589/+20%35325107/padded call PASS bằng explicit hypothetical
+prestate tại H mới, không actual deployment/mempool/inclusion proof.
+
+Prefunds0–5 ⇒ CREATE6–10 giữ conditional addresses của full-fork packet.
+Reuse17+7audit/evidence; không rerun toàn campaign. Quote expiry16:32:07.753UTC
+đã hết; exact fresh packet/hash/deadline cần review lại trước mọi human signing.
+[Lệnh human chưa chạy](evidence/sc10-half-gwei-20261203/human-commands.md)
+phân biệt helper funding mới với deployment sourcee17. New helper review,
+explicit authority, off-machine backup/exclusive-use vẫnPENDING; local backup
+chỉ human-reportedBACKUP_VERIFIED. #20 OPEN/BLOCKED, backend manifest fields pending.
+Các section1gwei/first-GOV/public-readiness dưới đây giữ snapshots lịch sử,
+không thay cap đề xuất mới hoặc tự cấp authority.
+
+
 ### Hiện hành — full owned-fork gas/funding preparation
 
 [Full simulation/current human review packet](evidence/sc10-full-fork-budget-20261203/README.md)

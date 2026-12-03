@@ -69,6 +69,32 @@ Hai private frontends: [16loaded-Inter full-title checks](https://github.com/SE2
 
 ## #20 — public packet và human handoff
 
+### Addendum mới —0.5gwei/0.05ETH, chưa quyền funding/deployment
+
+[Packet riêng](../evidence/sc10-half-gwei-20261203/README.md) không ghi đè1gwei:
+77279835padded gas giữ nguyên, cap đề xuất500000000wei ⇒0.0386399175ETH.
+6native values0.002038753 là redistributed reserves, không cộng lần nữa;
+6native fees0.00074661. Deployer gross funding0.002785363, own12tx reserve
+0.0358545545, remainder conservative0.0113600825ETH từ actual0.05.
+
+Actual read-only refresh16:26:26–16:27:08UTC/H12264091/hash
+`0x73445c2c380571fc3c5e73258bfcacfe562165c224826989c4251562052eaf0a`,
+9nonce0/0/code0x; quote53wei, pending basefee52.104requests,7estimates/
+7padded calls; native207391→248870 và Governor29437589→35325107 không đổi.
+Overrides/projected states không actual funding/deploy hoặc mempool proof.
+17+7full-fork audits được reuse, không chạy lại campaign; nonce0–5/CREATE6–10
+vẫn conditional. Sourcee17/mapdigest không đổi; backend manifest fields pending.
+
+[Human commands chưa chạy](../evidence/sc10-half-gwei-20261203/human-commands.md)
+và helper funding mới dùng exact raw hashes/toolkitHEAD, cap/budget/expiry,
+owned0700/0600 paths, anonymous FD3, signed identity fsync trước send, canonicalK2,
+fail-stop/reconcile/no retry. Synthetic tests không actual keys/network.
+Quote expiry16:32:07.753UTC đã hết; new helper peer review, exact fresh packet,
+explicit authority, off-machine backup và exclusive-use cần human xác nhận.
+Local backup chỉ human-reported verified; #20 OPEN/BLOCKED. Các1gwei/first-GOV/
+readiness sections dưới đây là snapshots lịch sử, không current spend authority.
+
+
 ### Hiện hành — full simulation, budget proposal chưa quyền chi tiền
 
 [Full owned-fork packet](../evidence/sc10-full-fork-budget-20261203/README.md):

@@ -107,7 +107,8 @@ function assertSync(sync: FixtureContext["sync"]) {
 function assertContext(context: FixtureContext, pinned?: FixtureContext) {
   assertScope(context);
   assertSync(context.sync);
-  if (!/^(0|[1-9]\d*)$/.test(context.asOfBlock) || !/^0x[0-9a-f]{64}$/i.test(context.asOfBlockHash) || !context.snapshotRevision ||
+  if (typeof context.asOfBlock !== "string" || !/^(0|[1-9]\d*)$/.test(context.asOfBlock) ||
+      !isHash32(context.asOfBlockHash) || typeof context.snapshotRevision !== "string" || !context.snapshotRevision ||
       (pinned && (context.asOfBlock !== pinned.asOfBlock || context.asOfBlockHash !== pinned.asOfBlockHash || context.snapshotRevision !== pinned.snapshotRevision))) {
     throw new Error("Snapshot API không khớp hoặc đã thay đổi khi phân trang. Tải lại từ trang đầu.");
   }
@@ -147,17 +148,19 @@ function isProposal(item: ProposalCollection["proposals"][number] | null | undef
 }
 
 function assertTransfer(item: Transfer) {
-  if (!item || !isAddress(item.from) || !isAddress(item.to) || !["in", "out", "self"].includes(item.direction) || !/^(0|[1-9]\d*)$/.test(item.amount) ||
-      !/^(0|[1-9]\d*)$/.test(item.blockNumber) || !/^(0|[1-9]\d*)$/.test(item.logIndex) ||
-      !/^(0|[1-9]\d*)$/.test(item.transactionIndex) || !/^0x[0-9a-f]{64}$/i.test(item.transactionHash) ||
-      (item.proposalId !== null && !/^(0|[1-9]\d*)$/.test(item.proposalId))) throw new Error("Transfer API sai cấu trúc.");
+  if (!item || typeof item.from !== "string" || !isAddress(item.from) || typeof item.to !== "string" || !isAddress(item.to) ||
+      !["in", "out", "self"].includes(item.direction) || !isUint256(item.amount) ||
+      [item.blockNumber, item.logIndex, item.transactionIndex].some((value) => typeof value !== "string" || !/^(0|[1-9]\d*)$/.test(value)) ||
+      !isHash32(item.transactionHash) || (item.proposalId !== null && !isUint256(item.proposalId)) ||
+      (item.requestId != null && !isHash32(item.requestId)) ||
+      (item.blockHash !== undefined && !isHash32(item.blockHash))) throw new Error("Transfer API sai cấu trúc.");
 }
 
 function assertVote(item: Vote, proposalId: string) {
-  if (!item || item.proposalId !== proposalId || !isAddress(item.voter) || ![0, 1, 2].includes(item.support) ||
-      !/^(0|[1-9]\d*)$/.test(item.weight) || !/^(0|[1-9]\d*)$/.test(item.blockNumber) ||
-      !/^(0|[1-9]\d*)$/.test(item.transactionIndex) || !/^(0|[1-9]\d*)$/.test(item.logIndex) ||
-      !/^0x[0-9a-f]{64}$/i.test(item.blockHash) || !/^0x[0-9a-f]{64}$/i.test(item.transactionHash) ||
+  if (!item || item.proposalId !== proposalId || typeof item.voter !== "string" || !isAddress(item.voter) ||
+      ![0, 1, 2].includes(item.support) || !isUint256(item.weight) ||
+      [item.blockNumber, item.transactionIndex, item.logIndex].some((value) => typeof value !== "string" || !/^(0|[1-9]\d*)$/.test(value)) ||
+      !isHash32(item.blockHash) || !isHash32(item.transactionHash) ||
       typeof item.reason !== "string") throw new Error("Phiếu API sai cấu trúc.");
 }
 
@@ -166,7 +169,10 @@ export async function loadHealth(signal?: AbortSignal): Promise<Health> {
   const body = await response.json() as Health & { error?: { code: string; message: string } };
   if (body.error) throw new ApiError(response.status, body.error.code, body.error.message);
   // BE05 intentionally returns the health data envelope with 503 when unavailable.
-  if (!body.data || !["ok", "degraded", "unavailable"].includes(body.data.status)) throw new Error("Health API sai cấu trúc.");
+  if (!body.data || !["ok", "degraded", "unavailable"].includes(body.data.status) ||
+      [body.data.database, body.data.indexer, body.data.publication].some((value) => value !== undefined && typeof value !== "string") ||
+      (body.data.projectionLagBlocks != null && (typeof body.data.projectionLagBlocks !== "string" || !/^(0|[1-9]\d*)$/.test(body.data.projectionLagBlocks))))
+    throw new Error("Health API sai cấu trúc.");
   if (body.context) {
     assertScope(body.context);
     assertSync(body.context.sync);

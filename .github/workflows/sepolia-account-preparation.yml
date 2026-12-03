@@ -7,6 +7,10 @@ on:
       - 'scripts/sepolia_account_preparation.mjs'
       - 'tests/sepolia-account-preparation.test.mjs'
       - 'tests/helpers/sepolia-preparation-guard.mjs'
+      - 'scripts/fund_sepolia_native.mjs'
+      - 'scripts/prepare_sepolia_native_funding.mjs'
+      - 'tests/sepolia-native-funding.test.mjs'
+      - 'docs/evidence/sc10-half-gwei-*/**'
       - 'docs/sepolia-account-preparation.md'
       - 'docs/examples/sepolia-accounts.template.json'
       - '.github/workflows/sepolia-account-preparation.yml'
@@ -34,5 +38,9 @@ jobs:
           node --check scripts/sepolia_account_preparation.mjs
           node --check scripts/prepare_sepolia_accounts.mjs
           node --check scripts/validate_sepolia_accounts.mjs
+          node --check scripts/fund_sepolia_native.mjs
+          node --check scripts/prepare_sepolia_native_funding.mjs
       - name: Test disposable encrypted wallets with network and signing denied
         run: node --test tests/sepolia-account-preparation.test.mjs
+      - name: Test native funding with synthetic keys and fake RPC only
+        run: node --test tests/sepolia-native-funding.test.mjs

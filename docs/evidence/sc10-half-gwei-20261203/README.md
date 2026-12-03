@@ -85,3 +85,5 @@ Fixed signed identity/type0/chain/value/nonce/gas/fee, fresh code/balance/latest
 ## Verification history
 
 [Initial synthetic run](funding-tests.initial.spec.txt):81PASS/9FAIL, exit1. The9failures were test-fixture code assuming lowercase `crypto`; ethers6.17 encryption emits `Crypto`. Production loader already supports both. Fixture now follows the returned casing; password/address/path/KDF/secrecy assertions remain intact. No production guard, timeout, fee/gas cap or confirmation changed for this correction. Final rerun/output is recorded separately above.
+
+The [existing SC10 offline workflow](../../../.github/workflows/sepolia-account-preparation.yml) now includes both new scripts/new regression file in its path filter, syntax checks and a separate synthetic native-funding test step. Original offline account tests remain unchanged. This is CI wiring preparation, not an observed GitHub/Dev-push CI result.

@@ -2,6 +2,30 @@
 
 ## TV4 — chuẩn bị hiện hành 03/12/2026
 
+### Hiện hành — faucet confirmed và estimate GOV đầu tiên
+
+Grant mới của human chỉ mở thêm transaction/receipt reads, `eth_gasPrice` và
+**đúng một GOV constructor estimate**, không mở các estimate/fork/override khác.
+[Current bounded preflight/raw evidence](evidence/sc10-first-gov-preflight-20261203/README.md):
+03/12/2026 10:06:48.828–51.989UTC, H12262425/hash
+`0x6d1980f9ad4674ae9db354f4acb76fdb5bc792b3f0a2289d162e348a0ac5ef13`,
+canonical recheck PASS. Faucet tx `0x7cea0781cdd089cd47311e5b3519190ee2d22999c4ece294c80cc9f5642bef44`
+SUCCESS/block12262380,47descendants tại capturedtip12262427; deployer balance
+50000000000000000wei, latest/pending nonce0/0.
+
+GOV9860byte initcode/artifact/sourcee17 và actors khớp packet: estimate11866345gas,
++20%14239614gas; quote **146wei/gas**, padded cost2078983644wei
+(0.000000002078983644ETH). Chỉ constructor đầu tiên được cover ở quote này;
+không final fee cap, admission proof, actual gas spent hoặc budget toàn12tx/campaign.
+16remaining bootstrap unsigned drafts +7demo plans chỉ encode offline; estimates,
+public proposal context/lifecycle và per-sender requirements còn UNKNOWN/pending.
+
+Local backup **BACKUP_VERIFIED human-reported**; off-machine backup và exclusive-use
+PENDING riêng. Không backup/private/signer inspection, ký/chuyển ETH/deploy/
+broadcast/repin hoặc server action. #20 vẫn OPEN/BLOCKED. Những snapshot public
+readiness09:29 bên dưới giữ lịch sử; không thay current preflight này.
+
+
 ### Cập nhật sau human validation và actual public map
 
 Human báo offline normalization/export/validation PASS, exit0; custodian đã chọn

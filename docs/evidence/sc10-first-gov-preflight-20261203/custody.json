@@ -1,0 +1,105 @@
+{
+  "format": "dao-budget-sepolia-public-custody-readiness-v1",
+  "loaderInput": false,
+  "chainId": "11155111",
+  "approvedSourceCommit": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "accountsFileSha256": "edfcd6e5de9d3368fd5e07190b4f47639829656e329da4e03fe604df19a9c87d",
+  "status": "PARTIAL_LOCAL_BACKUP_HUMAN_VERIFIED_OFF_MACHINE_EXCLUSIVE_PENDING",
+  "bootstrapSigners": {
+    "A": {
+      "publicAddress": "0x0E0c689Ee084a070dB5159e2c0767b83e3f88b08",
+      "custodian": "dung0611",
+      "custodyStatus": "SELECTED_HUMAN_REPORTED",
+      "backupStatus": "PARTIAL_LOCAL_VERIFIED_OFF_MACHINE_PENDING",
+      "exclusiveUseStatus": "PENDING",
+      "unlockReadiness": "PASS_HUMAN_REPORTED",
+      "addressValidationStatus": "PASS_HUMAN_REPORTED",
+      "publicConfirmationEvidence": "human-validation.json",
+      "localBackupStatus": "BACKUP_VERIFIED_HUMAN_REPORTED",
+      "offMachineBackupStatus": "PENDING"
+    },
+    "B": {
+      "publicAddress": "0x68C2050c27540AA9527bfaF99284C987B1df5332",
+      "custodian": "dung0611",
+      "custodyStatus": "SELECTED_HUMAN_REPORTED",
+      "backupStatus": "PARTIAL_LOCAL_VERIFIED_OFF_MACHINE_PENDING",
+      "exclusiveUseStatus": "PENDING",
+      "unlockReadiness": "PASS_HUMAN_REPORTED",
+      "addressValidationStatus": "PASS_HUMAN_REPORTED",
+      "publicConfirmationEvidence": "human-validation.json",
+      "localBackupStatus": "BACKUP_VERIFIED_HUMAN_REPORTED",
+      "offMachineBackupStatus": "PENDING"
+    },
+    "C": {
+      "publicAddress": "0xF5e7EfcE7bb736c16b838cB80603751Eb84426AD",
+      "custodian": "dung0611",
+      "custodyStatus": "SELECTED_HUMAN_REPORTED",
+      "backupStatus": "PARTIAL_LOCAL_VERIFIED_OFF_MACHINE_PENDING",
+      "exclusiveUseStatus": "PENDING",
+      "unlockReadiness": "PASS_HUMAN_REPORTED",
+      "addressValidationStatus": "PASS_HUMAN_REPORTED",
+      "publicConfirmationEvidence": "human-validation.json",
+      "localBackupStatus": "BACKUP_VERIFIED_HUMAN_REPORTED",
+      "offMachineBackupStatus": "PENDING"
+    },
+    "D": {
+      "publicAddress": "0x3502b790a92bd3e2F473466a51e2D60360b7fe12",
+      "custodian": "dung0611",
+      "custodyStatus": "SELECTED_HUMAN_REPORTED",
+      "backupStatus": "PARTIAL_LOCAL_VERIFIED_OFF_MACHINE_PENDING",
+      "exclusiveUseStatus": "PENDING",
+      "unlockReadiness": "PASS_HUMAN_REPORTED",
+      "addressValidationStatus": "PASS_HUMAN_REPORTED",
+      "publicConfirmationEvidence": "human-validation.json",
+      "localBackupStatus": "BACKUP_VERIFIED_HUMAN_REPORTED",
+      "offMachineBackupStatus": "PENDING"
+    },
+    "funding": {
+      "publicAddress": "0x3d5078911c9Ae8e547499F6e288260F8765C797F",
+      "custodian": "dung0611",
+      "custodyStatus": "SELECTED_HUMAN_REPORTED",
+      "backupStatus": "PARTIAL_LOCAL_VERIFIED_OFF_MACHINE_PENDING",
+      "exclusiveUseStatus": "PENDING",
+      "unlockReadiness": "PASS_HUMAN_REPORTED",
+      "addressValidationStatus": "PASS_HUMAN_REPORTED",
+      "publicConfirmationEvidence": "human-validation.json",
+      "localBackupStatus": "BACKUP_VERIFIED_HUMAN_REPORTED",
+      "offMachineBackupStatus": "PENDING"
+    },
+    "deployer": {
+      "publicAddress": "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569",
+      "custodian": "dung0611",
+      "custodyStatus": "SELECTED_HUMAN_REPORTED",
+      "backupStatus": "PARTIAL_LOCAL_VERIFIED_OFF_MACHINE_PENDING",
+      "exclusiveUseStatus": "PENDING",
+      "unlockReadiness": "PASS_HUMAN_REPORTED",
+      "addressValidationStatus": "PASS_HUMAN_REPORTED",
+      "publicConfirmationEvidence": "human-validation.json",
+      "localBackupStatus": "BACKUP_VERIFIED_HUMAN_REPORTED",
+      "offMachineBackupStatus": "PENDING"
+    }
+  },
+  "caller": {
+    "publicAddress": "0x1d00c05a2B6418cf99B728431e9EDfb405F29283",
+    "custodian": "dung0611",
+    "custodyStatus": "SELECTED_HUMAN_REPORTED",
+    "backupStatus": "PARTIAL_LOCAL_VERIFIED_OFF_MACHINE_PENDING",
+    "exclusiveUseStatus": "PENDING",
+    "unlockReadiness": "PASS_HUMAN_REPORTED",
+    "addressValidationStatus": "PASS_HUMAN_REPORTED",
+    "publicConfirmationEvidence": "human-validation.json",
+    "signingPathReadiness": "PENDING",
+    "nativeGasReadiness": "UNFUNDED_AT_OBSERVED_H",
+    "signingAuthorizationStatus": "PENDING",
+    "localBackupStatus": "BACKUP_VERIFIED_HUMAN_REPORTED",
+    "offMachineBackupStatus": "PENDING"
+  },
+  "sanitizedOfflineValidationStatus": "OFFLINE_KEYSTORE_COMPATIBILITY_PASS_NOT_AUTHORIZED",
+  "signingTransferBroadcastAuthorizationStatus": "PENDING",
+  "evidenceClassification": {
+    "humanOfflineValidation": "Reported by user; not reexecuted by agent",
+    "agentPublicMapValidation": "Independent checksum/schema/source/chain/nine-address validation only",
+    "backup": "Local BACKUP_VERIFIED reported by human; off-machine backup PENDING; agent inspected no backup files",
+    "exclusiveUse": "PENDING"
+  }
+}

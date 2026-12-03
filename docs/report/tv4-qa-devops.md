@@ -69,6 +69,25 @@ Hai private frontends: [16loaded-Inter full-title checks](https://github.com/SE2
 
 ## #20 — public packet và human handoff
 
+### Hiện hành — bounded GOV preflight10:06UTC
+
+[Current source/map/raw evidence](../evidence/sc10-first-gov-preflight-20261203/README.md):
+e17 giữ nguyên, accountsSHA256edfcd6e5…9c87d. Human grant mới chỉ cho faucet
+transaction/receipt và GOV đầu tiên +gasPrice; không remaining estimates/overrides.
+H12262425/hash `0x6d1980f9ad4674ae9db354f4acb76fdb5bc792b3f0a2289d162e348a0ac5ef13`,
+10:06:48.828–51.989UTC03/12; canonical recheck PASS, faucetSUCCESS47descendants tại
+tip12262427. Deployer0.05ETH/nonce0/0;8role khác0wei/nonce0/0.
+
+GOV estimate11866345, +20%14239614gas; actual fee quote146**wei/gas**, padded cost
+2078983644wei. First-constructor-only deficit0 tại quote; full deployer12tx,
+remaining16bootstrap/7demo và per-sender numeric budgets/deficits **UNKNOWN**.
+Drafts/predicted addresses chỉ review, không actual manifest hoặc backend config.
+Local backup BACKUP_VERIFIED human-reported; off-machine/exclusive-use PENDING.
+Không đọc private/unlock/signer, ký/gửi/deploy/broadcast/repin; #20 OPEN/BLOCKED.
+Snapshot09:29 và trạng thái backup chưa xác nhận bên dưới giữ lịch sử, không
+overrule current evidence/claim separation.
+
+
 ### Hiện hành sau actual public map và conditional RPC
 
 Human báo `OFFLINE_KEYSTORE_COMPATIBILITY_PASS_NOT_AUTHORIZED`, exit0; owner/

@@ -1,0 +1,126 @@
+{
+  "format": "dao-budget-sepolia-public-native-eth-readiness-v1",
+  "loaderInput": false,
+  "chainId": "11155111",
+  "approvedSourceCommit": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "accountsFileSha256": "edfcd6e5de9d3368fd5e07190b4f47639829656e329da4e03fe604df19a9c87d",
+  "status": "DEPLOYER_FAUCET_CONFIRMED_FIRST_GOV_ONLY_AT_QUOTE_CAMPAIGN_PENDING",
+  "nativeFunder": {
+    "publicAddress": "0xAfEDA61dB9e162293b2eF2C2bC5A800b37Bb5E4a",
+    "legitimateFaucetOrSource": "FAUCET_HUMAN_REPORTED_BRAND_UNKNOWN",
+    "sourceEvidence": "observations.json#faucet",
+    "responsibleHuman": "dung0611",
+    "readiness": "ONE_INCOMING_DEPLOYER_TRANSFER_CANONICAL_NOT_CAMPAIGN_FUNDER_PROOF"
+  },
+  "budFundingRoleIsNotNativeFunder": true,
+  "planningEnvelopeIsNotFundingProof": true,
+  "canonicalAnchor": {
+    "blockNumber": "12262425",
+    "blockHash": "0x6d1980f9ad4674ae9db354f4acb76fdb5bc792b3f0a2289d162e348a0ac5ef13"
+  },
+  "perSenderFundingPlan": {
+    "A": {
+      "publicAddress": "0x0E0c689Ee084a070dB5159e2c0767b83e3f88b08",
+      "responsibleHuman": "dung0611",
+      "nativeBalanceWei": "0",
+      "actualMapGasEstimate": null,
+      "headroomWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "plannedTransferWei": null,
+      "source": null,
+      "readiness": "UNFUNDED_AT_H_FULL_BUDGET_UNKNOWN",
+      "publicEvidence": "observations.json"
+    },
+    "B": {
+      "publicAddress": "0x68C2050c27540AA9527bfaF99284C987B1df5332",
+      "responsibleHuman": "dung0611",
+      "nativeBalanceWei": "0",
+      "actualMapGasEstimate": null,
+      "headroomWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "plannedTransferWei": null,
+      "source": null,
+      "readiness": "UNFUNDED_AT_H_FULL_BUDGET_UNKNOWN",
+      "publicEvidence": "observations.json"
+    },
+    "C": {
+      "publicAddress": "0xF5e7EfcE7bb736c16b838cB80603751Eb84426AD",
+      "responsibleHuman": "dung0611",
+      "nativeBalanceWei": "0",
+      "actualMapGasEstimate": null,
+      "headroomWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "plannedTransferWei": null,
+      "source": null,
+      "readiness": "UNFUNDED_AT_H_FULL_BUDGET_UNKNOWN",
+      "publicEvidence": "observations.json"
+    },
+    "D": {
+      "publicAddress": "0x3502b790a92bd3e2F473466a51e2D60360b7fe12",
+      "responsibleHuman": "dung0611",
+      "nativeBalanceWei": "0",
+      "actualMapGasEstimate": null,
+      "headroomWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "plannedTransferWei": null,
+      "source": null,
+      "readiness": "UNFUNDED_AT_H_FULL_BUDGET_UNKNOWN",
+      "publicEvidence": "observations.json"
+    },
+    "funding": {
+      "publicAddress": "0x3d5078911c9Ae8e547499F6e288260F8765C797F",
+      "responsibleHuman": "dung0611",
+      "nativeBalanceWei": "0",
+      "actualMapGasEstimate": null,
+      "headroomWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "plannedTransferWei": null,
+      "source": null,
+      "readiness": "UNFUNDED_AT_H_FULL_BUDGET_UNKNOWN",
+      "publicEvidence": "observations.json"
+    },
+    "deployer": {
+      "publicAddress": "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569",
+      "responsibleHuman": "dung0611",
+      "nativeBalanceWei": "50000000000000000",
+      "actualMapGasEstimate": null,
+      "headroomWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "plannedTransferWei": null,
+      "source": null,
+      "readiness": "ONLY_FIRST_GOV_COVERED_AT_QUOTE_FULL_BUDGET_UNKNOWN",
+      "publicEvidence": "observations.json",
+      "firstGovOnly": {
+        "gasEstimate": "11866345",
+        "gasLimitWith20PercentHeadroom": "14239614",
+        "gasPriceWei": "146",
+        "costWeiAtQuote": "2078983644",
+        "deficitWei": "0"
+      }
+    },
+    "caller": {
+      "publicAddress": "0x1d00c05a2B6418cf99B728431e9EDfb405F29283",
+      "responsibleHuman": "dung0611",
+      "nativeBalanceWei": "0",
+      "actualMapGasEstimate": null,
+      "headroomWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "plannedTransferWei": null,
+      "source": null,
+      "readiness": "UNFUNDED_AT_H_FULL_BUDGET_UNKNOWN",
+      "publicEvidence": "observations.json"
+    }
+  },
+  "finalFeeCapWei": null,
+  "finalBudgetWei": null,
+  "nativeFundingTransferCostsWei": null,
+  "fundingAuthorizationStatus": "PENDING",
+  "notes": "Incoming public sender address verified for the supplied faucet tx only. Faucet brand/custodian/availability for future funding UNKNOWN; dung0611 is campaign funding-preparation responsible, not asserted controller of the faucet sender. Fee quote is not approved cap. Deployer0.05ETH covers first GOV at this quote only; full12-tx and campaign requirements/deficits remain UNKNOWN; funding role holds BUD."
+}

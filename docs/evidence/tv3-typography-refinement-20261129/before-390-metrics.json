@@ -1,0 +1,235 @@
+{
+  "styles": {
+    "html": {
+      "text": "import { injectIntoGlobalHook } from \"/@react-refresh\";\ninjectIntoGlobalHook(window);\nwindow.$Refres",
+      "fontFamily": "Roboto, Arial, sans-serif",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "lineHeight": "24px",
+      "color": "rgb(15, 23, 42)",
+      "width": 375,
+      "height": 4188.609375,
+      "zoom": "1",
+      "transform": "none"
+    },
+    "body": {
+      "text": "Đến nội dung chínhDAO Budget SimulatorTổng quanĐề xuấtTạo đề xuấtTreasuryGovernanceFixture BE01Chưa ",
+      "fontFamily": "Roboto, Arial, sans-serif",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "lineHeight": "21px",
+      "color": "rgb(15, 23, 42)",
+      "width": 375,
+      "height": 4188.609375,
+      "zoom": "1",
+      "transform": "none"
+    },
+    ".editorial-brand__text b": {
+      "text": "DAO",
+      "fontFamily": "Roboto, Arial, sans-serif",
+      "fontSize": "16px",
+      "fontWeight": "700",
+      "lineHeight": "24px",
+      "color": "rgb(15, 23, 42)",
+      "width": 30.921875,
+      "height": 19,
+      "zoom": "1",
+      "transform": "none"
+    },
+    ".editorial-topbar__tab": {
+      "text": "Tổng quan",
+      "fontFamily": "Roboto, Arial, sans-serif",
+      "fontSize": "14px",
+      "fontWeight": "500",
+      "lineHeight": "21px",
+      "color": "rgb(4, 120, 87)",
+      "width": 0,
+      "height": 0,
+      "zoom": "1",
+      "transform": "none"
+    },
+    ".editorial-title": {
+      "text": "Ngân sách DAO",
+      "fontFamily": "Roboto, Arial, sans-serif",
+      "fontSize": "24px",
+      "fontWeight": "600",
+      "lineHeight": "31.2px",
+      "color": "rgb(15, 23, 42)",
+      "width": 343,
+      "height": 31.1875,
+      "zoom": "1",
+      "transform": "none"
+    },
+    ".editorial-card__title": {
+      "text": "Đề xuất gần đây",
+      "fontFamily": "Roboto, Arial, sans-serif",
+      "fontSize": "16px",
+      "fontWeight": "500",
+      "lineHeight": "22.4px",
+      "color": "rgb(15, 23, 42)",
+      "width": 211.4375,
+      "height": 22.390625,
+      "zoom": "1",
+      "transform": "none"
+    },
+    ".editorial-stat-card__value": {
+      "text": "≈ 10.635,124 BUD",
+      "fontFamily": "Roboto, Arial, sans-serif",
+      "fontSize": "26px",
+      "fontWeight": "500",
+      "lineHeight": "33.8px",
+      "color": "rgb(15, 23, 42)",
+      "width": 141.5,
+      "height": 101.390625,
+      "zoom": "1",
+      "transform": "none"
+    },
+    ".editorial-stat-card__label": {
+      "text": "Treasury BUD",
+      "fontFamily": "Roboto, Arial, sans-serif",
+      "fontSize": "12px",
+      "fontWeight": "400",
+      "lineHeight": "18px",
+      "color": "rgb(100, 116, 139)",
+      "width": 72.34375,
+      "height": 14,
+      "zoom": "1",
+      "transform": "none"
+    },
+    ".editorial-table td": {
+      "text": "32591545…4228632591545501524741886300998079617704300347801580532258275547383289645120742286",
+      "fontFamily": "ui-monospace, SFMono-Regular, Consolas, monospace",
+      "fontSize": "12px",
+      "fontWeight": "400",
+      "lineHeight": "18px",
+      "color": "rgb(3, 105, 161)",
+      "width": 157.375,
+      "height": 49.5,
+      "zoom": "1",
+      "transform": "none"
+    },
+    ".button-primary": {
+      "text": "Tạo đề xuất",
+      "fontFamily": "Roboto, Arial, sans-serif",
+      "fontSize": "14px",
+      "fontWeight": "500",
+      "lineHeight": "17.5px",
+      "color": "rgb(255, 255, 255)",
+      "width": 104.140625,
+      "height": 44,
+      "zoom": "1",
+      "transform": "none"
+    },
+    ".api-health__item": {
+      "text": "APIKhông cấu hình",
+      "fontFamily": "Roboto, Arial, sans-serif",
+      "fontSize": "12px",
+      "fontWeight": "400",
+      "lineHeight": "18px",
+      "color": "rgb(15, 23, 42)",
+      "width": 152.5,
+      "height": 40,
+      "zoom": "1",
+      "transform": "none"
+    },
+    ".snapshot-info": {
+      "text": "Fixture · Block 9000 · Thông tin snapshotH: 9000Hash 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b7278",
+      "fontFamily": "Roboto, Arial, sans-serif",
+      "fontSize": "12px",
+      "fontWeight": "400",
+      "lineHeight": "18px",
+      "color": "rgb(100, 116, 139)",
+      "width": 343,
+      "height": 40,
+      "zoom": "1",
+      "transform": "none"
+    },
+    ".status-pill": {
+      "text": "Canceled",
+      "fontFamily": "Roboto, Arial, sans-serif",
+      "fontSize": "11px",
+      "fontWeight": "500",
+      "lineHeight": "16.5px",
+      "color": "rgb(71, 85, 105)",
+      "width": 63.765625,
+      "height": 24.5,
+      "zoom": "1",
+      "transform": "none"
+    },
+    ".editorial-main-content": {
+      "text": "Dữ liệu mô phỏngĐang xem fixture BE01; giao dịch với dữ liệu này bị khóa.System statusAPI, dữ liệu x",
+      "fontFamily": "Roboto, Arial, sans-serif",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "lineHeight": "21px",
+      "color": "rgb(15, 23, 42)",
+      "width": 375,
+      "height": 4123.609375,
+      "zoom": "1",
+      "transform": "none"
+    }
+  },
+  "runtime": {
+    "viewport": [
+      390,
+      844
+    ],
+    "dpr": 1,
+    "visualScale": 1,
+    "scrollWidth": 375,
+    "fontResources": [
+      "http://127.0.0.1:4182/node_modules/@fontsource-variable/roboto/files/roboto-vietnamese-wght-normal.woff2",
+      "http://127.0.0.1:4182/node_modules/@fontsource-variable/roboto/files/roboto-latin-wght-normal.woff2"
+    ],
+    "scaledElements": []
+  },
+  "rendered": {
+    ".editorial-brand__text b": [
+      {
+        "familyName": "Roboto",
+        "postScriptName": "Roboto-Regular",
+        "isCustomFont": true,
+        "glyphCount": 3
+      }
+    ],
+    ".editorial-title": [
+      {
+        "familyName": "Roboto",
+        "postScriptName": "Roboto-Regular",
+        "isCustomFont": true,
+        "glyphCount": 13
+      }
+    ],
+    ".editorial-topbar__tab": [],
+    ".editorial-stat-card__label": [
+      {
+        "familyName": "Roboto",
+        "postScriptName": "Roboto-Regular",
+        "isCustomFont": true,
+        "glyphCount": 12
+      }
+    ],
+    ".editorial-stat-card__value": [
+      {
+        "familyName": "DejaVu Sans",
+        "postScriptName": "DejaVuSans",
+        "isCustomFont": false,
+        "glyphCount": 1
+      },
+      {
+        "familyName": "Roboto",
+        "postScriptName": "Roboto-Regular",
+        "isCustomFont": true,
+        "glyphCount": 13
+      }
+    ],
+    ".button-primary": [
+      {
+        "familyName": "Roboto",
+        "postScriptName": "Roboto-Regular",
+        "isCustomFont": true,
+        "glyphCount": 11
+      }
+    ]
+  }
+}

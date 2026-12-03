@@ -1,0 +1,113 @@
+{
+  "source": "b1f9076e6f573061a7d1ea656eec0205a2f48caf plus authored remediation; sourceHashes bind checked bytes",
+  "scope": "Owned real Chromium and fixture/synthetic HTTP only. No live backend, wallet, RPC, database, signing or human visual acceptance.",
+  "runtime": {
+    "node": "v24.15.0",
+    "chromium": "157.0.8103.38"
+  },
+  "docs": [
+    {
+      "configured": false,
+      "width": 390,
+      "height": 844,
+      "endpoints": 6,
+      "dimensions": {
+        "viewport": 390,
+        "scrollWidth": 390
+      },
+      "clipboard": "canonical URL/cURL readback and actual denied permission PASS",
+      "offlineDownload": "complete source JSON deep-equal PASS",
+      "reload": 200,
+      "fonts": [
+        {
+          "familyName": "Inter Variable",
+          "postScriptName": "InterVariable",
+          "isCustomFont": true,
+          "glyphCount": 17
+        }
+      ],
+      "dataRequests": []
+    },
+    {
+      "configured": false,
+      "width": 1366,
+      "height": 768,
+      "endpoints": 6,
+      "dimensions": {
+        "viewport": 1366,
+        "scrollWidth": 1366
+      },
+      "clipboard": "canonical URL/cURL readback and actual denied permission PASS",
+      "offlineDownload": "complete source JSON deep-equal PASS",
+      "reload": 200,
+      "fonts": [
+        {
+          "familyName": "Inter Variable",
+          "postScriptName": "InterVariable",
+          "isCustomFont": true,
+          "glyphCount": 17
+        }
+      ],
+      "dataRequests": []
+    },
+    {
+      "configured": true,
+      "width": 390,
+      "height": 844,
+      "endpoints": 6,
+      "dimensions": {
+        "viewport": 390,
+        "scrollWidth": 390
+      },
+      "clipboard": "canonical URL/cURL readback and actual denied permission PASS",
+      "offlineDownload": "complete source JSON deep-equal PASS",
+      "reload": 200,
+      "fonts": [
+        {
+          "familyName": "Inter Variable",
+          "postScriptName": "InterVariable",
+          "isCustomFont": true,
+          "glyphCount": 17
+        }
+      ],
+      "dataRequests": []
+    },
+    {
+      "configured": true,
+      "width": 1366,
+      "height": 768,
+      "endpoints": 6,
+      "dimensions": {
+        "viewport": 1366,
+        "scrollWidth": 1366
+      },
+      "clipboard": "canonical URL/cURL readback and actual denied permission PASS",
+      "offlineDownload": "complete source JSON deep-equal PASS",
+      "reload": 200,
+      "fonts": [
+        {
+          "familyName": "Inter Variable",
+          "postScriptName": "InterVariable",
+          "isCustomFont": true,
+          "glyphCount": 17
+        }
+      ],
+      "dataRequests": []
+    }
+  ],
+  "recovery": [
+    "object revision rejected, native retry restores proposal list"
+  ],
+  "pageErrors": [],
+  "status": "FAIL",
+  "sourceHashes": {
+    "frontend/src/data/api.ts": "cb8c4f6cc0a3a06f416acacdb3471739606cf5136ceba7c4375a85f2f85f2ae6",
+    "frontend/src/data/useProposalFixtures.ts": "4edff8aa996274c31b5a3a6f02b0ea4a1892fd32fe892842700a0579f16b43c4",
+    "frontend/src/components/TokenAmount.tsx": "dba3ca617b31a36082ccfc7793e2f1a43ac56806ccc973087eca53208d8e7b22",
+    "frontend/src/pages/ProposalListPage.tsx": "e3f595e5f1a9c49e35354076b2c08595e3e77946346c217cad5640c4c59e5a3f",
+    "frontend/src/data/apiDocumentation.ts": "e8cfa8c900db3d90312cbcdfa87c7c77b8ceb3829f87be6eb2683fd75697e98e",
+    "frontend/src/pages/ApiDocsPage.tsx": "6d2f13198278855548afb81d1ad2ab7952258b3385eef27541aa32ac7d0f7f09",
+    "frontend/src/App.tsx": "bd9bf126e2a194eececc4549b4e73d0e373ca5502b1c5ab33e39f9840a091e4a"
+  },
+  "error": "locator.click: Error: strict mode violation: getByRole('button', { name: 'Tải dữ liệu mới nhất', exact: true }) resolved to 2 elements:\n    1) <button type=\"button\" class=\"button-secondary\">Tải dữ liệu mới nhất</button> aka locator('header').filter({ hasText: 'Ngân quỹTheo dõi số dư và dò' }).getByRole('button')\n    2) <button type=\"button\" class=\"button-secondary\">Tải dữ liệu mới nhất</button> aka getByLabel('Ngân quỹ Treasury').getByRole('button', { name: 'Tải dữ liệu mới nhất' })\n\nCall log:\n  - waiting for getByRole('button', { name: 'Tải dữ liệu mới nhất', exact: true })\n\n    at /tmp/tv4-final-browser.mjs:84:217"
+}

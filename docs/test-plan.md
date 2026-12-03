@@ -1,13 +1,13 @@
 # TV4 — Kế hoạch kiểm thử và ma trận nghiệm thu
 
-> **Hiện hành 29/11/2026:** [nghiệm thu/source/commands/gates](evidence/tv4-20261129/acceptance.md).
-> PR60/61 đã tích hợp qua PR63, PR64 đã merge; #19/#42 CLOSED/completed.
-> #40 approved source/config candidate khác receiver revalidation/execution; #41 local pipeline khác lifecycle.
+> **Hiện hành 29/11/2026:** [nghiệm thu/source/commands/gates mới](evidence/tv4-followup-20261129/acceptance.md).
+> PR64/66/67 đã merge; PR65 `14d456d` và PR68 `cdc4a31` giữ lịch sử bằng merge commit.
+> #19/#40/#41/#42/#43 CLOSED/completed; #40 actual lifecycle accepted không là full verify/testnet.
 > #20 dung0611 owner/operator và preparation e17ef61 đã xác nhận; ví/funding/testnet còn BLOCKED.
 
 Ngày đối chiếu hiện hành: **29/11/2026**; TC/setup và mọi kết quả ngày cũ giữ đúng source,
-không phải lượt runtime mới. §6 giữ traceability FR/BR/NFR; [bảng công việc](evidence/tv4-20261129/work-matrix.md)
-phân biệt kỹ thuật, peer disposition và metadata. Không coi toàn hệ thống đạt từ CI.
+không phải lượt runtime mới. §6 giữ traceability FR/BR/NFR; [inventory 80 nhóm tiêu chí](evidence/tv4-followup-20261129/qa/inventory.md)
+tách receipt/API/UI. Zero-request/P2-first có receipt mới PASS, API/UI vẫn SKIP; không coi toàn hệ thống đạt từ CI.
 
 TV1 sở hữu unit/fuzz contract và sửa contract; TV2 sở hữu SQL/indexer/API tests và sửa backend; TV3 sở hữu component/wallet/UI tests và sửa frontend. **TV4 là acceptance owner của mọi TC01–TC14, INV01–INV04**, sở hữu integration/E2E/attack/invariant, deploy/check-roles và tổng hợp evidence; không nhận thay unit tests của ba module. TV1 review deploy/attack, TV2 review replay/benchmark, TV3 review E2E.
 

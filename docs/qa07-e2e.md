@@ -1,9 +1,9 @@
 # QA07 — Browser → worker → API → UI trên môi trường dùng một lần
 
-> **Hiện hành 29/11/2026:** [nghiệm thu và gates](evidence/tv4-20261129/acceptance.md).
-> #19 CLOSED/accepted với historical503 root cause UNKNOWN; #42 CLOSED/completed.
-> #41 local pipeline/H52 accepted, chỉ còn lifecycle #40; không yêu cầu rerun governance.
-> Dev merge/CI không là release, receiver lifecycle hoặc testnet acceptance.
+> **Hiện hành 29/11/2026:** [nghiệm thu và gates mới](evidence/tv4-followup-20261129/acceptance.md).
+> #19/#40/#41/#42 đã CLOSED/completed; historical503 root cause UNKNOWN vẫn được giữ.
+> #41 local product6766e5e/publicationH52 khác SQLqueryH58; #40 actual source7526e045/run20261129T042406Z-cb5e2bfe200f được TV2/TV4 và nhóm nhận riêng.
+> Không yêu cầu rerun các scope đã accepted. [Demo/video handoff](report/tv4-qa-devops.md) phân biệt planned/historical/observed; chưa selected release hoặc testnet PASS.
 
 ## Phạm vi và điều kiện
 

@@ -1,0 +1,180 @@
+{
+  "scope": "Actual browser CSS geometry on explicitly synthetic read-only replay of immutable CDC API records; NOT another live case, wallet or runtime acceptance",
+  "at": "2026-11-30T01:26:13.180Z",
+  "baseCommit": "77ebaf4611be4f3051a8385bd019c77efc353751",
+  "cssSha256": "5ea59fe2a47a8947c67129b6e81ca1fa2bc71d236a2c437bc8053f61c5b22443",
+  "browser": "Chrome/157.0.8103.38",
+  "cases": [
+    {
+      "id": "52558056851741924062661069155927576456208678268386742034053865218432208960691",
+      "width": 1366,
+      "viewport": 1366,
+      "documentWidth": 1366,
+      "title": {
+        "text": "Proposal 52558056851741924062661069155927576456208678268386742034053865218432208960691\nExecuted",
+        "clientWidth": 555,
+        "scrollWidth": 555,
+        "clientHeight": 69,
+        "scrollHeight": 69,
+        "left": 309.96875,
+        "right": 864.65625,
+        "top": 689.828125,
+        "bottom": 758.640625,
+        "overflowWrap": "normal"
+      },
+      "heading": {
+        "text": "Proposal 52558056851741924062661069155927576456208678268386742034053865218432208960691",
+        "clientWidth": 453,
+        "scrollWidth": 453,
+        "clientHeight": 69,
+        "scrollHeight": 69,
+        "left": 309.96875,
+        "right": 763.296875,
+        "top": 689.828125,
+        "bottom": 758.640625,
+        "overflowWrap": "anywhere"
+      },
+      "badge": {
+        "text": "Executed",
+        "clientWidth": 85,
+        "scrollWidth": 85,
+        "clientHeight": 23,
+        "scrollHeight": 23,
+        "left": 779.296875,
+        "right": 864.65625,
+        "top": 689.828125,
+        "bottom": 712.625,
+        "overflowWrap": "normal"
+      }
+    },
+    {
+      "id": "112947180991349751077779376070914749281620367575295293119936485342095554793294",
+      "width": 1366,
+      "viewport": 1366,
+      "documentWidth": 1366,
+      "title": {
+        "text": "Proposal 112947180991349751077779376070914749281620367575295293119936485342095554793294\nQueued",
+        "clientWidth": 555,
+        "scrollWidth": 555,
+        "clientHeight": 69,
+        "scrollHeight": 69,
+        "left": 309.96875,
+        "right": 864.65625,
+        "top": 689.828125,
+        "bottom": 758.640625,
+        "overflowWrap": "normal"
+      },
+      "heading": {
+        "text": "Proposal 112947180991349751077779376070914749281620367575295293119936485342095554793294",
+        "clientWidth": 462,
+        "scrollWidth": 462,
+        "clientHeight": 69,
+        "scrollHeight": 69,
+        "left": 309.96875,
+        "right": 771.984375,
+        "top": 689.828125,
+        "bottom": 758.640625,
+        "overflowWrap": "anywhere"
+      },
+      "badge": {
+        "text": "Queued",
+        "clientWidth": 77,
+        "scrollWidth": 77,
+        "clientHeight": 23,
+        "scrollHeight": 23,
+        "left": 787.984375,
+        "right": 864.65625,
+        "top": 689.828125,
+        "bottom": 712.625,
+        "overflowWrap": "normal"
+      }
+    },
+    {
+      "id": "52558056851741924062661069155927576456208678268386742034053865218432208960691",
+      "width": 390,
+      "viewport": 390,
+      "documentWidth": 390,
+      "title": {
+        "text": "Proposal 52558056851741924062661069155927576456208678268386742034053865218432208960691\nExecuted",
+        "clientWidth": 328,
+        "scrollWidth": 328,
+        "clientHeight": 125,
+        "scrollHeight": 125,
+        "left": 31,
+        "right": 359,
+        "top": 1208.421875,
+        "bottom": 1333.59375,
+        "overflowWrap": "normal"
+      },
+      "heading": {
+        "text": "Proposal 52558056851741924062661069155927576456208678268386742034053865218432208960691",
+        "clientWidth": 328,
+        "scrollWidth": 328,
+        "clientHeight": 86,
+        "scrollHeight": 86,
+        "left": 31,
+        "right": 359,
+        "top": 1208.421875,
+        "bottom": 1294.796875,
+        "overflowWrap": "anywhere"
+      },
+      "badge": {
+        "text": "Executed",
+        "clientWidth": 85,
+        "scrollWidth": 85,
+        "clientHeight": 23,
+        "scrollHeight": 23,
+        "left": 31,
+        "right": 116.359375,
+        "top": 1310.796875,
+        "bottom": 1333.59375,
+        "overflowWrap": "normal"
+      }
+    },
+    {
+      "id": "112947180991349751077779376070914749281620367575295293119936485342095554793294",
+      "width": 390,
+      "viewport": 390,
+      "documentWidth": 390,
+      "title": {
+        "text": "Proposal 112947180991349751077779376070914749281620367575295293119936485342095554793294\nQueued",
+        "clientWidth": 328,
+        "scrollWidth": 328,
+        "clientHeight": 125,
+        "scrollHeight": 125,
+        "left": 31,
+        "right": 359,
+        "top": 1208.421875,
+        "bottom": 1333.59375,
+        "overflowWrap": "normal"
+      },
+      "heading": {
+        "text": "Proposal 112947180991349751077779376070914749281620367575295293119936485342095554793294",
+        "clientWidth": 328,
+        "scrollWidth": 328,
+        "clientHeight": 86,
+        "scrollHeight": 86,
+        "left": 31,
+        "right": 359,
+        "top": 1208.421875,
+        "bottom": 1294.796875,
+        "overflowWrap": "anywhere"
+      },
+      "badge": {
+        "text": "Queued",
+        "clientWidth": 77,
+        "scrollWidth": 77,
+        "clientHeight": 23,
+        "scrollHeight": 23,
+        "left": 31,
+        "right": 107.671875,
+        "top": 1310.796875,
+        "bottom": 1333.59375,
+        "overflowWrap": "normal"
+      }
+    }
+  ],
+  "pageErrors": [],
+  "externalRequests": [],
+  "exitCode": 0
+}

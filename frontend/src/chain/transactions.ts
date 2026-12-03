@@ -102,15 +102,33 @@ export function verifyTokenOutcome(receipt: Pick<TransactionReceipt, "status" | 
     : "Receipt thiếu DelegateChanged khớp token, ví và delegatee.");
 }
 
-export async function assertCanPropose(account: Address): Promise<void> {
+export interface ProposalEligibility {
+  clock: bigint;
+  timepoint: bigint;
+  threshold: bigint;
+  votes: bigint;
+  eligible: boolean;
+}
+
+export async function readProposalEligibility(account: Address): Promise<ProposalEligibility> {
+  await verifyDeployment();
   if (!publicClient || !deployment) throw new Error("Thiếu cấu hình deployment.");
-  const [clock, threshold] = await Promise.all([
+  const [rawClock, rawThreshold] = await Promise.all([
     publicClient.readContract({ address: deployment.governor, abi: governorAbi, functionName: "clock" }),
     publicClient.readContract({ address: deployment.governor, abi: governorAbi, functionName: "proposalThreshold" }),
   ]);
-  const timepoint = BigInt(String(clock)) - 1n;
-  const votes = await publicClient.readContract({ address: deployment.governor, abi: governorAbi, functionName: "getVotes", args: [account, timepoint] });
-  if (BigInt(String(votes)) < BigInt(String(threshold))) throw new Error("Chưa đủ voting power đã delegate tại checkpoint quá khứ để tạo proposal.");
+  const clock = BigInt(String(rawClock));
+  const threshold = BigInt(String(rawThreshold));
+  if (clock === 0n) throw new Error("Chưa có checkpoint quá khứ để kiểm tra voting power.");
+  const timepoint = clock - 1n;
+  const rawVotes = await publicClient.readContract({ address: deployment.governor, abi: governorAbi, functionName: "getVotes", args: [account, timepoint] });
+  const votes = BigInt(String(rawVotes));
+  return { clock, timepoint, threshold, votes, eligible: votes >= threshold };
+}
+
+export async function assertCanPropose(account: Address): Promise<void> {
+  const { eligible } = await readProposalEligibility(account);
+  if (!eligible) throw new Error("Chưa đủ voting power đã delegate tại checkpoint quá khứ để tạo proposal.");
 }
 
 export function proposalIdForActions(targets: readonly Address[], values: readonly bigint[], calldatas: readonly Hex[], descriptionHash: Hex): string {
@@ -139,15 +157,23 @@ export function originalActions(proposal: Proposal, treasury: Address): [Address
   return [[proposal.targets[0]], [0n], [proposal.calldatas[0] as Hex], proposal.descriptionHash as Hex];
 }
 
-export function validateProposalForm(title: string, body: string, recipient: string, amount: string, treasury?: string): string | null {
+export function validateProposalFields(title: string, body: string, recipient: string, amount: string, treasury?: string): { title: string | null; body: string | null; recipient: string | null; amount: string | null } {
   const titleLength = Array.from(title).length;
   const bodyLength = Array.from(body).length;
-  if (titleLength < 5 || titleLength > 120) return "Tiêu đề cần 5–120 ký tự.";
-  if (bodyLength < 20 || bodyLength > 2000) return "Mô tả cần 20–2.000 ký tự.";
-  if (!isAddress(recipient) || /^0x0{40}$/i.test(recipient) || recipient.toLowerCase() === treasury?.toLowerCase()) return "Địa chỉ nhận không hợp lệ.";
+  let amountError: string | null = null;
   try { parseBUD(amount); }
-  catch (cause) { return cause instanceof Error ? cause.message : "Số BUD không hợp lệ."; }
-  return null;
+  catch (cause) { amountError = cause instanceof Error ? cause.message : "Số BUD không hợp lệ."; }
+  return {
+    title: titleLength < 5 || titleLength > 120 ? "Tiêu đề cần 5–120 ký tự." : null,
+    body: bodyLength < 20 || bodyLength > 2000 ? "Mô tả cần 20–2.000 ký tự." : null,
+    recipient: !isAddress(recipient) || /^0x0{40}$/i.test(recipient) || recipient.toLowerCase() === treasury?.toLowerCase() ? "Địa chỉ nhận không hợp lệ." : null,
+    amount: amountError,
+  };
+}
+
+export function validateProposalForm(title: string, body: string, recipient: string, amount: string, treasury?: string): string | null {
+  const errors = validateProposalFields(title, body, recipient, amount, treasury);
+  return errors.title ?? errors.body ?? errors.recipient ?? errors.amount;
 }
 
 export function buildProposal(title: string, body: string, recipient: Address, amount: string, requestId: Hex, treasury: Address) {

@@ -1,0 +1,13 @@
+
+> frontend@0.0.0 test
+> vitest run src/App.test.tsx src/components/SnapshotInfo.test.tsx src/components/TreasurySection.test.tsx src/components/WalletPanel.test.tsx src/pages/ProposalDetailPage.test.tsx src/data/useProposalFixtures.test.tsx src/data/api.summary-boundary.test.tsx
+
+
+ RUN  v4.1.12 /tmp/tv3-approved/frontend
+
+
+ Test Files  7 passed (7)
+      Tests  67 passed (67)
+   Start at  12:52:16
+   Duration  2.56s (transform 1.21s, setup 0ms, import 4.37s, tests 2.14s, environment 3.90s)
+

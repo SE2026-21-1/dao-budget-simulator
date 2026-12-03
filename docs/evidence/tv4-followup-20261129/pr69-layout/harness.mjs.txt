@@ -1,0 +1,49 @@
+// Temporary read-only HTTP record replay for CSS geometry only. No live/archived RPC, wallet or DB.
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+const [root, portText] = process.argv.slice(2);
+const port = Number(portText);
+if (!root || !Number.isInteger(port)) throw new Error('root and owned loopback port required');
+const source = '/tmp/dao-tv4-final-acceptance-20261129/docs/evidence/tv4-followup-20261129/qa-zero-reverse-apiui/final-measured/report.json';
+const record = JSON.parse(readFileSync(source, 'utf8'));
+const run = record.pipeline;
+const require = createRequire(root + '/frontend/package.json');
+const { Interface } = createRequire('/tmp/dao-tv4-review65-20261129/package.json')('ethers'); // Explicit existing locked decoder; UI dependencies stay untouched.
+const voteAbi = new Interface(['event VoteCast(address indexed voter,uint256 proposalId,uint8 support,uint256 weight,string reason)']);
+const votes = record.receipts.flatMap(receipt => receipt.logs.filter(log => log.topics[0] === voteAbi.getEvent('VoteCast').topicHash).map(log => {
+  const { args } = voteAbi.parseLog(log);
+  return { proposalId: String(args.proposalId), voter: args.voter, support: Number(args.support), weight: String(args.weight), reason: args.reason,
+    transactionHash: log.transactionHash, transactionIndex: String(BigInt(log.transactionIndex)), logIndex: String(BigInt(log.logIndex)), blockNumber: String(BigInt(log.blockNumber)), blockHash: log.blockHash };
+}));
+const { createServer } = await import(require.resolve('vite'));
+const details = Object.fromEntries(Object.values(run.reconciliation).map(value => [value.detail.body.data.proposalId, value.detail.body]));
+const context = run.summary.body.context;
+Object.assign(process.env, { VITE_DATA_SOURCE: '', VITE_API_BASE_URL: `http://127.0.0.1:${port}`, VITE_CHAIN_ID: '31337', VITE_DEPLOYMENT_ID: run.deployment.name, VITE_RPC_URL: '', VITE_GOVERNOR_ADDRESS: '', VITE_TREASURY_ADDRESS: '', VITE_TIMELOCK_ADDRESS: '', VITE_GOV_TOKEN_ADDRESS: '', VITE_BUD_TOKEN_ADDRESS: '', VITE_CONTAINER_RUNTIME: '' });
+const server = await createServer({ root: root + '/frontend', envDir: false, cacheDir: `/tmp/tv4-layout-cache-${port}`, server: { host: '127.0.0.1', port, strictPort: true }, plugins: [{ name: 'tv4-explicit-static-record-replay', configureServer(vite) {
+  vite.middlewares.use((req, res, next) => {
+    const url = new URL(req.url, `http://127.0.0.1:${port}`);
+    if (!url.pathname.startsWith('/api/')) return next();
+    const path = url.pathname.slice(4);
+    let body;
+    if (path === '/summary') body = run.summary.body;
+    else if (path === '/health') body = run.health.body;
+    else if (path === '/proposals') body = { context, data: Object.values(details).map(value => value.data), pagination: { totalCount: 2, nextCursor: null } };
+    else {
+      const item = /^\/proposals\/(\d+)(\/votes)?$/.exec(path);
+      const entry = Object.values(run.reconciliation).find(value => value.detail.body.data.proposalId === item?.[1]);
+      if (entry) { const rows = votes.filter(vote => vote.proposalId === item[1]); body = item[2] ? { context, data: rows, pagination: { totalCount: rows.length, nextCursor: null } } : entry.detail.body; } // Receipt-derived fixture envelopes; not a live API.
+      else if (path === '/treasury/transfers') {
+        const id = url.searchParams.get('proposalId');
+        const value = Object.values(run.reconciliation).find(entry => entry.detail.body.data.proposalId === id);
+        body = value ? value.transfers.body : run.treasuryTransfers.body;
+      }
+    }
+    res.statusCode = body ? 200 : 404;
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('X-TV4-Scope', 'static-record-replay-layout-only');
+    res.end(JSON.stringify(body ?? { error: { code: 'NOT_REPLAYED', message: 'No fixture for this layout-only route' } }));
+  });
+} }] });
+await server.listen();
+console.log(`TV4_LAYOUT_REPLAY_READY http://127.0.0.1:${port} source=${record.sourceCommit} ROOT=${root}; CSS only, no runtime acceptance`);
+for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, async () => { await server.close(); process.exit(0); });

@@ -1,0 +1,13 @@
+
+> frontend@0.0.0 test
+> vitest run src/components/SnapshotInfo.test.tsx src/pages/ProposalDetailPage.test.tsx src/App.test.tsx
+
+
+ RUN  v4.1.12 /tmp/dao-tv4-pr69-source32-review/frontend
+
+
+ Test Files  3 passed (3)
+      Tests  23 passed (23)
+   Start at  12:10:11
+   Duration  8.07s (transform 1.81s, setup 0ms, import 4.37s, tests 3.42s, environment 6.54s)
+

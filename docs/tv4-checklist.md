@@ -1,9 +1,9 @@
 # TV4 — Checklist kiểm thử bảo mật và vận hành
 
-> **Hiện hành 29/11/2026:** [nghiệm thu, source và gates](evidence/tv4-20261129/acceptance.md).
-> PR60/61 đã tích hợp qua PR63; PR64 đã merge; #19/#42 CLOSED/completed.
-> #40 source/config candidate approval không là receiver revalidation hoặc execution authorization;
-> #41 local pipeline accepted, lifecycle còn chờ #40; #20 owner/operator đã nhận, testnet vẫn BLOCKED.
+> **Hiện hành 29/11/2026:** [nghiệm thu, source và gates mới](evidence/tv4-followup-20261129/acceptance.md).
+> PR65/68 đã merge commit vào Dev, sau independent peer disposition và current-base CI.
+> #19/#40/#41/#42/#43 CLOSED/completed; source/config approval, execution và actual acceptance vẫn khác nhau.
+> #41 local pipeline/H52 và #40 actual lifecycle được nhận riêng; #20 ví/funding/testnet và #44 release vẫn BLOCKED.
 
 Nguồn yêu cầu: [đặc tả nhóm trên Dev](https://github.com/SE2026-21-1/dao-budget-simulator/blob/Dev/docs/requirements/DAO_Budget_Simulator_Requirements_Nhom_4.md), mục 7–10.
 TV4 chịu trách nhiệm chính về invariant/attack/E2E, deploy/seed/demo,

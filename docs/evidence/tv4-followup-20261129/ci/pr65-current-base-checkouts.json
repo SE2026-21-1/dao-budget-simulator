@@ -1,0 +1,167 @@
+[
+  {
+    "run": 46260680110,
+    "job": 141339398959,
+    "name": "BE02 TypeScript and isolated PostgreSQL storage",
+    "conclusion": "success",
+    "actual_checkout": "ce74ee85e548107a8fe10ac0621f7940cb6af466",
+    "log_sha256": "22f9e64ff3cb29772dc273e94a007c4f603752c4c668b8a92d37772b6468b64d",
+    "checkout_excerpt": [
+      "2026-11-29T12:08:21.7463970Z [command]/usr/bin/git log -1 --format=%H",
+      "2026-11-29T12:08:21.7486265Z ce74ee85e548107a8fe10ac0621f7940cb6af466"
+    ],
+    "container_steps": []
+  },
+  {
+    "run": 46260680110,
+    "job": 141339399194,
+    "name": "BE07 recovery, RPC failures and native database regressions",
+    "conclusion": "success",
+    "actual_checkout": "ce74ee85e548107a8fe10ac0621f7940cb6af466",
+    "log_sha256": "0f0f0cd091d42e5f3c3310f2c0e5a52c0f4eb402b0bc3f60074d628575542a88",
+    "checkout_excerpt": [
+      "2026-11-29T12:08:40.7860251Z [command]/usr/bin/git log -1 --format=%H",
+      "2026-11-29T12:08:40.7893007Z ce74ee85e548107a8fe10ac0621f7940cb6af466"
+    ],
+    "container_steps": []
+  },
+  {
+    "run": 46260680110,
+    "job": 141339399199,
+    "name": "Container build, release validation and Compose smoke",
+    "conclusion": "success",
+    "actual_checkout": "ce74ee85e548107a8fe10ac0621f7940cb6af466",
+    "log_sha256": "52eb69eb823df3b443af8bec9ab0eb140cb541d92474d4f98afed129a2b93ad8",
+    "checkout_excerpt": [
+      "2026-11-29T12:08:19.4922821Z [command]/usr/bin/git log -1 --format=%H",
+      "2026-11-29T12:08:19.4954089Z ce74ee85e548107a8fe10ac0621f7940cb6af466"
+    ],
+    "container_steps": [
+      "Build all application images without deployment secrets",
+      "Smoke real services and preserve PostgreSQL data across recreation"
+    ]
+  },
+  {
+    "run": 46260680110,
+    "job": 141339399207,
+    "name": "BE06 pinned-H rebuild and normalized compare",
+    "conclusion": "success",
+    "actual_checkout": "ce74ee85e548107a8fe10ac0621f7940cb6af466",
+    "log_sha256": "52446e612f4c57d92699a74c078cc7f4b7945038287db9a9865314146ce1f9c8",
+    "checkout_excerpt": [
+      "2026-11-29T12:08:41.5764510Z [command]/usr/bin/git log -1 --format=%H",
+      "2026-11-29T12:08:41.5784619Z ce74ee85e548107a8fe10ac0621f7940cb6af466"
+    ],
+    "container_steps": []
+  },
+  {
+    "run": 46260680110,
+    "job": 141339399213,
+    "name": "Foundry, governance invariants and live PostgreSQL acceptance",
+    "conclusion": "success",
+    "actual_checkout": "ce74ee85e548107a8fe10ac0621f7940cb6af466",
+    "log_sha256": "caf91e836ee26a506b45132f44e414517d679ec7f91ffc814266ec418d7a355a",
+    "checkout_excerpt": [
+      "2026-11-29T12:08:20.8102263Z [command]/usr/bin/git log -1 --format=%H",
+      "2026-11-29T12:08:20.8122447Z ce74ee85e548107a8fe10ac0621f7940cb6af466"
+    ],
+    "container_steps": []
+  },
+  {
+    "run": 46260680110,
+    "job": 141339399278,
+    "name": "BE05 HTTP API and immutable PostgreSQL snapshots",
+    "conclusion": "success",
+    "actual_checkout": "ce74ee85e548107a8fe10ac0621f7940cb6af466",
+    "log_sha256": "a508fd5a42436e044f20eb8d8fa6c1abbd862dc0d4fbbca4ed97f5052ad3b4eb",
+    "checkout_excerpt": [
+      "2026-11-29T12:08:21.4040896Z [command]/usr/bin/git log -1 --format=%H",
+      "2026-11-29T12:08:21.4073718Z ce74ee85e548107a8fe10ac0621f7940cb6af466"
+    ],
+    "container_steps": []
+  },
+  {
+    "run": 46260680110,
+    "job": 141339399293,
+    "name": "Frontend lint and production build",
+    "conclusion": "success",
+    "actual_checkout": "ce74ee85e548107a8fe10ac0621f7940cb6af466",
+    "log_sha256": "96d7a18e1632e363ed7a18171a0c497baad379fd1fe372c41895012a9de0cdfb",
+    "checkout_excerpt": [
+      "2026-11-29T12:08:15.0718095Z [command]/usr/bin/git log -1 --format=%H",
+      "2026-11-29T12:08:15.0718808Z ce74ee85e548107a8fe10ac0621f7940cb6af466"
+    ],
+    "container_steps": []
+  },
+  {
+    "run": 46260680110,
+    "job": 141339399330,
+    "name": "BE04 projection semantics and atomic PostgreSQL publication",
+    "conclusion": "success",
+    "actual_checkout": "ce74ee85e548107a8fe10ac0621f7940cb6af466",
+    "log_sha256": "af569357ac658eb5366ca1ef2e0122be70cc77dd69689adef6feabec7ebb18ea",
+    "checkout_excerpt": [
+      "2026-11-29T12:08:40.4393614Z [command]/usr/bin/git log -1 --format=%H",
+      "2026-11-29T12:08:40.4418869Z ce74ee85e548107a8fe10ac0621f7940cb6af466"
+    ],
+    "container_steps": []
+  },
+  {
+    "run": 46260680110,
+    "job": 141339399359,
+    "name": "BE01 fixtures and PostgreSQL constraints",
+    "conclusion": "success",
+    "actual_checkout": "ce74ee85e548107a8fe10ac0621f7940cb6af466",
+    "log_sha256": "46862c481310f7830c3bc77b59ceac589a4ed8cf6ccf0e80f4e71763f7399c16",
+    "checkout_excerpt": [
+      "2026-11-29T12:08:49.1834428Z [command]/usr/bin/git log -1 --format=%H",
+      "2026-11-29T12:08:49.1853893Z ce74ee85e548107a8fe10ac0621f7940cb6af466"
+    ],
+    "container_steps": []
+  },
+  {
+    "run": 46260680110,
+    "job": 141339399659,
+    "name": "be08-release-gate / be08",
+    "conclusion": "success",
+    "actual_checkout": "ce74ee85e548107a8fe10ac0621f7940cb6af466",
+    "log_sha256": "94871c1861315cb609c7e7d398a225c173cf621a4701250f3453af7c71f4bb55",
+    "checkout_excerpt": [
+      "2026-11-29T12:08:59.7313926Z [command]/usr/bin/git log -1 --format=%H",
+      "2026-11-29T12:08:59.7346172Z ce74ee85e548107a8fe10ac0621f7940cb6af466"
+    ],
+    "container_steps": []
+  },
+  {
+    "run": 46260680110,
+    "job": 141341260311,
+    "name": "Publish tested release image set",
+    "conclusion": "skipped"
+  },
+  {
+    "run": 46260680033,
+    "job": 141339398453,
+    "name": "Anonymous attestation, extraction and contract gates",
+    "conclusion": "success",
+    "actual_checkout": "ce74ee85e548107a8fe10ac0621f7940cb6af466",
+    "log_sha256": "250ba91a0f27018f21ed9fc35d284ef65c12b1fe10e91496efee63cba1bf1fdf",
+    "checkout_excerpt": [
+      "2026-11-29T12:08:22.0630550Z [command]/usr/bin/git log -1 --format=%H",
+      "2026-11-29T12:08:22.0669170Z ce74ee85e548107a8fe10ac0621f7940cb6af466"
+    ],
+    "container_steps": []
+  },
+  {
+    "run": 46260680057,
+    "job": 141339398606,
+    "name": "offline-account-compatibility",
+    "conclusion": "success",
+    "actual_checkout": "ce74ee85e548107a8fe10ac0621f7940cb6af466",
+    "log_sha256": "fadde5a45418129e8a690054298c6afe250ed41d592226d7c98e71e984beff6a",
+    "checkout_excerpt": [
+      "2026-11-29T12:08:15.8985691Z [command]/usr/bin/git log -1 --format=%H",
+      "2026-11-29T12:08:15.9025590Z ce74ee85e548107a8fe10ac0621f7940cb6af466"
+    ],
+    "container_steps": []
+  }
+]

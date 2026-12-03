@@ -1,0 +1,134 @@
+
+ RUN  v4.1.12 /tmp/tv1-pr73-remediation-293eede/frontend
+
+ ✓ src/pages/TV1RemediationReview.test.tsx > A: exact order preset -> Add -> delete first -> Add -> Run retains real outputs 217ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > B: skips a chain of manually occupied next generated names without editing them 101ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > C: rename -> add preserves manual values and reuses an available generated name 337ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > D: batched rapid adds use current names and distinct stable DOM IDs 167ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > E: delete index 0 (first/middle/last) then add preserves every survivor 133ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > E: delete index 2 (first/middle/last) then add preserves every survivor 152ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > E: delete index 4 (first/middle/last) then add preserves every survivor 73ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > F: repeated add/delete/rename cycles preserve a manual survivor and its execute reference 459ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > G: manually duplicated names remain untouched and are rejected by the real SDK 28ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: exact name contract: case sensitive 51ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: exact name contract: Unicode normalization is not applied 290ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: exact name contract: internal whitespace is preserved 44ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: exact name contract: zero width is not trim whitespace 79ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: exact name contract: 128 UTF-16 units accepted 48ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: rejects invalid raw name "" without trimming or rewriting it 28ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: rejects invalid raw name " " without trimming or rewriting it 36ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: rejects invalid raw name " Kế hoạch 3" without trimming or rewriting it 68ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: rejects invalid raw name "Kế hoạch 3 " without trimming or rewriting it 36ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: rejects invalid raw name "\tPlan" without trimming or rewriting it 36ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: rejects invalid raw name "Plan\n" without trimming or rewriting it 68ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: rejects invalid raw name " Plan" without trimming or rewriting it 208ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: rejects invalid raw name "Plan " without trimming or rewriting it 37ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: rejects invalid raw name "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" without trimming or rewriting it 40ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: rejects invalid raw name "🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪" without trimming or rewriting it 38ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > I: plan/step/proposal DOM identities and references survive rename, add, delete, reorder and promotion 115ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: initial balance invalidates prior comparison immediately 49ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: treasury invalidates prior comparison immediately 42ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: initial paid IDs invalidates prior comparison immediately 35ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: proposal name invalidates prior comparison immediately 36ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: proposal recipient invalidates prior comparison immediately 35ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: proposal amount invalidates prior comparison immediately 57ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: proposal request invalidates prior comparison immediately 31ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: proposal eligibility invalidates prior comparison immediately 69ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: add proposal invalidates prior comparison immediately 54ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: delete proposal invalidates prior comparison immediately 49ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: plan rename invalidates prior comparison immediately 71ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: add plan invalidates prior comparison immediately 52ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: delete first plan invalidates prior comparison immediately 51ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: delete last plan invalidates prior comparison immediately 73ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: baseline promotion invalidates prior comparison immediately 128ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: step proposal selection invalidates prior comparison immediately 56ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: step move down invalidates prior comparison immediately 78ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: step move up invalidates prior comparison immediately 51ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: delete step invalidates prior comparison immediately 33ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: add execute step invalidates prior comparison immediately 31ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: add top-up step invalidates prior comparison immediately 36ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: successful import invalidates prior comparison immediately 41ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: editing a valid top-up invalidates and recomputes real balances 62ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: replacing presets produces new real results instead of retaining a stale comparison 463ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > K: sequential adds stop at 16, delete/add recovers, and SDK rejects 17 consumer plans 513ms
+stdout | src/pages/TV1RemediationReview.test.tsx > K: rapid adds near the limit stay bounded at 16 and leave a runnable comparison
+TV1_K_RAPID_BOUNDARY {"count":18,"names":["A trước","B trước","Kế hoạch 3","Kế hoạch 4","Kế hoạch 5","Kế hoạch 6","Kế hoạch 7","Kế hoạch 8","Kế hoạch 9","Kế hoạch 10","Kế hoạch 11","Kế hoạch 12","Kế hoạch 13","Kế hoạch 14","Kế hoạch 15","Kế hoạch 16","Kế hoạch 17","Kế hoạch 18"],"alert":"Dữ liệu vượt giới hạn SDK · alternatives · LIMIT_EXCEEDED","variants":0}
+
+ × src/pages/TV1RemediationReview.test.tsx > K: rapid adds near the limit stay bounded at 16 and leave a runnable comparison 364ms
+   → expected [ <article …(2)>…(5)</article>, …(17) ] to have a length of 16 but got 18
+   → expected <p class="what-if-error" …(1)></p> to be null
+   → expected [] to have a length of 16 but got +0
+ ✓ src/pages/TV1RemediationReview.test.tsx > L: deleting baseline promotes its successor; explicit promotion reverses signed differences 80ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > L: complete deletion rejects zero plans and readd creates a valid independent baseline 89ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pages/TV1RemediationReview.test.tsx > K: rapid adds near the limit stay bounded at 16 and leave a runnable comparison
+AssertionError: expected [ <article …(2)>…(5)</article>, …(17) ] to have a length of 16 but got 18
+
+- Expected
++ Received
+
+- 16
++ 18
+
+ ❯ src/pages/TV1RemediationReview.test.tsx:284:24
+    282|   await click("Chạy mô phỏng");
+    283|   console.info("TV1_K_RAPID_BOUNDARY", JSON.stringify({ count: plans()…
+    284|   expect.soft(plans()).toHaveLength(16);
+       |                        ^
+    285|   expect.soft(container.querySelector('[role="alert"]')).toBeNull();
+    286|   expect(variants()).toHaveLength(16);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/pages/TV1RemediationReview.test.tsx > K: rapid adds near the limit stay bounded at 16 and leave a runnable comparison
+AssertionError: expected <p class="what-if-error" …(1)></p> to be null
+
+- Expected:
+null
+
++ Received:
+<p
+  class="what-if-error"
+  role="alert"
+>
+  Dữ liệu vượt giới hạn SDK · alternatives · LIMIT_EXCEEDED
+</p>
+
+ ❯ src/pages/TV1RemediationReview.test.tsx:285:58
+    283|   console.info("TV1_K_RAPID_BOUNDARY", JSON.stringify({ count: plans()…
+    284|   expect.soft(plans()).toHaveLength(16);
+    285|   expect.soft(container.querySelector('[role="alert"]')).toBeNull();
+       |                                                          ^
+    286|   expect(variants()).toHaveLength(16);
+    287| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/pages/TV1RemediationReview.test.tsx > K: rapid adds near the limit stay bounded at 16 and leave a runnable comparison
+AssertionError: expected [] to have a length of 16 but got +0
+
+- Expected
++ Received
+
+- 16
++ 0
+
+ ❯ src/pages/TV1RemediationReview.test.tsx:286:22
+    284|   expect.soft(plans()).toHaveLength(16);
+    285|   expect.soft(container.querySelector('[role="alert"]')).toBeNull();
+    286|   expect(variants()).toHaveLength(16);
+       |                      ^
+    287| });
+    288|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 52 passed (53)
+   Start at  23:04:02
+   Duration  6.56s (transform 173ms, setup 0ms, import 346ms, tests 5.62s, environment 327ms)
+
+JSON report written to /tmp/tv1-pr73-remediation-evidence/adversarial-vitest.json

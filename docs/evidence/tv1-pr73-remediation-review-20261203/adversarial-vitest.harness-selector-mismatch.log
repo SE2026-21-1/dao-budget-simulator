@@ -1,0 +1,248 @@
+
+ RUN  v4.1.12 /tmp/tv1-pr73-remediation-293eede/frontend
+
+ × src/pages/TV1RemediationReview.test.tsx > A: exact order preset -> Add -> delete first -> Add -> Run retains real outputs 1088ms
+   → expected '' to contain 'Chưa có kết quả'
+ ✓ src/pages/TV1RemediationReview.test.tsx > B: skips a chain of manually occupied next generated names without editing them 499ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > C: rename -> add preserves manual values and reuses an available generated name 102ms
+ × src/pages/TV1RemediationReview.test.tsx > D: batched rapid adds use current names and distinct stable DOM IDs 190ms
+   → expected '' to contain 'Chưa có kết quả'
+ ✓ src/pages/TV1RemediationReview.test.tsx > E: delete index 0 (first/middle/last) then add preserves every survivor 159ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > E: delete index 2 (first/middle/last) then add preserves every survivor 119ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > E: delete index 4 (first/middle/last) then add preserves every survivor 119ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > F: repeated add/delete/rename cycles preserve a manual survivor and its execute reference 274ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > G: manually duplicated names remain untouched and are rejected by the real SDK 47ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: exact name contract: case sensitive 70ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: exact name contract: Unicode normalization is not applied 94ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: exact name contract: internal whitespace is preserved 73ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: exact name contract: zero width is not trim whitespace 91ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: exact name contract: 128 UTF-16 units accepted 73ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: rejects invalid raw name "" without trimming or rewriting it 22ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: rejects invalid raw name " " without trimming or rewriting it 37ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: rejects invalid raw name " Kế hoạch 3" without trimming or rewriting it 21ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: rejects invalid raw name "Kế hoạch 3 " without trimming or rewriting it 21ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: rejects invalid raw name "\tPlan" without trimming or rewriting it 20ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: rejects invalid raw name "Plan\n" without trimming or rewriting it 40ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: rejects invalid raw name " Plan" without trimming or rewriting it 78ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: rejects invalid raw name "Plan " without trimming or rewriting it 18ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: rejects invalid raw name "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" without trimming or rewriting it 17ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > H: rejects invalid raw name "🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪" without trimming or rewriting it 19ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > I: plan/step/proposal DOM identities and references survive rename, add, delete, reorder and promotion 50ms
+ × src/pages/TV1RemediationReview.test.tsx > J: initial balance invalidates prior comparison immediately 31ms
+   → expected '' to contain 'Chưa có kết quả'
+ × src/pages/TV1RemediationReview.test.tsx > J: treasury invalidates prior comparison immediately 45ms
+   → expected '' to contain 'Chưa có kết quả'
+ × src/pages/TV1RemediationReview.test.tsx > J: initial paid IDs invalidates prior comparison immediately 33ms
+   → expected '' to contain 'Chưa có kết quả'
+ × src/pages/TV1RemediationReview.test.tsx > J: proposal name invalidates prior comparison immediately 66ms
+   → expected '' to contain 'Chưa có kết quả'
+ × src/pages/TV1RemediationReview.test.tsx > J: proposal recipient invalidates prior comparison immediately 39ms
+   → expected '' to contain 'Chưa có kết quả'
+ × src/pages/TV1RemediationReview.test.tsx > J: proposal amount invalidates prior comparison immediately 48ms
+   → expected '' to contain 'Chưa có kết quả'
+ × src/pages/TV1RemediationReview.test.tsx > J: proposal request invalidates prior comparison immediately 72ms
+   → expected '' to contain 'Chưa có kết quả'
+ × src/pages/TV1RemediationReview.test.tsx > J: proposal eligibility invalidates prior comparison immediately 54ms
+   → expected '' to contain 'Chưa có kết quả'
+ × src/pages/TV1RemediationReview.test.tsx > J: add proposal invalidates prior comparison immediately 54ms
+   → expected '' to contain 'Chưa có kết quả'
+ × src/pages/TV1RemediationReview.test.tsx > J: delete proposal invalidates prior comparison immediately 68ms
+   → expected '' to contain 'Chưa có kết quả'
+ × src/pages/TV1RemediationReview.test.tsx > J: plan rename invalidates prior comparison immediately 51ms
+   → expected '' to contain 'Chưa có kết quả'
+ × src/pages/TV1RemediationReview.test.tsx > J: add plan invalidates prior comparison immediately 50ms
+   → expected '' to contain 'Chưa có kết quả'
+ × src/pages/TV1RemediationReview.test.tsx > J: delete first plan invalidates prior comparison immediately 76ms
+   → expected '' to contain 'Chưa có kết quả'
+ × src/pages/TV1RemediationReview.test.tsx > J: delete last plan invalidates prior comparison immediately 51ms
+   → expected '' to contain 'Chưa có kết quả'
+ × src/pages/TV1RemediationReview.test.tsx > J: baseline promotion invalidates prior comparison immediately 57ms
+   → expected '' to contain 'Chưa có kết quả'
+ × src/pages/TV1RemediationReview.test.tsx > J: step proposal selection invalidates prior comparison immediately 87ms
+   → expected '' to contain 'Chưa có kết quả'
+ × src/pages/TV1RemediationReview.test.tsx > J: step move down invalidates prior comparison immediately 38ms
+   → expected '' to contain 'Chưa có kết quả'
+ × src/pages/TV1RemediationReview.test.tsx > J: step move up invalidates prior comparison immediately 30ms
+   → expected '' to contain 'Chưa có kết quả'
+ × src/pages/TV1RemediationReview.test.tsx > J: delete step invalidates prior comparison immediately 30ms
+   → expected '' to contain 'Chưa có kết quả'
+ × src/pages/TV1RemediationReview.test.tsx > J: add execute step invalidates prior comparison immediately 48ms
+   → expected '' to contain 'Chưa có kết quả'
+ × src/pages/TV1RemediationReview.test.tsx > J: add top-up step invalidates prior comparison immediately 33ms
+   → expected '' to contain 'Chưa có kết quả'
+ × src/pages/TV1RemediationReview.test.tsx > J: successful import invalidates prior comparison immediately 435ms
+   → expected '' to contain 'Chưa có kết quả'
+ × src/pages/TV1RemediationReview.test.tsx > J: editing a valid top-up invalidates and recomputes real balances 42ms
+   → expected '' to contain 'Chưa có kết quả'
+ ✓ src/pages/TV1RemediationReview.test.tsx > J: replacing presets produces new real results instead of retaining a stale comparison 123ms
+ ✓ src/pages/TV1RemediationReview.test.tsx > K: sequential adds stop at 16, delete/add recovers, and SDK rejects 17 consumer plans 425ms
+ × src/pages/TV1RemediationReview.test.tsx > K: rapid adds near the limit stay bounded at 16 and leave a runnable comparison 190ms
+   → expected '' to contain 'Chưa có kết quả'
+ × src/pages/TV1RemediationReview.test.tsx > L: deleting baseline promotes its successor; explicit promotion reverses signed differences 52ms
+   → expected '' to contain 'Chưa có kết quả'
+ × src/pages/TV1RemediationReview.test.tsx > L: complete deletion rejects zero plans and readd creates a valid independent baseline 34ms
+   → expected '' to contain 'Chưa có kết quả'
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 28 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pages/TV1RemediationReview.test.tsx > A: exact order preset -> Add -> delete first -> Add -> Run retains real outputs
+AssertionError: expected '' to contain 'Chưa có kết quả'
+
+- Expected
++ Received
+
+- Chưa có kết quả
+
+ ❯ invalidated src/pages/TV1RemediationReview.test.tsx:61:154
+     59| function traceIds(index: number) { return [...variants()[index].queryS…
+     60| function unique() { expect(new Set(names()).size).toBe(names().length)…
+     61| function invalidated() { expect(container.querySelector(".what-if-resu…
+       |                                                                                                                                                          ^
+     62| async function run(count: number) {
+     63|   await click("Chạy mô phỏng");
+ ❯ src/pages/TV1RemediationReview.test.tsx:74:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/28]⎯
+
+ FAIL  src/pages/TV1RemediationReview.test.tsx > D: batched rapid adds use current names and distinct stable DOM IDs
+AssertionError: expected '' to contain 'Chưa có kết quả'
+
+- Expected
++ Received
+
+- Chưa có kết quả
+
+ ❯ invalidated src/pages/TV1RemediationReview.test.tsx:61:154
+     59| function traceIds(index: number) { return [...variants()[index].queryS…
+     60| function unique() { expect(new Set(names()).size).toBe(names().length)…
+     61| function invalidated() { expect(container.querySelector(".what-if-resu…
+       |                                                                                                                                                          ^
+     62| async function run(count: number) {
+     63|   await click("Chạy mô phỏng");
+ ❯ src/pages/TV1RemediationReview.test.tsx:113:37
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/28]⎯
+
+ FAIL  src/pages/TV1RemediationReview.test.tsx > J: initial balance invalidates prior comparison immediately
+ FAIL  src/pages/TV1RemediationReview.test.tsx > J: treasury invalidates prior comparison immediately
+ FAIL  src/pages/TV1RemediationReview.test.tsx > J: initial paid IDs invalidates prior comparison immediately
+ FAIL  src/pages/TV1RemediationReview.test.tsx > J: proposal name invalidates prior comparison immediately
+ FAIL  src/pages/TV1RemediationReview.test.tsx > J: proposal recipient invalidates prior comparison immediately
+ FAIL  src/pages/TV1RemediationReview.test.tsx > J: proposal amount invalidates prior comparison immediately
+ FAIL  src/pages/TV1RemediationReview.test.tsx > J: proposal request invalidates prior comparison immediately
+ FAIL  src/pages/TV1RemediationReview.test.tsx > J: proposal eligibility invalidates prior comparison immediately
+ FAIL  src/pages/TV1RemediationReview.test.tsx > J: add proposal invalidates prior comparison immediately
+ FAIL  src/pages/TV1RemediationReview.test.tsx > J: delete proposal invalidates prior comparison immediately
+ FAIL  src/pages/TV1RemediationReview.test.tsx > J: plan rename invalidates prior comparison immediately
+ FAIL  src/pages/TV1RemediationReview.test.tsx > J: add plan invalidates prior comparison immediately
+ FAIL  src/pages/TV1RemediationReview.test.tsx > J: delete first plan invalidates prior comparison immediately
+ FAIL  src/pages/TV1RemediationReview.test.tsx > J: delete last plan invalidates prior comparison immediately
+ FAIL  src/pages/TV1RemediationReview.test.tsx > J: baseline promotion invalidates prior comparison immediately
+ FAIL  src/pages/TV1RemediationReview.test.tsx > J: step proposal selection invalidates prior comparison immediately
+ FAIL  src/pages/TV1RemediationReview.test.tsx > J: step move down invalidates prior comparison immediately
+ FAIL  src/pages/TV1RemediationReview.test.tsx > J: step move up invalidates prior comparison immediately
+ FAIL  src/pages/TV1RemediationReview.test.tsx > J: delete step invalidates prior comparison immediately
+ FAIL  src/pages/TV1RemediationReview.test.tsx > J: add execute step invalidates prior comparison immediately
+ FAIL  src/pages/TV1RemediationReview.test.tsx > J: add top-up step invalidates prior comparison immediately
+ FAIL  src/pages/TV1RemediationReview.test.tsx > J: successful import invalidates prior comparison immediately
+AssertionError: expected '' to contain 'Chưa có kết quả'
+
+- Expected
++ Received
+
+- Chưa có kết quả
+
+ ❯ invalidated src/pages/TV1RemediationReview.test.tsx:61:154
+     59| function traceIds(index: number) { return [...variants()[index].queryS…
+     60| function unique() { expect(new Set(names()).size).toBe(names().length)…
+     61| function invalidated() { expect(container.querySelector(".what-if-resu…
+       |                                                                                                                                                          ^
+     62| async function run(count: number) {
+     63|   await click("Chạy mô phỏng");
+ ❯ src/pages/TV1RemediationReview.test.tsx:250:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/28]⎯
+
+ FAIL  src/pages/TV1RemediationReview.test.tsx > J: editing a valid top-up invalidates and recomputes real balances
+AssertionError: expected '' to contain 'Chưa có kết quả'
+
+- Expected
++ Received
+
+- Chưa có kết quả
+
+ ❯ invalidated src/pages/TV1RemediationReview.test.tsx:61:154
+     59| function traceIds(index: number) { return [...variants()[index].queryS…
+     60| function unique() { expect(new Set(names()).size).toBe(names().length)…
+     61| function invalidated() { expect(container.querySelector(".what-if-resu…
+       |                                                                                                                                                          ^
+     62| async function run(count: number) {
+     63|   await click("Chạy mô phỏng");
+ ❯ src/pages/TV1RemediationReview.test.tsx:255:47
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/28]⎯
+
+ FAIL  src/pages/TV1RemediationReview.test.tsx > K: rapid adds near the limit stay bounded at 16 and leave a runnable comparison
+AssertionError: expected '' to contain 'Chưa có kết quả'
+
+- Expected
++ Received
+
+- Chưa có kết quả
+
+ ❯ invalidated src/pages/TV1RemediationReview.test.tsx:61:154
+     59| function traceIds(index: number) { return [...variants()[index].queryS…
+     60| function unique() { expect(new Set(names()).size).toBe(names().length)…
+     61| function invalidated() { expect(container.querySelector(".what-if-resu…
+       |                                                                                                                                                          ^
+     62| async function run(count: number) {
+     63|   await click("Chạy mô phỏng");
+ ❯ src/pages/TV1RemediationReview.test.tsx:281:55
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/28]⎯
+
+ FAIL  src/pages/TV1RemediationReview.test.tsx > L: deleting baseline promotes its successor; explicit promotion reverses signed differences
+AssertionError: expected '' to contain 'Chưa có kết quả'
+
+- Expected
++ Received
+
+- Chưa có kết quả
+
+ ❯ invalidated src/pages/TV1RemediationReview.test.tsx:61:154
+     59| function traceIds(index: number) { return [...variants()[index].queryS…
+     60| function unique() { expect(new Set(names()).size).toBe(names().length)…
+     61| function invalidated() { expect(container.querySelector(".what-if-resu…
+       |                                                                                                                                                          ^
+     62| async function run(count: number) {
+     63|   await click("Chạy mô phỏng");
+ ❯ src/pages/TV1RemediationReview.test.tsx:290:78
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/28]⎯
+
+ FAIL  src/pages/TV1RemediationReview.test.tsx > L: complete deletion rejects zero plans and readd creates a valid independent baseline
+AssertionError: expected '' to contain 'Chưa có kết quả'
+
+- Expected
++ Received
+
+- Chưa có kết quả
+
+ ❯ invalidated src/pages/TV1RemediationReview.test.tsx:61:154
+     59| function traceIds(index: number) { return [...variants()[index].queryS…
+     60| function unique() { expect(new Set(names()).size).toBe(names().length)…
+     61| function invalidated() { expect(container.querySelector(".what-if-resu…
+       |                                                                                                                                                          ^
+     62| async function run(count: number) {
+     63|   await click("Chạy mô phỏng");
+ ❯ src/pages/TV1RemediationReview.test.tsx:301:79
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/28]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  28 failed | 25 passed (53)
+   Start at  22:59:55
+   Duration  60.60s (transform 11.46s, setup 0ms, import 19.21s, tests 5.71s, environment 33.86s)
+
+JSON report written to /tmp/tv1-pr73-remediation-evidence/adversarial-vitest.json

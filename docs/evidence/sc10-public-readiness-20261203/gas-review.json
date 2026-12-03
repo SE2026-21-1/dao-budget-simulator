@@ -1,0 +1,199 @@
+{
+  "format": "dao-budget-sepolia-estimate-fee-review-v1",
+  "status": "REVIEW_ONLY_NOT_AUTHORIZED_NOT_EXECUTED",
+  "preparedAt": "2026-12-03T09:38:21.530Z",
+  "endpoint": "https://ethereum-sepolia-rpc.publicnode.com",
+  "approvedSourceCommit": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "accountsFileSha256": "edfcd6e5de9d3368fd5e07190b4f47639829656e329da4e03fe604df19a9c87d",
+  "anchor": {
+    "blockNumber": "12262266",
+    "blockNumberHex": "0xbb1b7a",
+    "blockHash": "0xbbaf6f2d842ad6371da47f058856470480843da969d8236b5b69ebcc14c62364",
+    "blockTimestampUnix": "1796290128",
+    "blockTimestampUtc": "2026-12-03T09:28:48.000Z"
+  },
+  "methodGrantRequested": [
+    "eth_estimateGas",
+    "eth_gasPrice"
+  ],
+  "methodsAlreadyAllowed": [
+    "eth_chainId",
+    "eth_getBlockByNumber",
+    "eth_getBalance",
+    "eth_getTransactionCount"
+  ],
+  "forbidden": [
+    "signer loader",
+    "signing",
+    "eth_sendTransaction",
+    "eth_sendRawTransaction",
+    "fork creation",
+    "impersonation",
+    "balance or state overrides",
+    "deploy",
+    "repin"
+  ],
+  "bootstrapBreakdown": {
+    "deployer": "5 creations +5 role grants +2 renounces",
+    "funding": "1 BUD Treasury seed",
+    "A": "1 GOV delegation",
+    "B": "1 GOV delegation",
+    "C": "1 GOV delegation",
+    "D": "1 GOV delegation"
+  },
+  "demoBreakdown": {
+    "A": "create Executed proposal +vote",
+    "B": "vote Executed",
+    "D": "create Defeated proposal +vote",
+    "caller": "queue +execute"
+  },
+  "senderPlan": [
+    {
+      "role": "A",
+      "address": "0x0E0c689Ee084a070dB5159e2c0767b83e3f88b08",
+      "bootstrapTransactions": 1,
+      "demoTransactions": 2,
+      "totalPlannedTransactions": 3,
+      "balanceWeiAtH": "0",
+      "estimatedGas": null,
+      "gasWithHeadroom": null,
+      "feeCapWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "status": "BUDGET_UNKNOWN_NO_ESTIMATE_FEE_GRANT"
+    },
+    {
+      "role": "B",
+      "address": "0x68C2050c27540AA9527bfaF99284C987B1df5332",
+      "bootstrapTransactions": 1,
+      "demoTransactions": 1,
+      "totalPlannedTransactions": 2,
+      "balanceWeiAtH": "0",
+      "estimatedGas": null,
+      "gasWithHeadroom": null,
+      "feeCapWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "status": "BUDGET_UNKNOWN_NO_ESTIMATE_FEE_GRANT"
+    },
+    {
+      "role": "C",
+      "address": "0xF5e7EfcE7bb736c16b838cB80603751Eb84426AD",
+      "bootstrapTransactions": 1,
+      "demoTransactions": 0,
+      "totalPlannedTransactions": 1,
+      "balanceWeiAtH": "0",
+      "estimatedGas": null,
+      "gasWithHeadroom": null,
+      "feeCapWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "status": "BUDGET_UNKNOWN_NO_ESTIMATE_FEE_GRANT"
+    },
+    {
+      "role": "D",
+      "address": "0x3502b790a92bd3e2F473466a51e2D60360b7fe12",
+      "bootstrapTransactions": 1,
+      "demoTransactions": 2,
+      "totalPlannedTransactions": 3,
+      "balanceWeiAtH": "0",
+      "estimatedGas": null,
+      "gasWithHeadroom": null,
+      "feeCapWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "status": "BUDGET_UNKNOWN_NO_ESTIMATE_FEE_GRANT"
+    },
+    {
+      "role": "funding",
+      "address": "0x3d5078911c9Ae8e547499F6e288260F8765C797F",
+      "bootstrapTransactions": 1,
+      "demoTransactions": 0,
+      "totalPlannedTransactions": 1,
+      "balanceWeiAtH": "0",
+      "estimatedGas": null,
+      "gasWithHeadroom": null,
+      "feeCapWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "status": "BUDGET_UNKNOWN_NO_ESTIMATE_FEE_GRANT"
+    },
+    {
+      "role": "deployer",
+      "address": "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569",
+      "bootstrapTransactions": 12,
+      "demoTransactions": 0,
+      "totalPlannedTransactions": 12,
+      "balanceWeiAtH": "0",
+      "estimatedGas": null,
+      "gasWithHeadroom": null,
+      "feeCapWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "status": "BUDGET_UNKNOWN_NO_ESTIMATE_FEE_GRANT"
+    },
+    {
+      "role": "caller",
+      "address": "0x1d00c05a2B6418cf99B728431e9EDfb405F29283",
+      "bootstrapTransactions": 0,
+      "demoTransactions": 2,
+      "totalPlannedTransactions": 2,
+      "balanceWeiAtH": "0",
+      "estimatedGas": null,
+      "gasWithHeadroom": null,
+      "feeCapWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "status": "BUDGET_UNKNOWN_NO_ESTIMATE_FEE_GRANT"
+    },
+    {
+      "role": "recipient",
+      "address": "0x8388AecB12F01862Df208F424f781d276927cb2F",
+      "bootstrapTransactions": 0,
+      "demoTransactions": 0,
+      "totalPlannedTransactions": 0,
+      "balanceWeiAtH": "0",
+      "estimatedGas": null,
+      "gasWithHeadroom": null,
+      "feeCapWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "status": "N_A_PLANNED_POSITIVE_CAMPAIGN_OUTSIDER_NEGATIVE_SCOPE_SEPARATE"
+    },
+    {
+      "role": "outsider",
+      "address": "0x07032517510d2287830113311dcbaC17fD0d7Fd0",
+      "bootstrapTransactions": 0,
+      "demoTransactions": 0,
+      "totalPlannedTransactions": 0,
+      "balanceWeiAtH": "0",
+      "estimatedGas": null,
+      "gasWithHeadroom": null,
+      "feeCapWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "status": "N_A_PLANNED_POSITIVE_CAMPAIGN_OUTSIDER_NEGATIVE_SCOPE_SEPARATE"
+    }
+  ],
+  "firstCreationScope": {
+    "contract": "GovernanceToken",
+    "initcodeBytes": 9860,
+    "artifactSha256": "2f0eebd4583593eca0f9009030c871b28e0355d9c7e72f6f2dfdeef2c427e083",
+    "requestFile": "estimate-gov.request.json",
+    "requestSha256": "07c77a78ed1b5ef27c4212f1f527a1e1e75e609c8e1a2a2de691636c9096e50f",
+    "notice": "First independent constructor only, not all five contracts or campaign. No state overrides; zero balance may legitimately yield insufficient-funds. Remaining calls depend on future verified deployments/state and need separately reviewed simulation scope."
+  },
+  "feeQuoteScope": {
+    "requestFile": "fee-quote.request.json",
+    "notice": "Legacy type0 uses eth_gasPrice. Point-in-time quote only, never final approved cap/budget."
+  },
+  "requiredBeforeExecution": [
+    "Explicit method/scenario permission tied to source/map/chain/H/hash",
+    "Refresh authorized observations and prepare fresh anchor/request; this packet is a dated review example",
+    "Specify validity window, expected nonce, K2, per-tx and cumulative limits",
+    "Do not run pinned preflight_sepolia.mjs as quote-only: it creates a fork, impersonates, changes fork balances and sends local transactions"
+  ],
+  "budgetFormula": "After authorized estimates: gasLimit_i=ceil(estimate_i*120/100), required_s=sum(gasLimit_i*approvedGasPriceCapWei)+separately approved native value/reserve; deficit_s=max(0,required_s-observedBalance_s). No arbitrary numeric amounts filled.",
+  "nativeFundingTransactions": "Separate: funder/source and transfer count/gas costs UNKNOWN",
+  "historicalPlanning": "0.12 ETH/1gwei is not current fee, final budget or funds proof"
+}

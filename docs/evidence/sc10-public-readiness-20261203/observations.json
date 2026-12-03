@@ -1,0 +1,121 @@
+{
+  "format": "dao-budget-sepolia-public-observation-v1",
+  "status": "READ_ONLY_OBSERVATIONS_COMPLETE_NOT_DEPLOYMENT_READY",
+  "endpoint": "https://ethereum-sepolia-rpc.publicnode.com",
+  "startedAt": "2026-12-03T09:29:17.849Z",
+  "approvedSourceCommit": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "accountsFileSha256": "edfcd6e5de9d3368fd5e07190b4f47639829656e329da4e03fe604df19a9c87d",
+  "confirmations": 2,
+  "measurements": [
+    {
+      "role": "A",
+      "address": "0x0E0c689Ee084a070dB5159e2c0767b83e3f88b08",
+      "balanceWei": "0",
+      "latestNonce": "0",
+      "pendingNonce": "0",
+      "status": "OBSERVED",
+      "errors": []
+    },
+    {
+      "role": "B",
+      "address": "0x68C2050c27540AA9527bfaF99284C987B1df5332",
+      "balanceWei": "0",
+      "latestNonce": "0",
+      "pendingNonce": "0",
+      "status": "OBSERVED",
+      "errors": []
+    },
+    {
+      "role": "C",
+      "address": "0xF5e7EfcE7bb736c16b838cB80603751Eb84426AD",
+      "balanceWei": "0",
+      "latestNonce": "0",
+      "pendingNonce": "0",
+      "status": "OBSERVED",
+      "errors": []
+    },
+    {
+      "role": "D",
+      "address": "0x3502b790a92bd3e2F473466a51e2D60360b7fe12",
+      "balanceWei": "0",
+      "latestNonce": "0",
+      "pendingNonce": "0",
+      "status": "OBSERVED",
+      "errors": []
+    },
+    {
+      "role": "funding",
+      "address": "0x3d5078911c9Ae8e547499F6e288260F8765C797F",
+      "balanceWei": "0",
+      "latestNonce": "0",
+      "pendingNonce": "0",
+      "status": "OBSERVED",
+      "errors": []
+    },
+    {
+      "role": "deployer",
+      "address": "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569",
+      "balanceWei": "0",
+      "latestNonce": "0",
+      "pendingNonce": "0",
+      "status": "OBSERVED",
+      "errors": []
+    },
+    {
+      "role": "caller",
+      "address": "0x1d00c05a2B6418cf99B728431e9EDfb405F29283",
+      "balanceWei": "0",
+      "latestNonce": "0",
+      "pendingNonce": "0",
+      "status": "OBSERVED",
+      "errors": []
+    },
+    {
+      "role": "recipient",
+      "address": "0x8388AecB12F01862Df208F424f781d276927cb2F",
+      "balanceWei": "0",
+      "latestNonce": "0",
+      "pendingNonce": "0",
+      "status": "OBSERVED",
+      "errors": []
+    },
+    {
+      "role": "outsider",
+      "address": "0x07032517510d2287830113311dcbaC17fD0d7Fd0",
+      "balanceWei": "0",
+      "latestNonce": "0",
+      "pendingNonce": "0",
+      "status": "OBSERVED",
+      "errors": []
+    }
+  ],
+  "limitations": [
+    "Single public RPC, not independent provider consensus or funding/custody proof",
+    "Balance uses fixed block number; canonical hash checked before/after, not an atomic proof",
+    "Latest/pending nonces are unpinned provider observations within their batch UTC window; pending is not a global mempool",
+    "No gas price/fee quote/estimate/eth_call/code/transaction/signing/broadcast methods permitted"
+  ],
+  "chainId": "11155111",
+  "tip": {
+    "blockNumber": "12262268",
+    "blockHash": "0x840f533d6804de4ef98cee45bb193a91db550fd81f3ed6bab31e79410433a5c8"
+  },
+  "anchor": {
+    "blockNumber": "12262266",
+    "blockNumberHex": "0xbb1b7a",
+    "blockHash": "0xbbaf6f2d842ad6371da47f058856470480843da969d8236b5b69ebcc14c62364",
+    "blockTimestampUnix": "1796290128",
+    "blockTimestampUtc": "2026-12-03T09:28:48.000Z"
+  },
+  "balanceWindow": {
+    "startedAt": "2026-12-03T09:29:18.761Z",
+    "finishedAt": "2026-12-03T09:29:18.931Z"
+  },
+  "nonceWindow": {
+    "startedAt": "2026-12-03T09:29:18.931Z",
+    "finishedAt": "2026-12-03T09:29:19.077Z"
+  },
+  "canonicalRecheck": "PASS",
+  "finishedAt": "2026-12-03T09:29:19.377Z",
+  "rpcMethodCalls": 32
+}

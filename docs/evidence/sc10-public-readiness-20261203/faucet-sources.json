@@ -1,0 +1,26 @@
+{
+  "capturedAt": "2026-12-03T09:35:02.813Z",
+  "actions": "Read-only pages only; no address submission, wallet connection, login, CAPTCHA solving or faucet claim",
+  "sources": [
+    {
+      "url": "https://cloud.google.com/application/web3/faucet/ethereum/sepolia",
+      "evidence": "Live browser: Sign in, public address input, Get 0.05 Sepolia ETH. Official FAQ: rate limit per Google Account/address, variable by network; minimum mainnet balance may be an anti-abuse check.",
+      "humanSteps": "Sign in to own Google account if prompted; enter public Sepolia address; solve any human challenge; submit yourself. Availability/eligibility not verified."
+    },
+    {
+      "url": "https://www.alchemy.com/faucets/ethereum-sepolia",
+      "evidence": "Official page: 0.1 ETH/24h; no Alchemy account required; >=0.001 mainnet ETH plus sufficient mainnet activity and low existing testnet balance required.",
+      "humanSteps": "Public address only; human handles any CAPTCHA/challenge and claim. New bootstrap eligibility UNKNOWN; do not buy/move mainnet ETH for eligibility."
+    },
+    {
+      "url": "https://faucets.chain.link/sepolia",
+      "evidence": "Live browser: Ethereum Sepolia native 0.5 ETH option and Connect/Continue controls; LINK is a separate asset. Later login/CAPTCHA/rate limits not observed.",
+      "humanSteps": "Human selects native Ethereum Sepolia ETH, not LINK/L2; handles compatible-wallet connection/login/CAPTCHA if requested. No private keystore import into faucet/chat; no blind signature."
+    },
+    {
+      "url": "https://faucet.quicknode.com/ethereum/sepolia",
+      "evidence": "Official endpoint found in search but direct reader HTTP403/bot protection; current eligibility/drip not independently verified.",
+      "humanSteps": "Optional manual browser check only; no guarantee or bypass."
+    }
+  ]
+}

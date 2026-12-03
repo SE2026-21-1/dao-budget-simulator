@@ -1,0 +1,50 @@
+{
+  "applicationSource": "ad92d11dab8c137830a6d78a47d94e4c8db861f1",
+  "deploymentPreparationSource": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "nodeVersion": "24.15.0",
+  "lockedInstallEvidence": "../tv4-sepolia-preparation-20261203/backend-install.txt",
+  "localBackendBuild": {
+    "command": "npm run build",
+    "exitCode": 0,
+    "evidence": "backend-build.txt"
+  },
+  "localPostgreSQLTools": {
+    "psql": "NOT_INSTALLED",
+    "pg_isready": "NOT_INSTALLED",
+    "initdb": "NOT_INSTALLED"
+  },
+  "existingServer": {
+    "vm": "dao-demo-01",
+    "observedState": "running",
+    "observedAt": "2026-12-03T09:38:21Z",
+    "sshExit": 255,
+    "sshFailure": "Strict host-key verification: no globally trusted ED25519 host key; no private SSH files opened, no bypass",
+    "remoteCommandsExecuted": false,
+    "applicationHealth": "UNKNOWN",
+    "databaseState": "UNKNOWN",
+    "changesMade": false
+  },
+  "actualSepoliaManifest": null,
+  "contractAddresses": null,
+  "startBlock": null,
+  "deploymentName": null,
+  "databaseDeploymentId": null,
+  "apiPublicationAnchor": null,
+  "accountsFileSha256": "edfcd6e5de9d3368fd5e07190b4f47639829656e329da4e03fe604df19a9c87d",
+  "rawIndexedRoles": [
+    "governor",
+    "timelock",
+    "treasury",
+    "budget_token"
+  ],
+  "apiMetadataRoles": [
+    "governor",
+    "timelock",
+    "treasury",
+    "budget_token",
+    "governance_token"
+  ],
+  "governanceTokenRegistration": "PENDING_ACTUAL_MANIFEST_AND_REVIEWED_TARGET_DB_TRANSACTION",
+  "serviceStartMigrationRegistrationPermission": "PENDING",
+  "notes": "No package/service install or restart on server; no DB/volume/tunnel/domain change. Actor addresses and read-only RPC H are not deployment contracts/publication anchor."
+}

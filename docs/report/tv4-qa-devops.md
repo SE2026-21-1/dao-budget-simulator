@@ -69,6 +69,33 @@ Hai private frontends: [16loaded-Inter full-title checks](https://github.com/SE2
 
 ## #20 — public packet và human handoff
 
+### Hiện hành sau actual public map và conditional RPC
+
+Human báo `OFFLINE_KEYSTORE_COMPATIBILITY_PASS_NOT_AUTHORIZED`, exit0; owner/
+selected custodian dung0611. Agent không đọc/unlock private files. Public map
+raw SHA256 **edfcd6e5de9d3368fd5e07190b4f47639829656e329da4e03fe604df19a9c87d**
+được kiểm độc lập: exact sourcee17/chain11155111/schema và9distinct nonzero addresses.
+[Actual public packet/raw RPC](../evidence/sc10-public-readiness-20261203/README.md):
+09:29:17.849–19.377UTC ngày03/12, H12262266/hash
+`0xbbaf6f2d842ad6371da47f058856470480843da969d8236b5b69ebcc14c62364`,
+canonical recheck PASS;9balances và latest/pending nonces measured0. Latest/pending
+là provider-window observations, không atomic/global-mempool hoặc future proof.
+
+Backup/exclusive-use PENDING. Native ETH preparation responsible dung0611;
+actual funder/source UNKNOWN. Faucet research chỉ đọc, chưa claim/connect/sign.
+17bootstrap+7demo sender matrix và constructor/fee request files đã chuẩn bị review;
+estimate/fee grant chưa có, không gửi các requests đó. Numeric budget/deficits
+UNKNOWN, không suy từ0.12ETH/1gwei planning hoặc số dư0.
+
+Backendad92 build exit0; VM nay running09:38:21UTC, SSH strict-host-key blocked255,
+không remote command/system change. Actual manifest/contracts/startBlock/name/
+DBid/API publication anchor vẫn pending; current observationH không là deploymentH.
+#20 vẫn OPEN/BLOCKED; deployment pin e17 không đổi. Public packet tiếp tục tách
+independent map/RPC evidence khỏi human validation/custody và pending authorization.
+
+### Snapshot trước khi nhận actual public file — không là current status
+
+
 Owner/operator **dung0611**, preparation **e17ef61a8a51518005c38b0808cdc06fe7a68bbf** đã confirmed; không appoint lại/repin sang toolkit01fe9d0, Devad92 hoặc docsHEAD. Rà public tracked docs/templates, complete bodies/comments #6/#7/#16/#20/#44, PR52/62 và GitHub issue searches `accounts.json`/`funder` ngày03/12: **chưa tìm thấy actual packet trong searched scope**. [TV2 latest readiness](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7337159922), [human handoff](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7255907561) cùng kết luận. [Public pending map](https://github.com/SE2026-21-1/dao-budget-simulator/blob/ded21e314045ace8893f99817c2b83c6f0b11214/docs/evidence/sc10-authorization-20261128/accounts.pending.json) còn null; [TV1 readiness a1d839](https://github.com/SE2026-21-1/dao-budget-simulator/blob/a1d8391948497b320e2fcf172402f1c275b88025/docs/evidence/tv1-sc10-readiness-20261129/acceptance-and-handoff.md) là checklist, không actual deployment. Không truy cập secret files.
 
 ### Local preparation thực hiện theo yêu cầu mới — không phải ví/testnet PASS

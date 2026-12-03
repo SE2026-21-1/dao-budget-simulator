@@ -2,6 +2,42 @@
 
 ## TV4 — chuẩn bị hiện hành 03/12/2026
 
+### Cập nhật sau human validation và actual public map
+
+Human báo offline normalization/export/validation PASS, exit0; custodian đã chọn
+**dung0611**. Agent chỉ đọc public accounts.json được chỉ định và xác minh độc lập
+raw SHA256 **edfcd6e5de9d3368fd5e07190b4f47639829656e329da4e03fe604df19a9c87d**,
+schema/chain11155111/sourcee17 và9distinct nonzero checksum-valid addresses.
+Không đọc private directory/keystore/config/password hoặc gọi signer loader.
+
+[Current public packet, raw RPC và giới hạn](evidence/sc10-public-readiness-20261203/README.md):
+conditional chain/balance/latest-pending nonce grant đã áp dụng;32method calls
+qua đúng PublicNode,09:29:17.849–19.377UTC ngày03/12. H12262266/hash
+`0xbbaf6f2d842ad6371da47f058856470480843da969d8236b5b69ebcc14c62364`,
+canonical recheck PASS. Cả9balances/latest/pending nonces measured0 trong giới
+hạn ghi nhận; không UNKNOWN và không là bảo đảm tương lai/global mempool.
+
+Backup/exclusive-use **PENDING**; human unlock PASS không tự xác nhận chúng.
+Native ETH preparation do dung0611 phụ trách, actual faucet/funder/source UNKNOWN.
+[Instantiated custody](evidence/sc10-public-readiness-20261203/custody.json) /
+[native funding](evidence/sc10-public-readiness-20261203/native-funding.json) bind
+actual digest; generic templates giữ nguyên. Gas17bootstrap+7demo theo sender
+và request constructor/fee chỉ **chuẩn bị review, NOT AUTHORIZED/NOT RUN**.
+Không chạy lại tạo ví/init/normalization/export chỉ để tạo evidence mới.
+
+Backendad92 `npm run build` exit0; VM dao-demo-01 nay running lúc09:38:21UTC.
+SSH bị chặn bởi strict host-key trust, không bypass/đọc private SSH files hoặc
+thực thi remote command. Không đổi Anvil/DB/volume/tunnel/domain. Registration
+chỉ thêm accounts digest; contract addresses/startBlock/name/DBid/publicationH
+vẫn pending, không dùng actor addresses hoặc observationH thay deployment.
+**#20 OPEN/BLOCKED**, chưa ký/chuyển ETH/deploy/broadcast/repin.
+
+### Các bước chuẩn bị trước public map — giữ để tham chiếu
+
+Các nhận định MISSING/UNKNOWN/chưa RPC hoặc server shut-off bên dưới là snapshot
+trước packet mới ở trên, không thay kết quả hiện hành và không yêu cầu tạo lại ví.
+
+
 PR67 đã được peer review TV4 và merge commit vào Dev tại
 `498fcf5f15fadf38194612d89916ac519e88b59d`; toolkit source
 `01fe9d0d652d02417d87eb871cbd24d0a35eda5a` giữ riêng với deployment pin e17ef61.

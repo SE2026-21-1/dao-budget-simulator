@@ -1,0 +1,119 @@
+{
+  "format": "dao-budget-sepolia-public-native-eth-readiness-v1",
+  "loaderInput": false,
+  "chainId": "11155111",
+  "approvedSourceCommit": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "accountsFileSha256": "edfcd6e5de9d3368fd5e07190b4f47639829656e329da4e03fe604df19a9c87d",
+  "status": "OBSERVED_ZERO_BALANCES_FUNDING_PENDING",
+  "nativeFunder": {
+    "publicAddress": null,
+    "legitimateFaucetOrSource": null,
+    "sourceEvidence": null,
+    "responsibleHuman": "dung0611",
+    "readiness": "UNKNOWN"
+  },
+  "budFundingRoleIsNotNativeFunder": true,
+  "planningEnvelopeIsNotFundingProof": true,
+  "canonicalAnchor": {
+    "blockNumber": "12262266",
+    "blockHash": "0xbbaf6f2d842ad6371da47f058856470480843da969d8236b5b69ebcc14c62364"
+  },
+  "perSenderFundingPlan": {
+    "A": {
+      "publicAddress": "0x0E0c689Ee084a070dB5159e2c0767b83e3f88b08",
+      "responsibleHuman": "dung0611",
+      "nativeBalanceWei": "0",
+      "actualMapGasEstimate": null,
+      "headroomWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "plannedTransferWei": null,
+      "source": null,
+      "readiness": "UNFUNDED_AT_OBSERVED_H_BUDGET_UNKNOWN",
+      "publicEvidence": "observations.json"
+    },
+    "B": {
+      "publicAddress": "0x68C2050c27540AA9527bfaF99284C987B1df5332",
+      "responsibleHuman": "dung0611",
+      "nativeBalanceWei": "0",
+      "actualMapGasEstimate": null,
+      "headroomWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "plannedTransferWei": null,
+      "source": null,
+      "readiness": "UNFUNDED_AT_OBSERVED_H_BUDGET_UNKNOWN",
+      "publicEvidence": "observations.json"
+    },
+    "C": {
+      "publicAddress": "0xF5e7EfcE7bb736c16b838cB80603751Eb84426AD",
+      "responsibleHuman": "dung0611",
+      "nativeBalanceWei": "0",
+      "actualMapGasEstimate": null,
+      "headroomWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "plannedTransferWei": null,
+      "source": null,
+      "readiness": "UNFUNDED_AT_OBSERVED_H_BUDGET_UNKNOWN",
+      "publicEvidence": "observations.json"
+    },
+    "D": {
+      "publicAddress": "0x3502b790a92bd3e2F473466a51e2D60360b7fe12",
+      "responsibleHuman": "dung0611",
+      "nativeBalanceWei": "0",
+      "actualMapGasEstimate": null,
+      "headroomWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "plannedTransferWei": null,
+      "source": null,
+      "readiness": "UNFUNDED_AT_OBSERVED_H_BUDGET_UNKNOWN",
+      "publicEvidence": "observations.json"
+    },
+    "funding": {
+      "publicAddress": "0x3d5078911c9Ae8e547499F6e288260F8765C797F",
+      "responsibleHuman": "dung0611",
+      "nativeBalanceWei": "0",
+      "actualMapGasEstimate": null,
+      "headroomWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "plannedTransferWei": null,
+      "source": null,
+      "readiness": "UNFUNDED_AT_OBSERVED_H_BUDGET_UNKNOWN",
+      "publicEvidence": "observations.json"
+    },
+    "deployer": {
+      "publicAddress": "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569",
+      "responsibleHuman": "dung0611",
+      "nativeBalanceWei": "0",
+      "actualMapGasEstimate": null,
+      "headroomWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "plannedTransferWei": null,
+      "source": null,
+      "readiness": "UNFUNDED_AT_OBSERVED_H_BUDGET_UNKNOWN",
+      "publicEvidence": "observations.json"
+    },
+    "caller": {
+      "publicAddress": "0x1d00c05a2B6418cf99B728431e9EDfb405F29283",
+      "responsibleHuman": "dung0611",
+      "nativeBalanceWei": "0",
+      "actualMapGasEstimate": null,
+      "headroomWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "plannedTransferWei": null,
+      "source": null,
+      "readiness": "UNFUNDED_AT_OBSERVED_H_BUDGET_UNKNOWN",
+      "publicEvidence": "observations.json"
+    }
+  },
+  "finalFeeCapWei": null,
+  "finalBudgetWei": null,
+  "nativeFundingTransferCostsWei": null,
+  "fundingAuthorizationStatus": "PENDING",
+  "notes": "Human dung0611 prepares native ETH; actual faucet/funder/source UNKNOWN. Zero balances are measured only at the recorded H/hash; estimates/fee quote not authorized or run. Required amounts/deficits/final budget UNKNOWN, not zero. funding role is BUD holder, not native ETH funder."
+}

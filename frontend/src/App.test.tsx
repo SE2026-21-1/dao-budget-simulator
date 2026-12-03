@@ -16,11 +16,12 @@ const session = vi.hoisted(() => ({
   other: "0x2222222222222222222222222222222222222222",
   hash: `0x${"ab".repeat(32)}`,
   deployment: null as { chainId: number; govToken: string; chain: { name: string } } | null,
+  apiBaseUrl: "",
   connect: vi.fn(), discover: vi.fn(), disconnect: vi.fn(), refresh: vi.fn(),
   send: vi.fn(), walletSession: vi.fn(), waitForReceipt: vi.fn(),
 }));
 vi.mock("./chain/config", () => ({
-  apiBaseUrl: "", configurationError: null, explorerUrl: "", get deployment() { return session.deployment; }, transactionUrl: () => null,
+  get apiBaseUrl() { return session.apiBaseUrl; }, apiScope: null, configurationError: null, explorerUrl: "", get deployment() { return session.deployment; }, transactionUrl: () => null,
 }));
 vi.mock("./chain/wallet", async (original) => {
   return {
@@ -65,6 +66,7 @@ beforeEach(async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   window.history.replaceState(null, "", "/");
   session.account = null; session.chainId = 31337; session.deployment = null; session.error = null; session.notice = null;
+  session.apiBaseUrl = "";
   session.connect.mockReset(); session.discover.mockReset(); session.disconnect.mockReset().mockResolvedValue(undefined);
   session.refresh.mockReset().mockResolvedValue(undefined);
   session.send.mockReset().mockResolvedValue(session.hash);
@@ -128,6 +130,66 @@ it("keeps every original route reachable with wallet management only in Governan
   expect(session.connect).not.toHaveBeenCalled(); expect(session.discover).not.toHaveBeenCalled();
 });
 
+it("opens read-only API docs after the simulator tab without endpoint requests or wallet prompts", async () => {
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  session.apiBaseUrl = "https://api.example.test";
+  await act(async () => root.render(<App />));
+  const nav = container.querySelector("#primary-navigation")!;
+  expect([...nav.querySelectorAll("a")].map((link) => link.getAttribute("href"))).toEqual([
+    "/", "/proposals", "/proposals/new", "/treasury", "/governance", "/api-docs",
+  ]);
+  const link = nav.querySelector<HTMLAnchorElement>('a[href="/api-docs"]')!;
+  expect(link.previousElementSibling?.textContent).toContain("Mô phỏng");
+  expect(link.previousElementSibling?.textContent).toContain("Sắp có");
+  expect(link.textContent).not.toContain("Sắp có");
+  const menu = container.querySelector<HTMLButtonElement>('button[aria-controls="primary-navigation"]')!;
+  await act(async () => menu.click());
+  await navigate("/api-docs");
+  expect(window.location.pathname).toBe("/api-docs");
+  expect(link.getAttribute("aria-current")).toBe("page");
+  expect(link.classList.contains("active")).toBe(true);
+  expect(menu.getAttribute("aria-expanded")).toBe("false");
+  expect(document.activeElement).toBe(menu);
+  expect(container.querySelector("#main-content h1")).not.toBeNull();
+  expect(container.querySelector("#main-content h1")?.textContent).not.toBe("Không tìm thấy trang");
+  expect(container.querySelector(".app-status-sidebar")).toBeNull();
+  expect(container.querySelector(".wallet-panel")).toBeNull();
+  expect(container.querySelector("#main-content > .notice")).toBeNull();
+  expect(container.querySelector(".demo-banner")?.textContent).toContain("ngoại tuyến");
+  expect(container.querySelector(".demo-banner")?.textContent).toContain("Chưa xác minh");
+  expect(container.querySelector(".demo-banner")?.textContent).not.toContain("Đang đọc API TV2");
+  await act(async () => menu.click());
+  await act(async () => nav.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+  expect(menu.getAttribute("aria-expanded")).toBe("false");
+  expect(document.activeElement).toBe(menu);
+  expect(fetch).not.toHaveBeenCalled();
+  expect(session.connect).not.toHaveBeenCalled();
+  expect(session.discover).not.toHaveBeenCalled();
+  expect(session.send).not.toHaveBeenCalled();
+});
+
+it("supports a direct API docs route without deployment or transaction-network warnings", async () => {
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  session.account = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+  session.chainId = 1;
+  session.deployment = { chainId: 31337, govToken: session.token, chain: { name: "Configured test network" } };
+  await act(async () => {
+    window.history.replaceState(null, "", "/api-docs");
+    root.render(<App />);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
+  expect(container.querySelector('#primary-navigation a[aria-current="page"]')?.getAttribute("href")).toBe("/api-docs");
+  expect(container.querySelector("#main-content > .notice")).toBeNull();
+  expect(container.querySelector(".app-status-sidebar")).toBeNull();
+  expect(container.querySelector(".wallet-panel")).toBeNull();
+  expect(fetch).not.toHaveBeenCalled();
+  expect(session.connect).not.toHaveBeenCalled();
+  expect(session.discover).not.toHaveBeenCalled();
+  expect(session.send).not.toHaveBeenCalled();
+});
+
 it("opens account management at the real focusable Governance section without duplicating account or GOV state", async () => {
   await act(async () => {
     session.account = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
@@ -159,7 +221,7 @@ it("opens account management at the real focusable Governance section without du
   expect(session.disconnect).not.toHaveBeenCalled();
 });
 
-it.each(["/", "/proposals", "/governance"])("announces wallet errors and disconnect notices in the global notification surface on %s", async (route) => {
+it.each(["/", "/proposals", "/governance", "/api-docs"])("announces wallet errors and disconnect notices in the global notification surface on %s", async (route) => {
   session.error = "Không kết nối được ví.";
   session.notice = "Đã ngắt kết nối trên trang. Thao tác này không hủy yêu cầu ký đang chờ trong ví.";
   await act(async () => root.render(<App />));

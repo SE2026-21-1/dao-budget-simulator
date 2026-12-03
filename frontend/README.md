@@ -40,12 +40,19 @@ unforked chain 31337 còn rỗng. Manifest này chưa tự đăng ký metadata A
 | `/proposals/new` | Tạo đề xuất Treasury với kiểm tra deployment và receipt. |
 | `/treasury` | Số dư/dòng tiền cùng snapshot và chuyển BUD khi có ví hợp lệ. |
 | `/governance` | GOV balance, quyền biểu quyết và ủy quyền. |
+| `/api-docs` | Tài liệu API chỉ đọc từ đặc tả OpenAPI đi kèm frontend. |
 
 Tổng quan giữ KPI, đề xuất gần đây và phân bố đủ bảy trạng thái Governor tại cùng
 snapshot. Phân bố dùng toàn bộ danh sách đã xác thực, không chỉ năm đề xuất gần
 đây; Ready thuộc Queued. Lịch sử ngân quỹ vẫn được đối chiếu để kiểm tra số dư.
 Biểu đồ biến động ngân sách, nạp BUD, địa chỉ Treasury và lịch sử dòng tiền có
 phân trang nằm tại `/treasury`.
+
+API Docs dùng duy nhất `indexer/api/openapi.json`, có thể xem ngoại tuyến sau
+khi tải frontend và tải xuống đặc tả OpenAPI JSON. Trang không gọi endpoint
+API, không chạy thử request và không yêu cầu kết nối ví; trạng thái sẵn sàng
+của backend chưa được xác minh. Backend vẫn phục vụ Swagger tại `/docs/`
+(`/docs` chuyển hướng đến đó) và đặc tả tại `/openapi.json` khi có kết nối.
 
 Chỉ Tổng quan có sidebar Trạng thái hệ thống. Các route khác dùng toàn bộ chiều
 rộng shell; form tạo đề xuất được căn giữa, giới hạn 960px. Snapshot có hai kiểu

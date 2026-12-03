@@ -12,6 +12,7 @@ import { apiBaseUrl, configurationError, deployment } from "./chain/config";
 import ApiHealth from "./components/ApiHealth";
 import TreasuryPage from "./pages/TreasuryPage";
 import GovernancePage from "./pages/GovernancePage";
+import ApiDocsPage from "./pages/ApiDocsPage";
 import daoLogo from "./assets/dao-logo.png";
 
 const navigation = [
@@ -27,6 +28,7 @@ function AppContent() {
   const delegation = useTransaction();
   const location = useLocation();
   const isDashboard = location.pathname === "/";
+  const isApiDocs = location.pathname === "/api-docs";
   const [menuOpen, setMenuOpen] = useState(false);
   const noticeSession = useMemo(() => ({ message: wallet.notice }), [wallet.notice]);
   const [dismissedNotice, setDismissedNotice] = useState<typeof noticeSession | null>(null);
@@ -79,7 +81,12 @@ function AppContent() {
             }><svg className="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>{label}</NavLink>
           ))}
           <span className="editorial-topbar__coming-soon nav"><svg className="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M4 19V9M10 19V4M16 19v-6M22 19V7" /></svg>Mô phỏng <span className="coming-soon-badge soon">Sắp có</span></span>
-          <span className="editorial-topbar__coming-soon nav"><svg className="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v16M12 5C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 1z" /></svg>API Docs <span className="coming-soon-badge soon">Sắp có</span></span>
+          <NavLink to="/api-docs" end onClick={() => {
+            setMenuOpen(false);
+            if (menuOpen) menuButton.current?.focus();
+          }} className={({ isActive }) => `editorial-topbar__tab nav ${isActive ? "editorial-topbar__tab--active active" : ""}`}>
+            <svg className="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v16M12 5C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 1z" /></svg>API Docs
+          </NavLink>
         </nav>
         <div className="editorial-topbar__right wallet">
           {(deployment || apiBaseUrl) && <span className="network-indicator" title={`Mạng ví: ${wallet.chainId ?? "Chưa đọc được"}`}>{deployment ? deployment.chain.name : "API · Chỉ đọc"}</span>}
@@ -101,13 +108,15 @@ function AppContent() {
         <main className="editorial-main-content shell" id="main-content" tabIndex={-1}>
           <div className="demo-banner warning" role="note">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7h.01" /></svg>
-            <span><strong>{apiBaseUrl ? "Dữ liệu API" : "Dữ liệu mô phỏng"}</strong>{" \u00a0·\u00a0 "}
-            {apiBaseUrl
-              ? configurationError ?? (deployment ? "Đang đọc API TV2 theo deployment đã cấu hình." : "Đang đọc API TV2; cấu hình RPC và địa chỉ contract để bật giao dịch ví.")
-              : "Giao dịch với dữ liệu mô phỏng bị khóa."}</span>
+            <span><strong>{isApiDocs ? "Tài liệu API" : apiBaseUrl ? "Dữ liệu API" : "Dữ liệu mô phỏng"}</strong>{" \u00a0·\u00a0 "}
+            {isApiDocs
+              ? "Chỉ đọc, có thể xem ngoại tuyến. Chưa xác minh trạng thái sẵn sàng của backend."
+              : apiBaseUrl
+                ? configurationError ?? (deployment ? "Đang đọc API TV2 theo deployment đã cấu hình." : "Đang đọc API TV2; cấu hình RPC và địa chỉ contract để bật giao dịch ví.")
+                : "Giao dịch với dữ liệu mô phỏng bị khóa."}</span>
           </div>
-          {wallet.account && deployment && wallet.chainId !== deployment.chainId && <p className="notice" role="alert">Ví đang ở sai mạng. Chuyển sang {deployment.chain.name} trong <NavLink to="/governance#wallet-panel">Quản lý ví</NavLink> trước khi gửi giao dịch.</p>}
-          {!isDashboard && location.pathname !== "/governance" && !deployment && <p className="notice" role="status">Chưa cấu hình deployment; giao dịch on-chain chưa khả dụng.</p>}
+          {!isApiDocs && wallet.account && deployment && wallet.chainId !== deployment.chainId && <p className="notice" role="alert">Ví đang ở sai mạng. Chuyển sang {deployment.chain.name} trong <NavLink to="/governance#wallet-panel">Quản lý ví</NavLink> trước khi gửi giao dịch.</p>}
+          {!isDashboard && !isApiDocs && location.pathname !== "/governance" && !deployment && <p className="notice" role="status">Chưa cấu hình deployment; giao dịch on-chain chưa khả dụng.</p>}
           <div ref={layout} className={`app-route-layout${isDashboard ? " app-route-layout--dashboard dashboard" : ""}`}>
           <div className="app-route-content">
           <Routes>
@@ -116,6 +125,7 @@ function AppContent() {
             <Route path="/proposals/new" element={<CreateProposalPage />} />
             <Route path="/treasury" element={<TreasuryPage />} />
             <Route path="/governance" element={<GovernancePage transaction={delegation} />} />
+            <Route path="/api-docs" element={<ApiDocsPage />} />
             <Route path="/proposals/:id" element={<ProposalDetailPage />} />
             <Route path="*" element={<div className="panel"><h1>Không tìm thấy trang</h1><p>Đường dẫn này không tồn tại.</p><NavLink to="/">Về tổng quan</NavLink></div>} />
           </Routes>

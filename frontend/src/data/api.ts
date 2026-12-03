@@ -114,7 +114,36 @@ function assertContext(context: FixtureContext, pinned?: FixtureContext) {
 }
 
 function assertProposalId(id: string) {
-  if (!/^(0|[1-9]\d*)$/.test(id) || BigInt(id) >= 1n << 256n) throw new Error("Proposal ID phải là uint256 thập phân canonical.");
+  if (!isUint256(id)) throw new Error("Proposal ID phải là uint256 thập phân canonical.");
+}
+
+function isHash32(value: unknown): value is string {
+  return typeof value === "string" && /^0x[0-9a-fA-F]{64}$/.test(value);
+}
+
+function isProposal(item: ProposalCollection["proposals"][number] | null | undefined): boolean {
+  if (!item || !isUint256(item.proposalId) || !isHash32(item.requestId) || !isUint256(item.amount) ||
+      !proposalStatuses.includes(item.state) || typeof item.description !== "string" ||
+      (item.title !== null && typeof item.title !== "string") || (item.body !== null && typeof item.body !== "string") ||
+      typeof item.proposer !== "string" || !isAddress(item.proposer, { strict: false }) ||
+      typeof item.recipient !== "string" || !isAddress(item.recipient, { strict: false }) ||
+      !isUint256(item.snapshot) || !isUint256(item.deadline)) return false;
+  if (item.operation !== null && (!item.operation ||
+      !isHash32(item.operation.operationId) || !isHash32(item.operation.predecessor) || !isHash32(item.operation.salt) ||
+      !isUint256(item.operation.queuedAt) || !isUint256(item.operation.eta) ||
+      !["Waiting", "Ready", "Done", "Canceled"].includes(item.operation.status))) return false;
+  if (item.descriptionHash !== undefined && !isHash32(item.descriptionHash)) return false;
+  if (item.targets !== undefined && (!Array.isArray(item.targets) ||
+      item.targets.some((target) => typeof target !== "string" || !isAddress(target, { strict: false })))) return false;
+  if (item.values !== undefined && (!Array.isArray(item.values) || item.values.some((value) => !isUint256(value)))) return false;
+  if (item.calldatas !== undefined && (!Array.isArray(item.calldatas) ||
+      item.calldatas.some((calldata) => typeof calldata !== "string" || !/^0x(?:[0-9a-fA-F]{2})*$/.test(calldata)))) return false;
+  if (item.votes !== undefined && (!item.votes || !isUint256(item.votes.against) || !isUint256(item.votes.for) ||
+      !isUint256(item.votes.abstain) || (item.votes.quorum !== null && !isUint256(item.votes.quorum)))) return false;
+  if (item.transactions !== undefined && (!item.transactions ||
+      [item.transactions.created, item.transactions.queued, item.transactions.executed, item.transactions.canceled]
+        .some((hash) => hash !== null && !isHash32(hash)))) return false;
+  return true;
 }
 
 function assertTransfer(item: Transfer) {
@@ -173,7 +202,7 @@ export async function loadProposals(signal?: AbortSignal, filters: ProposalFilte
     const page = await get("proposals", query, signal) as { context: FixtureContext; data: ProposalCollection["proposals"]; pagination: { totalCount: number; nextCursor: string | null } };
     assertContext(page.context, context);
     if (!Array.isArray(page.data) || !page.pagination || page.data.length > 20 || !Number.isSafeInteger(page.pagination.totalCount) || page.pagination.totalCount < 0 ||
-        page.data.some((item) => !item || !/^(0|[1-9]\d*)$/.test(item.proposalId) || BigInt(item.proposalId) >= 1n << 256n || !/^(0|[1-9]\d*)$/.test(item.amount) || !proposalStatuses.includes(item.state))) {
+        page.data.some((item) => !isProposal(item))) {
       throw new Error("Trang API proposal sai cấu trúc.");
     }
     context ??= page.context;
@@ -201,7 +230,7 @@ export async function loadProposalDetail(id: string, context: FixtureContext, si
   }
   const response = await get(`proposals/${id}`, snapshotQuery(context), signal) as { context: FixtureContext; data: ProposalCollection["proposals"][number] };
   assertContext(response.context, context);
-  if (!response.data || response.data.proposalId !== id || !proposalStatuses.includes(response.data.state)) throw new Error("Chi tiết proposal API sai cấu trúc.");
+  if (!isProposal(response.data) || response.data.proposalId !== id) throw new Error("Chi tiết proposal API sai cấu trúc.");
   return response.data;
 }
 

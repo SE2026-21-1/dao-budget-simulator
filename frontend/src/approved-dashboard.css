@@ -591,3 +591,98 @@ html { font-size:15px; }
 .explorer-governance-page .governance-wallet-help details p { margin-top:8px; }
 .wallet-transaction-feedback { display:grid; gap:6px; font-size:13px; }
 .wallet-transaction-feedback .transaction-status { margin:0; }
+
+/* Proposal detail reference; scoped to preserve Governance and the shared shell. */
+.explorer-proposal-detail { display:grid; gap:18px; min-width:0; }
+.explorer-proposal-detail .proposal-heading { display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; }
+.explorer-proposal-detail .proposal-heading > div:first-child { flex:1 1 450px; min-width:0; }
+.explorer-proposal-detail .proposal-heading h1 { margin:0 0 7px; font-size:30px; line-height:1.2; letter-spacing:-.7px; white-space:normal; overflow:visible; overflow-wrap:anywhere; max-width:none; }
+.explorer-proposal-detail .proposal-heading-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.explorer-proposal-detail .proposal-id-line { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.explorer-proposal-detail .snapshot-info--wide { margin:0; box-shadow:none; }
+.explorer-proposal-detail .proposal-card { background:white; border:1px solid var(--line); border-radius:12px; padding:21px; min-width:0; box-shadow:none; }
+.explorer-proposal-detail h2 { margin:0 0 16px; font-size:19px; letter-spacing:-.35px; }
+.explorer-proposal-detail p { margin:7px 0 0; }
+.explorer-proposal-detail dl { margin:0; }
+.explorer-proposal-detail dt { font-size:12px; color:var(--muted); margin-bottom:5px; }
+.explorer-proposal-detail dd { margin:0; min-width:0; overflow-wrap:anywhere; }
+.explorer-proposal-detail .proposal-overview { display:grid; grid-template-columns:1fr 1.2fr 1.2fr 1fr; gap:20px; }
+.explorer-proposal-detail .proposal-overview > div,.explorer-proposal-detail .proposal-execution > div,.explorer-proposal-detail .proposal-transactions > div { min-width:0; }
+.explorer-proposal-detail .proposal-amount { font-size:30px; line-height:1.2; font-weight:750; letter-spacing:-.5px; }
+.explorer-proposal-detail .token-amount { white-space:normal; overflow-wrap:anywhere; }
+.explorer-proposal-detail .proposal-description { border-top:1px solid var(--line); margin-top:18px; padding-top:15px; }
+.explorer-proposal-detail .proposal-description p { white-space:pre-wrap; overflow-wrap:anywhere; }
+.explorer-proposal-detail .governance-accountline { display:flex; align-items:center; flex-wrap:wrap; gap:6px; min-width:0; }
+.explorer-proposal-detail .governance-address { color:var(--blue); font:13px var(--font-mono); overflow-wrap:anywhere; min-width:0; }
+.explorer-proposal-detail .governance-copy { display:inline-grid; place-items:center; width:30px; height:30px; padding:6px; flex:none; border:1px solid var(--line); border-radius:6px; background:white; color:var(--muted); }
+.explorer-proposal-detail .governance-copy:hover { background:var(--bg); color:var(--green); }
+.explorer-proposal-detail .governance-copy svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.7; }
+.explorer-proposal-detail .governance-copy-feedback { width:100%; font-size:12px; color:var(--secondary); overflow-wrap:anywhere; }
+.explorer-proposal-detail .governance-copy-feedback:empty { display:none; }
+.explorer-proposal-detail .proposal-timeline { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); list-style:none; padding:0; margin:8px 0 0; }
+.explorer-proposal-detail .proposal-timeline li { text-align:center; position:relative; display:grid; justify-items:center; align-content:start; gap:6px; min-width:0; padding:0 5px; }
+.explorer-proposal-detail .proposal-timeline li:not(:last-child)::after { content:''; height:2px; background:var(--line); position:absolute; top:17px; left:calc(50% + 20px); right:calc(-50% + 20px); }
+.explorer-proposal-detail .proposal-timeline .is-complete::after { background:#a4d3bf; }
+.explorer-proposal-detail .proposal-step-dot { height:36px; width:36px; border-radius:50%; background:#edf1f5; color:var(--muted); display:grid; place-items:center; font-weight:700; }
+.explorer-proposal-detail .is-complete .proposal-step-dot { background:#e0f2e8; color:var(--green); }
+.explorer-proposal-detail .is-current .proposal-step-dot { background:#e8efff; color:var(--blue); border:1px solid #bdcff1; }
+.explorer-proposal-detail .is-terminal .proposal-step-dot { background:#fcebea; color:#b54747; }
+.explorer-proposal-detail .proposal-timeline strong { font-size:13px; }
+.explorer-proposal-detail .proposal-timeline small { font-size:11px; color:var(--muted); overflow-wrap:anywhere; }
+.explorer-proposal-detail .proposal-vote-split { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:18px; align-items:stretch; }
+.explorer-proposal-detail .proposal-vote-kpis { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.explorer-proposal-detail .proposal-vote-kpis > div { border:1px solid var(--line); border-radius:8px; padding:12px; min-width:0; }
+.explorer-proposal-detail .proposal-vote-kpis strong { display:block; font-size:22px; margin-top:5px; overflow-wrap:anywhere; }
+.explorer-proposal-detail .proposal-for { color:var(--green); }
+.explorer-proposal-detail .proposal-against { color:#b54747; }
+.explorer-proposal-detail .proposal-abstain { color:var(--muted); }
+.explorer-proposal-detail .proposal-vote-bar { height:10px; border-radius:8px; overflow:hidden; display:flex; background:#e8edf2; margin:15px 0 7px; }
+.explorer-proposal-detail .proposal-vote-bar .proposal-for { background:#24976e; }
+.explorer-proposal-detail .proposal-vote-bar .proposal-against { background:#d36a68; }
+.explorer-proposal-detail .proposal-vote-bar .proposal-abstain { background:#a3afbc; }
+.explorer-proposal-detail .proposal-quorum { border-top:1px solid var(--line); margin-top:17px; padding-top:14px; }
+.explorer-proposal-detail .proposal-between { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:7px; }
+.explorer-proposal-detail .proposal-actions { margin:0; padding:0; border:0; display:grid; gap:12px; }
+.explorer-proposal-detail .proposal-actions h2,.explorer-proposal-detail .proposal-actions p { margin:0; }
+.explorer-proposal-detail .proposal-actions .notice { background:#f7f9fb; border:1px solid var(--line); border-radius:8px; padding:12px; color:var(--muted); font-size:13px; }
+.explorer-proposal-detail .proposal-actions .action-row { display:grid; gap:12px; }
+.explorer-proposal-detail .proposal-vote-choices { border:0; padding:0; margin:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.explorer-proposal-detail .proposal-vote-choices legend { font-size:12px; color:var(--muted); margin-bottom:8px; }
+.explorer-proposal-detail .proposal-vote-choices label { display:flex; justify-content:center; align-items:center; gap:4px; padding:9px 4px; border:1px solid var(--line); border-radius:8px; font-size:13px; }
+.explorer-proposal-detail .proposal-vote-choices input { accent-color:var(--green); }
+.explorer-proposal-detail .proposal-execution { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:17px; }
+.explorer-proposal-detail .proposal-transactions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.explorer-proposal-detail .proposal-vote-table { table-layout:fixed; width:100%; }
+.explorer-proposal-detail .proposal-vote-table td { overflow-wrap:anywhere; }
+.explorer-proposal-detail .proposal-vote-table th:nth-child(3),.explorer-proposal-detail .proposal-vote-weight { text-align:right; }
+.explorer-proposal-detail .proposal-vote-table th:nth-child(4) { width:10%; }
+.explorer-proposal-detail .proposal-vote-reason { white-space:pre-wrap; font-size:12px; color:var(--secondary); }
+.explorer-proposal-detail .proposal-history-pagination { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; margin-top:16px; }
+@media(max-width:900px) {
+ .explorer-proposal-detail .proposal-overview,.explorer-proposal-detail .proposal-execution { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .explorer-proposal-detail .proposal-vote-split { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:600px) {
+ .explorer-proposal-detail .proposal-vote-table,.explorer-proposal-detail .proposal-vote-table tbody,.explorer-proposal-detail .proposal-vote-table tr { display:block; }
+ .explorer-proposal-detail .proposal-vote-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+ .explorer-proposal-detail .proposal-vote-table tr { border:1px solid var(--line); border-radius:8px; padding:12px; margin-top:12px; }
+ .explorer-proposal-detail .proposal-vote-table td { display:grid; grid-template-columns:100px minmax(0,1fr); gap:8px; padding:7px 0; height:auto; border:0; text-align:left; }
+ .explorer-proposal-detail .proposal-vote-table td::before { content:attr(data-label); color:var(--muted); font-size:12px; }
+}
+@media(max-width:540px) {
+ .explorer-proposal-detail { gap:14px; }
+ .explorer-proposal-detail .proposal-card { padding:15px; }
+ .explorer-proposal-detail .proposal-heading h1 { font-size:25px; }
+ .explorer-proposal-detail .proposal-amount { font-size:24px; }
+ .explorer-proposal-detail .proposal-overview { gap:14px; }
+ .explorer-proposal-detail .governance-copy { width:44px; height:44px; }
+ .explorer-proposal-detail .governance-accountline { display:grid; grid-template-columns:minmax(0,max-content) 44px; }
+ .explorer-proposal-detail .governance-copy-feedback { grid-column:1/-1; }
+ .explorer-proposal-detail .proposal-timeline strong,.explorer-proposal-detail .proposal-timeline small { font-size:10px; }
+ .explorer-proposal-detail .proposal-step-dot { width:30px; height:30px; }
+ .explorer-proposal-detail .proposal-timeline li:not(:last-child)::after { top:14px; left:calc(50% + 16px); right:calc(-50% + 16px); }
+ .explorer-proposal-detail .proposal-vote-kpis > div { padding:9px; }
+ .explorer-proposal-detail .proposal-vote-kpis strong { font-size:18px; }
+ .explorer-proposal-detail .proposal-execution,.explorer-proposal-detail .proposal-transactions { grid-template-columns:minmax(0,1fr); }
+ .explorer-proposal-detail .proposal-vote-choices label { font-size:12px; }
+}

@@ -58,6 +58,14 @@ Ngày và giờ hạn bỏ phiếu tách hai dòng, giữ locale vi-VN và múi 
 Trên điện thoại, mỗi hàng chuyển thành thẻ có đủ trường; tìm kiếm, lọc và phân
 trang vẫn dùng toàn bộ tập dữ liệu đã xác thực, 20 đề xuất mỗi trang.
 
+Chi tiết đề xuất hiển thị tiêu đề đầy đủ, ID/địa chỉ/hash rút gọn có sao chép
+giá trị canonical. Timeline năm bước dùng trạng thái Governor; giờ xếp hàng
+lấy từ operation.queuedAt, thời gian hiển thị UTC+7. Ready chỉ là trạng thái
+Timelock. Quorum tại snapshot dùng Tán thành + Phiếu trắng, không phải kết quả
+thông qua; phần trăm có thể vượt 100%. Lịch sử dùng phiếu đã đối chiếu cùng
+snapshot, 10 dòng/trang, chuyển thành thẻ trên điện thoại. Fixture không có
+lịch sử từng người bỏ phiếu và không tạo liên kết explorer.
+
 Ngân quỹ dùng các card độc lập: snapshot ngang, địa chỉ/các chỉ số tài chính,
 biểu đồ bậc thang theo block, nạp BUD và lịch sử sáu cột. Có thể sao chép đầy đủ
 địa chỉ Treasury/hash; liên kết explorer chỉ xuất hiện với dữ liệu chain.

@@ -132,8 +132,8 @@ describe("proposal status distribution", () => {
 
   it("counts a Ready operation as Queued rather than an eighth Governor state", async () => {
     const { proposals, context } = await loadProposalFixtures();
-    const ready: Proposal = { ...proposals[0], state: "Queued", operation: { eta: "1", status: "Ready" } };
-    const waiting: Proposal = { ...proposals[1], state: "Queued", operation: { eta: "9999999999", status: "Waiting" } };
+    const ready: Proposal = { ...proposals[0], state: "Queued", operation: { operationId: `0x${"01".repeat(32)}`, queuedAt: "0", eta: "1", status: "Ready", predecessor: `0x${"00".repeat(32)}`, salt: `0x${"02".repeat(32)}` } };
+    const waiting: Proposal = { ...proposals[1], state: "Queued", operation: { operationId: `0x${"01".repeat(32)}`, queuedAt: "0", eta: "9999999999", status: "Waiting", predecessor: `0x${"00".repeat(32)}`, salt: `0x${"02".repeat(32)}` } };
     await render([ready, waiting], context);
     expect(rows()).toHaveLength(7);
     expect(counts()).toEqual([0, 0, 0, 2, 0, 0, 0]);

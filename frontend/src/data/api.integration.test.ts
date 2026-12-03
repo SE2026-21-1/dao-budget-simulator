@@ -176,6 +176,19 @@ describe("fixture-backed BE05 six-endpoint consumer contract at one snapshot", (
     await expect(loadProposalDetail("1", proposalPages[0].context)).rejects.toMatchObject({ status: 404, code: "PROPOSAL_NOT_FOUND" });
   });
 
+  it("rejects operation drift between list and detail at the same snapshot", async () => {
+    const listItem = fixture("proposals-search-sc01.json").data[0];
+    vi.stubGlobal("fetch", vi.fn(async (input: string) => {
+      const body = serveFixture(input);
+      if (new URL(input).pathname === `/api/proposals/${listItem.proposalId}`) {
+        const json = await body.json();
+        return response({ ...json, data: { ...json.data, operation: { ...json.data.operation, status: "Ready" } } });
+      }
+      return body;
+    }));
+    await expect(loadProposalSnapshot(listItem, proposalPages[0].context)).rejects.toThrow("Chi tiết proposal không khớp danh sách tại cùng snapshot.");
+  });
+
   it("rejects hash/revision drift, duplicate votes and missing transfers", async () => {
     const context = { ...proposalPages[0].context };
     const id = proposalPages[0].data[0].proposalId;

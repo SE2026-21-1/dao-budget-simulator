@@ -1,0 +1,13 @@
+
+> frontend@0.0.0 test
+> vitest run src/data/api.proposal-boundary.test.tsx src/data/api.test.ts src/data/api.integration.test.ts src/data/useProposalFixtures.test.tsx src/pages/ProposalDetailPage.test.tsx src/pages/proposalTimeline.test.ts src/components/TreasurySection.test.tsx src/components/TokenAmount.test.tsx src/components/GovernanceOverview.test.tsx
+
+
+ RUN  v4.1.12 /tmp/tv4-pr70-combined-resolved-20261203/frontend
+
+
+ Test Files  8 passed (8)
+      Tests  177 passed (177)
+   Start at  08:24:40
+   Duration  12.27s (transform 3.18s, setup 0ms, import 11.80s, tests 14.29s, environment 6.29s)
+

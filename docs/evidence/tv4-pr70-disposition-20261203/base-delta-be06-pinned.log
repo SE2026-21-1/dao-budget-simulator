@@ -1,0 +1,18 @@
+
+> dao-budget-simulator@0.0.0 test:be06
+> node --import tsx --test tests/indexer/be06.test.ts
+
+✔ BE06 parses the verified TV4 handoff without requiring a source deployment id (5.441283ms)
+✔ BE06 rejects an incomplete or unsupported manifest and a source range that skips deployment (1.969737ms)
+✔ manifest H and confirmation settings stay canonical and bounded (1.454263ms)
+✔ normalized compare ignores internal IDs, UUID revisions and ingestion timestamps by construction (2.538545ms)
+✔ normalized compare reports precise values for data, scope, H and hash mismatches (1.916478ms)
+✔ BE06 parses a SYNTHETIC finalized Sepolia handoff and rejects invalid network or lifecycle metadata (2.746668ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1049.144532

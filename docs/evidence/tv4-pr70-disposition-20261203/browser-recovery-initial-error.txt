@@ -1,0 +1,1 @@
+Initial owned browser runner failed before retry click: ReferenceError target is not defined inside page evaluation. Corrected by passing target explicitly; this was a runner error, not a product result.

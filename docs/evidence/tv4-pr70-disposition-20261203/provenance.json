@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-03",
+  "scope": "Independent narrow technical evidence only; not peer approval, new QA05 campaign or current-base remote CI",
+  "publicationBranch": "tv4/pr70-independent-evidence-20261203",
+  "pr70Head": "c4a0585a8df6aa6f0f3d313d28dfa00395e17cc4",
+  "pr70Tree": "310da09f2cf6ae2cbae4e7bb3065c50a14ac6c36",
+  "oldBaseAndCommonMergeBase": "cdc4a313392e3694f67bec87d051c46772a733ea",
+  "currentDev": "ad92d11dab8c137830a6d78a47d94e4c8db861f1",
+  "currentDevTree": "c1ec774cd36090dfe09c40ec199f986f46963733",
+  "currentDevPlus70SyntheticTree": "b45468349e018b3aca924f07fbc1cd919dbf1bbe",
+  "pr69Input": "5147e705bb982b991bda02097f78ca5cfe4e2265",
+  "pr69InputTree": "092ee9bc2e6e6ef424cb92923b8df73222f8d6e1",
+  "rawCombinedConflictTree": "5a6cc2350b8708f93203d53cfb3c84ef51f2d719",
+  "privatelyResolvedCombinedTree": "a5c76aef0cf79638544ec2b8c612bc4ea9170ebb",
+  "combinedCurrentDevTree": "cf7c93fcd4235d8fb014ecec41d1644d00a64539",
+  "combinedFrontendTreeUnchangedByDevOverlay": "1e12f30ac8518b9a5de6aca4bcb5e828c83666a8",
+  "baseDelta": "19 paths: documentation and BE06 manifest importer/test; no overlap with either PR, no frontend/CLI-worker/SQL/API implementation delta",
+  "environment": { "node": "24.15.0", "npm": "11.12.1", "python": "3.12.3" },
+  "checks": {
+    "currentDevPlus70Frontend": { "passed": 145, "files": 7, "exit": 0, "log": "focused-frontend.log" },
+    "currentDevPlus70Be06": { "passed": 6, "exit": 0, "log": "base-delta-be06-pinned.log" },
+    "combinedFrontend": { "passed": 177, "files": 8, "exit": 0, "log": "combined-focused.log" },
+    "combinedTypecheck": { "exit": 0, "log": "combined-typecheck.log" },
+    "isolatedArchivedDocumentation": { "assertions": 341, "exit": 0, "log": "doccheck.json" },
+    "sealedInventories": { "entries": [150, 22, 74, 6], "exit": 0 },
+    "scriptParseChecks": { "count": 2, "exit": 0 },
+    "browser": { "syntheticHttpOnly": true, "titleChecks": 16, "nativeRecoveries": 8, "pageErrors": 0, "viewports": [1366, 390], "loadedInter": true }
+  },
+  "ci": {
+    "runs": [46785569994, 46785570018],
+    "event": "pull_request",
+    "eventHead": "c4a0585a8df6aa6f0f3d313d28dfa00395e17cc4",
+    "actualCheckout": "ee1893101f1c2daef981cf590257913392d253ac",
+    "parents": ["cdc4a313392e3694f67bec87d051c46772a733ea", "c4a0585a8df6aa6f0f3d313d28dfa00395e17cc4"],
+    "tree": "310da09f2cf6ae2cbae4e7bb3065c50a14ac6c36",
+    "executedSuccessfulJobs": 11,
+    "frontendPassed": 207,
+    "frontendExistingOptInLiveSkipped": 1,
+    "prImagePublish": "SKIPPED",
+    "currentDevRemoteCiProven": false,
+    "logProofs": "ci-checkouts.txt"
+  },
+  "peerGate": {
+    "tv2": "APPROVED backend/evidence at c4a0585, review6145928502 retained; no repeated request",
+    "tv3": "MISSING; sole outstanding LangXiTrum2005 request retained",
+    "tv3MissingScope": ["shared proposal DTO boundary", "malformed proposer/deadline list/detail native retry/recovery", "full uint256 fallback titles desktop/mobile including87cf1100"],
+    "threads": 0,
+    "threadPaginationRemainder": false,
+    "devProtected": false,
+    "effectiveRules": [],
+    "requiredChecksReported": [],
+    "decision": "HOLD_NO_MERGE"
+  },
+  "limits": [
+    "Initial backend missing-tsx dependency error and initial browser runner closure error retained; corrected tooling/dependencies, not product suppression",
+    "Combined resolution exists only in a private synthetic candidate; no source changes pushed to PR69 or PR70",
+    "PR69 parent TokenAmount and Netlify changes after5147e705 are not included",
+    "Old sealed packets unchanged; documentation checker only wrote in an owned disposable archive",
+    "No contract/worker/DB runtime, MetaMask, wallet, key, signing, send, funding, deployment, testnet, repin, main or release action",
+    "Whole issues6/7/16 remain OPEN/PARTIAL; no198PASS or historical campaign relabel"
+  ]
+}

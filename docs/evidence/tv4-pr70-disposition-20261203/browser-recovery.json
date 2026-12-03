@@ -1,0 +1,70 @@
+{
+  "scope": "HTTP malformed synthetic payload then native page retry; no DOM/application-state injection, wallet, SQL or RPC",
+  "results": [
+    {
+      "port": 4298,
+      "surface": "list",
+      "field": "proposer",
+      "error": "Không tải được đề xuất.Proposal API sai cấu trúc.Thử lại",
+      "nativeRetry": "Thử lại",
+      "recovered": true
+    },
+    {
+      "port": 4298,
+      "surface": "list",
+      "field": "deadline",
+      "error": "Không tải được đề xuất.Proposal API sai cấu trúc.Thử lại",
+      "nativeRetry": "Thử lại",
+      "recovered": true
+    },
+    {
+      "port": 4298,
+      "surface": "detail",
+      "field": "proposer",
+      "error": "Proposal API sai cấu trúc.",
+      "nativeRetry": "Tải dữ liệu mới nhất",
+      "recovered": true
+    },
+    {
+      "port": 4298,
+      "surface": "detail",
+      "field": "deadline",
+      "error": "Proposal API sai cấu trúc.",
+      "nativeRetry": "Tải dữ liệu mới nhất",
+      "recovered": true
+    },
+    {
+      "port": 4299,
+      "surface": "list",
+      "field": "proposer",
+      "error": "Không tải được đề xuất.Proposal API sai cấu trúc.Thử lại",
+      "nativeRetry": "Thử lại",
+      "recovered": true
+    },
+    {
+      "port": 4299,
+      "surface": "list",
+      "field": "deadline",
+      "error": "Không tải được đề xuất.Proposal API sai cấu trúc.Thử lại",
+      "nativeRetry": "Thử lại",
+      "recovered": true
+    },
+    {
+      "port": 4299,
+      "surface": "detail",
+      "field": "proposer",
+      "error": "Proposal API sai cấu trúc.",
+      "nativeRetry": "Tải dữ liệu mới nhất",
+      "recovered": true
+    },
+    {
+      "port": 4299,
+      "surface": "detail",
+      "field": "deadline",
+      "error": "Proposal API sai cấu trúc.",
+      "nativeRetry": "Tải dữ liệu mới nhất",
+      "recovered": true
+    }
+  ],
+  "pageErrors": []
+}

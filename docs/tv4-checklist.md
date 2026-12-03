@@ -1,14 +1,26 @@
 # TV4 — Checklist kiểm thử bảo mật và vận hành
 
-> **Hiện hành 29/11/2026:** [nghiệm thu, source và gates mới](evidence/tv4-followup-20261129/acceptance.md).
-> PR65/68 đã merge commit vào Dev, sau independent peer disposition và current-base CI.
-> #19/#40/#41/#42/#43 CLOSED/completed; source/config approval, execution và actual acceptance vẫn khác nhau.
-> #41 local pipeline/H52 và #40 actual lifecycle được nhận riêng; #20 ví/funding/testnet và #44 release vẫn BLOCKED.
+> **Hiện hành03/12/2026:** [report hiện có: criteria/source/evidence/missing, demo/video/clone và Project handoff](report/tv4-qa-devops.md).
+> Devad92 sau PR71/72, không selectedrelease/pin; PR70 Vitest đã chạy207PASS/1liveSKIP tại old-baseCI, chưa Dev integration.
+> #19/#40/#41/#42/#43 CLOSED/completed giữ đúng scope, không reopen/rerun. Historical188PASS/10N/A/twosources + oneCDCzero/P2-first R/A/U không fullQA.
+> #20 dung0611/preparatione17ef61 confirmed, actualpublicpacket UNKNOWN; #44 PR62PROPOSEDDEFER chưa groupdecision, selectedSHA/manifest/fullQ-CLONE/report/demo/video BLOCKED.
 
 Nguồn yêu cầu: [đặc tả nhóm trên Dev](https://github.com/SE2026-21-1/dao-budget-simulator/blob/Dev/docs/requirements/DAO_Budget_Simulator_Requirements_Nhom_4.md), mục 7–10.
 TV4 chịu trách nhiệm chính về invariant/attack/E2E, deploy/seed/demo,
 CI, check-roles và tổng hợp evidence. Mỗi thành viên vẫn viết test/tài liệu phần mình.
 TV1 review deployment; TV4 review logic chi tiền của TV1. Mỗi PR cần người khác review.
+
+## Checklist hiện hành — không nâng scope từ CI
+
+- [x] Giữ accepted contract/backend/browser/receiver scopes,10Ready(single)N/A và historicalFAIL theo source; không nhập personal ancestry/payload.
+- [x] Matrix/reset-plan/80group delivered; boundedCDCzero/P2-first H29/fa20/revision3d4cc741 R/A/U PASS **mộtcase**, no-send đọclatesthead31 riêng.
+- [ ] TV3 PR70consumer/native-retry/title disposition và applicable current-source integration; TV2currentheadapproval6145928502 đã có, không yêu cầu lặp.
+- [ ] TV4+moduleowners chốt exact remainingcase/channel/changedconsumer theo [criterion table](report/tv4-qa-devops.md), không wholesale188rerun.
+- [ ] Human custodians trả actualpublicmap9/rawSHA256/custody6+backup/exclusive/unlock/caller readiness; TV2+funder trả nativeETHsource/responsible/per-senderplan. Không secret hoặc RPC khi chưa validmap.
+- [ ] Nhóm chốt PR62defer/SDK-only/APIUI + owner/scope/gates; PROPOSEDDEFER không authoritative decision.
+- [ ] Nhóm chọn fullselectedSHA/immutablemanifest rồi fullQ-CLONE/README/isolatedroles-seed-demo-rebuildsameH + report/slides/demo/video/scopedpeers/groupdecision; ad92same-machine26focused/install/build0 chỉ partial.
+- [ ] Người có Projectaccess áp dụng exactURL/status/evidence/dependency từ report và readback; **NOT UPDATED BY TV4** (fresh read-onlyGraphQL03/12 thiếuread:project, không adoptable browser user session). #43ownerDone giữ nguyên.
+
 
 ## Phạm vi ngày 27/11/2026 — lịch sử
 

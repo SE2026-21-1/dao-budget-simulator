@@ -1,9 +1,9 @@
 # QA07 — Browser → worker → API → UI trên môi trường dùng một lần
 
-> **Hiện hành 29/11/2026:** [nghiệm thu và gates mới](evidence/tv4-followup-20261129/acceptance.md).
-> #19/#40/#41/#42 đã CLOSED/completed; historical503 root cause UNKNOWN vẫn được giữ.
-> #41 local product6766e5e/publicationH52 khác SQLqueryH58; #40 actual source7526e045/run20261129T042406Z-cb5e2bfe200f được TV2/TV4 và nhóm nhận riêng.
-> Không yêu cầu rerun các scope đã accepted. [Demo/video handoff](report/tv4-qa-devops.md) phân biệt planned/historical/observed; chưa selected release hoặc testnet PASS.
+> **Hiện hành03/12/2026:** [report hiện có và criterion/source/missing](report/tv4-qa-devops.md).
+> #19/#40/#41/#42/#43 CLOSED/completed, không rerun; historical503rootUNKNOWN và #40degraded/unknown16/rawfalse giữ nguyên.
+> #41 product6766e5e/publicationH52 khác SQLqueryH58; #40 actualsource7526e045/run20261129T042406Z-cb5e2bfe200f accepted riêng.
+> Devad92 là baseline, không selectedrelease. PR62 PROPOSEDDEFER chưa groupdecision; #20publicpacket UNKNOWN; fullQ-CLONE/report/demo/video BLOCKED, chưa rehearsal/quay.
 
 ## Phạm vi và điều kiện
 
@@ -261,23 +261,23 @@ gọi là retry, không dùng profile/port archived sau cleanup.
 
 ## Diễn tập Integration & Release — 24/11
 
-Kịch bản cập nhật **26/11**; chưa chạy trong lượt docs này, không phải biên bản nghiệm thu.
-Nhóm chọn full approved product SHA và tooling SHA riêng sau review/CI; current
-candidate/evidence b92bef5409d6478de97efbc8209241620967d18a không tự thành revision
-demo. Trang mở đầu demo/video phải ghi run ID/thời gian/operator, hai SHA,
-manifest path + SHA256, toolchain, chainId/K, deploymentId/năm contract addresses,
-creation blocks, frontend origin/API/RPC và publication H/hash/revision.
-Đối chiếu các giá trị đó với handoff/manifest **run đang sống** trước nối ví;
-khác source/manifest/endpoint thì dừng trước ký, giữ evidence mismatch.
-Không dùng journal/manifest/endpoint archived cho lượt mới. Evidence H52/product6766e5e
-đã nhận được trình bày riêng với ngày/run cũ, không relabel thành live run mới.
+Kịch bản cập nhật **03/12**; planned, không biên bản nghiệm thu hoặc video đã quay.
+Nhóm chọn full approved product SHA và tooling SHA riêng sau applicable peer/CI/scope decisions;
+Devad92/PR69/PR70/evidenceHEAD không tự thành selectedrelease hoặc deployment pin.
+Sepolia preparation vẫn e17ef61. Trang mở đầu demo/video phải ghi run ID/thời gian/operator,
+hai SHA, immutablemanifest path+SHA256/artifacthashes, toolchain, chainId/K,
+deploymentId/năm contract addresses, creation blocks, frontend origin/API/RPC và publicationH/hash/revision.
+Đối chiếu với **run đang sống** trước nối ví; mismatch thì dừng trước ký và giữ evidence.
+Không dùng journal/manifest/endpoint archived cho lượt mới. H52/product6766e5e và boundedCDC
+zero/P2-firstH29/hashfa20/revision3d4cc741 chỉ trình bày với đúng source/date/channel.
+Same-machinead92 clone26focused/install/build0 không fullselectedcandidate/other-machine/demo.
 
 | Bước | Thao tác | Kết quả cần trình bày |
 |---|---|---|
 | Chuẩn bị (chỉ khi operator được phép chạy) | Node24.15.0/Foundry1.8.5/PG18.4; lockfile/submodule đúng; build artifacts từ product SHA đã chọn, output mới; đối chiếu header run ở trên và [Sepolia gates](sepolia-deployment.md). | SHA/artifact/manifest/chain/deployment nhất quán; endpoints thuộc run đang sống; không secret trên màn hình/log. Thiếu prerequisite thì dừng, không tự khởi động/sửa service của người khác. |
 | Hash và fail-stop local | `node --test --test-name-pattern='signed submission|funding submission|unconfirmed final funding' tests/smoke/sepolia.test.mjs` | Response hash delegation và receipt delegation là hai lỗi khác nhau, đều bị từ chối; signed hash local còn trong journal, không resend hoặc false K2. Chỉ Anvil disposable, không Sepolia. |
 | Demo browser nhóm | Tạo stack `--serve` theo hướng dẫn trên; thao tác extension thật trên cùng proposal: tạo, vote, queue, execute thiếu quỹ, nạp2.000, retry. | Lưu receipt0/receipt1, IDs và publication cùng H/hash; SQL/API/UI, Treasury1.000/recipient11.000; không gọi adapter là extension. |
-| Ca còn thiếu | TV3 bổ sung documentary B-active afterSubmit/exact MetaMask version #19; provenance H26 đã review riêng, ảnh mới chỉ dùng cho narrow run mới. Receiver chạy lifecycle Option B #40 và preregister/API-only restart #42 theo runbook riêng. | Ghi rõ run nào chứng minh bước nào; thiếu bytes thì PARTIAL/BLOCKED. Không chờ lại #41 worker/SQL đã accepted; không dùng local adapter thay receiver/ví thật. |
+| Scope đã accepted và scope còn thiếu | Giữ #19/#40/#41/#42/#43 CLOSED, không quay lại campaigns để giả run mới. Chỉ exact remainingcase/channel/changedconsumer theo [criterion report](report/tv4-qa-devops.md); nhóm chốt PR62defer/SDK/APIUI và selectedsource/manifest. | Không localadapter thành MetaMask hoặc importerSYNTHETIC thành Sepolia. Video ghi source/time/operator, actual nativeerror/recovery và archive/live/synthetic/testnet riêng; #20 thiếu publicmap/custody/caller/nativefunder thì BLOCKED. |
 | Kết thúc | Lưu requirement→issue→commit→test/report/receipt, log/ảnh đã redact và quyết định scoped review; operator cleanup đúng runner sở hữu sau rehearsal. Nhóm chọn lịch/video/report khi đủ gates. | Video phải chỉ rõ live/local/archived/testnet từng đoạn; chưa có video/rehearsal thì ghi chưa chạy. Không release/tag/merge từ demo local; không tái tạo server staging đã retired #56. |
 
 Nếu thiếu PG/Chrome/extension hoặc RPC lỗi: dừng đúng bước, giữ failed report;

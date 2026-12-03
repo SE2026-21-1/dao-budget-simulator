@@ -1,13 +1,14 @@
 # TV4 — Kế hoạch kiểm thử và ma trận nghiệm thu
 
-> **Hiện hành 29/11/2026:** [nghiệm thu/source/commands/gates mới](evidence/tv4-followup-20261129/acceptance.md).
-> PR64/66/67 đã merge; PR65 `14d456d` và PR68 `cdc4a31` giữ lịch sử bằng merge commit.
-> #19/#40/#41/#42/#43 CLOSED/completed; #40 actual lifecycle accepted không là full verify/testnet.
-> #20 dung0611 owner/operator và preparation e17ef61 đã xác nhận; ví/funding/testnet còn BLOCKED.
+> **Hiện hành03/12/2026:** [report hiện có: per-criterion status/source/evidence/missing](report/tv4-qa-devops.md); sealed [inventory80group](evidence/tv4-followup-20261129/qa/inventory.md) giữ nguyên lịch sử.
+> Dev **ad92d11dab8c137830a6d78a47d94e4c8db861f1**, PR71/72 merged; PR72 synthetic importer không actual Sepolia/DB/API acceptance.
+> #19/#40/#41/#42/#43 CLOSED/completed giữ đúng source/scope, không reopen/rerun.
+> #20 dung0611/preparatione17ef61 confirmed; actualmap9/SHA256/custody6/caller/nativefunder UNKNOWN, không RPC khi chưa map.
+> #44 PR62 **PROPOSED DEFER** chưa groupdecision; selectedsource/manifest/fullQ-CLONE/report/demo/video BLOCKED, PR52 Draft.
 
-Ngày đối chiếu hiện hành: **29/11/2026**; TC/setup và mọi kết quả ngày cũ giữ đúng source,
-không phải lượt runtime mới. §6 giữ traceability FR/BR/NFR; [inventory 80 nhóm tiêu chí](evidence/tv4-followup-20261129/qa/inventory.md)
-tách receipt/API/UI. Zero-request/P2-first có receipt mới PASS, API/UI vẫn SKIP; không coi toàn hệ thống đạt từ CI.
+Ngày đối chiếu hiện hành: **03/12/2026**; TC/setup và mọi kết quả ngày cũ giữ đúng source,
+không phải lượt runtime mới. §6 giữ traceability FR/BR/NFR, [current criterion dispositions](report/tv4-qa-devops.md) cập nhật snapshot cũ:
+zero-request/P2-first **CDC R/A/U PASS mộtcase**, H29/hashfa20…b2bd/revision3d4cc741; old498R-only A/U SKIP vẫn giữ riêng. Không coi toàn hệ thống đạt từ CI.
 
 TV1 sở hữu unit/fuzz contract và sửa contract; TV2 sở hữu SQL/indexer/API tests và sửa backend; TV3 sở hữu component/wallet/UI tests và sửa frontend. **TV4 là acceptance owner của mọi TC01–TC14, INV01–INV04**, sở hữu integration/E2E/attack/invariant, deploy/check-roles và tổng hợp evidence; không nhận thay unit tests của ba module. TV1 review deploy/attack, TV2 review replay/benchmark, TV3 review E2E.
 
@@ -225,11 +226,11 @@ Các bài dưới đây bổ sung TC, không đổi mã yêu cầu và không t�
 
 ### Revision và nguồn evidence hiện hành
 
-Delta29/11: #19/#42 đã completed; PR63/e17ef61, PR64/f15f192 và PR66/a1d574f đã merge.
-[TV4 supplemental #40 acceptance](evidence/tv4-20261129/issue40-review.md) chỉ kiểm packet8494d72
-và candidate configuration, không receiver runtime. [Freshness SQL-wait fix](evidence/tv4-20261129/freshness.md)
-giữ nguyên30s/retry/benchmark assertions; tests mới và historical PR52 FAIL được tách riêng.
-Các ký hiệu N19/I27/R27 bên dưới là lịch sử27/11, không còn là current blocker.
+Đối chiếu03/12: [bảng tiêu chí/source/evidence/missing hiện hành](report/tv4-qa-devops.md) cập nhật các snapshot bên dưới.
+Devad92 sau PR71/72 đã có actual postmerge12checkoutsSUCCESS; PR70c4a CI oldbaseCDC đã thực chạy207PASS/1opt-in-liveSKIP, chưa Dev integration.
+#19/#40/#41/#42/#43 CLOSED/completed; #40 actual lifecycle packet0426eb9/executable7526e045 được TV2/TV4/nhóm nhận, không còn pendingreceiver/runtimeSKIP.
+Historical188PASS/10N/A giữ hai full sources3d539f141c5deca3ba3c3b2369fe8c891fcb64d7 và03b86960e692ccbb87f265ca07ba84fe90864ff1;
+newCDCzero/P2-first là mộtcaseR/A/U, không thêm campaign hoặc relabelsource. Các ký hiệu N19/I27/R27 và số đo cũ dưới đây là lịch sử, không current blocker.
 
 [Nghiệm thu27/11](evidence/2026-11-27-tv4-acceptance.md) thay trạng thái26/11 bên dưới:
 PR60 baseline d4d405f2ca64e1786b44c7d81354cbe2de18040f; Devd63842a được audit bằng Git objects,
@@ -305,7 +306,7 @@ giữ đúng scope/source. Kết quả test nguồn bên dưới không phải c
 | NFR02 | Q-PERF → `benchmark_api.mjs`, 100 proposals/1000 votes | B lịch sử; P/source+raw hashes | Native P giữ10clients/60s và p95<1000ms từng endpoint/global, zero errors; số đo đúng từng source trong P, không dùng CI thay native. |
 | NFR03 | TC11/13,Q-FRESH → BE08 CLI samples, syncer/API freshness regression | B/P lịch sử; [F29](evidence/tv4-20261129/freshness.md) source226bcb2 | P giữ20/20 dưới30s theo source cũ. PR52 merge0788803 đã FAIL outage do SQL-wait timestamp; F29 sửa root cause, focused54+DB/API26 PASS, không full benchmark rerun hoặc nới30s. |
 | NFR04 | TC11/12,Q-RECOVER → BE07/BE06 + final-trace BE08 | B/C/Q/T/P | Late fifth regression FAIL trước sửa/PASS sau sửa, gồm interleave/boundary; chỉ trace sau worker close+drain được PASS. TV2 BE08 đã APPROVED đúng SHA/scope; P giữ replay/K/reorg/recovery/rollback, không còn chờ review này. |
-| NFR05 | Q-CLONE → separate worktree/install, receiver | R/Q; #42 closure7235592526 | #42 independent rebuild/API restart đã completed đúng source/run; #40 Windows↔WSL lifecycle vẫn BLOCKED/runtime SKIP, không dùng local Linux thay receiver. |
+| NFR05 | Q-CLONE → separate worktree/install, receiver | R/Q; accepted#40/#41/#42 và [ad92baseline26focused/install/build0](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7341153297) | Acceptedreceiver scopes giữ nguyên; same-machine/sharedtoolcache ad92 không fullselectedsource/other-machine/demo. FullQ-CLONE BLOCKED đến selectedSHA/manifest/requireddependencies. |
 | NFR06 | TC13,Q-UI → V live views, U keyboard, W real wallet, R historical TV3 | U/V/W/R / sources riêng |1366/390 và visible-focus/form traversal đạt scope đã đo; không physical-mobile/screen-reader hoặc mọi keyboard vote variant. |
 | NFR07 | Contract/invariant/backend/frontend CI, safety negatives | B/C/T/P; PR63/64 integrated Dev CI; [current report](evidence/tv4-20261129/acceptance.md) | Source integration đã merge, reviews giữ đúng phạm vi; historical PR52 BE08 FAIL không gọi green. New-head CI/peer disposition riêng; CI không là full release acceptance. |
 | NFR08 | TC06/14,Q-CONFIG → deploy/check-roles, S/S2/S3 | C/S/S2/S3 | TV1 đã approve security b186844, các source/tests giữ nguyên khi sửaBE08; PR60 security/release51PASS. Owner map/custody/budget/broadcast và testnet receipts vẫn thiếu. |
@@ -320,14 +321,14 @@ On-chain local/testnet evidence luôn có chainId, addresses, deployment blocks,
 
 TV4 chỉ đổi trạng thái một TC/INV/Q thành **ĐẠT** khi có actual evidence tái lập gắn đúng commit, đủ positive/negative và oracle độc lập. Nghiệm thu cuối cần mọi FR/BR/NFR có evidence đủ, không lỗi mở cho chi sai hoặc bypass; clone sạch chạy demo/test, testnet ít nhất một giải ngân và một thất bại, DB rebuild cùng H. Không khóa acceptance bằng CI xanh chỉ kiểm ABI/fixtures.
 
-## 8. Phụ thuộc nghiệm thu hiện hành — 29/11/2026
+## 8. Phụ thuộc nghiệm thu hiện hành — 03/12/2026
 
 | Owner | Việc còn lại / điều kiện tiếp tục |
 |---|---|
-| TV3 + TV2 → TV4 | #19 CLOSED/completed7240299717; #42 CLOSED/completed7235592526. Giữ historical503 root cause UNKNOWN và hai source/run #42 riêng; không request accepted campaigns lại. |
-| TV3/receiver owner; TV2/group → TV4 | #40 source7526e04 + configuration candidate c06c8f97… đã TV2/TV4 approved; cần owner exact-digest acknowledgment, fresh receiver preflight/preregistration và explicit execution grant. Chưa receiver access/lifecycle; window mới phải rebind/recompute nếu02:00–05:00UTC29/11 hết hạn. |
-| TV4/dung0611 + custodians/funder; TV1/TV2 review | #20 owner/operator và preparatione17ef61 confirmed; thiếu map9/custody6/caller/native funder/balances/nonces/actual-map estimates/final fee-budget và separate signing/transfer/broadcast permission. Không lấy planning0.12ETH/1gwei làm funded proof. |
-| TV1/TV2/TV3; TV4 live review | PR62 Draft: offline source d4a0fb5 unchanged/accepted review scope; liveSKIP vì thiếu approved endpoint/deployment/trusted runtime keccak/H/hash/numeric finality-staleness; peer scope còn thiếu. Simulation không là permission gửi giao dịch. |
-| Nhóm + TV4 | #44 NOT RELEASE-READY/PR52Draft; chọn exactsource/manifest/report/demo/video và chốt #40/#41lifecycle/#20testnet/PR62release scope. #6/#7/#16 PARTIAL; #41localpipelineaccepted. #18/#36/bounded invariants không mở lại; #56retired. |
+| TV3/TV2/TV4 | #19/#40/#41/#42/#43 CLOSED/completed đúng source/scope. Không receiver/pipeline/rebuild/extension rerun; giữ historical503rootUNKNOWN, degraded/unknown16/rawfalse và H52≠SQLqueryH58. |
+| TV4/dung0611 + human custodians/funder; TV1/TV2 review | #20 preparatione17ef61 không repin. Actual publicmap9/rawSHA256/custody6+backup/exclusive/unlock/caller/nativefunder/source/responsible/per-senderplan UNKNOWN. Chưa validmap nên không chain/balance/nonce RPC; estimates/signing/transfer/broadcast cần applicable grants riêng. |
+| TV1/TV2/TV3; TV4 live review | PR62 Draft0dde7d3/compiler63239bc owneraccepted; **PROPOSED DEFER** chưa groupdecision. Nếu include: nhóm chốt SDK-only/APIUI, responsibleowners/requiredacceptance; liveSKIP đến approvedendpoint/deployment/trustedpatchedruntimekeccak/Hhash/numericpolicy/read-onlygrant. |
+| TV3; TV4 integration | PR70c4a TV2approval6145928502 đã có; chỉ TV3consumer/native-retry/title disposition còn chờ trước integration. PR CI207PASS/1liveSKIP không tự hoàn tất Dev QA01 Vitest hoặc fullQA. PR69 disposition/currentfacts theo report. |
+| Nhóm + TV4 | #44 NOT RELEASE-READY/PR52Draft: exactselectedsource/immutablemanifest/report/slides/demo/video/fullQ-CLONE/groupdecision; #20 actualtestnet. Same-machinead92 baseline26focused/install/build0 chỉ partial; #6/#7/#16 OPEN/PARTIAL. #18/#36/boundedinvariants accepted, #56retired. |
 
 Các tham số nghiệp vụ, TC01–TC14, INV01–INV04 và chỉ tiêu NFR trong requirements **không phải quyết định mở** để tùy ý giảm phạm vi. Khi đổi cấu hình demo được nhóm duyệt, cập nhật nhất quán requirements/config/deploy/test/evidence, không thêm shim hoặc báo đạt bằng dữ liệu giả.

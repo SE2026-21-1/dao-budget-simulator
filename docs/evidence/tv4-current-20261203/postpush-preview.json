@@ -1,0 +1,236 @@
+{
+  "capturedAt": "2026-12-03T01:38:06.912Z",
+  "expectedHead": "54b7941cc45db2461da4d6e80917682f8ca05b2d",
+  "alias": "https://deploy-preview-69--dao-budget-simulator.netlify.app",
+  "mode": "read-only public preview",
+  "root": {
+    "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/",
+    "title": "DAO Budget Simulator",
+    "deployId": "6b10c7b7298db5bfe0fb4323",
+    "scripts": [
+      "https://deploy-preview-69--dao-budget-simulator.netlify.app/assets/index-C67cg3Xs.js",
+      "https://deploy-preview-69--dao-budget-simulator.netlify.app/runtime-config.js",
+      "https://deploy-preview-69--dao-budget-simulator.netlify.app/.netlify/scripts/cdp"
+    ],
+    "styles": [
+      "https://deploy-preview-69--dao-budget-simulator.netlify.app/assets/index-Dr5rQn5O.css"
+    ]
+  },
+  "routes": [
+    {
+      "route": "/proposals",
+      "direct": {
+        "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/proposals",
+        "title": "DAO Budget Simulator",
+        "heading": "Danh sách đề xuất",
+        "proposalRows": 20,
+        "transferRows": 0,
+        "deployId": "6b10c7b7298db5bfe0fb4323",
+        "canonical": [
+          "0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7",
+          "fixture-v2"
+        ]
+      },
+      "reload": {
+        "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/proposals",
+        "title": "DAO Budget Simulator",
+        "heading": "Danh sách đề xuất",
+        "proposalRows": 20,
+        "transferRows": 0
+      }
+    },
+    {
+      "route": "/treasury",
+      "direct": {
+        "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/treasury",
+        "title": "DAO Budget Simulator",
+        "heading": "Ngân quỹ",
+        "proposalRows": 0,
+        "transferRows": 10,
+        "deployId": "6b10c7b7298db5bfe0fb4323",
+        "canonical": [
+          "0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7",
+          "fixture-v2"
+        ]
+      },
+      "reload": {
+        "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/treasury",
+        "title": "DAO Budget Simulator",
+        "heading": "Ngân quỹ",
+        "proposalRows": 0,
+        "transferRows": 10
+      }
+    }
+  ],
+  "documentRequests": [
+    {
+      "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/",
+      "status": 200,
+      "requestId": "01M8WRSZM249RNVV0G5E4JVZ3J"
+    },
+    {
+      "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/proposals",
+      "status": 200,
+      "requestId": "01M8WRTF0MT7X1KQSH97076K3T"
+    },
+    {
+      "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/proposals",
+      "status": 304,
+      "requestId": "01M8WRTGAG0AJ3RD8EYC9PH35W"
+    },
+    {
+      "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/treasury",
+      "status": 200,
+      "requestId": "01M8WRTJ18FZGABRT93R7FD624"
+    },
+    {
+      "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/treasury",
+      "status": 304,
+      "requestId": "01M8WRTJXXYSEZ5N440ZTGDVYT"
+    }
+  ],
+  "http": [
+    {
+      "url": "https://api.netlify.com/api/v1/deploys/6b10c7b7298db5bfe0fb4323",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "requestId": null,
+      "sha256": "ec6af71b95ad4a50ca34dd8316907ef3a2354fa786c8bb919c0e4af15708bf4b",
+      "byteLength": 1971,
+      "isHtml": false,
+      "json": {
+        "id": "6b10c7b7298db5bfe0fb4323",
+        "site_id": "bc26ae0b-88f3-4892-972f-5204cf7c574c",
+        "build_id": "6b10c7b7298db5bfe0fb4321",
+        "state": "ready",
+        "name": "dao-budget-simulator",
+        "url": "https://dao-budget-simulator.xyz",
+        "admin_url": "https://app.netlify.com/projects/dao-budget-simulator",
+        "deploy_url": "http://deploy-preview-69--dao-budget-simulator.netlify.app",
+        "deploy_ssl_url": "https://deploy-preview-69--dao-budget-simulator.netlify.app",
+        "created_at": "2026-12-03T01:36:55.603Z",
+        "updated_at": "2026-12-03T01:37:23.606Z",
+        "commit_ref": "54b7941cc45db2461da4d6e80917682f8ca05b2d",
+        "review_id": 69,
+        "skipped": null,
+        "locked": null,
+        "branch": "feature/tv3-etherscan-ui-redesign",
+        "commit_url": "https://github.com/SE2026-21-1/dao-budget-simulator/commit/54b7941cc45db2461da4d6e80917682f8ca05b2d",
+        "title": "feat(ui): redesign DAO Budget Simulator with Etherscan-inspired explorer interface",
+        "review_url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/69",
+        "published_at": null,
+        "context": "deploy-preview",
+        "deploy_time": 22,
+        "public": true,
+        "summary": {
+          "status": "ready",
+          "messages": [
+            {
+              "type": "info",
+              "title": "3 new files uploaded",
+              "description": "1 generated page and 2 assets changed.",
+              "details": "New pages include:\n- index.html\n"
+            },
+            {
+              "type": "info",
+              "title": "1 redirect rule processed",
+              "description": "All redirect rules deployed without errors.",
+              "details": ""
+            },
+            {
+              "type": "info",
+              "title": "No header rules processed",
+              "description": "This deploy did not include any header rules. [Learn more about headers](https://docs.netlify.com/routing/headers/)",
+              "details": ""
+            },
+            {
+              "type": "info",
+              "title": "No functions deployed",
+              "description": "This deploy did not include any functions. [Learn more about Netlify Functions](https://docs.netlify.com/functions/overview/)",
+              "details": null
+            },
+            {
+              "type": "info",
+              "title": "No edge functions deployed",
+              "description": "This deploy did not include any edge functions. [Learn more about Edge Functions](https://docs.netlify.com/edge-functions/overview/)",
+              "details": null
+            }
+          ]
+        },
+        "plugin_state": "none"
+      }
+    },
+    {
+      "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/",
+      "status": 200,
+      "contentType": "text/html; charset=UTF-8",
+      "requestId": "01M8WRV69DDB6B82M3XK07Z8M4",
+      "sha256": "7bda62cacb26fdfae011102a6e7f27bf7dae01a67fa0eecdc7bc168df074128d",
+      "byteLength": 881,
+      "isHtml": true,
+      "prefix": "<!doctype html>\n<html lang=\"vi\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/png\" sizes=\"64x6"
+    },
+    {
+      "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/proposals",
+      "status": 200,
+      "contentType": "text/html; charset=UTF-8",
+      "requestId": "01M8WRV6SBYXFP2VPRG1HGEZVQ",
+      "sha256": "7bda62cacb26fdfae011102a6e7f27bf7dae01a67fa0eecdc7bc168df074128d",
+      "byteLength": 881,
+      "isHtml": true,
+      "prefix": "<!doctype html>\n<html lang=\"vi\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/png\" sizes=\"64x6"
+    },
+    {
+      "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/treasury",
+      "status": 200,
+      "contentType": "text/html; charset=UTF-8",
+      "requestId": "01M8WRV7317DKA36J3EHYJ6CHA",
+      "sha256": "7bda62cacb26fdfae011102a6e7f27bf7dae01a67fa0eecdc7bc168df074128d",
+      "byteLength": 881,
+      "isHtml": true,
+      "prefix": "<!doctype html>\n<html lang=\"vi\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/png\" sizes=\"64x6"
+    },
+    {
+      "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/assets/index-C67cg3Xs.js",
+      "status": 200,
+      "contentType": "application/javascript; charset=UTF-8",
+      "requestId": "01M8WRV7FHSRDMG0EZ7732KN8H",
+      "sha256": "287916a80d3c729f7ce3ac5469fa352b34b60dc8f375455e7a334845d70110f0",
+      "byteLength": 809139,
+      "isHtml": false,
+      "prefix": "var e=Object.create,t=Object.defineProperty,n=Object.getOwnPropertyDescriptor,r=Object.getOwnPropertyNames,i=Object.getP"
+    },
+    {
+      "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/assets/index-Dr5rQn5O.css",
+      "status": 200,
+      "contentType": "text/css; charset=UTF-8",
+      "requestId": "01M8WRV88F0V8BD69ESTMZ1838",
+      "sha256": "e98834710b85fc7529540bc9712d31a568e8c223f8416f5d5711138e3f8fa62d",
+      "byteLength": 68835,
+      "isHtml": false,
+      "prefix": "/*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */\n@layer properties{@supports (((-webkit-hyphens:none)) "
+    },
+    {
+      "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/runtime-config.js",
+      "status": 200,
+      "contentType": "application/javascript; charset=UTF-8",
+      "requestId": "01M8WRV8PKXWWYN32VC6C4C7WJ",
+      "sha256": "53a639dde4a6dc2538b7ed03cf551dee1b6a42203eac063eccc5362b24cbb0ac",
+      "byteLength": 144,
+      "isHtml": false,
+      "body": "// Local Vite development intentionally uses import.meta.env.\n// The container server replaces this route with validated public runtime config.\n"
+    }
+  ],
+  "result": {
+    "headMatches": true,
+    "deployIdMatches": true,
+    "directAndReloadBothRender": true,
+    "assetAndRuntimeResponsesAreNotHtml": true,
+    "redirectRuleProcessed": true
+  },
+  "limits": [
+    "Read-only browser navigation/reload/DOM inspection and public HTTP GET only.",
+    "No wallet authorization, signing, blockchain RPC, broadcast, deployment, production/settings change, repository edits or sealed-packet edits.",
+    "304 reload entries are normal cache revalidation; browser actually rendered correct headings and rows after reload."
+  ]
+}

@@ -1,6 +1,6 @@
 # Sepolia — chuẩn bị chung và điều kiện triển khai
 
-## TV4 — chuẩn bị hiện hành 29/11/2026
+## TV4 — chuẩn bị hiện hành 03/12/2026
 
 PR67 đã được peer review TV4 và merge commit vào Dev tại
 `498fcf5f15fadf38194612d89916ac519e88b59d`; toolkit source
@@ -29,6 +29,32 @@ Native SepoliaETH funder vẫn UNKNOWN. Chưa có map nên balances/nonces/actua
 nonces qua approved PublicNode khi map hợp lệ; estimates/funding/signing/broadcast cần
 scope authorization tương ứng. Planning0,12ETH/1gwei không là đủ tiền.
 [Handoff terminal và dữ liệu public tối thiểu](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20).
+
+### Public readiness hiện hành — UNKNOWN, không measured0
+
+Ngày03/12 rà public tracked docs/templates và complete issue inputs #6/#7/#16/#20/#44,
+PR52/62 cùng GitHub searches `accounts.json`/`funder`: chưa actual packet trong searchedscope.
+[TV2 latest7337159922](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7337159922)
+và [trusted-terminal handoff7255907561](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7255907561)
+giữ cùng kết luận. Không truy cập secret files hoặc tự tạo/decrypt ví thật.
+
+| Public input | Giá trị hiện tại | Human handoff |
+|---|---|---|
+| `accounts.json`:9distinct nonzero A/B/C/D/funding/deployer/caller/recipient/outsider + raw-file SHA256 | UNKNOWN / actual file MISSING | dung0611+human custodian theo exact reviewed01fe9d0guide§§2–4; chỉ trả publicJSON và checksumpublicfile sau local validation |
+|6bootstrap custodians, safe backup/exclusive-use/unlock/address-validation readiness từng role | UNKNOWN | Từng custodian xác nhận public; không keystore/privatepath/password/key/seed/rawsignedtx |
+| Caller custodian/backup/exclusive-use/signingpath/nativegas readiness riêng | UNKNOWN | Caller custodian, không dùng bootstrap6status thay caller |
+| NativeETH publicfunder hoặc faucet/source, responsiblehuman/readiness/per-senderplan | UNKNOWN | TV2/nhóm trưởng+funder/operator; BUDfunding≠nativeETHfunder |
+| Balances/Hhash/latest-pendingnonces/actual-mapestimates/finalfeebudget | UNKNOWN | Chưa map nên không RPC. Conditionalgrant chỉ chain/balance/nonce sau validmap; estimate/funding/signing/broadcast grants riêng |
+
+Owner/operator **dung0611** và preparation **e17ef61a8a51518005c38b0808cdc06fe7a68bbf**
+đã confirmed, không appoint/repin theo Devad92/toolkit/docsHEAD. Human partialfailure: STOP,
+giữ encryptedoutputs, không overwrite/rerun/resend. Planning0.12ETH/1gwei/17bootstrap+7demo
+không fundedproof; nativefunding transfers và per-senderdeficits chưa chốt.
+
+PR72mergead92/DevpushCI46851625749+fallback46851625494SUCCESS chỉ **SYNTHETIC importer**
+compatibility; actual manifest→registration→PostgreSQL→API chưa accepted. BE06 đăng ký4rawindexedroles;
+API còn governance_token metadata/registration. Không dùng fixture/Anvil addresses thay map,
+không testnetsend/fund/deploy/repin. [Current report/criteria/handoff](report/tv4-qa-devops.md).
 
 ## Cập nhật phối hợp SC09 — 28/11/2026
 
@@ -153,9 +179,11 @@ hoặc ghi chưa có + người xử lý; giữ yêu cầu #20 hiện có, khôn
 
 - [x] Owner/operator nhận trách nhiệm và chọn source preparation **e17ef61a8a51518005c38b0808cdc06fe7a68bbf**;
       đây không phải final broadcast approval; compiler/artifact/ABI phải cùng checkout.
-- [ ] Chín địa chỉ public khác nhau: A/B/C/D/funding/deployer/caller/recipient/outsider.
-- [ ] Tên custodian **riêng từng signer** A/B/C/D/funding/deployer; xác nhận
-      custody an toàn và exclusive-use trong lượt deployment.
+- [ ] Public `accounts.json`: chín địa chỉ khác nhau, nonzero A/B/C/D/funding/deployer/caller/recipient/outsider và raw-file SHA256.
+- [ ] Custodian **từng signer** A/B/C/D/funding/deployer xác nhận safe backup,
+      exclusive-use và unlock/address-validation readiness; caller custody/signing-path/native-gas readiness riêng.
+- [ ] Native SepoliaETH public funder address hoặc faucet/source, responsiblehuman/readiness,
+      per-sender funding plan; không lấy BUD `funding` làm nativeETHfunder.
 - [x] Đường remote chung đã triển khai và review: signer bảo vệ, chainId guard,
       receipt canonical K2, journal bền vững, nonce pending/latest/expected,
       dừng và reconcile khi send mơ hồ; không tự resend.

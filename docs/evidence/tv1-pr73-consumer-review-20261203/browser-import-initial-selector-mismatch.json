@@ -1,0 +1,30 @@
+{
+  "scenario": {
+    "treasuryAddress": "0x1111111111111111111111111111111111111111",
+    "initialBalance": "1",
+    "proposals": [
+      {
+        "proposalId": "P",
+        "request": {
+          "requestId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "recipient": "0x2222222222222222222222222222222222222222",
+          "amount": "1"
+        },
+        "executionAllowed": true
+      }
+    ],
+    "steps": [
+      {
+        "kind": "execute",
+        "proposalId": "P"
+      }
+    ]
+  },
+  "rendered": "A trước\nKịch bản gốc\nĐịa chỉ ngân quỹ\n0x111111…111111\n0x1111111111111111111111111111111111111111\nSố dư ban đầu\n1000 BUD\nTổng nạp thêm\n0 BUD\nTổng giải ngân\n800 BUD\nSố dư cuối\n200 BUD\nSố đề xuất đã thực thi\n1\nĐề xuất đã thực thi (1)\nA\nĐề xuất thất bại, chưa từng thành công (1)\nB\nĐề xuất chưa thử thực thi (0)\n\nKhông có.\n\nRequest ID đã thanh toán (1)\n0x010101…010101\n0x0101010101010101010101010101010101010101010101010101010101010101\nTổng hợp đề xuất — A trước\nProposal ID\tRequest ID\tSố lần thử\tKết quả lần cuối\tĐã từng thực thi\nA\t\n0x010101…010101\n0x0101010101010101010101010101010101010101010101010101010101010101\n\t1\tThực thi thành công trong mô phỏng\tCó\nB\t\n0x020202…020202\n0x0202020202020202020202020202020202020202020202020202020202020202\n\t1\tThiếu ngân sách\tKhông\nToàn bộ bước mô phỏng — A trước\nBước (từ 0)\tLoại bước\tProposal ID\tRequest ID\tNgười nhận\tSố tiền\tKết quả\tSố dư trước\tSố dư sau\n0\texecute\tA\t\n0x010101…010101\n0x0101010101010101010101010101010101010101010101010101010101010101\n\t\n0x222222…222222\n0x2222222222222222222222222222222222222222\n\t800 BUD\tThực thi thành công trong mô phỏng\t1000 BUD\t200 BUD\n1\texecute\tB\t\n0x020202…020202\n0x0202020202020202020202020202020202020202020202020202020202020202\n\t\n0x222222…222222\n0x2222222222222222222222222222222222222222\n\t400 BUD\tThiếu ngân sách\t200 BUD\t200 BUD",
+  "download": {
+    "path": "/tmp/tv1-pr73-evidence/downloads/what-if-comparison.json",
+    "suggestedFilename": "what-if-comparison.json",
+    "url": "blob:https://deploy-preview-73--dao-budget-simulator.netlify.app/821a9e5f-cdef-4fa0-b644-9396c8575d62",
+    "bytes": 4727
+  }
+}

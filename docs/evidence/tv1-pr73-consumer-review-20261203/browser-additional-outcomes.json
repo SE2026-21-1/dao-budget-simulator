@@ -1,0 +1,25 @@
+[
+  {
+    "name": "ineligible",
+    "outcomes": [
+      "not-eligible",
+      "applied",
+      "not-eligible"
+    ],
+    "rendered": "Kế hoạch nhập\nKịch bản gốc\nĐịa chỉ ngân quỹ\n0x111111…111111\n0x1111111111111111111111111111111111111111\nSố dư ban đầu\n0 BUD\nTổng nạp thêm\n0.000000000000000002 BUD\nTổng giải ngân\n0 BUD\nSố dư cuối\n0.000000000000000002 BUD\nSố đề xuất đã thực thi\n0\nĐề xuất đã thực thi (0)\n\nKhông có.\n\nĐề xuất thất bại, chưa từng thành công (1)\nP\nĐề xuất chưa thử thực thi (1)\nUntouched\nRequest ID đã thanh toán (0)\n\nKhông có.\n\nTổng hợp đề xuất — Kế hoạch nhập\nProposal ID\tRequest ID\tSố lần thử\tKết quả lần cuối\tĐã từng thực thi\nP\t\n0x000000…000000\n0x0000000000000000000000000000000000000000000000000000000000000000\n\t2\tKhông đủ điều kiện giả định\tKhông\nUntouched\t\n0x010101…010101\n0x0101010101010101010101010101010101010101010101010101010101010101\n\t0\tChưa thử thực thi\tKhông\nToàn bộ bước mô phỏng — Kế hoạch nhập\nBước (từ 0)\tLoại bước\tProposal ID\tRequest ID\tNgười nhận\tSố tiền\tKết quả\tSố dư trước\tSố dư sau\n0\texecute\tP\t\n0x000000…000000\n0x0000000000000000000000000000000000000000000000000000000000000000\n\t\n0x222222…222222\n0x2222222222222222222222222222222222222222\n\t0.000000000000000001 BUD\tKhông đủ điều kiện giả định\t0 BUD\t0 BUD\n1\ttop-up\t—\t—\t—\t0.000000000000000002 BUD\tĐã nạp thêm trong mô phỏng\t0 BUD\t0.000000000000000002 BUD\n2\texecute\tP\t\n0x000000…000000\n0x0000000000000000000000000000000000000000000000000000000000000000\n\t\n0x222222…222222\n0x2222222222222222222222222222222222222222\n\t0.000000000000000001 BUD\tKhông đủ điều kiện giả định\t0.000000000000000002 BUD\t0.000000000000000002 BUD"
+  },
+  {
+    "name": "prepaid",
+    "outcomes": [
+      "request-already-paid"
+    ],
+    "rendered": "Kế hoạch nhập\nKịch bản gốc\nĐịa chỉ ngân quỹ\n0x111111…111111\n0x1111111111111111111111111111111111111111\nSố dư ban đầu\n0.000000000000000001 BUD\nTổng nạp thêm\n0 BUD\nTổng giải ngân\n0 BUD\nSố dư cuối\n0.000000000000000001 BUD\nSố đề xuất đã thực thi\n0\nĐề xuất đã thực thi (0)\n\nKhông có.\n\nĐề xuất thất bại, chưa từng thành công (1)\nP\nĐề xuất chưa thử thực thi (0)\n\nKhông có.\n\nRequest ID đã thanh toán (1)\n0x000000…000000\n0x0000000000000000000000000000000000000000000000000000000000000000\nTổng hợp đề xuất — Kế hoạch nhập\nProposal ID\tRequest ID\tSố lần thử\tKết quả lần cuối\tĐã từng thực thi\nP\t\n0x000000…000000\n0x0000000000000000000000000000000000000000000000000000000000000000\n\t1\tRequest ID đã thanh toán\tKhông\nToàn bộ bước mô phỏng — Kế hoạch nhập\nBước (từ 0)\tLoại bước\tProposal ID\tRequest ID\tNgười nhận\tSố tiền\tKết quả\tSố dư trước\tSố dư sau\n0\texecute\tP\t\n0x000000…000000\n0x0000000000000000000000000000000000000000000000000000000000000000\n\t\n0x222222…222222\n0x2222222222222222222222222222222222222222\n\t0.000000000000000001 BUD\tRequest ID đã thanh toán\t0.000000000000000001 BUD\t0.000000000000000001 BUD"
+  },
+  {
+    "name": "overflow",
+    "outcomes": [
+      "balance-overflow"
+    ],
+    "rendered": "Kế hoạch nhập\nKịch bản gốc\nĐịa chỉ ngân quỹ\n0x111111…111111\n0x1111111111111111111111111111111111111111\nSố dư ban đầu\n115792089237316195423570985008687907853269984665640564039457.584007913129639935 BUD\nTổng nạp thêm\n0 BUD\nTổng giải ngân\n0 BUD\nSố dư cuối\n115792089237316195423570985008687907853269984665640564039457.584007913129639935 BUD\nSố đề xuất đã thực thi\n0\nĐề xuất đã thực thi (0)\n\nKhông có.\n\nĐề xuất thất bại, chưa từng thành công (0)\n\nKhông có.\n\nĐề xuất chưa thử thực thi (1)\nP\nRequest ID đã thanh toán (0)\n\nKhông có.\n\nTổng hợp đề xuất — Kế hoạch nhập\nProposal ID\tRequest ID\tSố lần thử\tKết quả lần cuối\tĐã từng thực thi\nP\t\n0x000000…000000\n0x0000000000000000000000000000000000000000000000000000000000000000\n\t0\tChưa thử thực thi\tKhông\nToàn bộ bước mô phỏng — Kế hoạch nhập\nBước (từ 0)\tLoại bước\tProposal ID\tRequest ID\tNgười nhận\tSố tiền\tKết quả\tSố dư trước\tSố dư sau\n0\ttop-up\t—\t—\t—\t0.000000000000000001 BUD\tVượt giới hạn uint256\t115792089237316195423570985008687907853269984665640564039457.584007913129639935 BUD\t115792089237316195423570985008687907853269984665640564039457.584007913129639935 BUD"
+  }
+]

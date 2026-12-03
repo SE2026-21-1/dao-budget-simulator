@@ -1,0 +1,30 @@
+{
+  "scenario": {
+    "treasuryAddress": "0x1111111111111111111111111111111111111111",
+    "initialBalance": "1",
+    "proposals": [
+      {
+        "proposalId": "P",
+        "request": {
+          "requestId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "recipient": "0x2222222222222222222222222222222222222222",
+          "amount": "1"
+        },
+        "executionAllowed": true
+      }
+    ],
+    "steps": [
+      {
+        "kind": "execute",
+        "proposalId": "P"
+      }
+    ]
+  },
+  "download": {
+    "path": "/tmp/tv1-pr73-evidence/downloads/what-if-comparison.json",
+    "suggestedFilename": "what-if-comparison.json",
+    "url": "blob:https://deploy-preview-73--dao-budget-simulator.netlify.app/4f1ea7b8-0e85-470b-98d4-582c93143f7a",
+    "bytes": 1411
+  },
+  "rendered": "Kế hoạch nhập\nKịch bản gốc\nĐịa chỉ ngân quỹ\n0x111111…111111\n0x1111111111111111111111111111111111111111\nSố dư ban đầu\n0.000000000000000001 BUD\nTổng nạp thêm\n0 BUD\nTổng giải ngân\n0.000000000000000001 BUD\nSố dư cuối\n0 BUD\nSố đề xuất đã thực thi\n1\nĐề xuất đã thực thi (1)\nP\nĐề xuất thất bại, chưa từng thành công (0)\n\nKhông có.\n\nĐề xuất chưa thử thực thi (0)\n\nKhông có.\n\nRequest ID đã thanh toán (1)\n0x000000…000000\n0x0000000000000000000000000000000000000000000000000000000000000000\nTổng hợp đề xuất — Kế hoạch nhập\nProposal ID\tRequest ID\tSố lần thử\tKết quả lần cuối\tĐã từng thực thi\nP\t\n0x000000…000000\n0x0000000000000000000000000000000000000000000000000000000000000000\n\t1\tThực thi thành công trong mô phỏng\tCó\nToàn bộ bước mô phỏng — Kế hoạch nhập\nBước (từ 0)\tLoại bước\tProposal ID\tRequest ID\tNgười nhận\tSố tiền\tKết quả\tSố dư trước\tSố dư sau\n0\texecute\tP\t\n0x000000…000000\n0x0000000000000000000000000000000000000000000000000000000000000000\n\t\n0x222222…222222\n0x2222222222222222222222222222222222222222\n\t0.000000000000000001 BUD\tThực thi thành công trong mô phỏng\t0.000000000000000001 BUD\t0 BUD"
+}

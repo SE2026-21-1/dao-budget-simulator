@@ -66,6 +66,13 @@ thông qua; phần trăm có thể vượt 100%. Lịch sử dùng phiếu đã 
 snapshot, 10 dòng/trang, chuyển thành thẻ trên điện thoại. Fixture không có
 lịch sử từng người bỏ phiếu và không tạo liên kết explorer.
 
+Tạo đề xuất gồm nhập liệu và xem lại trước khi ký. Ngưỡng/votes dùng để kết
+luận quyền được đọc trực tiếp từ Governor tại `clock() - 1`; ngưỡng Summary chỉ
+là thông số tham khảo khi chưa có kết quả RPC. Refresh giữ bản nháp và Request ID,
+nhưng thu hồi xác nhận cũ. Số tiền vượt ngân quỹ chỉ cảnh báo, không chặn tạo
+đề xuất. Ký luôn kiểm tra lại quyền và chỉ báo thành công sau ProposalCreated
+khớp Governor/payload; lịch sử giao dịch không được cam kết tồn tại qua reload.
+
 Ngân quỹ dùng các card độc lập: snapshot ngang, địa chỉ/các chỉ số tài chính,
 biểu đồ bậc thang theo block, nạp BUD và lịch sử sáu cột. Có thể sao chép đầy đủ
 địa chỉ Treasury/hash; liên kết explorer chỉ xuất hiện với dữ liệu chain.

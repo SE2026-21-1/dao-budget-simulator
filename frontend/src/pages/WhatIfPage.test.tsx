@@ -97,6 +97,60 @@ it("reorders steps and explicitly selects a new baseline without inserting retri
   expect(kpi(2, "totalDisbursed")).toBe("0 BUD"); expect(kpi(2, "finalBalance")).toBe("1000 BUD");
   expect(container.querySelectorAll(".what-if-variant")[2].querySelectorAll(".what-if-trace tbody tr")).toHaveLength(0);
 });
+it("adds after deletion without colliding with surviving names or changing their identity", async () => {
+  await render(); await click("1. Đảo thứ tự");
+  await click("+ Thêm kế hoạch");
+  expect(container.querySelector(".what-if-results")).toBeNull();
+  const survivor = container.querySelectorAll(".what-if-plan")[2];
+  const survivorInput = survivor.querySelector<HTMLInputElement>("input")!;
+  await click("Xóa kế hoạch 1"); await click("+ Thêm kế hoạch");
+  expect([...container.querySelectorAll<HTMLInputElement>('.what-if-plan > .what-if-field input')].map(element => element.value)).toEqual(["B trước", "Kế hoạch 3", "Kế hoạch 4"]);
+  expect(container.querySelectorAll(".what-if-plan")[1]).toBe(survivor);
+  expect(survivor.querySelector("input")).toBe(survivorInput);
+  await click("Chạy mô phỏng");
+  expect(container.querySelector('[role="alert"]')).toBeNull();
+  expect(container.querySelectorAll(".what-if-variant")).toHaveLength(3);
+});
+it("skips manually occupied generated names and still rejects manual duplicates", async () => {
+  await render();
+  await input('.what-if-plan:first-child input', "Kế hoạch 3");
+  await click("+ Thêm kế hoạch");
+  expect(container.querySelectorAll<HTMLInputElement>('.what-if-plan > .what-if-field input')[2].value).toBe("Kế hoạch 4");
+  await input('.what-if-plan:last-child input', "Kế hoạch 3");
+  await click("Chạy mô phỏng");
+  expect(container.querySelector('[role="alert"]')?.textContent).toContain("INVALID_SHAPE");
+  expect(container.querySelector(".what-if-results")).toBeNull();
+});
+it("uses current state for rapid repeated adds and keeps every internal identity distinct", async () => {
+  await render(); await click("Chạy mô phỏng");
+  await act(async () => {
+    const add = button("+ Thêm kế hoạch");
+    add.click(); add.click(); add.click();
+  });
+  const inputs = [...container.querySelectorAll<HTMLInputElement>('.what-if-plan > .what-if-field input')];
+  expect(inputs.map(element => element.value)).toEqual(["A trước", "B trước", "Kế hoạch 3", "Kế hoạch 4", "Kế hoạch 5"]);
+  expect(new Set(inputs.map(element => element.id)).size).toBe(5);
+  expect(container.querySelector(".what-if-results")).toBeNull();
+  await click("Chạy mô phỏng");
+  expect(container.querySelectorAll(".what-if-variant")).toHaveLength(5);
+});
+it("reuses a renamed-away default name without retargeting the renamed plan or steps", async () => {
+  await render(); await click("+ Thêm kế hoạch");
+  const plan = container.querySelectorAll(".what-if-plan")[2];
+  const name = plan.querySelector<HTMLInputElement>("input")!;
+  await click("+ Bước thực thi", plan);
+  const step = plan.querySelector("select");
+  await input(`[id="${name.id}"]`, "Renamed");
+  await click("Chạy mô phỏng");
+  await click("Xóa kế hoạch 1"); await click("+ Thêm kế hoạch");
+  expect(container.querySelectorAll<HTMLInputElement>('.what-if-plan > .what-if-field input')[2].value).toBe("Kế hoạch 3");
+  expect(container.querySelectorAll(".what-if-plan")[1]).toBe(plan);
+  expect(plan.querySelector("select")).toBe(step);
+  expect(name.value).toBe("Renamed");
+  expect(container.querySelector(".what-if-results")).toBeNull();
+  await click("Chạy mô phỏng");
+  expect(kpi(1, "totalDisbursed")).toBe("800 BUD");
+});
 it("supports explicit execute/top-up controls and rejects an unselected execute", async () => {
   await render(); const plan = container.querySelector(".what-if-plan")!;
   await click("+ Bước thực thi", plan); await click("+ Bước nạp thêm", plan);

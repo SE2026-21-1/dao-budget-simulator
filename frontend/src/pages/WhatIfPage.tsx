@@ -22,6 +22,15 @@ export default function WhatIfPage() {
   function planChange(planKey: string, change: (plan: PlanDraft) => PlanDraft) {
     update(current => ({ ...current, plans: current.plans.map(plan => plan.key === planKey ? change(plan) : plan) }));
   }
+  function addPlan() {
+    const planKey = key();
+    update(current => {
+      const names = new Set(current.plans.map(plan => plan.name));
+      let number = current.plans.length + 1;
+      while (names.has(`Kế hoạch ${number}`)) number++;
+      return { ...current, plans: [...current.plans, { key: planKey, name: `Kế hoạch ${number}`, steps: [] }] };
+    });
+  }
   function stepChange(plan: PlanDraft, stepKey: string, change: (step: StepDraft) => StepDraft) {
     planChange(plan.key, current => ({ ...current, steps: current.steps.map(step => step.key === stepKey ? change(step) : step) }));
   }
@@ -78,7 +87,7 @@ export default function WhatIfPage() {
       </article>)}</div><small className="what-if-muted">Đổi tên cập nhật tham chiếu bằng khóa nội bộ. Xóa đề xuất không tự xóa step: bạn phải sửa hoặc xóa tham chiếu đó. Giới hạn {LIMITS.proposals} đề xuất.</small>
     </section>
 
-    <section className="card what-if-card" aria-labelledby="what-if-plans-heading"><div className="what-if-section-heading"><h2 id="what-if-plans-heading"><span className="what-if-section-number" aria-hidden="true">3</span>Kế hoạch thực thi</h2><button type="button" disabled={draft.plans.length >= LIMITS.comparisons} onClick={() => update(current => ({ ...current, plans: [...current.plans, { key: key(), name: `Kế hoạch ${current.plans.length + 1}`, steps: [] }] }))}>+ Thêm kế hoạch</button></div>
+    <section className="card what-if-card" aria-labelledby="what-if-plans-heading"><div className="what-if-section-heading"><h2 id="what-if-plans-heading"><span className="what-if-section-number" aria-hidden="true">3</span>Kế hoạch thực thi</h2><button type="button" disabled={draft.plans.length >= LIMITS.comparisons} onClick={addPlan}>+ Thêm kế hoạch</button></div>
       <p className="what-if-muted">Kế hoạch đầu tiên là baseline. So sánh chỉ các bước bạn nhập; không tìm kế hoạch tối ưu, không tự sinh hoán vị hoặc retry.</p>
       {draft.plans.length === 0 && <p>Thêm ít nhất một kế hoạch để chạy mô phỏng.</p>}
       <div className="what-if-plans">{draft.plans.map((plan, planIndex) => <article className="what-if-plan" key={plan.key} aria-label={`Kế hoạch ${planIndex + 1}`}>

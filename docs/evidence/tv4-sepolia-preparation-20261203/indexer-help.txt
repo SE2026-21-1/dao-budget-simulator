@@ -1,0 +1,2 @@
+Usage: npm run indexer -- --config <file.json> [--sync|--redecode|--project|--sync-project|--worker|--watch [--poll-interval-ms <100..60000>]]
+Set RPC_URL and DATABASE_URL in the environment. Exit: 0 complete, 1 failure, 2 raw logs saved with decode issues. --project reconciles BE04 at the BE03 checkpoint. --watch repeats sync + projection for toBlock=latest; --worker requires migration 005 and uses pollIntervalMs from config.

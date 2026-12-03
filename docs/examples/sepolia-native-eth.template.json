@@ -1,0 +1,119 @@
+{
+  "format": "dao-budget-sepolia-public-native-eth-readiness-v1",
+  "loaderInput": false,
+  "chainId": "11155111",
+  "approvedSourceCommit": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "accountsFileSha256": null,
+  "status": "PENDING",
+  "nativeFunder": {
+    "publicAddress": null,
+    "legitimateFaucetOrSource": null,
+    "sourceEvidence": null,
+    "responsibleHuman": null,
+    "readiness": "UNKNOWN"
+  },
+  "budFundingRoleIsNotNativeFunder": true,
+  "planningEnvelopeIsNotFundingProof": true,
+  "canonicalAnchor": {
+    "blockNumber": null,
+    "blockHash": null
+  },
+  "perSenderFundingPlan": {
+    "A": {
+      "publicAddress": null,
+      "responsibleHuman": null,
+      "nativeBalanceWei": null,
+      "actualMapGasEstimate": null,
+      "headroomWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "plannedTransferWei": null,
+      "source": null,
+      "readiness": "UNKNOWN",
+      "publicEvidence": null
+    },
+    "B": {
+      "publicAddress": null,
+      "responsibleHuman": null,
+      "nativeBalanceWei": null,
+      "actualMapGasEstimate": null,
+      "headroomWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "plannedTransferWei": null,
+      "source": null,
+      "readiness": "UNKNOWN",
+      "publicEvidence": null
+    },
+    "C": {
+      "publicAddress": null,
+      "responsibleHuman": null,
+      "nativeBalanceWei": null,
+      "actualMapGasEstimate": null,
+      "headroomWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "plannedTransferWei": null,
+      "source": null,
+      "readiness": "UNKNOWN",
+      "publicEvidence": null
+    },
+    "D": {
+      "publicAddress": null,
+      "responsibleHuman": null,
+      "nativeBalanceWei": null,
+      "actualMapGasEstimate": null,
+      "headroomWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "plannedTransferWei": null,
+      "source": null,
+      "readiness": "UNKNOWN",
+      "publicEvidence": null
+    },
+    "funding": {
+      "publicAddress": null,
+      "responsibleHuman": null,
+      "nativeBalanceWei": null,
+      "actualMapGasEstimate": null,
+      "headroomWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "plannedTransferWei": null,
+      "source": null,
+      "readiness": "UNKNOWN",
+      "publicEvidence": null
+    },
+    "deployer": {
+      "publicAddress": null,
+      "responsibleHuman": null,
+      "nativeBalanceWei": null,
+      "actualMapGasEstimate": null,
+      "headroomWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "plannedTransferWei": null,
+      "source": null,
+      "readiness": "UNKNOWN",
+      "publicEvidence": null
+    },
+    "caller": {
+      "publicAddress": null,
+      "responsibleHuman": null,
+      "nativeBalanceWei": null,
+      "actualMapGasEstimate": null,
+      "headroomWei": null,
+      "requiredNativeWei": null,
+      "fundingDeficitWei": null,
+      "plannedTransferWei": null,
+      "source": null,
+      "readiness": "UNKNOWN",
+      "publicEvidence": null
+    }
+  },
+  "finalFeeCapWei": null,
+  "finalBudgetWei": null,
+  "nativeFundingTransferCostsWei": null,
+  "fundingAuthorizationStatus": "PENDING",
+  "notes": "UNKNOWN values are not measured zero. No faucet availability, funds or authorization is confirmed; BUD funding is distinct from the native ETH funder."
+}

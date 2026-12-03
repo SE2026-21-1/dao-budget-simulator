@@ -56,6 +56,65 @@ compatibility; actual manifest→registration→PostgreSQL→API chưa accepted.
 API còn governance_token metadata/registration. Không dùng fixture/Anvil addresses thay map,
 không testnetsend/fund/deploy/repin. [Current report/criteria/handoff](report/tv4-qa-devops.md).
 
+### Chuẩn bị tự động đã thực hiện trên máy ký/deploy
+
+Máy `ptdung`, Linux x86_64/kernel7.0.0-44-generic, filesystem ext4; không
+`/mnt/c`/NTFS/shared mount. Checkout ban đầu giữ nguyên, không có tracked edits.
+Node24.15.0/npm11.12.1 qua `nvm use`; helper `verify-versions.sh` xác nhận đúng
+forge/cast/anvil1.8.5, không cần cài lại hoặc đổi pin.
+
+| Checkout đã chuẩn bị | Exact source | Chức năng |
+|---|---|---|
+| `$HOME/dao-sc10-toolkit-01fe9d0` | `01fe9d0d652d02417d87eb871cbd24d0a35eda5a` | Locked install và hai CLI `--help`; không chạy init/export/unlock |
+| `$HOME/dao-sc10-deploy-e17ef61` | `e17ef61a8a51518005c38b0808cdc06fe7a68bbf` | Locked install, recursive pinned submodules, contract artifact build |
+| `$HOME/dao-sc10-backend-ad92d11` | `ad92d11dab8c137830a6d78a47d94e4c8db861f1` | Source backend hiện hành/PR72, install và CLI help; không là deployment pin |
+
+Exact toolkit guide đã đọc đầy đủ. Hai tên private-set chuẩn20261128/20261203 chỉ
+được kiểm tra **tồn tại hay không**, đều chưa tồn tại; không tạo/đọc private layout.
+Nếu người dùng thấy bộ có sẵn sau đó: STOP, custodian tự đối chiếu, không
+overwrite/xóa. [Các lệnh human-only §§2–3](sepolia-account-preparation.md#2-reserve-layout-và-tự-tạo-9-encrypted-keystores)
+vẫn chỉ custodian chạy tại terminal riêng. Chỉ gửi public accounts.json/raw SHA256,
+[custody/caller readiness](examples/sepolia-custody.template.json) và
+[native ETH source/per-sender readiness](examples/sepolia-native-eth.template.json);
+hai readiness templates không phải input của loader.
+
+Build production artifacts thực chạy tại exact e17:
+
+```bash
+cd "$HOME/dao-sc10-deploy-e17ef61"
+nvm use
+forge build --locked --threads 1 \
+  contracts/GovernanceToken.sol contracts/BudgetToken.sol contracts/Treasury.sol \
+  contracts/BudgetGovernor.sol contracts/ITreasury.sol
+python3 scripts/check.py
+```
+
+Exit0, compiler0.8.37+commit.f401782d/Osaka/optimizer200. `loadProject` chỉ đọc
+source/artifacts, xác nhận metadata/source closure và full shared ABI của cả năm
+contract;10 module toolkit khớp deployment source bằng bytes, không gọi loader.
+Runtime template chưa patch immutable **không** là deployed runtime. Lần
+`forge build` toàn checkout trước đó vượt wrapper180s khi compile84files, không
+nhận PASS; build56production/dependency files hoàn tất6.91s, không đổi compiler,
+optimizer/EVM, assertions hoặc guard. Không chạy campaign/test/deployment entrypoint.
+[Raw commands/exits và artifact hashes](evidence/tv4-sepolia-preparation-20261203/README.md).
+
+### Máy backend khác máy ký/deploy
+
+[Handoff Sepolia ứng dụng](be06.md#sepolia-issue20--chuẩn-bị-ứng-dụng-không-chạy-deployment)
+giải thích importer4rawroles, metadata5roles gồm governance_token và DB identity
+thực trả về. [Indexer pending config](examples/sepolia-indexer.template.json),
+[API env pending](examples/sepolia-api.template.env) và
+[registration pending](examples/sepolia-registration.pending.json) cố ý chưa
+runnable; không dùng Anvil address/startBlock/deploymentId hoặc fake `DEPLOYED_K2`.
+
+Lần kiểm tra server hiện hữu chỉ đọc: libvirt xác nhận đúng UUID của
+`dao-demo-01` đang **shut off**, SSH agent-only/strict-host-key tới endpoint lab
+timeout, exit255. Không mở private key file, không start/stop/restart trong lượt
+chuẩn bị này, không sửa demo Anvil/DB/volume/tunnel/domain. Quyền vào backend,
+database mới cô lập và actual Sepolia manifest vẫn PENDING; local preparation
+không phụ thuộc truy cập server và không chứng nhận PostgreSQL/runtime đã sẵn sàng.
+
+
 ## Cập nhật phối hợp SC09 — 28/11/2026
 
 [TV4 dung0611 đã nhận deployment owner và operator, xác nhận source preparation](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7240590072)

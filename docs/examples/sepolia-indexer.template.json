@@ -1,0 +1,17 @@
+{
+  "rpcUrl": "https://ethereum-sepolia-rpc.publicnode.com",
+  "chainId": "11155111",
+  "deploymentId": null,
+  "fromBlock": null,
+  "toBlock": "latest",
+  "batchSize": "500",
+  "confirmations": 2,
+  "reorgWindow": 128,
+  "pollIntervalMs": 1000,
+  "contracts": [
+    { "role": "governor", "address": null, "deploymentBlock": null, "abiVersion": "oz-5.4.0-governor" },
+    { "role": "timelock", "address": null, "deploymentBlock": null, "abiVersion": "oz-5.4.0-timelock" },
+    { "role": "treasury", "address": null, "deploymentBlock": null, "abiVersion": "sc01-itreasury-v1" },
+    { "role": "budget_token", "address": null, "deploymentBlock": null, "abiVersion": "oz-5.4.0-erc20" }
+  ]
+}

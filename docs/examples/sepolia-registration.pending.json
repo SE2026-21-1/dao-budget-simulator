@@ -1,0 +1,34 @@
+{
+  "format": "dao-budget-sepolia-registration-readiness-v1",
+  "loaderInput": false,
+  "status": "PENDING_ACTUAL_SEPOLIA_MANIFEST_AND_ANCHORED_READS",
+  "deploymentPreparationSource": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "backendSource": "ad92d11dab8c137830a6d78a47d94e4c8db861f1",
+  "chainId": "11155111",
+  "confirmations": 2,
+  "actualManifestSha256": null,
+  "accountsFileSha256": null,
+  "deploymentName": null,
+  "generatedDatabaseDeploymentId": null,
+  "rawScanFromBlock": null,
+  "anchor": { "blockNumber": null, "blockHash": null },
+  "governanceConfig": {
+    "govSupply": null,
+    "proposalThreshold": null,
+    "quorumNumerator": null,
+    "quorumDenominator": null,
+    "votingDelay": null,
+    "votingPeriod": null,
+    "minDelay": null,
+    "clockMode": null
+  },
+  "contracts": [
+    { "role": "governor", "address": null, "deploymentBlock": null, "abiVersion": "oz-5.4.0-governor" },
+    { "role": "timelock", "address": null, "deploymentBlock": null, "abiVersion": "oz-5.4.0-timelock" },
+    { "role": "treasury", "address": null, "deploymentBlock": null, "abiVersion": "sc01-itreasury-v1" },
+    { "role": "budget_token", "address": null, "deploymentBlock": null, "abiVersion": "oz-5.4.0-erc20" },
+    { "role": "governance_token", "address": null, "deploymentBlock": null, "abiVersion": "sc02-governance-token-v1" }
+  ],
+  "registrationAuthorization": "PENDING",
+  "workerApiAcceptance": "PENDING"
+}

@@ -1,0 +1,85 @@
+{
+  "format": "dao-budget-sepolia-public-custody-readiness-v1",
+  "loaderInput": false,
+  "chainId": "11155111",
+  "approvedSourceCommit": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "accountsFileSha256": null,
+  "status": "PENDING",
+  "bootstrapSigners": {
+    "A": {
+      "publicAddress": null,
+      "custodian": null,
+      "custodyStatus": "UNKNOWN",
+      "backupStatus": "UNKNOWN",
+      "exclusiveUseStatus": "UNKNOWN",
+      "unlockReadiness": "PENDING",
+      "addressValidationStatus": "PENDING",
+      "publicConfirmationEvidence": null
+    },
+    "B": {
+      "publicAddress": null,
+      "custodian": null,
+      "custodyStatus": "UNKNOWN",
+      "backupStatus": "UNKNOWN",
+      "exclusiveUseStatus": "UNKNOWN",
+      "unlockReadiness": "PENDING",
+      "addressValidationStatus": "PENDING",
+      "publicConfirmationEvidence": null
+    },
+    "C": {
+      "publicAddress": null,
+      "custodian": null,
+      "custodyStatus": "UNKNOWN",
+      "backupStatus": "UNKNOWN",
+      "exclusiveUseStatus": "UNKNOWN",
+      "unlockReadiness": "PENDING",
+      "addressValidationStatus": "PENDING",
+      "publicConfirmationEvidence": null
+    },
+    "D": {
+      "publicAddress": null,
+      "custodian": null,
+      "custodyStatus": "UNKNOWN",
+      "backupStatus": "UNKNOWN",
+      "exclusiveUseStatus": "UNKNOWN",
+      "unlockReadiness": "PENDING",
+      "addressValidationStatus": "PENDING",
+      "publicConfirmationEvidence": null
+    },
+    "funding": {
+      "publicAddress": null,
+      "custodian": null,
+      "custodyStatus": "UNKNOWN",
+      "backupStatus": "UNKNOWN",
+      "exclusiveUseStatus": "UNKNOWN",
+      "unlockReadiness": "PENDING",
+      "addressValidationStatus": "PENDING",
+      "publicConfirmationEvidence": null
+    },
+    "deployer": {
+      "publicAddress": null,
+      "custodian": null,
+      "custodyStatus": "UNKNOWN",
+      "backupStatus": "UNKNOWN",
+      "exclusiveUseStatus": "UNKNOWN",
+      "unlockReadiness": "PENDING",
+      "addressValidationStatus": "PENDING",
+      "publicConfirmationEvidence": null
+    }
+  },
+  "caller": {
+    "publicAddress": null,
+    "custodian": null,
+    "custodyStatus": "UNKNOWN",
+    "backupStatus": "UNKNOWN",
+    "exclusiveUseStatus": "UNKNOWN",
+    "unlockReadiness": "PENDING",
+    "addressValidationStatus": "PENDING",
+    "publicConfirmationEvidence": null,
+    "signingPathReadiness": "PENDING",
+    "nativeGasReadiness": "UNKNOWN",
+    "signingAuthorizationStatus": "PENDING"
+  },
+  "sanitizedOfflineValidationStatus": "PENDING",
+  "signingTransferBroadcastAuthorizationStatus": "PENDING"
+}

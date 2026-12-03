@@ -71,6 +71,33 @@ Hai private frontends: [16loaded-Inter full-title checks](https://github.com/SE2
 
 Owner/operator **dung0611**, preparation **e17ef61a8a51518005c38b0808cdc06fe7a68bbf** đã confirmed; không appoint lại/repin sang toolkit01fe9d0, Devad92 hoặc docsHEAD. Rà public tracked docs/templates, complete bodies/comments #6/#7/#16/#20/#44, PR52/62 và GitHub issue searches `accounts.json`/`funder` ngày03/12: **chưa tìm thấy actual packet trong searched scope**. [TV2 latest readiness](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7337159922), [human handoff](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7255907561) cùng kết luận. [Public pending map](https://github.com/SE2026-21-1/dao-budget-simulator/blob/ded21e314045ace8893f99817c2b83c6f0b11214/docs/evidence/sc10-authorization-20261128/accounts.pending.json) còn null; [TV1 readiness a1d839](https://github.com/SE2026-21-1/dao-budget-simulator/blob/a1d8391948497b320e2fcf172402f1c275b88025/docs/evidence/tv1-sc10-readiness-20261129/acceptance-and-handoff.md) là checklist, không actual deployment. Không truy cập secret files.
 
+### Local preparation thực hiện theo yêu cầu mới — không phải ví/testnet PASS
+
+Trên máy `ptdung` Linux/ext4 đã chuẩn bị ba checkout độc lập: toolkit01fe9d0,
+deployment **e17ef61** và backendad92; Node24.15.0/npm11.12.1, Foundry1.8.5
+được xác minh bằng helper. Locked installs/CLI help không gọi RPC. Production
+artifact build tại e17 và SC01 ABI/payload checker exit0; năm artifact full ABI/
+metadata/compiler/source đã đối chiếu offline,10toolkit module bytes khớp e17.
+Full-checkout build đầu vượt wrapper180s được giữ là incomplete, không PASS;
+build production scope dùng nguyên locks/optimizer200/Osaka/compiler0.8.37.
+[Raw evidence/lệnh/exit/source hashes](../evidence/tv4-sepolia-preparation-20261203/README.md).
+
+Hai private-set path chuẩn chỉ kiểm existence và chưa tồn tại; không init/
+create/export/decrypt/sign. [Human-only guide](../sepolia-account-preparation.md)
+và public [custody/caller](../examples/sepolia-custody.template.json) /
+[native-funder](../examples/sepolia-native-eth.template.json) templates đã sẵn.
+Sanitized status/public-map SHA256/custodian/funder vẫn UNKNOWN/PENDING, không
+đổi thành confirmed/funded vì local tools pass.
+
+[Backend handoff](../be06.md#sepolia-issue20--chuẩn-bị-ứng-dụng-không-chạy-deployment)
+giữ bốn indexed roles khác năm API metadata roles; cần governance_token row/
+actual governance configuration/name/DB id/H riêng, không lấy parser default1.
+Pending config không runnable. Server read-only: VM dao-demo-01 hiện shut off,
+SSH agent-only/strict-key timeout255; không restart hoặc sửa demo/DB/volume/
+tunnel/domain. Không RPC khi chưa actual map; không ký/chuyển ETH/deploy/
+broadcast/repin. #20 vẫn OPEN/BLOCKED; local prep không là deployment readiness.
+
+
 | Public input cần nhận | Giá trị hiện tại | Người cung cấp / bước cụ thể |
 |---|---|---|
 | `accounts.json`,9distinct nonzero A/B/C/D/funding/deployer/caller/recipient/outsider; raw-file SHA256 | UNKNOWN / actual file MISSING | dung0611 + human custodian thực hiện [exact reviewed guide01fe9d0 §§2–4](https://github.com/SE2026-21-1/dao-budget-simulator/blob/01fe9d0d652d02417d87eb871cbd24d0a35eda5a/docs/sepolia-account-preparation.md) trên private trusted Linux/WSL-ext4 terminal; trả **chỉ public JSON + `sha256sum` của public file** |

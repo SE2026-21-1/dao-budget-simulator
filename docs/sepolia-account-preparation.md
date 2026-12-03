@@ -64,23 +64,27 @@ chứng minh workflow phân tán/hardware/MetaMask; không sửa config để gi
 
 Chạy trên trusted local **Bash terminal riêng**, không terminal agent/CI,
 screen recording/sharing, `set -x`, `tee`, shell tracing hoặc clipboard automation.
-Node24.15.0, Foundry1.8.5, git và locked ethers6.17.0. Dùng checkout toolkit riêng:
+Node24.15.0, Foundry1.8.5, git và locked ethers6.17.0. Checkout exact đã chuẩn bị;
+không fetch/worktree-add lại, không overwrite/xóa path có sẵn:
 
 ```bash
-git fetch origin tv1/sc10-sepolia-account-preparation
-git worktree add --detach "$HOME/dao-sc10-account-toolkit" origin/tv1/sc10-sepolia-account-preparation
-cd "$HOME/dao-sc10-account-toolkit"
+set -euo pipefail
+set +x
+set +a
+cd "$HOME/dao-sc10-toolkit-01fe9d0"
+test "$(git rev-parse HEAD)" = 01fe9d0d652d02417d87eb871cbd24d0a35eda5a
+test -z "$(git status --porcelain --untracked-files=all)"
+git cat-file -e e17ef61a8a51518005c38b0808cdc06fe7a68bbf^{commit}
 nvm use
-npm ci
 node scripts/prepare_sepolia_accounts.mjs --help
 node scripts/validate_sepolia_accounts.mjs --help
 ```
 
-Network nếu chạy npm ci/git fetch chỉ là tải source/dependencies, trước workflow
-offline; không RPC. Check origin/peer-approved toolkit SHA trước sử dụng. Không
-chạy deployment từ toolkit checkout. Không cần forge build/submodules để chuẩn bị
-tài khoản. CLI kiểm bytes của10 reviewed modules bằng `git show e17ef61:...` trước
-dùng parser/loader; clone phải có commit đó. Source mismatch thì fail closed.
+Nếu SHA/status/dependency prerequisite không đúng: STOP, không reset/checkout đè.
+Dependency installation là bước setup riêng trước workflow offline, không RPC.
+Không chạy deployment từ toolkit checkout; không cần forge build/submodules để
+chuẩn bị tài khoản. CLI kiểm bytes của10 reviewed modules bằng `git show e17ef61:...`
+trước dùng parser/loader; source mismatch thì fail closed.
 
 Linux/WSL: giữ private directory trong Linux `$HOME` trên ext4 VHD; tránh `/mnt/c`,
 OneDrive/Windows folders, NFS/CIFS/9p. CLI từ chối native Windows/macOS và unsupported
@@ -97,10 +101,16 @@ Không chạy pathless `cast wallet new` vì chế độ đó in plaintext key.
 
 ```bash
 set -euo pipefail
+set +x
+set +a
 umask 077
-install -d -m 700 "$HOME/.local/share/dao-budget-private"
-PRIVATE_SET="$HOME/.local/share/dao-budget-private/sc10-sepolia-20261128"
+PRIVATE_SET="$HOME/.local/share/dao-budget-private/sc10-sepolia-20261203"
 APPROVED_SOURCE=e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+if test -e "$PRIVATE_SET" || test -L "$PRIVATE_SET"; then
+  printf 'STOP: private set already exists; do not overwrite/delete.\n' >&2
+  exit 1
+fi
+install -d -m 700 "$HOME/.local/share/dao-budget-private"
 read -r -p 'Tên custodian chịu trách nhiệm bundle: ' SIGNER_OWNER </dev/tty
 read -r -p 'Gõ CREATE TESTNET WALLETS để tự tạo 9 ví mới: ' confirmation </dev/tty
 test "$confirmation" = 'CREATE TESTNET WALLETS'
@@ -115,6 +125,11 @@ for role in caller recipient outsider; do
   cast wallet new "$PRIVATE_SET/demo" "$role"
   chmod 600 "$PRIVATE_SET/demo/$role"
 done
+```
+
+Sau khi cả9 hidden-prompt generations thành công, xuất public metadata:
+
+```bash
 node scripts/prepare_sepolia_accounts.mjs export \
   --directory "$PRIVATE_SET" --approved-source "$APPROVED_SOURCE" --signer-owner "$SIGNER_OWNER"
 ```
@@ -147,6 +162,9 @@ Nhập lại password trong terminal riêng; shell variables chỉ nằm trong m
 
 ```bash
 (
+set +x
+set +a
+unset bootstrap_password demo_password
 trap 'unset bootstrap_password demo_password' EXIT
 IFS= read -r -s -p 'Bootstrap keystore password: ' bootstrap_password </dev/tty
 printf '\n' >/dev/tty
@@ -178,6 +196,15 @@ Xác nhận trusted host, backup và exclusive use riêng; validation không ch�
 con người nào giữ keys. Trước deployment thật, **fresh validation/preflight lại**
 trên approved source và public packet đã chốt; không reuse evidence cũ thay checks.
 
+Chỉ sau validation thành công, tính SHA256 trên **raw bytes public accounts.json**:
+
+```bash
+sha256sum "$PRIVATE_SET/accounts.json"
+```
+
+Chỉ bàn giao hash và public file; không chia sẻ private path trong output checksum.
+Không checksum encrypted bundle thay public map, không reformat map sau khi seal.
+
 ## 4. Chỉ bàn giao public information
 
 TV4 gửi cho TV1/TV2:
@@ -191,6 +218,13 @@ TV4 gửi cho TV1/TV2:
 5. Native ETH funder/source và status thực biết được; UNKNOWN nếu chưa có evidence.
 
 Không tự coi toolkit PASS là actual custody confirmation hoặc ví đã funded.
+
+Hai readiness templates công khai riêng: [custody](examples/sepolia-custody.template.json)
+và [native ETH](examples/sepolia-native-eth.template.json). **Không phải loader input**;
+không ghép fields vào strict five-field `accounts.json`. Null/UNKNOWN/PENDING là
+thiếu evidence, không phải địa chỉ giả, số dư0 hoặc confirmation. Chỉ human điền
+public confirmations thực tế; không private paths/secret files. Recipient/outsider
+không thuộc bootstrap6; caller readiness và authorization tách riêng.
 
 ## 5. Gates còn lại của Issue20
 

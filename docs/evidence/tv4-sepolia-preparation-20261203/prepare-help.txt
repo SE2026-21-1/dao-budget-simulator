@@ -1,0 +1,3 @@
+Offline metadata only; no wallet generation.
+node scripts/prepare_sepolia_accounts.mjs <init|export> --directory <absolute-private-path> --approved-source <full-approved-SHA> --signer-owner <custodian-name>
+Create encrypted wallets privately with cast wallet new as documented; init/export never overwrite existing files.

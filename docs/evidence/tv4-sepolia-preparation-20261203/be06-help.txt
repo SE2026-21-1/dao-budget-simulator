@@ -1,0 +1,7 @@
+Usage:
+  npm run be06 -- rebuild --manifest <verified-handoff.json> --at <H> [--output <report.json>]
+  npm run be06 -- export --manifest <verified-handoff.json> --at <H> --database reference|target --output <normalized.json>
+  npm run be06 -- compare --manifest <verified-handoff.json> --at <H> [--json-output <report.json>] [--summary-output <report.md>]
+
+Environment: RPC_URL, BE06_REFERENCE_DATABASE_URL (read-only source), BE06_TARGET_DATABASE_URL (empty for rebuild; rebuilt for export/compare).
+K comes from the manifest (default 2). H is mandatory and never replaced with latest.

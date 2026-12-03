@@ -3,6 +3,9 @@ import { createPortal } from "react-dom";
 import { exactTokenDecimal, formatTokenAmount } from "../data/formatBUD";
 import "./TokenAmount.css";
 
+// Shared across adjacent triggers: removing a portal can uncover any of them.
+let hoverDismissed = false;
+
 type TokenAmountProps = {
   rawAmount: string | bigint;
   symbol?: string;
@@ -94,6 +97,7 @@ export default function TokenAmount({ rawAmount, symbol = "BUD", decimals = 18 }
     function escape(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
       event.preventDefault();
+      hoverDismissed = true;
       if (popover.current?.contains(document.activeElement)) trigger.current?.focus();
       dismiss();
     }
@@ -129,6 +133,13 @@ export default function TokenAmount({ rawAmount, symbol = "BUD", decimals = 18 }
       onBlur={scheduleClose}
       onPointerEnter={event => {
         if (event.pointerType === "touch") return;
+        pointerInside.current = true;
+        if (!hoverDismissed) show();
+      }}
+      onPointerMove={event => {
+        // After Escape, only actual motion re-arms hover; focus/click stay explicit.
+        if (!hoverDismissed || event.pointerType === "touch" || (event.movementX === 0 && event.movementY === 0)) return;
+        hoverDismissed = false;
         pointerInside.current = true;
         show();
       }}

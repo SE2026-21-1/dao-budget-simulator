@@ -2,6 +2,7 @@
 import { act, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
+import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Mock } from "vitest";
 import type { Address, Hex } from "viem";
@@ -11,6 +12,8 @@ import type { WalletState } from "./wallet";
 import { sendGovernor } from "./transactions";
 import type { InjectedProvider } from "./walletProviders";
 import { deferred } from "../test/deferred";
+import { useProposalFixtures } from "../data/useProposalFixtures";
+import type * as Api from "../data/api";
 
 const state = vi.hoisted(() => ({
   deployment: {
@@ -23,8 +26,13 @@ const state = vi.hoisted(() => ({
     chain: { id: 31337, name: "Local", nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }, rpcUrls: { default: { http: ["http://127.0.0.1:8545"] } } },
   },
   rpc: { readContract: vi.fn(), getBytecode: vi.fn(), getChainId: vi.fn() },
+  loadProposals: vi.fn(),
 }));
-vi.mock("./config", () => ({ deployment: state.deployment }));
+vi.mock("./config", () => ({
+  deployment: state.deployment, apiBaseUrl: "http://api.local",
+  apiScope: { chainId: 31337, deploymentId: "wallet-regression" }, configurationError: null,
+}));
+vi.mock("../data/api", async (original) => ({ ...await original<typeof Api>(), loadProposals: state.loadProposals }));
 vi.mock("viem", async (original) => ({ ...await original<typeof Viem>(), createPublicClient: () => state.rpc }));
 const accountA = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" as Address;
 const accountB = "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" as Address;
@@ -83,6 +91,7 @@ beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   localStorage.clear();
   root = createRoot(document.body.appendChild(document.createElement("div")));
+  state.loadProposals.mockReset();
   state.rpc.getBytecode.mockReset().mockResolvedValue("0x6000");
   state.rpc.getChainId.mockReset().mockResolvedValue(31337);
   state.rpc.readContract.mockReset().mockImplementation(async ({ functionName, args }) => {
@@ -240,6 +249,40 @@ describe("wallet session lifecycle", () => {
     const pending = sendGovernor(walletSession(accountA, snapshot.signal), "castVote", [1n, 1]).catch((error: unknown) => error);
     snapshot.abort();
     bytecode.resolve("0x6000");
+    expect(await pending).toBeInstanceOf(Error);
+    expect(provider.request.mock.calls.some(([args]) => args.method === "eth_sendTransaction")).toBe(false);
+  });
+
+  it.each(["deployment RPC", "wallet chain check"] as const)("revokes a route-owned signing lease on unmount during %s", async (stage) => {
+    const provider = injected([accountA]);
+    await mount(provider);
+    state.loadProposals.mockResolvedValue({
+      context: { chainId: "31337", deploymentId: "wallet-regression", dataKind: "chain", asOfBlock: "1", asOfBlockHash: hash, snapshotRevision: "1" },
+      proposals: [], totalCount: 0, pageSizes: [0],
+    });
+    let signal: AbortSignal | undefined;
+    function SnapshotOwner() {
+      const snapshot = useProposalFixtures();
+      useLayoutEffect(() => { signal = snapshot.snapshotSignal; }, [snapshot.snapshotSignal]);
+      return null;
+    }
+    await act(async () => { root.render(<WalletProvider><MemoryRouter><SnapshotOwner /></MemoryRouter></WalletProvider>); });
+    expect(signal).toBeDefined();
+    expect(signal!.aborted).toBe(false);
+    const response = deferred<Hex>();
+    const chainRequested = deferred<void>();
+    if (stage === "deployment RPC") state.rpc.getBytecode.mockReturnValueOnce(response.promise);
+    else provider.request.mockImplementation(async ({ method }) => {
+      if (method === "eth_chainId") { chainRequested.resolve(); return response.promise; }
+      if (method === "eth_sendTransaction") return hash;
+      throw new Error(`Unexpected wallet request: ${method}`);
+    });
+    const pending = sendGovernor(walletSession(accountA, signal), "castVote", [1n, 1]).catch((cause: unknown) => cause);
+    if (stage === "wallet chain check") await chainRequested.promise;
+    await act(async () => { root.render(<WalletProvider><MemoryRouter /></WalletProvider>); });
+    expect(signal!.aborted).toBe(true);
+    expect(walletSession(accountA)).toBeDefined();
+    response.resolve(stage === "deployment RPC" ? "0x6000" : "0x7a69");
     expect(await pending).toBeInstanceOf(Error);
     expect(provider.request.mock.calls.some(([args]) => args.method === "eth_sendTransaction")).toBe(false);
   });

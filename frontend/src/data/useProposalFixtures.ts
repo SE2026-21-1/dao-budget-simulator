@@ -21,6 +21,11 @@ export function useProposalFixtures() {
     ? loaded.state : { status: "loading" };
   const refreshError = sameSource && loaded.attempt === attempt ? loaded.refreshError : undefined;
 
+  useEffect(() => () => {
+    writes.current?.abort(new Error("Trang đã đóng; tải snapshot canonical mới trước khi thao tác."));
+    writes.current = null;
+  }, []);
+
   useEffect(() => {
     let active = true;
     const controller = new AbortController();

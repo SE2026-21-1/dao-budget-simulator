@@ -21,7 +21,7 @@ node --use-env-proxy scripts/prepare_sepolia_native_funding.mjs \
 sha256sum "$FRESH_PUBLIC_RUN/funding-proposal.json" "$PUBLIC_MAP"
 ```
 
-NEW public output directory only; preserve failures, never overwrite/retry automatically. Review report/code/nonces/chain/canonical H/hash/quote and all6values. If anything drifts or fresh quote/basefee does not fit0.5gwei, STOP; no automatic cap raise, gas reduction or old-packet reuse. Current published packet hash `0df518e585ae0508aabb6644118ec433ae525bcaa8e8b2ac1f329c53b6e874b5`, expiry2026-12-03T16:32:07.753Z, is historical and will be refused now. Regeneration produces a different hash/deadline requiring explicit review; deriving a hash is not approval.
+NEW public output directory only; preserve failures, never overwrite/retry automatically. Review report/code/nonces/chain/canonical H/hash/quote and all6values. If anything drifts or fresh quote/basefee does not fit0.5gwei, STOP; no automatic cap raise, gas reduction or old-packet reuse. Refresh01 is historical; [latest candidate/deadline/hash](README.md) points to refresh02. Any expired packet is refused. Regeneration produces a different hash/deadline requiring explicit review; deriving a hash is not approval.
 
 ## 2. Funding — ONLY after separate explicit authority and confirmations
 

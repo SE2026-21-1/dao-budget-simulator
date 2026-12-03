@@ -445,7 +445,7 @@ test('journal uses new owned0700 parent; refuses unsafe/symlink parents and exis
   } finally { await rm(temporary, { recursive: true, force: true }); }
 });
 
-for (const kind of ['happy', 'password', 'address', 'permissions', 'symlink', 'hardlink', 'KDF', 'missing-address', 'regular-FD']) {
+for (const kind of ['happy', 'password', 'address', 'permissions', 'symlink', 'hardlink', 'KDF', 'missing-address', 'regular-FD', 'ambiguous-crypto', 'ambiguous-kdf', 'ambiguous-cipher']) {
   test(`synthetic encrypted key and anonymous FD3: ${kind}`, async () => {
     const temporary = await mkdtemp(join(tmpdir(), 'synthetic-funding-key-'));
     const wallet = new Wallet(hash(42)), password = 'synthetic-test-fixture-only';
@@ -454,6 +454,12 @@ for (const kind of ['happy', 'password', 'address', 'permissions', 'symlink', 'h
         password, { scrypt: { N: 1024, r: 8, p: 1 } }));
       const crypto = store.crypto ?? store.Crypto;
       if (kind === 'KDF') crypto.kdfparams.n = 2 ** 30;
+      if (kind === 'ambiguous-crypto') {
+        store.crypto = structuredClone(store.Crypto);
+        store.Crypto.kdfparams.n = 3; // Invalid, not expensive if the guard regresses.
+      }
+      if (kind === 'ambiguous-kdf') crypto.kdfparams = { N: 3, ...crypto.kdfparams };
+      if (kind === 'ambiguous-cipher') crypto.cipherparams = { IV: '00', ...crypto.cipherparams };
       if (kind === 'missing-address') delete store.address;
       const file = join(temporary, 'synthetic.json');
       await writeFile(file, JSON.stringify(store), { mode: kind === 'permissions' ? 0o644 : 0o600 });
@@ -490,7 +496,8 @@ for (const kind of ['happy', 'password', 'address', 'permissions', 'symlink', 'h
       else {
         const codes = { password: 'FUNDING_OPERATION_FAILED', address: 'KEYSTORE_ADDRESS_MISMATCH',
           permissions: 'PRIVATE_FILE_REQUIRED', symlink: 'UNSAFE_KEYSTORE_PATH', hardlink: 'PRIVATE_FILE_REQUIRED',
-          KDF: 'UNSUPPORTED_KDF', 'missing-address': 'KEYSTORE_ADDRESS_MISMATCH', 'regular-FD': 'ANONYMOUS_PASSWORD_PIPE_REQUIRED' };
+          KDF: 'UNSUPPORTED_KDF', 'missing-address': 'KEYSTORE_ADDRESS_MISMATCH', 'regular-FD': 'ANONYMOUS_PASSWORD_PIPE_REQUIRED',
+          'ambiguous-crypto': 'AMBIGUOUS_KEYSTORE_FIELDS', 'ambiguous-kdf': 'AMBIGUOUS_KEYSTORE_FIELDS', 'ambiguous-cipher': 'AMBIGUOUS_KEYSTORE_FIELDS' };
         assert.deepEqual(result, { status: 'REFUSED', code: codes[kind] });
       }
       assert.equal(stderr, '');

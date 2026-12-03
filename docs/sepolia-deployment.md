@@ -2,6 +2,12 @@
 
 ## TV4 — chuẩn bị hiện hành 03/12/2026
 
+Latest read-only candidate: [refresh02](evidence/sc10-half-gwei-20261203/refresh-02/refresh-report.json),
+17:15UTC/H12264299, quote46wei/pending43, same0.05ETH/nonce0/0 and unchanged
+0.0386399175ETH budget. Exact packet deadline/hash and remaining human gates
+in [addendum](evidence/sc10-half-gwei-20261203/README.md); no live authority.
+
+
 ### Addendum hiện hành — phương án0.5gwei trong0.05ETH, chưa authority
 
 [Packet0.5gwei riêng](evidence/sc10-half-gwei-20261203/README.md) giữ sourcee17,

@@ -1,5 +1,22 @@
 # SC10 —0.5gwei addendum, preparation only
 
+## Latest candidate —refresh02 after tool completion
+
+[Latest raw report](refresh-02/refresh-report.json) / [unsigned packet](refresh-02/funding-proposal.json) / [wire requests](refresh-02/remote-exchanges.jsonl).
+Read-only17:13:18.781–17:15:03.062UTC03/12/2026 using preparation tool atcd49962044.
+H12264299/hash `0xe145c1c18f19dee74620ce832a17801040f80f475f400efd0c5c067ae4035a57`;
+header gas limit199804689, latest/pending200000000. Same0.05ETH/deployer,
+other8zero/9nonce0/0/code0x; all conditional destinations still empty.
+Quote46wei/pending basefee43, both fit500000000wei cap. Native/Governor
+estimates/padded calls and all budgets/values below unchanged.104reads, no mutation.
+Whole padded-gas at-quote arithmetic3554872410wei, not future pricing guarantee.
+New packet SHA256 `2832106d3ae9ddc5b9cadfb5f63b494c2ca19af94e373ba6304776b55235841b`,
+valid-until **2026-12-03T17:19:59.119Z**. Expired packets must be refreshed/reviewed,
+never executed or silently extended. Previous refresh01 remains historical.
+No authority/backup/exclusive-use status changed. This final refresh was necessary
+because first quote expired during new helper implementation; no full fork rerun.
+
+
 **PROPOSED / NOT AUTHORIZED.** Owner dung0611. Deployment source `e17ef61a8a51518005c38b0808cdc06fe7a68bbf`; public accounts raw SHA256 `edfcd6e5de9d3368fd5e07190b4f47639829656e329da4e03fe604df19a9c87d` unchanged. This adds a separate option to [3ef7e788 full-fork evidence](../sc10-full-fork-budget-20261203/README.md); no old1gwei evidence overwritten, guard lowered, gas reduced, source repinned, private human file read, real signature/transfer/deployment/broadcast or server change.
 
 ## Actual refresh versus reused simulation
@@ -87,3 +104,5 @@ Fixed signed identity/type0/chain/value/nonce/gas/fee, fresh code/balance/latest
 [Initial synthetic run](funding-tests.initial.spec.txt):81PASS/9FAIL, exit1. The9failures were test-fixture code assuming lowercase `crypto`; ethers6.17 encryption emits `Crypto`. Production loader already supports both. Fixture now follows the returned casing; password/address/path/KDF/secrecy assertions remain intact. No production guard, timeout, fee/gas cap or confirmation changed for this correction. Final rerun/output is recorded separately above.
 
 The [existing SC10 offline workflow](../../../.github/workflows/sepolia-account-preparation.yml) now includes both new scripts/new regression file in its path filter, syntax checks and a separate synthetic native-funding test step. Original offline account tests remain unchanged. This is CI wiring preparation, not an observed GitHub/Dev-push CI result.
+
+Additional secret-boundary hardening: ethers6.17 `spelunk` selects the first case-insensitive field, whereas direct JSON access could select another. The new reader rejects duplicate-case root/crypto/KDF/cipher-parameter names before decryption; otherwise a second `Crypto` or `N` could evade checked KDF bounds. Three disposable adversarial cases supplement the original90; [post-hardening verification](funding-tests.kdf-boundary.tap). Only the new helper changes, not10reviewed e17 modules or KDF bounds.

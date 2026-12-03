@@ -273,6 +273,12 @@ async function privateKeystore(path, expectedAddress) {
     text = await handle.readFile('utf8');
   } finally { await handle.close(); }
   const store = JSON.parse(text), crypto = store.crypto ?? store.Crypto, k = crypto?.kdfparams;
+  // ethers selects the first case-insensitive field; do not bound a different KDF.
+  for (const object of [store, crypto, crypto?.cipherparams, k]) {
+    check(object && typeof object === 'object' && !Array.isArray(object), 'INVALID_KEYSTORE_CRYPTO');
+    const names = Object.keys(object).map(name => name.toLowerCase());
+    check(new Set(names).size === names.length, 'AMBIGUOUS_KEYSTORE_FIELDS');
+  }
   check(store.version === 3 && typeof store.address === 'string' && /^[0-9a-f]{40}$/.test(store.address)
     && address(`0x${store.address}`) === expectedAddress && !('privateKey' in store) && !('mnemonic' in store), 'KEYSTORE_ADDRESS_MISMATCH');
   check(crypto?.cipher === 'aes-128-ctr' && /^[0-9a-f]{64}$/i.test(crypto.ciphertext)

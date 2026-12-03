@@ -69,6 +69,12 @@ Hai private frontends: [16loaded-Inter full-title checks](https://github.com/SE2
 
 ## #20 — public packet và human handoff
 
+Latest candidate [refresh02](../evidence/sc10-half-gwei-20261203/refresh-02/refresh-report.json)
+17:15UTC/H12264299: quote46wei/pending43, all balances/nonces/code and gas
+unchanged; same0.0386399175ETH reserve. Exact deadline/hash in
+[addendum](../evidence/sc10-half-gwei-20261203/README.md), no authority granted.
+
+
 ### Addendum mới —0.5gwei/0.05ETH, chưa quyền funding/deployment
 
 [Packet riêng](../evidence/sc10-half-gwei-20261203/README.md) không ghi đè1gwei:

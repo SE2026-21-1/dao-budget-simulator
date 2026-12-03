@@ -1,0 +1,380 @@
+{
+  "format": "dao-budget-half-gwei-refresh-v1",
+  "status": "HALF_GWEI_PREPARATION_PASS_NOT_AUTHORIZED",
+  "startedAt": "2026-12-03T17:13:18.781Z",
+  "deploymentSource": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "accountsSha256": "edfcd6e5de9d3368fd5e07190b4f47639829656e329da4e03fe604df19a9c87d",
+  "endpoint": "https://ethereum-sepolia-rpc.publicnode.com",
+  "feeCapWei": "500000000",
+  "remoteMutations": 0,
+  "scope": "Preparation/explicit hypothetical state execution; not mempool inclusion, actual funding/deployment or spending authority.",
+  "clientVersion": "reth/v2.11.0-b9abbcc/x86_64-unknown-linux-gnu",
+  "anchor": {
+    "number": "12264299",
+    "hash": "0xe145c1c18f19dee74620ce832a17801040f80f475f400efd0c5c067ae4035a57",
+    "timestamp": "1796317968",
+    "gasLimit": "199804689",
+    "baseFeePerGas": "51"
+  },
+  "observedTip": "12264301",
+  "measurements": [
+    {
+      "role": "deployer",
+      "address": "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569",
+      "balanceWei": "50000000000000000",
+      "latestBalanceWei": "50000000000000000",
+      "anchorNonce": "0",
+      "latest": "0",
+      "pending": "0",
+      "code": "0x",
+      "latestCode": "0x",
+      "observedAt": "2026-12-03T17:13:28.329Z",
+      "limit": "Balance/code at canonical H and independent latest reads; pending nonce is this provider view, not a global mempool guarantee."
+    },
+    {
+      "role": "funding",
+      "address": "0x3d5078911c9Ae8e547499F6e288260F8765C797F",
+      "balanceWei": "0",
+      "latestBalanceWei": "0",
+      "anchorNonce": "0",
+      "latest": "0",
+      "pending": "0",
+      "code": "0x",
+      "latestCode": "0x",
+      "observedAt": "2026-12-03T17:13:31.774Z",
+      "limit": "Balance/code at canonical H and independent latest reads; pending nonce is this provider view, not a global mempool guarantee."
+    },
+    {
+      "role": "A",
+      "address": "0x0E0c689Ee084a070dB5159e2c0767b83e3f88b08",
+      "balanceWei": "0",
+      "latestBalanceWei": "0",
+      "anchorNonce": "0",
+      "latest": "0",
+      "pending": "0",
+      "code": "0x",
+      "latestCode": "0x",
+      "observedAt": "2026-12-03T17:13:39.362Z",
+      "limit": "Balance/code at canonical H and independent latest reads; pending nonce is this provider view, not a global mempool guarantee."
+    },
+    {
+      "role": "B",
+      "address": "0x68C2050c27540AA9527bfaF99284C987B1df5332",
+      "balanceWei": "0",
+      "latestBalanceWei": "0",
+      "anchorNonce": "0",
+      "latest": "0",
+      "pending": "0",
+      "code": "0x",
+      "latestCode": "0x",
+      "observedAt": "2026-12-03T17:13:48.904Z",
+      "limit": "Balance/code at canonical H and independent latest reads; pending nonce is this provider view, not a global mempool guarantee."
+    },
+    {
+      "role": "C",
+      "address": "0xF5e7EfcE7bb736c16b838cB80603751Eb84426AD",
+      "balanceWei": "0",
+      "latestBalanceWei": "0",
+      "anchorNonce": "0",
+      "latest": "0",
+      "pending": "0",
+      "code": "0x",
+      "latestCode": "0x",
+      "observedAt": "2026-12-03T17:13:57.246Z",
+      "limit": "Balance/code at canonical H and independent latest reads; pending nonce is this provider view, not a global mempool guarantee."
+    },
+    {
+      "role": "D",
+      "address": "0x3502b790a92bd3e2F473466a51e2D60360b7fe12",
+      "balanceWei": "0",
+      "latestBalanceWei": "0",
+      "anchorNonce": "0",
+      "latest": "0",
+      "pending": "0",
+      "code": "0x",
+      "latestCode": "0x",
+      "observedAt": "2026-12-03T17:14:04.643Z",
+      "limit": "Balance/code at canonical H and independent latest reads; pending nonce is this provider view, not a global mempool guarantee."
+    },
+    {
+      "role": "caller",
+      "address": "0x1d00c05a2B6418cf99B728431e9EDfb405F29283",
+      "balanceWei": "0",
+      "latestBalanceWei": "0",
+      "anchorNonce": "0",
+      "latest": "0",
+      "pending": "0",
+      "code": "0x",
+      "latestCode": "0x",
+      "observedAt": "2026-12-03T17:14:12.539Z",
+      "limit": "Balance/code at canonical H and independent latest reads; pending nonce is this provider view, not a global mempool guarantee."
+    },
+    {
+      "role": "recipient",
+      "address": "0x8388AecB12F01862Df208F424f781d276927cb2F",
+      "balanceWei": "0",
+      "latestBalanceWei": "0",
+      "anchorNonce": "0",
+      "latest": "0",
+      "pending": "0",
+      "code": "0x",
+      "latestCode": "0x",
+      "observedAt": "2026-12-03T17:14:22.836Z",
+      "limit": "Balance/code at canonical H and independent latest reads; pending nonce is this provider view, not a global mempool guarantee."
+    },
+    {
+      "role": "outsider",
+      "address": "0x07032517510d2287830113311dcbaC17fD0d7Fd0",
+      "balanceWei": "0",
+      "latestBalanceWei": "0",
+      "anchorNonce": "0",
+      "latest": "0",
+      "pending": "0",
+      "code": "0x",
+      "latestCode": "0x",
+      "observedAt": "2026-12-03T17:14:37.218Z",
+      "limit": "Balance/code at canonical H and independent latest reads; pending nonce is this provider view, not a global mempool guarantee."
+    }
+  ],
+  "createPlan": [
+    {
+      "contract": "GOV",
+      "nonce": "6",
+      "address": "0x6319B44043aC4a3B57E679B69B0Ff0132e08E53f",
+      "actualCodeAtH": "0x",
+      "classification": "CONDITIONAL_NOT_ACTUAL_MANIFEST"
+    },
+    {
+      "contract": "BUD",
+      "nonce": "7",
+      "address": "0xB8b9a152081c00c86B291EABEfE937EB93ae693B",
+      "actualCodeAtH": "0x",
+      "classification": "CONDITIONAL_NOT_ACTUAL_MANIFEST"
+    },
+    {
+      "contract": "Treasury",
+      "nonce": "8",
+      "address": "0xe4FD9999462956C2141f1dF5b05a33b1E280DB16",
+      "actualCodeAtH": "0x",
+      "classification": "CONDITIONAL_NOT_ACTUAL_MANIFEST"
+    },
+    {
+      "contract": "Timelock",
+      "nonce": "9",
+      "address": "0xF883dC6c2878a6f789cBcb2dB6FE2dE9E52990E0",
+      "actualCodeAtH": "0x",
+      "classification": "CONDITIONAL_NOT_ACTUAL_MANIFEST"
+    },
+    {
+      "contract": "Governor",
+      "nonce": "10",
+      "address": "0x3D8A2ed0046cc83e6Fe2334aD50f65C5d3cf0739",
+      "actualCodeAtH": "0x",
+      "classification": "CONDITIONAL_NOT_ACTUAL_MANIFEST"
+    }
+  ],
+  "fundingChecks": [
+    {
+      "role": "A",
+      "from": "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569",
+      "to": "0x0E0c689Ee084a070dB5159e2c0767b83e3f88b08",
+      "valueWei": "484175500000000",
+      "nonce": "0",
+      "gasLimit": "248870",
+      "gasEstimate": "207391",
+      "paddedCall": "PASS",
+      "projectedBalanceBeforeWei": "50000000000000000",
+      "overrides": {},
+      "assumption": "Independent read-only prefix simulation; prior recipient reserves and sender nonce/balance reflect hypothetical completed transfers at worst-case capped fee. No remote funding occurred."
+    },
+    {
+      "role": "B",
+      "from": "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569",
+      "to": "0x68C2050c27540AA9527bfaF99284C987B1df5332",
+      "valueWei": "308821000000000",
+      "nonce": "1",
+      "gasLimit": "248870",
+      "gasEstimate": "207391",
+      "paddedCall": "PASS",
+      "projectedBalanceBeforeWei": "49391389500000000",
+      "overrides": {
+        "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569": {
+          "balance": "0xaf7935021c4700",
+          "nonce": "0x1"
+        },
+        "0x0E0c689Ee084a070dB5159e2c0767b83e3f88b08": {
+          "balance": "0x1b85ae4afbb00"
+        }
+      },
+      "assumption": "Independent read-only prefix simulation; prior recipient reserves and sender nonce/balance reflect hypothetical completed transfers at worst-case capped fee. No remote funding occurred."
+    },
+    {
+      "role": "C",
+      "from": "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569",
+      "to": "0xF5e7EfcE7bb736c16b838cB80603751Eb84426AD",
+      "valueWei": "214547000000000",
+      "nonce": "2",
+      "gasLimit": "248870",
+      "gasEstimate": "207391",
+      "paddedCall": "PASS",
+      "projectedBalanceBeforeWei": "48958133500000000",
+      "overrides": {
+        "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569": {
+          "balance": "0xadef29bc223700",
+          "nonce": "0x2"
+        },
+        "0x0E0c689Ee084a070dB5159e2c0767b83e3f88b08": {
+          "balance": "0x1b85ae4afbb00"
+        },
+        "0x68C2050c27540AA9527bfaF99284C987B1df5332": {
+          "balance": "0x118defe011200"
+        }
+      },
+      "assumption": "Independent read-only prefix simulation; prior recipient reserves and sender nonce/balance reflect hypothetical completed transfers at worst-case capped fee. No remote funding occurred."
+    },
+    {
+      "role": "D",
+      "from": "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569",
+      "to": "0x3502b790a92bd3e2F473466a51e2D60360b7fe12",
+      "valueWei": "484175500000000",
+      "nonce": "3",
+      "gasLimit": "248870",
+      "gasEstimate": "207391",
+      "paddedCall": "PASS",
+      "projectedBalanceBeforeWei": "48619151500000000",
+      "overrides": {
+        "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569": {
+          "balance": "0xacbadc56703b00",
+          "nonce": "0x3"
+        },
+        "0x0E0c689Ee084a070dB5159e2c0767b83e3f88b08": {
+          "balance": "0x1b85ae4afbb00"
+        },
+        "0x68C2050c27540AA9527bfaF99284C987B1df5332": {
+          "balance": "0x118defe011200"
+        },
+        "0xF5e7EfcE7bb736c16b838cB80603751Eb84426AD": {
+          "balance": "0xc3211db8fe00"
+        }
+      },
+      "assumption": "Independent read-only prefix simulation; prior recipient reserves and sender nonce/balance reflect hypothetical completed transfers at worst-case capped fee. No remote funding occurred."
+    },
+    {
+      "role": "funding",
+      "from": "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569",
+      "to": "0x3d5078911c9Ae8e547499F6e288260F8765C797F",
+      "valueWei": "85199500000000",
+      "nonce": "4",
+      "gasLimit": "248870",
+      "gasEstimate": "207391",
+      "paddedCall": "PASS",
+      "projectedBalanceBeforeWei": "48010541000000000",
+      "overrides": {
+        "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569": {
+          "balance": "0xaa915529c78200",
+          "nonce": "0x4"
+        },
+        "0x0E0c689Ee084a070dB5159e2c0767b83e3f88b08": {
+          "balance": "0x1b85ae4afbb00"
+        },
+        "0x68C2050c27540AA9527bfaF99284C987B1df5332": {
+          "balance": "0x118defe011200"
+        },
+        "0xF5e7EfcE7bb736c16b838cB80603751Eb84426AD": {
+          "balance": "0xc3211db8fe00"
+        },
+        "0x3502b790a92bd3e2F473466a51e2D60360b7fe12": {
+          "balance": "0x1b85ae4afbb00"
+        }
+      },
+      "assumption": "Independent read-only prefix simulation; prior recipient reserves and sender nonce/balance reflect hypothetical completed transfers at worst-case capped fee. No remote funding occurred."
+    },
+    {
+      "role": "caller",
+      "from": "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569",
+      "to": "0x1d00c05a2B6418cf99B728431e9EDfb405F29283",
+      "valueWei": "461834500000000",
+      "nonce": "5",
+      "gasLimit": "248870",
+      "gasEstimate": "207391",
+      "paddedCall": "PASS",
+      "projectedBalanceBeforeWei": "47800906500000000",
+      "overrides": {
+        "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569": {
+          "balance": "0xa9d2abd3dfc900",
+          "nonce": "0x5"
+        },
+        "0x0E0c689Ee084a070dB5159e2c0767b83e3f88b08": {
+          "balance": "0x1b85ae4afbb00"
+        },
+        "0x68C2050c27540AA9527bfaF99284C987B1df5332": {
+          "balance": "0x118defe011200"
+        },
+        "0xF5e7EfcE7bb736c16b838cB80603751Eb84426AD": {
+          "balance": "0xc3211db8fe00"
+        },
+        "0x3502b790a92bd3e2F473466a51e2D60360b7fe12": {
+          "balance": "0x1b85ae4afbb00"
+        },
+        "0x3d5078911c9Ae8e547499F6e288260F8765C797F": {
+          "balance": "0x4d7d0deebb00"
+        }
+      },
+      "assumption": "Independent read-only prefix simulation; prior recipient reserves and sender nonce/balance reflect hypothetical completed transfers at worst-case capped fee. No remote funding occurred."
+    }
+  ],
+  "governorCheck": {
+    "gasEstimate": "29437589",
+    "paddedGas": "35325107",
+    "paddedCall": "PASS",
+    "runtimeSha256": "9c86660a138f896b50e23e12d113a4731f3fa002b07d94d6f78ef3fa64b6e49c",
+    "runtimeMatchesPriorFork": true,
+    "initcodeBytes": 21564,
+    "runtimeBytes": 18279,
+    "overrideSource": "overrides/d8c04442f8e70e4e9523ae118f1cd0fdf65b2f442c5452c0096e47160a824c33.json",
+    "stateAssumptions": "Four original full contract code/storage overrides reused unchanged; actor ETH replaced by0.5gwei reserves and worst-case prior native/4constructor fees. Actor nonce10. New confirmedH context, no time/block overrides. Full request recorded. Not actual remote contracts/funds.",
+    "admission": "Declared gas35325107<=actual header block gas limit and2^32-1; execution dimension2^24 is not the declared gas cap. Successful eth_call is not txpool/inclusion proof."
+  },
+  "network": {
+    "latestNumber": "12264309",
+    "latestHash": "0x14673f93b8fb647661060b68e1bfb18f78eb6018557d2a946b3cb01720a65172",
+    "latestGasLimit": "200000000",
+    "latestBaseFeeWei": "44",
+    "pendingGasLimit": "200000000",
+    "pendingBaseFeeWei": "43",
+    "gasPriceWei": "46",
+    "quoteObservedAt": "2026-12-03T17:14:59.119Z"
+  },
+  "budget": {
+    "fundingValueWei": "2038753000000000",
+    "fundingFeeReserveWei": "746610000000000",
+    "fundingOutflowCapWei": "2785363000000000",
+    "deployerBootstrapReserveWei": "35854554500000000",
+    "totalGasReserveWei": "38639917500000000",
+    "paddedGas": "77279835",
+    "deployerRemainderAfterFundingWorstCaseWei": "47214637000000000",
+    "deployerRemainderAfterWholeCampaignReserveWei": "11360082500000000",
+    "bootstrap17ReserveWei": "36797942000000000",
+    "demo7ReserveWei": "1095365500000000",
+    "totalCostAtQuoteArithmeticOnlyWei": "3554872410",
+    "sourceOfNativeETH": "Existing deployer0.05ETH faucet balance; role funding is BUD holder, not native funder",
+    "noDoubleCount": "Values redistribute other senders gas reserves; total economic gas=24campaign fees+6funding fees, not that sum plus transfer values."
+  },
+  "reused": {
+    "baseline": "3ef7e788dfd43764c7f9236a9d0467e03545ae51",
+    "unchangedPaddedGas": true,
+    "all17BootstrapAnd7DemoAuditsReused": true,
+    "reason": "Fee cap/native prefund amounts changed, not actors/nonces/CREATE/contract calldata/roles/proposals or source. Six native estimates/calls and Governor constructor refreshed; no repeat full fork or historical campaign."
+  },
+  "humanPending": {
+    "spending": "NOT_GRANTED",
+    "offMachineBackup": "PENDING",
+    "exclusiveUse": "PENDING",
+    "localBackup": "BACKUP_VERIFIED_HUMAN_REPORTED",
+    "selectedCapBudgetScenarioApproval": "PENDING",
+    "proposalContextsReview": "PENDING"
+  },
+  "packetSha256": "2832106d3ae9ddc5b9cadfb5f63b494c2ca19af94e373ba6304776b55235841b",
+  "finishedAt": "2026-12-03T17:15:03.062Z",
+  "remoteRequests": 104
+}

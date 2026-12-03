@@ -5,6 +5,8 @@
 !package-lock.json
 !tsconfig.json
 !tsconfig.build.json
+!simulator/
+!simulator/*.ts
 !indexer/
 !indexer/**/
 !indexer/**/*.ts
@@ -54,3 +56,5 @@
 !shared/
 !shared/abi/
 !shared/abi/TimelockController.json
+!shared/abi/Treasury.json
+!shared/abi/BudgetToken.json

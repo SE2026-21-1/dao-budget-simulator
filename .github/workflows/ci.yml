@@ -352,6 +352,11 @@ jobs:
         uses: actions/setup-node@v7.1.0
         with:
           node-version: '24.15.0'
+      - name: Install locked root SDK dependencies
+        shell: bash
+        run: |
+          mkdir -p reports
+          npm ci 2>&1 | tee reports/frontend-root-install.log
       - name: Install locked frontend dependencies
         shell: bash
         run: |

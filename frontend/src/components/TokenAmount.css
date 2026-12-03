@@ -1,0 +1,101 @@
+/* Override dashboard span decoration without changing the amount's typography. */
+.token-amount.token-amount {
+  display: inline-block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  font-variant-numeric: tabular-nums;
+  vertical-align: baseline;
+  text-decoration: none;
+  cursor: help;
+}
+
+.token-amount.token-amount:hover,
+.token-amount.token-amount:focus-visible {
+  background: rgb(16 24 40 / 6%);
+}
+
+.token-amount.token-amount:focus-visible {
+  outline: 2px solid #667085;
+  outline-offset: 3px;
+}
+
+.token-amount-popover {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(420px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 12px 14px;
+  border: 1px solid #344054;
+  border-radius: 8px;
+  background: #101828;
+  color: #fff;
+  box-shadow: 0 8px 24px rgb(16 24 40 / 18%);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+}
+
+.token-amount-popover__label {
+  margin-bottom: 4px;
+  color: #d0d5dd;
+  font-size: 12px;
+}
+
+.token-amount-popover__value {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.token-amount-popover__copy {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 5px 10px;
+  border: 1px solid #667085;
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.token-amount-popover__copy:hover,
+.token-amount-popover__copy:focus-visible {
+  background: #344054;
+}
+
+.token-amount-popover__copy:focus-visible {
+  outline: 2px solid #d0d5dd;
+  outline-offset: 2px;
+}
+
+.token-amount-popover__status {
+  color: #d0d5dd;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.token-amount-popover__status:not(:empty) {
+  margin-top: 6px;
+}
+
+.amount-rounding-note {
+  font-size: 12px;
+  margin: 8px 0 0;
+}

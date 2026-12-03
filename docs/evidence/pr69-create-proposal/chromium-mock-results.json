@@ -1,0 +1,117 @@
+{
+  "disclaimer": "Explicit mock API/RPC/wallet; no transaction was signed or broadcast",
+  "browser": "159.0.8154.6",
+  "createChecks": [
+    {
+      "width": 1366,
+      "height": 768,
+      "state": "eligible-mock",
+      "scroll": 1366,
+      "client": 1366,
+      "kpiWidths": [
+        450,
+        450
+      ],
+      "sidebar": false,
+      "formWidth": 960
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "state": "eligible-mock",
+      "scroll": 1440,
+      "client": 1440,
+      "kpiWidths": [
+        450,
+        450
+      ],
+      "sidebar": false,
+      "formWidth": 960
+    },
+    {
+      "width": 1650,
+      "height": 928,
+      "state": "eligible-mock",
+      "scroll": 1650,
+      "client": 1650,
+      "kpiWidths": [
+        450,
+        450
+      ],
+      "sidebar": false,
+      "formWidth": 960
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "state": "eligible-mock",
+      "scroll": 1920,
+      "client": 1920,
+      "kpiWidths": [
+        450,
+        450
+      ],
+      "sidebar": false,
+      "formWidth": 960
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "state": "eligible-mock",
+      "scroll": 1024,
+      "client": 1024,
+      "kpiWidths": [
+        450,
+        450
+      ],
+      "sidebar": false,
+      "formWidth": 960
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "state": "eligible-mock",
+      "scroll": 390,
+      "client": 390,
+      "kpiWidths": [
+        158,
+        158
+      ],
+      "sidebar": false,
+      "formWidth": 362
+    }
+  ],
+  "stateChecks": [
+    {
+      "mode": "insufficient",
+      "label": "Không đủ quyền",
+      "disabled": true
+    },
+    {
+      "mode": "zero",
+      "label": "Không đọc được RPC",
+      "disabled": true
+    },
+    {
+      "mode": "rpc-error",
+      "label": "Không đọc được RPC",
+      "disabled": true
+    },
+    {
+      "mode": "eligible",
+      "label": "Đủ quyền",
+      "disabled": false
+    },
+    {
+      "api": "409",
+      "retained": true,
+      "disabled": true
+    },
+    {
+      "api": "503",
+      "retained": true,
+      "disabled": true
+    }
+  ],
+  "errors": []
+}

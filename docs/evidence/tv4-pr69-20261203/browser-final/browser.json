@@ -1,0 +1,22 @@
+{
+  "source": "5147e705bb982b991bda02097f78ca5cfe4e2265",
+  "scope": "Local fixture UI, real headless Chromium; browser clipboard readback. Clipboard failure explicitly mocked. No human visual, extension wallet, backend or testnet acceptance.",
+  "runtime": {
+    "node": "v24.15.0",
+    "chromium": "157.0.8103.38"
+  },
+  "sourceHashes": {
+    "frontend/src/components/TokenAmount.tsx": "4c46c51bb351c8d6bba6e157d852c014ea94c9cfa72695280e9021a9db310405",
+    "frontend/src/components/TokenAmount.test.tsx": "2c81b21f84e959a7dea4dadbdbbba3efa915bc502e4ca0f0f77356ac70086da6",
+    "scripts/check_token_amount_browser.mjs": "68c2f7a7da6f3d3050f56aed22223a2778c9978c6f15075ecb744e6216d0d2eb"
+  },
+  "cases": [
+    {
+      "width": 390,
+      "height": 844,
+      "checks": []
+    }
+  ],
+  "status": "FAIL",
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ '61,000000000000000001 BUD'\n- '10.635,124999999999999998 BUD'\n\n    at file:///tmp/dao-tv4-20261203-pr69/scripts/check_token_amount_browser.mjs:46:14"
+}

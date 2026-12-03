@@ -1,12 +1,17 @@
 # syntax=docker/dockerfile:1
 FROM node:24.15.0-bookworm-slim AS build
 WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts
 COPY frontend/package.json frontend/package-lock.json ./frontend/
 RUN npm ci --prefix frontend
 COPY frontend ./frontend
+COPY simulator ./simulator
 COPY fixtures/api ./fixtures/api
 COPY fixtures/sc01/disbursement-v1.json ./fixtures/sc01/disbursement-v1.json
+COPY indexer/api/openapi.json ./indexer/api/openapi.json
 COPY shared/abi/TimelockController.json ./shared/abi/TimelockController.json
+COPY shared/abi/Treasury.json shared/abi/BudgetToken.json ./shared/abi/
 # The deployed bundle refuses local fixture defaults if runtime configuration is absent.
 ENV VITE_CONTAINER_RUNTIME=1
 RUN npm run build --prefix frontend

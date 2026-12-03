@@ -1,0 +1,42 @@
+[
+  {
+    "width": 390,
+    "height": 844,
+    "source": "5147e705bb982b991bda02097f78ca5cfe4e2265",
+    "initial": "_r_7_",
+    "pointer": {
+      "x": 92.796875,
+      "y": 459.578125
+    },
+    "method": "Chromium same-coordinate mouse input re-hit-tests the uncovered trigger; no position delta",
+    "after": {
+      "dialogs": [
+        {
+          "id": "_r_8_",
+          "text": "Giá trị chính xác\n11.902,375 BUD\nSao chép"
+        }
+      ],
+      "focus": "<span class=\"token-amount\" tabindex=\"0\" role=\"button\" aria-expanded=\"false\" aria-haspopup=\"dialog\">10.635,125 BUD</span>"
+    }
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "source": "5147e705bb982b991bda02097f78ca5cfe4e2265",
+    "initial": "_r_7_",
+    "pointer": {
+      "x": 109.796875,
+      "y": 417.296875
+    },
+    "method": "Chromium same-coordinate mouse input re-hit-tests the uncovered trigger; no position delta",
+    "after": {
+      "dialogs": [
+        {
+          "id": "_r_8_",
+          "text": "Giá trị chính xác\n11.902,375 BUD\nSao chép"
+        }
+      ],
+      "focus": "<span class=\"token-amount\" tabindex=\"0\" role=\"button\" aria-expanded=\"false\" aria-haspopup=\"dialog\">10.635,125 BUD</span>"
+    }
+  }
+]

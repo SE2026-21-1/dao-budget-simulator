@@ -1,0 +1,36 @@
+Follow-on requirement: actual checkout/job execution for all six named workflows. This extends disposition.txt; no workflows/tests/installations/builds were rerun locally or remotely.
+
+All six raw run<ID>.json report status=completed, conclusion=success, run_attempt=1, head_sha=293eedeb2fda1e3bbc09ba6219332a9564c9ee01. Actual events, not author labels:
+47130354191 TV4 push, checkout293eedeb2fda1e3bbc09ba6219332a9564c9ee01
+47130374064 TV4 pull_request, checkoutc156163327d6288ae3e805fcba15b28a143196c3
+47130374047 simulator pull_request, both jobs checkoutc156163327d6288ae3e805fcba15b28a143196c3
+47130373884 SC10 offline pull_request, checkoutc156163327d6288ae3e805fcba15b28a143196c3
+47130374070 public fallback pull_request, checkoutc156163327d6288ae3e805fcba15b28a143196c3
+47130353708 public fallback push, checkout293eedeb2fda1e3bbc09ba6219332a9564c9ee01
+Checkout commit parents:293eede has sole parent614b09550a4057ff16f562df89ed5f7dd641777f; synthetic c156163 has ordered parents89a3f790c7d4995e51ca459bd3cc5f6c2e555a10 and293eedeb2fda1e3bbc09ba6219332a9564c9ee01. Captured GitHub commit JSON independently proves these, not just checkout log messages.
+
+TV4 frontend detailed execution remains in disposition.txt and ci-anchors.txt. Remaining workflows have complete raw job logs and jobs<run>.json step metadata (all relevant steps completed/success):
+
+Simulator run47130374047:
+https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130374047
+- job144338095672 (simulator): checkout log101,128-131; npm ci187-202; typecheck203-210, tsc --noEmit; build211-218, tsc -p tsconfig.build.json; simulator invocation219-225; summary373-380:146 tests/pass146/fail0/skipped0. These are actual current merge CI results, not a new local SDK rerun.
+- job144338095310 (Simulator versus production Treasury in Foundry VM): checkout101,128,172-173; Foundry setup257-324; npm ci325-340; differential341-347; campaign output349-359; summary360-367:10 tests/pass10/fail0/skipped0. This is existing CI, not fresh historical campaign execution. Main Foundry installer succeeds; fallback sub-action305-306 intentionally skipped because force-fallback=false. Do not misdescribe it as a failed or missing differential job.
+
+SC10 offline run47130373884:
+https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130373884/job/144338096393
+- job144338096393 (offline-account-compatibility): checkout101,128-131; fetch immutable deployment preparation sourcee17ef61a8a51518005c38b0808cdc06fe7a68bbf160-165 (fetch into FETCH_HEAD, not a checkout replacement); npm ci --ignore-scripts --no-audit --no-fund193-198; syntax checks of three CLI files199-204; node --test205-208; named offline results209-230; summary231-238:22 tests/pass22/fail0/skipped0.
+- Important scope: merge checkout remainsc156163. Log210 says actual reviewed six-keystore loader unlocks and verifies addresses without network/signing; this is disposable offline compatibility, NOT live account provisioning, signing authorization, RPC or deployment acceptance. Test/script names are not proof of live operations, and none is claimed here.
+
+Fallback PR run47130374070:
+https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130374070/job/144338095666
+- job144338095666: checkout105,132,176-177; exact-version Python regression246-263:2 tests, OK; force-fallback=true267-269; ordinary three primary installer attempts intentionally skipped280-289; real fallback starts290, anonymous isolated configuration/unset GitHub credentials299-307; pinned OCI image293 and download digest346-348; fallback action349 reports success; forge/cast/anvil version verification364-376, all1.8.5; explicit installation-source check 'oci'379; actual shell contract-gate407-410; aggregate895:191 passed/0 failed/0 skipped,10 suites; SC01 ABI/calldata/descriptionHash/proposalId agreement896; uploaded evidence928.
+
+Fallback push run47130353708:
+https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130353708/job/144338029776
+- job144338029776: checkout105,164-165; exact-version Python regression234-251:2 tests, OK; force-fallback=true255-257; ordinary primary attempts intentionally skipped268-277; fallback278; anonymous isolated configuration/unset GitHub credentials287-295; pinned image281 and downloaded digest334-336; fallback337 reports success; forge/cast/anvil version verification352-364, all1.8.5; explicit installation-source check 'oci'367; contract-gate395-398; aggregate883:191 passed/0 failed/0 skipped,10 suites; SC01 agreement884; uploaded evidence916.
+
+Both fallback runs download ghcr.io/foundry-rs/foundry@sha256:32c8ea9ef052a440cb1620175987a3f49eff8b068a0c6a3d09ebf7f5f9a0e043, execute gh attestation verify with the pinned public bundle and expected signer workflow, extract the three tools and verify versions. Attestation JSON is redirected and uploaded; no claim of independently inspecting the artifact's attestation payload. Primary installer retries are skipped intentionally under forced-fallback mode, not mistaken for successful executions.
+
+Fallback combined gate source (unchanged scripts/ci.sh lines3,21-25): set -euo pipefail; forge fmt --check; forge build; forge test -vv; python3 scripts/check.py. Logs show the invoked script, compile/test results and final SC01 success; jobs metadata marks whole gate success. Format is silent on success and is not a separately timed CI step. No claim of separate standalone format/build job statuses. ABI acceptance is explicitly logged after tests.
+
+Evidence inventory: jobs47130374047.json/jobs47130373884.json/jobs47130374070.json/jobs47130353708.json preserve exact executed step conclusions; job144338095310.log/job144338095672.log/job144338096393.log/job144338095666.log/job144338029776.log preserve actual output; additional-ci-anchors.txt indexes relevant original line numbers. CI counts are NOT aggregated with old evidence, producer local totals or each other; suites can overlap. No claim of release publication, full PR/SDK approval, live acceptance, human approval or artifact-content inspection.

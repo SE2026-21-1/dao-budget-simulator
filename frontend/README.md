@@ -61,7 +61,8 @@ danh sách, chi tiết và ngân quỹ (hai cột trên màn hình hẹp). Hash 
 revision, block và chain/deployment vẫn đầy đủ trong DOM cho consumer QA07.
 
 Danh sách có sáu cột; ID nằm dưới tiêu đề và nút sao chép dùng chuỗi ID đầy đủ.
-Ngày và giờ hạn bỏ phiếu tách hai dòng, giữ locale vi-VN và múi giờ trình duyệt.
+Hạn bỏ phiếu dùng UTC+7 như trang chi tiết. Timestamp ngoài miền ngày của trình
+duyệt hiển thị “Chưa xác định”, giữ Unix seconds đầy đủ trong thuộc tính title.
 Trên điện thoại, mỗi hàng chuyển thành thẻ có đủ trường; tìm kiếm, lọc và phân
 trang vẫn dùng toàn bộ tập dữ liệu đã xác thực, 20 đề xuất mỗi trang.
 

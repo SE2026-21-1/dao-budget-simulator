@@ -2,6 +2,36 @@
 
 ## TV4 — chuẩn bị hiện hành 03/12/2026
 
+### Hiện hành — full owned-fork gas/funding preparation
+
+[Full simulation/current human review packet](evidence/sc10-full-fork-budget-20261203/README.md)
+đã chạy17bootstrap và7demo trên fork riêng, không triển khai Sepolia. Sourcee17,
+mapSHA256edfcd6e5…9c87d giữ nguyên. Fork H12263874/hash
+`0xabf4b2da7bf95fa9421096bc7141cf2017ea58f5cf8b47de8bb5e0d5662d2834`;
+fresh real observation15:39:11UTC/H12263891 vẫn deployer0.05ETH,9nonce0/0.
+Remote hypothetical state/time estimates và padded calls được tách khỏi local
+receipts, real balances và funding giả lập; proxy không forward remote mutations.
+
+Unchanged role/history/receipt K2+tip gates PASS. Executed700For/quorum200,
+chi1000BUD/Treasury9000; Defeated100For<200 bằng local time travel, không real-time
+Sepolia acceptance. Anvil1.8.5 transfer estimator21000 không được dùng làm budget;
+remote207391/+20%248870. Failed fee-oracle run giữ nguyên; cap/source guards không
+nới. Fork/process/socket identity đã verify và chỉ owned resources được cleanup.
+
+**Đề xuất**, chưa authority: cap1gwei;24campaign gas reserve0.075786615ETH,
+6native-funding fees0.00149322ETH, tổng0.077279835ETH. Proposed deployer funder
+cần cap-reserve topup0.027279835ETH so với0.05; tại quote245wei/gas cùng gas
+chỉ là arithmetic0.000000018933559575ETH, không future price guarantee.
+6prefunds nonce0–5 trước bootstrap làm CREATE đổi thành6–10, không giữ0–4.
+Các addresses/proposals/unsigned funding amounts đầy đủ trong packet để human review;
+không actual manifest/backend addresses hoặc actual native transfers.
+
+Quote15:39:11UTC TTL5phút đã hết; phải refresh trước funding/signing và khi drift.
+Local backup BACKUP_VERIFIED human-reported, off-machine/exclusive-use PENDING.
+#20 OPEN/BLOCKED; chưa ký/fund/deploy/broadcast/repin hoặc thay hệ thống đang chạy.
+Các phần10:06/09:29 bên dưới là snapshots trước grant simulation mới.
+
+
 ### Hiện hành — faucet confirmed và estimate GOV đầu tiên
 
 Grant mới của human chỉ mở thêm transaction/receipt reads, `eth_gasPrice` và

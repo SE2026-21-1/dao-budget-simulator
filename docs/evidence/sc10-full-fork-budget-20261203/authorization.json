@@ -1,0 +1,24 @@
+{
+  "format": "dao-budget-sc10-simulation-authorization-record-v1",
+  "producer": "current human user dung0611",
+  "approvedPreparationSource": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "accountsRawSha256": "edfcd6e5de9d3368fd5e07190b4f47639829656e329da4e03fe604df19a9c87d",
+  "remoteEndpoint": "https://ethereum-sepolia-rpc.publicnode.com",
+  "chainId": "11155111",
+  "remoteScope": "Necessary chain/header/canonical/transaction/receipt/balance/nonce/code/storage/log reads, upstream fork reads, eth_gasPrice, eth_call and eth_estimateGas for this packet; documented hypothetical overrides only",
+  "remoteMutationAllowed": false,
+  "remoteForbidden": ["eth_send*", "impersonation", "mining", "setBalance", "persistent state/time mutation"],
+  "localScope": "New task-owned Anvil fork only, bind127.0.0.1, unique port/data, fresh confirmed H/hash, verify process/socket/instance/fork metadata before mutation; public-actor impersonation, simulated funding, local transactions and time/mining allowed",
+  "implementationAssumptions": [
+    "Read-only remote estimate/call prestate is reconstructed from the owned fork; full storage replacement only for contracts created on this fork",
+    "Read-only block number/time context overrides mirror local simulation lifecycle, never mutate remote time or claim actual future state",
+    "Real code/source/compiler pins and source receipt/audit/nonce/budget/headroom guards remain unchanged",
+    "Local Anvil fee-oracle configuration is recorded separately from real remote quotes; application cap/budget guards are not raised to bypass failure",
+    "Selected proposed funding scenario: six deployer outgoing prefunds before bootstrap; CREATE nonces6..10, not0..4"
+  ],
+  "privateWalletOrSignerLoaderAccessAllowed": false,
+  "realSigningFundingDeploymentBroadcastAllowed": false,
+  "repinOrLiveSystemChangesAllowed": false,
+  "feeCapsAndBudget": "Proposals for human review only, not authority to spend",
+  "backup": {"local": "BACKUP_VERIFIED_HUMAN_REPORTED", "offMachine": "PENDING", "exclusiveUse": "PENDING"}
+}

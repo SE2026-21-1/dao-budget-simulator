@@ -1,0 +1,61 @@
+{
+  "executed": {
+    "kind": "Executed",
+    "requestId": "0xb096fcdef43d924d8833f9b955e586d2f8d4b67ce2a40fddfa8619cd913bcb9d",
+    "description": "SC10 preparation Executed | source=e17ef61a8a51518005c38b0808cdc06fe7a68bbf | map=edfcd6e5de9d3368fd5e07190b4f47639829656e329da4e03fe604df19a9c87d | scenario=deployer-six-prefunds | run=20261203T153531260Z",
+    "descriptionHash": "0x823b7c9743cdb3f0067c92ca2af180d22568d2e6a1e23d0cf42d966d2f204fa9",
+    "targets": [
+      "0xe4FD9999462956C2141f1dF5b05a33b1E280DB16"
+    ],
+    "values": [
+      "0"
+    ],
+    "calldatas": [
+      "0x6664ac91b096fcdef43d924d8833f9b955e586d2f8d4b67ce2a40fddfa8619cd913bcb9d0000000000000000000000008388aecb12f01862df208f424f781d276927cb2f00000000000000000000000000000000000000000000003635c9adc5dea00000"
+    ],
+    "proposalId": "94643645454431042127728065367665610410800731671549023743852976454569618585303",
+    "recipient": "0x8388AecB12F01862Df208F424f781d276927cb2F",
+    "amountBaseUnits": "1000000000000000000000",
+    "classification": "PUBLIC_SIMULATION_CANDIDATE_FOR_HUMAN_REVIEW_NOT_LIVE_PROPOSAL",
+    "snapshot": "1796312230",
+    "deadline": "1796312530",
+    "votes": [
+      "0",
+      "700000000000000000000",
+      "0"
+    ],
+    "quorum": "200000000000000000000",
+    "eta": "1796312652",
+    "finalState": "Executed",
+    "treasuryBalance": "9000000000000000000000",
+    "recipientBalance": "1000000000000000000000"
+  },
+  "defeated": {
+    "kind": "Defeated",
+    "requestId": "0xe3524668d98618108c1807390ca89c67249148f76323b0bfe409dd73b5d87798",
+    "description": "SC10 preparation Defeated | source=e17ef61a8a51518005c38b0808cdc06fe7a68bbf | map=edfcd6e5de9d3368fd5e07190b4f47639829656e329da4e03fe604df19a9c87d | scenario=deployer-six-prefunds | run=20261203T153531260Z",
+    "descriptionHash": "0x9f18f9ba1f7ab937d43730614d73db8de7f3d5523a37ad0bd6cfb36daeb33744",
+    "targets": [
+      "0xe4FD9999462956C2141f1dF5b05a33b1E280DB16"
+    ],
+    "values": [
+      "0"
+    ],
+    "calldatas": [
+      "0x6664ac91e3524668d98618108c1807390ca89c67249148f76323b0bfe409dd73b5d877980000000000000000000000008388aecb12f01862df208f424f781d276927cb2f00000000000000000000000000000000000000000000003635c9adc5dea00000"
+    ],
+    "proposalId": "38869114987353510382746279378758819975930342632415311994745939784059255700079",
+    "recipient": "0x8388AecB12F01862Df208F424f781d276927cb2F",
+    "amountBaseUnits": "1000000000000000000000",
+    "classification": "PUBLIC_SIMULATION_CANDIDATE_FOR_HUMAN_REVIEW_NOT_LIVE_PROPOSAL",
+    "snapshot": "1796312717",
+    "deadline": "1796313017",
+    "votes": [
+      "0",
+      "100000000000000000000",
+      "0"
+    ],
+    "quorum": "200000000000000000000",
+    "finalState": "Defeated"
+  }
+}

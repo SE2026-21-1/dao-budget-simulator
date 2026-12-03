@@ -1,0 +1,116 @@
+{
+  "index": 16,
+  "label": "bootstrap call",
+  "category": "BOOTSTRAP",
+  "estimateSource": "REMOTE_ESTIMATE_WITH_EXPLICIT_FORK_PRESTATE_AND_TIME_CONTEXT_NOT_ACTUAL_STATE",
+  "localEstimate": "133527",
+  "remoteEstimate": "134640",
+  "paddedGas": "161568",
+  "request": {
+    "from": "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569",
+    "to": "0xF883dC6c2878a6f789cBcb2dB6FE2dE9E52990E0",
+    "data": "0x2f2ff15dfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f7830000000000000000000000003d8a2ed0046cc83e6fe2334ad50f65c5d3cf0739",
+    "value": "0x0"
+  },
+  "localPendingContext": {
+    "number": "0xbb21f0",
+    "timestamp": "0x6b118c52",
+    "gasLimit": "0xbebc200"
+  },
+  "stateOverrideRef": "overrides/8b312ef7c2bd9196ab2f1cdd78fe24d63220d7e4b40371b2c4b71549c21663a5.json",
+  "remoteBlock": "0xbb21c2",
+  "blockContextOverride": {
+    "time": "0x6b118c52",
+    "number": "0xbb21f0"
+  },
+  "precheck": {
+    "label": "bootstrap call",
+    "code": [
+      {
+        "key": "GOV",
+        "address": "0x6319B44043aC4a3B57E679B69B0Ff0132e08E53f",
+        "codeSha256": "47a36f1f6682cf78cfb59f64cce5eb6d2ff99421b48ead8708d3b37e5a679cea"
+      },
+      {
+        "key": "BUD",
+        "address": "0xB8b9a152081c00c86B291EABEfE937EB93ae693B",
+        "codeSha256": "1e6e091d233ad069b938ad71e87dbd1738e343625d37ba2fc116ae1e4df095cb"
+      },
+      {
+        "key": "Treasury",
+        "address": "0xe4FD9999462956C2141f1dF5b05a33b1E280DB16",
+        "codeSha256": "9871b800d7f2ca4f01bf7368ad0b5b33cff6944c7d80609b499db766c08bde61"
+      },
+      {
+        "key": "Timelock",
+        "address": "0xF883dC6c2878a6f789cBcb2dB6FE2dE9E52990E0",
+        "codeSha256": "c4f345c1bb4a3b08056f2316fb50f4f7ee286cd12926ae335897ee0106d3aa91"
+      },
+      {
+        "key": "Governor",
+        "address": "0x3D8A2ed0046cc83e6Fe2334aD50f65C5d3cf0739",
+        "codeSha256": "9c86660a138f896b50e23e12d113a4731f3fa002b07d94d6f78ef3fa64b6e49c"
+      }
+    ],
+    "linkage": [
+      "Treasury.budgetToken",
+      "Governor.token",
+      "Governor.treasury",
+      "Governor.timelock"
+    ],
+    "senderNonce": "0xf",
+    "senderBalanceWei": "993999999998721342103",
+    "method": "grantRole",
+    "callerHasRole": true
+  },
+  "paddedEthCall": "PASS",
+  "remoteCallResultSha256": "a54942c8e365f3784f38b8d437f9d708290db60738b00cdcfb934c32d1be97f3",
+  "limits": {
+    "actualBlockGasLimit": "200000000",
+    "totalTransactionCap": "4294967295",
+    "executionDimensionCap": "16777216",
+    "executionRuleCheck": "Remote estimator and padded eth_call enforce execution/reservoir semantics; not mempool admission proof"
+  },
+  "localGasPriceWei": "7",
+  "localTransaction": {
+    "hash": "0xebdeb3d0a0f4d1344027f7aa05ae9dda01cec7f153b103ad0338d57dbd9dce3a",
+    "nonce": "0xf",
+    "receipt": {
+      "type": "0x0",
+      "status": "0x1",
+      "cumulativeGasUsed": "0x20997",
+      "logs": [
+        {
+          "address": "0xf883dc6c2878a6f789cbcb2db6fe2de9e52990e0",
+          "topics": [
+            "0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d",
+            "0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783",
+            "0x0000000000000000000000003d8a2ed0046cc83e6fe2334ad50f65c5d3cf0739",
+            "0x000000000000000000000000ac2e20c1157d4b31dcdf368405a81ae98b27f569"
+          ],
+          "data": "0x",
+          "blockHash": "0xd01d77c7b13e478a308c746eeac80cb4de57a1710f37dce46cc667bb896d950f",
+          "blockNumber": "0xbb21f0",
+          "blockTimestamp": "0x6b118c52",
+          "transactionHash": "0xebdeb3d0a0f4d1344027f7aa05ae9dda01cec7f153b103ad0338d57dbd9dce3a",
+          "transactionIndex": "0x0",
+          "logIndex": "0x0",
+          "removed": false
+        }
+      ],
+      "logsBloom": "0x00000004000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000080000000000800000000000000000000010010000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000001000000000080000000000000000000000000000000000000000000000000100000100200000000000000004000000000000000000000000000000000000000000000020000000",
+      "transactionHash": "0xebdeb3d0a0f4d1344027f7aa05ae9dda01cec7f153b103ad0338d57dbd9dce3a",
+      "transactionIndex": "0x0",
+      "blockHash": "0xd01d77c7b13e478a308c746eeac80cb4de57a1710f37dce46cc667bb896d950f",
+      "blockNumber": "0xbb21f0",
+      "gasUsed": "0x20997",
+      "effectiveGasPrice": "0x7",
+      "from": "0xac2e20c1157d4b31dcdf368405a81ae98b27f569",
+      "to": "0xf883dc6c2878a6f789cbcb2db6fe2de9e52990e0",
+      "contractAddress": null,
+      "blockTimestamp": 1796312146
+    },
+    "gasUsed": "133527",
+    "classification": "OWNED_LOCAL_FORK_ONLY"
+  }
+}

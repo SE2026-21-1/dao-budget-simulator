@@ -1,0 +1,18 @@
+{
+  "format": "dao-budget-sc10-gas-model-review-v1",
+  "foundryVersion": "1.8.5",
+  "foundryCommit": "51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f",
+  "compilerTarget": "Solidity0.8.37/Osaka/optimizer200 unchanged",
+  "simulationHardfork": "Amsterdam; estimates not trusted merely because this name is selected",
+  "sources": [
+    {"url": "https://blog.ethereum.org/2026/09/17/glamsterdam-testnet-announcement", "finding": "Sepolia Amsterdam/Glamsterdam activation2026-10-06T13:53:36Z; EIPs8037/8038/2780/7778. Do not use old Osaka gas as actual Sepolia budget."},
+    {"url": "https://eips.ethereum.org/EIPS/eip-8037", "finding": "Current Last Call text: execution cap2^24, total gas field cap2^32-1, each block dimension limited separately; current spec text not automatically exact historical client implementation."},
+    {"url": "https://github.com/foundry-rs/foundry/issues/17428", "finding": "Exact pinned Anvil build can estimate21000 for new-account native transfer though remote cost includes account-creation state gas."},
+    {"url": "https://github.com/foundry-rs/foundry/pull/17432", "finding": "Later upstream fix changes plain-transfer estimator and local Amsterdam parameter initialization. Not imported or used to repin tools."},
+    {"url": "https://github.com/foundry-rs/foundry/blob/51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f/crates/anvil/src/eth/api.rs#L248-L285", "finding": "Local gasPrice is current basefee plus minimum1gwei suggested tip by default. First failed run preserved; source fee guard correctly stopped before bootstrap."},
+    {"url": "https://raw.githubusercontent.com/ethereum/go-ethereum/v1.17.7/internal/ethapi/override/override.go", "finding": "State overrides are finalized as hypothetical preceding state; full state replaces storage, stateDiff selectively patches. Block overrides number/time are read-only execution context, not mined remote blocks."}
+  ],
+  "interpretation": "Budget uses actual remote RPC estimates and padded eth_call on explicit hypothetical fork prestate/time. Local estimates/receipts remain separate simulation measurements; no txpool/inclusion/finality/real-time acceptance claim.",
+  "limitsChecked": ["ceil20percent headroom retained", "padded gas <= actual anchor block limit and local pending block limit", "padded declared gas <=4294967295", "remote padded eth_call success under provider execution/reservoir rules"],
+  "notProven": ["future block spare capacity", "independent provider consensus", "mempool admission", "actual inclusion or spent gas", "live funding or signature authorization"]
+}

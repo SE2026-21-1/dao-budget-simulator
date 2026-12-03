@@ -1,0 +1,178 @@
+{
+  "format": "dao-budget-sc10-human-funding-signing-review-v1",
+  "status": "REVIEW_REQUIRED_NOT_AUTHORIZED",
+  "source": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "accountsRawSha256": "edfcd6e5de9d3368fd5e07190b4f47639829656e329da4e03fe604df19a9c87d",
+  "successfulRun": "run-20261203T153531260Z",
+  "simulationSource": "17bootstrap+7demo executed on owned fork; remote hypothetical override estimates, not actual deployment",
+  "realObservation": {
+    "observedAt": "2026-12-03T15:39:11.400Z",
+    "tip": "12263893",
+    "anchor": {
+      "number": "0xbb21d3",
+      "decimal": "12263891",
+      "hash": "0x5c202f8db38c68db6d65c1007ea26b1530342199b1a0a78f58b35c9420b57eba",
+      "timestamp": "1796312316",
+      "gasLimit": "200000000"
+    },
+    "gasPriceWei": "245",
+    "measurements": [
+      {
+        "role": "deployer",
+        "address": "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569",
+        "balanceWei": "50000000000000000",
+        "latestNonce": "0",
+        "pendingNonce": "0",
+        "code": "0x"
+      },
+      {
+        "role": "funding",
+        "address": "0x3d5078911c9Ae8e547499F6e288260F8765C797F",
+        "balanceWei": "0",
+        "latestNonce": "0",
+        "pendingNonce": "0",
+        "code": "0x"
+      },
+      {
+        "role": "A",
+        "address": "0x0E0c689Ee084a070dB5159e2c0767b83e3f88b08",
+        "balanceWei": "0",
+        "latestNonce": "0",
+        "pendingNonce": "0",
+        "code": "0x"
+      },
+      {
+        "role": "B",
+        "address": "0x68C2050c27540AA9527bfaF99284C987B1df5332",
+        "balanceWei": "0",
+        "latestNonce": "0",
+        "pendingNonce": "0",
+        "code": "0x"
+      },
+      {
+        "role": "C",
+        "address": "0xF5e7EfcE7bb736c16b838cB80603751Eb84426AD",
+        "balanceWei": "0",
+        "latestNonce": "0",
+        "pendingNonce": "0",
+        "code": "0x"
+      },
+      {
+        "role": "D",
+        "address": "0x3502b790a92bd3e2F473466a51e2D60360b7fe12",
+        "balanceWei": "0",
+        "latestNonce": "0",
+        "pendingNonce": "0",
+        "code": "0x"
+      },
+      {
+        "role": "caller",
+        "address": "0x1d00c05a2B6418cf99B728431e9EDfb405F29283",
+        "balanceWei": "0",
+        "latestNonce": "0",
+        "pendingNonce": "0",
+        "code": "0x"
+      },
+      {
+        "role": "recipient",
+        "address": "0x8388AecB12F01862Df208F424f781d276927cb2F",
+        "balanceWei": "0",
+        "latestNonce": "0",
+        "pendingNonce": "0",
+        "code": "0x"
+      },
+      {
+        "role": "outsider",
+        "address": "0x07032517510d2287830113311dcbaC17fD0d7Fd0",
+        "balanceWei": "0",
+        "latestNonce": "0",
+        "pendingNonce": "0",
+        "code": "0x"
+      }
+    ]
+  },
+  "feeProposal": {
+    "quoteWei": "245",
+    "feeCapWei": "1000000000",
+    "policy": "max(1gwei historical planning floor,2x observed before/after quote); proposal only, not spend authority",
+    "quoteObservedAt": "2026-12-03T15:39:11.400Z",
+    "quoteExpiresAt": "2026-12-03T15:44:11.400Z",
+    "refreshRequiredBeforeFundingSigning": true
+  },
+  "phaseGasBudget": {
+    "bootstrapPaddedGas": "73595884",
+    "bootstrapCostWeiAtCap": "73595884000000000",
+    "demoPaddedGas": "2190731",
+    "demoCostWeiAtCap": "2190731000000000",
+    "nativeFundingPaddedGas": "1493220",
+    "nativeFundingGasWeiAtCap": "1493220000000000",
+    "totalGasWeiAtCap": "77279835000000000",
+    "totalGasWeiAtLastQuote": "18933559575",
+    "note": "At-quote cost is arithmetic, not future guarantee. Cap-reserve deficit is not a claim that current-quote cost exceeds0.05ETH."
+  },
+  "fundingScenario": {
+    "nativeFunderProposed": "deployer",
+    "orderedTransferProposal": "funding-unsigned-proposal.json",
+    "outgoingTransferCount": 6,
+    "deployerGrossReserveNeedWei": "77279835000000000",
+    "deployerExistingBalanceWei": "50000000000000000",
+    "deployerTopupDeficitAtCapWei": "27279835000000000",
+    "incomingTopupCount": "UNKNOWN; faucet/source not committed, any incoming topup does not change deployer nonce",
+    "incomingTopupGasCostWei": null,
+    "fundingValueWei": "4077506000000000",
+    "noDoubleCounting": "Funding values redistribute the other senders gas reserves; do not add them again to total economic gas budget"
+  },
+  "createPlan": [
+    {
+      "contract": "GOV",
+      "creationNonce": "6",
+      "address": "0x6319B44043aC4a3B57E679B69B0Ff0132e08E53f",
+      "classification": "OBSERVED_ON_OWNED_FORK_CONDITIONAL_PREDICTION_ONLY_FOR_LIVE_SCENARIO"
+    },
+    {
+      "contract": "BUD",
+      "creationNonce": "7",
+      "address": "0xB8b9a152081c00c86B291EABEfE937EB93ae693B",
+      "classification": "OBSERVED_ON_OWNED_FORK_CONDITIONAL_PREDICTION_ONLY_FOR_LIVE_SCENARIO"
+    },
+    {
+      "contract": "Treasury",
+      "creationNonce": "8",
+      "address": "0xe4FD9999462956C2141f1dF5b05a33b1E280DB16",
+      "classification": "OBSERVED_ON_OWNED_FORK_CONDITIONAL_PREDICTION_ONLY_FOR_LIVE_SCENARIO"
+    },
+    {
+      "contract": "Timelock",
+      "creationNonce": "9",
+      "address": "0xF883dC6c2878a6f789cBcb2dB6FE2dE9E52990E0",
+      "classification": "OBSERVED_ON_OWNED_FORK_CONDITIONAL_PREDICTION_ONLY_FOR_LIVE_SCENARIO"
+    },
+    {
+      "contract": "Governor",
+      "creationNonce": "10",
+      "address": "0x3D8A2ed0046cc83e6Fe2334aD50f65C5d3cf0739",
+      "classification": "OBSERVED_ON_OWNED_FORK_CONDITIONAL_PREDICTION_ONLY_FOR_LIVE_SCENARIO"
+    }
+  ],
+  "proposalCandidates": "run-20261203T153531260Z/proposal-candidates.json",
+  "exactContextChangeRequiresReestimate": true,
+  "humanDecisions": {
+    "fundingScenario": "PENDING",
+    "exactTransferValuesAndSequence": "PENDING",
+    "numericFeeCap": "PENDING",
+    "perSenderAndCumulativeBudget": "PENDING",
+    "exactRequestIdsDescriptionsActions": "PENDING",
+    "incomingFunderSource": "PENDING",
+    "offMachineBackup": "PENDING",
+    "exclusiveUse": "PENDING",
+    "fundingAuthority": "NOT_GRANTED",
+    "signingDeploymentBroadcastAuthority": "NOT_GRANTED"
+  },
+  "localBackup": "BACKUP_VERIFIED_HUMAN_REPORTED",
+  "laterGrantMustBind": [
+    "exact source/map/chain/RPC/K2",
+    "chosen nonce/funding scenario and exact proposal context",
+    "validity/fee caps/cumulative and per-sender caps",
+    "custodian/exclusive-use and durable journal/fail-stop/no-blind-resend rules"
+  ]
+}

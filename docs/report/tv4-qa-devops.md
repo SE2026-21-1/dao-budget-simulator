@@ -69,6 +69,30 @@ Hai private frontends: [16loaded-Inter full-title checks](https://github.com/SE2
 
 ## #20 — public packet và human handoff
 
+### Hiện hành — full simulation, budget proposal chưa quyền chi tiền
+
+[Full owned-fork packet](../evidence/sc10-full-fork-budget-20261203/README.md):
+17bootstrap+7demo thực hiện tuần tự, unchanged role/history/receipt K2+tip audits
+PASS; Executed700/200 chi1000BUD còn9000, Defeated100/200. Đây là simulation với
+local impersonation/mining/time travel; không actual Sepolia deployment/acceptance.
+Remote reads/explicit hypothetical state+time estimates tách khỏi fork receipts;
+no remote mutation, no private/signer access; owned PID/socket/data đã cleanup.
+
+Sourcee17/mapSHA256edfcd6e5…9c87d không đổi. ForkH12263874, real post-observation
+15:39:11UTC/H12263891: deployer0.05ETH,8role0wei,9nonce0/0. Quote245wei/gas,
+cap **đề xuất1gwei**.24campaign padded reserve0.075786615ETH +6native fees
+0.00149322 =0.077279835ETH; selected proposed deployer-funder reserve deficit
+0.027279835ETH. Không phải actual cost tại current quote, không campaign-funded proof.
+6prefunds nonce0–5 ⇒ CREATE6–10; old predictions0–4 không dùng trong scenario này.
+
+Failed source fee-cap guard run được giữ, không nâng cap/assertions để xanh;
+Anvil native21000 không thay remote207391. Quote TTL5phút15:44:11UTC đã expired,
+human phải review exact proposal contexts, funding order/values, numeric budgets,
+freshness/authority và off-machine backup/exclusive-use cònPENDING. Local backup
+chỉ BACKUP_VERIFIED human-reported. #20 OPEN/BLOCKED, không merge/release/deploy.
+Các snapshot first-GOV/09:29 bên dưới giữ lịch sử, không current authorization.
+
+
 ### Hiện hành — bounded GOV preflight10:06UTC
 
 [Current source/map/raw evidence](../evidence/sc10-first-gov-preflight-20261203/README.md):

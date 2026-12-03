@@ -38,7 +38,7 @@ function dialog() {
 }
 
 function pointer(element: Element, type: string, pointerType = "mouse", relatedTarget: EventTarget | null = null) {
-  element.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType, relatedTarget }));
+  element.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType, relatedTarget, movementX: type === "pointermove" ? 1 : 0 }));
 }
 
 function key(element: Element, value: string, shiftKey = false) {
@@ -54,6 +54,7 @@ it("opens a body portal on hover with the localized, unrounded exact amount", as
   expect(trigger.getAttribute("aria-haspopup")).toBe("dialog");
   expect(trigger.getAttribute("aria-expanded")).toBe("false");
   await act(async () => pointer(trigger, "pointerover", "mouse", document.body));
+  await act(async () => pointer(trigger, "pointermove"));
   const panel = dialog()!;
   expect(panel.parentElement).toBe(document.body);
   expect(container.contains(panel)).toBe(false);
@@ -83,6 +84,31 @@ it("opens on focus, lets the keyboard reach copy, and restores focus on Escape",
   expect(dialog()).toBeNull();
 });
 
+it("ignores stationary hover after Copy and Escape, but accepts the next intentional interaction", async () => {
+  await act(async () => root.render(<>
+    <TokenAmount rawAmount="1234567890123456789" />
+    <TokenAmount rawAmount="1" />
+  </>));
+  const [first, next] = container.querySelectorAll<HTMLSpanElement>(".token-amount");
+  await act(async () => first.focus());
+  await act(async () => key(first, "Tab"));
+  const copy = dialog()!.querySelector<HTMLButtonElement>("button")!;
+  await act(async () => copy.click());
+  expect(writeText).toHaveBeenCalledExactlyOnceWith("1.234567890123456789");
+  await act(async () => key(copy, "Escape"));
+  expect(document.activeElement).toBe(first);
+  await act(async () => {
+    pointer(next, "pointerover", "mouse", copy);
+    next.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerType: "mouse", movementX: 0, movementY: 0 }));
+  });
+  expect(dialog()).toBeNull();
+  await act(async () => pointer(next, "pointermove"));
+  expect(dialog()!.textContent).toContain("0,000000000000000001 BUD");
+  await act(async () => key(first, "Escape"));
+  await act(async () => next.focus());
+  expect(dialog()).not.toBeNull();
+});
+
 it("toggles on touch taps even when the first tap also focuses the trigger", async () => {
   const trigger = await renderAmount();
   await act(async () => pointer(trigger, "pointerover", "touch", document.body));
@@ -106,6 +132,7 @@ it("keeps the portal open across the pointer gap so its copy button can be used"
   vi.useFakeTimers();
   const trigger = await renderAmount();
   await act(async () => pointer(trigger, "pointerover", "mouse", document.body));
+  await act(async () => pointer(trigger, "pointermove"));
   const panel = dialog()!;
   await act(async () => {
     pointer(trigger, "pointerout", "mouse", document.body);
@@ -190,6 +217,7 @@ it("cleans up a pending hover-close timer when unmounted", async () => {
   vi.useFakeTimers();
   const trigger = await renderAmount();
   await act(async () => pointer(trigger, "pointerover", "mouse", document.body));
+  await act(async () => pointer(trigger, "pointermove"));
   await act(async () => pointer(trigger, "pointerout", "mouse", document.body));
   expect(vi.getTimerCount()).toBeGreaterThan(0);
   await act(async () => root.render(null));

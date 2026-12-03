@@ -76,6 +76,10 @@ Nạp BUD và self-delegate chỉ báo thành công khi receipt khớp token/tà
 gửi và có Transfer đúng người nhận/số tiền hoặc DelegateChanged đúng delegatee;
 hash đã mined nhưng thiếu/sai sự kiện vẫn được giữ và hiển thị lỗi.
 
+Popup số tiền mở bằng chuyển động chuột/bút trên giá trị, focus bàn phím hoặc
+nhấn/chạm có chủ đích. Escape đóng popup và trả focus từ nút sao chép về giá trị;
+portal biến mất dưới con trỏ đứng yên không tự mở giá trị bên cạnh.
+
 ### Menu tài khoản và ngắt kết nối
 
 Nút địa chỉ trên thanh điều hướng mở menu tài khoản: sao chép địa chỉ đầy đủ,
@@ -118,6 +122,20 @@ npm --prefix frontend test
 npm --prefix frontend run lint
 npm --prefix frontend run build
 ```
+
+Regression số tiền chạy Chromium thật trên fixture, không cần ví/RPC/DB:
+
+```sh
+# Dùng cùng browser driver ngoài repository như QA07, không đổi lockfile.
+QA07_PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs \
+  node scripts/check_token_amount_browser.mjs --output /tmp/amount-browser-new
+```
+
+Chạy từ root với Node 24.15.0 sau `npm --prefix frontend ci`; thư mục output phải
+chưa tồn tại. `QA07_CHROME_BIN` chọn Chrome nếu không ở `/usr/bin/google-chrome`.
+Bao phủ Copy → Escape dưới con trỏ cùng tọa độ tại 390/1366px, hover mở lại,
+focus/Tab, click ngoài, chạm và clipboard. Clipboard thành công được đọc lại từ
+trình duyệt; nhánh từ chối được mock rõ ràng, không phải kiểm quyền clipboard OS.
 
 Các regression bao phủ API/snapshot, phiên ví, repeated/stale wallet events,
 preflight/receipt và runtime config. Test live trong `src/data/api.live.test.ts`

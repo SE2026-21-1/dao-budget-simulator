@@ -27,7 +27,11 @@ export default function TokenAmount({ rawAmount, symbol = "BUD", decimals = 18 }
   const openOnPointerDown = useRef<boolean | null>(null);
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({ left: 16, top: 16 });
-  const [copyStatus, setCopyStatus] = useState<"idle" | "success" | "error">("idle");
+  const copyRequest = useRef(0);
+  const [copyResult, setCopyResult] = useState<{ amounts: typeof amounts; status: "success" | "error" } | null>(null);
+  const copyStatus = copyResult?.amounts === amounts ? copyResult.status : "idle";
+
+  useEffect(() => () => { copyRequest.current++; }, [amounts]);
 
   function cancelClose() {
     window.clearTimeout(closeTimer.current);
@@ -43,7 +47,8 @@ export default function TokenAmount({ rawAmount, symbol = "BUD", decimals = 18 }
     cancelClose();
     pointerInside.current = false;
     setOpen(false);
-    setCopyStatus("idle");
+    copyRequest.current++;
+    setCopyResult(null);
   }
 
   function scheduleClose() {
@@ -53,8 +58,7 @@ export default function TokenAmount({ rawAmount, symbol = "BUD", decimals = 18 }
       closeTimer.current = undefined;
       const focused = document.activeElement;
       if (!pointerInside.current && !trigger.current?.contains(focused) && !popover.current?.contains(focused)) {
-        setOpen(false);
-        setCopyStatus("idle");
+        dismiss();
       }
     }, 180);
   }
@@ -112,11 +116,13 @@ export default function TokenAmount({ rawAmount, symbol = "BUD", decimals = 18 }
   }, [open]);
 
   async function copy() {
+    const current = ++copyRequest.current;
+    setCopyResult(null);
     try {
       await navigator.clipboard.writeText(amounts.canonical);
-      setCopyStatus("success");
+      if (current === copyRequest.current) setCopyResult({ amounts, status: "success" });
     } catch {
-      setCopyStatus("error");
+      if (current === copyRequest.current) setCopyResult({ amounts, status: "error" });
     }
   }
 

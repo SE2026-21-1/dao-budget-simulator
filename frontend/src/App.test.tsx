@@ -137,11 +137,12 @@ it("opens read-only API docs after the simulator tab without endpoint requests o
   await act(async () => root.render(<App />));
   const nav = container.querySelector("#primary-navigation")!;
   expect([...nav.querySelectorAll("a")].map((link) => link.getAttribute("href"))).toEqual([
-    "/", "/proposals", "/proposals/new", "/treasury", "/governance", "/api-docs",
+    "/", "/proposals", "/proposals/new", "/treasury", "/governance", "/what-if", "/api-docs",
   ]);
   const link = nav.querySelector<HTMLAnchorElement>('a[href="/api-docs"]')!;
   expect(link.previousElementSibling?.textContent).toContain("Mô phỏng");
-  expect(link.previousElementSibling?.textContent).toContain("Sắp có");
+  expect(link.previousElementSibling?.getAttribute("href")).toBe("/what-if");
+  expect(link.previousElementSibling?.textContent).not.toContain("Sắp có");
   expect(link.textContent).not.toContain("Sắp có");
   const menu = container.querySelector<HTMLButtonElement>('button[aria-controls="primary-navigation"]')!;
   await act(async () => menu.click());
@@ -190,6 +191,60 @@ it("supports a direct API docs route without deployment or transaction-network w
   expect(session.send).not.toHaveBeenCalled();
 });
 
+it("opens What-if through the mobile menu with active navigation and no API or wallet requests", async () => {
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  session.apiBaseUrl = "https://api.example.test";
+  await act(async () => root.render(<App />));
+  const menu = container.querySelector<HTMLButtonElement>('button[aria-controls="primary-navigation"]')!;
+  await act(async () => menu.click());
+  await navigate("/what-if");
+  const link = container.querySelector<HTMLAnchorElement>('#primary-navigation a[href="/what-if"]')!;
+  expect(window.location.pathname).toBe("/what-if");
+  expect(link.getAttribute("aria-current")).toBe("page");
+  expect(link.classList.contains("active")).toBe(true);
+  expect(link.querySelector(".nav-icon path")?.getAttribute("d")).toBe("M4 19V9M10 19V4M16 19v-6M22 19V7");
+  expect(menu.getAttribute("aria-expanded")).toBe("false");
+  expect(document.activeElement).toBe(menu);
+  expect(container.querySelector("#main-content h1")).not.toBeNull();
+  expect(container.querySelector("#main-content h1")?.textContent).not.toBe("Không tìm thấy trang");
+  expect(container.querySelector(".demo-banner")?.textContent).toBe("Mô phỏng giả định — Không thay đổi trạng thái blockchain, không yêu cầu kết nối ví.");
+  expect(container.querySelector(".app-status-sidebar")).toBeNull();
+  expect(container.querySelector(".wallet-panel")).toBeNull();
+  expect(container.querySelector("#main-content > .notice")).toBeNull();
+  await act(async () => menu.click());
+  await act(async () => container.querySelector("#primary-navigation")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+  expect(menu.getAttribute("aria-expanded")).toBe("false");
+  expect(document.activeElement).toBe(menu);
+  expect(fetch).not.toHaveBeenCalled();
+  expect(session.connect).not.toHaveBeenCalled();
+  expect(session.discover).not.toHaveBeenCalled();
+  expect(session.send).not.toHaveBeenCalled();
+});
+
+it.each([false, true])("supports direct What-if with transaction warnings hidden (deployment: %s)", async (configured) => {
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  session.apiBaseUrl = "https://api.example.test";
+  session.account = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+  session.chainId = 1;
+  session.deployment = configured ? { chainId: 31337, govToken: session.token, chain: { name: "Configured test network" } } : null;
+  await act(async () => {
+    window.history.replaceState(null, "", "/what-if");
+    root.render(<App />);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
+  expect(container.querySelector('#primary-navigation a[aria-current="page"]')?.getAttribute("href")).toBe("/what-if");
+  expect(container.querySelector(".demo-banner")?.textContent).toBe("Mô phỏng giả định — Không thay đổi trạng thái blockchain, không yêu cầu kết nối ví.");
+  expect(container.querySelector("#main-content > .notice")).toBeNull();
+  expect(container.querySelector(".app-status-sidebar")).toBeNull();
+  expect(container.querySelector(".wallet-panel")).toBeNull();
+  expect(fetch).not.toHaveBeenCalled();
+  expect(session.connect).not.toHaveBeenCalled();
+  expect(session.discover).not.toHaveBeenCalled();
+  expect(session.send).not.toHaveBeenCalled();
+});
+
 it("opens account management at the real focusable Governance section without duplicating account or GOV state", async () => {
   await act(async () => {
     session.account = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
@@ -221,7 +276,7 @@ it("opens account management at the real focusable Governance section without du
   expect(session.disconnect).not.toHaveBeenCalled();
 });
 
-it.each(["/", "/proposals", "/governance", "/api-docs"])("announces wallet errors and disconnect notices in the global notification surface on %s", async (route) => {
+it.each(["/", "/proposals", "/governance", "/what-if", "/api-docs"])("announces wallet errors and disconnect notices in the global notification surface on %s", async (route) => {
   session.error = "Không kết nối được ví.";
   session.notice = "Đã ngắt kết nối trên trang. Thao tác này không hủy yêu cầu ký đang chờ trong ví.";
   await act(async () => root.render(<App />));
@@ -250,7 +305,7 @@ it("retains self-delegate signing, hash, duplicate guard and verified completion
   expect(session.send).toHaveBeenCalledWith(expect.objectContaining({ send: expect.any(Function) }), "delegate", [session.account]);
   expect(container.textContent).toContain("Đang chờ ký trong ví");
   expect(session.waitForReceipt).not.toHaveBeenCalled();
-  await navigate("/proposals");
+  await navigate("/what-if");
   expect(container.querySelector(".wallet-panel")).toBeNull();
   expect(container.querySelector(".wallet-feedback .transaction-status")?.textContent).toContain("Đang chờ ký trong ví");
   await navigate("/governance");
@@ -367,7 +422,7 @@ it("announces a delegation rejection off-route and returns to the same accessibl
   await act(async () => root.render(<App />));
   await navigate("/governance");
   await act(async () => delegateButton().click());
-  await navigate("/proposals");
+  await navigate("/what-if");
   await act(async () => signing.reject(new Error("Mock wallet signature rejected")));
   expect(container.querySelector(".wallet-feedback .transaction-status--error")?.textContent).toContain("Mock wallet signature rejected");
   expect(container.querySelector(".wallet-panel")).toBeNull();

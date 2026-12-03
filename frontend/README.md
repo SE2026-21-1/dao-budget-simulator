@@ -3,11 +3,15 @@
 Giao diện React/TypeScript/Vite đọc fixture BE01 hoặc API live theo deployment,
 kèm giao dịch ví EVM và kiểm tra receipt. Fixture không phải bằng chứng E2E on-chain.
 
+Nhánh What-if là bản nháp phụ thuộc SDK TV1/PR62, chưa phải xác nhận sẵn sàng
+production hoặc chấp thuận đọc dữ liệu chain trực tiếp.
+
 ## Chạy local
 
 Dùng Node.js **24.15.0** và npm đi kèm. Từ thư mục gốc repository:
 
 ```sh
+npm ci --omit=dev --ignore-scripts
 npm --prefix frontend ci
 npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
@@ -15,6 +19,8 @@ npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173 --strictPort
 Mặc định không cần PostgreSQL/RPC/ví: `VITE_API_BASE_URL` trống chọn fixture
 ở `../fixtures/api/`. `VITE_DATA_SOURCE=fixture` bỏ qua cả cấu hình deployment cũ.
 Chỉ trong Vite dev, `?fixture=error` mô phỏng lỗi tải fixture để kiểm tra nút thử lại.
+Lệnh cài ở root cung cấp `ethers` cho mã nguồn SDK nằm ngoài `frontend/`;
+chỉ cài dependency frontend là chưa đủ cho What-if.
 
 Để đọc API thật, tạo `frontend/.env.local` theo `.env.example`, điền
 `VITE_API_BASE_URL`, `VITE_CHAIN_ID`, `VITE_DEPLOYMENT_ID` từ deployment đã đăng ký
@@ -40,6 +46,7 @@ unforked chain 31337 còn rỗng. Manifest này chưa tự đăng ký metadata A
 | `/proposals/new` | Tạo đề xuất Treasury với kiểm tra deployment và receipt. |
 | `/treasury` | Số dư/dòng tiền cùng snapshot và chuyển BUD khi có ví hợp lệ. |
 | `/governance` | GOV balance, quyền biểu quyết và ủy quyền. |
+| `/what-if` | Mô phỏng ngân quỹ giả định cục bộ bằng SDK TV1, không API/RPC/ký ví. |
 | `/api-docs` | Tài liệu API chỉ đọc từ đặc tả OpenAPI đi kèm frontend. |
 
 Tổng quan giữ KPI, đề xuất gần đây và phân bố đủ bảy trạng thái Governor tại cùng
@@ -53,6 +60,33 @@ khi tải frontend và tải xuống đặc tả OpenAPI JSON. Trang không gọ
 API, không chạy thử request và không yêu cầu kết nối ví; trạng thái sẵn sàng
 của backend chưa được xác minh. Backend vẫn phục vụ Swagger tại `/docs/`
 (`/docs` chuyển hướng đến đó) và đặc tả tại `/openapi.json` khi có kết nối.
+
+### What-if và hợp đồng nguồn SDK
+
+What-if nhập trực tiếp từ `simulator/index.ts` của repository; không có bản sao
+engine hoặc package SDK npm riêng. SDK dùng `ethers` từ dependency root, Vite
+bundle cùng nguồn này cho trình duyệt. Giữ nguyên compiler guards TypeScript.
+Consumer contract tham chiếu:
+`docs/evidence/tv1-pr62-remediation-review-20261201/consumer-contract.md`
+tại commit `6a9cad`.
+
+Số dư, đề xuất, trạng thái Request ID đã trả và điều kiện thực thi là giả định
+người dùng cung cấp; thứ tự, top-up và retry là các bước tường minh. SDK quyết
+định toàn bộ kết quả từng bước, tổng hợp đề xuất và chênh lệch so sánh. Thất bại
+từng lần thử khác với đề xuất chưa từng thành công; không suy ra quyền thực thi
+Governor, Timelock hoặc giao dịch thật từ kết quả này.
+
+Đầu vào BUD là chuỗi thập phân chính xác, chuyển bằng `parseBUD` sang bigint
+18 chữ số thập phân. Không dùng Number cho số tiền. `formatBUD` chỉ nhận uint256
+không âm; tổng tích lũy có thể vượt uint256 và delta có dấu được hiển thị chính
+xác riêng. JSON SDK dùng chuỗi số nguyên base unit, không phải số BUD thập phân.
+Trang không gọi API/RPC, không kết nối ví và không thay đổi blockchain; thông
+báo ví toàn cục vẫn được giữ khi người dùng chuyển từ route giao dịch.
+
+Adapter `simulator/snapshot.ts` là opt-in riêng, không được route này gọi.
+Đọc pinned-chain cần endpoint/deployment được cho phép, runtime hash tin cậy
+độc lập, chính sách xác nhận/độ cũ và xử lý timeout/abort; không tự chuyển sang
+latest hoặc fixture khi lỗi. Chấp thuận production/live vẫn thuộc nhóm phụ trách.
 
 Chỉ Tổng quan có sidebar Trạng thái hệ thống. Các route khác dùng toàn bộ chiều
 rộng shell; form tạo đề xuất được căn giữa, giới hạn 960px. Snapshot có hai kiểu
@@ -138,6 +172,12 @@ Thiếu script runtime thì frontend dừng, không quay về fixture. File tron
 `public/runtime-config.js` chỉ là route rỗng cho Vite local, không phải cấu hình
 triển khai. Host production phải phục vụ asset thật và rewrite các route UI
 khác về `index.html`.
+
+Build Docker từ context gốc repository bằng `deploy/Dockerfile.frontend`.
+Build stage cài dependency production root và dependency frontend, dùng cùng
+nguồn `simulator/*.ts` cùng ABI phụ thuộc từ `shared/abi/`; `.dockerignore`
+chỉ cho phép closure này, không gửi cấu hình runtime hoặc bí mật vào build.
+Không cần build SDK riêng hay sao chép SDK vào frontend.
 
 ```sh
 npm --prefix frontend test

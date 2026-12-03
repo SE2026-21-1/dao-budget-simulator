@@ -13,6 +13,7 @@ import ApiHealth from "./components/ApiHealth";
 import TreasuryPage from "./pages/TreasuryPage";
 import GovernancePage from "./pages/GovernancePage";
 import ApiDocsPage from "./pages/ApiDocsPage";
+import WhatIfPage from "./pages/WhatIfPage";
 import daoLogo from "./assets/dao-logo.png";
 
 const navigation = [
@@ -21,6 +22,7 @@ const navigation = [
   { to: "/proposals/new", label: "Tạo đề xuất", end: true, icon: "M12 5v14M5 12h14" },
   { to: "/treasury", label: "Ngân quỹ", end: true, icon: "M5 5h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM3 8V5l13-3v3M21 11h-6v5h6" },
   { to: "/governance", label: "Quản trị", end: true, icon: "M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11zM9 12l2 2 4-4" },
+  { to: "/what-if", label: "Mô phỏng", end: true, icon: "M4 19V9M10 19V4M16 19v-6M22 19V7" },
 ];
 
 function AppContent() {
@@ -29,6 +31,7 @@ function AppContent() {
   const location = useLocation();
   const isDashboard = location.pathname === "/";
   const isApiDocs = location.pathname === "/api-docs";
+  const isWhatIf = location.pathname === "/what-if";
   const [menuOpen, setMenuOpen] = useState(false);
   const noticeSession = useMemo(() => ({ message: wallet.notice }), [wallet.notice]);
   const [dismissedNotice, setDismissedNotice] = useState<typeof noticeSession | null>(null);
@@ -80,7 +83,6 @@ function AppContent() {
               `editorial-topbar__tab nav${to === "/proposals/new" ? " nav-create-link" : ""} ${isActive ? "editorial-topbar__tab--active active" : ""}`
             }><svg className="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>{label}</NavLink>
           ))}
-          <span className="editorial-topbar__coming-soon nav"><svg className="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M4 19V9M10 19V4M16 19v-6M22 19V7" /></svg>Mô phỏng <span className="coming-soon-badge soon">Sắp có</span></span>
           <NavLink to="/api-docs" end onClick={() => {
             setMenuOpen(false);
             if (menuOpen) menuButton.current?.focus();
@@ -108,15 +110,15 @@ function AppContent() {
         <main className="editorial-main-content shell" id="main-content" tabIndex={-1}>
           <div className="demo-banner warning" role="note">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7h.01" /></svg>
-            <span><strong>{isApiDocs ? "Tài liệu API" : apiBaseUrl ? "Dữ liệu API" : "Dữ liệu mô phỏng"}</strong>{" \u00a0·\u00a0 "}
+            {isWhatIf ? <span>Mô phỏng giả định — Không thay đổi trạng thái blockchain, không yêu cầu kết nối ví.</span> : <span><strong>{isApiDocs ? "Tài liệu API" : apiBaseUrl ? "Dữ liệu API" : "Dữ liệu mô phỏng"}</strong>{" \u00a0·\u00a0 "}
             {isApiDocs
               ? "Chỉ đọc, có thể xem ngoại tuyến. Chưa xác minh trạng thái sẵn sàng của backend."
               : apiBaseUrl
                 ? configurationError ?? (deployment ? "Đang đọc API TV2 theo deployment đã cấu hình." : "Đang đọc API TV2; cấu hình RPC và địa chỉ contract để bật giao dịch ví.")
-                : "Giao dịch với dữ liệu mô phỏng bị khóa."}</span>
+                : "Giao dịch với dữ liệu mô phỏng bị khóa."}</span>}
           </div>
-          {!isApiDocs && wallet.account && deployment && wallet.chainId !== deployment.chainId && <p className="notice" role="alert">Ví đang ở sai mạng. Chuyển sang {deployment.chain.name} trong <NavLink to="/governance#wallet-panel">Quản lý ví</NavLink> trước khi gửi giao dịch.</p>}
-          {!isDashboard && !isApiDocs && location.pathname !== "/governance" && !deployment && <p className="notice" role="status">Chưa cấu hình deployment; giao dịch on-chain chưa khả dụng.</p>}
+          {!isApiDocs && !isWhatIf && wallet.account && deployment && wallet.chainId !== deployment.chainId && <p className="notice" role="alert">Ví đang ở sai mạng. Chuyển sang {deployment.chain.name} trong <NavLink to="/governance#wallet-panel">Quản lý ví</NavLink> trước khi gửi giao dịch.</p>}
+          {!isDashboard && !isApiDocs && !isWhatIf && location.pathname !== "/governance" && !deployment && <p className="notice" role="status">Chưa cấu hình deployment; giao dịch on-chain chưa khả dụng.</p>}
           <div ref={layout} className={`app-route-layout${isDashboard ? " app-route-layout--dashboard dashboard" : ""}`}>
           <div className="app-route-content">
           <Routes>
@@ -125,6 +127,7 @@ function AppContent() {
             <Route path="/proposals/new" element={<CreateProposalPage />} />
             <Route path="/treasury" element={<TreasuryPage />} />
             <Route path="/governance" element={<GovernancePage transaction={delegation} />} />
+            <Route path="/what-if" element={<WhatIfPage />} />
             <Route path="/api-docs" element={<ApiDocsPage />} />
             <Route path="/proposals/:id" element={<ProposalDetailPage />} />
             <Route path="*" element={<div className="panel"><h1>Không tìm thấy trang</h1><p>Đường dẫn này không tồn tại.</p><NavLink to="/">Về tổng quan</NavLink></div>} />

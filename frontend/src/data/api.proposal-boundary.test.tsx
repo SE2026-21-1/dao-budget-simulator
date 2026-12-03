@@ -18,7 +18,8 @@ vi.mock("../chain/config", () => ({
 }));
 
 const context = { ...page.context, deploymentId: "proposal-boundary", dataKind: "chain" };
-const proposal = page.data[0];
+// Replay a schema-shaped chain DTO with the fixture’s existing synthetic event coordinates.
+const proposal = { ...page.data[0], stateSource: "contract" };
 const uint256Overflow = (1n << 256n).toString();
 const operation = {
   operationId: proposal.requestId, queuedAt: "1792300400", eta: "1792300500",
@@ -91,6 +92,31 @@ const invalidFields: [string, Record<string, unknown>][] = [
   ["unexpected rendered transaction field", { transactions: { ...proposal.transactions, extra: {} } }],
 ];
 
+const provenanceCases: [string, Record<string, unknown>][] = [
+  ["missing stateSource and created", { stateSource: undefined, created: undefined }],
+  ["missing stateSource", { stateSource: undefined }],
+  ["null stateSource", { stateSource: null }],
+  ["object stateSource", { stateSource: {} }],
+  ["synthetic stateSource in an API response", { stateSource: "synthetic" }],
+  ["missing created", { created: undefined }],
+  ["null created", { created: null }],
+  ["array created", { created: [] }],
+  ["extra created property", { created: { ...proposal.created, unexpected: true } }],
+  ...(["blockNumber", "transactionIndex", "logIndex"] as const).flatMap((field): [string, Record<string, unknown>][] => [
+    [`missing created.${field}`, { created: { ...proposal.created, [field]: undefined } }],
+    [`numeric created.${field}`, { created: { ...proposal.created, [field]: 1 } }],
+    [`noncanonical created.${field}`, { created: { ...proposal.created, [field]: "01" } }],
+    [`negative created.${field}`, { created: { ...proposal.created, [field]: "-1" } }],
+  ]),
+  ...(["blockHash", "transactionHash"] as const).flatMap((field): [string, Record<string, unknown>][] => [
+    [`missing created.${field}`, { created: { ...proposal.created, [field]: undefined } }],
+    [`malformed created.${field}`, { created: { ...proposal.created, [field]: "0x1234" } }],
+  ]),
+  ["missing transactions.created", { transactions: { ...proposal.transactions, created: undefined } }],
+  ["null transactions.created", { transactions: { ...proposal.transactions, created: null } }],
+  ["malformed transactions.created", { transactions: { ...proposal.transactions, created: "0x1234" } }],
+];
+
 function response(data: unknown, list = true) {
   return new Response(JSON.stringify({ context, data: list ? [data] : data,
     ...(list ? { pagination: { totalCount: 1, nextCursor: null } } : {}) }),
@@ -123,6 +149,31 @@ async function retry(label = "Thử lại") {
   await act(async () => button!.click());
 }
 
+describe.each([
+  { endpoint: "list", list: true, load: () => loadProposals() },
+  { endpoint: "detail", list: false, load: () => loadProposalDetail(proposal.proposalId, context) },
+])("F70-TV3-03 chain provenance at $endpoint", ({ list, load }) => {
+  it.each(provenanceCases)("rejects %s", async (_name, patch) => {
+    vi.stubGlobal("fetch", vi.fn(async () => response({ ...proposal, ...patch }, list)));
+    await expect(load()).rejects.toThrow("Proposal API sai cấu trúc.");
+  });
+
+  it("accepts complete provenance and nullable queued/executed/canceled hashes", async () => {
+    const valid = { ...proposal, transactions: { ...proposal.transactions, queued: null, executed: null, canceled: null } };
+    vi.stubGlobal("fetch", vi.fn(async () => response(valid, list)));
+    const result = await load();
+    expect("proposals" in result ? result.proposals[0] : result).toEqual(valid);
+  });
+
+  it("rejects a synthetic response context instead of selecting fixture mode", async () => {
+    const body = await response(proposal, list).json();
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
+      ...body, context: { ...context, dataKind: "synthetic" },
+    }))));
+    await expect(load()).rejects.toThrow("Dữ liệu API không khớp chain/deployment");
+  });
+});
+
 describe("proposal runtime boundary before list/detail success", () => {
   it.each(invalidFields)("rejects %s at both loaders", async (_name, patch) => {
     const malformed = { ...proposal, ...patch };
@@ -150,7 +201,7 @@ describe("proposal runtime boundary before list/detail success", () => {
     expect(await loadProposalDetail(valid.proposalId, context)).toEqual(valid);
   });
 
-  it.each(invalidFields.filter(([name]) => ["null proposer (F43-TV3-01)", "noninteger deadline (F43-TV3-01)",
+  it.each([...invalidFields, ...provenanceCases].filter(([name]) => ["missing stateSource and created", "null transactions.created", "null proposer (F43-TV3-01)", "noninteger deadline (F43-TV3-01)",
     "object title", "object For weight", "invalid operation ETA", "unexpected rendered transaction field"].includes(name)))(
     "shows controlled list error for %s and recovers through its real retry control", async (_name, patch) => {
       let malformed = true;
@@ -166,10 +217,10 @@ describe("proposal runtime boundary before list/detail success", () => {
     },
   );
 
-  it.each(["null proposer (F43-TV3-01)", "noninteger deadline (F43-TV3-01)",
-    "object For weight", "invalid operation ETA", "unexpected rendered transaction field"])(
+  it.each(["missing stateSource and created", "null transactions.created", "null proposer (F43-TV3-01)",
+    "noninteger deadline (F43-TV3-01)", "object For weight", "invalid operation ETA", "unexpected rendered transaction field"])(
     "shows detail verification error for %s and recovers without rendering malformed fields", async (name) => {
-      const patch = invalidFields.find(([candidate]) => candidate === name)![1];
+      const patch = [...invalidFields, ...provenanceCases].find(([candidate]) => candidate === name)![1];
       let malformed = true;
       vi.stubGlobal("fetch", vi.fn(async (input: string) => {
         const path = new URL(input).pathname;

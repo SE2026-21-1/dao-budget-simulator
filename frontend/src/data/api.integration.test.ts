@@ -6,6 +6,10 @@ const fixtureRoot = new URL("../../../fixtures/api/", import.meta.url);
 function fixture(file: string) {
   const body = JSON.parse(readFileSync(new URL(file, fixtureRoot), "utf8"));
   if (body.context) body.context.dataKind = "chain";
+  // Adapt only proposal DTOs for a simulated chain response; keep the bundled fixtures synthetic.
+  for (const item of Array.isArray(body.data) ? body.data : [body.data]) {
+    if (item?.stateSource === "synthetic") item.stateSource = "contract";
+  }
   return body;
 }
 

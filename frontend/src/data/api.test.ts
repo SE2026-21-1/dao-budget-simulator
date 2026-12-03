@@ -23,7 +23,7 @@ import { ApiError, loadProposals } from "./api";
 const context = { ...page1.context, chainId: "31337", deploymentId: "test-deployment", dataKind: "chain" };
 const pages = [page1, page2, page3].map((page, index) => ({
   context,
-  data: page.data,
+  data: page.data.map(proposal => ({ ...proposal, stateSource: "contract" })),
   pagination: { totalCount: 45, nextCursor: index < 2 ? `cursor-${index + 1}` : null },
 }));
 

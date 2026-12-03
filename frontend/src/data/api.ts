@@ -126,7 +126,14 @@ function isProposalAddress(value: unknown): value is string {
   return typeof value === "string" && isAddress(value, { strict: false }) && !/^0x0{40}$/i.test(value);
 }
 
-function assertProposal(value: unknown, prefix = ""): asserts value is ProposalCollection["proposals"][number] {
+function isCreatedProvenance(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const { blockNumber, blockHash, transactionHash, transactionIndex, logIndex } = value as Record<string, unknown>;
+  return Object.keys(value).length === 5 && isHash32(blockHash) && isHash32(transactionHash) &&
+    [blockNumber, transactionIndex, logIndex].every(field => typeof field === "string" && /^(0|[1-9][0-9]*)$/.test(field));
+}
+
+function assertProposal(value: unknown, source: "chain" | "fixture", prefix = ""): asserts value is ProposalCollection["proposals"][number] {
   const invalid = () => { throw new Error(prefix + "Proposal API sai cấu trúc."); };
   if (!value || typeof value !== "object" || Array.isArray(value)) return invalid();
   const proposal = value as ProposalCollection["proposals"][number];
@@ -159,6 +166,13 @@ function assertProposal(value: unknown, prefix = ""): asserts value is ProposalC
   if (!transactions || typeof transactions !== "object" || Array.isArray(transactions) ||
       transactionKinds.some((key) => !(key in transactions)) ||
       Object.entries(transactions).some(([key, hash]) => !transactionKinds.includes(key) || (hash !== null && !isHash32(hash)))) return invalid();
+
+  // The loader selects the source. A response cannot opt out by claiming synthetic provenance.
+  if (source === "chain") {
+    const payload = value as Record<string, unknown>;
+    if (payload.stateSource !== "contract" || !isCreatedProvenance(payload.created) ||
+        !isHash32(transactions.created)) return invalid();
+  }
 }
 
 function assertTransfer(item: Transfer) {
@@ -203,7 +217,7 @@ export async function loadProposals(signal?: AbortSignal, filters: ProposalFilte
   if (filters.state !== undefined && !proposalStatuses.includes(filters.state)) throw new Error("State proposal không hợp lệ.");
   if (!apiBaseUrl) {
     const fixture = await loadProposalFixtures();
-    fixture.proposals.forEach(item => assertProposal(item));
+    fixture.proposals.forEach(item => assertProposal(item, "fixture"));
     if (!filters.state && !filters.proposalId) return fixture;
     const proposals = fixture.proposals.filter((item) => (!filters.state || item.state === filters.state) && (!filters.proposalId || item.proposalId === filters.proposalId));
     return { ...fixture, proposals, totalCount: proposals.length, pageSizes: [proposals.length] };
@@ -225,7 +239,7 @@ export async function loadProposals(signal?: AbortSignal, filters: ProposalFilte
     if (!Array.isArray(page.data) || !page.pagination || page.data.length > 20 || !Number.isSafeInteger(page.pagination.totalCount) || page.pagination.totalCount < 0) {
       throw new Error("Trang API proposal sai cấu trúc.");
     }
-    page.data.forEach(item => assertProposal(item, "Trang API proposal sai cấu trúc. "));
+    page.data.forEach(item => assertProposal(item, "chain", "Trang API proposal sai cấu trúc. "));
     context ??= page.context;
     totalCount ??= page.pagination.totalCount;
     if (page.pagination.totalCount !== totalCount) throw new Error("Tổng số proposal thay đổi giữa các trang.");
@@ -247,12 +261,12 @@ export async function loadProposalDetail(id: string, context: FixtureContext, si
     const fixture = await loadProposalFixtures();
     const proposal = fixture.proposals.find((item) => item.proposalId === id);
     if (!proposal) throw new ApiError(404, "PROPOSAL_NOT_FOUND", "Proposal không tồn tại.");
-    assertProposal(proposal);
+    assertProposal(proposal, "fixture");
     return proposal;
   }
   const response = await get(`proposals/${id}`, snapshotQuery(context), signal) as { context: FixtureContext; data: ProposalCollection["proposals"][number] };
   assertContext(response.context, context);
-  assertProposal(response.data, "Chi tiết proposal API sai cấu trúc. ");
+  assertProposal(response.data, "chain", "Chi tiết proposal API sai cấu trúc. ");
   if (response.data.proposalId !== id) throw new Error("Chi tiết proposal API sai cấu trúc.");
   return response.data;
 }

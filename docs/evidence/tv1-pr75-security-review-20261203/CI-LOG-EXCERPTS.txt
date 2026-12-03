@@ -1,0 +1,29 @@
+# Selected historical CI log excerpts (not full logs)
+Original UTC timestamps and original log line numbers retained. Only checkout identity, selected explicit commands and results are published; full environments, action setup/authentication configuration and duplicate indexes are excluded.
+
+## SC10 run47073351957 — 0_offline-account-compatibility.txt
+131: 2026-12-03T09:10:17.7096100Z db182521eee4a91bb71acba72f38d2ffc0bb670c
+199: 2026-12-03T09:10:24.5421976Z node --check scripts/sepolia_account_preparation.mjs
+200: 2026-12-03T09:10:24.5422408Z node --check scripts/prepare_sepolia_accounts.mjs
+201: 2026-12-03T09:10:24.5422811Z node --check scripts/validate_sepolia_accounts.mjs
+205: 2026-12-03T09:10:24.6233615Z node --test tests/sepolia-account-preparation.test.mjs
+230: 2026-12-03T09:10:43.8576347Z ℹ tests 22
+232: 2026-12-03T09:10:43.8577459Z ℹ pass 22
+233: 2026-12-03T09:10:43.8577934Z ℹ fail 0
+235: 2026-12-03T09:10:43.8579497Z ℹ skipped 0
+
+## Foundry fallback run47073351838 — 0_Anonymous attestation, extraction and contract gates.txt
+177: 2026-12-03T09:10:30.9173346Z db182521eee4a91bb71acba72f38d2ffc0bb670c
+261: 2026-12-03T09:10:34.3251187Z Ran 2 tests in 0.048s
+364: 2026-12-03T09:10:51.1023750Z forge Version: 1.8.5
+368: 2026-12-03T09:10:51.1081802Z cast Version: 1.8.5
+372: 2026-12-03T09:10:51.1099078Z anvil Version: 1.8.5
+379: 2026-12-03T09:10:51.1159765Z [[ 'oci' == oci ]]
+409: 2026-12-03T09:10:51.1369815Z bash scripts/ci.sh 2>&1 | tee reports/foundry-fallback/contracts.log
+856: 2026-12-03T09:11:12.4475221Z Ran 9 test suites in 16.27s (19.19s CPU time): 182 tests passed, 0 failed, 0 skipped (182 total tests)
+
+## TV4 run47073351968 — 6_Foundry, governance invariants and live PostgreSQL acceptance.txt
+232: 2026-12-03T09:10:25.9603482Z db182521eee4a91bb71acba72f38d2ffc0bb670c
+899: 2026-12-03T09:10:58.8217149Z Ran 9 test suites in 18.59s (21.69s CPU time): 182 tests passed, 0 failed, 0 skipped (182 total tests)
+
+The complete historical review inspected all three workflows' explicit test selectors and full executed scripts. These short excerpts prove the selected identities/results, not a standalone proof of absence across every omitted full log. CI-VERIFICATION.json preserves selected per-job/per-step status fields. Full original log archives remain local; no new CI rerun or application test was performed for publication.

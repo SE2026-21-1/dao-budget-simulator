@@ -10,6 +10,7 @@ on:
       - 'scripts/fund_sepolia_native.mjs'
       - 'scripts/prepare_sepolia_native_funding.mjs'
       - 'scripts/reconcile_sepolia_native_funding.mjs'
+      - 'scripts/dispose_sepolia_prejournal.mjs'
       - 'tests/sepolia-native-funding*.test.mjs'
       - 'docs/sc10-native-funding*.md'
       - 'docs/sepolia-account-preparation.md'
@@ -39,7 +40,7 @@ jobs:
             test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           fi
           sha256sum scripts/fund_sepolia_native.mjs scripts/prepare_sepolia_native_funding.mjs \
-            scripts/reconcile_sepolia_native_funding.mjs tests/sepolia-native-funding*.test.mjs
+            scripts/reconcile_sepolia_native_funding.mjs scripts/dispose_sepolia_prejournal.mjs tests/sepolia-native-funding*.test.mjs
       - name: Fetch only the immutable deployment preparation source
         run: git fetch --no-tags --depth=1 origin e17ef61a8a51518005c38b0808cdc06fe7a68bbf
       - uses: actions/setup-node@v7.1.0
@@ -55,7 +56,8 @@ jobs:
           node --check scripts/fund_sepolia_native.mjs
           node --check scripts/prepare_sepolia_native_funding.mjs
           node --check scripts/reconcile_sepolia_native_funding.mjs
+          node --check scripts/dispose_sepolia_prejournal.mjs
       - name: Test disposable encrypted wallets with network and signing denied
         run: node --test tests/sepolia-account-preparation.test.mjs
       - name: Test native funding and reconciliation with synthetic inputs only
-        run: node --test tests/sepolia-native-funding.test.mjs tests/sepolia-native-funding-reconciliation.test.mjs
+        run: node --test tests/sepolia-native-funding.test.mjs tests/sepolia-native-funding-reconciliation.test.mjs tests/sepolia-native-funding-prejournal.test.mjs

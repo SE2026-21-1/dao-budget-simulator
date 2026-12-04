@@ -1,5 +1,13 @@
 # SC10 — human native funding gate, not authorization
 
+**Candidate-only fee/disposition delta:** this branch is NOT independently approved.
+The operating helper remains `e844f8a644019f6182d7a3b3fca3382aa8155272`;
+do not replace its checkout, run the HUMAN wrapper, or reuse an expired authority.
+See [pre-journal disposition and fee re-review](sc10-native-funding-prejournal.md).
+The new pre-sign legacy price is `max(quote, ceil(pendingBaseFee * 9/8))`:
+12.5% fee headroom, separate from unchanged20% gas headroom. Reject above0.5gwei;
+never clip the buffer, reprice a signature, resend, or claim guaranteed inclusion.
+
 This is the common-scope successor of helper candidate `eeb92ac4836b0ff93c3c5f83fd4ef406738861ac`. The original branch remains unchanged. Its PR70 ancestry is NOT imported into this Dev-based branch; only new native-funding modules/tests/current documentation and scoped CI are proposed. No frontend/personal/VT payload or unrelated acceptance history is included.
 
 ## Immutable identities and pending decisions
@@ -36,6 +44,11 @@ Use the PR's exact final head and Actions run links for disposition. The SC10 wo
 TTL applies before every new send, including after asynchronous signing/journal fsync; it is not extended by each receipt or a retry. CanonicalK2 waits remain unchanged. Six sequential inclusions plus two descendants each, provider latency, polls, signing, fsync and human delay can exceed300s. Missed blocks/inclusion have no finite completion guarantee. A last accepted transaction can confirm after expiry; the final gate may report FAIL_STOP with all6K2receipts. Reconcile facts, not just exit status.
 
 Illustrative HTTP-only model for the fixed-six path: initial/reservation/final public gates,6serial native stages and final session-receipt reobservation are approximately348critical-path RPC round trips, treating the9actor reads as parallel within each gate. The reservation gate prevents stale unlock; final reobservation refuses changed receipts rather than replacing them or resending. At a nominal12s slot,6x2descendants add144s before inclusion/poll/sign/fsync costs. **This is a uniform-latency scenario, not a whole-batch benchmark or guarantee**. Historical read-only RPC samples, not current endpoint measurements:
+
+The following348-round-trip model/timings describe the original e844 helper only.
+This candidate adds one pending-header read per gate (21additional sequential reads
+for an uninterrupted original six-transfer session). No new latency benchmark or
+completion guarantee is claimed; TTL300s remains unchanged.
 
 | Immutable sample | RPCs | Median HTTP seconds | P95 HTTP seconds |348xmedian +144seconds |
 |---|---:|---:|---:|---:|

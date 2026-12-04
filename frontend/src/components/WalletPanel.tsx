@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useLayoutEffect, useRef } from "react";
 import { Link } from "react-router";
 import { useWallet, sendTokenTransaction, walletSession } from "../chain/wallet";
 import TokenAmount from "./TokenAmount";
@@ -10,6 +10,7 @@ import GovernanceAddress from "./GovernanceAddress";
 
 export default function WalletPanel({ transaction }: { transaction: TransactionController }) {
   const wallet = useWallet();
+  const routeLease = useRef<AbortController | null>(null);
   const providerId = useId();
   const correctNetwork = Boolean(wallet.account && deployment && wallet.chainId === deployment.chainId);
   const provider = wallet.wallets.find(({ id }) => id === wallet.selectedWalletId);
@@ -18,6 +19,14 @@ export default function WalletPanel({ transaction }: { transaction: TransactionC
   const accountDataAvailable = wallet.balance !== null && wallet.votingPower !== null && wallet.delegatee !== null;
   const canDelegate = correctNetwork && accountDataAvailable && !selfDelegated && !wallet.busy && !wallet.disconnecting && !transaction.busy;
   const walletIcon = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h17v14H3z M3 6l13-3v3 M20 11h-6v5h6" /></svg>;
+  useLayoutEffect(() => {
+    const lease = new AbortController();
+    routeLease.current = lease;
+    return () => {
+      lease.abort(new Error("Trang quản trị đã đóng; mở lại trước khi khởi tạo giao dịch."));
+      if (routeLease.current === lease) routeLease.current = null;
+    };
+  }, []);
   return <div className="wallet-panel">
     {wallet.wallets.length > 1 && <div className="governance-wallet-picker"><label className="field-label" htmlFor={providerId}>Chọn ví</label><select id={providerId} className="field-control" value={wallet.selectedWalletId ?? ""} onChange={(event) => wallet.selectWallet(event.target.value)} disabled={wallet.busy || wallet.disconnecting}>{wallet.wallets.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}</select></div>}
     {!wallet.account ? <div className="governance-empty">
@@ -65,9 +74,11 @@ export default function WalletPanel({ transaction }: { transaction: TransactionC
         <button type="button" className={`governance-button${canDelegate ? " governance-button-primary" : ""}`} disabled={!canDelegate}
           onClick={() => {
             if (!canDelegate || !wallet.account || !deployment) return;
+            const lease = routeLease.current;
+            if (!lease || lease.signal.aborted) return;
             const account = wallet.account;
             const intent = { kind: "delegate" as const, token: deployment.govToken, account, delegatee: account };
-            void transaction.run(() => sendTokenTransaction(walletSession(account), "delegate", [account]), wallet.refresh, (receipt) => verifyTokenOutcome(receipt, intent));
+            void transaction.run(() => sendTokenTransaction(walletSession(account, lease.signal), "delegate", [account]), wallet.refresh, (receipt) => verifyTokenOutcome(receipt, intent));
           }}>
           {selfDelegated ? "Đã kích hoạt" : transaction.busy ? transaction.phase === "signing" ? "Đang chờ ký…" : "Đang chờ xác nhận…" : wallet.busy ? "Đang tải dữ liệu…" : "Kích hoạt quyền biểu quyết"}
         </button>

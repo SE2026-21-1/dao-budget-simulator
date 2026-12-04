@@ -1,14 +1,17 @@
 // @vitest-environment happy-dom
-import { act, useLayoutEffect } from "react";
+import { act, StrictMode, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, Route, Routes, useNavigate } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Mock } from "vitest";
 import type { Address, Hex } from "viem";
 import type * as Viem from "viem";
 import { WalletProvider, sendTokenTransaction, useWallet, walletSession } from "./wallet";
 import type { WalletState } from "./wallet";
+import WalletPanel from "../components/WalletPanel";
+import TransactionStatus from "../components/TransactionStatus";
+import { useTransaction } from "./useTransaction";
 import { sendGovernor } from "./transactions";
 import type { InjectedProvider } from "./walletProviders";
 import { deferred } from "../test/deferred";
@@ -25,12 +28,13 @@ const state = vi.hoisted(() => ({
     timelock: "0x5555555555555555555555555555555555555555",
     chain: { id: 31337, name: "Local", nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }, rpcUrls: { default: { http: ["http://127.0.0.1:8545"] } } },
   },
-  rpc: { readContract: vi.fn(), getBytecode: vi.fn(), getChainId: vi.fn() },
+  rpc: { readContract: vi.fn(), getBytecode: vi.fn(), getChainId: vi.fn(), waitForTransactionReceipt: vi.fn() },
   loadProposals: vi.fn(),
 }));
 vi.mock("./config", () => ({
   deployment: state.deployment, apiBaseUrl: "http://api.local",
   apiScope: { chainId: 31337, deploymentId: "wallet-regression" }, configurationError: null,
+  transactionUrl: () => null,
 }));
 vi.mock("../data/api", async (original) => ({ ...await original<typeof Api>(), loadProposals: state.loadProposals }));
 vi.mock("viem", async (original) => ({ ...await original<typeof Viem>(), createPublicClient: () => state.rpc }));
@@ -41,6 +45,7 @@ const disconnectPreference = "dao-budget:wallet-disconnected";
 let root: Root;
 let wallet: WalletState;
 let removeAnnouncements: (() => void) | undefined;
+let routeNavigate: ReturnType<typeof useNavigate> | undefined;
 
 interface TestWallet {
   provider: InjectedProvider;
@@ -80,6 +85,34 @@ async function mount(...providers: TestWallet[]) {
   await act(async () => { root.render(<WalletProvider><Probe /></WalletProvider>); });
 }
 
+async function mountRoutes(path: string, ...providers: TestWallet[]) {
+  const announce = () => providers.forEach(({ provider }, index) => window.dispatchEvent(new CustomEvent("eip6963:announceProvider", {
+    detail: { info: { uuid: `wallet-${index}`, name: `Wallet ${index}` }, provider },
+  })));
+  window.addEventListener("eip6963:requestProvider", announce);
+  removeAnnouncements = () => window.removeEventListener("eip6963:requestProvider", announce);
+  state.rpc.readContract.mockImplementation(async ({ functionName, args }) => functionName === "delegates"
+    ? "0x0000000000000000000000000000000000000000"
+    : args?.[0] === accountB ? 2n : 1n);
+  await act(async () => {
+    root.render(<StrictMode><MemoryRouter initialEntries={[path]}><WalletProvider><RouteWalletHarness /></WalletProvider></MemoryRouter></StrictMode>);
+  });
+}
+
+function RouteWalletHarness() {
+  const transaction = useTransaction();
+  const navigate = useNavigate();
+  useLayoutEffect(() => { routeNavigate = navigate; }, [navigate]);
+  return <>
+    <Routes>
+      <Route path="/governance" element={<WalletPanel transaction={transaction} />} />
+      <Route path="/proposals" element={<p>Proposal list</p>} />
+    </Routes>
+    <TransactionStatus {...transaction} />
+    <button type="button" onClick={() => navigate("/proposals")}>Leave Governance</button>
+  </>;
+}
+
 async function reload(...providers: TestWallet[]) {
   await act(async () => { root.unmount(); });
   removeAnnouncements?.();
@@ -94,6 +127,7 @@ beforeEach(() => {
   state.loadProposals.mockReset();
   state.rpc.getBytecode.mockReset().mockResolvedValue("0x6000");
   state.rpc.getChainId.mockReset().mockResolvedValue(31337);
+  state.rpc.waitForTransactionReceipt.mockReset();
   state.rpc.readContract.mockReset().mockImplementation(async ({ functionName, args }) => {
     const addresses: Record<string, string> = { treasury: state.deployment.treasury, token: state.deployment.govToken, timelock: state.deployment.timelock, budgetToken: state.deployment.budToken };
     if (functionName in addresses) return addresses[functionName];
@@ -735,6 +769,92 @@ describe("intentional disconnect lifecycle (mock providers, not extension eviden
     await act(async () => { await wallet.disconnect(); chain.resolve("0x7a69"); });
     expect(await pending).toBeInstanceOf(Error);
     expect(provider.request.mock.calls.some(([args]) => args.method === "eth_sendTransaction")).toBe(false);
+  });
+
+  it.each(["bytecode", "chain"] as const)("blocks Governance send after route unmount during deferred %s preflight", async (step) => {
+    const provider = injected([accountA]);
+    await mountRoutes("/governance", provider);
+    const preflight = deferred<Hex | number>();
+    const requested = deferred<void>();
+    if (step === "bytecode") {
+      state.rpc.getBytecode.mockImplementationOnce(() => { requested.resolve(); return preflight.promise; });
+    } else {
+      state.rpc.getChainId.mockImplementationOnce(() => { requested.resolve(); return preflight.promise; });
+    }
+    await act(async () => { document.querySelector<HTMLButtonElement>(".governance-delegate button")!.click(); });
+    await requested.promise;
+    await act(async () => { routeNavigate!("/proposals"); });
+    expect(document.querySelector(".wallet-panel")).toBeNull();
+    expect(document.body.textContent).toContain("Proposal list");
+    await act(async () => { preflight.resolve(step === "bytecode" ? "0x6000" : 31337); });
+    for (let index = 0; index < 8; index++) await act(async () => { await Promise.resolve(); });
+    expect(provider.request.mock.calls.filter(([args]) => args.method === "eth_sendTransaction")).toHaveLength(0);
+  });
+
+  it.each([
+    ["accountsChanged", [accountB]],
+    ["chainChanged", "0x1"],
+  ] as const)("blocks a session send after %s while preflight is deferred", async (event, value) => {
+    const provider = injected([accountA]);
+    await mount(provider);
+    const chainRequested = deferred<void>();
+    const chain = deferred<number>();
+    state.rpc.getChainId.mockImplementationOnce(() => { chainRequested.resolve(); return chain.promise; });
+    const pending = sendTokenTransaction(walletSession(accountA), "delegate", [accountA]).catch((cause: unknown) => cause);
+    await chainRequested.promise;
+    await act(async () => { provider.emit(event, value); chain.resolve(31337); });
+    expect(await pending).toBeInstanceOf(Error);
+    expect(provider.request.mock.calls.filter(([args]) => args.method === "eth_sendTransaction")).toHaveLength(0);
+  });
+
+  it("creates a fresh Governance lease after leaving and returning while the old preflight is pending", async () => {
+    const provider = injected([accountA]);
+    await mountRoutes("/governance", provider);
+    const firstCheck = deferred<number>();
+    const firstRequested = deferred<void>();
+    let checks = 0;
+    state.rpc.getChainId.mockImplementation(() => {
+      checks++;
+      if (checks === 1) { firstRequested.resolve(); return firstCheck.promise; }
+      return Promise.resolve(31337);
+    });
+    state.rpc.waitForTransactionReceipt.mockRejectedValue(new Error("synthetic receipt polling stop"));
+    await act(async () => { document.querySelector<HTMLButtonElement>(".governance-delegate button")!.click(); });
+    await firstRequested.promise;
+    await act(async () => { routeNavigate!("/proposals"); });
+    await act(async () => { routeNavigate!("/governance"); });
+    expect(document.querySelector(".wallet-panel")).not.toBeNull();
+    firstCheck.resolve(31337);
+    for (let index = 0; index < 8; index++) await act(async () => { await Promise.resolve(); });
+    expect(provider.request.mock.calls.filter(([args]) => args.method === "eth_sendTransaction")).toHaveLength(0);
+    await act(async () => { document.querySelector<HTMLButtonElement>(".governance-delegate button")!.click(); });
+    for (let index = 0; index < 8; index++) await act(async () => { await Promise.resolve(); });
+    expect(provider.request.mock.calls.filter(([args]) => args.method === "eth_sendTransaction")).toHaveLength(1);
+  });
+
+  it("continues receipt polling after Governance unmount once the provider accepted the send", async () => {
+    const provider = injected([accountA]);
+    await mountRoutes("/governance", provider);
+    const signature = deferred<Hex>();
+    const sent = deferred<void>();
+    const receipt = deferred<unknown>();
+    provider.request.mockImplementation(async ({ method }) => {
+      if (method === "eth_accounts" || method === "eth_requestAccounts") return [accountA];
+      if (method === "eth_chainId") return "0x7a69";
+      if (method === "eth_sendTransaction") { sent.resolve(); return signature.promise; }
+      throw new Error(`Unexpected wallet request: ${method}`);
+    });
+    state.rpc.waitForTransactionReceipt.mockImplementation(() => receipt.promise);
+    await act(async () => { document.querySelector<HTMLButtonElement>(".governance-delegate button")!.click(); });
+    await sent.promise;
+    await act(async () => { routeNavigate!("/proposals"); });
+    signature.resolve(hash);
+    for (let index = 0; index < 8; index++) await act(async () => { await Promise.resolve(); });
+    expect(state.rpc.waitForTransactionReceipt).toHaveBeenCalledWith(expect.objectContaining({ hash }));
+    expect(document.body.textContent).toContain("Đang chờ xác nhận");
+    receipt.resolve({ transactionHash: hash, status: "success", to: state.deployment.govToken, from: accountA, logs: [] });
+    for (let index = 0; index < 8; index++) await act(async () => { await Promise.resolve(); });
+    expect(document.body.textContent).toContain("thiếu DelegateChanged");
   });
 
   it("preserves the result of an already-dispatched send but refuses later app sends", async () => {

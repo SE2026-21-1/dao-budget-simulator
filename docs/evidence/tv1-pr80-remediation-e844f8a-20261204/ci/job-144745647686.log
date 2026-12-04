@@ -1,0 +1,470 @@
+﻿2026-12-04T01:36:50.6382034Z Current runner version: '2.338.2'
+2026-12-04T01:36:50.6400144Z ##[group]Runner Image Provisioner
+2026-12-04T01:36:50.6400860Z Hosted Compute Agent
+2026-12-04T01:36:50.6401362Z Version: 20261111.635
+2026-12-04T01:36:50.6401829Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T01:36:50.6402359Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T01:36:50.6402865Z Worker ID: {498ca436-08a6-4753-afdb-b3317b780860}
+2026-12-04T01:36:50.6403422Z Region: us-west-2
+2026-12-04T01:36:50.6403820Z Cloud: AWS
+2026-12-04T01:36:50.6404213Z ##[endgroup]
+2026-12-04T01:36:50.6405522Z ##[group]Operating System
+2026-12-04T01:36:50.6406037Z Ubuntu
+2026-12-04T01:36:50.6406410Z 24.04.5
+2026-12-04T01:36:50.6406761Z LTS
+2026-12-04T01:36:50.6407154Z ##[endgroup]
+2026-12-04T01:36:50.6407545Z ##[group]Runner Image
+2026-12-04T01:36:50.6407968Z Image: ubuntu-24.04
+2026-12-04T01:36:50.6408418Z Version: 20261129.29.1
+2026-12-04T01:36:50.6409322Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-04T01:36:50.6410445Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-04T01:36:50.6411153Z ##[endgroup]
+2026-12-04T01:36:50.6412018Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T01:36:50.6413984Z Contents: read
+2026-12-04T01:36:50.6414391Z Metadata: read
+2026-12-04T01:36:50.6414766Z ##[endgroup]
+2026-12-04T01:36:50.6416568Z Secret source: Actions
+2026-12-04T01:36:50.6417220Z Cache mode: write
+2026-12-04T01:36:50.6417728Z Prepare workflow directory
+2026-12-04T01:36:50.6641182Z Prepare all required actions
+2026-12-04T01:36:50.6691104Z Getting action download info
+2026-12-04T01:36:51.0302026Z Download action repository 'actions/checkout@v7.0.1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T01:36:52.5374382Z Download action repository 'actions/setup-node@v7.1.0' (SHA:949feb2413d6458794dcd2491c4babbbce0c15c1)
+2026-12-04T01:36:52.8429749Z Complete job name: offline-account-compatibility
+2026-12-04T01:36:52.9148281Z ##[group]Run actions/checkout@v7.0.1
+2026-12-04T01:36:52.9149401Z with:
+2026-12-04T01:36:52.9150094Z   persist-credentials: false
+2026-12-04T01:36:52.9150975Z   repository: SE2026-21-1/dao-budget-simulator
+2026-12-04T01:36:52.9157335Z   token: ***
+2026-12-04T01:36:52.9158059Z   ssh-strict: true
+2026-12-04T01:36:52.9158865Z   ssh-user: git
+2026-12-04T01:36:52.9159563Z   clean: true
+2026-12-04T01:36:52.9160309Z   sparse-checkout-cone-mode: true
+2026-12-04T01:36:52.9161164Z   fetch-depth: 1
+2026-12-04T01:36:52.9161890Z   fetch-tags: false
+2026-12-04T01:36:52.9162851Z   show-progress: true
+2026-12-04T01:36:52.9163581Z   lfs: false
+2026-12-04T01:36:52.9164318Z   submodules: false
+2026-12-04T01:36:52.9165238Z   set-safe-directory: true
+2026-12-04T01:36:52.9166089Z   allow-unsafe-pr-checkout: false
+2026-12-04T01:36:52.9167155Z ##[endgroup]
+2026-12-04T01:36:55.5746426Z Syncing repository: SE2026-21-1/dao-budget-simulator
+2026-12-04T01:36:55.5747798Z ##[group]Getting Git version info
+2026-12-04T01:36:55.5748361Z Working directory is '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+2026-12-04T01:36:55.5749150Z [command]/usr/bin/git version
+2026-12-04T01:36:55.7264320Z git version 2.56.1
+2026-12-04T01:36:55.7278534Z ##[endgroup]
+2026-12-04T01:36:55.7285729Z Temporarily overriding HOME='/home/runner/work/_temp/670dac52-c0cf-4c18-a043-d1bd02fdf7af' before making global git config changes
+2026-12-04T01:36:55.7286738Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T01:36:55.7290492Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+2026-12-04T01:36:55.7340087Z Deleting the contents of '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+2026-12-04T01:36:55.7342215Z ##[group]Determining repository object format
+2026-12-04T01:36:55.7343099Z ##[endgroup]
+2026-12-04T01:36:55.7343690Z ##[group]Initializing the repository
+2026-12-04T01:36:55.7346675Z [command]/usr/bin/git init /home/runner/work/dao-budget-simulator/dao-budget-simulator
+2026-12-04T01:36:55.8270847Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T01:36:55.8271551Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T01:36:55.8272267Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T01:36:55.8272661Z hint: call:
+2026-12-04T01:36:55.8272920Z hint:
+2026-12-04T01:36:55.8273281Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T01:36:55.8273598Z hint:
+2026-12-04T01:36:55.8273969Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T01:36:55.8274474Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T01:36:55.8274859Z hint:
+2026-12-04T01:36:55.8275382Z hint: 	git branch -m <name>
+2026-12-04T01:36:55.8275722Z hint:
+2026-12-04T01:36:55.8276263Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T01:36:55.8276922Z Initialized empty Git repository in /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/
+2026-12-04T01:36:55.8286159Z [command]/usr/bin/git remote add origin https://github.com/SE2026-21-1/dao-budget-simulator
+2026-12-04T01:36:55.8348340Z ##[endgroup]
+2026-12-04T01:36:55.8348860Z ##[group]Disabling automatic garbage collection
+2026-12-04T01:36:55.8350636Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T01:36:55.8374735Z ##[endgroup]
+2026-12-04T01:36:55.8375347Z ##[group]Setting up auth
+2026-12-04T01:36:55.8375698Z Removing SSH command configuration
+2026-12-04T01:36:55.8379162Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T01:36:55.8407740Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T01:36:56.1415644Z Removing HTTP extra header
+2026-12-04T01:36:56.1421934Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T01:36:56.1449839Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T01:36:56.1596977Z Removing includeIf entries pointing to credentials config files
+2026-12-04T01:36:56.1601688Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T01:36:56.1634742Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T01:36:56.1781162Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-33e30b3e-7ef2-449e-ad89-c995fc527db5.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T01:36:56.1808524Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path /home/runner/work/_temp/git-credentials-33e30b3e-7ef2-449e-ad89-c995fc527db5.config
+2026-12-04T01:36:56.1830068Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-33e30b3e-7ef2-449e-ad89-c995fc527db5.config
+2026-12-04T01:36:56.1851684Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-33e30b3e-7ef2-449e-ad89-c995fc527db5.config
+2026-12-04T01:36:56.1873404Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-33e30b3e-7ef2-449e-ad89-c995fc527db5.config
+2026-12-04T01:36:56.1893534Z ##[endgroup]
+2026-12-04T01:36:56.1894057Z ##[group]Fetching the repository
+2026-12-04T01:36:56.1899003Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +e844f8a644019f6182d7a3b3fca3382aa8155272:refs/remotes/origin/feat/sc10-native-funding-review-20261204
+2026-12-04T01:36:57.4446613Z From https://github.com/SE2026-21-1/dao-budget-simulator
+2026-12-04T01:36:57.4447335Z  * [new ref]         e844f8a644019f6182d7a3b3fca3382aa8155272 -> origin/feat/sc10-native-funding-review-20261204
+2026-12-04T01:36:57.4456739Z [command]/usr/bin/git branch --list --remote origin/feat/sc10-native-funding-review-20261204
+2026-12-04T01:36:57.4493128Z   origin/feat/sc10-native-funding-review-20261204
+2026-12-04T01:36:57.4518352Z [command]/usr/bin/git rev-parse refs/remotes/origin/feat/sc10-native-funding-review-20261204
+2026-12-04T01:36:57.4519307Z e844f8a644019f6182d7a3b3fca3382aa8155272
+2026-12-04T01:36:57.4521506Z ##[endgroup]
+2026-12-04T01:36:57.4522099Z ##[group]Determining the checkout info
+2026-12-04T01:36:57.4522736Z ##[endgroup]
+2026-12-04T01:36:57.4525416Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T01:36:57.4579968Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T01:36:57.4601540Z ##[group]Checking out the ref
+2026-12-04T01:36:57.4605427Z [command]/usr/bin/git checkout --progress --force -B feat/sc10-native-funding-review-20261204 refs/remotes/origin/feat/sc10-native-funding-review-20261204
+2026-12-04T01:36:57.6494682Z Switched to a new branch 'feat/sc10-native-funding-review-20261204'
+2026-12-04T01:36:57.6504354Z branch 'feat/sc10-native-funding-review-20261204' set up to track 'origin/feat/sc10-native-funding-review-20261204'.
+2026-12-04T01:36:57.6520122Z ##[endgroup]
+2026-12-04T01:36:57.6565564Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T01:36:57.6587001Z e844f8a644019f6182d7a3b3fca3382aa8155272
+2026-12-04T01:36:57.6596708Z ##[group]Removing auth
+2026-12-04T01:36:57.6597107Z Removing SSH command configuration
+2026-12-04T01:36:57.6597670Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T01:36:57.6622522Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T01:36:57.6781070Z Removing HTTP extra header
+2026-12-04T01:36:57.6783126Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T01:36:57.6805226Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T01:36:57.6953067Z Removing includeIf entries pointing to credentials config files
+2026-12-04T01:36:57.6957463Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T01:36:57.6983636Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+2026-12-04T01:36:57.6984412Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+2026-12-04T01:36:57.6985165Z includeif.gitdir:/github/workspace/.git.path
+2026-12-04T01:36:57.6985498Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T01:36:57.6994356Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+2026-12-04T01:36:57.7007584Z /home/runner/work/_temp/git-credentials-33e30b3e-7ef2-449e-ad89-c995fc527db5.config
+2026-12-04T01:36:57.7019734Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-33e30b3e\-7ef2\-449e\-ad89\-c995fc527db5\.config
+2026-12-04T01:36:57.7044086Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+2026-12-04T01:36:57.7061306Z /home/runner/work/_temp/git-credentials-33e30b3e-7ef2-449e-ad89-c995fc527db5.config
+2026-12-04T01:36:57.7067194Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-33e30b3e\-7ef2\-449e\-ad89\-c995fc527db5\.config
+2026-12-04T01:36:57.7092031Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-04T01:36:57.7108960Z /github/runner_temp/git-credentials-33e30b3e-7ef2-449e-ad89-c995fc527db5.config
+2026-12-04T01:36:57.7114059Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-33e30b3e\-7ef2\-449e\-ad89\-c995fc527db5\.config
+2026-12-04T01:36:57.7136552Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T01:36:57.7152925Z /github/runner_temp/git-credentials-33e30b3e-7ef2-449e-ad89-c995fc527db5.config
+2026-12-04T01:36:57.7158105Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-33e30b3e\-7ef2\-449e\-ad89\-c995fc527db5\.config
+2026-12-04T01:36:57.7183855Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T01:36:57.7328993Z Removing credentials config '/home/runner/work/_temp/git-credentials-33e30b3e-7ef2-449e-ad89-c995fc527db5.config'
+2026-12-04T01:36:57.7334146Z ##[endgroup]
+2026-12-04T01:36:57.7496009Z ##[group]Run printf 'event=%s\ntrigger_sha=%s\nexpected_head=%s\ncheckout_sha=%s\n' \
+2026-12-04T01:36:57.7496543Z [36;1mprintf 'event=%s\ntrigger_sha=%s\nexpected_head=%s\ncheckout_sha=%s\n' \[0m
+2026-12-04T01:36:57.7497051Z [36;1m  "$RUN_EVENT" "$TRIGGER_SHA" "$EXPECTED_HEAD" "$(git rev-parse HEAD)"[0m
+2026-12-04T01:36:57.7497443Z [36;1mif [ "$RUN_EVENT" = workflow_dispatch ]; then[0m
+2026-12-04T01:36:57.7497784Z [36;1m  test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"[0m
+2026-12-04T01:36:57.7498065Z [36;1mfi[0m
+2026-12-04T01:36:57.7498410Z [36;1msha256sum scripts/fund_sepolia_native.mjs scripts/prepare_sepolia_native_funding.mjs \[0m
+2026-12-04T01:36:57.7498965Z [36;1m  scripts/reconcile_sepolia_native_funding.mjs tests/sepolia-native-funding*.test.mjs[0m
+2026-12-04T01:36:58.5396930Z shell: /usr/bin/bash -e {0}
+2026-12-04T01:36:58.5397491Z env:
+2026-12-04T01:36:58.5397755Z   RUN_EVENT: workflow_dispatch
+2026-12-04T01:36:58.5398247Z   TRIGGER_SHA: e844f8a644019f6182d7a3b3fca3382aa8155272
+2026-12-04T01:36:58.5398597Z   EXPECTED_HEAD: e844f8a644019f6182d7a3b3fca3382aa8155272
+2026-12-04T01:36:58.5398918Z ##[endgroup]
+2026-12-04T01:36:58.5488834Z event=workflow_dispatch
+2026-12-04T01:36:58.5489218Z trigger_sha=e844f8a644019f6182d7a3b3fca3382aa8155272
+2026-12-04T01:36:58.5489546Z expected_head=e844f8a644019f6182d7a3b3fca3382aa8155272
+2026-12-04T01:36:58.5489894Z checkout_sha=e844f8a644019f6182d7a3b3fca3382aa8155272
+2026-12-04T01:36:58.5521342Z 0ad25518209a8fe2d5481085f60c248691ce7d2ee5cb107b540962bc4ad33f7d  scripts/fund_sepolia_native.mjs
+2026-12-04T01:36:58.5522086Z cb4cd9afa4c5db669c7ee30368ba0324b3c2f4c5ab88d3a3682ea42a88a0f997  scripts/prepare_sepolia_native_funding.mjs
+2026-12-04T01:36:58.5522964Z 0415ff18413416464c1437094daa56788b1a6065af0097bb18fce47d54dfc3e9  scripts/reconcile_sepolia_native_funding.mjs
+2026-12-04T01:36:58.5523773Z 81f822d6b5f9acba38461b1d329aeff347040e5aaf7e88315940753bde9453f3  tests/sepolia-native-funding-reconciliation.test.mjs
+2026-12-04T01:36:58.5524749Z d5bd9e3db42ec80b62546e8816a5f5ac30f938476708b256fc0d5c0b705859cb  tests/sepolia-native-funding.test.mjs
+2026-12-04T01:36:58.5553139Z ##[group]Run git fetch --no-tags --depth=1 origin e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+2026-12-04T01:36:58.5553656Z [36;1mgit fetch --no-tags --depth=1 origin e17ef61a8a51518005c38b0808cdc06fe7a68bbf[0m
+2026-12-04T01:36:58.5582250Z shell: /usr/bin/bash -e {0}
+2026-12-04T01:36:58.5582518Z ##[endgroup]
+2026-12-04T01:36:58.8858358Z From https://github.com/SE2026-21-1/dao-budget-simulator
+2026-12-04T01:36:58.8859075Z  * branch            e17ef61a8a51518005c38b0808cdc06fe7a68bbf -> FETCH_HEAD
+2026-12-04T01:36:58.8937049Z ##[group]Run actions/setup-node@v7.1.0
+2026-12-04T01:36:58.8937367Z with:
+2026-12-04T01:36:58.8937593Z   node-version: 24.15.0
+2026-12-04T01:36:58.8937820Z   cache: npm
+2026-12-04T01:36:58.8938023Z   check-latest: false
+2026-12-04T01:36:58.8939957Z   token: ***
+2026-12-04T01:36:58.8940192Z   package-manager-cache: true
+2026-12-04T01:36:58.8940469Z ##[endgroup]
+2026-12-04T01:36:59.0544316Z Attempting to download 24.15.0...
+2026-12-04T01:36:59.7154003Z Acquiring 24.15.0 - x64 from https://github.com/actions/node-versions/releases/download/24.15.0-24511264946/node-24.15.0-linux-x64.tar.gz
+2026-12-04T01:37:00.2876699Z Extracting ...
+2026-12-04T01:37:00.2997329Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/180f5dce-5c36-44d4-8b82-4452191e2dd2 -f /home/runner/work/_temp/2da053aa-b455-4cf3-9f9f-2ecdfff587ee
+2026-12-04T01:37:01.3271619Z Adding to the cache ...
+2026-12-04T01:37:02.2413069Z ##[group]Environment details
+2026-12-04T01:37:02.8079622Z node: v24.15.0
+2026-12-04T01:37:02.8080086Z npm: 11.12.1
+2026-12-04T01:37:02.8080313Z yarn: 1.22.22
+2026-12-04T01:37:02.8080778Z ##[endgroup]
+2026-12-04T01:37:02.8091436Z [command]/opt/hostedtoolcache/node/24.15.0/x64/bin/npm config get cache
+2026-12-04T01:37:02.8780477Z /home/runner/.npm
+2026-12-04T01:37:03.1293816Z Cache hit for: node-cache-Linux-x64-npm-d7cbb43fe4583678a93236466be0d6a9f831d9a56d85cc2b7cf6ae053f7029eb
+2026-12-04T01:37:04.4995177Z Received 0 of 18652207 (0.0%), 0.0 MBs/sec
+2026-12-04T01:37:05.1612932Z Received 18652207 of 18652207 (100.0%), 10.7 MBs/sec
+2026-12-04T01:37:05.1613655Z Cache Size: ~18 MB (18652207 B)
+2026-12-04T01:37:05.1630112Z [command]/usr/bin/tar -xf /home/runner/work/_temp/bc461e93-7e05-4890-bdeb-b33782068aa4/cache.tzst -P -C /home/runner/work/dao-budget-simulator/dao-budget-simulator --use-compress-program unzstd
+2026-12-04T01:37:05.1822992Z Cache restored successfully
+2026-12-04T01:37:05.1831002Z Cache restored from key: node-cache-Linux-x64-npm-d7cbb43fe4583678a93236466be0d6a9f831d9a56d85cc2b7cf6ae053f7029eb
+2026-12-04T01:37:05.1951265Z ##[group]Run npm ci --ignore-scripts --no-audit --no-fund
+2026-12-04T01:37:05.1951655Z [36;1mnpm ci --ignore-scripts --no-audit --no-fund[0m
+2026-12-04T01:37:05.1982210Z shell: /usr/bin/bash -e {0}
+2026-12-04T01:37:05.1982578Z ##[endgroup]
+2026-12-04T01:37:06.0882966Z 
+2026-12-04T01:37:06.0887754Z added 48 packages in 849ms
+2026-12-04T01:37:06.1102243Z ##[group]Run node --check scripts/sepolia_account_preparation.mjs
+2026-12-04T01:37:06.1102730Z [36;1mnode --check scripts/sepolia_account_preparation.mjs[0m
+2026-12-04T01:37:06.1103144Z [36;1mnode --check scripts/prepare_sepolia_accounts.mjs[0m
+2026-12-04T01:37:06.1103556Z [36;1mnode --check scripts/validate_sepolia_accounts.mjs[0m
+2026-12-04T01:37:06.1103885Z [36;1mnode --check scripts/fund_sepolia_native.mjs[0m
+2026-12-04T01:37:06.1104253Z [36;1mnode --check scripts/prepare_sepolia_native_funding.mjs[0m
+2026-12-04T01:37:06.1104627Z [36;1mnode --check scripts/reconcile_sepolia_native_funding.mjs[0m
+2026-12-04T01:37:06.1133026Z shell: /usr/bin/bash -e {0}
+2026-12-04T01:37:06.1133314Z ##[endgroup]
+2026-12-04T01:37:06.2263610Z ##[group]Run node --test tests/sepolia-account-preparation.test.mjs
+2026-12-04T01:37:06.2264084Z [36;1mnode --test tests/sepolia-account-preparation.test.mjs[0m
+2026-12-04T01:37:06.2292294Z shell: /usr/bin/bash -e {0}
+2026-12-04T01:37:06.2292666Z ##[endgroup]
+2026-12-04T01:37:10.1707259Z ✔ nine distinct nonzero test accounts, exact public schema and six bootstrap paths (3801.603224ms)
+2026-12-04T01:37:13.9562266Z ✔ actual reviewed six-keystore loader unlocks and verifies all addresses without network or signing (3785.928503ms)
+2026-12-04T01:37:14.4699701Z ✔ wrong password fails closed with sanitized stderr and no secret output (517.83766ms)
+2026-12-04T01:37:15.0092798Z ✔ decrypted keystore/address mismatch is rejected by the existing loader, not only metadata checks (539.668663ms)
+2026-12-04T01:37:15.1639545Z ✔ existing parser and CLI reject missing role (154.648501ms)
+2026-12-04T01:37:15.3172868Z ✔ existing parser and CLI reject extra role (153.14465ms)
+2026-12-04T01:37:15.4724703Z ✔ existing parser and CLI reject duplicate address (155.203752ms)
+2026-12-04T01:37:15.6290420Z ✔ existing parser and CLI reject zero address (156.44219ms)
+2026-12-04T01:37:15.7820978Z ✔ existing parser and CLI reject malformed address (153.130029ms)
+2026-12-04T01:37:15.9362724Z ✔ existing parser and CLI reject wrong chain type (154.112299ms)
+2026-12-04T01:37:16.0919162Z ✔ existing parser and CLI reject wrong chain value (155.543181ms)
+2026-12-04T01:37:16.2560728Z ✔ existing parser and CLI reject wrong source (164.115656ms)
+2026-12-04T01:37:16.4109212Z ✔ existing parser and CLI reject invalid signer owner (154.840269ms)
+2026-12-04T01:37:16.5700003Z ✔ existing parser and CLI reject private field in map (158.919356ms)
+2026-12-04T01:37:16.9534729Z ✔ missing/extra keystores and caller added to bootstrap fail before unlocking (383.461109ms)
+2026-12-04T01:37:17.1980614Z ✔ no-overwrite preserves existing encrypted files and exported map bytes (244.49702ms)
+2026-12-04T01:37:18.1079302Z ✔ private paths, symlinks, hard links, Git checkout, Windows mount and permissive files fail closed (909.598832ms)
+2026-12-04T01:37:18.3654650Z ✔ interrupted or partial wallet generation cannot be exported or certified complete (257.706098ms)
+2026-12-04T01:37:18.7020670Z ✔ truncated encrypted file and interrupted metadata export fail without overwriting existing data (336.638436ms)
+2026-12-04T01:37:18.8119457Z ✔ unwritable parent and invalid owner/source are rejected without generating files (109.784221ms)
+2026-12-04T01:37:19.2742029Z ✔ keystore KDF/cipher structure, private file permissions, and FD boundaries are checked (457.479551ms)
+2026-12-04T01:37:19.4793765Z ✔ CLI help describes offline metadata, inherited FDs and no generation/export/signing (209.699105ms)
+2026-12-04T01:37:19.5005626Z ℹ tests 22
+2026-12-04T01:37:19.5006113Z ℹ suites 0
+2026-12-04T01:37:19.5006360Z ℹ pass 22
+2026-12-04T01:37:19.5007836Z ℹ fail 0
+2026-12-04T01:37:19.5008483Z ℹ cancelled 0
+2026-12-04T01:37:19.5008852Z ℹ skipped 0
+2026-12-04T01:37:19.5009313Z ℹ todo 0
+2026-12-04T01:37:19.5009783Z ℹ duration_ms 13245.690571
+2026-12-04T01:37:19.5066925Z ##[group]Run node --test tests/sepolia-native-funding.test.mjs tests/sepolia-native-funding-reconciliation.test.mjs
+2026-12-04T01:37:19.5068023Z [36;1mnode --test tests/sepolia-native-funding.test.mjs tests/sepolia-native-funding-reconciliation.test.mjs[0m
+2026-12-04T01:37:19.5110291Z shell: /usr/bin/bash -e {0}
+2026-12-04T01:37:19.5110690Z ##[endgroup]
+2026-12-04T01:37:20.2167559Z ✔ canonical prefix 0 yields exact unsigned suffix and pays no prefix twice (84.679153ms)
+2026-12-04T01:37:20.2196957Z ✔ canonical prefix 1 yields exact unsigned suffix and pays no prefix twice (39.99567ms)
+2026-12-04T01:37:20.2206320Z ✔ canonical prefix 5 yields exact unsigned suffix and pays no prefix twice (18.279707ms)
+2026-12-04T01:37:20.2236522Z ✔ all six canonical successes are complete even when local journal says FAIL_STOP and original is expired (10.892411ms)
+2026-12-04T01:37:20.2238071Z ✔ lost submit response with local SIGNED derives success from canonical chain, not local status (6.196864ms)
+2026-12-04T01:37:20.2266309Z ✔ unknown network hash blocks with no actionable remainder (9.139878ms)
+2026-12-04T01:37:20.2267036Z ✔ pending blocks with no actionable remainder (3.292257ms)
+2026-12-04T01:37:20.2267507Z ✔ pending tx fields blocks with no actionable remainder (3.853425ms)
+2026-12-04T01:37:20.2268111Z ✔ reverted blocks with no actionable remainder (3.44653ms)
+2026-12-04T01:37:20.2268532Z ✔ reorg blocks with no actionable remainder (3.60848ms)
+2026-12-04T01:37:20.2269019Z ✔ membership blocks with no actionable remainder (3.411213ms)
+2026-12-04T01:37:20.2269496Z ✔ receipt index blocks with no actionable remainder (3.264917ms)
+2026-12-04T01:37:20.2269945Z ✔ hash mismatch blocks with no actionable remainder (4.238778ms)
+2026-12-04T01:37:20.2270439Z ✔ malformed signed hash blocks with no actionable remainder (3.658436ms)
+2026-12-04T01:37:20.2271309Z ✔ missing signed hash blocks with no actionable remainder (3.342599ms)
+2026-12-04T01:37:20.2271825Z ✔ noncontiguous journal blocks with no actionable remainder (3.106013ms)
+2026-12-04T01:37:20.2272292Z ✔ gas used over cap blocks with no actionable remainder (3.416555ms)
+2026-12-04T01:37:20.2272825Z ✔ receipt fee over cap blocks with no actionable remainder (4.840946ms)
+2026-12-04T01:37:20.2273306Z ✔ deployer pending nonce blocks with no actionable remainder (3.632556ms)
+2026-12-04T01:37:20.2273777Z ✔ deployer latest nonce blocks with no actionable remainder (4.433969ms)
+2026-12-04T01:37:20.2274300Z ✔ other actor started blocks with no actionable remainder (3.777061ms)
+2026-12-04T01:37:20.2274746Z ✔ actor code blocks with no actionable remainder (3.296794ms)
+2026-12-04T01:37:20.2275462Z ✔ balance drift blocks with no actionable remainder (3.307162ms)
+2026-12-04T01:37:20.2275994Z ✔ pending balance drift blocks with no actionable remainder (3.365457ms)
+2026-12-04T01:37:20.2276515Z ✔ deployer balance drift blocks with no actionable remainder (3.698493ms)
+2026-12-04T01:37:20.2277027Z ✔ CREATE occupied blocks with no actionable remainder (6.996148ms)
+2026-12-04T01:37:20.2277526Z ✔ not K2 blocks with no actionable remainder (3.028468ms)
+2026-12-04T01:37:20.2278018Z ✔ journal source blocks with no actionable remainder (3.208996ms)
+2026-12-04T01:37:20.2278510Z ✔ journal packet bytes blocks with no actionable remainder (3.282347ms)
+2026-12-04T01:37:20.2279143Z ✔ private extra field blocks with no actionable remainder (2.869141ms)
+2026-12-04T01:37:20.2279642Z ✔ journal signed price blocks with no actionable remainder (3.309897ms)
+2026-12-04T01:37:20.2280144Z ✔ malformed receipt status blocks with no actionable remainder (3.070365ms)
+2026-12-04T01:37:20.2280702Z ✔ original anchor reorg blocks with no actionable remainder (3.773005ms)
+2026-12-04T01:37:20.2281179Z ✔ receipt sender blocks with no actionable remainder (4.147383ms)
+2026-12-04T01:37:20.2281638Z ✔ receipt recipient blocks with no actionable remainder (2.98836ms)
+2026-12-04T01:37:20.2282118Z ✔ receipt type blocks with no actionable remainder (3.421459ms)
+2026-12-04T01:37:20.2282764Z ✔ malformed live transaction from blocks reconciliation (2.965336ms)
+2026-12-04T01:37:20.2283231Z ✔ malformed live transaction to blocks reconciliation (2.916026ms)
+2026-12-04T01:37:20.2283712Z ✔ malformed live transaction value blocks reconciliation (2.854258ms)
+2026-12-04T01:37:20.2284215Z ✔ malformed live transaction nonce blocks reconciliation (3.354356ms)
+2026-12-04T01:37:20.2284697Z ✔ malformed live transaction type blocks reconciliation (3.024446ms)
+2026-12-04T01:37:20.2285370Z ✔ malformed live transaction chainId blocks reconciliation (3.000242ms)
+2026-12-04T01:37:20.2285839Z ✔ malformed live transaction gas blocks reconciliation (3.207895ms)
+2026-12-04T01:37:20.2286295Z ✔ malformed live transaction gasPrice blocks reconciliation (3.291198ms)
+2026-12-04T01:37:20.2286812Z ✔ malformed live transaction input blocks reconciliation (2.943342ms)
+2026-12-04T01:37:20.2287429Z ✔ k0 needs a genuinely empty signing history; AWAITING_SIGNER is not proof of no signed identity (2.957312ms)
+2026-12-04T01:37:20.2288002Z ✔ receipt instability is unknown rather than actionable (3.505536ms)
+2026-12-04T01:37:20.2288642Z ✔ expiry midbatch retains confirmed prefix; a fresh human remainder uses new SHA, deadline and journal (50.337826ms)
+2026-12-04T01:37:20.2289239Z ✔ forged remainder proof cannot reach reserve, unlock or send (6.683684ms)
+2026-12-04T01:37:20.2289738Z ✔ forged remainder cost cannot reach reserve, unlock or send (5.138352ms)
+2026-12-04T01:37:20.2290262Z ✔ forged remainder raw cannot reach reserve, unlock or send (5.41381ms)
+2026-12-04T01:37:20.2290896Z ✔ forged remainder snapshot cannot reach reserve, unlock or send (6.527047ms)
+2026-12-04T01:37:20.2291557Z ✔ forged remainder cap cannot reach reserve, unlock or send (5.581804ms)
+2026-12-04T01:37:20.2292127Z ✔ forged remainder suffix cannot reach reserve, unlock or send (5.743767ms)
+2026-12-04T01:37:20.2292758Z ✔ forged remainder source cannot reach reserve, unlock or send (5.87879ms)
+2026-12-04T01:37:20.2293273Z ✔ forged remainder map cannot reach reserve, unlock or send (9.473086ms)
+2026-12-04T01:37:20.2293789Z ✔ forged remainder authority cannot reach reserve, unlock or send (6.530342ms)
+2026-12-04T01:37:20.2294415Z ✔ independent prefix preflight rejects valid-looking proof whose live transaction identity changed (6.009891ms)
+2026-12-04T01:37:20.2295373Z ✔ fresh public SHA and exact 300s deadline are independent remainder approvals (5.867564ms)
+2026-12-04T01:37:20.2296283Z ✔ aggregate actual prefix costs plus padded suffix stay within the original cumulative gross cap (6.557937ms)
+2026-12-04T01:37:20.2297196Z ✔ public input errors do not leak RPC payloads or call mutating methods (3.530072ms)
+2026-12-04T01:37:20.2298022Z ✔ read-only help describes the public boundary and no execution capability (0.357807ms)
+2026-12-04T01:37:20.2298828Z ✔ expiry during NEW journal reservation rechecks all public gates before unlock (5.915789ms)
+2026-12-04T01:37:20.2299934Z ✔ late expiry after suffix signed-hash fsync retains identity and inherited prefix without sending (12.043362ms)
+2026-12-04T01:37:20.2300920Z ✔ remainder requires an independently NEW durable journal before unlock (6.650689ms)
+2026-12-04T01:37:20.2302067Z ✔ embedded original valueWei still passes through unchanged six-transfer validator (4.837956ms)
+2026-12-04T01:37:20.2303015Z ✔ embedded original gasLimit still passes through unchanged six-transfer validator (6.445076ms)
+2026-12-04T01:37:20.2303862Z ✔ conditional CREATE nonce 6 is independently required empty (3.765884ms)
+2026-12-04T01:37:20.2304516Z ✔ conditional CREATE nonce 7 is independently required empty (3.48199ms)
+2026-12-04T01:37:20.2305396Z ✔ conditional CREATE nonce 8 is independently required empty (3.317874ms)
+2026-12-04T01:37:20.2306426Z ✔ conditional CREATE nonce 9 is independently required empty (4.022869ms)
+2026-12-04T01:37:20.2307398Z ✔ conditional CREATE nonce 10 is independently required empty (3.474634ms)
+2026-12-04T01:37:20.2308388Z ✔ wrong chain or genesis cannot produce a public remainder (7.059229ms)
+2026-12-04T01:37:20.2309461Z ✔ new remainder validity starts after public observations, not before slow RPC (4.477197ms)
+2026-12-04T01:37:20.2310449Z ✔ independent pre-unlock remainder check rejects an original-anchor reorg (4.869106ms)
+2026-12-04T01:37:20.2311329Z ✔ final remainder handoff reobserves new suffix after reinclusion (K2=false) (16.768728ms)
+2026-12-04T01:37:20.2312194Z ✔ final remainder handoff reobserves new suffix after reinclusion (K2=true) (17.95411ms)
+2026-12-04T01:37:20.3746196Z ✔ six legacy transfers use exact approved identities and fixed padded gas at fresh quote, with durable K2 receipts (132.778913ms)
+2026-12-04T01:37:20.3747395Z ✔ each transfer signs at its own bounded live quote rather than the cap or the initial quote (64.989208ms)
+2026-12-04T01:37:20.3748504Z ✔ raw packet and map SHA approvals are byte bindings, not reserialized equivalence (6.172047ms)
+2026-12-04T01:37:20.3749205Z ✔ rejects unapproved source before journal or private load (3.552698ms)
+2026-12-04T01:37:20.3749781Z ✔ rejects unapproved map source before journal or private load (4.054061ms)
+2026-12-04T01:37:20.3750274Z ✔ rejects unapproved owner before journal or private load (2.92522ms)
+2026-12-04T01:37:20.3750812Z ✔ rejects unapproved chain before journal or private load (2.913586ms)
+2026-12-04T01:37:20.3751524Z ✔ rejects unapproved endpoint before journal or private load (2.828856ms)
+2026-12-04T01:37:20.3752171Z ✔ rejects unapproved role before journal or private load (2.730833ms)
+2026-12-04T01:37:20.3752932Z ✔ rejects unapproved recipient before journal or private load (3.223012ms)
+2026-12-04T01:37:20.3753674Z ✔ rejects unapproved sender before journal or private load (2.928324ms)
+2026-12-04T01:37:20.3754400Z ✔ rejects unapproved value before journal or private load (2.707028ms)
+2026-12-04T01:37:20.3755450Z ✔ rejects unapproved order before journal or private load (2.601428ms)
+2026-12-04T01:37:20.3756595Z ✔ rejects unapproved nonce before journal or private load (2.805189ms)
+2026-12-04T01:37:20.3757334Z ✔ rejects unapproved gas before journal or private load (3.111614ms)
+2026-12-04T01:37:20.3758083Z ✔ rejects unapproved estimate before journal or private load (2.73544ms)
+2026-12-04T01:37:20.3758871Z ✔ rejects unapproved cap before journal or private load (2.835092ms)
+2026-12-04T01:37:20.3759578Z ✔ rejects unapproved outflow before journal or private load (2.65568ms)
+2026-12-04T01:37:20.3760422Z ✔ rejects unapproved preserved reserve before journal or private load (2.82918ms)
+2026-12-04T01:37:20.3761251Z ✔ rejects unapproved campaign arithmetic before journal or private load (2.506535ms)
+2026-12-04T01:37:20.3762016Z ✔ rejects unapproved noncanonical integer before journal or private load (2.890824ms)
+2026-12-04T01:37:20.3762824Z ✔ rejects unapproved duplicate role address before journal or private load (2.773546ms)
+2026-12-04T01:37:20.3763514Z ✔ rejects unapproved zero address before journal or private load (3.688185ms)
+2026-12-04T01:37:20.3764404Z ✔ rejects unapproved extra transaction field before journal or private load (3.400032ms)
+2026-12-04T01:37:20.3766507Z ✔ rejects unapproved long validity before journal or private load (2.658432ms)
+2026-12-04T01:37:20.3767210Z ✔ packet/map hashes must agree even when each raw file was explicitly approved (2.623219ms)
+2026-12-04T01:37:20.3767878Z ✔ optional public reference evidence is permitted without changing signable fields (2.711655ms)
+2026-12-04T01:37:20.3768852Z ✔ public preflight stops initial expiry before any private material is loaded (3.117309ms)
+2026-12-04T01:37:20.3769798Z ✔ public preflight stops future creation before any private material is loaded (2.966106ms)
+2026-12-04T01:37:20.3770464Z ✔ public preflight stops wrong chain before any private material is loaded (3.381512ms)
+2026-12-04T01:37:20.3771140Z ✔ public preflight stops wrong genesis before any private material is loaded (3.297599ms)
+2026-12-04T01:37:20.3771908Z ✔ public preflight stops anchor reorg before any private material is loaded (3.452267ms)
+2026-12-04T01:37:20.3772900Z ✔ public preflight stops insufficient anchor descendants before any private material is loaded (2.867131ms)
+2026-12-04T01:37:20.3773509Z ✔ public preflight stops fee rise before any private material is loaded (3.077732ms)
+2026-12-04T01:37:20.3774050Z ✔ public preflight stops headroom rise before any private material is loaded (3.168176ms)
+2026-12-04T01:37:20.3774686Z ✔ public preflight stops code drift before any private material is loaded (3.387012ms)
+2026-12-04T01:37:20.3775596Z ✔ public preflight stops pending code drift before any private material is loaded (2.996514ms)
+2026-12-04T01:37:20.3776210Z ✔ public preflight stops actor nonce drift before any private material is loaded (3.120013ms)
+2026-12-04T01:37:20.3776839Z ✔ public preflight stops pending nonce drift before any private material is loaded (3.080827ms)
+2026-12-04T01:37:20.3777475Z ✔ public preflight stops recipient balance drift before any private material is loaded (3.415063ms)
+2026-12-04T01:37:20.3778116Z ✔ public preflight stops pending balance drift before any private material is loaded (3.107198ms)
+2026-12-04T01:37:20.3778782Z ✔ deployer must cover full remaining gross cap plus preserved deployment reserve (3.826074ms)
+2026-12-04T01:37:20.3779411Z ✔ existing durable journal is never reused and signer is not unlocked (32.875146ms)
+2026-12-04T01:37:20.3779941Z ✔ asynchronous signing cannot bypass fresh expiry gate (5.883501ms)
+2026-12-04T01:37:20.3780472Z ✔ asynchronous signing cannot bypass fresh sender latest nonce gate (6.467623ms)
+2026-12-04T01:37:20.3781001Z ✔ asynchronous signing cannot bypass fresh sender pending nonce gate (6.094129ms)
+2026-12-04T01:37:20.3781843Z ✔ asynchronous signing cannot bypass fresh actor nonce gate (6.408403ms)
+2026-12-04T01:37:20.3782363Z ✔ asynchronous signing cannot bypass fresh recipient balance gate (7.00507ms)
+2026-12-04T01:37:20.3782843Z ✔ asynchronous signing cannot bypass fresh code gate (6.632975ms)
+2026-12-04T01:37:20.3783540Z ✔ asynchronous signing cannot bypass fresh fee gate (7.409162ms)
+2026-12-04T01:37:20.3783999Z ✔ asynchronous signing cannot bypass fresh base fee gate (6.056367ms)
+2026-12-04T01:37:20.3784602Z ✔ asynchronous signing cannot bypass fresh estimate gate (5.505501ms)
+2026-12-04T01:37:20.3785515Z ✔ expiry while persisting signed identity stops before send and retains its hash and nonce (6.44278ms)
+2026-12-04T01:37:20.3786321Z ✔ 300-second expiry after 1 canonical transfers retains prefix and never auto-resumes (10.530176ms)
+2026-12-04T01:37:20.3787216Z ✔ 300-second expiry after 2 canonical transfers retains prefix and never auto-resumes (16.491947ms)
+2026-12-04T01:37:20.3787785Z ✔ decoded signed chainId mismatch cannot reach transport (4.312138ms)
+2026-12-04T01:37:20.3788257Z ✔ decoded signed nonce mismatch cannot reach transport (5.963488ms)
+2026-12-04T01:37:20.3788702Z ✔ decoded signed to mismatch cannot reach transport (5.408793ms)
+2026-12-04T01:37:20.3789191Z ✔ decoded signed value mismatch cannot reach transport (5.655829ms)
+2026-12-04T01:37:20.3789827Z ✔ decoded signed gasLimit mismatch cannot reach transport (6.33861ms)
+2026-12-04T01:37:20.3790420Z ✔ decoded signed gasPrice mismatch cannot reach transport (6.017219ms)
+2026-12-04T01:37:20.3790916Z ✔ decoded signed data mismatch cannot reach transport (5.356028ms)
+2026-12-04T01:37:20.3791379Z ✔ decoded signed type mismatch cannot reach transport (4.165474ms)
+2026-12-04T01:37:20.3791858Z ✔ decoded signed from mismatch cannot reach transport (5.7229ms)
+2026-12-04T01:37:20.3792347Z ✔ ambiguous lost submission preserves hash without duplicate send (10.470695ms)
+2026-12-04T01:37:20.3792875Z ✔ ambiguous mismatch submission preserves hash without duplicate send (11.192999ms)
+2026-12-04T01:37:20.3793415Z ✔ canonical K2 reorg failure stops without retry (10.91932ms)
+2026-12-04T01:37:20.3793874Z ✔ canonical K2 membership failure stops without retry (9.643918ms)
+2026-12-04T01:37:20.3794634Z ✔ partial confirmation survives subsequent lost fail-stop with no duplicate nonce (17.580883ms)
+2026-12-04T01:37:20.3795627Z ✔ partial confirmation survives subsequent mismatch fail-stop with no duplicate nonce (17.274027ms)
+2026-12-04T01:37:20.3796421Z ✔ partial confirmation survives subsequent reorg fail-stop with no duplicate nonce (14.967088ms)
+2026-12-04T01:37:20.3797100Z ✔ partial confirmation survives subsequent membership fail-stop with no duplicate nonce (15.329066ms)
+2026-12-04T01:37:20.3797753Z ✔ partial confirmation survives subsequent nonce fail-stop with no duplicate nonce (9.300678ms)
+2026-12-04T01:37:20.3798496Z ✔ partial confirmation survives subsequent balance fail-stop with no duplicate nonce (9.056156ms)
+2026-12-04T01:37:20.3799318Z ✔ partial confirmation survives subsequent reserve fail-stop with no duplicate nonce (9.400637ms)
+2026-12-04T01:37:20.3800045Z ✔ partial confirmation survives subsequent estimate fail-stop with no duplicate nonce (8.720916ms)
+2026-12-04T01:37:20.3800616Z ✔ durable reservation failure prevents unlock and any signing (3.711328ms)
+2026-12-04T01:37:20.3801170Z ✔ signed identity fsync failure prevents submission, preserving prior receipts (11.67539ms)
+2026-12-04T01:37:20.3801834Z ✔ human CLI leaves exclusive-use and backup approvals pending until explicitly attested (0.528487ms)
+2026-12-04T01:37:20.3802368Z ✔ signed approval object cannot be changed by the signer (3.562298ms)
+2026-12-04T01:37:20.3802951Z ✔ headroom increase during signed journal persistence stops before submission (7.459717ms)
+2026-12-04T01:37:20.3803575Z ✔ final funded state is rechecked after the last canonical receipt (39.605439ms)
+2026-12-04T01:37:20.3807306Z ✔ journal uses new owned0700 parent; refuses unsafe/symlink parents and existing output (7.582363ms)
+2026-12-04T01:37:20.5446885Z ✔ synthetic encrypted key and anonymous FD3: happy (163.792063ms)
+2026-12-04T01:37:20.6727608Z ✔ synthetic encrypted key and anonymous FD3: password (128.129051ms)
+2026-12-04T01:37:20.7805935Z ✔ synthetic encrypted key and anonymous FD3: address (107.824379ms)
+2026-12-04T01:37:20.8923406Z ✔ synthetic encrypted key and anonymous FD3: permissions (111.629121ms)
+2026-12-04T01:37:21.0014280Z ✔ synthetic encrypted key and anonymous FD3: symlink (109.06352ms)
+2026-12-04T01:37:21.1110712Z ✔ synthetic encrypted key and anonymous FD3: hardlink (109.563594ms)
+2026-12-04T01:37:21.2208527Z ✔ synthetic encrypted key and anonymous FD3: KDF (109.446636ms)
+2026-12-04T01:37:21.3269581Z ✔ synthetic encrypted key and anonymous FD3: missing-address (106.29419ms)
+2026-12-04T01:37:21.4376653Z ✔ synthetic encrypted key and anonymous FD3: regular-FD (110.691688ms)
+2026-12-04T01:37:21.5559046Z ✔ synthetic encrypted key and anonymous FD3: ambiguous-crypto (118.011719ms)
+2026-12-04T01:37:21.6604484Z ✔ synthetic encrypted key and anonymous FD3: ambiguous-kdf (104.59924ms)
+2026-12-04T01:37:22.0006292Z ✔ synthetic encrypted key and anonymous FD3: ambiguous-cipher (107.809666ms)
+2026-12-04T01:37:22.0007506Z ✔ original packet expires during durable reservation before any private load (3.471081ms)
+2026-12-04T01:37:22.0015540Z ✔ expiry while persisting unsigned intent prevents starting a signature (5.425091ms)
+2026-12-04T01:37:22.0017718Z ✔ original A nonce must be zero even when approved packet and chain agree (2.620927ms)
+2026-12-04T01:37:22.0018487Z ✔ original B nonce must be zero even when approved packet and chain agree (2.487823ms)
+2026-12-04T01:37:22.0019544Z ✔ original C nonce must be zero even when approved packet and chain agree (2.421034ms)
+2026-12-04T01:37:22.0020334Z ✔ original D nonce must be zero even when approved packet and chain agree (3.29123ms)
+2026-12-04T01:37:22.0021383Z ✔ original funding nonce must be zero even when approved packet and chain agree (2.623952ms)
+2026-12-04T01:37:22.0022373Z ✔ original deployer nonce must be zero even when approved packet and chain agree (2.468037ms)
+2026-12-04T01:37:22.0023376Z ✔ original caller nonce must be zero even when approved packet and chain agree (2.52471ms)
+2026-12-04T01:37:22.0024323Z ✔ original recipient nonce must be zero even when approved packet and chain agree (3.014508ms)
+2026-12-04T01:37:22.0025400Z ✔ original outsider nonce must be zero even when approved packet and chain agree (2.475904ms)
+2026-12-04T01:37:22.0026776Z ✔ final handoff refuses changed current-session one-descendant-reinclusion without resending (40.279428ms)
+2026-12-04T01:37:22.0027606Z ✔ final handoff refuses changed current-session K2-reinclusion without resending (39.411197ms)
+2026-12-04T01:37:22.0028465Z ✔ final handoff refuses changed current-session membership without resending (38.93091ms)
+2026-12-04T01:37:22.0029232Z ✔ final handoff refuses changed current-session reverted without resending (38.861323ms)
+2026-12-04T01:37:22.0030087Z ✔ final handoff refuses changed current-session missing without resending (41.147077ms)
+2026-12-04T01:37:22.0123099Z ℹ tests 188
+2026-12-04T01:37:22.0123551Z ℹ suites 0
+2026-12-04T01:37:22.0124007Z ℹ pass 188
+2026-12-04T01:37:22.0124335Z ℹ fail 0
+2026-12-04T01:37:22.0124652Z ℹ cancelled 0
+2026-12-04T01:37:22.0126525Z ℹ skipped 0
+2026-12-04T01:37:22.0127009Z ℹ todo 0
+2026-12-04T01:37:22.0127378Z ℹ duration_ms 2472.193752
+2026-12-04T01:37:22.0233750Z Post job cleanup.
+2026-12-04T01:37:22.1098506Z Cache hit occurred on the primary key node-cache-Linux-x64-npm-d7cbb43fe4583678a93236466be0d6a9f831d9a56d85cc2b7cf6ae053f7029eb, not saving cache.
+2026-12-04T01:37:22.1210559Z Post job cleanup.
+2026-12-04T01:37:22.1886375Z [command]/usr/bin/git version
+2026-12-04T01:37:22.1917209Z git version 2.56.1
+2026-12-04T01:37:22.1940856Z Temporarily overriding HOME='/home/runner/work/_temp/a40be6fa-6cc3-4ed6-9290-85c3b772c51b' before making global git config changes
+2026-12-04T01:37:22.1942006Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T01:37:22.1943950Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+2026-12-04T01:37:22.1969188Z Removing SSH command configuration
+2026-12-04T01:37:22.1973809Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T01:37:22.1999662Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T01:37:22.2167469Z Removing HTTP extra header
+2026-12-04T01:37:22.2168639Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T01:37:22.2217840Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T01:37:22.2419019Z Removing includeIf entries pointing to credentials config files
+2026-12-04T01:37:22.2424083Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T01:37:22.2465935Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T01:37:22.2804079Z Cleaning up orphan processes

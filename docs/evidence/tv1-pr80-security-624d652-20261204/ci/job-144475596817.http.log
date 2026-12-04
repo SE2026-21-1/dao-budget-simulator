@@ -1,0 +1,1417 @@
+HTTP/1.1 200 OK
+Accept-Ranges: bytes
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: x-ms-request-id,Server,x-ms-version,Content-Type,ETag,Last-Modified,x-ms-creation-time,Content-MD5,x-ms-lease-status,x-ms-lease-state,x-ms-blob-type,x-ms-server-encrypted,x-ms-access-tier,x-ms-access-tier-inferred,Accept-Ranges,x-ms-last-access-time,Content-Length,Date,Transfer-Encoding
+Content-Length: 121399
+Content-Md5: m7yghl46IUZBjir1vVCToQ==
+Content-Type: text/plain
+Date: Fri, 04 Dec 2026 01:04:27 GMT
+Etag: "0x8DF516785A0CCEC"
+Last-Modified: Thu, 03 Dec 2026 18:01:57 GMT
+Server: Windows-Azure-Blob/1.0 Microsoft-HTTPAPI/2.0
+X-Ms-Access-Tier: Hot
+X-Ms-Access-Tier-Inferred: true
+X-Ms-Blob-Type: BlockBlob
+X-Ms-Creation-Time: Thu, 03 Dec 2026 18:01:57 GMT
+X-Ms-Last-Access-Time: Fri, 04 Dec 2026 01:02:21 GMT
+X-Ms-Lease-State: available
+X-Ms-Lease-Status: unlocked
+X-Ms-Request-Id: f2aaf4d6-201e-0063-2b8b-839ff1000000
+X-Ms-Server-Encrypted: true
+X-Ms-Version: 2025-11-05
+
+﻿2026-12-03T17:59:25.1953698Z Current runner version: '2.338.2'
+2026-12-03T17:59:25.1979553Z ##[group]Runner Image Provisioner
+2026-12-03T17:59:25.1980449Z Hosted Compute Agent
+2026-12-03T17:59:25.1981036Z Version: 20261111.635
+2026-12-03T17:59:25.1981681Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T17:59:25.1982393Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T17:59:25.1983073Z Worker ID: {5bbe77a8-05b1-41ae-9e98-de31cc155b1a}
+2026-12-03T17:59:25.1983823Z Region: us-east-1
+2026-12-03T17:59:25.1984355Z Cloud: AWS
+2026-12-03T17:59:25.1984838Z ##[endgroup]
+2026-12-03T17:59:25.1986423Z ##[group]Operating System
+2026-12-03T17:59:25.1987026Z Ubuntu
+2026-12-03T17:59:25.1987573Z 24.04.5
+2026-12-03T17:59:25.1988126Z LTS
+2026-12-03T17:59:25.1988591Z ##[endgroup]
+2026-12-03T17:59:25.1989470Z ##[group]Runner Image
+2026-12-03T17:59:25.1990072Z Image: ubuntu-24.04
+2026-12-03T17:59:25.1990670Z Version: 20261129.29.1
+2026-12-03T17:59:25.1991942Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T17:59:25.1993504Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-03T17:59:25.1994418Z ##[endgroup]
+2026-12-03T17:59:25.1995596Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T17:59:25.1997764Z Contents: read
+2026-12-03T17:59:25.1998372Z Metadata: read
+2026-12-03T17:59:25.1999173Z ##[endgroup]
+2026-12-03T17:59:25.2001704Z Secret source: Actions
+2026-12-03T17:59:25.2002684Z Cache mode: write
+2026-12-03T17:59:25.2003497Z Prepare workflow directory
+2026-12-03T17:59:25.2333489Z Prepare all required actions
+2026-12-03T17:59:25.2409528Z Getting action download info
+2026-12-03T17:59:25.5519885Z Download action repository 'actions/checkout@v7.0.1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T17:59:26.8664864Z Download action repository 'actions/setup-node@v7.1.0' (SHA:949feb2413d6458794dcd2491c4babbbce0c15c1)
+2026-12-03T17:59:26.9940262Z Download action repository 'actions/upload-artifact@v7.0.2' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T17:59:27.2568265Z Complete job name: Container build, release validation and Compose smoke
+2026-12-03T17:59:27.3194754Z ##[group]Run actions/checkout@v7.0.1
+2026-12-03T17:59:27.3195261Z with:
+2026-12-03T17:59:27.3195619Z   submodules: recursive
+2026-12-03T17:59:27.3195931Z   persist-credentials: false
+2026-12-03T17:59:27.3196283Z   repository: SE2026-21-1/dao-budget-simulator
+2026-12-03T17:59:27.3198483Z   token: ***
+2026-12-03T17:59:27.3198729Z   ssh-strict: true
+2026-12-03T17:59:27.3199562Z   ssh-user: git
+2026-12-03T17:59:27.3199830Z   clean: true
+2026-12-03T17:59:27.3200125Z   sparse-checkout-cone-mode: true
+2026-12-03T17:59:27.3200448Z   fetch-depth: 1
+2026-12-03T17:59:27.3200715Z   fetch-tags: false
+2026-12-03T17:59:27.3201027Z   show-progress: true
+2026-12-03T17:59:27.3201310Z   lfs: false
+2026-12-03T17:59:27.3201570Z   set-safe-directory: true
+2026-12-03T17:59:27.3201942Z   allow-unsafe-pr-checkout: false
+2026-12-03T17:59:27.3202417Z ##[endgroup]
+2026-12-03T17:59:29.1286841Z Syncing repository: SE2026-21-1/dao-budget-simulator
+2026-12-03T17:59:29.1288147Z ##[group]Getting Git version info
+2026-12-03T17:59:29.1289024Z Working directory is '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+2026-12-03T17:59:29.1289798Z [command]/usr/bin/git version
+2026-12-03T17:59:29.2111663Z git version 2.56.1
+2026-12-03T17:59:29.2125509Z ##[endgroup]
+2026-12-03T17:59:29.2134102Z Temporarily overriding HOME='/home/runner/work/_temp/fdd1a763-7ce9-4187-9f83-85f45e02efd6' before making global git config changes
+2026-12-03T17:59:29.2135068Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T17:59:29.2139427Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+2026-12-03T17:59:29.2189820Z Deleting the contents of '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+2026-12-03T17:59:29.2192279Z ##[group]Determining repository object format
+2026-12-03T17:59:29.2193448Z ##[endgroup]
+2026-12-03T17:59:29.2194189Z ##[group]Initializing the repository
+2026-12-03T17:59:29.2197275Z [command]/usr/bin/git init /home/runner/work/dao-budget-simulator/dao-budget-simulator
+2026-12-03T17:59:29.3219541Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T17:59:29.3220423Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T17:59:29.3221063Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T17:59:29.3221487Z hint: call:
+2026-12-03T17:59:29.3221734Z hint:
+2026-12-03T17:59:29.3222096Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T17:59:29.3222418Z hint:
+2026-12-03T17:59:29.3222766Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T17:59:29.3223283Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T17:59:29.3223644Z hint:
+2026-12-03T17:59:29.3223913Z hint: 	git branch -m <name>
+2026-12-03T17:59:29.3224240Z hint:
+2026-12-03T17:59:29.3224603Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T17:59:29.3231668Z Initialized empty Git repository in /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/
+2026-12-03T17:59:29.3239774Z [command]/usr/bin/git remote add origin https://github.com/SE2026-21-1/dao-budget-simulator
+2026-12-03T17:59:29.3297333Z ##[endgroup]
+2026-12-03T17:59:29.3297880Z ##[group]Disabling automatic garbage collection
+2026-12-03T17:59:29.3300202Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T17:59:29.3324688Z ##[endgroup]
+2026-12-03T17:59:29.3325391Z ##[group]Setting up auth
+2026-12-03T17:59:29.3325803Z Removing SSH command configuration
+2026-12-03T17:59:29.3328741Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T17:59:29.3357551Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T17:59:29.5273010Z Removing HTTP extra header
+2026-12-03T17:59:29.5278349Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T17:59:29.5309352Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T17:59:29.5455114Z Removing includeIf entries pointing to credentials config files
+2026-12-03T17:59:29.5459325Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:59:29.5484882Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T17:59:29.5636153Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-2185a06a-3413-4def-9e50-9d66b5f954e3.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T17:59:29.5662612Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path /home/runner/work/_temp/git-credentials-2185a06a-3413-4def-9e50-9d66b5f954e3.config
+2026-12-03T17:59:29.5684632Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-2185a06a-3413-4def-9e50-9d66b5f954e3.config
+2026-12-03T17:59:29.5709331Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-2185a06a-3413-4def-9e50-9d66b5f954e3.config
+2026-12-03T17:59:29.5731012Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-2185a06a-3413-4def-9e50-9d66b5f954e3.config
+2026-12-03T17:59:29.5751890Z ##[endgroup]
+2026-12-03T17:59:29.5752492Z ##[group]Fetching the repository
+2026-12-03T17:59:29.5756997Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c0d08ce35e50a89f382c4581974e49dfa10e2447:refs/remotes/pull/80/merge
+2026-12-03T17:59:30.5177152Z From https://github.com/SE2026-21-1/dao-budget-simulator
+2026-12-03T17:59:30.5177709Z  * [new ref]         c0d08ce35e50a89f382c4581974e49dfa10e2447 -> pull/80/merge
+2026-12-03T17:59:30.5181426Z ##[endgroup]
+2026-12-03T17:59:30.5181810Z ##[group]Determining the checkout info
+2026-12-03T17:59:30.5182419Z ##[endgroup]
+2026-12-03T17:59:30.5187315Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T17:59:30.5254539Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T17:59:30.5278700Z ##[group]Checking out the ref
+2026-12-03T17:59:30.5282206Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/80/merge
+2026-12-03T17:59:30.7209333Z Note: switching to 'refs/remotes/pull/80/merge'.
+2026-12-03T17:59:30.7209704Z 
+2026-12-03T17:59:30.7209983Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T17:59:30.7210466Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T17:59:30.7210990Z state without impacting any branches by switching back to a branch.
+2026-12-03T17:59:30.7211294Z 
+2026-12-03T17:59:30.7211509Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T17:59:30.7212071Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T17:59:30.7212340Z 
+2026-12-03T17:59:30.7212509Z   git switch -c <new-branch-name>
+2026-12-03T17:59:30.7212749Z 
+2026-12-03T17:59:30.7212894Z Or undo this operation with:
+2026-12-03T17:59:30.7213146Z 
+2026-12-03T17:59:30.7213261Z   git switch -
+2026-12-03T17:59:30.7213462Z 
+2026-12-03T17:59:30.7213739Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T17:59:30.7214075Z 
+2026-12-03T17:59:30.7214541Z HEAD is now at c0d08ce Merge 624d652c9c88d2e9d1079ae354c93d60d14b9ba7 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+2026-12-03T17:59:30.7237791Z ##[endgroup]
+2026-12-03T17:59:30.7238643Z ##[group]Setting up auth for fetching submodules
+2026-12-03T17:59:30.7240019Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-2185a06a-3413-4def-9e50-9d66b5f954e3.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T17:59:30.7274396Z [command]/usr/bin/git config --global include.path /home/runner/work/_temp/git-credentials-2185a06a-3413-4def-9e50-9d66b5f954e3.config
+2026-12-03T17:59:30.7298716Z [command]/usr/bin/git config --global --unset-all url.https://github.com/.insteadOf
+2026-12-03T17:59:30.7322475Z [command]/usr/bin/git config --global --add url.https://github.com/.insteadOf git@github.com:
+2026-12-03T17:59:30.7347266Z [command]/usr/bin/git config --global --add url.https://github.com/.insteadOf org-337942653@github.com:
+2026-12-03T17:59:30.7369005Z ##[endgroup]
+2026-12-03T17:59:30.7369654Z ##[group]Fetching submodules
+2026-12-03T17:59:30.7372715Z [command]/usr/bin/git submodule sync --recursive
+2026-12-03T17:59:30.7529356Z [command]/usr/bin/git -c protocol.version=2 submodule update --init --force --depth=1 --recursive
+2026-12-03T17:59:30.7684044Z Submodule 'lib/forge-std' (https://github.com/foundry-rs/forge-std) registered for path 'lib/forge-std'
+2026-12-03T17:59:30.7685725Z Submodule 'lib/openzeppelin-contracts' (https://github.com/OpenZeppelin/openzeppelin-contracts) registered for path 'lib/openzeppelin-contracts'
+2026-12-03T17:59:30.7706643Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/forge-std'...
+2026-12-03T17:59:30.9744744Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/openzeppelin-contracts'...
+2026-12-03T17:59:32.0978085Z From https://github.com/foundry-rs/forge-std
+2026-12-03T17:59:32.0993186Z  * branch            f3dae6e6ee381f25eb6a246f7da9b85c91a68219 -> FETCH_HEAD
+2026-12-03T17:59:32.1063157Z Submodule path 'lib/forge-std': checked out 'f3dae6e6ee381f25eb6a246f7da9b85c91a68219'
+2026-12-03T17:59:32.8449868Z From https://github.com/OpenZeppelin/openzeppelin-contracts
+2026-12-03T17:59:32.8450643Z  * branch            c64a1edb67b6e3f4a15cca8909c9482ad33a02b0 -> FETCH_HEAD
+2026-12-03T17:59:32.9074251Z Submodule path 'lib/openzeppelin-contracts': checked out 'c64a1edb67b6e3f4a15cca8909c9482ad33a02b0'
+2026-12-03T17:59:32.9132606Z Submodule 'lib/erc4626-tests' (https://github.com/a16z/erc4626-tests.git) registered for path 'lib/openzeppelin-contracts/lib/erc4626-tests'
+2026-12-03T17:59:32.9133740Z Submodule 'lib/forge-std' (https://github.com/foundry-rs/forge-std) registered for path 'lib/openzeppelin-contracts/lib/forge-std'
+2026-12-03T17:59:32.9150504Z Submodule 'lib/halmos-cheatcodes' (https://github.com/a16z/halmos-cheatcodes) registered for path 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+2026-12-03T17:59:32.9151935Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/openzeppelin-contracts/lib/erc4626-tests'...
+2026-12-03T17:59:33.1413825Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/openzeppelin-contracts/lib/forge-std'...
+2026-12-03T17:59:33.3509972Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/openzeppelin-contracts/lib/halmos-cheatcodes'...
+2026-12-03T17:59:34.0768208Z From https://github.com/a16z/erc4626-tests
+2026-12-03T17:59:34.0769113Z  * branch            232ff9ba8194e406967f52ecc5cb52ed764209e9 -> FETCH_HEAD
+2026-12-03T17:59:34.0809266Z Submodule path 'lib/openzeppelin-contracts/lib/erc4626-tests': checked out '232ff9ba8194e406967f52ecc5cb52ed764209e9'
+2026-12-03T17:59:34.5427563Z From https://github.com/foundry-rs/forge-std
+2026-12-03T17:59:34.5428150Z  * branch            3b20d60d14b343ee4f908cb8079495c07f5e8981 -> FETCH_HEAD
+2026-12-03T17:59:34.5498102Z Submodule path 'lib/openzeppelin-contracts/lib/forge-std': checked out '3b20d60d14b343ee4f908cb8079495c07f5e8981'
+2026-12-03T17:59:35.1290577Z From https://github.com/a16z/halmos-cheatcodes
+2026-12-03T17:59:35.1291478Z  * branch            7328abe100445fc53885c21d0e713b95293cf14c -> FETCH_HEAD
+2026-12-03T17:59:35.1333392Z Submodule path 'lib/openzeppelin-contracts/lib/halmos-cheatcodes': checked out '7328abe100445fc53885c21d0e713b95293cf14c'
+2026-12-03T17:59:35.1361249Z [command]/usr/bin/git submodule foreach --recursive git config --local gc.auto 0
+2026-12-03T17:59:35.1513427Z Entering 'lib/forge-std'
+2026-12-03T17:59:35.1553553Z Entering 'lib/openzeppelin-contracts'
+2026-12-03T17:59:35.1580685Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+2026-12-03T17:59:35.1606315Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+2026-12-03T17:59:35.1632617Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+2026-12-03T17:59:35.1665142Z ##[endgroup]
+2026-12-03T17:59:35.1705755Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T17:59:35.1725741Z c0d08ce35e50a89f382c4581974e49dfa10e2447
+2026-12-03T17:59:35.1734643Z ##[group]Removing auth
+2026-12-03T17:59:35.1734939Z Removing SSH command configuration
+2026-12-03T17:59:35.1741454Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T17:59:35.1759951Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T17:59:35.1903507Z Entering 'lib/forge-std'
+2026-12-03T17:59:35.1939591Z Entering 'lib/openzeppelin-contracts'
+2026-12-03T17:59:35.1969646Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+2026-12-03T17:59:35.2000670Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+2026-12-03T17:59:35.2031506Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+2026-12-03T17:59:35.2068319Z Removing HTTP extra header
+2026-12-03T17:59:35.2071588Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T17:59:35.2096035Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T17:59:35.2240095Z Entering 'lib/forge-std'
+2026-12-03T17:59:35.2269464Z Entering 'lib/openzeppelin-contracts'
+2026-12-03T17:59:35.2299326Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+2026-12-03T17:59:35.2329196Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+2026-12-03T17:59:35.2359487Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+2026-12-03T17:59:35.2393519Z Removing includeIf entries pointing to credentials config files
+2026-12-03T17:59:35.2395977Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:59:35.2416941Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+2026-12-03T17:59:35.2417892Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+2026-12-03T17:59:35.2418741Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T17:59:35.2419663Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T17:59:35.2423841Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+2026-12-03T17:59:35.2440767Z /home/runner/work/_temp/git-credentials-2185a06a-3413-4def-9e50-9d66b5f954e3.config
+2026-12-03T17:59:35.2451149Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-2185a06a\-3413\-4def\-9e50\-9d66b5f954e3\.config
+2026-12-03T17:59:35.2475772Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+2026-12-03T17:59:35.2493321Z /home/runner/work/_temp/git-credentials-2185a06a-3413-4def-9e50-9d66b5f954e3.config
+2026-12-03T17:59:35.2500562Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-2185a06a\-3413\-4def\-9e50\-9d66b5f954e3\.config
+2026-12-03T17:59:35.2526083Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T17:59:35.2548162Z /github/runner_temp/git-credentials-2185a06a-3413-4def-9e50-9d66b5f954e3.config
+2026-12-03T17:59:35.2552223Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-2185a06a\-3413\-4def\-9e50\-9d66b5f954e3\.config
+2026-12-03T17:59:35.2576228Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T17:59:35.2593667Z /github/runner_temp/git-credentials-2185a06a-3413-4def-9e50-9d66b5f954e3.config
+2026-12-03T17:59:35.2597510Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-2185a06a\-3413\-4def\-9e50\-9d66b5f954e3\.config
+2026-12-03T17:59:35.2622700Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T17:59:35.2764969Z Entering 'lib/forge-std'
+2026-12-03T17:59:35.2782264Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/forge-std/config	remote.origin.url
+2026-12-03T17:59:35.2793762Z Entering 'lib/openzeppelin-contracts'
+2026-12-03T17:59:35.2807616Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/config	remote.origin.url
+2026-12-03T17:59:35.2820447Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+2026-12-03T17:59:35.2833759Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config	remote.origin.url
+2026-12-03T17:59:35.2845634Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+2026-12-03T17:59:35.2860421Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config	remote.origin.url
+2026-12-03T17:59:35.2870873Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+2026-12-03T17:59:35.2883562Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config	remote.origin.url
+2026-12-03T17:59:35.2905816Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:59:35.2928126Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:59:35.2949691Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:59:35.2971792Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:59:35.2993172Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:59:35.3014894Z Removing credentials config '/home/runner/work/_temp/git-credentials-2185a06a-3413-4def-9e50-9d66b5f954e3.config'
+2026-12-03T17:59:35.3022815Z ##[endgroup]
+2026-12-03T17:59:35.3220419Z ##[group]Run actions/setup-node@v7.1.0
+2026-12-03T17:59:35.3220698Z with:
+2026-12-03T17:59:35.3220911Z   node-version: 24.15.0
+2026-12-03T17:59:35.3221152Z   check-latest: false
+2026-12-03T17:59:35.3222987Z   token: ***
+2026-12-03T17:59:35.3223302Z   package-manager-cache: true
+2026-12-03T17:59:35.3223561Z ##[endgroup]
+2026-12-03T17:59:35.5161901Z Attempting to download 24.15.0...
+2026-12-03T17:59:36.1284060Z Acquiring 24.15.0 - x64 from https://github.com/actions/node-versions/releases/download/24.15.0-24511264946/node-24.15.0-linux-x64.tar.gz
+2026-12-03T17:59:36.6406028Z Extracting ...
+2026-12-03T17:59:36.6537068Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/4033732b-cc20-400d-babf-1727d9052113 -f /home/runner/work/_temp/07529f92-a222-46e7-baaf-11a6451e50f3
+2026-12-03T17:59:37.6577071Z Adding to the cache ...
+2026-12-03T17:59:38.5595737Z ##[group]Environment details
+2026-12-03T17:59:38.9672757Z node: v24.15.0
+2026-12-03T17:59:38.9673140Z npm: 11.12.1
+2026-12-03T17:59:38.9673518Z yarn: 1.22.22
+2026-12-03T17:59:38.9674049Z ##[endgroup]
+2026-12-03T17:59:38.9883712Z Prepare all required actions
+2026-12-03T17:59:38.9884288Z Getting action download info
+2026-12-03T17:59:39.2049261Z Download action repository 'foundry-rs/foundry-toolchain@v1' (SHA:dba66c27052e63476d886f22216e119ba7e615bf)
+2026-12-03T17:59:39.4187226Z ##[group]Run ./.github/actions/install-foundry
+2026-12-03T17:59:39.4187531Z with:
+2026-12-03T17:59:39.4187743Z   force-fallback: false
+2026-12-03T17:59:39.4187982Z ##[endgroup]
+2026-12-03T17:59:39.4238613Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=__self.first]
+2026-12-03T17:59:39.4298283Z ##[group]Run foundry-rs/foundry-toolchain@v1
+2026-12-03T17:59:39.4298564Z with:
+2026-12-03T17:59:39.4298764Z   version: v1.8.5
+2026-12-03T17:59:39.4299168Z   cache: false
+2026-12-03T17:59:39.4299401Z   network: ethereum
+2026-12-03T17:59:39.4299682Z   cache-key: containers-c0d08ce35e50a89f382c4581974e49dfa10e2447
+2026-12-03T17:59:39.4300024Z   cache-restore-keys: containers-
+2026-12-03T17:59:39.4300324Z ##[endgroup]
+2026-12-03T17:59:39.5255670Z Installing Foundry (version: v1.8.5)
+2026-12-03T17:59:39.5256578Z Downloading foundryup installer from foundry-rs/foundryup@a27902ef04dcb43061fabf343365cb5afc95fc48...
+2026-12-03T17:59:39.5481424Z Running foundryup installer...
+2026-12-03T17:59:39.7644951Z Running: foundryup --install 1.8.5
+2026-12-03T17:59:42.2277625Z Added /home/runner/.foundry/bin to PATH
+2026-12-03T17:59:42.2278161Z Cache not requested, not restoring cache
+2026-12-03T17:59:42.2279006Z Running: forge --version
+2026-12-03T17:59:42.2330483Z forge Version: 1.8.5
+2026-12-03T17:59:42.2330852Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+2026-12-03T17:59:42.2331227Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+2026-12-03T17:59:42.2331483Z Build Profile: dist
+2026-12-03T17:59:42.2334272Z Running: cast --version
+2026-12-03T17:59:42.2406965Z cast Version: 1.8.5
+2026-12-03T17:59:42.2407355Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+2026-12-03T17:59:42.2407747Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+2026-12-03T17:59:42.2408032Z Build Profile: dist
+2026-12-03T17:59:42.2412462Z Running: anvil --version
+2026-12-03T17:59:42.2440938Z anvil Version: 1.8.5
+2026-12-03T17:59:42.2441401Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+2026-12-03T17:59:42.2441956Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+2026-12-03T17:59:42.2442241Z Build Profile: dist
+2026-12-03T17:59:42.2442592Z Running: chisel --version
+2026-12-03T17:59:42.2471910Z chisel Version: 1.8.5
+2026-12-03T17:59:42.2472418Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+2026-12-03T17:59:42.2472802Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+2026-12-03T17:59:42.2473066Z Build Profile: dist
+2026-12-03T17:59:42.2540016Z ##[end-action id=__self.first;outcome=success;conclusion=success;duration_ms=2829]
+2026-12-03T17:59:42.2544521Z ##[start-action display=Run sleep 20;id=__self.__run]
+2026-12-03T17:59:42.2550780Z ##[end-action id=__self.__run;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-03T17:59:42.2552328Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=__self.second]
+2026-12-03T17:59:42.2555699Z ##[end-action id=__self.second;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-03T17:59:42.2556976Z ##[start-action display=Run sleep 60;id=__self.__run_2]
+2026-12-03T17:59:42.2560153Z ##[end-action id=__self.__run_2;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-03T17:59:42.2561475Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=__self.third]
+2026-12-03T17:59:42.2564315Z ##[end-action id=__self.third;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-03T17:59:42.2565480Z ##[start-action display=Verify and extract pinned official image;id=__self.fallback]
+2026-12-03T17:59:42.2569177Z ##[end-action id=__self.fallback;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-03T17:59:42.2570377Z ##[start-action display=Verify installed versions;id=__self.__run_3]
+2026-12-03T17:59:42.2600769Z ##[group]Run bash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"
+2026-12-03T17:59:42.2601484Z [36;1mbash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"[0m
+2026-12-03T17:59:42.5933604Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T17:59:42.5933941Z ##[endgroup]
+2026-12-03T17:59:42.6063082Z forge Version: 1.8.5
+2026-12-03T17:59:42.6063441Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+2026-12-03T17:59:42.6063842Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+2026-12-03T17:59:42.6064133Z Build Profile: dist
+2026-12-03T17:59:42.6129832Z cast Version: 1.8.5
+2026-12-03T17:59:42.6130173Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+2026-12-03T17:59:42.6130590Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+2026-12-03T17:59:42.6130891Z Build Profile: dist
+2026-12-03T17:59:42.6150503Z anvil Version: 1.8.5
+2026-12-03T17:59:42.6150810Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+2026-12-03T17:59:42.6151175Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+2026-12-03T17:59:42.6151483Z Build Profile: dist
+2026-12-03T17:59:42.6161219Z ##[end-action id=__self.__run_3;outcome=success;conclusion=success;duration_ms=359]
+2026-12-03T17:59:42.6205348Z ##[group]Run npm ci && forge build
+2026-12-03T17:59:42.6205604Z [36;1mnpm ci && forge build[0m
+2026-12-03T17:59:42.6233082Z shell: /usr/bin/bash -e {0}
+2026-12-03T17:59:42.6233292Z ##[endgroup]
+2026-12-03T17:59:44.1502046Z 
+2026-12-03T17:59:44.1502955Z added 48 packages, and audited 49 packages in 1s
+2026-12-03T17:59:44.1503247Z 
+2026-12-03T17:59:44.1503394Z 7 packages are looking for funding
+2026-12-03T17:59:44.1503665Z   run `npm fund` for details
+2026-12-03T17:59:44.1530727Z 
+2026-12-03T17:59:44.1530960Z 2 high severity vulnerabilities
+2026-12-03T17:59:44.1531137Z 
+2026-12-03T17:59:44.1531346Z To address all issues (including breaking changes), run:
+2026-12-03T17:59:44.1531612Z   npm audit fix --force
+2026-12-03T17:59:44.1531724Z 
+2026-12-03T17:59:44.1531809Z Run `npm audit` for details.
+2026-12-03T17:59:44.4707294Z Compiling 84 files with Solc 0.8.37
+2026-12-03T17:59:48.9376255Z Solc 0.8.37 finished in 4.47s
+2026-12-03T17:59:48.9537344Z Compiler run successful with warnings:
+2026-12-03T17:59:48.9538202Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+2026-12-03T17:59:48.9539218Z   --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:92:29:
+2026-12-03T17:59:48.9539688Z    |
+2026-12-03T17:59:48.9540219Z 92 |         (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, signature);
+2026-12-03T17:59:48.9540800Z    |                             ^^^^^^^^^^^^^^^^^^
+2026-12-03T17:59:48.9541063Z 
+2026-12-03T17:59:48.9541552Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+2026-12-03T17:59:48.9542298Z    --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:119:29:
+2026-12-03T17:59:48.9542747Z     |
+2026-12-03T17:59:48.9543246Z 119 |         (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, r, vs);
+2026-12-03T17:59:48.9543796Z     |                             ^^^^^^^^^^^^^^^^^^
+2026-12-03T17:59:48.9544012Z 
+2026-12-03T17:59:48.9544484Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+2026-12-03T17:59:48.9545221Z    --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:161:29:
+2026-12-03T17:59:48.9545676Z     |
+2026-12-03T17:59:48.9546173Z 161 |         (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, v, r, s);
+2026-12-03T17:59:48.9546700Z     |                             ^^^^^^^^^^^^^^^^^^
+2026-12-03T17:59:48.9546905Z 
+2026-12-03T17:59:48.9547360Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+2026-12-03T17:59:48.9548096Z    --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:169:26:
+2026-12-03T17:59:48.9548509Z     |
+2026-12-03T17:59:48.9549162Z 169 |     function _throwError(RecoverError error, bytes32 errorArg) private pure {
+2026-12-03T17:59:48.9549848Z     |                          ^^^^^^^^^^^^^^^^^^
+2026-12-03T17:59:48.9550053Z 
+2026-12-03T17:59:48.9550510Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+2026-12-03T17:59:48.9551314Z    --> lib/openzeppelin-contracts/contracts/utils/structs/DoubleEndedQueue.sol:122:5:
+2026-12-03T17:59:48.9551774Z     |
+2026-12-03T17:59:48.9552297Z 122 |     function at(Bytes32Deque storage deque, uint256 index) internal view returns (bytes32 value) {
+2026-12-03T17:59:48.9552973Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+2026-12-03T17:59:48.9553291Z 
+2026-12-03T17:59:48.9553737Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+2026-12-03T17:59:48.9554473Z    --> lib/openzeppelin-contracts/contracts/utils/structs/Checkpoints.sol:126:5:
+2026-12-03T17:59:48.9554863Z     |
+2026-12-03T17:59:48.9555698Z 126 |     function at(Trace224 storage self, uint32 pos) internal view returns (Checkpoint224 memory) {
+2026-12-03T17:59:48.9556511Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+2026-12-03T17:59:48.9556832Z 
+2026-12-03T17:59:48.9557270Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+2026-12-03T17:59:48.9557906Z    --> lib/openzeppelin-contracts/contracts/utils/structs/Checkpoints.sol:329:5:
+2026-12-03T17:59:48.9558293Z     |
+2026-12-03T17:59:48.9558744Z 329 |     function at(Trace208 storage self, uint32 pos) internal view returns (Checkpoint208 memory) {
+2026-12-03T17:59:48.9559602Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+2026-12-03T17:59:48.9559878Z 
+2026-12-03T17:59:48.9560315Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+2026-12-03T17:59:48.9561030Z    --> lib/openzeppelin-contracts/contracts/utils/structs/Checkpoints.sol:532:5:
+2026-12-03T17:59:48.9561474Z     |
+2026-12-03T17:59:48.9562006Z 532 |     function at(Trace160 storage self, uint32 pos) internal view returns (Checkpoint160 memory) {
+2026-12-03T17:59:48.9562659Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+2026-12-03T17:59:48.9562971Z 
+2026-12-03T17:59:49.0040452Z warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+2026-12-03T17:59:49.0060145Z    ╭▸ contracts/BudgetGovernor.sol:57:20
+2026-12-03T17:59:49.0089651Z    │
+2026-12-03T17:59:49.0149805Z 57 │                 || IERC6372(gov).clock() != block.timestamp
+2026-12-03T17:59:49.0207859Z    │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-12-03T17:59:49.0209724Z    │
+2026-12-03T17:59:49.0230035Z    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+2026-12-03T17:59:49.0230487Z 
+2026-12-03T17:59:49.0231000Z warning[unsafe-typecast]: typecast can truncate values
+2026-12-03T17:59:49.0231658Z    ╭▸ contracts/BudgetGovernor.sol:76:38
+2026-12-03T17:59:49.0232129Z    │
+2026-12-03T17:59:49.0232966Z 76 │         if (payload.length != 100 || bytes4(payload) != ITreasury.disburse.selector) revert InvalidCalldata();
+2026-12-03T17:59:49.0233747Z    │                                      ━━━━━━━━━━━━━━━
+2026-12-03T17:59:49.0234168Z    │
+2026-12-03T17:59:49.0234703Z    ├ note: consider disabling this lint if you're certain the cast is safe
+2026-12-03T17:59:49.0235244Z    │       
+2026-12-03T17:59:49.0235723Z    │       // casting to 'bytes4' is safe because [explain why]
+2026-12-03T17:59:49.0236341Z    │       // forge-lint: disable-next-line(unsafe-typecast)
+2026-12-03T17:59:49.0236810Z    │       
+2026-12-03T17:59:49.0237127Z    │       
+2026-12-03T17:59:49.0237619Z    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+2026-12-03T17:59:49.0238000Z 
+2026-12-03T17:59:49.1341457Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+2026-12-03T17:59:49.1342485Z     ╭▸ tests/invariant/GovernanceInvariant.t.sol:165:13
+2026-12-03T17:59:49.1342918Z     │
+2026-12-03T17:59:49.1343528Z 165 │         if (block.timestamp <= p.snapshot) return IGovernor.ProposalState.Pending;
+2026-12-03T17:59:49.1344050Z     │             ━━━━━━━━━━━━━━━
+2026-12-03T17:59:49.1344306Z     ‡
+2026-12-03T17:59:49.1344706Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+2026-12-03T17:59:49.1345316Z     │                                          ────────────────── `vm.warp` changes this environment here
+2026-12-03T17:59:49.1345696Z     │
+2026-12-03T17:59:49.1346051Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+2026-12-03T17:59:49.1346670Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+2026-12-03T17:59:49.1347042Z 
+2026-12-03T17:59:49.1347443Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+2026-12-03T17:59:49.1348119Z     ╭▸ tests/invariant/GovernanceInvariant.t.sol:166:13
+2026-12-03T17:59:49.1349128Z     │
+2026-12-03T17:59:49.1349772Z 166 │         if (block.timestamp <= p.deadline) return IGovernor.ProposalState.Active;
+2026-12-03T17:59:49.1350308Z     │             ━━━━━━━━━━━━━━━
+2026-12-03T17:59:49.1350636Z     ‡
+2026-12-03T17:59:49.1351052Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+2026-12-03T17:59:49.1351706Z     │                                          ────────────────── `vm.warp` changes this environment here
+2026-12-03T17:59:49.1352129Z     │
+2026-12-03T17:59:49.1352474Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+2026-12-03T17:59:49.1353072Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+2026-12-03T17:59:49.1353402Z 
+2026-12-03T17:59:49.1353800Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+2026-12-03T17:59:49.1354427Z     ╭▸ tests/invariant/GovernanceInvariant.t.sol:209:18
+2026-12-03T17:59:49.1354749Z     │
+2026-12-03T17:59:49.1355162Z 209 │         _advance(block.timestamp + bound(secondsSeed, 0, 600));
+2026-12-03T17:59:49.1355617Z     │                  ━━━━━━━━━━━━━━━
+2026-12-03T17:59:49.1355885Z     ‡
+2026-12-03T17:59:49.1356259Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+2026-12-03T17:59:49.1356879Z     │                                          ────────────────── `vm.warp` changes this environment here
+2026-12-03T17:59:49.1357325Z     │
+2026-12-03T17:59:49.1357674Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+2026-12-03T17:59:49.1358297Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+2026-12-03T17:59:49.1358659Z 
+2026-12-03T17:59:49.1359230Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+2026-12-03T17:59:49.1359897Z     ╭▸ tests/invariant/GovernanceInvariant.t.sol:393:25
+2026-12-03T17:59:49.1360239Z     │
+2026-12-03T17:59:49.1360655Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+2026-12-03T17:59:49.1361300Z     │                         ━━━━━━━━━━━━━━━  ────────────────── `vm.warp` changes this environment here
+2026-12-03T17:59:49.1361720Z     │
+2026-12-03T17:59:49.1362089Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+2026-12-03T17:59:49.1362697Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+2026-12-03T17:59:49.1363046Z 
+2026-12-03T17:59:49.1527273Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+2026-12-03T17:59:49.1528211Z     ╭▸ tests/integration/TimelockGovernance.t.sol:101:17
+2026-12-03T17:59:49.1528563Z     │
+2026-12-03T17:59:49.1529081Z 101 │         vm.warp(block.timestamp + 1);
+2026-12-03T17:59:49.1529763Z     │         ────────━━━━━━━━━━━━━━━───── `vm.warp` changes this environment here
+2026-12-03T17:59:49.1530091Z     │
+2026-12-03T17:59:49.1530385Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+2026-12-03T17:59:49.1530881Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+2026-12-03T17:59:49.1531216Z 
+2026-12-03T17:59:49.1975030Z ##[group]Run node --test scripts/cd/release.test.mjs deploy/operations.test.mjs
+2026-12-03T17:59:49.1975686Z [36;1mnode --test scripts/cd/release.test.mjs deploy/operations.test.mjs[0m
+2026-12-03T17:59:49.2013436Z shell: /usr/bin/bash -e {0}
+2026-12-03T17:59:49.2013684Z ##[endgroup]
+2026-12-03T17:59:49.2762093Z ✔ all existing SQL migrations retain their bodies without nested transaction wrappers (7.314357ms)
+2026-12-03T17:59:49.2813100Z ✔ migration set hashes exact contents in sorted filename order (6.580085ms)
+2026-12-03T17:59:49.2854409Z ✔ manifest rejects tags, cross-service digests, foreign registries and numeric run IDs (4.297699ms)
+2026-12-03T17:59:49.2905256Z ✔ complete release produces only digest-pinned image environment (1.5335ms)
+2026-12-03T17:59:49.2905888Z ✔ rejects wrong SHA, partial release, tag references and environment injection (1.787007ms)
+2026-12-03T17:59:49.2906610Z ✔ rejects untrusted, unfinished and failed CI provenance even for matching SHA (0.609904ms)
+2026-12-03T17:59:49.2907591Z ✔ migration fingerprint ignores creation order but changes with SQL or filenames (9.586639ms)
+2026-12-03T17:59:49.2907952Z ℹ tests 7
+2026-12-03T17:59:49.2908134Z ℹ suites 0
+2026-12-03T17:59:49.2908331Z ℹ pass 7
+2026-12-03T17:59:49.2908528Z ℹ fail 0
+2026-12-03T17:59:49.2908753Z ℹ cancelled 0
+2026-12-03T17:59:49.2909472Z ℹ skipped 0
+2026-12-03T17:59:49.2909665Z ℹ todo 0
+2026-12-03T17:59:49.2909906Z ℹ duration_ms 61.933267
+2026-12-03T17:59:49.2958273Z ##[group]Run docker build --file deploy/Dockerfile.frontend --tag dao-frontend:${GITHUB_SHA} .
+2026-12-03T17:59:49.2958773Z [36;1mdocker build --file deploy/Dockerfile.frontend --tag dao-frontend:${GITHUB_SHA} .[0m
+2026-12-03T17:59:49.2959755Z [36;1mdocker build --file deploy/Dockerfile.backend --target api --tag dao-api:${GITHUB_SHA} .[0m
+2026-12-03T17:59:49.2960229Z [36;1mdocker build --file deploy/Dockerfile.backend --target indexer --tag dao-indexer:${GITHUB_SHA} .[0m
+2026-12-03T17:59:49.2987935Z shell: /usr/bin/bash -e {0}
+2026-12-03T17:59:49.2988160Z ##[endgroup]
+2026-12-03T17:59:55.2931766Z #0 building with "default" instance using docker driver
+2026-12-03T17:59:55.2932040Z 
+2026-12-03T17:59:55.2932221Z #1 [internal] load build definition from Dockerfile.frontend
+2026-12-03T17:59:55.2932518Z #1 transferring dockerfile: 840B done
+2026-12-03T17:59:55.2932715Z #1 DONE 0.0s
+2026-12-03T17:59:55.2932811Z 
+2026-12-03T17:59:55.2933060Z #2 [auth] docker/dockerfile:pull token for registry-1.docker.io
+2026-12-03T17:59:55.2933304Z #2 DONE 0.0s
+2026-12-03T17:59:55.2933386Z 
+2026-12-03T17:59:55.2933599Z #3 resolve image config for docker-image://docker.io/docker/dockerfile:1
+2026-12-03T17:59:55.4274612Z #3 DONE 0.3s
+2026-12-03T17:59:55.5302575Z 
+2026-12-03T17:59:55.5304010Z #4 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+2026-12-03T17:59:55.5305091Z #4 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 done
+2026-12-03T17:59:55.5305938Z #4 sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 9.08kB / 9.08kB done
+2026-12-03T17:59:55.6310172Z #4 sha256:5ced2b5924f16646d161345ccad27201d92ad077c3037ad9eff7b630528fbf12 1.13kB / 1.13kB done
+2026-12-03T17:59:55.6310757Z #4 sha256:9f6532f13aff6f7b95b5a64912de3a4f05c3d902168bcedbc3d385c3cbdefdf9 1.41kB / 1.41kB done
+2026-12-03T17:59:55.6311310Z #4 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 8.39MB / 15.19MB 0.1s
+2026-12-03T17:59:55.6311882Z #4 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 15.19MB / 15.19MB 0.2s done
+2026-12-03T17:59:55.7352729Z #4 extracting sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 0.1s done
+2026-12-03T17:59:55.8383385Z #4 DONE 0.4s
+2026-12-03T17:59:55.8383559Z 
+2026-12-03T17:59:55.8383779Z #5 [auth] library/node:pull token for registry-1.docker.io
+2026-12-03T17:59:55.9876800Z #5 DONE 0.0s
+2026-12-03T17:59:55.9876958Z 
+2026-12-03T17:59:55.9877232Z #6 [internal] load metadata for docker.io/library/node:24.15.0-bookworm-slim
+2026-12-03T17:59:56.1129543Z #6 DONE 0.3s
+2026-12-03T17:59:56.2695567Z 
+2026-12-03T17:59:56.2696517Z #7 [internal] load .dockerignore
+2026-12-03T17:59:56.2697040Z #7 transferring context: 1.35kB done
+2026-12-03T17:59:56.2697336Z #7 DONE 0.0s
+2026-12-03T17:59:58.3316855Z 
+2026-12-03T17:59:58.3317614Z #8 [internal] load build context
+2026-12-03T17:59:58.3318159Z #8 transferring context: 1.23MB 0.0s done
+2026-12-03T17:59:58.3318383Z #8 DONE 0.0s
+2026-12-03T17:59:58.3318607Z 
+2026-12-03T17:59:58.3319288Z #9 [build 1/9] FROM docker.io/library/node:24.15.0-bookworm-slim@sha256:4e6b70dd6cbfc88c8157ba19aa3d9f9cce6ba4703576d55459e45efcbc9c5f5d
+2026-12-03T17:59:58.3320181Z #9 resolve docker.io/library/node:24.15.0-bookworm-slim@sha256:4e6b70dd6cbfc88c8157ba19aa3d9f9cce6ba4703576d55459e45efcbc9c5f5d done
+2026-12-03T17:59:58.3320819Z #9 sha256:3880cf501a3b54bacc5e53dc327478ba723084863fa252cceb43f75aadcab12b 6.87kB / 6.87kB done
+2026-12-03T17:59:58.3321693Z #9 sha256:068fedd6b0f109b8186d00d49327b6fc6747c428fd3c9a8739424ff5f38d7531 6.29MB / 28.23MB 0.1s
+2026-12-03T17:59:58.3323086Z #9 sha256:2ef05dcd22f2d7562470826b6b9dc1faf9fda10320238b812a2946f94d8918b5 3.31kB / 3.31kB 0.1s done
+2026-12-03T17:59:58.3323803Z #9 sha256:37b6eb746f79394ccadf666bd8cae1f2a1d69f6b50df9c52af7dc7aae065b1a9 0B / 49.67MB 0.1s
+2026-12-03T17:59:58.3324586Z #9 sha256:be6d2dd2599a8023f198d6770dc2733997bcb533cd8b4ac654244586032d1131 0B / 1.71MB 0.1s
+2026-12-03T17:59:58.3325242Z #9 sha256:4e6b70dd6cbfc88c8157ba19aa3d9f9cce6ba4703576d55459e45efcbc9c5f5d 5.20kB / 5.20kB done
+2026-12-03T17:59:58.3325967Z #9 sha256:152aceace5c03e2597988763165ee33e3fd3633636db0fc983cd2e126b02cfde 1.93kB / 1.93kB done
+2026-12-03T17:59:58.4323515Z #9 sha256:068fedd6b0f109b8186d00d49327b6fc6747c428fd3c9a8739424ff5f38d7531 17.83MB / 28.23MB 0.2s
+2026-12-03T17:59:58.4324250Z #9 sha256:37b6eb746f79394ccadf666bd8cae1f2a1d69f6b50df9c52af7dc7aae065b1a9 15.73MB / 49.67MB 0.2s
+2026-12-03T17:59:58.4324881Z #9 sha256:be6d2dd2599a8023f198d6770dc2733997bcb533cd8b4ac654244586032d1131 1.71MB / 1.71MB 0.2s done
+2026-12-03T17:59:58.4325418Z #9 sha256:57549c358e5b195528c8d6389e1c6d2205498d35d8a8a302059258e9b4455838 448B / 448B 0.2s done
+2026-12-03T17:59:58.5597390Z #9 sha256:068fedd6b0f109b8186d00d49327b6fc6747c428fd3c9a8739424ff5f38d7531 28.23MB / 28.23MB 0.3s
+2026-12-03T17:59:58.5598107Z #9 sha256:37b6eb746f79394ccadf666bd8cae1f2a1d69f6b50df9c52af7dc7aae065b1a9 27.26MB / 49.67MB 0.3s
+2026-12-03T17:59:58.5598692Z #9 extracting sha256:068fedd6b0f109b8186d00d49327b6fc6747c428fd3c9a8739424ff5f38d7531
+2026-12-03T17:59:58.6702909Z #9 sha256:068fedd6b0f109b8186d00d49327b6fc6747c428fd3c9a8739424ff5f38d7531 28.23MB / 28.23MB 0.3s done
+2026-12-03T17:59:58.6703518Z #9 sha256:37b6eb746f79394ccadf666bd8cae1f2a1d69f6b50df9c52af7dc7aae065b1a9 32.51MB / 49.67MB 0.4s
+2026-12-03T17:59:58.7712396Z #9 sha256:37b6eb746f79394ccadf666bd8cae1f2a1d69f6b50df9c52af7dc7aae065b1a9 47.19MB / 49.67MB 0.5s
+2026-12-03T17:59:58.9153588Z #9 sha256:37b6eb746f79394ccadf666bd8cae1f2a1d69f6b50df9c52af7dc7aae065b1a9 49.67MB / 49.67MB 0.5s done
+2026-12-03T17:59:59.2864255Z #9 extracting sha256:068fedd6b0f109b8186d00d49327b6fc6747c428fd3c9a8739424ff5f38d7531 0.6s done
+2026-12-03T17:59:59.2864910Z #9 extracting sha256:2ef05dcd22f2d7562470826b6b9dc1faf9fda10320238b812a2946f94d8918b5 done
+2026-12-03T17:59:59.2865410Z #9 extracting sha256:37b6eb746f79394ccadf666bd8cae1f2a1d69f6b50df9c52af7dc7aae065b1a9 0.1s
+2026-12-03T17:59:59.9607994Z #9 extracting sha256:37b6eb746f79394ccadf666bd8cae1f2a1d69f6b50df9c52af7dc7aae065b1a9 0.7s done
+2026-12-03T17:59:59.9608698Z #9 extracting sha256:be6d2dd2599a8023f198d6770dc2733997bcb533cd8b4ac654244586032d1131 0.0s done
+2026-12-03T18:00:00.0955622Z #9 extracting sha256:57549c358e5b195528c8d6389e1c6d2205498d35d8a8a302059258e9b4455838 done
+2026-12-03T18:00:00.0956406Z #9 DONE 1.7s
+2026-12-03T18:00:00.0956821Z 
+2026-12-03T18:00:00.0957260Z #10 [build 2/9] WORKDIR /app
+2026-12-03T18:00:00.0957526Z #10 DONE 0.1s
+2026-12-03T18:00:00.2554192Z 
+2026-12-03T18:00:00.2555360Z #11 [build 3/9] COPY frontend/package.json frontend/package-lock.json ./frontend/
+2026-12-03T18:00:00.2556066Z #11 DONE 0.0s
+2026-12-03T18:00:00.2556269Z 
+2026-12-03T18:00:00.2556566Z #12 [build 4/9] RUN npm ci --prefix frontend
+2026-12-03T18:00:04.0177243Z #12 3.913 
+2026-12-03T18:00:04.0177680Z #12 3.913 added 95 packages, and audited 96 packages in 4s
+2026-12-03T18:00:04.1889538Z #12 3.913 
+2026-12-03T18:00:04.1890000Z #12 3.913 33 packages are looking for funding
+2026-12-03T18:00:04.1890386Z #12 3.913   run `npm fund` for details
+2026-12-03T18:00:04.1890620Z #12 3.933 
+2026-12-03T18:00:04.1890894Z #12 3.933 3 high severity vulnerabilities
+2026-12-03T18:00:04.1891171Z #12 3.933 
+2026-12-03T18:00:04.1891511Z #12 3.933 To address issues that do not require attention, run:
+2026-12-03T18:00:04.1891895Z #12 3.933   npm audit fix
+2026-12-03T18:00:04.1892136Z #12 3.933 
+2026-12-03T18:00:04.1892500Z #12 3.933 To address all issues (including breaking changes), run:
+2026-12-03T18:00:04.1893277Z #12 3.933   npm audit fix --force
+2026-12-03T18:00:04.1893527Z #12 3.933 
+2026-12-03T18:00:04.1893780Z #12 3.933 Run `npm audit` for details.
+2026-12-03T18:00:04.1894062Z #12 3.934 npm notice
+2026-12-03T18:00:04.1894516Z #12 3.934 npm notice New major version of npm available! 11.12.1 -> 12.2.3
+2026-12-03T18:00:04.1895068Z #12 3.934 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+2026-12-03T18:00:04.1895693Z #12 3.934 npm notice To update run: npm install -g npm@12.2.3
+2026-12-03T18:00:04.1896157Z #12 3.934 npm notice
+2026-12-03T18:00:04.4482346Z #12 DONE 4.3s
+2026-12-03T18:00:04.6223468Z 
+2026-12-03T18:00:04.6224337Z #13 [build 5/9] COPY frontend ./frontend
+2026-12-03T18:00:04.6224758Z #13 DONE 0.0s
+2026-12-03T18:00:04.6224931Z 
+2026-12-03T18:00:04.6225136Z #14 [build 6/9] COPY fixtures/api ./fixtures/api
+2026-12-03T18:00:04.6225467Z #14 DONE 0.0s
+2026-12-03T18:00:04.6225599Z 
+2026-12-03T18:00:04.6225999Z #15 [build 7/9] COPY fixtures/sc01/disbursement-v1.json ./fixtures/sc01/disbursement-v1.json
+2026-12-03T18:00:04.6226530Z #15 DONE 0.0s
+2026-12-03T18:00:04.6226660Z 
+2026-12-03T18:00:04.6227029Z #16 [build 8/9] COPY shared/abi/TimelockController.json ./shared/abi/TimelockController.json
+2026-12-03T18:00:04.6227464Z #16 DONE 0.0s
+2026-12-03T18:00:04.6227584Z 
+2026-12-03T18:00:04.6227791Z #17 [build 9/9] RUN npm run build --prefix frontend
+2026-12-03T18:00:04.6228103Z #17 0.146 
+2026-12-03T18:00:04.6228428Z #17 0.146 > frontend@0.0.0 build
+2026-12-03T18:00:04.6228741Z #17 0.146 > tsc -b && vite build
+2026-12-03T18:00:04.6229289Z #17 0.146 
+2026-12-03T18:00:08.1418477Z #17 3.665 vite v8.3.4 building client environment for production...
+2026-12-03T18:00:08.3000851Z #17 3.673 transforming...
+2026-12-03T18:00:08.3086074Z #17 3.832 ✓ 546 modules transformed.
+2026-12-03T18:00:08.4385168Z #17 3.882 rendering chunks...
+2026-12-03T18:00:08.4385709Z #17 3.962 computing gzip size...
+2026-12-03T18:00:08.6330652Z #17 3.971 dist/index.html                                              0.56 kB │ gzip:   0.34 kB
+2026-12-03T18:00:08.6331455Z #17 3.971 dist/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2     10.25 kB
+2026-12-03T18:00:08.6332085Z #17 3.971 dist/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2      11.23 kB
+2026-12-03T18:00:08.6332719Z #17 3.971 dist/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2       18.74 kB
+2026-12-03T18:00:08.6333328Z #17 3.971 dist/assets/inter-greek-wght-normal-CkhJZR-_.woff2          18.99 kB
+2026-12-03T18:00:08.6333951Z #17 3.971 dist/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2   25.96 kB
+2026-12-03T18:00:08.6334679Z #17 3.971 dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2          48.25 kB
+2026-12-03T18:00:08.6335162Z #17 3.971 dist/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2      85.06 kB
+2026-12-03T18:00:08.6335722Z #17 3.971 dist/assets/index-B3X_CqH-.css                              70.82 kB │ gzip:  14.23 kB
+2026-12-03T18:00:08.6336365Z #17 3.971 dist/assets/ccip-CvXOvb4W.js                                 2.83 kB │ gzip:   1.30 kB
+2026-12-03T18:00:08.6336896Z #17 3.971 dist/assets/index-BxiHJnVL.js                              753.92 kB │ gzip: 218.20 kB
+2026-12-03T18:00:08.6337192Z #17 3.971 
+2026-12-03T18:00:08.6337415Z #17 3.972 [plugin builtin:vite-reporter] 
+2026-12-03T18:00:08.6337768Z #17 3.972 (!) Some chunks are larger than 500 kB after minification. Consider:
+2026-12-03T18:00:08.6338161Z #17 3.972 - Using dynamic import() to code-split the application
+2026-12-03T18:00:08.6339057Z #17 3.972 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+2026-12-03T18:00:08.6339910Z #17 3.972 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+2026-12-03T18:00:08.6340394Z #17 3.972 ✓ built in 305ms
+2026-12-03T18:00:08.6340592Z #17 DONE 4.0s
+2026-12-03T18:00:08.6483435Z 
+2026-12-03T18:00:08.6484054Z #18 [frontend 3/4] COPY --from=build /app/frontend/dist ./public
+2026-12-03T18:00:08.6736166Z #18 DONE 0.0s
+2026-12-03T18:00:08.6736415Z 
+2026-12-03T18:00:08.6737073Z #19 [frontend 4/4] COPY scripts/cd/container-frontend.mjs ./server.mjs
+2026-12-03T18:00:08.6737457Z #19 DONE 0.0s
+2026-12-03T18:00:08.6737568Z 
+2026-12-03T18:00:08.6737650Z #20 exporting to image
+2026-12-03T18:00:08.6737848Z #20 exporting layers done
+2026-12-03T18:00:08.6738254Z #20 writing image sha256:3855cadd671cbee95f531d7515eacad3ba573e36471d884e3ba2ad55490560ba done
+2026-12-03T18:00:08.6739063Z #20 naming to docker.io/library/dao-frontend:c0d08ce35e50a89f382c4581974e49dfa10e2447 done
+2026-12-03T18:00:08.6739432Z #20 DONE 0.0s
+2026-12-03T18:00:08.7519331Z #0 building with "default" instance using docker driver
+2026-12-03T18:00:08.7519638Z 
+2026-12-03T18:00:08.7519876Z #1 [internal] load build definition from Dockerfile.backend
+2026-12-03T18:00:08.7520207Z #1 DONE 0.0s
+2026-12-03T18:00:08.9048770Z 
+2026-12-03T18:00:08.9050720Z #1 [internal] load build definition from Dockerfile.backend
+2026-12-03T18:00:08.9051101Z #1 transferring dockerfile: 983B done
+2026-12-03T18:00:08.9051351Z #1 DONE 0.0s
+2026-12-03T18:00:08.9051452Z 
+2026-12-03T18:00:08.9051668Z #2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+2026-12-03T18:00:08.9314779Z #2 DONE 0.2s
+2026-12-03T18:00:09.1258694Z 
+2026-12-03T18:00:09.1260381Z #3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+2026-12-03T18:00:09.1260939Z #3 CACHED
+2026-12-03T18:00:09.1261133Z 
+2026-12-03T18:00:09.1261496Z #4 [internal] load metadata for docker.io/library/node:24.15.0-bookworm-slim
+2026-12-03T18:00:09.2187859Z #4 DONE 0.2s
+2026-12-03T18:00:09.4010981Z 
+2026-12-03T18:00:09.4020435Z #5 [internal] load .dockerignore
+2026-12-03T18:00:09.4021065Z #5 transferring context: 1.35kB done
+2026-12-03T18:00:09.4021541Z #5 DONE 0.0s
+2026-12-03T18:00:09.4021772Z 
+2026-12-03T18:00:09.4022495Z #6 [build 1/7] FROM docker.io/library/node:24.15.0-bookworm-slim@sha256:4e6b70dd6cbfc88c8157ba19aa3d9f9cce6ba4703576d55459e45efcbc9c5f5d
+2026-12-03T18:00:09.4023226Z #6 DONE 0.0s
+2026-12-03T18:00:09.4023471Z 
+2026-12-03T18:00:09.4023684Z #7 [build 2/7] WORKDIR /app
+2026-12-03T18:00:09.4023997Z #7 CACHED
+2026-12-03T18:00:09.4024200Z 
+2026-12-03T18:00:09.4024435Z #8 [internal] load build context
+2026-12-03T18:00:09.4024847Z #8 transferring context: 447.16kB done
+2026-12-03T18:00:09.4025201Z #8 DONE 0.0s
+2026-12-03T18:00:09.4025412Z 
+2026-12-03T18:00:09.4025715Z #9 [build 3/7] COPY package.json package-lock.json ./
+2026-12-03T18:00:09.4026162Z #9 DONE 0.0s
+2026-12-03T18:00:09.4026367Z 
+2026-12-03T18:00:09.4026747Z #10 [dependencies 4/4] RUN npm ci --omit=dev && npm cache clean --force
+2026-12-03T18:00:10.8619525Z #10 1.612 
+2026-12-03T18:00:10.8620016Z #10 1.612 added 25 packages, and audited 26 packages in 1s
+2026-12-03T18:00:10.8620319Z #10 1.612 
+2026-12-03T18:00:10.9654612Z #10 1.612 3 packages are looking for funding
+2026-12-03T18:00:10.9655155Z #10 1.612   run `npm fund` for details
+2026-12-03T18:00:10.9655421Z #10 1.615 
+2026-12-03T18:00:10.9655679Z #10 1.615 2 high severity vulnerabilities
+2026-12-03T18:00:10.9656102Z #10 1.615 
+2026-12-03T18:00:10.9656461Z #10 1.615 To address all issues (including breaking changes), run:
+2026-12-03T18:00:10.9656897Z #10 1.615   npm audit fix --force
+2026-12-03T18:00:10.9657153Z #10 1.615 
+2026-12-03T18:00:10.9657399Z #10 1.615 Run `npm audit` for details.
+2026-12-03T18:00:10.9657688Z #10 1.617 npm notice
+2026-12-03T18:00:10.9658104Z #10 1.617 npm notice New major version of npm available! 11.12.1 -> 12.2.3
+2026-12-03T18:00:10.9658725Z #10 1.617 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+2026-12-03T18:00:10.9659483Z #10 1.617 npm notice To update run: npm install -g npm@12.2.3
+2026-12-03T18:00:10.9659822Z #10 1.617 npm notice
+2026-12-03T18:00:10.9660216Z #10 1.715 npm warn using --force Recommended protections disabled.
+2026-12-03T18:00:11.1854754Z #10 DONE 1.9s
+2026-12-03T18:00:11.1856184Z 
+2026-12-03T18:00:11.1856676Z #11 [build 4/7] RUN npm ci
+2026-12-03T18:00:11.2884537Z #11 1.983 
+2026-12-03T18:00:11.2886122Z #11 1.983 added 48 packages, and audited 49 packages in 2s
+2026-12-03T18:00:11.2886669Z #11 1.983 
+2026-12-03T18:00:11.2888492Z #11 1.983 7 packages are looking for funding
+2026-12-03T18:00:11.2889715Z #11 1.983   run `npm fund` for details
+2026-12-03T18:00:11.2890686Z #11 1.986 
+2026-12-03T18:00:11.2891161Z #11 1.986 2 high severity vulnerabilities
+2026-12-03T18:00:11.2891627Z #11 1.986 
+2026-12-03T18:00:11.2892292Z #11 1.986 To address all issues (including breaking changes), run:
+2026-12-03T18:00:11.2892847Z #11 1.986   npm audit fix --force
+2026-12-03T18:00:11.2893260Z #11 1.986 
+2026-12-03T18:00:11.2893638Z #11 1.986 Run `npm audit` for details.
+2026-12-03T18:00:11.2894249Z #11 1.987 npm notice
+2026-12-03T18:00:11.2894617Z #11 1.987 npm notice New major version of npm available! 11.12.1 -> 12.2.3
+2026-12-03T18:00:11.2895041Z #11 1.987 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+2026-12-03T18:00:11.2895416Z #11 1.987 npm notice To update run: npm install -g npm@12.2.3
+2026-12-03T18:00:11.2895682Z #11 1.987 npm notice
+2026-12-03T18:00:11.2895843Z #11 DONE 2.0s
+2026-12-03T18:00:11.2896045Z 
+2026-12-03T18:00:11.2896255Z #12 [runtime 3/7] COPY --from=dependencies /app/node_modules ./node_modules
+2026-12-03T18:00:11.4088678Z #12 DONE 0.1s
+2026-12-03T18:00:11.4089256Z 
+2026-12-03T18:00:11.4092002Z #13 [build 5/7] COPY tsconfig.json tsconfig.build.json ./
+2026-12-03T18:00:11.4092894Z #13 DONE 0.0s
+2026-12-03T18:00:11.4093048Z 
+2026-12-03T18:00:11.4093275Z #14 [build 6/7] COPY indexer ./indexer
+2026-12-03T18:00:11.4093518Z #14 DONE 0.0s
+2026-12-03T18:00:11.4093648Z 
+2026-12-03T18:00:11.4093760Z #15 [build 7/7] RUN npm run build
+2026-12-03T18:00:11.6371133Z #15 ...
+2026-12-03T18:00:11.6371357Z 
+2026-12-03T18:00:11.6371662Z #16 [runtime 4/7] COPY package.json ./
+2026-12-03T18:00:11.6372038Z #16 DONE 0.0s
+2026-12-03T18:00:11.6372229Z 
+2026-12-03T18:00:11.6372692Z #15 [build 7/7] RUN npm run build
+2026-12-03T18:00:11.6372994Z #15 0.168 
+2026-12-03T18:00:11.6373326Z #15 0.168 > dao-budget-simulator@0.0.0 build
+2026-12-03T18:00:11.6373788Z #15 0.168 > tsc -p tsconfig.build.json
+2026-12-03T18:00:11.6374104Z #15 0.168 
+2026-12-03T18:00:12.8284364Z #15 DONE 1.5s
+2026-12-03T18:00:13.0245952Z 
+2026-12-03T18:00:13.0246796Z #17 [runtime 5/7] COPY --from=build /app/dist ./dist
+2026-12-03T18:00:13.0247179Z #17 DONE 0.0s
+2026-12-03T18:00:13.0247310Z 
+2026-12-03T18:00:13.0247507Z #18 [runtime 6/7] COPY database/migrations ./database/migrations
+2026-12-03T18:00:13.0247845Z #18 DONE 0.0s
+2026-12-03T18:00:13.0247931Z 
+2026-12-03T18:00:13.0248306Z #19 [runtime 7/7] COPY deploy/common.mjs deploy/migrate.mjs deploy/preflight.mjs deploy/smoke.mjs deploy/worker-health.mjs ./deploy/
+2026-12-03T18:00:13.0248979Z #19 DONE 0.0s
+2026-12-03T18:00:13.0249116Z 
+2026-12-03T18:00:13.0249228Z #20 exporting to image
+2026-12-03T18:00:13.0249485Z #20 exporting layers 0.1s done
+2026-12-03T18:00:13.0326268Z #20 writing image sha256:7a294f31b441de0f758689faf4489ea51db58c5fa8ad3bdf3da167c914564471 done
+2026-12-03T18:00:13.0326961Z #20 naming to docker.io/library/dao-api:c0d08ce35e50a89f382c4581974e49dfa10e2447 done
+2026-12-03T18:00:13.0327410Z #20 DONE 0.1s
+2026-12-03T18:00:13.2178070Z #0 building with "default" instance using docker driver
+2026-12-03T18:00:13.2178322Z 
+2026-12-03T18:00:13.2178507Z #1 [internal] load build definition from Dockerfile.backend
+2026-12-03T18:00:13.2178950Z #1 transferring dockerfile: 983B done
+2026-12-03T18:00:13.2179177Z #1 DONE 0.0s
+2026-12-03T18:00:13.2179268Z 
+2026-12-03T18:00:13.2179517Z #2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+2026-12-03T18:00:13.2179831Z #2 DONE 0.1s
+2026-12-03T18:00:13.2179913Z 
+2026-12-03T18:00:13.2180276Z #3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+2026-12-03T18:00:13.2180695Z #3 CACHED
+2026-12-03T18:00:13.2180776Z 
+2026-12-03T18:00:13.2180985Z #4 [internal] load metadata for docker.io/library/node:24.15.0-bookworm-slim
+2026-12-03T18:00:13.3077034Z #4 DONE 0.1s
+2026-12-03T18:00:13.3077515Z 
+2026-12-03T18:00:13.3077667Z #5 [internal] load .dockerignore
+2026-12-03T18:00:13.3077994Z #5 transferring context: 1.35kB done
+2026-12-03T18:00:13.3078253Z #5 DONE 0.0s
+2026-12-03T18:00:13.3078369Z 
+2026-12-03T18:00:13.3079112Z #6 [build 1/7] FROM docker.io/library/node:24.15.0-bookworm-slim@sha256:4e6b70dd6cbfc88c8157ba19aa3d9f9cce6ba4703576d55459e45efcbc9c5f5d
+2026-12-03T18:00:13.3079736Z #6 DONE 0.0s
+2026-12-03T18:00:13.3079847Z 
+2026-12-03T18:00:13.3081414Z #7 [internal] load build context
+2026-12-03T18:00:13.3081867Z #7 transferring context: 2.08kB done
+2026-12-03T18:00:13.3082135Z #7 DONE 0.0s
+2026-12-03T18:00:13.3082248Z 
+2026-12-03T18:00:13.3082362Z #8 [build 4/7] RUN npm ci
+2026-12-03T18:00:13.3082567Z #8 CACHED
+2026-12-03T18:00:13.3082720Z 
+2026-12-03T18:00:13.3082846Z #9 [build 7/7] RUN npm run build
+2026-12-03T18:00:13.3083071Z #9 CACHED
+2026-12-03T18:00:13.3083164Z 
+2026-12-03T18:00:13.3083415Z #10 [dependencies 4/4] RUN npm ci --omit=dev && npm cache clean --force
+2026-12-03T18:00:13.3083699Z #10 CACHED
+2026-12-03T18:00:13.3083785Z 
+2026-12-03T18:00:13.3083937Z #11 [build 3/7] COPY package.json package-lock.json ./
+2026-12-03T18:00:13.3084160Z #11 CACHED
+2026-12-03T18:00:13.3084248Z 
+2026-12-03T18:00:13.3084384Z #12 [runtime 5/7] COPY --from=build /app/dist ./dist
+2026-12-03T18:00:13.3084600Z #12 CACHED
+2026-12-03T18:00:13.3084685Z 
+2026-12-03T18:00:13.3084851Z #13 [runtime 6/7] COPY database/migrations ./database/migrations
+2026-12-03T18:00:13.3085090Z #13 CACHED
+2026-12-03T18:00:13.3085168Z 
+2026-12-03T18:00:13.3085319Z #14 [build 5/7] COPY tsconfig.json tsconfig.build.json ./
+2026-12-03T18:00:13.3085541Z #14 CACHED
+2026-12-03T18:00:13.3085626Z 
+2026-12-03T18:00:13.3085730Z #15 [runtime 4/7] COPY package.json ./
+2026-12-03T18:00:13.3085932Z #15 CACHED
+2026-12-03T18:00:13.3086005Z 
+2026-12-03T18:00:13.3086094Z #16 [build 2/7] WORKDIR /app
+2026-12-03T18:00:13.3086265Z #16 CACHED
+2026-12-03T18:00:13.3086350Z 
+2026-12-03T18:00:13.3086448Z #17 [build 6/7] COPY indexer ./indexer
+2026-12-03T18:00:13.3086631Z #17 CACHED
+2026-12-03T18:00:13.3086713Z 
+2026-12-03T18:00:13.3086906Z #18 [runtime 3/7] COPY --from=dependencies /app/node_modules ./node_modules
+2026-12-03T18:00:13.3087159Z #18 CACHED
+2026-12-03T18:00:13.3087231Z 
+2026-12-03T18:00:13.3087597Z #19 [runtime 7/7] COPY deploy/common.mjs deploy/migrate.mjs deploy/preflight.mjs deploy/smoke.mjs deploy/worker-health.mjs ./deploy/
+2026-12-03T18:00:13.3087982Z #19 CACHED
+2026-12-03T18:00:13.3088065Z 
+2026-12-03T18:00:13.3088144Z #20 exporting to image
+2026-12-03T18:00:13.3088334Z #20 exporting layers done
+2026-12-03T18:00:13.3088700Z #20 writing image sha256:c601b9522f0ecd84447482cecd8beb15b5b6add2bdf7e3615bb140e609345c60 done
+2026-12-03T18:00:13.3092990Z #20 naming to docker.io/library/dao-indexer:c0d08ce35e50a89f382c4581974e49dfa10e2447 done
+2026-12-03T18:00:13.3093312Z #20 DONE 0.0s
+2026-12-03T18:00:13.3164302Z ##[group]Run bash scripts/cd/container-smoke.sh
+2026-12-03T18:00:13.3164594Z [36;1mbash scripts/cd/container-smoke.sh[0m
+2026-12-03T18:00:13.3193705Z shell: /usr/bin/bash -e {0}
+2026-12-03T18:00:13.3193925Z env:
+2026-12-03T18:00:13.3194116Z   IMAGE_TAG: c0d08ce35e50a89f382c4581974e49dfa10e2447
+2026-12-03T18:00:13.3194360Z ##[endgroup]
+2026-12-03T18:00:16.4600351Z  anvil Pulling 
+2026-12-03T18:00:16.4600623Z  postgres Pulling 
+2026-12-03T18:00:16.7645275Z  039e6f9f9752 Pulling fs layer 
+2026-12-03T18:00:16.7645567Z  853c6f7300c9 Pulling fs layer 
+2026-12-03T18:00:16.7645795Z  b4254202d689 Pulling fs layer 
+2026-12-03T18:00:16.7646007Z  9e7d2cb48c23 Pulling fs layer 
+2026-12-03T18:00:16.7646205Z  ac5213959952 Pulling fs layer 
+2026-12-03T18:00:16.7646413Z  e5b018fb8995 Pulling fs layer 
+2026-12-03T18:00:16.7646654Z  39762d0b4bb2 Pulling fs layer 
+2026-12-03T18:00:16.7646846Z  0c50baa25267 Pulling fs layer 
+2026-12-03T18:00:16.7647038Z  5e717ee84f65 Pulling fs layer 
+2026-12-03T18:00:16.7647309Z  619686017db1 Pulling fs layer 
+2026-12-03T18:00:16.7647513Z  a41e1607aaa3 Pulling fs layer 
+2026-12-03T18:00:16.7647705Z  143b53da8212 Pulling fs layer 
+2026-12-03T18:00:16.7648178Z  f90dd111f2e5 Pulling fs layer 
+2026-12-03T18:00:16.7648354Z  ac5213959952 Waiting 
+2026-12-03T18:00:16.7648531Z  0c50baa25267 Waiting 
+2026-12-03T18:00:16.7648699Z  e5b018fb8995 Waiting 
+2026-12-03T18:00:16.7649072Z  5e717ee84f65 Waiting 
+2026-12-03T18:00:16.7649233Z  619686017db1 Waiting 
+2026-12-03T18:00:16.7649393Z  39762d0b4bb2 Waiting 
+2026-12-03T18:00:16.7649583Z  a41e1607aaa3 Waiting 
+2026-12-03T18:00:16.7649749Z  143b53da8212 Waiting 
+2026-12-03T18:00:16.7649916Z  f90dd111f2e5 Waiting 
+2026-12-03T18:00:16.7650072Z  9e7d2cb48c23 Waiting 
+2026-12-03T18:00:16.8185824Z  039e6f9f9752 Downloading [>                                                  ]  283.4kB/28.23MB
+2026-12-03T18:00:16.8811908Z  de47083ed7d7 Pulling fs layer 
+2026-12-03T18:00:16.8812638Z  fb4862301d02 Pulling fs layer 
+2026-12-03T18:00:16.8812962Z  f5a26e7d055f Pulling fs layer 
+2026-12-03T18:00:16.8813703Z  202face44fbe Pulling fs layer 
+2026-12-03T18:00:16.8813998Z  de47083ed7d7 Waiting 
+2026-12-03T18:00:16.8814189Z  f5a26e7d055f Waiting 
+2026-12-03T18:00:16.8814363Z  202face44fbe Waiting 
+2026-12-03T18:00:16.8814544Z  fb4862301d02 Waiting 
+2026-12-03T18:00:16.9209247Z  039e6f9f9752 Downloading [=======================>                           ]  13.47MB/28.23MB
+2026-12-03T18:00:16.9339186Z  853c6f7300c9 Verifying Checksum 
+2026-12-03T18:00:16.9339602Z  853c6f7300c9 Download complete 
+2026-12-03T18:00:16.9812112Z  9e7d2cb48c23 Downloading [>                                                  ]  16.38kB/1.25MB
+2026-12-03T18:00:16.9874504Z  9e7d2cb48c23 Downloading [==================================================>]   1.25MB/1.25MB
+2026-12-03T18:00:16.9874921Z  9e7d2cb48c23 Verifying Checksum 
+2026-12-03T18:00:16.9875145Z  9e7d2cb48c23 Download complete 
+2026-12-03T18:00:17.0237736Z  039e6f9f9752 Downloading [==========================================>        ]  23.72MB/28.23MB
+2026-12-03T18:00:17.0456340Z  b4254202d689 Downloading [>                                                  ]  50.65kB/4.534MB
+2026-12-03T18:00:17.0490867Z  ac5213959952 Downloading [>                                                  ]  85.47kB/8.066MB
+2026-12-03T18:00:17.0663816Z  b4254202d689 Verifying Checksum 
+2026-12-03T18:00:17.0664163Z  b4254202d689 Download complete 
+2026-12-03T18:00:17.0684080Z  039e6f9f9752 Verifying Checksum 
+2026-12-03T18:00:17.0684500Z  039e6f9f9752 Download complete 
+2026-12-03T18:00:17.0821089Z  039e6f9f9752 Extracting [>                                                  ]  294.9kB/28.23MB
+2026-12-03T18:00:17.0929573Z  ac5213959952 Downloading [==================================================>]  8.066MB/8.066MB
+2026-12-03T18:00:17.0929927Z  ac5213959952 Verifying Checksum 
+2026-12-03T18:00:17.0930151Z  ac5213959952 Download complete 
+2026-12-03T18:00:17.1623518Z  e5b018fb8995 Downloading [>                                                  ]  16.38kB/1.196MB
+2026-12-03T18:00:17.1739029Z  e5b018fb8995 Downloading [==================================================>]  1.196MB/1.196MB
+2026-12-03T18:00:17.1741569Z  e5b018fb8995 Verifying Checksum 
+2026-12-03T18:00:17.1742152Z  e5b018fb8995 Download complete 
+2026-12-03T18:00:17.1980825Z  039e6f9f9752 Extracting [================>                                  ]  9.142MB/28.23MB
+2026-12-03T18:00:17.2260678Z  0c50baa25267 Download complete 
+2026-12-03T18:00:17.2643329Z  619686017db1 Downloading [=====================>                             ]  8.442kB/19.22kB
+2026-12-03T18:00:17.2659238Z  619686017db1 Downloading [==================================================>]  19.22kB/19.22kB
+2026-12-03T18:00:17.2659693Z  619686017db1 Verifying Checksum 
+2026-12-03T18:00:17.2659974Z  619686017db1 Download complete 
+2026-12-03T18:00:17.3007916Z  039e6f9f9752 Extracting [=============================>                     ]  16.81MB/28.23MB
+2026-12-03T18:00:17.3023558Z  5e717ee84f65 Downloading [>                                                  ]  539.7kB/113.9MB
+2026-12-03T18:00:17.3149369Z  a41e1607aaa3 Downloading [==================================================>]     128B/128B
+2026-12-03T18:00:17.3153472Z  a41e1607aaa3 Verifying Checksum 
+2026-12-03T18:00:17.3153712Z  a41e1607aaa3 Download complete 
+2026-12-03T18:00:17.3483820Z  39762d0b4bb2 Downloading [==================================================>]     116B/116B
+2026-12-03T18:00:17.3485941Z  39762d0b4bb2 Verifying Checksum 
+2026-12-03T18:00:17.3487068Z  39762d0b4bb2 Download complete 
+2026-12-03T18:00:17.3975276Z  f90dd111f2e5 Downloading [==================================================>]     185B/185B
+2026-12-03T18:00:17.3975992Z  f90dd111f2e5 Verifying Checksum 
+2026-12-03T18:00:17.3976341Z  f90dd111f2e5 Download complete 
+2026-12-03T18:00:17.4062712Z  143b53da8212 Downloading [==================================================>]  6.108kB/6.108kB
+2026-12-03T18:00:17.4063352Z  143b53da8212 Verifying Checksum 
+2026-12-03T18:00:17.4064034Z  143b53da8212 Download complete 
+2026-12-03T18:00:17.4132896Z  5e717ee84f65 Downloading [====>                                              ]   10.1MB/113.9MB
+2026-12-03T18:00:17.4433125Z  039e6f9f9752 Extracting [==========================================>        ]  23.89MB/28.23MB
+2026-12-03T18:00:17.4907266Z  de47083ed7d7 Downloading [>                                                  ]  311.3kB/29.74MB
+2026-12-03T18:00:17.5146803Z  5e717ee84f65 Downloading [=======>                                           ]   18.1MB/113.9MB
+2026-12-03T18:00:17.5545796Z  fb4862301d02 Downloading [>                                                  ]  540.7kB/82.93MB
+2026-12-03T18:00:17.5897607Z  de47083ed7d7 Verifying Checksum 
+2026-12-03T18:00:17.5898427Z  de47083ed7d7 Download complete 
+2026-12-03T18:00:17.6126510Z  de47083ed7d7 Extracting [>                                                  ]  327.7kB/29.74MB
+2026-12-03T18:00:17.6160067Z  5e717ee84f65 Downloading [==============>                                    ]  32.48MB/113.9MB
+2026-12-03T18:00:17.6676899Z  fb4862301d02 Downloading [======>                                            ]  10.73MB/82.93MB
+2026-12-03T18:00:17.6743109Z  039e6f9f9752 Extracting [================================================>  ]  27.43MB/28.23MB
+2026-12-03T18:00:17.7169036Z  de47083ed7d7 Extracting [============>                                      ]  7.537MB/29.74MB
+2026-12-03T18:00:17.7185619Z  5e717ee84f65 Downloading [==============>                                    ]  34.09MB/113.9MB
+2026-12-03T18:00:17.7606642Z  f5a26e7d055f Downloading [>                                                  ]  540.7kB/142.9MB
+2026-12-03T18:00:17.7815460Z  039e6f9f9752 Extracting [==================================================>]  28.23MB/28.23MB
+2026-12-03T18:00:17.7903897Z  fb4862301d02 Downloading [============>                                      ]   21.4MB/82.93MB
+2026-12-03T18:00:17.8176347Z  039e6f9f9752 Pull complete 
+2026-12-03T18:00:17.8182949Z  853c6f7300c9 Extracting [==================================================>]  1.168kB/1.168kB
+2026-12-03T18:00:17.8186493Z  853c6f7300c9 Extracting [==================================================>]  1.168kB/1.168kB
+2026-12-03T18:00:17.8218169Z  de47083ed7d7 Extracting [===============>                                   ]  9.503MB/29.74MB
+2026-12-03T18:00:17.8230484Z  853c6f7300c9 Pull complete 
+2026-12-03T18:00:17.8243094Z  b4254202d689 Extracting [>                                                  ]  65.54kB/4.534MB
+2026-12-03T18:00:17.8502427Z  5e717ee84f65 Downloading [======================>                            ]  51.68MB/113.9MB
+2026-12-03T18:00:17.8615084Z  f5a26e7d055f Downloading [====>                                              ]  12.34MB/142.9MB
+2026-12-03T18:00:17.8921992Z  fb4862301d02 Downloading [===================>                               ]  32.59MB/82.93MB
+2026-12-03T18:00:17.8971192Z  b4254202d689 Extracting [==================================================>]  4.534MB/4.534MB
+2026-12-03T18:00:17.9230047Z  de47083ed7d7 Extracting [=========================>                         ]   15.4MB/29.74MB
+2026-12-03T18:00:17.9248265Z  b4254202d689 Pull complete 
+2026-12-03T18:00:17.9267622Z  9e7d2cb48c23 Extracting [=>                                                 ]  32.77kB/1.25MB
+2026-12-03T18:00:17.9502587Z  9e7d2cb48c23 Extracting [==================================================>]   1.25MB/1.25MB
+2026-12-03T18:00:17.9553707Z  9e7d2cb48c23 Pull complete 
+2026-12-03T18:00:17.9568033Z  ac5213959952 Extracting [>                                                  ]   98.3kB/8.066MB
+2026-12-03T18:00:17.9635563Z  f5a26e7d055f Downloading [========>                                          ]  23.59MB/142.9MB
+2026-12-03T18:00:17.9978461Z  5e717ee84f65 Downloading [=============================>                     ]  67.13MB/113.9MB
+2026-12-03T18:00:18.0252811Z  de47083ed7d7 Extracting [======================================>            ]  22.61MB/29.74MB
+2026-12-03T18:00:18.0275981Z  fb4862301d02 Downloading [=========================>                         ]  42.19MB/82.93MB
+2026-12-03T18:00:18.0644702Z  f5a26e7d055f Downloading [=============>                                     ]   37.5MB/142.9MB
+2026-12-03T18:00:18.0715894Z  ac5213959952 Extracting [=============================>                     ]  4.719MB/8.066MB
+2026-12-03T18:00:18.1290437Z  fb4862301d02 Downloading [================================>                  ]  53.45MB/82.93MB
+2026-12-03T18:00:18.1496136Z  5e717ee84f65 Downloading [=====================================>             ]  85.26MB/113.9MB
+2026-12-03T18:00:18.1529766Z  ac5213959952 Extracting [==================================================>]  8.066MB/8.066MB
+2026-12-03T18:00:18.1650862Z  f5a26e7d055f Downloading [================>                                  ]  47.66MB/142.9MB
+2026-12-03T18:00:18.1678318Z  ac5213959952 Pull complete 
+2026-12-03T18:00:18.1697775Z  e5b018fb8995 Extracting [=>                                                 ]  32.77kB/1.196MB
+2026-12-03T18:00:18.1881834Z  de47083ed7d7 Extracting [===========================================>       ]  25.89MB/29.74MB
+2026-12-03T18:00:18.1905774Z  e5b018fb8995 Extracting [==================================================>]  1.196MB/1.196MB
+2026-12-03T18:00:18.1927115Z  e5b018fb8995 Extracting [==================================================>]  1.196MB/1.196MB
+2026-12-03T18:00:18.2069000Z  e5b018fb8995 Pull complete 
+2026-12-03T18:00:18.2080651Z  39762d0b4bb2 Extracting [==================================================>]     116B/116B
+2026-12-03T18:00:18.2106410Z  39762d0b4bb2 Pull complete 
+2026-12-03T18:00:18.2116421Z  0c50baa25267 Extracting [==================================================>]  3.145kB/3.145kB
+2026-12-03T18:00:18.2117263Z  0c50baa25267 Extracting [==================================================>]  3.145kB/3.145kB
+2026-12-03T18:00:18.2157801Z  0c50baa25267 Pull complete 
+2026-12-03T18:00:18.2367709Z  fb4862301d02 Downloading [======================================>            ]  63.09MB/82.93MB
+2026-12-03T18:00:18.2526983Z  5e717ee84f65 Downloading [===========================================>       ]  100.2MB/113.9MB
+2026-12-03T18:00:18.2788257Z  f5a26e7d055f Downloading [==================>                                ]  54.06MB/142.9MB
+2026-12-03T18:00:18.2945698Z  de47083ed7d7 Extracting [=================================================> ]  29.16MB/29.74MB
+2026-12-03T18:00:18.3535324Z  5e717ee84f65 Downloading [===============================================>   ]  109.2MB/113.9MB
+2026-12-03T18:00:18.3573410Z  fb4862301d02 Downloading [============================================>      ]  73.74MB/82.93MB
+2026-12-03T18:00:18.3686629Z  de47083ed7d7 Extracting [==================================================>]  29.74MB/29.74MB
+2026-12-03T18:00:18.3692568Z  5e717ee84f65 Verifying Checksum 
+2026-12-03T18:00:18.3693381Z  5e717ee84f65 Download complete 
+2026-12-03T18:00:18.3709443Z  f5a26e7d055f Downloading [=======================>                           ]  66.36MB/142.9MB
+2026-12-03T18:00:18.3996417Z  5e717ee84f65 Extracting [>                                                  ]  557.1kB/113.9MB
+2026-12-03T18:00:18.4138341Z  de47083ed7d7 Pull complete 
+2026-12-03T18:00:18.4216105Z  fb4862301d02 Download complete 
+2026-12-03T18:00:18.4496709Z  fb4862301d02 Extracting [>                                                  ]  557.1kB/82.93MB
+2026-12-03T18:00:18.4676583Z  202face44fbe Downloading [==============>                                    ]  1.378kB/4.647kB
+2026-12-03T18:00:18.4678548Z  202face44fbe Downloading [==================================================>]  4.647kB/4.647kB
+2026-12-03T18:00:18.4680994Z  202face44fbe Verifying Checksum 
+2026-12-03T18:00:18.4681470Z  202face44fbe Download complete 
+2026-12-03T18:00:18.5099723Z  5e717ee84f65 Extracting [===>                                               ]  8.356MB/113.9MB
+2026-12-03T18:00:18.5531131Z  fb4862301d02 Extracting [=====>                                             ]  8.913MB/82.93MB
+2026-12-03T18:00:18.5710025Z  f5a26e7d055f Downloading [=========================>                         ]   73.8MB/142.9MB
+2026-12-03T18:00:18.6173322Z  5e717ee84f65 Extracting [======>                                            ]  13.93MB/113.9MB
+2026-12-03T18:00:18.6661558Z  fb4862301d02 Extracting [=========>                                         ]   15.6MB/82.93MB
+2026-12-03T18:00:18.6727500Z  f5a26e7d055f Downloading [==============================>                    ]   86.1MB/142.9MB
+2026-12-03T18:00:18.7183633Z  5e717ee84f65 Extracting [========>                                          ]  20.05MB/113.9MB
+2026-12-03T18:00:18.7698717Z  fb4862301d02 Extracting [============>                                      ]  20.61MB/82.93MB
+2026-12-03T18:00:18.8232349Z  5e717ee84f65 Extracting [===========>                                       ]  26.18MB/113.9MB
+2026-12-03T18:00:18.8308737Z  f5a26e7d055f Downloading [=================================>                 ]  94.62MB/142.9MB
+2026-12-03T18:00:18.8925867Z  fb4862301d02 Extracting [=============>                                     ]  21.73MB/82.93MB
+2026-12-03T18:00:18.9276111Z  5e717ee84f65 Extracting [===============>                                   ]  34.54MB/113.9MB
+2026-12-03T18:00:18.9351792Z  f5a26e7d055f Downloading [==================================>                ]  99.94MB/142.9MB
+2026-12-03T18:00:18.9995812Z  fb4862301d02 Extracting [==============>                                    ]   23.4MB/82.93MB
+2026-12-03T18:00:19.0332867Z  5e717ee84f65 Extracting [===================>                               ]  43.45MB/113.9MB
+2026-12-03T18:00:19.0567323Z  f5a26e7d055f Downloading [====================================>              ]  105.3MB/142.9MB
+2026-12-03T18:00:19.1368469Z  5e717ee84f65 Extracting [======================>                            ]  51.81MB/113.9MB
+2026-12-03T18:00:19.1423835Z  fb4862301d02 Extracting [================>                                  ]  26.74MB/82.93MB
+2026-12-03T18:00:19.2064884Z  f5a26e7d055f Downloading [========================================>          ]  115.4MB/142.9MB
+2026-12-03T18:00:19.2440608Z  fb4862301d02 Extracting [====================>                              ]  33.98MB/82.93MB
+2026-12-03T18:00:19.2466689Z  5e717ee84f65 Extracting [=========================>                         ]  57.93MB/113.9MB
+2026-12-03T18:00:19.3479963Z  fb4862301d02 Extracting [===========================>                       ]  45.12MB/82.93MB
+2026-12-03T18:00:19.3482311Z  5e717ee84f65 Extracting [============================>                      ]  64.06MB/113.9MB
+2026-12-03T18:00:19.3736842Z  f5a26e7d055f Downloading [============================================>      ]  126.1MB/142.9MB
+2026-12-03T18:00:19.4499232Z  5e717ee84f65 Extracting [================================>                  ]  73.53MB/113.9MB
+2026-12-03T18:00:19.4520732Z  fb4862301d02 Extracting [==================================>                ]  57.38MB/82.93MB
+2026-12-03T18:00:19.5545680Z  5e717ee84f65 Extracting [===================================>               ]  81.89MB/113.9MB
+2026-12-03T18:00:19.5548513Z  fb4862301d02 Extracting [=========================================>         ]  69.07MB/82.93MB
+2026-12-03T18:00:19.5580755Z  f5a26e7d055f Downloading [===============================================>   ]  136.8MB/142.9MB
+2026-12-03T18:00:19.5849301Z  f5a26e7d055f Verifying Checksum 
+2026-12-03T18:00:19.5849692Z  f5a26e7d055f Download complete 
+2026-12-03T18:00:19.6552329Z  5e717ee84f65 Extracting [=======================================>           ]  89.69MB/113.9MB
+2026-12-03T18:00:19.6599417Z  fb4862301d02 Extracting [================================================>  ]  79.66MB/82.93MB
+2026-12-03T18:00:19.7086801Z  fb4862301d02 Extracting [==================================================>]  82.93MB/82.93MB
+2026-12-03T18:00:19.7390288Z  fb4862301d02 Pull complete 
+2026-12-03T18:00:19.7474125Z  f5a26e7d055f Extracting [>                                                  ]  557.1kB/142.9MB
+2026-12-03T18:00:19.7554849Z  5e717ee84f65 Extracting [==========================================>        ]  96.93MB/113.9MB
+2026-12-03T18:00:19.8523094Z  f5a26e7d055f Extracting [====>                                              ]  12.26MB/142.9MB
+2026-12-03T18:00:19.8586725Z  5e717ee84f65 Extracting [============================================>      ]  101.4MB/113.9MB
+2026-12-03T18:00:19.9532298Z  f5a26e7d055f Extracting [=======>                                           ]  21.17MB/142.9MB
+2026-12-03T18:00:19.9652232Z  5e717ee84f65 Extracting [===============================================>   ]  107.5MB/113.9MB
+2026-12-03T18:00:20.0544705Z  f5a26e7d055f Extracting [==========>                                        ]   31.2MB/142.9MB
+2026-12-03T18:00:20.0762681Z  5e717ee84f65 Extracting [================================================>  ]  110.3MB/113.9MB
+2026-12-03T18:00:20.1585645Z  f5a26e7d055f Extracting [==============>                                    ]  41.22MB/142.9MB
+2026-12-03T18:00:20.2074902Z  5e717ee84f65 Extracting [=================================================> ]  112.5MB/113.9MB
+2026-12-03T18:00:20.2634173Z  f5a26e7d055f Extracting [=================>                                 ]  50.69MB/142.9MB
+2026-12-03T18:00:20.2751728Z  5e717ee84f65 Extracting [==================================================>]  113.9MB/113.9MB
+2026-12-03T18:00:20.3064343Z  5e717ee84f65 Pull complete 
+2026-12-03T18:00:20.3070247Z  619686017db1 Extracting [==================================================>]  19.22kB/19.22kB
+2026-12-03T18:00:20.3073174Z  619686017db1 Extracting [==================================================>]  19.22kB/19.22kB
+2026-12-03T18:00:20.3114484Z  619686017db1 Pull complete 
+2026-12-03T18:00:20.3120062Z  a41e1607aaa3 Extracting [==================================================>]     128B/128B
+2026-12-03T18:00:20.3122735Z  a41e1607aaa3 Extracting [==================================================>]     128B/128B
+2026-12-03T18:00:20.3154608Z  a41e1607aaa3 Pull complete 
+2026-12-03T18:00:20.3160641Z  143b53da8212 Extracting [==================================================>]  6.108kB/6.108kB
+2026-12-03T18:00:20.3161826Z  143b53da8212 Extracting [==================================================>]  6.108kB/6.108kB
+2026-12-03T18:00:20.3192667Z  143b53da8212 Pull complete 
+2026-12-03T18:00:20.3199574Z  f90dd111f2e5 Extracting [==================================================>]     185B/185B
+2026-12-03T18:00:20.3202452Z  f90dd111f2e5 Extracting [==================================================>]     185B/185B
+2026-12-03T18:00:20.3232370Z  f90dd111f2e5 Pull complete 
+2026-12-03T18:00:20.3272413Z  postgres Pulled 
+2026-12-03T18:00:20.3679552Z  f5a26e7d055f Extracting [=====================>                             ]  60.16MB/142.9MB
+2026-12-03T18:00:20.4723487Z  f5a26e7d055f Extracting [=========================>                         ]  71.86MB/142.9MB
+2026-12-03T18:00:20.5766754Z  f5a26e7d055f Extracting [============================>                      ]  82.44MB/142.9MB
+2026-12-03T18:00:20.6781860Z  f5a26e7d055f Extracting [=================================>                 ]  95.26MB/142.9MB
+2026-12-03T18:00:20.7784993Z  f5a26e7d055f Extracting [====================================>              ]  105.3MB/142.9MB
+2026-12-03T18:00:20.8835424Z  f5a26e7d055f Extracting [========================================>          ]  115.9MB/142.9MB
+2026-12-03T18:00:20.9886043Z  f5a26e7d055f Extracting [============================================>      ]  126.5MB/142.9MB
+2026-12-03T18:00:21.0938312Z  f5a26e7d055f Extracting [===============================================>   ]    137MB/142.9MB
+2026-12-03T18:00:21.1700632Z  f5a26e7d055f Extracting [==================================================>]  142.9MB/142.9MB
+2026-12-03T18:00:21.1735795Z  f5a26e7d055f Pull complete 
+2026-12-03T18:00:21.1740947Z  202face44fbe Extracting [==================================================>]  4.647kB/4.647kB
+2026-12-03T18:00:21.1744779Z  202face44fbe Extracting [==================================================>]  4.647kB/4.647kB
+2026-12-03T18:00:21.1803057Z  202face44fbe Pull complete 
+2026-12-03T18:00:21.1837138Z  anvil Pulled 
+2026-12-03T18:00:21.1859620Z  Network tv4-dao-container-smoke-c5wjvlna_database  Creating
+2026-12-03T18:00:21.1976801Z  Network tv4-dao-container-smoke-c5wjvlna_database  Created
+2026-12-03T18:00:21.1987582Z  Network tv4-dao-container-smoke-c5wjvlna_rpc-egress  Creating
+2026-12-03T18:00:21.2294492Z  Network tv4-dao-container-smoke-c5wjvlna_rpc-egress  Created
+2026-12-03T18:00:21.2308567Z  Volume "tv4-dao-container-smoke-c5wjvlna_postgres-data"  Creating
+2026-12-03T18:00:21.2317645Z  Volume "tv4-dao-container-smoke-c5wjvlna_postgres-data"  Created
+2026-12-03T18:00:21.2321661Z  Container tv4-dao-container-smoke-c5wjvlna-anvil-1  Creating
+2026-12-03T18:00:21.2322180Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Creating
+2026-12-03T18:00:23.8332189Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Created
+2026-12-03T18:00:23.8332634Z  Container tv4-dao-container-smoke-c5wjvlna-anvil-1  Created
+2026-12-03T18:00:23.8341116Z  Container tv4-dao-container-smoke-c5wjvlna-anvil-1  Starting
+2026-12-03T18:00:23.8342043Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Starting
+2026-12-03T18:00:24.4657103Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Started
+2026-12-03T18:00:24.5844590Z  Container tv4-dao-container-smoke-c5wjvlna-anvil-1  Started
+2026-12-03T18:00:24.5845013Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Waiting
+2026-12-03T18:00:24.5845373Z  Container tv4-dao-container-smoke-c5wjvlna-anvil-1  Waiting
+2026-12-03T18:00:27.0854132Z  Container tv4-dao-container-smoke-c5wjvlna-anvil-1  Healthy
+2026-12-03T18:00:29.5860621Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Healthy
+2026-12-03T18:00:29.6916717Z No files changed, compilation skipped
+2026-12-03T18:00:29.7410644Z warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+2026-12-03T18:00:29.7420181Z    ╭▸ contracts/BudgetGovernor.sol:57:20
+2026-12-03T18:00:29.7420602Z    │
+2026-12-03T18:00:29.7470138Z 57 │                 || IERC6372(gov).clock() != block.timestamp
+2026-12-03T18:00:29.7499683Z    │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-12-03T18:00:29.7529395Z    │
+2026-12-03T18:00:29.7559586Z    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+2026-12-03T18:00:29.7589109Z 
+2026-12-03T18:00:29.7607433Z warning[unsafe-typecast]: typecast can truncate values
+2026-12-03T18:00:29.7628382Z    ╭▸ contracts/BudgetGovernor.sol:76:38
+2026-12-03T18:00:29.7628729Z    │
+2026-12-03T18:00:29.7629625Z 76 │         if (payload.length != 100 || bytes4(payload) != ITreasury.disburse.selector) revert InvalidCalldata();
+2026-12-03T18:00:29.7630288Z    │                                      ━━━━━━━━━━━━━━━
+2026-12-03T18:00:29.7630608Z    │
+2026-12-03T18:00:29.7631039Z    ├ note: consider disabling this lint if you're certain the cast is safe
+2026-12-03T18:00:29.7631465Z    │       
+2026-12-03T18:00:29.7631838Z    │       // casting to 'bytes4' is safe because [explain why]
+2026-12-03T18:00:29.7632370Z    │       // forge-lint: disable-next-line(unsafe-typecast)
+2026-12-03T18:00:29.7632722Z    │       
+2026-12-03T18:00:29.7632952Z    │       
+2026-12-03T18:00:29.7633338Z    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+2026-12-03T18:00:29.7633929Z 
+2026-12-03T18:00:29.8723771Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+2026-12-03T18:00:29.8724517Z     ╭▸ tests/invariant/GovernanceInvariant.t.sol:165:13
+2026-12-03T18:00:29.8724764Z     │
+2026-12-03T18:00:29.8725136Z 165 │         if (block.timestamp <= p.snapshot) return IGovernor.ProposalState.Pending;
+2026-12-03T18:00:29.8725483Z     │             ━━━━━━━━━━━━━━━
+2026-12-03T18:00:29.8725667Z     ‡
+2026-12-03T18:00:29.8725939Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+2026-12-03T18:00:29.8726353Z     │                                          ────────────────── `vm.warp` changes this environment here
+2026-12-03T18:00:29.8726615Z     │
+2026-12-03T18:00:29.8726898Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+2026-12-03T18:00:29.8727308Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+2026-12-03T18:00:29.8727555Z 
+2026-12-03T18:00:29.8727837Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+2026-12-03T18:00:29.8728262Z     ╭▸ tests/invariant/GovernanceInvariant.t.sol:166:13
+2026-12-03T18:00:29.8728491Z     │
+2026-12-03T18:00:29.8729098Z 166 │         if (block.timestamp <= p.deadline) return IGovernor.ProposalState.Active;
+2026-12-03T18:00:29.8729471Z     │             ━━━━━━━━━━━━━━━
+2026-12-03T18:00:29.8729654Z     ‡
+2026-12-03T18:00:29.8729936Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+2026-12-03T18:00:29.8730330Z     │                                          ────────────────── `vm.warp` changes this environment here
+2026-12-03T18:00:29.8730582Z     │
+2026-12-03T18:00:29.8730826Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+2026-12-03T18:00:29.8731239Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+2026-12-03T18:00:29.8731469Z 
+2026-12-03T18:00:29.8731728Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+2026-12-03T18:00:29.8732159Z     ╭▸ tests/invariant/GovernanceInvariant.t.sol:209:18
+2026-12-03T18:00:29.8732392Z     │
+2026-12-03T18:00:29.8732672Z 209 │         _advance(block.timestamp + bound(secondsSeed, 0, 600));
+2026-12-03T18:00:29.8732970Z     │                  ━━━━━━━━━━━━━━━
+2026-12-03T18:00:29.8733163Z     ‡
+2026-12-03T18:00:29.8733431Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+2026-12-03T18:00:29.8733820Z     │                                          ────────────────── `vm.warp` changes this environment here
+2026-12-03T18:00:29.8734077Z     │
+2026-12-03T18:00:29.8734319Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+2026-12-03T18:00:29.8735075Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+2026-12-03T18:00:29.8735305Z 
+2026-12-03T18:00:29.8735565Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+2026-12-03T18:00:29.8736192Z     ╭▸ tests/invariant/GovernanceInvariant.t.sol:393:25
+2026-12-03T18:00:29.8736431Z     │
+2026-12-03T18:00:29.8736702Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+2026-12-03T18:00:29.8737114Z     │                         ━━━━━━━━━━━━━━━  ────────────────── `vm.warp` changes this environment here
+2026-12-03T18:00:29.8737389Z     │
+2026-12-03T18:00:29.8737640Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+2026-12-03T18:00:29.8738040Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+2026-12-03T18:00:29.8738268Z 
+2026-12-03T18:00:29.8903138Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+2026-12-03T18:00:29.8903870Z     ╭▸ tests/integration/TimelockGovernance.t.sol:101:17
+2026-12-03T18:00:29.8904121Z     │
+2026-12-03T18:00:29.8904394Z 101 │         vm.warp(block.timestamp + 1);
+2026-12-03T18:00:29.8904744Z     │         ────────━━━━━━━━━━━━━━━───── `vm.warp` changes this environment here
+2026-12-03T18:00:29.8905015Z     │
+2026-12-03T18:00:29.8905265Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+2026-12-03T18:00:29.8905691Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+2026-12-03T18:00:29.8905921Z 
+2026-12-03T18:00:32.6980452Z Deployment manifest, receipts, source/compiler/ABI hashes and role evidence: /tmp/dao-container-smoke.c5WjVlnA/deployment.json
+2026-12-03T18:00:32.6981981Z Validated chain 31337 at block 19; bootstrap roles removed before Treasury funding.
+2026-12-03T18:00:33.3439792Z Applying reviewed migration 001_initial.sql
+2026-12-03T18:00:33.3743725Z Applying reviewed migration 002_be03.sql
+2026-12-03T18:00:33.3834962Z Applying reviewed migration 003_be04.sql
+2026-12-03T18:00:33.3946230Z Applying reviewed migration 004_be05_api.sql
+2026-12-03T18:00:33.4069435Z Applying reviewed migration 005_be07.sql
+2026-12-03T18:00:33.4210563Z Migration operation complete: schema 492264513f659f1519ef4022e4b126b94ae537e22acd56a070c13d859e1fbbfb. Deployment metadata/contracts were not created or modified.
+2026-12-03T18:00:33.7248417Z Migration operation complete: schema 492264513f659f1519ef4022e4b126b94ae537e22acd56a070c13d859e1fbbfb. Deployment metadata/contracts were not created or modified.
+2026-12-03T18:00:34.0073080Z UPDATE 1
+2026-12-03T18:00:34.4913868Z UPDATE 1
+2026-12-03T18:00:34.8453437Z Preflight passed: schema 492264513f659f1519ef4022e4b126b94ae537e22acd56a070c13d859e1fbbfb
+2026-12-03T18:00:35.2789698Z  Network tv4-dao-container-smoke-c5wjvlna_frontend-ingress  Creating
+2026-12-03T18:00:35.3017818Z  Network tv4-dao-container-smoke-c5wjvlna_frontend-ingress  Created
+2026-12-03T18:00:35.3044979Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Running
+2026-12-03T18:00:35.3045518Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Creating
+2026-12-03T18:00:35.3045906Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Creating
+2026-12-03T18:00:35.3157469Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Created
+2026-12-03T18:00:35.3158101Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Created
+2026-12-03T18:00:35.3158755Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Creating
+2026-12-03T18:00:35.3207923Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Created
+2026-12-03T18:00:35.3216152Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Waiting
+2026-12-03T18:00:35.3216610Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Waiting
+2026-12-03T18:00:35.8234334Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Healthy
+2026-12-03T18:00:35.8234855Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Healthy
+2026-12-03T18:00:35.8235234Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Starting
+2026-12-03T18:00:35.8235647Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Starting
+2026-12-03T18:00:35.9071285Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Started
+2026-12-03T18:00:35.9072072Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Waiting
+2026-12-03T18:00:35.9152576Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Started
+2026-12-03T18:00:41.4084925Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Healthy
+2026-12-03T18:00:41.4085342Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Starting
+2026-12-03T18:00:41.5082962Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Started
+2026-12-03T18:00:41.5083740Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Waiting
+2026-12-03T18:00:41.5084411Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Waiting
+2026-12-03T18:00:41.5085021Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Waiting
+2026-12-03T18:00:41.5085606Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Waiting
+2026-12-03T18:00:42.0100261Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Healthy
+2026-12-03T18:00:42.0100744Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Healthy
+2026-12-03T18:00:42.0101288Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Healthy
+2026-12-03T18:00:47.0093580Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Healthy
+2026-12-03T18:00:47.1558705Z Live runtime configuration, safe JS serialization, API proxy and chain publication: PASS
+2026-12-03T18:00:48.5015188Z Frontend, API publication, fresh worker and database smoke passed.
+2026-12-03T18:00:48.7709026Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Stopping
+2026-12-03T18:00:48.8201382Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Stopped
+2026-12-03T18:00:48.9984224Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Running
+2026-12-03T18:00:48.9984818Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Running
+2026-12-03T18:00:48.9985293Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Running
+2026-12-03T18:00:49.0022514Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Waiting
+2026-12-03T18:00:49.0026448Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Waiting
+2026-12-03T18:00:49.5040330Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Healthy
+2026-12-03T18:00:49.5040867Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Starting
+2026-12-03T18:00:49.5041337Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Healthy
+2026-12-03T18:00:49.5794005Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Started
+2026-12-03T18:00:49.5794399Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Waiting
+2026-12-03T18:00:55.0812100Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Healthy
+2026-12-03T18:00:55.0812498Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Waiting
+2026-12-03T18:00:55.0812840Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Waiting
+2026-12-03T18:00:55.0813187Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Waiting
+2026-12-03T18:00:55.0813536Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Waiting
+2026-12-03T18:00:55.5826768Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Healthy
+2026-12-03T18:00:55.5827425Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Healthy
+2026-12-03T18:00:55.5827896Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Healthy
+2026-12-03T18:00:55.5828345Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Healthy
+2026-12-03T18:00:55.7106383Z Live runtime configuration, safe JS serialization, API proxy and chain publication: PASS
+2026-12-03T18:00:57.0808592Z Frontend, API publication, fresh worker and database smoke passed.
+2026-12-03T18:00:57.3577025Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Stopping
+2026-12-03T18:00:57.4446350Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Stopped
+2026-12-03T18:00:57.5386892Z UPDATE 1
+2026-12-03T18:00:57.8280510Z Worker readiness failed: Worker has no recent ready canonical heartbeat (30 seconds).
+2026-12-03T18:00:57.9049484Z 
+2026-12-03T18:00:57.9762899Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Running
+2026-12-03T18:00:57.9763713Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Running
+2026-12-03T18:00:57.9764141Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Running
+2026-12-03T18:00:57.9771922Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Waiting
+2026-12-03T18:00:57.9772536Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Waiting
+2026-12-03T18:00:58.4790524Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Healthy
+2026-12-03T18:00:58.4791146Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Healthy
+2026-12-03T18:00:58.4791657Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Starting
+2026-12-03T18:00:58.4792080Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Waiting
+2026-12-03T18:00:58.5633141Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Started
+2026-12-03T18:00:58.9809288Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Healthy
+2026-12-03T18:00:58.9809732Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Waiting
+2026-12-03T18:00:58.9810117Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Waiting
+2026-12-03T18:00:58.9810454Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Waiting
+2026-12-03T18:00:58.9810800Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Waiting
+2026-12-03T18:00:59.4830239Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Healthy
+2026-12-03T18:00:59.4837561Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Healthy
+2026-12-03T18:00:59.4838047Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Healthy
+2026-12-03T18:01:03.9822035Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Healthy
+2026-12-03T18:01:04.0990716Z Live runtime configuration, safe JS serialization, API proxy and chain publication: PASS
+2026-12-03T18:01:05.4575050Z Frontend, API publication, fresh worker and database smoke passed.
+2026-12-03T18:01:06.1133803Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Stopping
+2026-12-03T18:01:06.1134680Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Stopping
+2026-12-03T18:01:06.1985335Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Stopped
+2026-12-03T18:01:06.2423698Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Stopped
+2026-12-03T18:01:06.2424626Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Stopping
+2026-12-03T18:01:06.2987179Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Stopped
+2026-12-03T18:01:06.3700344Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Recreate
+2026-12-03T18:01:06.4445491Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Recreated
+2026-12-03T18:01:06.4455303Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Starting
+2026-12-03T18:01:06.5132430Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Started
+2026-12-03T18:01:06.5132946Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Waiting
+2026-12-03T18:01:12.0151155Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Healthy
+2026-12-03T18:01:12.0871950Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Running
+2026-12-03T18:01:12.0881135Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Waiting
+2026-12-03T18:01:12.0881543Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Waiting
+2026-12-03T18:01:12.5894708Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Healthy
+2026-12-03T18:01:12.5895282Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Healthy
+2026-12-03T18:01:12.5895712Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Starting
+2026-12-03T18:01:12.5897472Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Starting
+2026-12-03T18:01:12.6834093Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Started
+2026-12-03T18:01:12.6834590Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Waiting
+2026-12-03T18:01:12.6886087Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Started
+2026-12-03T18:01:18.1845094Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Healthy
+2026-12-03T18:01:18.1845566Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Starting
+2026-12-03T18:01:18.2785723Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Started
+2026-12-03T18:01:18.2786413Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Waiting
+2026-12-03T18:01:18.2786894Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Waiting
+2026-12-03T18:01:18.2787456Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Waiting
+2026-12-03T18:01:18.2787941Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Waiting
+2026-12-03T18:01:18.7801810Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Healthy
+2026-12-03T18:01:18.7802305Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Healthy
+2026-12-03T18:01:18.7802710Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Healthy
+2026-12-03T18:01:23.7796781Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Healthy
+2026-12-03T18:01:23.9057982Z Live runtime configuration, safe JS serialization, API proxy and chain publication: PASS
+2026-12-03T18:01:25.2779446Z Frontend, API publication, fresh worker and database smoke passed.
+2026-12-03T18:01:25.5945060Z sha256:95c463804f86abb7232ede3955561ad065472935cd94bfe38adcbbed998aadf9
+2026-12-03T18:01:25.7240756Z sha256:af8e3f0a0f2ed834c2449f58f05a6fbcbd54a684cf7248834fc01e0313691198
+2026-12-03T18:01:25.8367632Z sha256:e768820e2df86fd6876fa36db3313639893f7aa248dc9934683f322da1bd0e70
+2026-12-03T18:01:25.9209481Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Running
+2026-12-03T18:01:25.9210129Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Recreate
+2026-12-03T18:01:25.9210496Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Recreate
+2026-12-03T18:01:26.0093143Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Recreated
+2026-12-03T18:01:26.0093692Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Recreate
+2026-12-03T18:01:26.0399465Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Recreated
+2026-12-03T18:01:26.1459071Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Recreated
+2026-12-03T18:01:26.1470251Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Waiting
+2026-12-03T18:01:26.1470909Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Waiting
+2026-12-03T18:01:26.6487777Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Healthy
+2026-12-03T18:01:26.6488381Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Starting
+2026-12-03T18:01:26.6489018Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Healthy
+2026-12-03T18:01:26.6489470Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Starting
+2026-12-03T18:01:26.7588185Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Started
+2026-12-03T18:01:26.7630432Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Started
+2026-12-03T18:01:26.7631479Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Waiting
+2026-12-03T18:01:32.2643641Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Healthy
+2026-12-03T18:01:32.2644073Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Starting
+2026-12-03T18:01:32.3558161Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Started
+2026-12-03T18:01:32.3559094Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Waiting
+2026-12-03T18:01:32.3560270Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Waiting
+2026-12-03T18:01:32.3560840Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Waiting
+2026-12-03T18:01:32.3561343Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Waiting
+2026-12-03T18:01:32.8573901Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Healthy
+2026-12-03T18:01:32.8582089Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Healthy
+2026-12-03T18:01:32.8582494Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Healthy
+2026-12-03T18:01:37.8569884Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Healthy
+2026-12-03T18:01:37.9880303Z Live runtime configuration, safe JS serialization, API proxy and chain publication: PASS
+2026-12-03T18:01:39.3615296Z Frontend, API publication, fresh worker and database smoke passed.
+2026-12-03T18:01:39.8696456Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Running
+2026-12-03T18:01:39.8697725Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Recreate
+2026-12-03T18:01:39.8698253Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Recreate
+2026-12-03T18:01:39.9473818Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Recreated
+2026-12-03T18:01:39.9480979Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Recreate
+2026-12-03T18:01:39.9908504Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Recreated
+2026-12-03T18:01:40.0562268Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Recreated
+2026-12-03T18:01:40.0572417Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Waiting
+2026-12-03T18:01:40.0573303Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Waiting
+2026-12-03T18:01:40.5590619Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Healthy
+2026-12-03T18:01:40.5591125Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Starting
+2026-12-03T18:01:40.5591535Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Healthy
+2026-12-03T18:01:40.5591953Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Starting
+2026-12-03T18:01:40.6609316Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Started
+2026-12-03T18:01:40.6610650Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Waiting
+2026-12-03T18:01:40.6611319Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Started
+2026-12-03T18:01:46.1620207Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Healthy
+2026-12-03T18:01:46.1620739Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Starting
+2026-12-03T18:01:46.2678062Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Started
+2026-12-03T18:01:46.2678700Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Waiting
+2026-12-03T18:01:46.2679551Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Waiting
+2026-12-03T18:01:46.2680153Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Waiting
+2026-12-03T18:01:46.2680679Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Waiting
+2026-12-03T18:01:46.7696452Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Healthy
+2026-12-03T18:01:46.7697008Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Healthy
+2026-12-03T18:01:46.7697379Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Healthy
+2026-12-03T18:01:51.7692780Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Healthy
+2026-12-03T18:01:51.8944802Z Live runtime configuration, safe JS serialization, API proxy and chain publication: PASS
+2026-12-03T18:01:53.2811430Z Frontend, API publication, fresh worker and database smoke passed.
+2026-12-03T18:01:53.7126034Z Container smoke PASS: genuine temporary Anvil metadata; nonroot runtime; live public config; API/worker/Postgres; PG18 volume recreation; distinct-image A->B->A rollback; no host database used.
+2026-12-03T18:01:53.7855035Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Stopping
+2026-12-03T18:01:53.7855863Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Stopping
+2026-12-03T18:01:53.7856719Z  Container tv4-dao-container-smoke-c5wjvlna-anvil-1  Stopping
+2026-12-03T18:01:53.8834191Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Stopped
+2026-12-03T18:01:53.8834688Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Removing
+2026-12-03T18:01:53.8860978Z  Container tv4-dao-container-smoke-c5wjvlna-indexer-1  Removed
+2026-12-03T18:01:53.9137657Z  Container tv4-dao-container-smoke-c5wjvlna-anvil-1  Stopped
+2026-12-03T18:01:53.9138635Z  Container tv4-dao-container-smoke-c5wjvlna-anvil-1  Removing
+2026-12-03T18:01:53.9161883Z  Container tv4-dao-container-smoke-c5wjvlna-anvil-1  Removed
+2026-12-03T18:01:53.9615170Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Stopped
+2026-12-03T18:01:53.9615741Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Removing
+2026-12-03T18:01:53.9640465Z  Container tv4-dao-container-smoke-c5wjvlna-frontend-1  Removed
+2026-12-03T18:01:53.9640999Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Stopping
+2026-12-03T18:01:54.0193492Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Stopped
+2026-12-03T18:01:54.0194261Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Removing
+2026-12-03T18:01:54.0214813Z  Container tv4-dao-container-smoke-c5wjvlna-api-1  Removed
+2026-12-03T18:01:54.0215294Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Stopping
+2026-12-03T18:01:54.0698147Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Stopped
+2026-12-03T18:01:54.0699185Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Removing
+2026-12-03T18:01:54.0718393Z  Container tv4-dao-container-smoke-c5wjvlna-postgres-1  Removed
+2026-12-03T18:01:54.0725052Z  Volume tv4-dao-container-smoke-c5wjvlna_postgres-data  Removing
+2026-12-03T18:01:54.0729184Z  Network tv4-dao-container-smoke-c5wjvlna_frontend-ingress  Removing
+2026-12-03T18:01:54.0730133Z  Network tv4-dao-container-smoke-c5wjvlna_rpc-egress  Removing
+2026-12-03T18:01:54.0730875Z  Network tv4-dao-container-smoke-c5wjvlna_database  Removing
+2026-12-03T18:01:54.0939691Z  Volume tv4-dao-container-smoke-c5wjvlna_postgres-data  Removed
+2026-12-03T18:01:54.1499617Z  Network tv4-dao-container-smoke-c5wjvlna_frontend-ingress  Removed
+2026-12-03T18:01:54.2394787Z  Network tv4-dao-container-smoke-c5wjvlna_rpc-egress  Removed
+2026-12-03T18:01:54.2794054Z  Network tv4-dao-container-smoke-c5wjvlna_database  Removed
+2026-12-03T18:01:54.3093069Z Post job cleanup.
+2026-12-03T18:01:54.3096704Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=__ed4be4a7-e22a-4e9a-8950-d96b9c2c6b0f.first]
+2026-12-03T18:01:54.3120209Z Post job cleanup.
+2026-12-03T18:01:54.4058723Z Cache not requested, not saving cache
+2026-12-03T18:01:54.4096992Z ##[end-action id=__ed4be4a7-e22a-4e9a-8950-d96b9c2c6b0f.first;outcome=success;conclusion=success;duration_ms=99]
+2026-12-03T18:01:54.4149345Z Post job cleanup.
+2026-12-03T18:01:54.5101488Z Post job cleanup.
+2026-12-03T18:01:54.5843419Z [command]/usr/bin/git version
+2026-12-03T18:01:54.5879157Z git version 2.56.1
+2026-12-03T18:01:54.5907910Z Temporarily overriding HOME='/home/runner/work/_temp/2c8503bd-6e2a-409d-b5a2-d3e7e16953ae' before making global git config changes
+2026-12-03T18:01:54.5908682Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T18:01:54.5913202Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+2026-12-03T18:01:54.5940373Z Removing SSH command configuration
+2026-12-03T18:01:54.5945457Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T18:01:54.5971589Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T18:01:54.6125099Z Entering 'lib/forge-std'
+2026-12-03T18:01:54.6171129Z Entering 'lib/openzeppelin-contracts'
+2026-12-03T18:01:54.6207354Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+2026-12-03T18:01:54.6237385Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+2026-12-03T18:01:54.6275183Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+2026-12-03T18:01:54.6315016Z Removing HTTP extra header
+2026-12-03T18:01:54.6318762Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T18:01:54.6347034Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T18:01:54.6529257Z Entering 'lib/forge-std'
+2026-12-03T18:01:54.6557622Z Entering 'lib/openzeppelin-contracts'
+2026-12-03T18:01:54.6585592Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+2026-12-03T18:01:54.6613828Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+2026-12-03T18:01:54.6651823Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+2026-12-03T18:01:54.6688264Z Removing includeIf entries pointing to credentials config files
+2026-12-03T18:01:54.6692661Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:01:54.6717577Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T18:01:54.6861040Z Entering 'lib/forge-std'
+2026-12-03T18:01:54.6874373Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/forge-std/config	remote.origin.url
+2026-12-03T18:01:54.6886263Z Entering 'lib/openzeppelin-contracts'
+2026-12-03T18:01:54.6901669Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/config	remote.origin.url
+2026-12-03T18:01:54.6914440Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+2026-12-03T18:01:54.6929039Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config	remote.origin.url
+2026-12-03T18:01:54.6940609Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+2026-12-03T18:01:54.6953999Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config	remote.origin.url
+2026-12-03T18:01:54.6965751Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+2026-12-03T18:01:54.6979573Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config	remote.origin.url
+2026-12-03T18:01:54.7004360Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:01:54.7031662Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:01:54.7054170Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:01:54.7080965Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:01:54.7102009Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:01:54.7237835Z Cleaning up orphan processes

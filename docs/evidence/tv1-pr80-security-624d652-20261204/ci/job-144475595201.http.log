@@ -1,0 +1,953 @@
+HTTP/1.1 200 OK
+Accept-Ranges: bytes
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: x-ms-request-id,Server,x-ms-version,Content-Type,ETag,Last-Modified,x-ms-creation-time,Content-MD5,x-ms-lease-status,x-ms-lease-state,x-ms-blob-type,x-ms-server-encrypted,x-ms-access-tier,x-ms-access-tier-inferred,Accept-Ranges,x-ms-last-access-time,Content-Length,Date,Transfer-Encoding
+Content-Length: 82852
+Content-Md5: 0oLE1ZwVVMVTx85Qpa8sjw==
+Content-Type: text/plain
+Date: Fri, 04 Dec 2026 01:03:29 GMT
+Etag: "0x8DF516752B2C0CC"
+Last-Modified: Thu, 03 Dec 2026 18:00:32 GMT
+Server: Windows-Azure-Blob/1.0 Microsoft-HTTPAPI/2.0
+X-Ms-Access-Tier: Hot
+X-Ms-Access-Tier-Inferred: true
+X-Ms-Blob-Type: BlockBlob
+X-Ms-Creation-Time: Thu, 03 Dec 2026 18:00:32 GMT
+X-Ms-Last-Access-Time: Fri, 04 Dec 2026 01:02:29 GMT
+X-Ms-Lease-State: available
+X-Ms-Lease-Status: unlocked
+X-Ms-Request-Id: dc9695be-301e-0048-228b-83d58a000000
+X-Ms-Server-Encrypted: true
+X-Ms-Version: 2025-11-05
+
+﻿2026-12-03T17:59:25.8086782Z Current runner version: '2.338.2'
+2026-12-03T17:59:25.8105249Z ##[group]Runner Image Provisioner
+2026-12-03T17:59:25.8105889Z Hosted Compute Agent
+2026-12-03T17:59:25.8106280Z Version: 20261111.635
+2026-12-03T17:59:25.8106752Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T17:59:25.8107259Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T17:59:25.8107791Z Worker ID: {9244fc9d-4dc2-4adb-b6b1-d1e9293483e7}
+2026-12-03T17:59:25.8108286Z Region: us-west-2
+2026-12-03T17:59:25.8108656Z Cloud: AWS
+2026-12-03T17:59:25.8109040Z ##[endgroup]
+2026-12-03T17:59:25.8109900Z ##[group]Operating System
+2026-12-03T17:59:25.8110340Z Ubuntu
+2026-12-03T17:59:25.8110758Z 24.04.5
+2026-12-03T17:59:25.8111107Z LTS
+2026-12-03T17:59:25.8111489Z ##[endgroup]
+2026-12-03T17:59:25.8111862Z ##[group]Runner Image
+2026-12-03T17:59:25.8112546Z Image: ubuntu-24.04
+2026-12-03T17:59:25.8112961Z Version: 20261129.29.1
+2026-12-03T17:59:25.8113855Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T17:59:25.8114901Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-03T17:59:25.8115598Z ##[endgroup]
+2026-12-03T17:59:25.8116352Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T17:59:25.8118048Z Contents: read
+2026-12-03T17:59:25.8118451Z Metadata: read
+2026-12-03T17:59:25.8118849Z ##[endgroup]
+2026-12-03T17:59:25.8120311Z Secret source: Actions
+2026-12-03T17:59:25.8120994Z Cache mode: write
+2026-12-03T17:59:25.8121599Z Prepare workflow directory
+2026-12-03T17:59:25.8390254Z Prepare all required actions
+2026-12-03T17:59:25.8440361Z Getting action download info
+2026-12-03T17:59:26.3867606Z Download action repository 'actions/checkout@v7.0.1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T17:59:28.5992071Z Download action repository 'actions/setup-python@v7.0.0' (SHA:5fda3b95a4ea91299a34e894583c3862153e4b97)
+2026-12-03T17:59:28.7711894Z Download action repository 'actions/upload-artifact@v7.0.2' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T17:59:29.0117230Z Complete job name: Anonymous attestation, extraction and contract gates
+2026-12-03T17:59:29.0707306Z ##[group]Run actions/checkout@v7.0.1
+2026-12-03T17:59:29.0707786Z with:
+2026-12-03T17:59:29.0708048Z   submodules: recursive
+2026-12-03T17:59:29.0708372Z   persist-credentials: false
+2026-12-03T17:59:29.0708687Z   repository: SE2026-21-1/dao-budget-simulator
+2026-12-03T17:59:29.0710886Z   token: ***
+2026-12-03T17:59:29.0711135Z   ssh-strict: true
+2026-12-03T17:59:29.0711394Z   ssh-user: git
+2026-12-03T17:59:29.0711658Z   clean: true
+2026-12-03T17:59:29.0711919Z   sparse-checkout-cone-mode: true
+2026-12-03T17:59:29.0712217Z   fetch-depth: 1
+2026-12-03T17:59:29.0712826Z   fetch-tags: false
+2026-12-03T17:59:29.0713076Z   show-progress: true
+2026-12-03T17:59:29.0713358Z   lfs: false
+2026-12-03T17:59:29.0713608Z   set-safe-directory: true
+2026-12-03T17:59:29.0713896Z   allow-unsafe-pr-checkout: false
+2026-12-03T17:59:29.0714337Z env:
+2026-12-03T17:59:29.0714657Z   FOUNDRY_PROFILE: ci
+2026-12-03T17:59:29.0714938Z   FOUNDRY_FUZZ_SEED: 0x20261021
+2026-12-03T17:59:29.0715210Z ##[endgroup]
+2026-12-03T17:59:32.1919631Z Syncing repository: SE2026-21-1/dao-budget-simulator
+2026-12-03T17:59:32.1920847Z ##[group]Getting Git version info
+2026-12-03T17:59:32.1921280Z Working directory is '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+2026-12-03T17:59:32.1921928Z [command]/usr/bin/git version
+2026-12-03T17:59:32.4108016Z git version 2.56.1
+2026-12-03T17:59:32.4122766Z ##[endgroup]
+2026-12-03T17:59:32.4136251Z Temporarily overriding HOME='/home/runner/work/_temp/9f3a47ba-3a7e-46fd-98f9-118789250dc1' before making global git config changes
+2026-12-03T17:59:32.4136949Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T17:59:32.4140041Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+2026-12-03T17:59:32.4497478Z Deleting the contents of '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+2026-12-03T17:59:32.4499560Z ##[group]Determining repository object format
+2026-12-03T17:59:32.4500391Z ##[endgroup]
+2026-12-03T17:59:32.4500879Z ##[group]Initializing the repository
+2026-12-03T17:59:32.4504230Z [command]/usr/bin/git init /home/runner/work/dao-budget-simulator/dao-budget-simulator
+2026-12-03T17:59:32.5730540Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T17:59:32.5731158Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T17:59:32.5731812Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T17:59:32.5732469Z hint: call:
+2026-12-03T17:59:32.5732992Z hint:
+2026-12-03T17:59:32.5733375Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T17:59:32.5733729Z hint:
+2026-12-03T17:59:32.5734114Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T17:59:32.5734741Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T17:59:32.5735798Z hint:
+2026-12-03T17:59:32.5736141Z hint: 	git branch -m <name>
+2026-12-03T17:59:32.5736432Z hint:
+2026-12-03T17:59:32.5736845Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T17:59:32.5745474Z Initialized empty Git repository in /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/
+2026-12-03T17:59:32.5756063Z [command]/usr/bin/git remote add origin https://github.com/SE2026-21-1/dao-budget-simulator
+2026-12-03T17:59:32.5805611Z ##[endgroup]
+2026-12-03T17:59:32.5806207Z ##[group]Disabling automatic garbage collection
+2026-12-03T17:59:32.5809149Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T17:59:32.5835920Z ##[endgroup]
+2026-12-03T17:59:32.5836501Z ##[group]Setting up auth
+2026-12-03T17:59:32.5838134Z Removing SSH command configuration
+2026-12-03T17:59:32.5839938Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T17:59:32.5869457Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T17:59:32.9436165Z Removing HTTP extra header
+2026-12-03T17:59:32.9441656Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T17:59:32.9466327Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T17:59:32.9618912Z Removing includeIf entries pointing to credentials config files
+2026-12-03T17:59:32.9623337Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:59:32.9648210Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T17:59:32.9809925Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-dca6a78a-6c69-4df6-8dca-6261d6142f38.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T17:59:32.9831494Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path /home/runner/work/_temp/git-credentials-dca6a78a-6c69-4df6-8dca-6261d6142f38.config
+2026-12-03T17:59:32.9855045Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-dca6a78a-6c69-4df6-8dca-6261d6142f38.config
+2026-12-03T17:59:32.9876509Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-dca6a78a-6c69-4df6-8dca-6261d6142f38.config
+2026-12-03T17:59:32.9900951Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-dca6a78a-6c69-4df6-8dca-6261d6142f38.config
+2026-12-03T17:59:32.9920673Z ##[endgroup]
+2026-12-03T17:59:32.9921053Z ##[group]Fetching the repository
+2026-12-03T17:59:32.9926111Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c0d08ce35e50a89f382c4581974e49dfa10e2447:refs/remotes/pull/80/merge
+2026-12-03T17:59:34.3080176Z From https://github.com/SE2026-21-1/dao-budget-simulator
+2026-12-03T17:59:34.3080651Z  * [new ref]         c0d08ce35e50a89f382c4581974e49dfa10e2447 -> pull/80/merge
+2026-12-03T17:59:34.3084585Z ##[endgroup]
+2026-12-03T17:59:34.3085114Z ##[group]Determining the checkout info
+2026-12-03T17:59:34.3085601Z ##[endgroup]
+2026-12-03T17:59:34.3089402Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T17:59:34.3167681Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T17:59:34.3193141Z ##[group]Checking out the ref
+2026-12-03T17:59:34.3197110Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/80/merge
+2026-12-03T17:59:34.5072165Z Note: switching to 'refs/remotes/pull/80/merge'.
+2026-12-03T17:59:34.5073377Z 
+2026-12-03T17:59:34.5073606Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T17:59:34.5074113Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T17:59:34.5074510Z state without impacting any branches by switching back to a branch.
+2026-12-03T17:59:34.5074724Z 
+2026-12-03T17:59:34.5074895Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T17:59:34.5075269Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T17:59:34.5075492Z 
+2026-12-03T17:59:34.5075600Z   git switch -c <new-branch-name>
+2026-12-03T17:59:34.5075785Z 
+2026-12-03T17:59:34.5075875Z Or undo this operation with:
+2026-12-03T17:59:34.5076030Z 
+2026-12-03T17:59:34.5076098Z   git switch -
+2026-12-03T17:59:34.5076280Z 
+2026-12-03T17:59:34.5076469Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T17:59:34.5076707Z 
+2026-12-03T17:59:34.5077254Z HEAD is now at c0d08ce Merge 624d652c9c88d2e9d1079ae354c93d60d14b9ba7 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+2026-12-03T17:59:34.5095482Z ##[endgroup]
+2026-12-03T17:59:34.5095900Z ##[group]Setting up auth for fetching submodules
+2026-12-03T17:59:34.5102261Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-dca6a78a-6c69-4df6-8dca-6261d6142f38.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T17:59:34.5138089Z [command]/usr/bin/git config --global include.path /home/runner/work/_temp/git-credentials-dca6a78a-6c69-4df6-8dca-6261d6142f38.config
+2026-12-03T17:59:34.5166503Z [command]/usr/bin/git config --global --unset-all url.https://github.com/.insteadOf
+2026-12-03T17:59:34.5191455Z [command]/usr/bin/git config --global --add url.https://github.com/.insteadOf git@github.com:
+2026-12-03T17:59:34.5219356Z [command]/usr/bin/git config --global --add url.https://github.com/.insteadOf org-337942653@github.com:
+2026-12-03T17:59:34.5241186Z ##[endgroup]
+2026-12-03T17:59:34.5241660Z ##[group]Fetching submodules
+2026-12-03T17:59:34.5245162Z [command]/usr/bin/git submodule sync --recursive
+2026-12-03T17:59:34.5405146Z [command]/usr/bin/git -c protocol.version=2 submodule update --init --force --depth=1 --recursive
+2026-12-03T17:59:34.5559487Z Submodule 'lib/forge-std' (https://github.com/foundry-rs/forge-std) registered for path 'lib/forge-std'
+2026-12-03T17:59:34.5562217Z Submodule 'lib/openzeppelin-contracts' (https://github.com/OpenZeppelin/openzeppelin-contracts) registered for path 'lib/openzeppelin-contracts'
+2026-12-03T17:59:34.5581490Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/forge-std'...
+2026-12-03T17:59:35.0591594Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/openzeppelin-contracts'...
+2026-12-03T17:59:36.4926025Z From https://github.com/foundry-rs/forge-std
+2026-12-03T17:59:36.4926765Z  * branch            f3dae6e6ee381f25eb6a246f7da9b85c91a68219 -> FETCH_HEAD
+2026-12-03T17:59:36.5013871Z Submodule path 'lib/forge-std': checked out 'f3dae6e6ee381f25eb6a246f7da9b85c91a68219'
+2026-12-03T17:59:39.4358567Z From https://github.com/OpenZeppelin/openzeppelin-contracts
+2026-12-03T17:59:39.4359074Z  * branch            c64a1edb67b6e3f4a15cca8909c9482ad33a02b0 -> FETCH_HEAD
+2026-12-03T17:59:39.4981585Z Submodule path 'lib/openzeppelin-contracts': checked out 'c64a1edb67b6e3f4a15cca8909c9482ad33a02b0'
+2026-12-03T17:59:39.4994393Z Submodule 'lib/erc4626-tests' (https://github.com/a16z/erc4626-tests.git) registered for path 'lib/openzeppelin-contracts/lib/erc4626-tests'
+2026-12-03T17:59:39.5002904Z Submodule 'lib/forge-std' (https://github.com/foundry-rs/forge-std) registered for path 'lib/openzeppelin-contracts/lib/forge-std'
+2026-12-03T17:59:39.5012148Z Submodule 'lib/halmos-cheatcodes' (https://github.com/a16z/halmos-cheatcodes) registered for path 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+2026-12-03T17:59:39.5043133Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/openzeppelin-contracts/lib/erc4626-tests'...
+2026-12-03T17:59:39.9125371Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/openzeppelin-contracts/lib/forge-std'...
+2026-12-03T17:59:40.8468721Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/openzeppelin-contracts/lib/halmos-cheatcodes'...
+2026-12-03T17:59:42.0102595Z From https://github.com/a16z/erc4626-tests
+2026-12-03T17:59:42.0103164Z  * branch            232ff9ba8194e406967f52ecc5cb52ed764209e9 -> FETCH_HEAD
+2026-12-03T17:59:42.0143501Z Submodule path 'lib/openzeppelin-contracts/lib/erc4626-tests': checked out '232ff9ba8194e406967f52ecc5cb52ed764209e9'
+2026-12-03T17:59:43.6217813Z From https://github.com/foundry-rs/forge-std
+2026-12-03T17:59:43.6218240Z  * branch            3b20d60d14b343ee4f908cb8079495c07f5e8981 -> FETCH_HEAD
+2026-12-03T17:59:43.6304606Z Submodule path 'lib/openzeppelin-contracts/lib/forge-std': checked out '3b20d60d14b343ee4f908cb8079495c07f5e8981'
+2026-12-03T17:59:44.2567094Z From https://github.com/a16z/halmos-cheatcodes
+2026-12-03T17:59:44.2567639Z  * branch            7328abe100445fc53885c21d0e713b95293cf14c -> FETCH_HEAD
+2026-12-03T17:59:44.2617678Z Submodule path 'lib/openzeppelin-contracts/lib/halmos-cheatcodes': checked out '7328abe100445fc53885c21d0e713b95293cf14c'
+2026-12-03T17:59:44.2649830Z [command]/usr/bin/git submodule foreach --recursive git config --local gc.auto 0
+2026-12-03T17:59:44.2794704Z Entering 'lib/forge-std'
+2026-12-03T17:59:44.2836436Z Entering 'lib/openzeppelin-contracts'
+2026-12-03T17:59:44.2863140Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+2026-12-03T17:59:44.2889900Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+2026-12-03T17:59:44.2923263Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+2026-12-03T17:59:44.2950202Z ##[endgroup]
+2026-12-03T17:59:44.2993220Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T17:59:44.3013377Z c0d08ce35e50a89f382c4581974e49dfa10e2447
+2026-12-03T17:59:44.3019949Z ##[group]Removing auth
+2026-12-03T17:59:44.3020319Z Removing SSH command configuration
+2026-12-03T17:59:44.3022717Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T17:59:44.3045402Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T17:59:44.3191087Z Entering 'lib/forge-std'
+2026-12-03T17:59:44.3226313Z Entering 'lib/openzeppelin-contracts'
+2026-12-03T17:59:44.3255845Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+2026-12-03T17:59:44.3285876Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+2026-12-03T17:59:44.3315794Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+2026-12-03T17:59:44.3352890Z Removing HTTP extra header
+2026-12-03T17:59:44.3356309Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T17:59:44.3384376Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T17:59:44.3527077Z Entering 'lib/forge-std'
+2026-12-03T17:59:44.3557759Z Entering 'lib/openzeppelin-contracts'
+2026-12-03T17:59:44.3588411Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+2026-12-03T17:59:44.3618437Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+2026-12-03T17:59:44.3647972Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+2026-12-03T17:59:44.3684896Z Removing includeIf entries pointing to credentials config files
+2026-12-03T17:59:44.3688034Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:59:44.3711767Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+2026-12-03T17:59:44.3712779Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+2026-12-03T17:59:44.3713552Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T17:59:44.3714018Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T17:59:44.3718300Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+2026-12-03T17:59:44.3735201Z /home/runner/work/_temp/git-credentials-dca6a78a-6c69-4df6-8dca-6261d6142f38.config
+2026-12-03T17:59:44.3743803Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-dca6a78a\-6c69\-4df6\-8dca\-6261d6142f38\.config
+2026-12-03T17:59:44.3768277Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+2026-12-03T17:59:44.3785963Z /home/runner/work/_temp/git-credentials-dca6a78a-6c69-4df6-8dca-6261d6142f38.config
+2026-12-03T17:59:44.3791536Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-dca6a78a\-6c69\-4df6\-8dca\-6261d6142f38\.config
+2026-12-03T17:59:44.3819521Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T17:59:44.3836916Z /github/runner_temp/git-credentials-dca6a78a-6c69-4df6-8dca-6261d6142f38.config
+2026-12-03T17:59:44.3841852Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-dca6a78a\-6c69\-4df6\-8dca\-6261d6142f38\.config
+2026-12-03T17:59:44.3865131Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T17:59:44.3882157Z /github/runner_temp/git-credentials-dca6a78a-6c69-4df6-8dca-6261d6142f38.config
+2026-12-03T17:59:44.3886892Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-dca6a78a\-6c69\-4df6\-8dca\-6261d6142f38\.config
+2026-12-03T17:59:44.3909883Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T17:59:44.4052422Z Entering 'lib/forge-std'
+2026-12-03T17:59:44.4071326Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/forge-std/config	remote.origin.url
+2026-12-03T17:59:44.4083250Z Entering 'lib/openzeppelin-contracts'
+2026-12-03T17:59:44.4097298Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/config	remote.origin.url
+2026-12-03T17:59:44.4109034Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+2026-12-03T17:59:44.4123707Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config	remote.origin.url
+2026-12-03T17:59:44.4137596Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+2026-12-03T17:59:44.4151473Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config	remote.origin.url
+2026-12-03T17:59:44.4163400Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+2026-12-03T17:59:44.4177060Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config	remote.origin.url
+2026-12-03T17:59:44.4199367Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:59:44.4221761Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:59:44.4243250Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:59:44.4263958Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:59:44.4284868Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:59:44.4303290Z Removing credentials config '/home/runner/work/_temp/git-credentials-dca6a78a-6c69-4df6-8dca-6261d6142f38.config'
+2026-12-03T17:59:44.4309046Z ##[endgroup]
+2026-12-03T17:59:44.4507471Z ##[group]Run actions/setup-python@v7.0.0
+2026-12-03T17:59:44.4507729Z with:
+2026-12-03T17:59:44.4507961Z   python-version: 3.12
+2026-12-03T17:59:44.4508186Z   check-latest: false
+2026-12-03T17:59:44.4510212Z   token: ***
+2026-12-03T17:59:44.4510442Z   update-environment: true
+2026-12-03T17:59:44.4510666Z   allow-prereleases: false
+2026-12-03T17:59:44.4510914Z   freethreaded: false
+2026-12-03T17:59:44.4511120Z env:
+2026-12-03T17:59:44.4511315Z   FOUNDRY_PROFILE: ci
+2026-12-03T17:59:44.4511560Z   FOUNDRY_FUZZ_SEED: 0x20261021
+2026-12-03T17:59:44.4511804Z ##[endgroup]
+2026-12-03T17:59:44.5435296Z ##[group]Installed versions
+2026-12-03T17:59:44.7729908Z Successfully set up CPython (3.12.16)
+2026-12-03T17:59:44.7730654Z ##[endgroup]
+2026-12-03T17:59:44.7823801Z ##[group]Run python3 tests/test_install_foundry_versions.py
+2026-12-03T17:59:44.7824389Z [36;1mpython3 tests/test_install_foundry_versions.py[0m
+2026-12-03T17:59:45.6918124Z shell: /usr/bin/bash -e {0}
+2026-12-03T17:59:45.6918559Z env:
+2026-12-03T17:59:45.6918858Z   FOUNDRY_PROFILE: ci
+2026-12-03T17:59:45.6919101Z   FOUNDRY_FUZZ_SEED: 0x20261021
+2026-12-03T17:59:45.6919397Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T17:59:45.6919860Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-03T17:59:45.6920251Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T17:59:45.6920589Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T17:59:45.6920928Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T17:59:45.6921288Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-03T17:59:45.6921609Z ##[endgroup]
+2026-12-03T17:59:47.4054034Z ..
+2026-12-03T17:59:47.4054742Z ----------------------------------------------------------------------
+2026-12-03T17:59:47.4055129Z Ran 2 tests in 0.051s
+2026-12-03T17:59:47.4055281Z 
+2026-12-03T17:59:47.4055383Z OK
+2026-12-03T17:59:47.4269615Z Prepare all required actions
+2026-12-03T17:59:47.4270208Z Getting action download info
+2026-12-03T17:59:47.6807813Z Download action repository 'foundry-rs/foundry-toolchain@v1' (SHA:dba66c27052e63476d886f22216e119ba7e615bf)
+2026-12-03T17:59:48.1317202Z ##[group]Run ./.github/actions/install-foundry
+2026-12-03T17:59:48.1317512Z with:
+2026-12-03T17:59:48.1317737Z   force-fallback: true
+2026-12-03T17:59:48.1317970Z env:
+2026-12-03T17:59:48.1318182Z   FOUNDRY_PROFILE: ci
+2026-12-03T17:59:48.1318408Z   FOUNDRY_FUZZ_SEED: 0x20261021
+2026-12-03T17:59:48.1318689Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T17:59:48.1319080Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-03T17:59:48.1319470Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T17:59:48.1319848Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T17:59:48.1320185Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T17:59:48.1320627Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-03T17:59:48.1320928Z ##[endgroup]
+2026-12-03T17:59:48.1373118Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=foundry.first]
+2026-12-03T17:59:48.1382814Z ##[end-action id=foundry.first;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-03T17:59:48.1384704Z ##[start-action display=Run sleep 20;id=foundry.__run]
+2026-12-03T17:59:48.1389019Z ##[end-action id=foundry.__run;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-03T17:59:48.1390757Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=foundry.second]
+2026-12-03T17:59:48.1394671Z ##[end-action id=foundry.second;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-03T17:59:48.1396253Z ##[start-action display=Run sleep 60;id=foundry.__run_2]
+2026-12-03T17:59:48.1399793Z ##[end-action id=foundry.__run_2;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-03T17:59:48.1401274Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=foundry.third]
+2026-12-03T17:59:48.1404974Z ##[end-action id=foundry.third;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-03T17:59:48.1406559Z ##[start-action display=Verify and extract pinned official image;id=foundry.fallback]
+2026-12-03T17:59:48.1447199Z ##[group]Run set -euo pipefail
+2026-12-03T17:59:48.1447520Z [36;1mset -euo pipefail[0m
+2026-12-03T17:59:48.1447968Z [36;1mimage=ghcr.io/foundry-rs/foundry@sha256:32c8ea9ef052a440cb1620175987a3f49eff8b068a0c6a3d09ebf7f5f9a0e043[0m
+2026-12-03T17:59:48.1448529Z [36;1m# Verify the pinned public bundle without an unauthenticated API download.[0m
+2026-12-03T17:59:48.1448969Z [36;1m# Isolate credentials locally to this step, not the primary installer.[0m
+2026-12-03T17:59:48.1449368Z [36;1mauth_dir=$(mktemp -d "$RUNNER_TEMP/foundry-public.XXXXXX")[0m
+2026-12-03T17:59:48.1449713Z [36;1mcontainer=[0m
+2026-12-03T17:59:48.1450119Z [36;1mtrap 'if [[ -n "$container" ]]; then docker rm -f "$container" >/dev/null 2>&1 || true; fi; rm -rf "$auth_dir"' EXIT[0m
+2026-12-03T17:59:48.1450676Z [36;1mexport DOCKER_CONFIG="$auth_dir/docker" GH_CONFIG_DIR="$auth_dir/gh"[0m
+2026-12-03T17:59:48.1451052Z [36;1mmkdir -p "$DOCKER_CONFIG" "$GH_CONFIG_DIR"[0m
+2026-12-03T17:59:48.1451384Z [36;1mprintf '{"auths":{}}\n' > "$DOCKER_CONFIG/config.json"[0m
+2026-12-03T17:59:48.1451753Z [36;1munset GH_TOKEN GITHUB_TOKEN GH_ENTERPRISE_TOKEN GITHUB_ENTERPRISE_TOKEN[0m
+2026-12-03T17:59:48.1452144Z [36;1mgh attestation verify "oci://$image" \[0m
+2026-12-03T17:59:48.1452695Z [36;1m  --repo foundry-rs/foundry \[0m
+2026-12-03T17:59:48.1453183Z [36;1m  --signer-workflow foundry-rs/foundry/.github/workflows/docker-publish.yml \[0m
+2026-12-03T17:59:48.1453825Z [36;1m  --bundle "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/foundry-1.8.5.intoto.jsonl" \[0m
+2026-12-03T17:59:48.1454401Z [36;1m  --format json > "$RUNNER_TEMP/foundry-attestation.json"[0m
+2026-12-03T17:59:48.1454897Z [36;1mdocker pull "$image"[0m
+2026-12-03T17:59:48.1455184Z [36;1mcontainer=$(docker create "$image")[0m
+2026-12-03T17:59:48.1455501Z [36;1mbin_dir="$RUNNER_TEMP/foundry-verified"[0m
+2026-12-03T17:59:48.1455815Z [36;1mmkdir -p "$bin_dir"[0m
+2026-12-03T17:59:48.1456122Z [36;1mfor tool in forge cast anvil; do[0m
+2026-12-03T17:59:48.1456481Z [36;1m  docker cp "$container:/usr/local/bin/$tool" "$bin_dir/$tool"[0m
+2026-12-03T17:59:48.1456799Z [36;1m  chmod +x "$bin_dir/$tool"[0m
+2026-12-03T17:59:48.1457039Z [36;1mdone[0m
+2026-12-03T17:59:48.1457270Z [36;1mecho "$bin_dir" >> "$GITHUB_PATH"[0m
+2026-12-03T17:59:48.1486912Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T17:59:48.1487226Z env:
+2026-12-03T17:59:48.1487471Z   FOUNDRY_PROFILE: ci
+2026-12-03T17:59:48.1487701Z   FOUNDRY_FUZZ_SEED: 0x20261021
+2026-12-03T17:59:48.1487986Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T17:59:48.1488398Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-03T17:59:48.1488779Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T17:59:48.1489119Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T17:59:48.1489459Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T17:59:48.1489819Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-03T17:59:48.1490153Z ##[endgroup]
+2026-12-03T17:59:56.8558305Z ghcr.io/foundry-rs/foundry@sha256:32c8ea9ef052a440cb1620175987a3f49eff8b068a0c6a3d09ebf7f5f9a0e043: Pulling from foundry-rs/foundry
+2026-12-03T17:59:57.0513541Z de47083ed7d7: Pulling fs layer
+2026-12-03T17:59:57.0514042Z fb4862301d02: Pulling fs layer
+2026-12-03T17:59:57.0514616Z f5a26e7d055f: Pulling fs layer
+2026-12-03T17:59:57.0515002Z 202face44fbe: Pulling fs layer
+2026-12-03T17:59:57.0515304Z 202face44fbe: Waiting
+2026-12-03T17:59:57.3470189Z de47083ed7d7: Download complete
+2026-12-03T17:59:57.6141531Z 202face44fbe: Verifying Checksum
+2026-12-03T17:59:57.6142616Z 202face44fbe: Download complete
+2026-12-03T17:59:58.0013355Z de47083ed7d7: Pull complete
+2026-12-03T17:59:59.1497496Z fb4862301d02: Verifying Checksum
+2026-12-03T17:59:59.1498165Z fb4862301d02: Download complete
+2026-12-03T18:00:00.2021176Z f5a26e7d055f: Verifying Checksum
+2026-12-03T18:00:00.2021802Z f5a26e7d055f: Download complete
+2026-12-03T18:00:00.2518881Z fb4862301d02: Pull complete
+2026-12-03T18:00:01.6026886Z f5a26e7d055f: Pull complete
+2026-12-03T18:00:01.6096880Z 202face44fbe: Pull complete
+2026-12-03T18:00:01.6120467Z Digest: sha256:32c8ea9ef052a440cb1620175987a3f49eff8b068a0c6a3d09ebf7f5f9a0e043
+2026-12-03T18:00:01.6127276Z Status: Downloaded newer image for ghcr.io/foundry-rs/foundry@sha256:32c8ea9ef052a440cb1620175987a3f49eff8b068a0c6a3d09ebf7f5f9a0e043
+2026-12-03T18:00:01.6133068Z ghcr.io/foundry-rs/foundry@sha256:32c8ea9ef052a440cb1620175987a3f49eff8b068a0c6a3d09ebf7f5f9a0e043
+2026-12-03T18:00:04.4657889Z ##[end-action id=foundry.fallback;outcome=success;conclusion=success;duration_ms=16325]
+2026-12-03T18:00:04.4660602Z ##[start-action display=Verify installed versions;id=foundry.__run_3]
+2026-12-03T18:00:04.4679990Z ##[group]Run bash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"
+2026-12-03T18:00:04.4680781Z [36;1mbash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"[0m
+2026-12-03T18:00:04.4709144Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T18:00:04.4709475Z env:
+2026-12-03T18:00:04.4709696Z   FOUNDRY_PROFILE: ci
+2026-12-03T18:00:04.4709952Z   FOUNDRY_FUZZ_SEED: 0x20261021
+2026-12-03T18:00:04.4710258Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T18:00:04.4710660Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-03T18:00:04.4711031Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T18:00:04.4711374Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T18:00:04.4711898Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T18:00:04.4712258Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-03T18:00:04.4712698Z ##[endgroup]
+2026-12-03T18:00:04.4809194Z forge Version: 1.8.5
+2026-12-03T18:00:04.4809865Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+2026-12-03T18:00:04.4810298Z Build Timestamp: 2026-10-05T18:18:29.579364617Z (1791224309)
+2026-12-03T18:00:04.4810727Z Build Profile: dist
+2026-12-03T18:00:04.4871851Z cast Version: 1.8.5
+2026-12-03T18:00:04.4872195Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+2026-12-03T18:00:04.4872803Z Build Timestamp: 2026-10-05T18:18:29.579364617Z (1791224309)
+2026-12-03T18:00:04.4873171Z Build Profile: dist
+2026-12-03T18:00:04.4891791Z anvil Version: 1.8.5
+2026-12-03T18:00:04.4892197Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+2026-12-03T18:00:04.4892729Z Build Timestamp: 2026-10-05T18:18:29.579364617Z (1791224309)
+2026-12-03T18:00:04.4893183Z Build Profile: dist
+2026-12-03T18:00:04.4899601Z ##[end-action id=foundry.__run_3;outcome=success;conclusion=success;duration_ms=23]
+2026-12-03T18:00:04.4958976Z ##[group]Run set -euo pipefail
+2026-12-03T18:00:04.4959287Z [36;1mset -euo pipefail[0m
+2026-12-03T18:00:04.4959523Z [36;1m[[ 'oci' == oci ]][0m
+2026-12-03T18:00:04.4959831Z [36;1mmkdir -p reports/foundry-fallback[0m
+2026-12-03T18:00:04.4960236Z [36;1mcp "$RUNNER_TEMP/foundry-attestation.json" reports/foundry-fallback/attestation.json[0m
+2026-12-03T18:00:04.4960788Z [36;1mbash .github/actions/install-foundry/verify-versions.sh | tee reports/foundry-fallback/versions.txt[0m
+2026-12-03T18:00:04.4961381Z [36;1mprintf '%s\n' 'c0d08ce35e50a89f382c4581974e49dfa10e2447' > reports/foundry-fallback/commit.txt[0m
+2026-12-03T18:00:04.4985653Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T18:00:04.4985991Z env:
+2026-12-03T18:00:04.4986244Z   FOUNDRY_PROFILE: ci
+2026-12-03T18:00:04.4986473Z   FOUNDRY_FUZZ_SEED: 0x20261021
+2026-12-03T18:00:04.4986754Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T18:00:04.4987238Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-03T18:00:04.4987597Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T18:00:04.4987984Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T18:00:04.4988327Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T18:00:04.4988668Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-03T18:00:04.4988964Z ##[endgroup]
+2026-12-03T18:00:04.5099152Z forge Version: 1.8.5
+2026-12-03T18:00:04.5099554Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+2026-12-03T18:00:04.5100018Z Build Timestamp: 2026-10-05T18:18:29.579364617Z (1791224309)
+2026-12-03T18:00:04.5100755Z Build Profile: dist
+2026-12-03T18:00:04.5159989Z cast Version: 1.8.5
+2026-12-03T18:00:04.5160338Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+2026-12-03T18:00:04.5160767Z Build Timestamp: 2026-10-05T18:18:29.579364617Z (1791224309)
+2026-12-03T18:00:04.5161134Z Build Profile: dist
+2026-12-03T18:00:04.5177913Z anvil Version: 1.8.5
+2026-12-03T18:00:04.5178235Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+2026-12-03T18:00:04.5178689Z Build Timestamp: 2026-10-05T18:18:29.579364617Z (1791224309)
+2026-12-03T18:00:04.5179049Z Build Profile: dist
+2026-12-03T18:00:04.5205140Z ##[group]Run set -euo pipefail
+2026-12-03T18:00:04.5205447Z [36;1mset -euo pipefail[0m
+2026-12-03T18:00:04.5205776Z [36;1mbash scripts/ci.sh 2>&1 | tee reports/foundry-fallback/contracts.log[0m
+2026-12-03T18:00:04.5228540Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T18:00:04.5228822Z env:
+2026-12-03T18:00:04.5229086Z   FOUNDRY_PROFILE: ci
+2026-12-03T18:00:04.5229335Z   FOUNDRY_FUZZ_SEED: 0x20261021
+2026-12-03T18:00:04.5229756Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T18:00:04.5230119Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-03T18:00:04.5230469Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T18:00:04.5230828Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T18:00:04.5231175Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T18:00:04.5231633Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-03T18:00:04.5231972Z ##[endgroup]
+2026-12-03T18:00:04.5328559Z forge Version: 1.8.5
+2026-12-03T18:00:04.5328944Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+2026-12-03T18:00:04.5329500Z Build Timestamp: 2026-10-05T18:18:29.579364617Z (1791224309)
+2026-12-03T18:00:04.5329905Z Build Profile: dist
+2026-12-03T18:00:04.5399226Z cast Version: 1.8.5
+2026-12-03T18:00:04.5399948Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+2026-12-03T18:00:04.5400499Z Build Timestamp: 2026-10-05T18:18:29.579364617Z (1791224309)
+2026-12-03T18:00:04.5400995Z Build Profile: dist
+2026-12-03T18:00:04.5428732Z anvil Version: 1.8.5
+2026-12-03T18:00:04.5429140Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+2026-12-03T18:00:04.5429644Z Build Timestamp: 2026-10-05T18:18:29.579364617Z (1791224309)
+2026-12-03T18:00:04.5430007Z Build Profile: dist
+2026-12-03T18:00:05.1444247Z Compiling 84 files with Solc 0.8.37
+2026-12-03T18:00:09.5748968Z Solc 0.8.37 finished in 4.43s
+2026-12-03T18:00:09.5914735Z Compiler run successful with warnings:
+2026-12-03T18:00:09.5915327Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+2026-12-03T18:00:09.5915838Z   --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:92:29:
+2026-12-03T18:00:09.5916150Z    |
+2026-12-03T18:00:09.5916545Z 92 |         (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, signature);
+2026-12-03T18:00:09.5917025Z    |                             ^^^^^^^^^^^^^^^^^^
+2026-12-03T18:00:09.5917218Z 
+2026-12-03T18:00:09.5917530Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+2026-12-03T18:00:09.5918004Z    --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:119:29:
+2026-12-03T18:00:09.5918312Z     |
+2026-12-03T18:00:09.5918622Z 119 |         (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, r, vs);
+2026-12-03T18:00:09.5918971Z     |                             ^^^^^^^^^^^^^^^^^^
+2026-12-03T18:00:09.5919130Z 
+2026-12-03T18:00:09.5919367Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+2026-12-03T18:00:09.5919826Z    --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:161:29:
+2026-12-03T18:00:09.5920158Z     |
+2026-12-03T18:00:09.5920428Z 161 |         (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, v, r, s);
+2026-12-03T18:00:09.5920767Z     |                             ^^^^^^^^^^^^^^^^^^
+2026-12-03T18:00:09.5920918Z 
+2026-12-03T18:00:09.5921147Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+2026-12-03T18:00:09.5921595Z    --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:169:26:
+2026-12-03T18:00:09.5921907Z     |
+2026-12-03T18:00:09.5922172Z 169 |     function _throwError(RecoverError error, bytes32 errorArg) private pure {
+2026-12-03T18:00:09.5923072Z     |                          ^^^^^^^^^^^^^^^^^^
+2026-12-03T18:00:09.5923225Z 
+2026-12-03T18:00:09.5923452Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+2026-12-03T18:00:09.5923938Z    --> lib/openzeppelin-contracts/contracts/utils/structs/DoubleEndedQueue.sol:122:5:
+2026-12-03T18:00:09.5924290Z     |
+2026-12-03T18:00:09.5924593Z 122 |     function at(Bytes32Deque storage deque, uint256 index) internal view returns (bytes32 value) {
+2026-12-03T18:00:09.5925033Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+2026-12-03T18:00:09.5925238Z 
+2026-12-03T18:00:09.5925450Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+2026-12-03T18:00:09.5925896Z    --> lib/openzeppelin-contracts/contracts/utils/structs/Checkpoints.sol:126:5:
+2026-12-03T18:00:09.5926184Z     |
+2026-12-03T18:00:09.5926567Z 126 |     function at(Trace224 storage self, uint32 pos) internal view returns (Checkpoint224 memory) {
+2026-12-03T18:00:09.5926966Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+2026-12-03T18:00:09.5927185Z 
+2026-12-03T18:00:09.5927399Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+2026-12-03T18:00:09.5927869Z    --> lib/openzeppelin-contracts/contracts/utils/structs/Checkpoints.sol:329:5:
+2026-12-03T18:00:09.5928151Z     |
+2026-12-03T18:00:09.5928422Z 329 |     function at(Trace208 storage self, uint32 pos) internal view returns (Checkpoint208 memory) {
+2026-12-03T18:00:09.5928819Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+2026-12-03T18:00:09.5929021Z 
+2026-12-03T18:00:09.5929234Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+2026-12-03T18:00:09.5929660Z    --> lib/openzeppelin-contracts/contracts/utils/structs/Checkpoints.sol:532:5:
+2026-12-03T18:00:09.5929933Z     |
+2026-12-03T18:00:09.5930204Z 532 |     function at(Trace160 storage self, uint32 pos) internal view returns (Checkpoint160 memory) {
+2026-12-03T18:00:09.5930627Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+2026-12-03T18:00:09.5930834Z 
+2026-12-03T18:00:09.6403653Z warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+2026-12-03T18:00:09.6413600Z    ╭▸ contracts/BudgetGovernor.sol:57:20
+2026-12-03T18:00:09.6423046Z    │
+2026-12-03T18:00:09.6443104Z 57 │                 || IERC6372(gov).clock() != block.timestamp
+2026-12-03T18:00:09.6463023Z    │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-12-03T18:00:09.6473051Z    │
+2026-12-03T18:00:09.6523204Z    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+2026-12-03T18:00:09.6532635Z 
+2026-12-03T18:00:09.6552509Z warning[unsafe-typecast]: typecast can truncate values
+2026-12-03T18:00:09.6553107Z    ╭▸ contracts/BudgetGovernor.sol:76:38
+2026-12-03T18:00:09.6553451Z    │
+2026-12-03T18:00:09.6554063Z 76 │         if (payload.length != 100 || bytes4(payload) != ITreasury.disburse.selector) revert InvalidCalldata();
+2026-12-03T18:00:09.6554762Z    │                                      ━━━━━━━━━━━━━━━
+2026-12-03T18:00:09.6555114Z    │
+2026-12-03T18:00:09.6555511Z    ├ note: consider disabling this lint if you're certain the cast is safe
+2026-12-03T18:00:09.6555938Z    │       
+2026-12-03T18:00:09.6556289Z    │       // casting to 'bytes4' is safe because [explain why]
+2026-12-03T18:00:09.6556829Z    │       // forge-lint: disable-next-line(unsafe-typecast)
+2026-12-03T18:00:09.6557270Z    │       
+2026-12-03T18:00:09.6557564Z    │       
+2026-12-03T18:00:09.6557992Z    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+2026-12-03T18:00:09.6558292Z 
+2026-12-03T18:00:09.7887672Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+2026-12-03T18:00:09.7888754Z     ╭▸ tests/invariant/GovernanceInvariant.t.sol:165:13
+2026-12-03T18:00:09.7889734Z     │
+2026-12-03T18:00:09.7890253Z 165 │         if (block.timestamp <= p.snapshot) return IGovernor.ProposalState.Pending;
+2026-12-03T18:00:09.7890794Z     │             ━━━━━━━━━━━━━━━
+2026-12-03T18:00:09.7891066Z     ‡
+2026-12-03T18:00:09.7891424Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+2026-12-03T18:00:09.7892012Z     │                                          ────────────────── `vm.warp` changes this environment here
+2026-12-03T18:00:09.7892619Z     │
+2026-12-03T18:00:09.7893054Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+2026-12-03T18:00:09.7893676Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+2026-12-03T18:00:09.7894041Z 
+2026-12-03T18:00:09.7894350Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+2026-12-03T18:00:09.7894987Z     ╭▸ tests/invariant/GovernanceInvariant.t.sol:166:13
+2026-12-03T18:00:09.7895493Z     │
+2026-12-03T18:00:09.7895950Z 166 │         if (block.timestamp <= p.deadline) return IGovernor.ProposalState.Active;
+2026-12-03T18:00:09.7896461Z     │             ━━━━━━━━━━━━━━━
+2026-12-03T18:00:09.7896745Z     ‡
+2026-12-03T18:00:09.7897101Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+2026-12-03T18:00:09.7897668Z     │                                          ────────────────── `vm.warp` changes this environment here
+2026-12-03T18:00:09.7898074Z     │
+2026-12-03T18:00:09.7898424Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+2026-12-03T18:00:09.7899004Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+2026-12-03T18:00:09.7899403Z 
+2026-12-03T18:00:09.7899727Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+2026-12-03T18:00:09.7900332Z     ╭▸ tests/invariant/GovernanceInvariant.t.sol:209:18
+2026-12-03T18:00:09.7900677Z     │
+2026-12-03T18:00:09.7901070Z 209 │         _advance(block.timestamp + bound(secondsSeed, 0, 600));
+2026-12-03T18:00:09.7901564Z     │                  ━━━━━━━━━━━━━━━
+2026-12-03T18:00:09.7901884Z     ‡
+2026-12-03T18:00:09.7902440Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+2026-12-03T18:00:09.7903006Z     │                                          ────────────────── `vm.warp` changes this environment here
+2026-12-03T18:00:09.7903384Z     │
+2026-12-03T18:00:09.7903699Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+2026-12-03T18:00:09.7904249Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+2026-12-03T18:00:09.7904593Z 
+2026-12-03T18:00:09.7904890Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+2026-12-03T18:00:09.7905499Z     ╭▸ tests/invariant/GovernanceInvariant.t.sol:393:25
+2026-12-03T18:00:09.7905825Z     │
+2026-12-03T18:00:09.7906147Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+2026-12-03T18:00:09.7906721Z     │                         ━━━━━━━━━━━━━━━  ────────────────── `vm.warp` changes this environment here
+2026-12-03T18:00:09.7907125Z     │
+2026-12-03T18:00:09.7907436Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+2026-12-03T18:00:09.7907986Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+2026-12-03T18:00:09.7908336Z 
+2026-12-03T18:00:09.8062848Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+2026-12-03T18:00:09.8063721Z     ╭▸ tests/integration/TimelockGovernance.t.sol:101:17
+2026-12-03T18:00:09.8064084Z     │
+2026-12-03T18:00:09.8064380Z 101 │         vm.warp(block.timestamp + 1);
+2026-12-03T18:00:09.8064873Z     │         ────────━━━━━━━━━━━━━━━───── `vm.warp` changes this environment here
+2026-12-03T18:00:09.8065284Z     │
+2026-12-03T18:00:09.8065610Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+2026-12-03T18:00:09.8066168Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+2026-12-03T18:00:09.8066548Z 
+2026-12-03T18:00:09.8994888Z No files changed, compilation skipped
+2026-12-03T18:00:09.9422994Z 
+2026-12-03T18:00:09.9453498Z Ran 1 test for tests/attacks/GovernanceAttacks.t.sol:GovernanceAttacksTest
+2026-12-03T18:00:09.9454518Z [PASS] testConcurrentSnapshotsBudgetRaceRetryAndSharedRequestStayIndependent() (gas: 15850886)
+2026-12-03T18:00:09.9484204Z Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 17.70ms (15.63ms CPU time)
+2026-12-03T18:00:09.9512717Z 
+2026-12-03T18:00:09.9542976Z Ran 9 tests for tests/unit/BudgetToken.t.sol:BudgetTokenTest
+2026-12-03T18:00:09.9543595Z [PASS] testApproveAndTransferFrom() (gas: 164697)
+2026-12-03T18:00:09.9573087Z [PASS] testDemoDistributionWithoutTreasuryConstructorDependency() (gas: 84378)
+2026-12-03T18:00:09.9603351Z [PASS] testFuzzTransfersPreserveSupply(uint256) (runs: 256, μ: 86403, ~: 86628)
+2026-12-03T18:00:09.9622950Z [PASS] testMetadataAndInitialSupply() (gas: 53852)
+2026-12-03T18:00:09.9632762Z [PASS] testNoPublicMint() (gas: 45672)
+2026-12-03T18:00:09.9662805Z [PASS] testTransferAboveBalanceReverts() (gas: 51581)
+2026-12-03T18:00:09.9692865Z [PASS] testTransferFromAboveAllowanceReverts() (gas: 111777)
+2026-12-03T18:00:09.9712827Z [PASS] testTransferHasNoFee() (gas: 84330)
+2026-12-03T18:00:09.9722825Z [PASS] testZeroInitialHolderReverts() (gas: 4012)
+2026-12-03T18:00:09.9752843Z Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 18.13ms (14.91ms CPU time)
+2026-12-03T18:00:09.9892517Z 
+2026-12-03T18:00:09.9903042Z Ran 15 tests for tests/unit/GovernanceToken.t.sol:GovernanceTokenTest
+2026-12-03T18:00:09.9932984Z [PASS] testChangingDelegateAfterSnapshotPreservesHistory() (gas: 295908)
+2026-12-03T18:00:09.9952874Z [PASS] testClockUsesTimestampRatherThanBlockNumber() (gas: 23885)
+2026-12-03T18:00:09.9982633Z [PASS] testCurrentTimepointLookupReverts() (gas: 20959)
+2026-12-03T18:00:10.0012707Z [PASS] testDelegateToOtherWalletDoesNotTransferTokens() (gas: 229481)
+2026-12-03T18:00:10.0042702Z [PASS] testDelegationAfterSnapshotDoesNotCreatePastVotes() (gas: 124670)
+2026-12-03T18:00:10.0072630Z [PASS] testFutureTimepointLookupReverts() (gas: 20922)
+2026-12-03T18:00:10.0103088Z [PASS] testFuzzConstructorRejectsZeroRecipient(uint8) (runs: 256, μ: 13999, ~: 14089)
+2026-12-03T18:00:10.0132923Z [PASS] testFuzzTransferAndDelegationPreserveSupply(uint256) (runs: 256, μ: 215105, ~: 215114)
+2026-12-03T18:00:10.0162643Z [PASS] testMetadataAndInitialDistribution() (gas: 83285)
+2026-12-03T18:00:10.0192565Z [PASS] testNoPublicMint() (gas: 45653)
+2026-12-03T18:00:10.0222668Z [PASS] testNoVotingPowerBeforeDelegation() (gas: 59420)
+2026-12-03T18:00:10.0252640Z [PASS] testPastVotesAndPastSupply() (gas: 146978)
+2026-12-03T18:00:10.0282684Z [PASS] testSameTimestampUpdatesSingleCheckpoint() (gas: 190982)
+2026-12-03T18:00:10.0312762Z [PASS] testSelfDelegateWritesTimestampCheckpoint() (gas: 157017)
+2026-12-03T18:00:10.0342773Z [PASS] testTransferAfterSnapshotPreservesHistory() (gas: 409774)
+2026-12-03T18:00:10.0353053Z Suite result: ok. 15 passed; 0 failed; 0 skipped; finished in 65.43ms (64.26ms CPU time)
+2026-12-03T18:00:10.0402493Z 
+2026-12-03T18:00:10.0432904Z Ran 2 tests for tests/unit/OperationAbiCompatibility.t.sol:OperationAbiCompatibilityTest
+2026-12-03T18:00:10.0462884Z [PASS] testBudgetDisbursedTopicMatchesIndexerAbi() (gas: 323)
+2026-12-03T18:00:10.0473226Z [PASS] testFuzzDisbursementPayloadMatchesClientAbi(bytes32,address,uint256) (runs: 256, μ: 4328, ~: 4328)
+2026-12-03T18:00:10.0502891Z Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 4.37ms (4.24ms CPU time)
+2026-12-03T18:00:10.0503287Z 
+2026-12-03T18:00:10.0503489Z Ran 30 tests for tests/unit/Treasury.t.sol:TreasuryTest
+2026-12-03T18:00:10.0504003Z [PASS] testAdminHandoffRemovesAllDeployerPrivileges() (gas: 427065)
+2026-12-03T18:00:10.0504523Z [PASS] testAdminWithoutSpenderCannotPay() (gas: 41505)
+2026-12-03T18:00:10.0505050Z [PASS] testAuthorizedCallbackCannotPaySameRequestTwice() (gas: 1644172)
+2026-12-03T18:00:10.0505604Z [PASS] testAuthorizedPaymentBalancesAndEvent() (gas: 128221)
+2026-12-03T18:00:10.0506719Z [PASS] testCallbackWithoutSpenderCannotPayDifferentRequest() (gas: 1616050)
+2026-12-03T18:00:10.0507423Z [PASS] testCompetingRequestsUseExecutionBalance() (gas: 298532)
+2026-12-03T18:00:10.0508038Z [PASS] testConstructorRejectsTokenWithoutCode() (gas: 8570)
+2026-12-03T18:00:10.0508532Z [PASS] testConstructorRejectsZeroAdmin() (gas: 6350)
+2026-12-03T18:00:10.0508977Z [PASS] testConstructorRejectsZeroToken() (gas: 6273)
+2026-12-03T18:00:10.0509430Z [PASS] testConstructorTokenAndBootstrapRoles() (gas: 57328)
+2026-12-03T18:00:10.0509860Z [PASS] testDuplicateRequestReverts() (gas: 139952)
+2026-12-03T18:00:10.0510387Z [PASS] testDuplicateRequestWithDifferentAmountReverts() (gas: 130205)
+2026-12-03T18:00:10.0511001Z [PASS] testDuplicateRequestWithDifferentRecipientReverts() (gas: 141961)
+2026-12-03T18:00:10.0511644Z [PASS] testFalseAfterActualTransferRollsBackTokenAndTreasury() (gas: 1512773)
+2026-12-03T18:00:10.0512267Z [PASS] testFalseTokenTransferRollsBackPaidFlag() (gas: 191667)
+2026-12-03T18:00:10.0513305Z [PASS] testFuzzPaymentConservesBudget(uint256) (runs: 256, μ: 188006, ~: 187861)
+2026-12-03T18:00:10.0513820Z [PASS] testGrantAndRevokeSpendingRole() (gas: 237073)
+2026-12-03T18:00:10.0514337Z [PASS] testInsufficientBudgetRevertsAndCanRetryAfterFunding() (gas: 241128)
+2026-12-03T18:00:10.0514972Z [PASS] testMultipleDepositsAndPaymentsWithDistinctRequests() (gas: 1014063)
+2026-12-03T18:00:10.0515466Z [PASS] testNativeValueRejected() (gas: 56431)
+2026-12-03T18:00:10.0515897Z [PASS] testOrdinaryWalletCannotPay() (gas: 60949)
+2026-12-03T18:00:10.0516347Z [PASS] testOutsiderCannotGrantOrRevokeRole() (gas: 69484)
+2026-12-03T18:00:10.0516939Z [PASS] testRevertAfterActualTransferRollsBackTokenAndTreasury() (gas: 1351919)
+2026-12-03T18:00:10.0517566Z [PASS] testRevertingTokenTransferRollsBackPaidFlag() (gas: 92436)
+2026-12-03T18:00:10.0518131Z [PASS] testSpenderRenounceStopsFurtherPayments() (gas: 186043)
+2026-12-03T18:00:10.0518717Z [PASS] testSpenderWithoutAdminCannotGrantRoles() (gas: 102176)
+2026-12-03T18:00:10.0519252Z [PASS] testTreasuryRecipientReverts() (gas: 39549)
+2026-12-03T18:00:10.0519686Z [PASS] testZeroAmountReverts() (gas: 41310)
+2026-12-03T18:00:10.0520083Z [PASS] testZeroRecipientReverts() (gas: 38984)
+2026-12-03T18:00:10.0520558Z [PASS] testZeroRequestIdCanBePaidOnlyOnce() (gas: 138168)
+2026-12-03T18:00:10.0521086Z Suite result: ok. 30 passed; 0 failed; 0 skipped; finished in 32.42ms (31.38ms CPU time)
+2026-12-03T18:00:10.1313448Z 
+2026-12-03T18:00:10.1333422Z Ran 82 tests for tests/unit/BudgetGovernor.t.sol:BudgetGovernorTest
+2026-12-03T18:00:10.1362850Z [PASS] testAbstainAloneCannotWin() (gas: 270722)
+2026-12-03T18:00:10.1383005Z [PASS] testAllSensitiveCallsRejectOrdinaryWallet() (gas: 619536)
+2026-12-03T18:00:10.1412966Z [PASS] testBalanceTransferAfterSnapshotDoesNotChangeVoteWeight() (gas: 455801)
+2026-12-03T18:00:10.1422974Z [PASS] testBalanceWithoutDelegationCannotPropose() (gas: 187207)
+2026-12-03T18:00:10.1452836Z [PASS] testBelowThresholdCannotPropose() (gas: 269148)
+2026-12-03T18:00:10.1472881Z [PASS] testCannotQueueBeforeVotingCompletes() (gas: 293713)
+2026-12-03T18:00:10.1483052Z [PASS] testConstructorAndConfiguration() (gas: 130055)
+2026-12-03T18:00:10.1512934Z [PASS] testConstructorRejectsBlockNumberClock() (gas: 147809)
+2026-12-03T18:00:10.1533002Z [PASS] testCopiedProposalCannotReplaceFirstCreatorOrCancelRights() (gas: 480628)
+2026-12-03T18:00:10.1562751Z [PASS] testCorrectSelectorTruncatedTo35BytesRejected() (gas: 104004)
+2026-12-03T18:00:10.1573056Z [PASS] testCorrectSelectorTruncatedTo36BytesRejected() (gas: 104200)
+2026-12-03T18:00:10.1603028Z [PASS] testCorrectSelectorTruncatedTo4BytesRejected() (gas: 90500)
+2026-12-03T18:00:10.1622850Z [PASS] testCorrectSelectorTruncatedTo67BytesRejected() (gas: 112469)
+2026-12-03T18:00:10.1652909Z [PASS] testCorrectSelectorTruncatedTo68BytesRejected() (gas: 112553)
+2026-12-03T18:00:10.1663188Z [PASS] testCorrectSelectorTruncatedTo99BytesRejected() (gas: 117935)
+2026-12-03T18:00:10.1682763Z [PASS] testCreatorCanCancelAtSnapshotWhileStillPending() (gas: 222183)
+2026-12-03T18:00:10.1713155Z [PASS] testCreatorCancelsPendingAndBlocksAllActions() (gas: 335121)
+2026-12-03T18:00:10.1742690Z [PASS] testCreatorCannotCancelActive() (gas: 209480)
+2026-12-03T18:00:10.1772755Z [PASS] testCreatorCannotCancelDefeated() (gas: 255766)
+2026-12-03T18:00:10.1802699Z [PASS] testCreatorCannotCancelExecuted() (gas: 710818)
+2026-12-03T18:00:10.1832722Z [PASS] testCreatorCannotCancelQueued() (gas: 521186)
+2026-12-03T18:00:10.1862714Z [PASS] testCreatorCannotCancelSucceeded() (gas: 361699)
+2026-12-03T18:00:10.1892824Z [PASS] testDelegateAfterSnapshotDoesNotCreateVotes() (gas: 424914)
+2026-12-03T18:00:10.1922861Z [PASS] testDelegateChangeAfterSnapshotDoesNotChangeVoteWeight() (gas: 452479)
+2026-12-03T18:00:10.1952812Z [PASS] testDelegatingToAnotherWalletMovesVotesNotTokens() (gas: 437786)
+2026-12-03T18:00:10.1962840Z [PASS] testDelegationMustBePastForThreshold() (gas: 268354)
+2026-12-03T18:00:10.2012857Z [PASS] testDescriptionBytesAreNotReserialized() (gas: 63692)
+2026-12-03T18:00:10.2023148Z [PASS] testDirtyAddressPaddingRejected() (gas: 105786)
+2026-12-03T18:00:10.2042866Z [PASS] testDistinctProposalsSharingRequestPayOnlyOnce() (gas: 1173687)
+2026-12-03T18:00:10.2072734Z [PASS] testDuplicateVoteRejectedAcrossEntryPoints() (gas: 283476)
+2026-12-03T18:00:10.2102716Z [PASS] testExactlyThresholdCanPropose() (gas: 348529)
+2026-12-03T18:00:10.2132658Z [PASS] testExecuteChangedAmountRejected() (gas: 659889)
+2026-12-03T18:00:10.2162744Z [PASS] testExecuteChangedDescriptionHashRejected() (gas: 649970)
+2026-12-03T18:00:10.2192857Z [PASS] testExecuteChangedRecipientRejected() (gas: 659857)
+2026-12-03T18:00:10.2212843Z [PASS] testExecuteInsufficientBudgetRollsBackAndRetries() (gas: 981703)
+2026-12-03T18:00:10.2233050Z [PASS] testExecuteNonexistentProposalRejected() (gas: 172550)
+2026-12-03T18:00:10.2233860Z [PASS] testExecuteWithoutQueueRejected() (gas: 419301)
+2026-12-03T18:00:10.2234430Z [PASS] testExtendedSignedVoteSnapshotParamsAndReplay() (gas: 732656)
+2026-12-03T18:00:10.2235109Z [PASS] testFor400Against300SucceedsWithoutAutomaticPayment() (gas: 386310)
+2026-12-03T18:00:10.2235624Z [PASS] testForPlusAbstainReachesQuorum() (gas: 567575)
+2026-12-03T18:00:10.2236432Z [PASS] testFuzzConstructorRejectsZeroOrEOA(uint8,bool) (runs: 256, μ: 12954, ~: 12126)
+2026-12-03T18:00:10.2237313Z [PASS] testFuzzDirtyAddressPaddingWithValidSelector(uint8,uint8) (runs: 256, μ: 115656, ~: 115892)
+2026-12-03T18:00:10.2238130Z [PASS] testFuzzMalformedCalldataLengthRejected(uint8) (runs: 256, μ: 70681, ~: 70602)
+2026-12-03T18:00:10.2238954Z [PASS] testFuzzMismatchedArrayLengthsRejected(uint8,uint8) (runs: 256, μ: 77700, ~: 77886)
+2026-12-03T18:00:10.2239827Z [PASS] testFuzzValidPayloadWithTrailingBytesRejected(bytes) (runs: 256, μ: 124534, ~: 122571)
+2026-12-03T18:00:10.2240507Z [PASS] testGovernorSettingsProposalRejected() (gas: 84151)
+2026-12-03T18:00:10.2241004Z [PASS] testGrantRoleSelectorRejected() (gas: 87978)
+2026-12-03T18:00:10.2241442Z [PASS] testInsufficientQuorumDefeated() (gas: 350483)
+2026-12-03T18:00:10.2241924Z [PASS] testInvalidVoteTypeRejected() (gas: 213912)
+2026-12-03T18:00:10.2242629Z [PASS] testLossDespiteQuorumDefeated() (gas: 637681)
+2026-12-03T18:00:10.2243073Z [PASS] testMultipleActionsRejected() (gas: 227372)
+2026-12-03T18:00:10.2243481Z [PASS] testNativeValueRejected() (gas: 95588)
+2026-12-03T18:00:10.2243914Z [PASS] testOtherWalletCannotCancelPending() (gas: 186859)
+2026-12-03T18:00:10.2244492Z [PASS] testProposalCreatedPreservesRawIntegrationData() (gas: 180927)
+2026-12-03T18:00:10.2245149Z [PASS] testProposalDoesNotReserveBudgetOrRequireUnusedRequest() (gas: 294025)
+2026-12-03T18:00:10.2245733Z [PASS] testQueueChangedAmountRejected() (gas: 520039)
+2026-12-03T18:00:10.2246237Z [PASS] testQueueChangedDescriptionHashRejected() (gas: 510140)
+2026-12-03T18:00:10.2246757Z [PASS] testQueueChangedRecipientRejected() (gas: 520028)
+2026-12-03T18:00:10.2247252Z [PASS] testQueueNonexistentProposalRejected() (gas: 172515)
+2026-12-03T18:00:10.2247742Z [PASS] testRevokeRoleSelectorRejected() (gas: 87957)
+2026-12-03T18:00:10.2248476Z [PASS] testSC01FixtureHash() (gas: 11092)
+2026-12-03T18:00:10.2248951Z [PASS] testSettingsCannotBeChangedDirectlyByWallet() (gas: 32301)
+2026-12-03T18:00:10.2249645Z [PASS] testSignedVoteAfterDeadlineRejectedAndNonceUnchanged() (gas: 526827)
+2026-12-03T18:00:10.2250308Z [PASS] testSignedVoteBeforeActiveRollsBackNonceAndCanRetry() (gas: 569340)
+2026-12-03T18:00:10.2250940Z [PASS] testSignedVoteUsesSnapshotAndRejectsReplay() (gas: 718979)
+2026-12-03T18:00:10.2251491Z [PASS] testSuccessfulExecuteCannotReplay() (gas: 726441)
+2026-12-03T18:00:10.2252093Z [PASS] testTamperedSignedSupportRejectedWithoutConsumingNonce() (gas: 559409)
+2026-12-03T18:00:10.2252936Z [PASS] testTieDefeated() (gas: 454398)
+2026-12-03T18:00:10.2253487Z [PASS] testTimelockIdentityAloneCannotInvokeSensitiveCalls() (gas: 631883)
+2026-12-03T18:00:10.2254063Z [PASS] testTimelockTargetRejected() (gas: 80688)
+2026-12-03T18:00:10.2254523Z [PASS] testTokenTransferSelectorRejected() (gas: 90293)
+2026-12-03T18:00:10.2255128Z [PASS] testTrailingDataRejected() (gas: 80988)
+2026-12-03T18:00:10.2255613Z [PASS] testTreasuryRecipientRejected() (gas: 113310)
+2026-12-03T18:00:10.2256039Z [PASS] testValidProposalAndHash() (gas: 189784)
+2026-12-03T18:00:10.2256550Z [PASS] testVoteWithParamsCannotInjectWeightOrVoteTwice() (gas: 585505)
+2026-12-03T18:00:10.2257102Z [PASS] testVotingWindowBoundaries() (gas: 556662)
+2026-12-03T18:00:10.2257600Z [PASS] testWrongSelectorWithCorrectLengthRejected() (gas: 88041)
+2026-12-03T18:00:10.2258157Z [PASS] testWrongTargetRejectedOnDirectPropose() (gas: 80698)
+2026-12-03T18:00:10.2258626Z [PASS] testZeroAmountRejected() (gas: 105548)
+2026-12-03T18:00:10.2259034Z [PASS] testZeroRecipientRejected() (gas: 110764)
+2026-12-03T18:00:10.2259459Z [PASS] testZeroRequestAccepted() (gas: 159730)
+2026-12-03T18:00:10.2259899Z [PASS] testZeroVotingPowerWeightIsZero() (gas: 326441)
+2026-12-03T18:00:10.2260476Z Suite result: ok. 82 passed; 0 failed; 0 skipped; finished in 209.13ms (215.11ms CPU time)
+2026-12-03T18:00:10.2282629Z 
+2026-12-03T18:00:10.2283172Z Ran 40 tests for tests/integration/TimelockGovernance.t.sol:TimelockGovernanceTest
+2026-12-03T18:00:10.2283620Z [PASS] testAdminGraphAndNoBootstrapAdminChanges() (gas: 1909359)
+2026-12-03T18:00:10.2283966Z [PASS] testAuditorRejectsUnexpectedAdminChangedLog() (gas: 5035536)
+2026-12-03T18:00:10.2284257Z [PASS] testCannotQueueActive() (gas: 228883)
+2026-12-03T18:00:10.2284486Z [PASS] testCannotQueueCanceled() (gas: 262473)
+2026-12-03T18:00:10.2284717Z [PASS] testCannotQueueDefeated() (gas: 260613)
+2026-12-03T18:00:10.2284957Z [PASS] testCannotQueuePending() (gas: 220131)
+2026-12-03T18:00:10.2285246Z [PASS] testCleanBootstrapRequiresQueueBeforeExecute() (gas: 826645)
+2026-12-03T18:00:10.2285658Z [PASS] testConcurrentProposalsDoNotReserveBudgetAndRetryAfterTopup() (gas: 1581141)
+2026-12-03T18:00:10.2286029Z [PASS] testExecuteAtETAminusOneReverts() (gas: 674721)
+2026-12-03T18:00:10.2286316Z [PASS] testExecuteAtETAplusOneByNonHolder() (gas: 1327844)
+2026-12-03T18:00:10.2286612Z [PASS] testExecuteCannotRepeatAfterDone() (gas: 734715)
+2026-12-03T18:00:10.2286961Z [PASS] testExecuteImmediatelyAfterQueueReverts() (gas: 674317)
+2026-12-03T18:00:10.2287291Z [PASS] testFinalRoleMatrixAndFullBootstrapHistory() (gas: 2403083)
+2026-12-03T18:00:10.2287677Z [PASS] testFormerBootstrapCannotChangeDelayOrRenounceOthers() (gas: 647255)
+2026-12-03T18:00:10.2288056Z [PASS] testFormerBootstrapCannotRegrantTreasuryRoles() (gas: 668277)
+2026-12-03T18:00:10.2288428Z [PASS] testFormerBootstrapCannotScheduleOrExecuteReadyBatch() (gas: 678276)
+2026-12-03T18:00:10.2289054Z [PASS] testFuzzExecuteTamperingDoesNotConsumeReadyOperation(uint8) (runs: 256, μ: 631906, ~: 631330)
+2026-12-03T18:00:10.2289657Z [PASS] testFuzzFormerBootstrapAndUsersCannotChangeRoles(uint8,uint8,bool) (runs: 256, μ: 534256, ~: 533727)
+2026-12-03T18:00:10.2290116Z [PASS] testGovernorUsesBatchOperationNotSingleCallHash() (gas: 569216)
+2026-12-03T18:00:10.2290474Z [PASS] testHistoryAuditorRejectsPublicExecutor() (gas: 6869851)
+2026-12-03T18:00:10.2290973Z [PASS] testHistoryAuditorRejectsUnknownBootstrapHolder() (gas: 6891429)
+2026-12-03T18:00:10.2291357Z [PASS] testInsufficientBudgetRetriesSameReadyOperation() (gas: 955211)
+2026-12-03T18:00:10.2291737Z [PASS] testPreflightRejectsMissingExecutorBeforeRenounce() (gas: 6352030)
+2026-12-03T18:00:10.2292151Z [PASS] testPreflightRejectsStaleScheduledOperationBeforeRenounce() (gas: 9008071)
+2026-12-03T18:00:10.2292637Z [PASS] testPreflightRejectsWrongChain() (gas: 4358614)
+2026-12-03T18:00:10.2292997Z [PASS] testPreflightRejectsWrongDelay() (gas: 4413855)
+2026-12-03T18:00:10.2293288Z [PASS] testPreflightRejectsWrongTokenLink() (gas: 4408128)
+2026-12-03T18:00:10.2293624Z [PASS] testQueueByNonHolderEmitsBatchOperationAndETA() (gas: 638974)
+2026-12-03T18:00:10.2293961Z [PASS] testQueuedProposalCannotQueueAgain() (gas: 619124)
+2026-12-03T18:00:10.2294291Z [PASS] testRelayCannotBypassRolesAfterFinalBootstrap() (gas: 681190)
+2026-12-03T18:00:10.2294823Z [PASS] testRoleChangingProposalRejectedAfterFinalBootstrap() (gas: 699873)
+2026-12-03T18:00:10.2295376Z [PASS] testSecondProposalCanWinSharedRequestWhenExecutedFirst() (gas: 1275864)
+2026-12-03T18:00:10.2296003Z [PASS] testStaleBootstrapOperationExecutesSucceededWithoutGovernorQueue() (gas: 15670691)
+2026-12-03T18:00:10.2296407Z Logs:
+2026-12-03T18:00:10.2296823Z   stale operationId: 0xd44b4c95c53c443a822345cb7f126aeda7019bc527814f5595c528f28107048c
+2026-12-03T18:00:10.2297263Z   bootstrap ETA: 10121
+2026-12-03T18:00:10.2297464Z 
+2026-12-03T18:00:10.2297815Z [PASS] testTC01ExecuteExactlyAtETAByNonHolder() (gas: 1327799)
+2026-12-03T18:00:10.2298264Z [PASS] testTwoDistinctProposalsWithSameRequestPayOnce() (gas: 1273506)
+2026-12-03T18:00:10.2298694Z [PASS] testUserAndFormerBootstrapCannotCancelTimelockOperation() (gas: 664951)
+2026-12-03T18:00:10.2299122Z [PASS] testUserCannotExecuteReadyOperationDirectlySingleOrBatch() (gas: 824851)
+2026-12-03T18:00:10.2299513Z [PASS] testUserCannotScheduleSingleOrBatchDirectly() (gas: 248389)
+2026-12-03T18:00:10.2299882Z [PASS] testUsersAndFormerBootstrapCannotDisburseTreasury() (gas: 170330)
+2026-12-03T18:00:10.2300267Z [PASS] testZeroRequestIdCanBePaidOnlyOnceAcrossProposals() (gas: 1277605)
+2026-12-03T18:00:10.2300658Z Suite result: ok. 40 passed; 0 failed; 0 skipped; finished in 287.28ms (317.13ms CPU time)
+2026-12-03T18:00:12.3542830Z 
+2026-12-03T18:00:12.3543760Z Ran 2 tests for tests/invariant/TreasuryAccounting.t.sol:TreasuryAccountingInvariantTest
+2026-12-03T18:00:12.3544351Z [PASS]
+2026-12-03T18:00:12.3544623Z TreasuryAccountingInvariantTest invariants:
+2026-12-03T18:00:12.3545038Z [PASS] invariant_accountingMatchesSuccessfulPaymentOracle
+2026-12-03T18:00:12.3545449Z [PASS] invariant_eachRequestSucceedsAtMostOnceAcrossRoleEpochs
+2026-12-03T18:00:12.3545900Z [PASS] invariant_onlyCurrentlyAuthorizedActorsCanPay
+2026-12-03T18:00:12.3546377Z  TreasuryAccountingInvariantTest invariants (runs: 100, calls: 5000, reverts: 0)
+2026-12-03T18:00:12.3546761Z 
+2026-12-03T18:00:12.3547777Z ╭---------------------------+--------------+-------+---------+----------╮
+2026-12-03T18:00:12.3548323Z | Contract                  | Selector     | Calls | Reverts | Discards |
+2026-12-03T18:00:12.3548737Z +=======================================================================+
+2026-12-03T18:00:12.3549288Z | TreasuryAccountingHandler | changeRole   | 1254  | 0       | 0        |
+2026-12-03T18:00:12.3549792Z |---------------------------+--------------+-------+---------+----------|
+2026-12-03T18:00:12.3550274Z | TreasuryAccountingHandler | fund         | 1291  | 0       | 0        |
+2026-12-03T18:00:12.3550760Z |---------------------------+--------------+-------+---------+----------|
+2026-12-03T18:00:12.3551271Z | TreasuryAccountingHandler | pay          | 1234  | 0       | 0        |
+2026-12-03T18:00:12.3551753Z |---------------------------+--------------+-------+---------+----------|
+2026-12-03T18:00:12.3552245Z | TreasuryAccountingHandler | payAvailable | 1221  | 0       | 0        |
+2026-12-03T18:00:12.3553034Z ╰---------------------------+--------------+-------+---------+----------╯
+2026-12-03T18:00:12.3553901Z 
+2026-12-03T18:00:12.3554284Z [PASS] testPendingRequestSurvivesFundingAndSpenderEpochsWithoutReplay() (gas: 1793496)
+2026-12-03T18:00:12.3555016Z Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 2.32s (2.32s CPU time)
+2026-12-03T18:00:26.2944720Z 
+2026-12-03T18:00:26.2945939Z Ran 1 test for tests/invariant/GovernanceInvariant.t.sol:GovernanceInvariantTest
+2026-12-03T18:00:26.2946446Z [PASS]
+2026-12-03T18:00:26.2946699Z GovernanceInvariantTest invariants:
+2026-12-03T18:00:26.2947002Z [PASS] invariant_INV01_requestPaymentsAreUniqueAcrossProposalsAndRetries
+2026-12-03T18:00:26.2947364Z [PASS] invariant_INV02_everyPayoutHasValidGovernanceAndFinalRoles
+2026-12-03T18:00:26.2947698Z [PASS] invariant_INV03_treasuryAndRecipientsMatchCommittedLedger
+2026-12-03T18:00:26.2948098Z [PASS] invariant_INV04_snapshotWeightsAndTalliesRemainIndependentOfTokenChanges
+2026-12-03T18:00:26.2948621Z  GovernanceInvariantTest invariants (runs: 100, calls: 5000, reverts: 0)
+2026-12-03T18:00:26.2949177Z 
+2026-12-03T18:00:26.2949720Z ╭-------------------------+-----------------+-------+---------+----------╮
+2026-12-03T18:00:26.2950034Z | Contract                | Selector        | Calls | Reverts | Discards |
+2026-12-03T18:00:26.2950381Z +========================================================================+
+2026-12-03T18:00:26.2950763Z | GovernanceOracleHandler | advance         | 386   | 0       | 0        |
+2026-12-03T18:00:26.2951183Z |-------------------------+-----------------+-------+---------+----------|
+2026-12-03T18:00:26.2951638Z | GovernanceOracleHandler | approveGov      | 371   | 0       | 0        |
+2026-12-03T18:00:26.2952068Z |-------------------------+-----------------+-------+---------+----------|
+2026-12-03T18:00:26.2952643Z | GovernanceOracleHandler | cancel          | 340   | 0       | 0        |
+2026-12-03T18:00:26.2953050Z |-------------------------+-----------------+-------+---------+----------|
+2026-12-03T18:00:26.2953453Z | GovernanceOracleHandler | delegateGov     | 332   | 0       | 0        |
+2026-12-03T18:00:26.2953838Z |-------------------------+-----------------+-------+---------+----------|
+2026-12-03T18:00:26.2954236Z | GovernanceOracleHandler | execute         | 369   | 0       | 0        |
+2026-12-03T18:00:26.2954660Z |-------------------------+-----------------+-------+---------+----------|
+2026-12-03T18:00:26.2955080Z | GovernanceOracleHandler | fund            | 355   | 0       | 0        |
+2026-12-03T18:00:26.2955490Z |-------------------------+-----------------+-------+---------+----------|
+2026-12-03T18:00:26.2955893Z | GovernanceOracleHandler | lifecycle       | 344   | 0       | 0        |
+2026-12-03T18:00:26.2956314Z |-------------------------+-----------------+-------+---------+----------|
+2026-12-03T18:00:26.2956756Z | GovernanceOracleHandler | propose         | 349   | 0       | 0        |
+2026-12-03T18:00:26.2957178Z |-------------------------+-----------------+-------+---------+----------|
+2026-12-03T18:00:26.2957601Z | GovernanceOracleHandler | queue           | 343   | 0       | 0        |
+2026-12-03T18:00:26.2958019Z |-------------------------+-----------------+-------+---------+----------|
+2026-12-03T18:00:26.2958440Z | GovernanceOracleHandler | tamper          | 374   | 0       | 0        |
+2026-12-03T18:00:26.2958924Z |-------------------------+-----------------+-------+---------+----------|
+2026-12-03T18:00:26.2959445Z | GovernanceOracleHandler | transferFromGov | 392   | 0       | 0        |
+2026-12-03T18:00:26.2959972Z |-------------------------+-----------------+-------+---------+----------|
+2026-12-03T18:00:26.2960428Z | GovernanceOracleHandler | transferGov     | 337   | 0       | 0        |
+2026-12-03T18:00:26.2960879Z |-------------------------+-----------------+-------+---------+----------|
+2026-12-03T18:00:26.2961339Z | GovernanceOracleHandler | unauthorized    | 323   | 0       | 0        |
+2026-12-03T18:00:26.2961824Z |-------------------------+-----------------+-------+---------+----------|
+2026-12-03T18:00:26.2962676Z | GovernanceOracleHandler | vote            | 385   | 0       | 0        |
+2026-12-03T18:00:26.2963353Z ╰-------------------------+-----------------+-------+---------+----------╯
+2026-12-03T18:00:26.2963628Z 
+2026-12-03T18:00:26.2963700Z Logs:
+2026-12-03T18:00:26.2963890Z   sequence actions: 51
+2026-12-03T18:00:26.2964145Z   reachable lifecycle calls: 5
+2026-12-03T18:00:26.2964416Z   Governor execute successes: 5
+2026-12-03T18:00:26.2964679Z   unassisted execute successes: 0
+2026-12-03T18:00:26.2964949Z   execute reverts: 2
+2026-12-03T18:00:26.2965165Z   vote successes: 25
+2026-12-03T18:00:26.2965370Z   queue successes: 5
+2026-12-03T18:00:26.2965585Z   cancel successes: 0
+2026-12-03T18:00:26.2965807Z   unauthorized reverts: 1
+2026-12-03T18:00:26.2966044Z   approval successes: 3
+2026-12-03T18:00:26.2966284Z   transferFrom successes: 0
+2026-12-03T18:00:26.2966535Z   transferFrom reverts: 5
+2026-12-03T18:00:26.2966781Z   model state visits 0: 13
+2026-12-03T18:00:26.2967153Z   model state visits 1: 0
+2026-12-03T18:00:26.2967396Z   model state visits 2: 0
+2026-12-03T18:00:26.2967648Z   model state visits 3: 47
+2026-12-03T18:00:26.2967913Z   model state visits 4: 0
+2026-12-03T18:00:26.2968131Z   model state visits 5: 0
+2026-12-03T18:00:26.2968358Z   model state visits 6: 0
+2026-12-03T18:00:26.2968577Z   model state visits 7: 131
+2026-12-03T18:00:26.2968829Z   total BUD funded: 19641287961928991818073
+2026-12-03T18:00:26.2969100Z   total BUD paid: 5000000000000000000
+2026-12-03T18:00:26.2969268Z 
+2026-12-03T18:00:26.2969485Z Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 16.35s (16.35s CPU time)
+2026-12-03T18:00:26.2969792Z 
+2026-12-03T18:00:26.2970056Z Ran 9 test suites in 16.38s (19.31s CPU time): 182 tests passed, 0 failed, 0 skipped (182 total tests)
+2026-12-03T18:00:26.4245118Z SC01 OK: compiler ABI, calldata, descriptionHash and proposalId agree
+2026-12-03T18:00:26.4335012Z ##[group]Run actions/upload-artifact@v7.0.2
+2026-12-03T18:00:26.4335256Z with:
+2026-12-03T18:00:26.4335539Z   name: foundry-public-fallback-c0d08ce35e50a89f382c4581974e49dfa10e2447
+2026-12-03T18:00:26.4335845Z   path: reports/foundry-fallback/
+2026-12-03T18:00:26.4336035Z   retention-days: 14
+2026-12-03T18:00:26.4336206Z   if-no-files-found: warn
+2026-12-03T18:00:26.4336383Z   compression-level: 6
+2026-12-03T18:00:26.4336546Z   overwrite: false
+2026-12-03T18:00:26.4336705Z   include-hidden-files: false
+2026-12-03T18:00:26.4336884Z   archive: true
+2026-12-03T18:00:26.4337022Z env:
+2026-12-03T18:00:26.4337164Z   FOUNDRY_PROFILE: ci
+2026-12-03T18:00:26.4337330Z   FOUNDRY_FUZZ_SEED: 0x20261021
+2026-12-03T18:00:26.4337559Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T18:00:26.4337865Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-03T18:00:26.4338173Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T18:00:26.4338502Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T18:00:26.4338784Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T18:00:26.4339067Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-03T18:00:26.4339296Z ##[endgroup]
+2026-12-03T18:00:26.5403852Z With the provided path, there will be 4 files uploaded
+2026-12-03T18:00:26.5404259Z Artifact name is valid!
+2026-12-03T18:00:26.5404441Z Root directory input is valid!
+2026-12-03T18:00:27.1438677Z Uploading artifact: foundry-public-fallback-c0d08ce35e50a89f382c4581974e49dfa10e2447.zip
+2026-12-03T18:00:27.1464657Z Beginning upload of artifact content to blob storage
+2026-12-03T18:00:27.8430361Z Uploaded bytes 14454
+2026-12-03T18:00:27.9401521Z Finished uploading artifact content to blob storage!
+2026-12-03T18:00:27.9402231Z SHA256 digest of uploaded artifact is eddf065cad9f85e7731bfb5502d5d35bb1ab683242e6baaceedd23c5b07cf08e
+2026-12-03T18:00:27.9403001Z Finalizing artifact upload
+2026-12-03T18:00:28.5350420Z Artifact foundry-public-fallback-c0d08ce35e50a89f382c4581974e49dfa10e2447 successfully finalized. Artifact ID 15757690766
+2026-12-03T18:00:28.5351534Z Artifact foundry-public-fallback-c0d08ce35e50a89f382c4581974e49dfa10e2447 has been successfully uploaded! Final size is 14454 bytes. Artifact ID is 15757690766
+2026-12-03T18:00:28.5354653Z Artifact download URL: https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47168635443/artifacts/15757690766
+2026-12-03T18:00:28.5501901Z Post job cleanup.
+2026-12-03T18:00:28.5647102Z Post job cleanup.
+2026-12-03T18:00:28.6625695Z Post job cleanup.
+2026-12-03T18:00:28.7329765Z [command]/usr/bin/git version
+2026-12-03T18:00:28.7360879Z git version 2.56.1
+2026-12-03T18:00:28.7384601Z Temporarily overriding HOME='/home/runner/work/_temp/25384994-0a33-4a59-a8e7-404876f2f541' before making global git config changes
+2026-12-03T18:00:28.7385426Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T18:00:28.7388745Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+2026-12-03T18:00:28.7413710Z Removing SSH command configuration
+2026-12-03T18:00:28.7418292Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T18:00:28.7443760Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T18:00:28.7613117Z Entering 'lib/forge-std'
+2026-12-03T18:00:28.7655849Z Entering 'lib/openzeppelin-contracts'
+2026-12-03T18:00:28.7704942Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+2026-12-03T18:00:28.7741691Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+2026-12-03T18:00:28.7799548Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+2026-12-03T18:00:28.7903539Z Removing HTTP extra header
+2026-12-03T18:00:28.7904098Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T18:00:28.7925157Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T18:00:28.8096666Z Entering 'lib/forge-std'
+2026-12-03T18:00:28.8126745Z Entering 'lib/openzeppelin-contracts'
+2026-12-03T18:00:28.8156287Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+2026-12-03T18:00:28.8192980Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+2026-12-03T18:00:28.8225385Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+2026-12-03T18:00:28.8262972Z Removing includeIf entries pointing to credentials config files
+2026-12-03T18:00:28.8268558Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:00:28.8294311Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T18:00:28.8439778Z Entering 'lib/forge-std'
+2026-12-03T18:00:28.8453749Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/forge-std/config	remote.origin.url
+2026-12-03T18:00:28.8466848Z Entering 'lib/openzeppelin-contracts'
+2026-12-03T18:00:28.8481191Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/config	remote.origin.url
+2026-12-03T18:00:28.8493196Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+2026-12-03T18:00:28.8507137Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config	remote.origin.url
+2026-12-03T18:00:28.8518578Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+2026-12-03T18:00:28.8532919Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config	remote.origin.url
+2026-12-03T18:00:28.8544677Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+2026-12-03T18:00:28.8558991Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config	remote.origin.url
+2026-12-03T18:00:28.8582991Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:00:28.8615855Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:00:28.8639295Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:00:28.8661854Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:00:28.8683115Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:00:28.8815287Z Cleaning up orphan processes

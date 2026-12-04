@@ -1,0 +1,34 @@
+PR80 CI evidence review (read-only gh/API GET; no dispatch, rerun, mutation, live RPC, or production edits)
+
+Identity
+All three run API records report event=pull_request, run_attempt=1, head=624d652c9c88d2e9d1079ae354c93d60d14b9ba7, base=89a3f790c7d4995e51ca459bd3cc5f6c2e555a10, conclusion=success. Actual successful job checkouts use refs/remotes/pull/80/merge and c0d08ce35e50a89f382c4581974e49dfa10e2447, not the PR head commit. Git commit API establishes merge parents [base,head] and merge tree=0ce3724b34e51de7845f67b6802789b015544b82; local exact-head tree is identical. Thus these are synthetic-merge runs of the exact same tracked tree, not exact-head workflow_dispatch runs.
+Sources: *.api.json, 47168635544.jobs.json, merge-commit.api.json, local-identity.txt; checkout statements in all successful job-*.http.log.
+
+47168635391 — SC10 offline account preparation
+https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47168635391
+Job 144475596903 success; all steps success. Actual log job-144475596903.http.log:
+- Lines 196-199: pull_request, trigger/checkout=c0d08ce..., expected_head=624d652....
+- Lines 200-204: sha256 of three native scripts and two native test files matches local-native.sha256 exactly.
+- Lines 243-249: node --check of three pre-existing account scripts plus fund_sepolia_native.mjs, prepare_sepolia_native_funding.mjs, reconcile_sepolia_native_funding.mjs.
+- Lines 252-285: node --test tests/sepolia-account-preparation.test.mjs; 22 pass, 0 fail.
+- Lines 286-469: node --test tests/sepolia-native-funding.test.mjs tests/sepolia-native-funding-reconciliation.test.mjs; 172 pass, 0 fail/cancel/skip/todo, 2173.314072ms. Output has 75 reconciliation entries (290-364), 97 funding entries (365-461). Step success plus bash -e establishes successful command exit (numeric process exit is not separately printed).
+- Node 24.15.0 and npm ci --ignore-scripts --no-audit --no-fund are configured and successful.
+
+Guards/coverage qualification
+Workflow lines 30-42 records identity and five hashes, but only asserts exact commit equality for workflow_dispatch (38-40). PR runs have no such equality assertion.
+Account CLI children explicitly preload tests/helpers/sepolia-preparation-guard.mjs (account test lines 22-24); guard lines 9-15 exits 90 on fetch/http(s)/net/tls/dns or BaseWallet signing methods, and account test line 32 asserts no exit 90.
+Native workflow step (60-61) does NOT preload this guard or apply a kernel/network sandbox. Native tests use deterministic synthetic wallets, injected fake rpc and clocks; native funding test lines 485-501 starts a signer child WITHOUT --import guard and intentionally signs a disposable synthetic transaction, with child exit asserted at line 508. Thus native tests are synthetic by construction, not globally network/signing-denied; absence of observed network does not prove enforced denial. prepare_sepolia_native_funding.mjs is hash/syntax checked only by these selectors; neither selected native test imports it.
+
+47168635544 — TV4 CI
+https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47168635544
+10 successful jobs, one skipped Publish tested release image set. All 10 successful job raw logs captured; each checkout is the same synthetic merge. No successful TV4 raw job log contains sepolia-native-funding; these gates do not execute the native-funding test files. TV4-selectors-counts.txt indexes actual commands and counts with raw log line references. Relevant examples: contract job 144475596770 logs 182 Solidity tests pass (line 930), 67 smoke tests pass (1012-1015), 32 provenance/integration tests pass (1360-1363), 8 interruption tests pass (1390-1393). BE07 job 144475597090 explicitly logs exit 0 for typecheck/build/unit and all database/live gates (631-640). The BE08 job name's 'native' means native database regressions, not these Sepolia native-funding test files.
+
+47168635443 — Verify public Foundry fallback
+https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47168635443
+Job 144475595201 success. Raw log job-144475595201.http.log: checkout merge lines 136/154/198-199; python3 tests/test_install_foundry_versions.py runs 2 tests (268-283); bash scripts/ci.sh (430) runs format/build/forge tests/ABI fixture checks per scripts/ci.sh lines 21-25. 182 Solidity tests pass, 0 fail/skip (877), ABI fixture agreement (878). No native-funding test selector. Not evidence of execution of native-funding production paths.
+
+Workflow delta
+workflow.delta.patch captures the only changed workflow. Added native script/test/docs PR path filters; checkout identity and SHA256 reporting; syntax checks of three native scripts; explicit two-file synthetic test selector. No change to checkout ref (default PR synthetic merge), permissions remain contents:read, checkout credentials disabled, no live transaction step.
+
+Retrieval limitations and integrity
+Initial gh run view --log returned exit 0 but empty files for all three; do not use *.raw.log as proof. Direct gh api actions/jobs/{id}/logs recovered complete actual logs for all 12 successful jobs across the three runs: HTTP 200 and body bytes exactly equal Content-Length (job-log-integrity.json records lengths and hashes). Skipped publish job log returns HTTP 404, expected because no job executed. TV4 gh run view metadata hit HTTP 502 on jobs?per_page=100; complete run API plus jobs?per_page=30 succeeded and are saved. TV4 run-log ZIP downloads twice failed midstream; per-job logs fully cover successful jobs, so those failed ZIPs are not evidence. Other two ZIPs valid/extracted. Numeric shell exit 0 is inferred from successful steps where not explicitly printed; no claim of a separately printed process-exit record. No workflow was triggered or rerun and no local production test was executed by this worker.

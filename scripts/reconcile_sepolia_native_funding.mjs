@@ -141,6 +141,26 @@ async function canonicalProof(rpc, approved, transactionHash, head) {
   return proof;
 }
 
+/** Reobserve this session at handoff; do not silently replace receipts after a reorg. */
+export async function verifySessionReceipts(transactions, records, receipts, rpcInput) {
+  const rpc = readonly(rpcInput);
+  await requireSepolia(rpc);
+  const head = BigInt(await rpc('eth_blockNumber'));
+  check(records.length === transactions.length && receipts.length === transactions.length, 'INCOMPLETE_SESSION_RECEIPTS');
+  for (const [index, approved] of transactions.entries()) {
+    const record = records[index], receipt = receipts[index];
+    check(record.status === 'CONFIRMED_K2' && sameHash(record.transactionHash, receipt.transactionHash), 'SESSION_IDENTITY_MISMATCH');
+    const actual = await canonicalProof(rpc, approved, record.transactionHash, head);
+    check(actual.effectiveGasPrice === record.gasPriceWei
+      && sameHash(actual.blockHash, receipt.blockHash)
+      && BigInt(actual.blockNumber) === BigInt(receipt.blockNumber)
+      && BigInt(actual.transactionIndex) === BigInt(receipt.transactionIndex)
+      && BigInt(actual.gasUsed) === BigInt(receipt.gasUsed)
+      && BigInt(actual.effectiveGasPrice) === BigInt(receipt.effectiveGasPrice)
+      && BigInt(receipt.status) === 1n, 'SESSION_RECEIPT_CHANGED');
+  }
+}
+
 async function emptyCreates(rpc, accounts, tags) {
   for (let nonce = 6; nonce <= 10; nonce++) {
     const destination = getCreateAddress({ from: accounts.deployer, nonce });

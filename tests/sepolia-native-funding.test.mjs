@@ -64,6 +64,16 @@ function fixture() {
       case 'eth_gasPrice': return toQuantity(state.price);
       case 'eth_estimateGas': return toQuantity(state.estimate);
       case 'eth_getTransactionReceipt': return state.receipts.get(key) ?? null;
+      case 'eth_getTransactionByHash': {
+        const tx = state.sends.find(candidate => candidate.hash === key);
+        if (!tx) return null;
+        const receipt = state.receipts.get(key);
+        return { hash: tx.hash, from: tx.from, to: tx.to, nonce: toQuantity(tx.nonce),
+          value: toQuantity(tx.value), gas: toQuantity(tx.gasLimit), gasPrice: toQuantity(tx.gasPrice),
+          type: '0x0', chainId: toQuantity(tx.chainId), input: tx.data,
+          blockNumber: receipt?.blockNumber ?? null, blockHash: receipt?.blockHash ?? null,
+          transactionIndex: receipt?.transactionIndex ?? null };
+      }
       case 'eth_sendRawTransaction': {
         const decoded = Transaction.from(params[0]);
         const expectedHash = keccak256(params[0]);
@@ -81,7 +91,8 @@ function fixture() {
         const number = 101n + BigInt(decoded.nonce), blockHash = hash(1000 + decoded.nonce);
         state.blocks.set(String(number), { hash: blockHash, number: toQuantity(number), transactions: [expectedHash] });
         state.receipts.set(expectedHash, { transactionHash: expectedHash, blockHash, blockNumber: toQuantity(number),
-          transactionIndex: '0x0', status: '0x1', gasUsed: '0x5208' });
+          transactionIndex: '0x0', status: '0x1', gasUsed: '0x5208', from: decoded.from,
+          to: decoded.to, type: '0x0', effectiveGasPrice: toQuantity(decoded.gasPrice) });
         if (state.failSend === 'lost') throw new Error(`synthetic sensitive provider payload ${params[0]}`);
         if (state.failSend === 'mismatch') return hash(999);
         return expectedHash;
@@ -540,3 +551,47 @@ test('expiry while persisting unsigned intent prevents starting a signature', as
   assert.equal(f.state.signed.length, 0);
   assert.equal(f.state.sends.length, 0);
 });
+
+for (const role of ROLES) test(`original ${role} nonce must be zero even when approved packet and chain agree`, async () => {
+  const f = fixture(), address = f.accounts[role].toLowerCase();
+  f.packet.expectedActorNonces[role] = { latest: '1', pending: '1' };
+  f.state.nonces[address] = 1n;
+  f.state.pendingNonces[address] = 1n;
+  await fail(f, 'INITIAL_ACTOR_NONCE_NOT_ZERO');
+  assert.equal(f.state.reserved, false);
+  assert.equal(f.state.unlocked, false);
+  assert.equal(f.state.sends.length, 0);
+});
+
+for (const kind of ['one-descendant-reinclusion', 'K2-reinclusion', 'membership', 'reverted', 'missing']) {
+  test(`final handoff refuses changed current-session ${kind} without resending`, async () => {
+    const f = fixture();
+    let changed = false;
+    f.state.persistHook = snapshot => {
+      if (changed || snapshot.receipts.length !== 6) return;
+      changed = true;
+      const hashes = f.state.sends.map(tx => tx.hash);
+      if (kind === 'one-descendant-reinclusion' || kind === 'K2-reinclusion') {
+        const number = kind === 'one-descendant-reinclusion' ? 199n : 190n;
+        f.state.blocks.set(String(number), { number: toQuantity(number), hash: hash(5000), transactions: hashes });
+        hashes.forEach((txHash, index) => Object.assign(f.state.receipts.get(txHash),
+          { blockNumber: toQuantity(number), blockHash: hash(5000), transactionIndex: toQuantity(index) }));
+      } else if (kind === 'membership') {
+        f.state.blocks.get('101').transactions = [hash(9000)];
+      } else if (kind === 'reverted') {
+        f.state.receipts.get(hashes[0]).status = '0x0';
+      } else {
+        f.state.receipts.delete(hashes[0]);
+      }
+    };
+    await assert.rejects(f.run(), { code: {
+      'one-descendant-reinclusion': 'PREFIX_NOT_K2', 'K2-reinclusion': 'SESSION_RECEIPT_CHANGED',
+      membership: 'PREFIX_MEMBERSHIP_MISMATCH', reverted: 'REVERTED_NONCE_CONSUMED', missing: 'PENDING_SIGNED_HASH',
+    }[kind] });
+    const retained = f.state.snapshots.at(-1);
+    assert.equal(f.state.sends.length, 6);
+    assert.equal(retained.status, 'FAIL_STOP');
+    assert.equal(retained.receipts.length, 6);
+    assert.equal(retained.receipts[0].blockNumber, '0x65');
+  });
+}

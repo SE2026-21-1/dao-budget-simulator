@@ -415,3 +415,21 @@ test('independent pre-unlock remainder check rejects an original-anchor reorg', 
   assert.equal(f.state.unlocks, 0);
   assert.equal(f.state.sent.length, 0);
 });
+
+for (const mature of [false, true]) test(`final remainder handoff reobserves new suffix after reinclusion (K2=${mature})`, async () => {
+  const f = fixture(5), remainder = (await f.reconcile()).remainder;
+  let changed = false;
+  f.state.persistHook = manifest => {
+    if (changed || manifest.receipts.length !== 1) return;
+    changed = true;
+    const txHash = manifest.receipts[0].transactionHash, number = f.state.head - 1n;
+    f.state.blocks.set(String(number), { number: toQuantity(number), hash: hash(9000), transactions: [txHash] });
+    Object.assign(f.state.txs.get(txHash), { blockNumber: toQuantity(number), blockHash: hash(9000), transactionIndex: '0x0' });
+    Object.assign(f.state.receipts.get(txHash), { blockNumber: toQuantity(number), blockHash: hash(9000), transactionIndex: '0x0' });
+    if (mature) f.state.head += 2n;
+  };
+  await assert.rejects(f.fund(remainder), { code: mature ? 'SESSION_RECEIPT_CHANGED' : 'PREFIX_NOT_K2' });
+  assert.deepEqual(f.state.sent.map(tx => tx.nonce), [5]);
+  assert.equal(f.state.journals.at(-1).status, 'FAIL_STOP');
+  assert.equal(f.state.journals.at(-1).receipts.length, 1);
+});

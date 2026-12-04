@@ -40,6 +40,11 @@ empty code. No bootstrap/demo may have begun. Successful funding still totals ex
 six transactions/nonces 0..5, so do not recalculate funding values or CREATE addresses
 for a successful prefix. Extra transactions or reverts require a new reviewed scenario.
 
+The funding consumer independently reobserves every newly confirmed session
+transaction/receipt/canonical membership/K2 before FUNDED_K2, not just the inherited
+prefix. Re-inclusion at another block or a newly insufficient descendant count
+fails the handoff while retaining the original journal receipts; no resend occurs.
+
 ## Owner-only sanitized export
 
 Use the exact original public packet/map, never reserialized replacements. The map

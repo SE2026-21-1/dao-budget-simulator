@@ -35,14 +35,21 @@ Use the PR's exact final head and Actions run links for disposition. The SC10 wo
 
 TTL applies before every new send, including after asynchronous signing/journal fsync; it is not extended by each receipt or a retry. CanonicalK2 waits remain unchanged. Six sequential inclusions plus two descendants each, provider latency, polls, signing, fsync and human delay can exceed300s. Missed blocks/inclusion have no finite completion guarantee. A last accepted transaction can confirm after expiry; the final gate may report FAIL_STOP with all6K2receipts. Reconcile facts, not just exit status.
 
-Illustrative HTTP-only model for the fixed-six path: initial/reservation/final public gates plus6serial native stages are approximately321critical-path RPC round trips, treating the9actor reads as parallel within each gate. The reservation gate prevents stale unlock for either packet format. At a nominal12s slot,6x2descendants add144s before inclusion/poll/sign/fsync costs. **This is a uniform-latency scenario, not a whole-batch benchmark or guarantee**. Historical read-only RPC samples, not current endpoint measurements:
+Illustrative HTTP-only model for the fixed-six path: initial/reservation/final public gates,6serial native stages and final session-receipt reobservation are approximately348critical-path RPC round trips, treating the9actor reads as parallel within each gate. The reservation gate prevents stale unlock; final reobservation refuses changed receipts rather than replacing them or resending. At a nominal12s slot,6x2descendants add144s before inclusion/poll/sign/fsync costs. **This is a uniform-latency scenario, not a whole-batch benchmark or guarantee**. Historical read-only RPC samples, not current endpoint measurements:
 
-| Immutable sample | RPCs | Median HTTP seconds | P95 HTTP seconds |321xmedian +144seconds |
+| Immutable sample | RPCs | Median HTTP seconds | P95 HTTP seconds |348xmedian +144seconds |
 |---|---:|---:|---:|---:|
-|eeb refresh01|104|0.248|0.604|223.608|
-|eeb refresh02|104|0.553|3.408|321.513|
+|eeb refresh01|104|0.248|0.604|230.304|
+|eeb refresh02|104|0.553|3.408|336.444|
 
 The slower illustrative case already exceeds300s before omitted costs. Do not lower K2/headroom, raise cap/TTL, batch-send pending nonces or resend to finish faster. On any partial stop, use the [explicit reconciliation/remainder workflow](sc10-native-funding-reconciliation.md). A fresh suffix is a separate human-reviewed/authorized action with new raw hash/deadline and NEW journal, never automatic resume. UNKNOWN/pending/reorg/revert/nonce drift is not permission to pay again.
+
+Original packets require latest=pending=0 for all9actors, even if a malformed
+SHA-approved packet and provider agree on another nonce. Remainders retain their
+separate deployer k policy. Before FUNDED_K2, current-session signed identities,
+receipt status/block/index/canonical membership and K2 are reobserved against the
+retained receipts for both full batches and suffixes. Visible change =>FAIL_STOP/
+read-only reconciliation, never stale success, silent receipt replacement or resend.
 
 ## 1. Prepare public dependencies outside the300s window
 

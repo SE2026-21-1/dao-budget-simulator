@@ -77,8 +77,8 @@ export function validateFundingPacket({ packetBytes, accountsBytes, approvedPack
       keys(packet.expectedActorNonces[role], ['latest', 'pending'], 'INVALID_NONCES');
       const { latest, pending } = packet.expectedActorNonces[role];
       check(integer(latest) === integer(pending), 'OUTSTANDING_ACTOR_TRANSACTION');
+      check(latest === '0' && pending === '0', 'INITIAL_ACTOR_NONCE_NOT_ZERO');
     }
-    check(packet.expectedActorNonces.deployer.latest === '0', 'INVALID_STARTING_NONCE');
     check(Array.isArray(packet.transactions) && packet.transactions.length === 6, 'INVALID_TRANSACTIONS');
     let total = 0n;
     packet.transactions.forEach((transaction, index) => {
@@ -227,6 +227,9 @@ export async function fundSepoliaNative({ packetBytes, accountsBytes, approvedPa
       await persist(manifest);
     }
     await gate(rpc, context, context.packet.transactions.length, clock, implementation);
+    const { verifySessionReceipts } = await import('./reconcile_sepolia_native_funding.mjs');
+    await verifySessionReceipts(context.packet.transactions, manifest.transactions, manifest.receipts, rpc);
+    unexpired(context.packet, clock);
     manifest.status = 'FUNDED_K2';
     await persist(manifest);
     return manifest;

@@ -1,0 +1,50 @@
+{
+  "scope": "A secret boundary; B signed envelope and authorization CLI",
+  "reviewedHead": "624d652",
+  "base": "89a3f790",
+  "worktree": "/tmp/dao-pr80-tv1-review",
+  "disposition": "No actionable findings in reviewed A/B scope. Supplemental synthetic probes pass; not authorization to fund, unlock real keys, merge, or deploy.",
+  "findings": [],
+  "implementation": [
+    {"file":"scripts/fund_sepolia_native.mjs","lines":"150-156,200-220","observation":"Decoded signed transaction must match frozen type0 Sepolia envelope, sender, recipient, nonce, value, gas, current bounded gasPrice and empty calldata. Full fresh gates and estimates execute after signing and durable signed identity persistence, before send."},
+    {"file":"scripts/fund_sepolia_native.mjs","lines":"255-271,282-343","observation":"Private path, Linux filesystem, owner/mode, no symlink/checkout, single-link regular-file size checks precede keystore crypto/KDF guards and anonymous FIFO FD3 password access. Distinct supported scrypt and PBKDF2 branches were exercised with disposable encrypted fixtures."},
+    {"file":"scripts/fund_sepolia_native.mjs","lines":"347-349,352-395","observation":"Secret-boundary errors and top-level CLI errors are sanitized FundingError codes. CLI requires exact explicit flag set, chain/source/map/caps, human readiness attestations, bounded public reference, toolkit HEAD, raw packet hash and deadline. Negative CLI checks and actual git subprocess stderr sanitization exercised."},
+    {"file":"scripts/governance_sepolia.mjs","lines":"130-138","observation":"Existing signed submission computes local keccak identity, invokes durable pre-send callback, submits once, and checks RPC returned hash. Synthetic valid-envelope control reached precisely one injected transport call and retained local signed identity after injected provider error."}
+  ],
+  "readContext": [
+    "scripts/fund_sepolia_native.mjs",
+    "scripts/governance_sepolia.mjs (requireSepolia, waitConfirmed, submitSignedTransaction interfaces)",
+    "scripts/governance_local.mjs:createRpc",
+    "scripts/sepolia_cli.mjs",
+    "tests/sepolia-native-funding.test.mjs (producer coverage and fixture)",
+    "docs/sc10-native-funding-human.md",
+    "node_modules/ethers/lib.esm/wallet/json-keystore.js",
+    "node_modules/ethers/lib.esm/wallet/utils.js"
+  ],
+  "probe": {
+    "script":"probe.mjs",
+    "command":"PATH=/tmp/pr80-runtime/node-v24.15.0-linux-x64/bin:$PATH python3 /tmp/pr80-tv1-evidence/offline.py node /tmp/pr80-tv1-evidence/secret-envelope/probe.mjs",
+    "passed":59,
+    "exit":0,
+    "stdout":"probe.stdout.log",
+    "stderr":"probe.stderr.log",
+    "exitFile":"probe.exit",
+    "runtimeSecondsObserved":11.00,
+    "categories": {
+      "envelope":13,
+      "secretPathPasswordKDF":31,
+      "authorizationCLI":15
+    },
+    "network":"Executed under parent-created libseccomp socket-denial wrapper; inherited fork/exec children. RPC dependency entirely synthetic; no RPC endpoint contacted.",
+    "controls":"Valid legacy envelope reaches injected transport exactly once; scrypt and PBKDF2 synthetic keys sign; anonymous FIFO and CRLF password input sign. Negative controls assert zero sends, sanitized errors, and no password/private-key/ciphertext/private-path/environment canary in child output.",
+    "earlierAttempts":"attempt1/2/3 stdout/stderr/exit retained. Harness assumption corrections only: unsigned Transaction construction originally incorrectly included from; reopening socketpair FD3 returns sanitized generic failure on Linux; high-S rejection code is SIGNED_TRANSACTION_MISMATCH rather than generic. No production bug inferred from harness assertion failures."
+  },
+  "limitations": [
+    "No real wallet, private user file, actual authorization, live RPC, GitHub mutation, or production edit.",
+    "Supplemental tests do not claim full CLI positive funding execution: immutable accounts SHA intentionally prevents replacing the human map with a synthetic one. Positive signing and preflight/envelope behavior use exported production APIs with synthetic dependencies.",
+    "Public authorization reference is an operator attestation recorded by the CLI; code cannot establish external owner authority, off-machine backup existence, or exclusive-use truth. Runbook explicitly keeps these pending.",
+    "No 30-second password timeout test, high-cost KDF benchmark, hostile same-UID concurrent filesystem race experiment, alternate filesystem platform matrix, or whole suite run by this subreview.",
+    "No language server available for .mjs (typescript-language-server absent, no biome/eslint project config); relevant interfaces read directly.",
+    "Journal/TTL integration and canonical/remainder/Actions scopes are assigned to parent/peers; this disposition does not replace theirs."
+  ]
+}

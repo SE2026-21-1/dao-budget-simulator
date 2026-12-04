@@ -419,6 +419,7 @@ test('human CLI leaves exclusive-use and backup approvals pending until explicit
     assert.equal(await main(Object.entries(common).flat()), 1);
     assert.equal(errors.at(-1).error, 'EXCLUSIVE_USE_ATTESTATION_REQUIRED');
     common['--attest-exclusive-use'] = 'CONFIRMED_BY_OWNER';
+    assert.equal(errors.at(-1).failureEvidence, null);
     assert.equal(await main(Object.entries(common).flat()), 1);
     assert.equal(errors.at(-1).error, 'OFF_MACHINE_BACKUP_ACKNOWLEDGEMENT_REQUIRED');
   } finally { console.error = previous; }
@@ -595,3 +596,122 @@ for (const kind of ['one-descendant-reinclusion', 'K2-reinclusion', 'membership'
     assert.equal(retained.receipts[0].blockNumber, '0x65');
   });
 }
+
+for (const [name, quote, baseFee, expected] of [
+  ['pending base dominates low quote', 100000000n, 300000000n, 337500000n],
+  ['12.5 percent rounds upward', 1n, 9n, 11n],
+  ['exact eighth boundary', 1n, 8n, 9n],
+  ['quote dominates', 400000000n, 300000000n, 400000000n],
+  ['cap boundary', 1n, 444444444n, 500000000n],
+]) test(`pre-sign BigInt fee selection: ${name}`, async () => {
+  const f = fixture();
+  f.state.price = quote;
+  f.state.baseFee = baseFee;
+  const result = await f.run();
+  assert.deepEqual(f.state.sends.map(tx => tx.gasPrice), Array(6).fill(expected));
+  assert.ok(result.transactions.every(tx => tx.gasPriceWei === String(expected)));
+});
+
+for (const [quote, baseFee] of [[0n, 1n], [500000001n, 1n], [1n, 444444445n]]) {
+  test(`fee cap is fail-stop without clipping: quote ${quote}, base ${baseFee}`, async () => {
+    const f = fixture();
+    f.state.price = quote;
+    f.state.baseFee = baseFee;
+    await assert.rejects(f.run(), error => {
+      assert.equal(error.code, 'FEE_CAP_EXCEEDED');
+      assert.equal(error.failureEvidence.phase, 'INITIAL_GATE');
+      assert.equal(error.failureEvidence.journalReservationAttempted, false);
+      return true;
+    });
+    assert.equal(f.state.reserved, false);
+    assert.equal(f.state.signed.length, 0);
+    assert.equal(f.state.sends.length, 0);
+  });
+}
+
+function assertEvidence(error, f, phase, flags, helper = null) {
+  const bytes = f.bytes();
+  assert.deepEqual(error.failureEvidence, {
+    format: 'dao-budget-sepolia-native-funding-failure-v1', executionHelperSha: helper,
+    deploymentSource: DEPLOYMENT_SOURCE, packetSha256: sha(bytes.packetBytes), accountsSha256: sha(bytes.accountsBytes),
+    phase, errorCode: error.code, journalReservationAttempted: flags[0], signerLoadAttempted: flags[1],
+    signAttempted: flags[2], submitAttempted: flags[3],
+  });
+  assert.ok(Object.isFrozen(error.failureEvidence));
+  assert.ok(!JSON.stringify(error.failureEvidence).includes('synthetic sensitive'));
+  return true;
+}
+
+test('initial gate failure provides sanitized evidence without claiming an omitted helper SHA', async () => {
+  const f = fixture();
+  f.state.chainId = '0x1';
+  await assert.rejects(f.run(), error => assertEvidence(error, f, 'INITIAL_GATE', [false, false, false, false]));
+});
+
+for (const position of [1, 6]) test(`initial estimate ${position} failure remains before all capabilities`, async () => {
+  const f = fixture();
+  let estimates = 0;
+  f.state.beforeRpc = method => {
+    if (method === 'eth_estimateGas' && ++estimates === position) throw new Error('synthetic sensitive payload');
+  };
+  const helper = 'a'.repeat(40);
+  await assert.rejects(f.run({ executionHelperSha: helper }),
+    error => assertEvidence(error, f, 'INITIAL_ESTIMATE', [false, false, false, false], helper));
+  assert.equal(f.state.reserved, false);
+});
+
+test('failed reservation records attempted capability even when no file was created', async () => {
+  const f = fixture();
+  await assert.rejects(f.run({ reserveJournal: async () => { throw new Error('synthetic sensitive path'); } }),
+    error => assertEvidence(error, f, 'RESERVING_JOURNAL', [true, false, false, false]));
+  assert.equal(f.state.reserved, false);
+});
+
+for (const stage of ['gate', 'estimate']) test(`post-reservation ${stage} cannot claim pre-journal evidence`, async () => {
+  const f = fixture();
+  f.state.persistHook = snapshot => {
+    if (snapshot.status === 'RESERVED_BEFORE_UNLOCK') {
+      if (stage === 'gate') f.state.chainId = '0x1';
+      else f.state.estimate = 207392n;
+    }
+  };
+  await assert.rejects(f.run(), error => assertEvidence(error, f,
+    stage === 'gate' ? 'RESERVED_GATE' : 'RESERVED_ESTIMATE', [true, false, false, false]));
+  assert.equal(f.state.unlocked, false);
+});
+
+for (const stage of ['load', 'sign', 'submit']) test(`${stage} errors retain monotonic capability evidence`, async () => {
+  const f = fixture();
+  let extra = {};
+  if (stage === 'load') extra.loadSigner = async () => { throw new Error('synthetic sensitive load'); };
+  if (stage === 'sign') extra = { loadSigner: undefined, sign: async () => { throw new Error('synthetic sensitive signature'); } };
+  if (stage === 'submit') f.state.beforeRpc = method => {
+    if (method === 'eth_sendRawTransaction') throw new Error('synthetic sensitive transport');
+  };
+  await assert.rejects(f.run(extra), error => assertEvidence(error, f,
+    { load: 'LOADING_SIGNER', sign: 'SIGNING', submit: 'SUBMISSION_ESTIMATE' }[stage],
+    [true, true, stage !== 'load', stage === 'submit']));
+  assert.equal(f.state.sends.length, 0);
+});
+
+test('base fee rise after signing never reprices the frozen signature or sends it', async () => {
+  const f = fixture();
+  f.state.price = 1n;
+  f.state.baseFee = 300000000n;
+  f.state.afterSign = unsigned => {
+    assert.equal(unsigned.gasPrice, 337500000n);
+    f.state.baseFee = 337500001n;
+  };
+  await assert.rejects(f.run({ loadSigner: async address => {
+    const sign = await f.loadSigner(address);
+    return unsigned => {
+      assert.ok(Object.isFrozen(unsigned));
+      return sign(unsigned);
+    };
+  } }), error => {
+    assert.equal(error.code, 'SIGNED_PRICE_BELOW_BASE_FEE');
+    return assertEvidence(error, f, 'SIGNED_ESTIMATE', [true, true, true, false]);
+  });
+  assert.deepEqual(f.state.signed.map(tx => tx.gasPrice), [337500000n]);
+  assert.equal(f.state.sends.length, 0);
+});

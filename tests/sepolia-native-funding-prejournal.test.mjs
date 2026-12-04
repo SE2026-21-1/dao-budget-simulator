@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { getAddress, getCreateAddress, toQuantity } from 'ethers';
@@ -259,3 +259,14 @@ test('authority recipient/value/nonce rows must match exact packet rather than j
   f.setAuthority(f.authority.replace('484175500000000 | 248870', '484175500000001 | 248870'));
   await assert.rejects(assessPrejournalFailure(f.inputs()), /AUTHORITY_TRANSACTION_MISMATCH/);
 });
+
+test('symlinked ancestor is rejected before creating anything in an existing evidence directory', async () => temporary(async root => {
+  const record = await assessPrejournalFailure(fixture().inputs()), evidence = join(root, 'evidence');
+  await mkdir(evidence);
+  await writeFile(join(evidence, 'sealed.txt'), 'synthetic immutable evidence', { flag: 'wx' });
+  const alias = join(root, 'alias');
+  await symlink(evidence, alias);
+  await assert.rejects(appendDisposition(join(alias, 'new-ledger'), record), /LEDGER_SYMLINK_REFUSED/);
+  assert.deepEqual(await readdir(evidence), ['sealed.txt']);
+  assert.equal(await readFile(join(evidence, 'sealed.txt'), 'utf8'), 'synthetic immutable evidence');
+}));

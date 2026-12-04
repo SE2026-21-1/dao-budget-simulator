@@ -211,6 +211,7 @@ async function readRegular(path) {
 export async function appendDisposition(directory, record) {
   validRecord(record);
   directory = resolve(directory);
+  check(await realpath(dirname(directory)) === dirname(directory), 'LEDGER_SYMLINK_REFUSED');
   try { await mkdir(directory, { mode: 0o755 }); }
   catch (error) { if (error.code !== 'EEXIST') throw error; }
   check(await realpath(directory) === directory, 'LEDGER_SYMLINK_REFUSED');

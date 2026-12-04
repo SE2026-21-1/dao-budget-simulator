@@ -715,3 +715,164 @@ test('base fee rise after signing never reprices the frozen signature or sends i
   assert.deepEqual(f.state.signed.map(tx => tx.gasPrice), [337500000n]);
   assert.equal(f.state.sends.length, 0);
 });
+
+const malformedFeeQuantities = [
+  ['boolean true', true], ['boolean false', false], ['number', 400000000], ['decimal string', '400000000'],
+  ['leading zero', '0x01'], ['zero padding', '0x00'], ['empty string', ''], ['null', null], ['missing', undefined],
+  ['negative number', -1], ['negative decimal', '-1'], ['negative hex', '-0x1'], ['uppercase prefix', '0X1'],
+  ['empty hex', '0x'], ['whitespace', ' 0x1'], ['fraction', 1.5], ['bigint', 1n], ['object', {}], ['array', []],
+];
+for (const [stage, targetGate, precedingEstimates, flags] of [
+  ['INITIAL', 1, 0, [false, false, false, false]],
+  ['RESERVED', 2, 6, [true, false, false, false]],
+  ['PRE_SIGN', 3, 12, [true, true, false, false]],
+  ['SIGNED', 4, 13, [true, true, true, false]],
+  ['SUBMISSION', 5, 14, [true, true, true, true]],
+]) for (const field of ['eth_gasPrice', 'gate baseFeePerGas', 'estimate baseFeePerGas']) {
+  for (const [name, malformed] of stage === 'INITIAL' ? malformedFeeQuantities : [['boolean true', true]]) {
+    const inEstimate = field === 'estimate baseFeePerGas';
+    const phase = `${stage}_${inEstimate ? 'ESTIMATE' : 'GATE'}`;
+    test(`rejects noncanonical ${field} ${name} at ${phase}`, async () => {
+      const f = fixture();
+      let gateReads = 0, estimateReads = 0, pendingReads = 0, malformedReads = 0;
+      let reservations = 0, loads = 0, previousMethod;
+      const rpc = async (method, params = []) => {
+        const previous = previousMethod;
+        previousMethod = method;
+        if (method === 'eth_gasPrice') {
+          gateReads++;
+          if (field === method && gateReads === targetGate) {
+            malformedReads++;
+            return malformed;
+          }
+        }
+        if (method === 'eth_estimateGas') estimateReads++;
+        const result = await f.rpc(method, params);
+        if (method === 'eth_getBlockByNumber' && params[0] === 'pending') {
+          pendingReads++;
+          if (gateReads === targetGate && field !== 'eth_gasPrice'
+            && previous === (inEstimate ? 'eth_estimateGas' : 'eth_gasPrice')) {
+            malformedReads++;
+            const block = { ...result, baseFeePerGas: malformed };
+            if (malformed === undefined) delete block.baseFeePerGas;
+            return block;
+          }
+        }
+        return result;
+      };
+      await assert.rejects(f.run({
+        rpc,
+        reserveJournal: async () => { reservations++; return f.reserveJournal(); },
+        loadSigner: async address => { loads++; return f.loadSigner(address); },
+      }), error => {
+        assert.equal(error.code, 'UNKNOWN_RPC_QUANTITY');
+        assert.equal(error.message, 'UNKNOWN_RPC_QUANTITY');
+        return assertEvidence(error, f, phase, flags);
+      });
+      assert.equal(malformedReads, 1);
+      assert.equal(gateReads, targetGate);
+      assert.equal(estimateReads, precedingEstimates + Number(inEstimate));
+      assert.equal(pendingReads, gateReads + estimateReads - Number(field === 'eth_gasPrice'));
+      assert.equal(reservations, Number(flags[0]));
+      assert.equal(loads, Number(flags[1]));
+      assert.equal(f.state.reserved, flags[0]);
+      assert.equal(f.state.unlocked, flags[1]);
+      assert.equal(f.state.signed.length, Number(flags[2]));
+      assert.equal(f.state.sends.length, 0);
+      if (flags[2]) assert.equal(f.state.signed[0].gasPrice, 400000000n);
+    });
+  }
+}
+
+test('canonical RPC quantities accept uppercase hex digits with lowercase prefix and zero base fee', async () => {
+  const f = fixture();
+  let pendingReads = 0;
+  const rpc = async (method, params = []) => {
+    if (method === 'eth_gasPrice') return '0x17D78400';
+    const result = await f.rpc(method, params);
+    if (method === 'eth_getBlockByNumber' && params[0] === 'pending') {
+      return { ...result, baseFeePerGas: ++pendingReads % 2 ? '0xBEBC200' : '0x0' };
+    }
+    return result;
+  };
+  const result = await f.run({ rpc });
+  assert.equal(result.status, 'FUNDED_K2');
+  assert.deepEqual(f.state.sends.map(tx => tx.gasPrice), Array(6).fill(400000000n));
+});
+
+for (const [name, target, key, escapedKey = key] of [
+  ['packet format', 'packet', 'format'],
+  ['packet nested validity', 'packet', 'maxAgeSeconds'],
+  ['packet nested transaction', 'packet', 'nonce'],
+  ['packet nested escaped nonce', 'packet', 'latest', '\\u006catest'],
+  ['accounts format', 'accounts', 'format'],
+  ['accounts nested escaped role', 'accounts', 'A', '\\u0041'],
+  ['packet ignored nested evidence', 'packet', null],
+]) test(`duplicate public ${name} rejects matching raw hashes before all capabilities`, async () => {
+  const f = fixture();
+  const input = f.bytes();
+  const field = target === 'packet' ? 'packetBytes' : 'accountsBytes';
+  const raw = input[field].toString('utf8');
+  input[field] = Buffer.from(key === null
+    ? raw.replace('{', '{"referenceEvidence":[{"label":"discarded","label":"retained"}],')
+    : raw.replace(`"${key}":`, `"${escapedKey}":"discarded","${key}":`));
+  if (target === 'accounts') {
+    const packet = JSON.parse(input.packetBytes.toString('utf8'));
+    packet.accountsSha256 = sha(input.accountsBytes);
+    input.packetBytes = Buffer.from(JSON.stringify(packet));
+  }
+  input.approvedPacketSha256 = sha(input.packetBytes);
+  input.approvedAccountsSha256 = sha(input.accountsBytes);
+  assert.throws(() => validateFundingPacket(input), error =>
+    error.code === 'DUPLICATE_PUBLIC_JSON_KEY' && error.message === 'DUPLICATE_PUBLIC_JSON_KEY');
+  let rpcCalls = 0, reservations = 0, loads = 0;
+  await assert.rejects(f.run({
+    ...input,
+    rpc: async (...args) => { rpcCalls++; return f.rpc(...args); },
+    reserveJournal: async () => { reservations++; return f.reserveJournal(); },
+    loadSigner: async address => { loads++; return f.loadSigner(address); },
+  }), error => {
+    assert.equal(error.code, 'DUPLICATE_PUBLIC_JSON_KEY');
+    assert.equal(error.message, 'DUPLICATE_PUBLIC_JSON_KEY');
+    assert.deepEqual(error.failureEvidence, {
+      format: 'dao-budget-sepolia-native-funding-failure-v1', executionHelperSha: null,
+      deploymentSource: DEPLOYMENT_SOURCE, packetSha256: input.approvedPacketSha256,
+      accountsSha256: input.approvedAccountsSha256, phase: 'VALIDATING', errorCode: error.code,
+      journalReservationAttempted: false, signerLoadAttempted: false, signAttempted: false, submitAttempted: false,
+    });
+    assert.ok(!JSON.stringify(error).includes('discarded'));
+    return true;
+  });
+  assert.equal(rpcCalls, 0);
+  assert.equal(reservations, 0);
+  assert.equal(loads, 0);
+  assert.equal(f.state.signed.length, 0);
+  assert.equal(f.state.sends.length, 0);
+  assert.equal(f.state.reserved, false);
+  assert.equal(f.state.unlocked, false);
+});
+
+for (const field of ['packetBytes', 'accountsBytes']) test(`invalid public ${field} errors are sanitized before all capabilities`, async () => {
+  const f = fixture();
+  const input = f.bytes();
+  input[field] = Buffer.from('{"synthetic sensitive public payload":');
+  input.approvedPacketSha256 = sha(input.packetBytes);
+  input.approvedAccountsSha256 = sha(input.accountsBytes);
+  let rpcCalls = 0;
+  await assert.rejects(f.run({ ...input, rpc: async (...args) => { rpcCalls++; return f.rpc(...args); } }), error => {
+    assert.equal(error.code, 'INVALID_PUBLIC_JSON');
+    assert.equal(error.message, 'INVALID_PUBLIC_JSON');
+    assert.equal(error.failureEvidence.phase, 'VALIDATING');
+    assert.equal(error.failureEvidence.journalReservationAttempted, false);
+    assert.equal(error.failureEvidence.signerLoadAttempted, false);
+    assert.equal(error.failureEvidence.signAttempted, false);
+    assert.equal(error.failureEvidence.submitAttempted, false);
+    assert.ok(!JSON.stringify(error).includes('synthetic sensitive'));
+    return true;
+  });
+  assert.equal(rpcCalls, 0);
+  assert.equal(f.state.reserved, false);
+  assert.equal(f.state.unlocked, false);
+  assert.equal(f.state.signed.length, 0);
+  assert.equal(f.state.sends.length, 0);
+});

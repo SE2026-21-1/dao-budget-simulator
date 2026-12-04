@@ -16,6 +16,8 @@ At each pre-sign gate, using BigInt:
 
 Reject selected price above500000000wei/gas, without clipping the12.5% buffer or retrying. This is **fee** headroom, separate from unchanged20% **gas-limit** headroom.
 
+Fee RPC inputs must be canonical quantities (`0x0` or lowercase `0x` plus a nonzero leading hexadecimal digit, without leading zeros; hexadecimal digits may use either case) **before** BigInt conversion. Every `eth_gasPrice` gate and every pending `baseFeePerGas` gate/estimate read rejects booleans, numbers, decimal strings, missing/null values, empty/negative/leading-zero quantities and uppercase `0X` prefixes. Zero base fee is valid; the quote must remain positive. Malformation before reservation cannot reach a signer; later malformation preserves monotonic capability evidence and stops without submission/repricing/resend.
+
 |Quote|Pending baseFee|Selected wei/gas|Result|
 |---:|---:|---:|---|
 |407570|439157|494052|Within cap|
@@ -24,7 +26,7 @@ Reject selected price above500000000wei/gas, without clipping the12.5% buffer or
 |1|444444444|500000000|Cap boundary|
 |1|444444445|500000001|Reject, no clipping|
 
-These are arithmetic examples, not fresh RPC measurements. Price can exceed quote-only behavior, consuming more of the same cap-based reserve. Required headroom may reject even when baseFee alone fits the cap. Owner/TV2 must accept this economic tradeoff.
+These are arithmetic examples, not fresh RPC measurements. Price can exceed quote-only behavior, consuming more of the same cap-based reserve. Required headroom may reject even when baseFee alone fits the cap. Owner dung0611 has accepted this12.5% fee policy with the existing ceiling; technical peer review and any transaction authority remain separate.
 
 The unsigned envelope freezes one price. After signing, no gate replaces/reprices/resends it; later pending baseFee above that fixed price fails closed. Gates still enforce candidate fee feasibility, so conservative cap rejection can occur after signing too. No inclusion guarantee, promised number of blocks, atomic quote/header snapshot or TTL sample-to-dispatch guarantee is established. Each gate adds one pending-header read:21extra sequential reads on an uninterrupted original-six session. Historical timing figures are not candidate benchmarks.
 
@@ -60,6 +62,8 @@ Correct-output/no-deletion means the human inspected the correct declared output
 
 All six public inputs must match acknowledgment hashes. Attempt schema, recordedAt/original deadline, packet/map/source/owner/chain and human authority metadata **plus all six recipient/value/nonce/gas rows** must agree. Duplicate/conflicting fields/rows fail closed. Two published cap-text forms are supported without changing either historical file. Unknown formats are not normalized into approval.
 
+Interpreted public JSON is scanned for duplicate **decoded** object keys before schema validation, including nested/escaped spellings, equal duplicates and prototype-like names. This applies to packet/accounts, format dispatch, owner acknowledgment/attempt/failure, public reconciliation journal/remainder/embedded original and existing ledger links. Raw SHA approval does not make ambiguous JSON admissible or authenticate its owner. UTF-8 must decode without replacement; the parser accepts at most4MiB and128nested containers. Authority text and evidence bytes remain opaque checksum-bound artifacts, not JSON claims interpreted as authorization. Invalid JSON/failure records are refused before observations/append, not turned into favorable phase telemetry.
+
 The original funding packet may be expired: historical evidence only. A separate fresh300s **read-only acknowledgment** is checked before/after observations; it does not create/extend a funding window.
 
 ### Observations and output
@@ -74,6 +78,8 @@ Both preserve guardDisposition=PRESERVE_BLOCKED, canRetry/canSign/canSend/fundin
 ### Append-only record chain
 
 A separate ledger outside all input directories starts000001.json, binds the exact attempt hash, then binds each previous raw record hash in the next exclusive sequence slot. Six evidence bindings/helper/source/old validity/caps remain constant; a fresh owner acknowledgment can support another read-only observation but not a new case or budget. No HEAD/guard/input rewrite. Symlinked directories/entries, gaps, partial JSON, broken predecessors or occupied slots block append; preserve partial output, never repair/retry automatically. Fsync is process-level assurance, not absolute power-loss durability. Same-UID/root trust remains; hashes are not producer authentication.
+
+Both the CLI and exported `appendDisposition(directory, record, inputPaths)` require all seven public input paths (`packet`, `accounts`, `attempt`, `authority`, `failure`, `evidence`, `ownerAck`). Before **any mkdir/write**, input files/parents and every existing ledger ancestor must be canonical; symlink aliases are refused. Ledger ancestry is compared with input directories by canonical path **and device/inode identity**; hardlinked input/ledger files are refused. An existing non-symlink parent is required; no recursive directory creation. The writer repeats validation after observations and rechecks all seven raw hashes before creation, refusing input drift. This is fail-closed static namespace validation, not protection against a hostile same-UID/root process racing mounts/renames after checks; host/exclusive-use trust remains necessary. A missing path set cannot bypass the exported writer boundary.
 
 Future HUMAN read-only command, **NOT RUN here**, after applicable scope/review: every variable denotes a public file, never a private journal. NEW_LEDGER must be outside accounts/run/evidence input directories.
 
@@ -94,14 +100,15 @@ CLI pins Node24.15.0, PublicNode and real public-map rawSHA; no RPC transport ov
 
 **TV2:** review12.5% ceil arithmetic/cap boundary and fee-versus-gas headroom; exact packet/map/helper/authority/attempt/failure/evidence/owner-ack bindings; actor/CREATE checks; original gross/reserve invariance; expired evidence versus fresh read-only acknowledgment; records never become retry/spending authority or reset budgets.
 
-**Owner:** decide whether price headroom/higher spending within existing caps and earlier cap failures are acceptable. Confirm actual evidence/attestation scope. Separately decide with peers how to close the historical insufficient-telemetry case. This implementation intentionally has NO guard-clear/new-spending transition. Any new packet/grant/operating-wrapper change is a separate explicitly authorized action, not automatic continuation.
+**Owner:** the12.5% fee policy is accepted, not spending authority. Confirm only actual evidence/attestation scope. Separately decide with peers how to close the historical insufficient-telemetry case. This implementation intentionally has NO guard-clear/new-spending transition. Any new packet/grant/operating-wrapper change is a separate explicitly authorized action, not automatic continuation.
 
 Final local check (synthetic only; no live wallet/RPC):
 
 ```bash
 node --test tests/sepolia-native-funding.test.mjs \
   tests/sepolia-native-funding-reconciliation.test.mjs \
-  tests/sepolia-native-funding-prejournal.test.mjs
+  tests/sepolia-native-funding-prejournal.test.mjs \
+  tests/sepolia-public-json.test.mjs
 ```
 
-SC10 CI selector now includes the third file for future execution; wiring is NOT GitHub CI PASS. No workflows, peer notifications or GitHub metadata updates are sent. Exact candidate SHA and observed local results are delivered after final checks. No HUMAN script or real wallet is used.
+SC10 CI includes these four focused files and records the strict parser hash/syntax. Wiring is NOT GitHub CI PASS: distinguish an exact-head workflow_dispatch checkout from PR synthetic merge CI and report actual run/checkout/results. No HUMAN script or real wallet is used. The TV2 remediation requests review of only the canonical-quantity, duplicate-key and canonical-directory delta; do not dismiss/resolve reviewer findings or duplicate an outstanding TV1 request.

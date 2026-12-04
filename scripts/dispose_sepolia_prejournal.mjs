@@ -2,12 +2,13 @@
 // Public-only review records. Never clears a guard, emits a funding packet or grants execution authority.
 import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
-import { mkdir, open, readFile, readdir, realpath } from 'node:fs/promises';
-import { dirname, join, relative, resolve, isAbsolute } from 'node:path';
+import { mkdir, open, readdir, realpath, lstat, stat } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getCreateAddress, toQuantity } from 'ethers';
 import { DEPLOYMENT_SOURCE, ENDPOINT, validateFundingPacket } from './fund_sepolia_native.mjs';
 import { requireSepolia } from './governance_sepolia.mjs';
+import { parsePublicJson } from './sepolia_public_json.mjs';
 
 export const DISPOSITION_FORMAT = 'dao-budget-sepolia-prejournal-disposition-v1';
 export const OWNER_ACK_FORMAT = 'dao-budget-sepolia-prejournal-owner-ack-v1';
@@ -33,7 +34,8 @@ function fields(value, names, code) {
 }
 function json(bytes) {
   check(Buffer.isBuffer(bytes) && bytes.length > 0 && bytes.length <= 4 * 1024 * 1024, 'INVALID_PUBLIC_BYTES');
-  try { return JSON.parse(bytes.toString('utf8')); } catch { throw new DispositionError('INVALID_PUBLIC_JSON'); }
+  try { return parsePublicJson(bytes); }
+  catch (error) { throw new DispositionError(error.code === 'DUPLICATE_PUBLIC_JSON_KEY' ? error.code : 'INVALID_PUBLIC_JSON'); }
 }
 function quantity(value) {
   check(typeof value === 'string' && /^0x(?:0|[1-9a-f][0-9a-f]*)$/i.test(value), 'UNKNOWN_RPC_QUANTITY');
@@ -57,7 +59,10 @@ function authorityLine(text, prefix, value) {
 function context(input) {
   const { ownerAckBytes, approvedOwnerAckSha256 } = input;
   check(validHash(approvedOwnerAckSha256) && sha(ownerAckBytes) === approvedOwnerAckSha256, 'OWNER_ACK_SHA_MISMATCH');
-  const ack = json(ownerAckBytes);
+  // Scan every interpreted public JSON document before any schema or observation.
+  const documents = Object.fromEntries(['ownerAck', 'packet', 'accounts', 'attempt', 'failure']
+    .map(name => [name, json(input[`${name}Bytes`])]));
+  const ack = documents.ownerAck;
   fields(ack, ['format', 'owner', 'deploymentSource', 'executionHelperSha', 'hashes', 'attestations', 'validity', 'scope'], 'INVALID_OWNER_ACK');
   check(ack.format === OWNER_ACK_FORMAT && ack.owner === 'dung0611'
     && ack.deploymentSource === DEPLOYMENT_SOURCE && validHead(ack.executionHelperSha)
@@ -76,7 +81,7 @@ function context(input) {
   hashes.ownerAck = approvedOwnerAckSha256;
   const { packet, accounts } = validateFundingPacket({ packetBytes: input.packetBytes, accountsBytes: input.accountsBytes,
     approvedPacketSha256: hashes.packet, approvedAccountsSha256: hashes.accounts });
-  const attempt = json(input.attemptBytes);
+  const attempt = documents.attempt;
   fields(attempt, ['status', 'authorizationRef', 'packetSha256', 'expiresAt', 'recordedAt'], 'INVALID_ATTEMPT');
   check(attempt.status === 'ATTEMPT_MAY_START_NO_RERUN' && attempt.packetSha256 === hashes.packet
     && attempt.expiresAt === packet.validity.expiresAt && typeof attempt.authorizationRef === 'string'
@@ -106,11 +111,10 @@ function context(input) {
     return line === [tx.nonce, tx.role, accounts.deployer, accounts[tx.role], tx.valueWei,
       tx.gasLimit, tx.gasEstimate, packet.feeCapWei].join(' | ');
   }), 'AUTHORITY_TRANSACTION_MISMATCH');
-  return { ack, packet, accounts, hashes };
+  return { ack, packet, accounts, hashes, failure: documents.failure };
 }
-function initialFailure(input, context) {
-  let report;
-  try { report = json(input.failureBytes); } catch { return false; }
+function initialFailure(context) {
+  const report = context.failure;
   try {
     fields(report, ['status', 'error', 'failureEvidence', 'recovery'], 'INVALID_RUNTIME_FAILURE');
     check(report.status === 'FAIL_STOP' && /^[A-Z][A-Z0-9_]{0,95}$/.test(report.error)
@@ -141,7 +145,7 @@ export async function assessPrejournalFailure(input) {
   try {
     ackCurrent(c.ack, now);
     check(ATTESTATIONS.every(name => c.ack.attestations[name] === 'CONFIRMED_BY_OWNER'), 'OWNER_ACK_PENDING');
-    check(initialFailure(input, c), 'INITIAL_PHASE_NOT_PROVEN');
+    check(initialFailure(c), 'INITIAL_PHASE_NOT_PROVEN');
     const rpc = async (method, params = []) => {
       check(METHODS.has(method), 'READ_ONLY_METHOD_REQUIRED');
       return input.rpc(method, params);
@@ -204,14 +208,56 @@ function sameCase(previous, record) {
 }
 async function readRegular(path) {
   const handle = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-  try { check((await handle.stat()).isFile(), 'LEDGER_REGULAR_FILE_REQUIRED'); return await handle.readFile(); }
+  try {
+    const info = await handle.stat();
+    check(info.isFile() && info.nlink === 1, 'LEDGER_REGULAR_UNLINKED_FILE_REQUIRED');
+    return await handle.readFile();
+  }
   finally { await handle.close(); }
 }
+
+/** All caller-declared public inputs are mandatory; resolve aliases before any mkdir/write. */
+async function readLedgerInputs(directory, paths, expectedHashes) {
+  fields(paths, [...BINDINGS, 'ownerAck'], 'PUBLIC_INPUT_PATHS_REQUIRED');
+  const input = {}, parents = [];
+  for (const [name, value] of Object.entries(paths)) {
+    check(typeof value === 'string' && value.length > 0, 'PUBLIC_INPUT_PATH_REQUIRED');
+    const path = resolve(value);
+    check(await realpath(path) === path, 'INPUT_SYMLINK_REFUSED');
+    const parent = dirname(path), identity = await stat(parent, { bigint: true });
+    check(identity.isDirectory(), 'INPUT_DIRECTORY_REQUIRED');
+    parents.push({ path: parent, dev: identity.dev, ino: identity.ino });
+    const bytes = await readRegular(path);
+    if (expectedHashes) check(sha(bytes) === expectedHashes[name], 'PUBLIC_INPUT_CHANGED_BEFORE_APPEND');
+    input[`${name}Bytes`] = bytes;
+  }
+  let ancestor = resolve(directory);
+  try {
+    const info = await lstat(ancestor);
+    check(!info.isSymbolicLink(), 'LEDGER_SYMLINK_REFUSED');
+    check(info.isDirectory(), 'LEDGER_DIRECTORY_REQUIRED');
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    ancestor = dirname(ancestor);
+  }
+  for (;;) {
+    check(await realpath(ancestor) === ancestor, 'LEDGER_SYMLINK_REFUSED');
+    const identity = await stat(ancestor, { bigint: true });
+    check(identity.isDirectory(), 'LEDGER_DIRECTORY_REQUIRED');
+    check(!parents.some(parent => parent.path === ancestor ||
+      (parent.dev === identity.dev && parent.ino === identity.ino)), 'LEDGER_MUST_NOT_TOUCH_INPUT_DIRECTORIES');
+    const next = dirname(ancestor);
+    if (next === ancestor) break;
+    ancestor = next;
+  }
+  for (const name of ['ownerAck', 'packet', 'accounts', 'attempt', 'failure']) json(input[`${name}Bytes`]);
+  return input;
+}
 /** Atomic exclusive sequence slots. No HEAD replacement, guard write, journal fabrication or actionable suffix. */
-export async function appendDisposition(directory, record) {
+export async function appendDisposition(directory, record, inputPaths) {
   validRecord(record);
   directory = resolve(directory);
-  check(await realpath(dirname(directory)) === dirname(directory), 'LEDGER_SYMLINK_REFUSED');
+  await readLedgerInputs(directory, inputPaths, record.hashes);
   try { await mkdir(directory, { mode: 0o755 }); }
   catch (error) { if (error.code !== 'EEXIST') throw error; }
   check(await realpath(directory) === directory, 'LEDGER_SYMLINK_REFUSED');
@@ -250,14 +296,10 @@ export async function main(argv) {
       check(names.includes(argv[i]) && !Object.hasOwn(args, argv[i]) && argv[i + 1], 'INVALID_CLI_OPTIONS');
       args[argv[i]] = argv[i + 1];
     }
-    const ledger = resolve(args['--ledger']), input = {};
-    for (const name of [...BINDINGS, 'ownerAck']) {
-      const flag = name === 'ownerAck' ? '--owner-ack' : `--${name}`;
-      const path = resolve(args[flag]), rel = relative(dirname(path), ledger);
-      check(rel === '..' || rel.startsWith(`..${process.platform === 'win32' ? '\\' : '/'}`)
-        || isAbsolute(rel), 'LEDGER_MUST_NOT_TOUCH_INPUT_DIRECTORIES');
-      input[`${name}Bytes`] = await readFile(path);
-    }
+    const ledger = resolve(args['--ledger']);
+    const inputPaths = Object.fromEntries([...BINDINGS, 'ownerAck'].map(name =>
+      [name, resolve(args[name === 'ownerAck' ? '--owner-ack' : `--${name}`])]));
+    const input = await readLedgerInputs(ledger, inputPaths);
     check(sha(input.accountsBytes) === MAP_SHA, 'PINNED_ACCOUNTS_REQUIRED');
     input.approvedOwnerAckSha256 = args['--approve-owner-ack-sha256'];
     let id = 0;
@@ -266,12 +308,12 @@ export async function main(argv) {
       const request = { jsonrpc: '2.0', id: ++id, method, params };
       const response = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(request), redirect: 'error', signal: AbortSignal.timeout(15000) });
-      const payload = await response.json();
+      const payload = json(Buffer.from(await response.arrayBuffer()));
       check(response.status === 200 && payload.id === request.id && payload.jsonrpc === '2.0'
         && !payload.error && Object.hasOwn(payload, 'result'), 'UNKNOWN_PUBLIC_OBSERVATION');
       return payload.result;
     };
-    const record = await assessPrejournalFailure(input), link = await appendDisposition(ledger, record);
+    const record = await assessPrejournalFailure(input), link = await appendDisposition(ledger, record, inputPaths);
     console.log(JSON.stringify({ ...link, status: record.status, reasonCode: record.reasonCode, canRetry: false, fundingAuthorityGranted: false }));
     return record.status === 'BLOCKED' ? 2 : 0;
   } catch (error) {

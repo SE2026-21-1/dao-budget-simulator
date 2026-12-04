@@ -433,3 +433,37 @@ for (const mature of [false, true]) test(`final remainder handoff reobserves new
   assert.equal(f.state.journals.at(-1).status, 'FAIL_STOP');
   assert.equal(f.state.journals.at(-1).receipts.length, 1);
 });
+
+for (const [name, needle, replacement] of [
+  ['status', '"status":"FAIL_STOP"', '"status":"FUNDED_K2","status":"FAIL_STOP"'],
+  ['nested gas limit', '"gasLimit":"248870"', '"gasLimit":"21000","gasLimit":"248870"'],
+]) test(`duplicate public journal ${name} rejects matching raw hash before RPC`, async () => {
+  const f = fixture(1), input = f.input(), text = input.publicJournalBytes.toString();
+  assert.ok(text.includes(needle));
+  input.publicJournalBytes = Buffer.from(text.replace(needle, replacement));
+  input.approvedJournalSha256 = sha(input.publicJournalBytes);
+  assert.deepEqual(await f.reconcile(input), { status: 'BLOCKED', error: 'DUPLICATE_PUBLIC_JSON_KEY', remainder: null });
+  assert.deepEqual(f.state.calls, []);
+  assert.equal(f.state.reserves, 0); assert.equal(f.state.unlocks, 0); assert.deepEqual(f.state.sent, []);
+});
+
+for (const embedded of [false, true]) test(`duplicate ${embedded ? 'embedded original' : 'remainder'} JSON rejects before execution capabilities`, async () => {
+  const f = fixture(1), result = await f.reconcile(), remainder = result.remainder;
+  assert.equal(result.status, 'REMAINDER_UNSIGNED');
+  let bytes;
+  if (embedded) {
+    remainder.originalPacketRaw = remainder.originalPacketRaw.replace('"owner":"dung0611"', '"owner":"other","owner":"dung0611"');
+    remainder.originalPacketSha256 = sha(Buffer.from(remainder.originalPacketRaw));
+    bytes = encode(remainder);
+  } else {
+    const text = JSON.stringify(remainder);
+    bytes = Buffer.from(text.replace('"startingNonce":"1"', '"startingNonce":"0","startingNonce":"1"'));
+    assert.notEqual(bytes.toString(), text);
+  }
+  const before = f.state.calls.length;
+  assert.throws(() => validateFundingRemainder({ packetBytes: bytes, accountsBytes: f.accountsBytes,
+    approvedPacketSha256: sha(bytes), approvedAccountsSha256: sha(f.accountsBytes) }),
+  error => error.code === 'DUPLICATE_PUBLIC_JSON_KEY');
+  assert.equal(f.state.calls.length, before);
+  assert.equal(f.state.reserves, 0); assert.equal(f.state.unlocks, 0); assert.deepEqual(f.state.sent, []);
+});

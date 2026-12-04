@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { dirname, isAbsolute, join, parse, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Transaction, Wallet, ZeroAddress, getAddress, toQuantity } from 'ethers';
+import { parsePublicJson } from './sepolia_public_json.mjs';
 
 export const DEPLOYMENT_SOURCE = 'e17ef61a8a51518005c38b0808cdc06fe7a68bbf';
 export const ENDPOINT = 'https://ethereum-sepolia-rpc.publicnode.com';
@@ -24,7 +25,9 @@ export class FundingError extends Error {
   constructor(code) { super(code); this.code = code; }
 }
 const check = (condition, code) => { if (!condition) throw new FundingError(code); };
-const safeError = error => error instanceof FundingError ? error : new FundingError('FUNDING_OPERATION_FAILED');
+const safeError = error => error instanceof FundingError ? error
+  : new FundingError(['DUPLICATE_PUBLIC_JSON_KEY', 'INVALID_PUBLIC_JSON'].includes(error?.code)
+    ? error.code : 'FUNDING_OPERATION_FAILED');
 function keys(value, names, code) {
   check(value && typeof value === 'object' && !Array.isArray(value)
     && JSON.stringify(Object.keys(value).sort()) === JSON.stringify([...names].sort()), code);
@@ -32,6 +35,10 @@ function keys(value, names, code) {
 function integer(value) {
   check(typeof value === 'string' && /^(0|[1-9][0-9]*)$/.test(value) && value.length <= 78
     && BigInt(value) < (1n << 256n), 'NONCANONICAL_INTEGER');
+  return BigInt(value);
+}
+function quantity(value) {
+  check(typeof value === 'string' && /^0x(?:0|[1-9a-fA-F][0-9a-fA-F]*)$/.test(value), 'UNKNOWN_RPC_QUANTITY');
   return BigInt(value);
 }
 function iso(value) {
@@ -49,7 +56,7 @@ export function validateFundingPacket({ packetBytes, accountsBytes, approvedPack
   try {
     check(/^[0-9a-f]{64}$/.test(approvedPacketSha256) && digest(packetBytes) === approvedPacketSha256, 'PACKET_SHA_MISMATCH');
     check(/^[0-9a-f]{64}$/.test(approvedAccountsSha256) && digest(accountsBytes) === approvedAccountsSha256, 'ACCOUNTS_SHA_MISMATCH');
-    const packet = JSON.parse(packetBytes.toString()), map = JSON.parse(accountsBytes.toString());
+    const packet = parsePublicJson(packetBytes), map = parsePublicJson(accountsBytes);
     keys(map, ['format', 'chainId', 'approvedSourceCommit', 'signerOwner', 'accounts'], 'INVALID_ROLE_MAP');
     check(map.format === 'dao-budget-sepolia-accounts-v1' && map.chainId === '11155111'
       && map.approvedSourceCommit === DEPLOYMENT_SOURCE && map.signerOwner === 'dung0611', 'ROLE_MAP_BINDING_MISMATCH');
@@ -132,10 +139,10 @@ async function gate(rpc, context, completed, clock, implementation, initial = fa
       check(balance >= remaining + RESERVE, 'INSUFFICIENT_PRESERVED_RESERVE');
     }
   }));
-  const quote = BigInt(await rpc('eth_gasPrice'));
+  const quote = quantity(await rpc('eth_gasPrice'));
   check(quote > 0n, 'FEE_CAP_EXCEEDED');
   const pending = await rpc('eth_getBlockByNumber', ['pending', false]);
-  const baseFee = BigInt(pending.baseFeePerGas);
+  const baseFee = quantity(pending?.baseFeePerGas);
   check(baseFee >= 0n, 'FEE_CAP_EXCEEDED');
   const headroom = (baseFee * 9n + 7n) / 8n;
   const price = quote > headroom ? quote : headroom;
@@ -150,7 +157,7 @@ async function estimate(rpc, transaction, gasPrice) {
   check(current > 0n && (current * 120n + 99n) / 100n <= GAS, 'GAS_HEADROOM_EXCEEDED');
   const pending = await rpc('eth_getBlockByNumber', ['pending', false]);
   check(BigInt(pending.gasLimit) >= GAS, 'BLOCK_GAS_LIMIT_EXCEEDED');
-  check(BigInt(pending.baseFeePerGas) <= gasPrice, 'SIGNED_PRICE_BELOW_BASE_FEE');
+  check(quantity(pending?.baseFeePerGas) <= gasPrice, 'SIGNED_PRICE_BELOW_BASE_FEE');
 }
 
 function validateSigned(raw, unsigned) {
@@ -175,7 +182,7 @@ export async function fundSepoliaNative({ packetBytes, accountsBytes, approvedPa
   try {
     if (typeof packetBytes === 'string' || Buffer.isBuffer(packetBytes) || packetBytes instanceof Uint8Array) packetSha256 = digest(packetBytes);
     if (typeof accountsBytes === 'string' || Buffer.isBuffer(accountsBytes) || accountsBytes instanceof Uint8Array) accountsSha256 = digest(accountsBytes);
-    const isRemainder = JSON.parse(packetBytes.toString('utf8')).format === 'dao-budget-sepolia-native-funding-remainder-v1';
+    const isRemainder = parsePublicJson(packetBytes).format === 'dao-budget-sepolia-native-funding-remainder-v1';
     const validate = isRemainder
       ? (await import('./reconcile_sepolia_native_funding.mjs')).validateFundingRemainder : validateFundingPacket;
     const context = validate({ packetBytes, accountsBytes, approvedPacketSha256, approvedAccountsSha256 });
@@ -417,7 +424,7 @@ export async function main(argv) {
     const packetBytes = await readFile(args['--packet']), accountsBytes = await readFile(args['--accounts']);
     const input = { packetBytes, accountsBytes, approvedPacketSha256: args['--approve-packet-sha256'],
       approvedAccountsSha256: args['--approve-accounts-sha256'] };
-    const validate = JSON.parse(packetBytes.toString('utf8')).format === 'dao-budget-sepolia-native-funding-remainder-v1'
+    const validate = parsePublicJson(packetBytes).format === 'dao-budget-sepolia-native-funding-remainder-v1'
       ? (await import('./reconcile_sepolia_native_funding.mjs')).validateFundingRemainder : validateFundingPacket;
     const { packet } = validate(input);
     check(args['--approve-valid-until'] === packet.validity.expiresAt, 'VALID_UNTIL_APPROVAL_MISMATCH');

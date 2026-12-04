@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile, link, stat, open, access } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, basename, join } from 'node:path';
 import { getAddress, getCreateAddress, toQuantity } from 'ethers';
 import { DEPLOYMENT_SOURCE, ENDPOINT, fundSepoliaNative, validateFundingPacket } from '../scripts/fund_sepolia_native.mjs';
 import { SEPOLIA } from '../scripts/governance_sepolia.mjs';
-import { DISPOSITION_FORMAT, OWNER_ACK_FORMAT, assessPrejournalFailure, appendDisposition } from '../scripts/dispose_sepolia_prejournal.mjs';
+import { DISPOSITION_FORMAT, OWNER_ACK_FORMAT, assessPrejournalFailure, appendDisposition, main } from '../scripts/dispose_sepolia_prejournal.mjs';
 
 // Public synthetic identities and fake RPC only. No wallet, private directory, signer, live RPC or send.
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -196,16 +196,28 @@ test('published short-form cap authority retains original bytes and is accepted 
   assert.equal(record.status, 'REVIEWABLE_PRE_JOURNAL_FAILURE_NOT_AUTHORIZED'); noAuthority(record);
 });
 
+async function writeInputs(root, input = fixture().inputs()) {
+  const directory = join(root, 'inputs');
+  await mkdir(directory);
+  const paths = {};
+  for (const [key, bytes] of Object.entries(input)) {
+    if (!Buffer.isBuffer(bytes)) continue;
+    const name = key.replace(/Bytes$/, '');
+    paths[name] = join(directory, `${name}.public`);
+    await writeFile(paths[name], bytes, { flag: 'wx' });
+  }
+  return paths;
+}
 async function temporary(body) {
   const root = await mkdtemp(join(tmpdir(), 'sc10-disposition-synthetic-'));
-  try { await body(root); } finally { await rm(root, { recursive: true, force: true }); }
+  try { await body(root, await writeInputs(root)); }
+  finally { await rm(root, { recursive: true, force: true }); }
 }
-test('ledger links exact old guard and record bytes without rewriting inputs or granting a restart', async () => temporary(async root => {
-  const f = fixture(), input = f.inputs(), guard = join(root, 'attempt.json');
-  await writeFile(guard, input.attemptBytes, { flag: 'wx' });
+test('ledger links exact old guard and record bytes without rewriting inputs or granting a restart', async () => temporary(async (root, paths) => {
+  const f = fixture(), input = f.inputs(), guard = paths.attempt;
   const record = await assessPrejournalFailure(input), directory = join(root, 'ledger');
-  const first = await appendDisposition(directory, record), old = await readFile(first.path);
-  const second = await appendDisposition(directory, record), link = JSON.parse(await readFile(second.path));
+  const first = await appendDisposition(directory, record, paths), old = await readFile(first.path);
+  const second = await appendDisposition(directory, record, paths), link = JSON.parse(await readFile(second.path));
   assert.ok((await readFile(first.path)).equals(old)); assert.ok((await readFile(guard)).equals(input.attemptBytes));
   assert.equal(link.previousRecordSha256, sha(old)); assert.equal(link.attemptSha256, sha(input.attemptBytes));
   assert.equal(JSON.parse(old).previousRecordSha256, sha(input.attemptBytes)); noAuthority(link.disposition);
@@ -217,40 +229,40 @@ for (const [name, mutate] of [
   ['fee ceiling raise', r => { r.caps.feeCapWei = '500000001'; }],
   ['TTL extension', r => { r.caps.ttlSeconds = 301; }],
   ['gas reduction', r => { r.caps.gasLimit = '21000'; }],
-]) test(`ledger cannot encode ${name}`, async () => temporary(async root => {
+]) test(`ledger cannot encode ${name}`, async () => temporary(async (root, paths) => {
   const r = await assessPrejournalFailure(fixture().inputs()); mutate(r);
-  await assert.rejects(appendDisposition(join(root, 'ledger'), r), /DISPOSITION_CANNOT_/);
+  await assert.rejects(appendDisposition(join(root, 'ledger'), r, paths), /DISPOSITION_CANNOT_/);
 }));
-test('append cannot replace old case evidence/packet/helper or reset the chain through another attempt', async () => temporary(async root => {
+test('append cannot replace old case evidence/packet/helper or reset the chain through another attempt', async () => temporary(async (root, paths) => {
   const record = await assessPrejournalFailure(fixture().inputs()), directory = join(root, 'ledger');
-  const first = await appendDisposition(directory, record), old = await readFile(first.path);
+  const first = await appendDisposition(directory, record, paths), old = await readFile(first.path);
   for (const name of ['packet', 'attempt', 'authority', 'failure', 'evidence']) {
     const changed = structuredClone(record); changed.hashes[name] = 'b'.repeat(64);
-    await assert.rejects(appendDisposition(directory, changed), /LEDGER_CASE_CHANGED/);
+    await assert.rejects(appendDisposition(directory, changed, paths), /PUBLIC_INPUT_CHANGED_BEFORE_APPEND/);
   }
   const changed = structuredClone(record); changed.executionHelperSha = 'b'.repeat(40);
-  await assert.rejects(appendDisposition(directory, changed), /LEDGER_CASE_CHANGED/);
+  await assert.rejects(appendDisposition(directory, changed, paths), /LEDGER_CASE_CHANGED/);
   assert.ok((await readFile(first.path)).equals(old));
 }));
-test('partial file, missing sequence and broken predecessor block append without repair or overwrite', async () => temporary(async root => {
+test('partial file, missing sequence and broken predecessor block append without repair or overwrite', async () => temporary(async (root, paths) => {
   const record = await assessPrejournalFailure(fixture().inputs());
   for (const kind of ['partial', 'gap', 'predecessor']) {
-    const directory = join(root, kind), first = await appendDisposition(directory, record);
+    const directory = join(root, kind), first = await appendDisposition(directory, record, paths);
     if (kind === 'partial') await writeFile(join(directory, '000002.json'), '{');
     if (kind === 'gap') await writeFile(join(directory, '000003.json'), '{}');
     if (kind === 'predecessor') { const link = JSON.parse(await readFile(first.path)); link.previousRecordSha256 = '0'.repeat(64); await writeFile(first.path, JSON.stringify(link)); }
     const preserved = await readFile(first.path);
-    await assert.rejects(appendDisposition(directory, record));
+    await assert.rejects(appendDisposition(directory, record, paths));
     assert.ok((await readFile(first.path)).equals(preserved));
   }
 }));
-test('symlinked ledger directory or entry cannot redirect append into another location', async () => temporary(async root => {
+test('symlinked ledger directory or entry cannot redirect append into another location', async () => temporary(async (root, paths) => {
   const record = await assessPrejournalFailure(fixture().inputs()), target = join(root, 'target');
-  const first = await appendDisposition(target, record), old = await readFile(first.path);
+  const first = await appendDisposition(target, record, paths), old = await readFile(first.path);
   const alias = join(root, 'alias'); await symlink(target, alias);
-  await assert.rejects(appendDisposition(alias, record), /LEDGER_SYMLINK_REFUSED/);
+  await assert.rejects(appendDisposition(alias, record, paths), /LEDGER_SYMLINK_REFUSED/);
   const entry = join(target, '000002.json'); await symlink(first.path, entry);
-  await assert.rejects(appendDisposition(target, record));
+  await assert.rejects(appendDisposition(target, record, paths));
   assert.ok((await readFile(first.path)).equals(old));
 }));
 
@@ -260,13 +272,128 @@ test('authority recipient/value/nonce rows must match exact packet rather than j
   await assert.rejects(assessPrejournalFailure(f.inputs()), /AUTHORITY_TRANSACTION_MISMATCH/);
 });
 
-test('symlinked ancestor is rejected before creating anything in an existing evidence directory', async () => temporary(async root => {
+test('symlinked ancestor is rejected before creating anything in an existing evidence directory', async () => temporary(async (root, paths) => {
   const record = await assessPrejournalFailure(fixture().inputs()), evidence = join(root, 'evidence');
   await mkdir(evidence);
   await writeFile(join(evidence, 'sealed.txt'), 'synthetic immutable evidence', { flag: 'wx' });
   const alias = join(root, 'alias');
   await symlink(evidence, alias);
-  await assert.rejects(appendDisposition(join(alias, 'new-ledger'), record), /LEDGER_SYMLINK_REFUSED/);
+  await assert.rejects(appendDisposition(join(alias, 'new-ledger'), record, paths), /LEDGER_SYMLINK_REFUSED/);
   assert.deepEqual(await readdir(evidence), ['sealed.txt']);
   assert.equal(await readFile(join(evidence, 'sealed.txt'), 'utf8'), 'synthetic immutable evidence');
+}));
+
+for (const [name, field, needle, replacement] of [
+  ['owner', 'ownerAck', '"owner":"dung0611"', '"owner":"attacker","owner":"dung0611"'],
+  ['escaped owner', 'ownerAck', '"owner":"dung0611"', '"own\\u0065r":"attacker","owner":"dung0611"'],
+  ['attestation', 'ownerAck', '"exclusiveUse":"CONFIRMED_BY_OWNER"', '"exclusiveUse":"PENDING","exclusiveUse":"CONFIRMED_BY_OWNER"'],
+  ['hash binding', 'ownerAck', '"hashes":{', '"hashes":{"packet":"' + '0'.repeat(64) + '",'],
+  ['packet', 'packet', '"owner":"dung0611"', '"owner":"attacker","owner":"dung0611"'],
+  ['accounts', 'accounts', '"signerOwner":"dung0611"', '"signerOwner":"attacker","signerOwner":"dung0611"'],
+  ['attempt', 'attempt', '"status":"ATTEMPT_MAY_START_NO_RERUN"', '"status":"other","status":"ATTEMPT_MAY_START_NO_RERUN"'],
+  ['failure', 'failure', '"journalReservationAttempted":false', '"journalReservationAttempted":true,"journalReservationAttempted":false'],
+]) test(`duplicate ${name} rejects approved raw bytes before observations or ledger`, async () => {
+  const f = fixture(), input = f.inputs(), key = `${field}Bytes`;
+  const text = input[key].toString(); assert.ok(text.includes(needle));
+  input[key] = Buffer.from(text.replace(needle, replacement));
+  if (field !== 'ownerAck') {
+    const ack = JSON.parse(input.ownerAckBytes);
+    ack.hashes[field] = sha(input[key]); input.ownerAckBytes = encode(ack);
+  }
+  input.approvedOwnerAckSha256 = sha(input.ownerAckBytes);
+  await assert.rejects(assessPrejournalFailure(input), error => error.code === 'DUPLICATE_PUBLIC_JSON_KEY');
+  assert.equal(f.state.calls.length, 0);
+});
+
+test('duplicate ledger-link keys reject before a new sequence slot without rewriting bytes', async () => temporary(async (root, paths) => {
+  const record = await assessPrejournalFailure(fixture().inputs()), directory = join(root, 'ledger');
+  const first = await appendDisposition(directory, record, paths);
+  const text = await readFile(first.path, 'utf8');
+  const changed = text.replace('"sequence": 1,', '"sequence": 999, "sequence": 1,'); assert.notEqual(changed, text);
+  await writeFile(first.path, changed);
+  await assert.rejects(appendDisposition(directory, record, paths), error => error.code === 'DUPLICATE_PUBLIC_JSON_KEY');
+  assert.deepEqual(await readdir(directory), ['000001.json']);
+  assert.equal(await readFile(first.path, 'utf8'), changed);
+}));
+
+test('append requires all input paths and refuses changed bytes before creating a directory', async () => temporary(async (root, paths) => {
+  const record = await assessPrejournalFailure(fixture().inputs()), directory = join(root, 'ledger');
+  await assert.rejects(appendDisposition(directory, record), /PUBLIC_INPUT_PATHS_REQUIRED/);
+  await writeFile(paths.attempt, Buffer.concat([await readFile(paths.attempt), Buffer.from(' ')]));
+  await assert.rejects(appendDisposition(directory, record, paths), /PUBLIC_INPUT_CHANGED_BEFORE_APPEND/);
+  await assert.rejects(access(directory), { code: 'ENOENT' });
+}));
+
+for (const placement of ['same', 'child', 'normalized-child']) test(`ledger ${placement} input-directory placement rejects before mkdir`, async () => temporary(async (root, paths) => {
+  const record = await assessPrejournalFailure(fixture().inputs()), directory = dirname(paths.packet);
+  const before = await readdir(directory);
+  const destination = placement === 'same' ? directory : placement === 'child'
+    ? join(directory, 'ledger') : join(directory, '..', 'inputs', 'ledger');
+  await assert.rejects(appendDisposition(destination, record, paths), /LEDGER_MUST_NOT_TOUCH_INPUT_DIRECTORIES/);
+  assert.deepEqual(await readdir(directory), before);
+}));
+
+test('symlinked public input parent rejects before mkdir inside its canonical target', async () => temporary(async (root, paths) => {
+  const record = await assessPrejournalFailure(fixture().inputs()), directory = dirname(paths.packet), alias = join(root, 'alias');
+  await symlink(directory, alias); const before = await readdir(directory);
+  const aliases = { ...paths, packet: join(alias, basename(paths.packet)) };
+  await assert.rejects(appendDisposition(join(directory, 'ledger'), record, aliases), /INPUT_SYMLINK_REFUSED/);
+  assert.deepEqual(await readdir(directory), before);
+}));
+
+test('hardlinked input aliases are inode-equivalent and cannot direct ledger creation', async () => temporary(async (root, paths) => {
+  const record = await assessPrejournalFailure(fixture().inputs()), alias = join(root, 'packet-alias');
+  await link(paths.packet, alias);
+  const original = await stat(paths.packet), linked = await stat(alias);
+  assert.equal(linked.dev, original.dev); assert.equal(linked.ino, original.ino);
+  const directory = join(dirname(paths.packet), 'ledger');
+  await assert.rejects(appendDisposition(directory, record, { ...paths, packet: alias }), /LEDGER_REGULAR_UNLINKED_FILE_REQUIRED/);
+  await assert.rejects(access(directory), { code: 'ENOENT' });
+}));
+
+test('kernel FD directory alias cannot conceal an input directory before mkdir', async t => temporary(async (root, paths) => {
+  if (process.platform !== 'linux') { t.skip('Linux procfs alias only'); return; }
+  const record = await assessPrejournalFailure(fixture().inputs()), directory = dirname(paths.packet);
+  const handle = await open(directory, 'r');
+  try {
+    const alias = `/proc/self/fd/${handle.fd}`;
+    const actual = await stat(directory, { bigint: true }), other = await stat(alias, { bigint: true });
+    assert.equal(actual.dev, other.dev); assert.equal(actual.ino, other.ino);
+    await assert.rejects(appendDisposition(join(directory, 'ledger'), record,
+      { ...paths, packet: join(alias, basename(paths.packet)) }), /INPUT_SYMLINK_REFUSED/);
+    await assert.rejects(access(join(directory, 'ledger')), { code: 'ENOENT' });
+  } finally { await handle.close(); }
+}));
+
+test('CLI rejects symlinked input parents before pinned-map checks, RPC or ledger creation', async t => temporary(async (root, paths) => {
+  const directory = dirname(paths.packet), alias = join(root, 'alias'); await symlink(directory, alias);
+  const entries = { ...paths, packet: join(alias, basename(paths.packet)) };
+  const args = Object.entries(entries).flatMap(([name, path]) => [name === 'ownerAck' ? '--owner-ack' : `--${name}`, path]);
+  args.push('--approve-owner-ack-sha256', sha(await readFile(paths.ownerAck)), '--ledger', join(directory, 'ledger'));
+  let calls = 0; const errors = [];
+  t.mock.method(globalThis, 'fetch', () => { calls++; throw new Error('network forbidden'); });
+  t.mock.method(console, 'error', value => errors.push(JSON.parse(value)));
+  assert.equal(await main(args), 2);
+  assert.equal(errors[0].error, 'INPUT_SYMLINK_REFUSED'); assert.equal(calls, 0);
+  await assert.rejects(access(join(directory, 'ledger')), { code: 'ENOENT' });
+}));
+
+test('direct append cannot bypass duplicate input validation with a matching record hash', async () => temporary(async (root, paths) => {
+  const record = await assessPrejournalFailure(fixture().inputs()), directory = join(root, 'ledger');
+  const text = await readFile(paths.ownerAck, 'utf8');
+  const bytes = Buffer.from(text.replace('"owner":"dung0611"', '"owner":"attacker","owner":"dung0611"'));
+  assert.notEqual(bytes.toString(), text);
+  await writeFile(paths.ownerAck, bytes); record.hashes.ownerAck = sha(bytes);
+  await assert.rejects(appendDisposition(directory, record, paths), error => error.code === 'DUPLICATE_PUBLIC_JSON_KEY');
+  await assert.rejects(access(directory), { code: 'ENOENT' });
+  assert.deepEqual(await readFile(paths.ownerAck), bytes);
+}));
+
+test('hardlinked existing ledger entries refuse a new slot and preserve original bytes', async () => temporary(async (root, paths) => {
+  const record = await assessPrejournalFailure(fixture().inputs()), directory = join(root, 'ledger');
+  const first = await appendDisposition(directory, record, paths), before = await readFile(first.path);
+  await link(first.path, join(root, 'entry-alias'));
+  await assert.rejects(appendDisposition(directory, record, paths), /LEDGER_REGULAR_UNLINKED_FILE_REQUIRED/);
+  assert.deepEqual(await readdir(directory), ['000001.json']);
+  assert.deepEqual(await readFile(first.path), before);
 }));

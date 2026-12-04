@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { getAddress, getCreateAddress, toQuantity } from 'ethers';
 import { DEPLOYMENT_SOURCE, ENDPOINT, FundingError, ROLES, validateFundingPacket } from './fund_sepolia_native.mjs';
 import { requireSepolia } from './governance_sepolia.mjs';
+import { parsePublicJson } from './sepolia_public_json.mjs';
 
 export const REMAINDER_FORMAT = 'dao-budget-sepolia-native-funding-remainder-v1';
 export const PUBLIC_JOURNAL_FORMAT = 'dao-budget-sepolia-native-funding-public-journal-v1';
@@ -15,7 +16,8 @@ export const READ_ONLY_METHODS = Object.freeze(['eth_chainId', 'eth_blockNumber'
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const FEE = 500000000n, GAS = 248870n, CAP = 2785363000000000n, RESERVE = 35854554500000000n;
 const check = (ok, code) => { if (!ok) throw new FundingError(code); };
-const safe = error => error instanceof FundingError ? error : new FundingError('RECONCILIATION_FAILED');
+const safe = error => error instanceof FundingError ? error : new FundingError(
+  ['DUPLICATE_PUBLIC_JSON_KEY', 'INVALID_PUBLIC_JSON'].includes(error?.code) ? error.code : 'RECONCILIATION_FAILED');
 const hash = value => typeof value === 'string' && /^0x[0-9a-f]{64}$/i.test(value);
 const sameHash = (a, b) => hash(a) && hash(b) && a.toLowerCase() === b.toLowerCase();
 const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -65,7 +67,7 @@ function snapshot(original, prefix) {
 export function validateFundingRemainder({ packetBytes, accountsBytes, approvedPacketSha256, approvedAccountsSha256 }) {
   try {
     check(/^[0-9a-f]{64}$/.test(approvedPacketSha256) && sha(packetBytes) === approvedPacketSha256, 'PACKET_SHA_MISMATCH');
-    const packet = JSON.parse(packetBytes.toString('utf8'));
+    const packet = parsePublicJson(packetBytes);
     fields(packet, ['format', 'status', 'originalPacketRaw', 'originalPacketSha256', 'journalSha256', 'deploymentSource',
       'accountsSha256', 'owner', 'chainId', 'endpoint', 'feeCapWei', 'totalFundingOutflowCapWei', 'preserveDeployerReserveWei',
       'totalCampaignReserveWei', 'validity', 'anchor', 'startingNonce', 'canonicalPrefix', 'prefixSpentWei',
@@ -205,7 +207,7 @@ export async function reconcileSepoliaNativeFunding({ packetBytes, accountsBytes
     const base = validateFundingPacket({ packetBytes, accountsBytes, approvedPacketSha256, approvedAccountsSha256 });
     const { packet: original, accounts } = base;
     check(Buffer.isBuffer(publicJournalBytes) && sha(publicJournalBytes) === approvedJournalSha256, 'JOURNAL_SHA_MISMATCH');
-    const journal = JSON.parse(publicJournalBytes.toString('utf8'));
+    const journal = parsePublicJson(publicJournalBytes);
     fields(journal, ['format', 'status', 'deploymentSource', 'packetSha256', 'originalPacketSha256', 'accountsSha256',
       'chainId', 'confirmations', 'sender', 'validUntil', 'approvedFeeCapWei', 'approvedOutflowCapWei',
       'executionPacketRaw', 'canonicalPrefix', 'transactions']);

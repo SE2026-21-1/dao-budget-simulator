@@ -91,7 +91,9 @@ export default function ApiDocsPage() {
         {connection.swaggerUrl ? <a className="button-primary" href={connection.swaggerUrl} target="_blank" rel="noopener noreferrer">Mở Swagger UI ↗</a> : <button type="button" className="button-primary" disabled>Mở Swagger UI ↗</button>}
         <button type="button" className="button-secondary" aria-label="Tải OpenAPI JSON đầy đủ" onClick={download}>↓ OpenAPI JSON</button>
       </div></div>
-      <p className="api-docs-hint">Swagger cần backend đang chạy. Cấu hình URL không xác nhận backend đang online; trang này không gửi request kiểm tra. Tài liệu và bản tải JSON vẫn dùng được ngoại tuyến.</p>
+      <p className="api-docs-hint">{connection.baseUrl === "/backend" || connection.baseUrl?.endsWith("/backend")
+        ? "Container proxy chỉ cung cấp /backend/api/; Swagger UI không được mở qua proxy này. Tài liệu và bản tải JSON vẫn dùng được."
+        : "Swagger cần backend đang chạy. Cấu hình URL không xác nhận backend đang online; trang này không gửi request kiểm tra. Tài liệu và bản tải JSON vẫn dùng được ngoại tuyến."}</p>
       <p className="api-docs-hint">{connection.scopeLabel}: chainId={connection.scope.chainId}, deploymentId={connection.scope.deploymentId}. {!apiScope && "QA07 chỉ là ví dụ, không phải deployment Sepolia thật."}</p>
       {downloadError && <p className="wallet-error" role="alert">{downloadError}</p>}
     </section>

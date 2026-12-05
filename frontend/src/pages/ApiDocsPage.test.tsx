@@ -114,6 +114,22 @@ describe("offline authoritative API documentation", () => {
 });
 
 describe("configured links and clipboard", () => {
+  it("renders and copies the supported container proxy URL without a false Swagger link", async () => {
+    settings.base = "/backend";
+    settings.scope = { chainId: 31337, deploymentId: "synthetic-local-v1" };
+    const clipboard = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText: clipboard } });
+    await render(); await toggle("/api/health", true);
+    const expected = "/backend/api/health?chainId=31337&deploymentId=synthetic-local-v1";
+    expect(text()).not.toContain("Cấu hình URL không hợp lệ");
+    expect(endpoint("/api/health").querySelector(".api-docs-url")!.textContent).toBe(expected);
+    expect(button("Mở Swagger UI ↗").disabled).toBe(true);
+    expect(container.querySelector('a[href="/backend/docs/"]')).toBeNull();
+    await act(async () => button("Sao chép URL — /api/health").click());
+    expect(clipboard).toHaveBeenCalledWith(expected);
+    expect(fetchRequest).not.toHaveBeenCalled();
+  });
+
   it("preserves configured base paths and scope without claiming backend availability", async () => {
     settings.base = "https://api.example.test/gateway/dao///";
     settings.scope = { chainId: 11155111, deploymentId: "actual scope" };

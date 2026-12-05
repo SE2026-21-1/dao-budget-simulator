@@ -160,15 +160,20 @@ export function documentationConnection(
   if (base !== "") {
     try {
       const trimmed = base.trim();
-      if (
-        hasControlCharacters(base) || base.includes("\u007f") || /[\\?#]/.test(base)
-        || /%(?:0[0-9a-f]|1[0-9a-f]|7f)/i.test(base)
-        || !/^https?:\/\//i.test(trimmed)
-        || /^https?:\/\/[^/]*@/i.test(trimmed)
-      ) throw new Error("Invalid API base URL");
-      const url = new URL(trimmed);
-      if (url.username || url.password || !url.hostname) throw new Error("Invalid API base URL");
-      baseUrl = url.href.replace(/\/+$/, "");
+      if (hasControlCharacters(base) || base.includes("\u007f")) throw new Error("Invalid API base URL");
+      if (trimmed === "/backend" || trimmed === "/backend/") {
+        baseUrl = "/backend";
+      } else {
+        if (
+          /[\\?#]/.test(base)
+          || /%(?:0[0-9a-f]|1[0-9a-f]|7f)/i.test(base)
+          || !/^https?:\/\//i.test(trimmed)
+          || /^https?:\/\/[^/]*@/i.test(trimmed)
+        ) throw new Error("Invalid API base URL");
+        const url = new URL(trimmed);
+        if (url.username || url.password || !url.hostname) throw new Error("Invalid API base URL");
+        baseUrl = url.href.replace(/\/+$/, "");
+      }
     } catch {
       invalidBase = true;
     }
@@ -182,7 +187,8 @@ export function documentationConnection(
     && !hasControlCharacters(scope.deploymentId);
   return {
     baseUrl,
-    swaggerUrl: baseUrl === null ? null : `${baseUrl}/docs/`,
+    swaggerUrl: baseUrl === null || baseUrl === "/backend" || new URL(baseUrl).pathname === "/backend"
+      ? null : `${baseUrl}/docs/`,
     scope: configuredScope
       ? { chainId: String(scope.chainId), deploymentId: scope.deploymentId }
       : {

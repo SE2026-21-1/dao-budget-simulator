@@ -160,6 +160,21 @@ describe("specification-derived API documentation", () => {
 });
 
 describe("documentation connection and examples", () => {
+  it.each(["/backend", "/backend/"])("uses the container runtime base %s for health examples", (base) => {
+    const connection = documentationConnection(base, { chainId: 31337, deploymentId: "synthetic-local-v1" });
+    expect(connection).toMatchObject({ baseUrl: "/backend", swaggerUrl: null, invalidBase: false });
+    const example = buildEndpointExamples(endpoint("/api/health"), connection);
+    expect(example.url).toBe("/backend/api/health?chainId=31337&deploymentId=synthetic-local-v1");
+    expect(example.curl).toBe(`curl -G '${example.url}'`);
+  });
+
+  it("does not infer an unsupported Swagger route from an absolute container proxy base", () => {
+    const connection = documentationConnection("https://example.test/backend", { chainId: 31337, deploymentId: "synthetic-local-v1" });
+    expect(connection.swaggerUrl).toBeNull();
+    expect(buildEndpointExamples(endpoint("/api/health"), connection).url)
+      .toBe("https://example.test/backend/api/health?chainId=31337&deploymentId=synthetic-local-v1");
+  });
+
   it("uses only the configured API scope and preserves an absolute HTTP base path", () => {
     const connection = documentationConnection("https://api.example.test/indexer/v1///", {
       chainId: 8453, deploymentId: "production",

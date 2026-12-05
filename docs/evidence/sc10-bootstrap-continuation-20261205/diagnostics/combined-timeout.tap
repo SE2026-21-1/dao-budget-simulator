@@ -1,0 +1,7 @@
+✔ synthetic segmented bootstrap requires explicit owned-fork permission (5.210154ms)
+✖ synthetic retained campaign: segmented completion, prefix expiry, ambiguity, crashes and reorg (240001.828429ms)
+ℹ Owned continuation evidence: /tmp/sc10-case-fork-evidence-PD5seI
+
+Interrupted while running:
+
+⚠ tests/sc10-bootstrap-continuation-fork.test.mjs (tests/sc10-bootstrap-continuation-fork.test.mjs:1:1)

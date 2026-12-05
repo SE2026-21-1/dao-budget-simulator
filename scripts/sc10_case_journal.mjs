@@ -1,10 +1,10 @@
 import { constants } from 'node:fs';
-import { lstat, realpath, open, mkdir } from 'node:fs/promises';
+import { lstat, realpath, open, mkdir, readdir } from 'node:fs/promises';
 import { dirname, isAbsolute, join, parse, resolve } from 'node:path';
 import { userInfo } from 'node:os';
 import { createHash } from 'node:crypto';
 import { reserveFundingJournal } from './fund_sepolia_native.mjs';
-import { CaseError } from './sc10_case_profile.mjs';
+import { CaseError, SOURCE } from './sc10_case_profile.mjs';
 import { getAddress } from 'ethers';
 
 export const CASE_ATTEMPT_LEDGER_DIRECTORY = join(userInfo().homedir, '.local/state/dao-budget-simulator/sc10-case-attempts');
@@ -142,3 +142,311 @@ export function createCaseReservations(options) {
 }
 /** Synthetic dependency injection only; never exposed as a production CLI flag. */
 export function createSyntheticCaseReservations(options) { return reservations(options); }
+
+const continuationBindingKeys = ['caseId', 'profileSha256', 'accountsSha256', 'deploymentSource', 'helperSha',
+  'deployer', 'fundingJournalSha256', 'campaignId', 'stage', 'chainId'];
+const continuationClaimKeys = ['ordinal', 'fromPrefix', 'toPrefix', 'historySha256', 'authoritySha256', 'prefixProofSha256'];
+const continuationHold = 'BOOTSTRAP_CONTINUATION_HOLD';
+const continuationBytes = value => Buffer.from(`${JSON.stringify(value)}\n`);
+const continuationHistoryHash = history => digest(JSON.stringify(history.map(({ claimSha256, journalSha256 }) => ({ claimSha256, journalSha256 }))));
+const continuationHash = value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
+const continuationEqual = (actual, expected, keys) => {
+  check(actual && keys.every(key => actual[key] === expected[key]), continuationHold);
+};
+
+async function continuationSyncDirectory(path) {
+  const handle = await open(path, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
+  try { await handle.sync(); } finally { await handle.close(); }
+}
+
+// Every immutable file carries its own inode identity. Copying identical bytes to
+// a replacement inode is not accepted as retaining the original evidence.
+async function continuationCreate(path, value) {
+  const handle = await open(path, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
+  try {
+    const info = await handle.stat();
+    const bytes = continuationBytes({ ...value, fileIdentity: inode(info) });
+    await handle.writeFile(bytes); await handle.sync();
+    await continuationSyncDirectory(dirname(path));
+    return { value: JSON.parse(bytes), bytes, identity: inode(info), sha256: digest(bytes) };
+  } finally { await handle.close(); }
+}
+
+async function continuationRead(path, selfBound = true) {
+  const handle = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  try {
+    const info = await handle.stat();
+    check(info.isFile() && info.nlink === 1 && info.uid === process.getuid()
+      && (info.mode & 0o7777) === 0o600 && info.size > 0 && info.size <= 16 * 1024 * 1024, continuationHold);
+    const bytes = await handle.readFile();
+    const after = await handle.stat(), outside = await lstat(path);
+    check(inode(info) === inode(outside) && !outside.isSymbolicLink() && outside.nlink === 1
+      && info.size === after.size && info.mtimeMs === after.mtimeMs && info.ctimeMs === after.ctimeMs
+      && bytes.length === info.size, continuationHold);
+    const value = JSON.parse(bytes);
+    if (selfBound) check(value.fileIdentity === inode(info), continuationHold);
+    return { value, bytes, identity: inode(info), sha256: digest(bytes) };
+  } finally { await handle.close(); }
+}
+
+function bootstrapContinuationStore(options, ledgerDirectory) {
+  // Capture all caller-owned state synchronously, including values passed to
+  // persistence below, before the first filesystem await.
+  const binding = Object.freeze(Object.fromEntries(continuationBindingKeys.map(key =>
+    [key, key === 'stage' ? 'BOOTSTRAP' : key === 'chainId' ? '11155111' : options[key]])));
+  const inputPaths = Array.isArray(options.inputPaths) ? [...options.inputPaths] : null;
+  check(typeof binding.caseId === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(binding.caseId)
+    && typeof binding.campaignId === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(binding.campaignId)
+    && ['profileSha256', 'accountsSha256', 'fundingJournalSha256'].every(key => continuationHash(binding[key]))
+    && typeof binding.helperSha === 'string' && /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(binding.helperSha)
+    && binding.deploymentSource === SOURCE && typeof binding.deployer === 'string'
+    && getAddress(binding.deployer) === binding.deployer, 'INVALID_BOOTSTRAP_CONTINUATION_BINDING');
+  check(inputPaths && inputPaths.length >= 3 && inputPaths.every(path => typeof path === 'string')
+    && new Set(inputPaths).size === inputPaths.length, 'CANONICAL_INPUT_PATHS_REQUIRED');
+  check(typeof ledgerDirectory === 'string' && isAbsolute(ledgerDirectory) && resolve(ledgerDirectory) === ledgerDirectory,
+    'UNSAFE_CASE_PATH');
+  const actorKey = digest(`11155111\n${binding.deployer.toLowerCase()}\nBOOTSTRAP`);
+  const campaignDirectory = join(ledgerDirectory, `${actorKey}.bootstrap-continuation`);
+  const descriptorPath = join(campaignDirectory, 'campaign.json');
+  const caseFence = join(ledgerDirectory, `${digest(`${binding.caseId}\nBOOTSTRAP`)}.attempt.json`);
+  const actorFence = join(ledgerDirectory, `${actorKey}.actor-attempt.json`);
+  let retainedParents, retainedInputs;
+  let tail = Promise.resolve();
+  const serialize = work => {
+    const result = tail.then(work);
+    tail = result.catch(() => {});
+    return result;
+  };
+  const hold = async work => {
+    try { return await work(); }
+    catch (error) {
+      if (error.code === continuationHold) throw error;
+      const failure = new CaseError(continuationHold);
+      failure.cause = error; throw failure;
+    }
+  };
+  const privateDirectory = async path => {
+    const info = await lstat(path);
+    check(info.isDirectory() && !info.isSymbolicLink() && info.uid === process.getuid()
+      && (info.mode & 0o7777) === 0o700, continuationHold);
+    return info;
+  };
+  const preflight = async () => {
+    const parents = await ancestors(ledgerDirectory, true);
+    for (const path of inputPaths) parents.push(...await ancestors(dirname(path), false, true));
+    const aliases = new Map();
+    for (const item of parents) {
+      check(!aliases.has(item.identity) || aliases.get(item.identity) === item.path, continuationHold);
+      aliases.set(item.identity, item.path);
+    }
+    const identities = await Promise.all(inputPaths.map(inputIdentity));
+    check(new Set(identities).size === identities.length, 'CASE_INPUT_INODE_ALIAS');
+    check(!inputPaths.some(path => path === ledgerDirectory || path.startsWith(`${ledgerDirectory}/`)), 'CASE_PATH_ALIAS');
+    if (retainedParents) await unchanged(retainedParents);
+    if (retainedInputs) check(identities.every((identity, index) => identity === retainedInputs[index]), continuationHold);
+    else retainedInputs = identities;
+    retainedParents = [...new Map([...(retainedParents ?? []), ...parents].map(item => [item.path, item])).values()];
+    return parents;
+  };
+  const readInternal = async activeDirectory => {
+    await preflight();
+    try { await lstat(ledgerDirectory); } catch (error) { if (error.code === 'ENOENT') return []; throw error; }
+    const ledgerInfo = await privateDirectory(ledgerDirectory);
+    try { await lstat(campaignDirectory); }
+    catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+      // An old whole-stage reservation is never adopted by a new campaign.
+      await absent(caseFence); await absent(actorFence); return [];
+    }
+    await ancestors(campaignDirectory); const campaignInfo = await privateDirectory(campaignDirectory);
+    const descriptor = await continuationRead(descriptorPath);
+    check(descriptor.value.format === 'dao-budget-sc10-bootstrap-campaign-v1'
+      && descriptor.value.directoryIdentity === inode(campaignInfo)
+      && descriptor.value.ledgerIdentity === inode(ledgerInfo) && Array.isArray(descriptor.value.ledgerParents), continuationHold);
+    const ledgerParents = await ancestors(ledgerDirectory);
+    check(JSON.stringify(descriptor.value.ledgerParents) === JSON.stringify(ledgerParents), continuationHold);
+    continuationEqual(descriptor.value, binding, continuationBindingKeys);
+    check(Array.isArray(descriptor.value.fences) && descriptor.value.fences.length === 2, continuationHold);
+    for (const [index, path] of [caseFence, actorFence].entries()) {
+      const fence = await continuationRead(path, false), expected = descriptor.value.fences[index];
+      check(expected.path === path && expected.identity === fence.identity && expected.sha256 === fence.sha256, continuationHold);
+      continuationEqual(fence.value, binding, ['caseId', 'profileSha256', 'deployer', 'chainId', 'stage']);
+    }
+    const names = (await readdir(campaignDirectory)).sort();
+    check(names.includes('campaign.json') && names.every(name => name === 'campaign.json' || /^segment-\d{6}$/.test(name)), continuationHold);
+    let segments = names.filter(name => name !== 'campaign.json');
+    const history = [];
+    check(segments.length > 0, continuationHold);
+    if (activeDirectory !== undefined) {
+      check(join(campaignDirectory, segments.at(-1)) === activeDirectory, continuationHold);
+      segments = segments.slice(0, -1);
+    }
+    let prefix = 0;
+    for (const [ordinal, name] of segments.entries()) {
+      check(name === `segment-${String(ordinal).padStart(6, '0')}`, continuationHold);
+      const directory = join(campaignDirectory, name), info = await privateDirectory(directory);
+      const files = (await readdir(directory)).sort();
+      check(files.includes('claim.json') && files.includes('journal.json') && files.includes('seal.json')
+        && files.every(file => ['claim.json', 'journal.json', 'attempt.json', 'seal.json'].includes(file)), continuationHold);
+      const claimed = await continuationRead(join(directory, 'claim.json'));
+      const journal = await continuationRead(join(directory, 'journal.json'), false);
+      const sealed = await continuationRead(join(directory, 'seal.json'));
+      const claim = claimed.value, seal = sealed.value;
+      continuationEqual(claim, binding, continuationBindingKeys);
+      check(claim.format === 'dao-budget-sc10-bootstrap-segment-claim-v1' && claim.ordinal === ordinal
+        && claim.directoryIdentity === inode(info) && claim.fromPrefix === prefix
+        && claim.toPrefix === [5, 10, 15, 17].find(end => end > prefix)
+        && claim.historySha256 === continuationHistoryHash(history)
+        && continuationHash(claim.authoritySha256) && continuationHash(claim.prefixProofSha256), continuationHold);
+      continuationEqual(journal.value, binding, continuationBindingKeys);
+      continuationEqual(journal.value, claim, continuationClaimKeys);
+      check(journal.value.format === 'dao-budget-sc10-bootstrap-segment-journal-v1'
+        && journal.value.claimSha256 === claimed.sha256 && Array.isArray(journal.value.records)
+        && journal.value.records.length <= claim.toPrefix - claim.fromPrefix, continuationHold);
+      continuationEqual(seal, binding, continuationBindingKeys);
+      check(seal.format === 'dao-budget-sc10-bootstrap-segment-seal-v1' && seal.ordinal === ordinal
+        && seal.claimSha256 === claimed.sha256 && seal.journalSha256 === journal.sha256
+        && seal.claimIdentity === claimed.identity && seal.journalIdentity === journal.identity
+        && seal.directoryIdentity === inode(info), continuationHold);
+      if (seal.attemptSha256 !== null) {
+        const attempt = await continuationRead(join(directory, 'attempt.json'), false);
+        check(attempt.sha256 === seal.attemptSha256 && attempt.identity === seal.attemptIdentity, continuationHold);
+        continuationEqual(attempt.value, binding, ['caseId', 'profileSha256', 'stage']);
+      } else check(!files.includes('attempt.json'), continuationHold);
+      history.push({ claim, claimSha256: claimed.sha256, journalBytes: Buffer.from(journal.bytes), journalSha256: journal.sha256, seal });
+      prefix += journal.value.records.length;
+      // Unknown/unsigned tails may be retained for inspection, but never supply
+      // a predecessor for another segment.
+      if (ordinal < segments.length - 1) check(journal.value.records.every(record =>
+        ['SIGNED', 'SUBMITTED', 'CONFIRMED_K2'].includes(record.status) && typeof record.transactionHash === 'string'), continuationHold);
+    }
+    return history;
+  };
+  const claimInternal = async request => {
+    const parents = await preflight();
+    const history = await readInternal();
+    const previous = history.at(-1), priorJournal = previous && JSON.parse(previous.journalBytes);
+    const prefix = previous ? previous.claim.fromPrefix + priorJournal.records.length : 0;
+    check(Number.isSafeInteger(request.fromPrefix) && request.fromPrefix === prefix && prefix < 17
+      && request.toPrefix === [5, 10, 15, 17].find(end => end > prefix)
+      && request.historySha256 === continuationHistoryHash(history)
+      && continuationHash(request.authoritySha256) && continuationHash(request.prefixProofSha256), continuationHold);
+    if (previous) check(priorJournal.records.every(record => ['SIGNED', 'SUBMITTED', 'CONFIRMED_K2'].includes(record.status)
+      && typeof record.transactionHash === 'string' && /^0x[0-9a-fA-F]{64}$/.test(record.transactionHash)), continuationHold);
+    await unchanged(parents);
+    if (!history.length) {
+      await mkdir(ledgerDirectory, { recursive: true, mode: 0o700 });
+      await ancestors(ledgerDirectory);
+      const ledgerInfo = await privateDirectory(ledgerDirectory);
+      retainedParents.push({ path: ledgerDirectory, identity: inode(ledgerInfo) });
+      await mkdir(campaignDirectory, { mode: 0o700 }); // exclusive campaign ownership
+      await continuationSyncDirectory(ledgerDirectory);
+      const campaignInfo = await privateDirectory(campaignDirectory);
+      const legacy = await reservations({ ledgerDirectory, journalPath: join(campaignDirectory, 'legacy-unused-journal.json'),
+        inputPaths, caseId: binding.caseId, profileSha256: binding.profileSha256, stage: 'BOOTSTRAP', deployer: binding.deployer });
+      await legacy.reserveAttempt();
+      const fences = [];
+      for (const path of [caseFence, actorFence]) {
+        const file = await continuationRead(path, false);
+        fences.push({ path, identity: file.identity, sha256: file.sha256 });
+      }
+      await continuationCreate(descriptorPath, { format: 'dao-budget-sc10-bootstrap-campaign-v1',
+        ...binding, directoryIdentity: inode(campaignInfo), ledgerIdentity: inode(ledgerInfo),
+        ledgerParents: await ancestors(ledgerDirectory), fences });
+      await continuationSyncDirectory(dirname(ledgerDirectory));
+    }
+    const ordinal = history.length, directory = join(campaignDirectory, `segment-${String(ordinal).padStart(6, '0')}`);
+    await mkdir(directory, { mode: 0o700 }); // exclusive ordinal claim, including across processes
+    await continuationSyncDirectory(campaignDirectory);
+    const directoryIdentity = inode(await privateDirectory(directory));
+    const claimed = await continuationCreate(join(directory, 'claim.json'), {
+      format: 'dao-budget-sc10-bootstrap-segment-claim-v1', ...binding, ordinal, ...request, directoryIdentity });
+    const claimSha256 = claimed.sha256;
+    let sealed = false, previousAttempt = {}, persistAttemptFile, persistJournalFile;
+    let journalIdentity, attemptIdentity, journalSha256, attemptSha256;
+    const verifyLease = async () => {
+      check(!sealed, continuationHold);
+      await preflight(); await ancestors(directory);
+      check(inode(await privateDirectory(directory)) === directoryIdentity, continuationHold);
+      const retained = await continuationRead(join(directory, 'claim.json'));
+      check(retained.sha256 === claimSha256 && retained.identity === claimed.identity, continuationHold);
+      await absent(join(directory, 'seal.json'));
+      const retainedHistory = await readInternal(directory);
+      check(continuationHistoryHash(retainedHistory) === request.historySha256, continuationHold);
+      const descriptor = await continuationRead(descriptorPath);
+      continuationEqual(descriptor.value, binding, continuationBindingKeys);
+      for (const fence of descriptor.value.fences) {
+        const actual = await continuationRead(fence.path, false);
+        check(actual.identity === fence.identity && actual.sha256 === fence.sha256, continuationHold);
+      }
+    };
+    const persistAttempt = value => {
+      const snapshot = structuredClone(value);
+      return serialize(() => hold(async () => {
+        await verifyLease(); continuationEqual(snapshot, binding, ['caseId', 'profileSha256', 'stage']);
+        for (const [key, prior] of Object.entries(previousAttempt)) if (prior === true
+          && (key.endsWith('Attempted') || key.endsWith('CapabilityEntered')
+            || ['attemptPopulated', 'journalPopulated', 'signedIdentityPersisted'].includes(key)))
+          check(snapshot[key] === true, 'NONMONOTONIC_CASE_ATTEMPT');
+        if (!persistAttemptFile) persistAttemptFile = await guardedJournal(join(directory, 'attempt.json'));
+        else {
+          const prior = await continuationRead(join(directory, 'attempt.json'), false);
+          check(prior.identity === attemptIdentity && prior.sha256 === attemptSha256, continuationHold);
+        }
+        await persistAttemptFile(snapshot);
+        const actual = await continuationRead(join(directory, 'attempt.json'), false);
+        attemptIdentity = actual.identity; attemptSha256 = actual.sha256;
+        previousAttempt = snapshot;
+      }));
+    };
+    const persistJournal = value => {
+      const snapshot = structuredClone(value);
+      return serialize(() => hold(async () => {
+        await verifyLease(); continuationEqual(snapshot, binding, continuationBindingKeys);
+        continuationEqual(snapshot, claimed.value, continuationClaimKeys);
+        check(snapshot.format === 'dao-budget-sc10-bootstrap-segment-journal-v1' && snapshot.claimSha256 === claimSha256
+          && Array.isArray(snapshot.records) && snapshot.records.length <= request.toPrefix - request.fromPrefix, continuationHold);
+        if (!persistJournalFile) persistJournalFile = await guardedJournal(join(directory, 'journal.json'));
+        else {
+          const prior = await continuationRead(join(directory, 'journal.json'), false);
+          check(prior.identity === journalIdentity && prior.sha256 === journalSha256, continuationHold);
+        }
+        await persistJournalFile(snapshot);
+        const actual = await continuationRead(join(directory, 'journal.json'), false);
+        journalIdentity = actual.identity; journalSha256 = actual.sha256;
+      }));
+    };
+    const finish = () => serialize(() => hold(async () => {
+      await verifyLease();
+      const journal = await continuationRead(join(directory, 'journal.json'), false);
+      check(journal.identity === journalIdentity && journal.sha256 === journalSha256, continuationHold);
+      const attempt = persistAttemptFile ? await continuationRead(join(directory, 'attempt.json'), false) : null;
+      if (attempt) check(attempt.identity === attemptIdentity && attempt.sha256 === attemptSha256, continuationHold);
+      const seal = await continuationCreate(join(directory, 'seal.json'), {
+        format: 'dao-budget-sc10-bootstrap-segment-seal-v1', ...binding, ordinal, claimSha256,
+        journalSha256: journal.sha256, claimIdentity: claimed.identity, journalIdentity: journal.identity,
+        directoryIdentity, attemptSha256: attempt?.sha256 ?? null, attemptIdentity: attempt?.identity ?? null });
+      sealed = true;
+      return seal.value;
+    }));
+    return Object.freeze({ ordinal, claimSha256, persistAttempt, persistJournal, finish });
+  };
+  return Object.freeze({
+    readHistory: () => serialize(() => hold(readInternal)),
+    claim: value => {
+      const request = Object.fromEntries(['fromPrefix', 'toPrefix', 'historySha256', 'authoritySha256', 'prefixProofSha256'].map(key => [key, value[key]]));
+      return serialize(() => hold(() => claimInternal(request)));
+    },
+  });
+}
+
+/** Fixed production state; the output directory is deliberately not an input. */
+export function createBootstrapContinuationStore(options) {
+  check(options.ledgerDirectory === undefined || options.ledgerDirectory === CASE_ATTEMPT_LEDGER_DIRECTORY, 'FIXED_CASE_LEDGER_REQUIRED');
+  return bootstrapContinuationStore(options, CASE_ATTEMPT_LEDGER_DIRECTORY);
+}
+
+/** Synthetic fixture injection only, never a production CLI option. */
+export function createSyntheticBootstrapContinuationStore(options) {
+  return bootstrapContinuationStore(options, options.ledgerDirectory);
+}

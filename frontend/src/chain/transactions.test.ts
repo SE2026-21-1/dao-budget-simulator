@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { decodeFunctionData, encodeFunctionData, formatUnits, keccak256, toHex, type Address, type Hex, type TransactionReceipt } from "viem";
-import { buildProposal, governorAbi, originalActions, parseBUD, proposalIdForActions, proposalIdFromReceipt, transactionErrorMessage, treasuryAbi, UINT256_MAX, validateProposalForm, waitForReceipt } from "./transactions";
+import { buildProposal, governorAbi, originalActions, parseBUD, proposalIdForActions, proposalIdFromReceipt, transactionErrorMessage, treasuryAbi, UINT256_MAX, validateProposalFields, validateProposalForm, waitForReceipt } from "./transactions";
 import { formatBUD } from "../data/formatBUD";
 import sc01 from "../../../fixtures/sc01/disbursement-v1.json";
 import sc06 from "./sc06-v1.vectors.json";
@@ -10,6 +10,41 @@ const treasury = "0x1111111111111111111111111111111111111111";
 const recipient = "0x2222222222222222222222222222222222222222";
 const requestId = "0x0101010101010101010101010101010101010101010101010101010101010101";
 
+
+describe("proposal field validation", () => {
+  it("reports all field errors while preserving the first form error", () => {
+    const errors = validateProposalFields("", "", "", "0", treasury);
+    expect(errors).toEqual({
+      title: "Tiêu đề cần 5–120 ký tự.",
+      body: "Mô tả cần 20–2.000 ký tự.",
+      recipient: "Địa chỉ nhận không hợp lệ.",
+      amount: "Số BUD phải lớn hơn 0.",
+    });
+    expect(validateProposalForm("", "", "", "0", treasury)).toBe(errors.title);
+    expect(validateProposalForm("Valid title", "", "", "0", treasury)).toBe(errors.body);
+    expect(validateProposalForm("Valid title", "b".repeat(20), "", "0", treasury)).toBe(errors.recipient);
+    expect(validateProposalForm("Valid title", "b".repeat(20), recipient, "0", treasury)).toBe(errors.amount);
+  });
+
+  it("counts Unicode codepoints without trimming and retains amount precision", () => {
+    expect(validateProposalFields("😀".repeat(5), "😀".repeat(20), recipient, "0.000000000000000001", treasury))
+      .toEqual({ title: null, body: null, recipient: null, amount: null });
+    expect(validateProposalFields("😀".repeat(121), "😀".repeat(2001), recipient, "1", treasury))
+      .toMatchObject({ title: "Tiêu đề cần 5–120 ký tự.", body: "Mô tả cần 20–2.000 ký tự." });
+    expect(validateProposalFields("     ", " ".repeat(20), recipient, "1", treasury).title).toBeNull();
+  });
+
+  it("preserves checksum, forbidden recipient and parseBUD validation", () => {
+    for (const invalid of ["0x0000000000000000000000000000000000000000", treasury, "0x52908400098527886E0F7030069857D2E4169Ee7"]) {
+      expect(validateProposalFields("Valid title", "b".repeat(20), invalid, "1", treasury).recipient).toBe("Địa chỉ nhận không hợp lệ.");
+    }
+    for (const invalid of ["1e3", "1.0000000000000000001", formatUnits(UINT256_MAX + 1n, 18)]) {
+      let expected: string | null = null;
+      try { parseBUD(invalid); } catch (cause) { expected = (cause as Error).message; }
+      expect(validateProposalFields("Valid title", "b".repeat(20), recipient, invalid, treasury).amount).toBe(expected);
+    }
+  });
+});
 describe("proposal payload", () => {
   it("matches the SC01 calldata and exact description hash", () => {
     const payload = buildProposal("Demo chi ngan sach", "De xuat chi 1000 BUD cho hoat dong DAO.", recipient, "1000", requestId, treasury);

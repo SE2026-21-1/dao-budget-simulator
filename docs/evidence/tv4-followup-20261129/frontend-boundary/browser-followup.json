@@ -1,0 +1,26 @@
+{
+  "utc": "2026-11-29T12:25:34.393Z",
+  "source": "f6f3a6b0d77082973f2068405b7927cf882fb617",
+  "scope": "Actual Chromium UI, synthetic owned HTTP responses; no RPC/wallet/receiver",
+  "browser": "Chrome/157.0.8103.38",
+  "proposalId": "32591545501524741886300998079617704300347801580532258275547383289645120742286",
+  "rows": [
+    {
+      "scenario": "proposer-null",
+      "error": "Không tải được đề xuất.Proposal API sai cấu trúc.Thử lại",
+      "recovered": true
+    },
+    {
+      "scenario": "deadline-invalid",
+      "error": "Không tải được đề xuất.Proposal API sai cấu trúc.Thử lại",
+      "recovered": true
+    },
+    {
+      "scenario": "detail-operation",
+      "error": "Proposal API sai cấu trúc.",
+      "recovered": true
+    }
+  ],
+  "pageErrors": [],
+  "initialHarnessFailure": "Initial combined run timed out navigating literal /proposals/42, not actual fixture ID. Not-found UI was correct; raw failed run retained; no timeout/assertion/product relaxation."
+}

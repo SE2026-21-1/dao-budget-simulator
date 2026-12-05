@@ -1,0 +1,22 @@
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+const out='/tmp/tv3-redesign-state-pages';fs.mkdirSync(out,{recursive:true});
+for(const version of ['before','after']) {
+ const root=version==='before'?'/tmp/tv3-review-20261129/source':'/tmp/dao-tv3-explorer';
+ const require=createRequire(root+'/frontend/package.json');
+ const React=require('react'), {renderToStaticMarkup}=require('react-dom/server'), {MemoryRouter}=require('react-router');
+ globalThis.React=React; // The isolated tsx loader uses classic JSX for these source imports.
+ const {default:FixtureLoadState}=await import(pathToFileURL(root+'/frontend/src/components/FixtureLoadState.tsx').href);
+ const {default:SnapshotInfo}=await import(pathToFileURL(root+'/frontend/src/components/SnapshotInfo.tsx').href);
+ const context=JSON.parse(fs.readFileSync(root+'/fixtures/api/proposals-page-1.json','utf8')).context;
+ const dist=version==='before'?'/tmp/tv3-redesign-baseline-dist':root+'/frontend/dist';
+ const css=fs.readFileSync(dist+'/index.html','utf8').match(/href="([^"]+\.css)"/)[1];
+ const origin=version==='before'?'http://127.0.0.1:4181':'http://127.0.0.1:4182';
+ for(const state of ['loading','error','metadata']) {
+  const content=state==='metadata'?React.createElement(SnapshotInfo,{context}):React.createElement(FixtureLoadState,{status:state,message:state==='error'?'Lỗi tải dữ liệu mô phỏng để kiểm tra giao diện.':undefined});
+  const body=renderToStaticMarkup(React.createElement(MemoryRouter,null,React.createElement('main',{className:'editorial-main-content'},React.createElement('h1',null,'UI review · Offline component fixture'),React.createElement('p',{className:'notice'},'Fixture presentation only — không phải sự kiện lỗi hoặc dữ liệu blockchain thực. Không có ví, RPC, polling hay retry transport.'),content)));
+  fs.writeFileSync(`${out}/${version}-${state}.html`,`<!doctype html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TV3 ${version} ${state} fixture</title><link rel="stylesheet" href="${origin}${css}"></head><body>${body}</body></html>`);
+ }
+}
+console.log('Generated before/after snapshots of actual loading/error/metadata components with explicitly labeled offline props.');

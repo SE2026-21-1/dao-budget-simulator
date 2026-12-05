@@ -26,7 +26,14 @@ export interface Proposal {
   values?: string[];
   calldatas?: string[];
   votes?: { against: string; for: string; abstain: string; quorum: string | null };
-  operation?: { eta: string; status: string } | null;
+  operation?: {
+    operationId: string;
+    queuedAt: string;
+    eta: string;
+    status: "Waiting" | "Ready" | "Done" | "Canceled";
+    predecessor: string;
+    salt: string;
+  } | null;
   transactions?: { created: string | null; queued: string | null; executed: string | null; canceled: string | null };
 }
 

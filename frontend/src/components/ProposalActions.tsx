@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { parseAbi, type Address } from "viem";
 import { deployment } from "../chain/config";
-import { useWallet, pastVotingPower, publicClient, formatGOV, walletSession } from "../chain/wallet";
+import { useWallet, pastVotingPower, publicClient, walletSession } from "../chain/wallet";
+import TokenAmount from "./TokenAmount";
 import { assertWritable, governorAbi, sendGovernor, treasuryAbi } from "../chain/transactions";
 import { preflightGovernanceAction, verifyGovernanceOutcome, type GovernanceAction, type GovernanceReads } from "../chain/governanceActions";
 import { useTransaction } from "../chain/useTransaction";
@@ -61,20 +62,24 @@ export default function ProposalActions({ proposal, context, snapshotSignal, onC
     }, onConfirmed, (receipt) => verifyGovernanceOutcome(kind, proposal, account, selectedSupport, deployment!, reads, receipt));
   };
 
-  return <div className="proposal-actions">
-    <h3>Thao tác quản trị</h3>
-    <p className="muted">Quyền biểu quyết của ví tại snapshot: {formatGOV(snapshotPower)}{hasVoted === true ? " · Đã bỏ phiếu" : ""}</p>
+  return <div className="proposal-actions proposal-action-card">
+    <h2>Thao tác quản trị</h2>
+    <p className="muted">Quyền biểu quyết của ví tại snapshot: {snapshotPower !== null ? <TokenAmount rawAmount={snapshotPower} symbol="GOV" /> : "—"}{hasVoted === true ? " · Đã bỏ phiếu" : ""}</p>
     {readError && <p className="wallet-error" role="alert">{readError}</p>}
     {(snapshotSignal.aborted || context.sync?.status === "not_ready") && <p className="wallet-error" role="alert">Snapshot không còn dùng để ký giao dịch hoặc API chưa sẵn sàng. Receipt/hash vẫn được giữ; tải snapshot canonical mới để thao tác tiếp.</p>}
     {!writable && <p className="notice">Cần dữ liệu chain, deployment thật và ví đúng mạng để thao tác. Fixture không thể gửi giao dịch.</p>}
     {proposal.state === "Active" && <div className="action-row">
-      <label className="field-label" htmlFor="vote-support">Lựa chọn phiếu</label>
-      <select id="vote-support" className="field-control" value={support} onChange={(event) => setSupport(event.target.value)}><option value="1">For</option><option value="0">Against</option><option value="2">Abstain</option></select>
-      <button className="button-primary" type="button" disabled={!writable || hasVoted !== false || snapshotPower === null || snapshotPower === 0n || transaction.busy} onClick={() => void act("vote")}>Bỏ phiếu</button>
+      <fieldset className="proposal-vote-choices">
+        <legend>Lựa chọn phiếu</legend>
+        <label><input type="radio" name="vote-support" value="1" checked={support === "1"} onChange={(event) => setSupport(event.target.value)} />Tán thành</label>
+        <label><input type="radio" name="vote-support" value="0" checked={support === "0"} onChange={(event) => setSupport(event.target.value)} />Phản đối</label>
+        <label><input type="radio" name="vote-support" value="2" checked={support === "2"} onChange={(event) => setSupport(event.target.value)} />Phiếu trắng</label>
+      </fieldset>
+      <button className="button-primary" type="button" disabled={!writable || hasVoted !== false || snapshotPower === null || snapshotPower === 0n || transaction.busy} onClick={() => void act("vote")}>Xác nhận bỏ phiếu</button>
     </div>}
     {proposal.state === "Pending" && <button className="button-secondary" type="button" disabled={!writable || transaction.busy || proposal.proposer.toLowerCase() !== wallet.account?.toLowerCase()} onClick={() => void act("cancel")}>Hủy đề xuất</button>}
-    {proposal.state === "Succeeded" && <button className="button-primary" type="button" disabled={!writable || transaction.busy} onClick={() => void act("queue")}>Queue</button>}
-    {proposal.state === "Queued" && <button className="button-primary" type="button" disabled={!writable || transaction.busy || proposal.operation?.status !== "Ready"} onClick={() => void act("execute")}>Execute</button>}
+    {proposal.state === "Succeeded" && <button className="button-primary" type="button" disabled={!writable || transaction.busy} onClick={() => void act("queue")}>Xếp hàng</button>}
+    {proposal.state === "Queued" && <button className="button-primary" type="button" disabled={!writable || transaction.busy || proposal.operation?.status !== "Ready"} onClick={() => void act("execute")}>Thực thi</button>}
     <TransactionStatus {...transaction} />
     <p className="notice">Sau receipt, giao diện tải snapshot mới nhất đã xuất bản. Nếu indexer chưa bắt kịp, bấm Tải dữ liệu mới nhất sau khi index.</p>
   </div>;

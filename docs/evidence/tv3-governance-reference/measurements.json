@@ -1,0 +1,1925 @@
+{
+  "startingSHA": "1d4e078a6f2641f73380465459037b69677329b0",
+  "referenceSHA": "914db73047d7deacd32399d04b7ed798e6e2e0b4",
+  "browserVersion": "Chrome/157.0.8103.78",
+  "fonts": {
+    "fonts": [
+      {
+        "familyName": "Inter Variable",
+        "postScriptName": "InterVariable",
+        "isCustomFont": true,
+        "glyphCount": 12
+      }
+    ]
+  },
+  "checks": {
+    "fullFrontend": {
+      "passed": 456,
+      "skipped": 1,
+      "reason": "BE05 live test requires external API/chain/deployment/RPC environment"
+    },
+    "lint": {
+      "errors": 0,
+      "preExistingWarnings": 8,
+      "file": "frontend/src/chain/wallet.tsx"
+    },
+    "typecheck": "passed",
+    "productionBuild": "passed"
+  },
+  "fixtureCases": [
+    {
+      "state": "fixture-disconnected",
+      "width": 1366,
+      "height": 768,
+      "screenshot": "docs/evidence/tv3-governance-reference/governance-disconnected-1366x768.png",
+      "clientWidth": 1351,
+      "scrollWidth": 1351,
+      "shellWidth": 1295,
+      "cards": [
+        {
+          "width": 1295,
+          "height": 401.03125
+        },
+        {
+          "width": 1295,
+          "height": 543.578125
+        },
+        {
+          "width": 1295,
+          "height": 256.375
+        },
+        {
+          "width": 1295,
+          "height": 178
+        }
+      ],
+      "gaps": [
+        20,
+        20,
+        20
+      ],
+      "ruleColumns": "407.656px 407.672px 407.656px",
+      "contractColumns": "408.328px 408.328px 408.344px",
+      "metricCount": 0,
+      "sidebarCount": 0,
+      "source": "Dữ liệu mô phỏng · Block #9000 · Revision fixture-v2Block hash: 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7Chain ID: 31337 · Deployment ID: synthetic-local-v1 · Clock: mode=timestampTải dữ liệu mới nhất",
+      "overflowingControls": []
+    },
+    {
+      "state": "fixture-disconnected",
+      "width": 1440,
+      "height": 900,
+      "screenshot": "docs/evidence/tv3-governance-reference/governance-disconnected-1440x900.png",
+      "clientWidth": 1425,
+      "scrollWidth": 1425,
+      "shellWidth": 1345,
+      "cards": [
+        {
+          "width": 1345,
+          "height": 401.03125
+        },
+        {
+          "width": 1345,
+          "height": 543.578125
+        },
+        {
+          "width": 1345,
+          "height": 237.53125
+        },
+        {
+          "width": 1345,
+          "height": 178
+        }
+      ],
+      "gaps": [
+        20,
+        20,
+        20
+      ],
+      "ruleColumns": "424.328px 424.328px 424.344px",
+      "contractColumns": "425px 425px 425px",
+      "metricCount": 0,
+      "sidebarCount": 0,
+      "source": "Dữ liệu mô phỏng · Block #9000 · Revision fixture-v2Block hash: 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7Chain ID: 31337 · Deployment ID: synthetic-local-v1 · Clock: mode=timestampTải dữ liệu mới nhất",
+      "overflowingControls": []
+    },
+    {
+      "state": "fixture-disconnected",
+      "width": 1650,
+      "height": 928,
+      "screenshot": "docs/evidence/tv3-governance-reference/governance-disconnected-1650x928.png",
+      "clientWidth": 1635,
+      "scrollWidth": 1635,
+      "shellWidth": 1530,
+      "cards": [
+        {
+          "width": 1530,
+          "height": 401.03125
+        },
+        {
+          "width": 1530,
+          "height": 524.734375
+        },
+        {
+          "width": 1530,
+          "height": 237.53125
+        },
+        {
+          "width": 1530,
+          "height": 178
+        }
+      ],
+      "gaps": [
+        20,
+        20,
+        20
+      ],
+      "ruleColumns": "486px 486px 486px",
+      "contractColumns": "486.656px 486.672px 486.656px",
+      "metricCount": 0,
+      "sidebarCount": 0,
+      "source": "Dữ liệu mô phỏng · Block #9000 · Revision fixture-v2Block hash: 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7Chain ID: 31337 · Deployment ID: synthetic-local-v1 · Clock: mode=timestampTải dữ liệu mới nhất",
+      "overflowingControls": []
+    },
+    {
+      "state": "fixture-disconnected",
+      "width": 1920,
+      "height": 1080,
+      "screenshot": "docs/evidence/tv3-governance-reference/governance-disconnected-1920x1080.png",
+      "clientWidth": 1905,
+      "scrollWidth": 1905,
+      "shellWidth": 1530,
+      "cards": [
+        {
+          "width": 1530,
+          "height": 401.03125
+        },
+        {
+          "width": 1530,
+          "height": 524.734375
+        },
+        {
+          "width": 1530,
+          "height": 237.53125
+        },
+        {
+          "width": 1530,
+          "height": 178
+        }
+      ],
+      "gaps": [
+        20,
+        20,
+        20
+      ],
+      "ruleColumns": "486px 486px 486px",
+      "contractColumns": "486.656px 486.672px 486.656px",
+      "metricCount": 0,
+      "sidebarCount": 0,
+      "source": "Dữ liệu mô phỏng · Block #9000 · Revision fixture-v2Block hash: 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7Chain ID: 31337 · Deployment ID: synthetic-local-v1 · Clock: mode=timestampTải dữ liệu mới nhất",
+      "overflowingControls": []
+    },
+    {
+      "state": "fixture-disconnected",
+      "width": 1024,
+      "height": 768,
+      "screenshot": "docs/evidence/tv3-governance-reference/governance-disconnected-1024x768.png",
+      "clientWidth": 1009,
+      "scrollWidth": 1009,
+      "shellWidth": 953,
+      "cards": [
+        {
+          "width": 953,
+          "height": 419.875
+        },
+        {
+          "width": 953,
+          "height": 543.578125
+        },
+        {
+          "width": 953,
+          "height": 256.375
+        },
+        {
+          "width": 953,
+          "height": 178
+        }
+      ],
+      "gaps": [
+        20,
+        20,
+        20
+      ],
+      "ruleColumns": "293.656px 293.672px 293.656px",
+      "contractColumns": "294.328px 294.328px 294.344px",
+      "metricCount": 0,
+      "sidebarCount": 0,
+      "source": "Dữ liệu mô phỏng · Block #9000 · Revision fixture-v2Block hash: 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7Chain ID: 31337 · Deployment ID: synthetic-local-v1 · Clock: mode=timestampTải dữ liệu mới nhất",
+      "overflowingControls": []
+    },
+    {
+      "state": "fixture-disconnected",
+      "width": 390,
+      "height": 844,
+      "screenshot": "docs/evidence/tv3-governance-reference/governance-disconnected-390x844.png",
+      "clientWidth": 390,
+      "scrollWidth": 390,
+      "shellWidth": 362,
+      "cards": [
+        {
+          "width": 362,
+          "height": 441.875
+        },
+        {
+          "width": 362,
+          "height": 819.171875
+        },
+        {
+          "width": 362,
+          "height": 345.09375
+        },
+        {
+          "width": 362,
+          "height": 396
+        }
+      ],
+      "gaps": [
+        20,
+        20,
+        20
+      ],
+      "ruleColumns": "158.5px 158.5px",
+      "contractColumns": "330px",
+      "metricCount": 0,
+      "sidebarCount": 0,
+      "source": "Dữ liệu mô phỏng · Block #9000 · Revision fixture-v2Block hash: 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7Chain ID: 31337 · Deployment ID: synthetic-local-v1 · Clock: mode=timestampTải dữ liệu mới nhất",
+      "overflowingControls": []
+    }
+  ],
+  "mockCases": [
+    {
+      "state": "mock-self",
+      "width": 1366,
+      "height": 768,
+      "screenshot": "docs/evidence/tv3-governance-reference/governance-mock-self-1366x768.png",
+      "clientWidth": 1351,
+      "scrollWidth": 1351,
+      "shellWidth": 1295,
+      "cards": [
+        {
+          "width": 1295,
+          "height": 609.21875
+        },
+        {
+          "width": 1295,
+          "height": 560.96875
+        },
+        {
+          "width": 1295,
+          "height": 256.375
+        },
+        {
+          "width": 1295,
+          "height": 178
+        }
+      ],
+      "gaps": [
+        20,
+        20,
+        20
+      ],
+      "metricWidths": [
+        617.5,
+        617.5
+      ],
+      "metricHeights": [
+        166.9375,
+        166.9375
+      ],
+      "ruleColumns": "407.656px 407.672px 407.656px",
+      "contractColumns": "408.328px 408.328px 408.344px",
+      "metricCount": 2,
+      "sidebarCount": 0,
+      "provider": "Mock Wallet A",
+      "network": "Đã kết nối · Đúng mạngMock local governance · Chain ID: 31337",
+      "delegate": "Ủy quyền biểu quyếtĐã tự ủy quyền cho chính tài khoản này.Đã kích hoạt",
+      "source": "API · Block #9000 · Revision mock-governance-v1Block hash: 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7Chain ID: 31337 · Deployment ID: mock-governance-visual · Clock: mode=timestampĐồng bộ lúc tải: syncedTải dữ liệu mới nhất",
+      "providerRequests": [
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_accounts"
+        },
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_chainId"
+        }
+      ],
+      "subscriptions": [
+        {
+          "name": "Mock Wallet A",
+          "counts": {
+            "accountsChanged": 1,
+            "chainChanged": 1,
+            "disconnect": 1
+          }
+        },
+        {
+          "name": "Mock Wallet B",
+          "counts": {}
+        }
+      ],
+      "networkBadge": {
+        "text": "Mock local governance",
+        "width": 90,
+        "whiteSpace": "normal"
+      },
+      "overflowingControls": []
+    },
+    {
+      "state": "mock-self",
+      "width": 1440,
+      "height": 900,
+      "screenshot": "docs/evidence/tv3-governance-reference/governance-mock-self-1440x900.png",
+      "clientWidth": 1425,
+      "scrollWidth": 1425,
+      "shellWidth": 1345,
+      "cards": [
+        {
+          "width": 1345,
+          "height": 609.21875
+        },
+        {
+          "width": 1345,
+          "height": 560.96875
+        },
+        {
+          "width": 1345,
+          "height": 237.53125
+        },
+        {
+          "width": 1345,
+          "height": 178
+        }
+      ],
+      "gaps": [
+        20,
+        20,
+        20
+      ],
+      "metricWidths": [
+        642.5,
+        642.5
+      ],
+      "metricHeights": [
+        166.9375,
+        166.9375
+      ],
+      "ruleColumns": "424.328px 424.328px 424.344px",
+      "contractColumns": "425px 425px 425px",
+      "metricCount": 2,
+      "sidebarCount": 0,
+      "provider": "Mock Wallet A",
+      "network": "Đã kết nối · Đúng mạngMock local governance · Chain ID: 31337",
+      "delegate": "Ủy quyền biểu quyếtĐã tự ủy quyền cho chính tài khoản này.Đã kích hoạt",
+      "source": "API · Block #9000 · Revision mock-governance-v1Block hash: 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7Chain ID: 31337 · Deployment ID: mock-governance-visual · Clock: mode=timestampĐồng bộ lúc tải: syncedTải dữ liệu mới nhất",
+      "providerRequests": [
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_accounts"
+        },
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_chainId"
+        }
+      ],
+      "subscriptions": [
+        {
+          "name": "Mock Wallet A",
+          "counts": {
+            "accountsChanged": 1,
+            "chainChanged": 1,
+            "disconnect": 1
+          }
+        },
+        {
+          "name": "Mock Wallet B",
+          "counts": {}
+        }
+      ],
+      "networkBadge": {
+        "text": "Mock local governance",
+        "width": 90,
+        "whiteSpace": "normal"
+      },
+      "overflowingControls": []
+    },
+    {
+      "state": "mock-self",
+      "width": 1650,
+      "height": 928,
+      "screenshot": "docs/evidence/tv3-governance-reference/governance-mock-self-1650x928.png",
+      "clientWidth": 1635,
+      "scrollWidth": 1635,
+      "shellWidth": 1530,
+      "cards": [
+        {
+          "width": 1530,
+          "height": 609.21875
+        },
+        {
+          "width": 1530,
+          "height": 542.125
+        },
+        {
+          "width": 1530,
+          "height": 237.53125
+        },
+        {
+          "width": 1530,
+          "height": 178
+        }
+      ],
+      "gaps": [
+        20,
+        20,
+        20
+      ],
+      "metricWidths": [
+        735,
+        735
+      ],
+      "metricHeights": [
+        166.9375,
+        166.9375
+      ],
+      "ruleColumns": "486px 486px 486px",
+      "contractColumns": "486.656px 486.672px 486.656px",
+      "metricCount": 2,
+      "sidebarCount": 0,
+      "provider": "Mock Wallet A",
+      "network": "Đã kết nối · Đúng mạngMock local governance · Chain ID: 31337",
+      "delegate": "Ủy quyền biểu quyếtĐã tự ủy quyền cho chính tài khoản này.Đã kích hoạt",
+      "source": "API · Block #9000 · Revision mock-governance-v1Block hash: 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7Chain ID: 31337 · Deployment ID: mock-governance-visual · Clock: mode=timestampĐồng bộ lúc tải: syncedTải dữ liệu mới nhất",
+      "providerRequests": [
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_accounts"
+        },
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_chainId"
+        }
+      ],
+      "subscriptions": [
+        {
+          "name": "Mock Wallet A",
+          "counts": {
+            "accountsChanged": 1,
+            "chainChanged": 1,
+            "disconnect": 1
+          }
+        },
+        {
+          "name": "Mock Wallet B",
+          "counts": {}
+        }
+      ],
+      "networkBadge": {
+        "text": "Mock local governance",
+        "width": 90,
+        "whiteSpace": "normal"
+      },
+      "overflowingControls": []
+    },
+    {
+      "state": "mock-self",
+      "width": 1920,
+      "height": 1080,
+      "screenshot": "docs/evidence/tv3-governance-reference/governance-mock-self-1920x1080.png",
+      "clientWidth": 1905,
+      "scrollWidth": 1905,
+      "shellWidth": 1530,
+      "cards": [
+        {
+          "width": 1530,
+          "height": 609.21875
+        },
+        {
+          "width": 1530,
+          "height": 542.125
+        },
+        {
+          "width": 1530,
+          "height": 237.53125
+        },
+        {
+          "width": 1530,
+          "height": 178
+        }
+      ],
+      "gaps": [
+        20,
+        20,
+        20
+      ],
+      "metricWidths": [
+        735,
+        735
+      ],
+      "metricHeights": [
+        166.9375,
+        166.9375
+      ],
+      "ruleColumns": "486px 486px 486px",
+      "contractColumns": "486.656px 486.672px 486.656px",
+      "metricCount": 2,
+      "sidebarCount": 0,
+      "provider": "Mock Wallet A",
+      "network": "Đã kết nối · Đúng mạngMock local governance · Chain ID: 31337",
+      "delegate": "Ủy quyền biểu quyếtĐã tự ủy quyền cho chính tài khoản này.Đã kích hoạt",
+      "source": "API · Block #9000 · Revision mock-governance-v1Block hash: 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7Chain ID: 31337 · Deployment ID: mock-governance-visual · Clock: mode=timestampĐồng bộ lúc tải: syncedTải dữ liệu mới nhất",
+      "providerRequests": [
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_accounts"
+        },
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_chainId"
+        }
+      ],
+      "subscriptions": [
+        {
+          "name": "Mock Wallet A",
+          "counts": {
+            "accountsChanged": 1,
+            "chainChanged": 1,
+            "disconnect": 1
+          }
+        },
+        {
+          "name": "Mock Wallet B",
+          "counts": {}
+        }
+      ],
+      "networkBadge": {
+        "text": "Mock local governance",
+        "width": 90,
+        "whiteSpace": "normal"
+      },
+      "overflowingControls": []
+    },
+    {
+      "state": "mock-self",
+      "width": 1024,
+      "height": 768,
+      "screenshot": "docs/evidence/tv3-governance-reference/governance-mock-self-1024x768.png",
+      "clientWidth": 1009,
+      "scrollWidth": 1009,
+      "shellWidth": 953,
+      "cards": [
+        {
+          "width": 953,
+          "height": 628.0625
+        },
+        {
+          "width": 953,
+          "height": 560.96875
+        },
+        {
+          "width": 953,
+          "height": 256.375
+        },
+        {
+          "width": 953,
+          "height": 178
+        }
+      ],
+      "gaps": [
+        20,
+        20,
+        20
+      ],
+      "metricWidths": [
+        446.5,
+        446.5
+      ],
+      "metricHeights": [
+        166.9375,
+        166.9375
+      ],
+      "ruleColumns": "293.656px 293.672px 293.656px",
+      "contractColumns": "294.328px 294.328px 294.344px",
+      "metricCount": 2,
+      "sidebarCount": 0,
+      "provider": "Mock Wallet A",
+      "network": "Đã kết nối · Đúng mạngMock local governance · Chain ID: 31337",
+      "delegate": "Ủy quyền biểu quyếtĐã tự ủy quyền cho chính tài khoản này.Đã kích hoạt",
+      "source": "API · Block #9000 · Revision mock-governance-v1Block hash: 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7Chain ID: 31337 · Deployment ID: mock-governance-visual · Clock: mode=timestampĐồng bộ lúc tải: syncedTải dữ liệu mới nhất",
+      "providerRequests": [
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_accounts"
+        },
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_chainId"
+        }
+      ],
+      "subscriptions": [
+        {
+          "name": "Mock Wallet A",
+          "counts": {
+            "accountsChanged": 1,
+            "chainChanged": 1,
+            "disconnect": 1
+          }
+        },
+        {
+          "name": "Mock Wallet B",
+          "counts": {}
+        }
+      ],
+      "networkBadge": {
+        "text": "Mock local governance",
+        "width": 90,
+        "whiteSpace": "normal"
+      },
+      "overflowingControls": []
+    },
+    {
+      "state": "mock-self",
+      "width": 390,
+      "height": 844,
+      "screenshot": "docs/evidence/tv3-governance-reference/governance-mock-self-390x844.png",
+      "clientWidth": 390,
+      "scrollWidth": 390,
+      "shellWidth": 362,
+      "cards": [
+        {
+          "width": 362,
+          "height": 797.734375
+        },
+        {
+          "width": 362,
+          "height": 836.5625
+        },
+        {
+          "width": 362,
+          "height": 345.09375
+        },
+        {
+          "width": 362,
+          "height": 396
+        }
+      ],
+      "gaps": [
+        20,
+        20,
+        20
+      ],
+      "metricWidths": [
+        160.5,
+        160.5
+      ],
+      "metricHeights": [
+        192.53125,
+        192.53125
+      ],
+      "ruleColumns": "158.5px 158.5px",
+      "contractColumns": "330px",
+      "metricCount": 2,
+      "sidebarCount": 0,
+      "provider": "Mock Wallet A",
+      "network": "Đã kết nối · Đúng mạngMock local governance · Chain ID: 31337",
+      "delegate": "Ủy quyền biểu quyếtĐã tự ủy quyền cho chính tài khoản này.Đã kích hoạt",
+      "source": "API · Block #9000 · Revision mock-governance-v1Block hash: 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7Chain ID: 31337 · Deployment ID: mock-governance-visual · Clock: mode=timestampĐồng bộ lúc tải: syncedTải dữ liệu mới nhất",
+      "providerRequests": [
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_accounts"
+        },
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_chainId"
+        }
+      ],
+      "subscriptions": [
+        {
+          "name": "Mock Wallet A",
+          "counts": {
+            "accountsChanged": 1,
+            "chainChanged": 1,
+            "disconnect": 1
+          }
+        },
+        {
+          "name": "Mock Wallet B",
+          "counts": {}
+        }
+      ],
+      "networkBadge": {
+        "text": "Mock local governance",
+        "width": 0,
+        "whiteSpace": "normal"
+      },
+      "overflowingControls": []
+    },
+    {
+      "state": "mock-none",
+      "width": 1366,
+      "height": 768,
+      "screenshot": "docs/evidence/tv3-governance-reference/governance-mock-none-1366x768.png",
+      "clientWidth": 1351,
+      "scrollWidth": 1351,
+      "shellWidth": 1295,
+      "cards": [
+        {
+          "width": 1295,
+          "height": 609.21875
+        },
+        {
+          "width": 1295,
+          "height": 560.96875
+        },
+        {
+          "width": 1295,
+          "height": 256.375
+        },
+        {
+          "width": 1295,
+          "height": 178
+        }
+      ],
+      "gaps": [
+        20,
+        20,
+        20
+      ],
+      "metricWidths": [
+        617.5,
+        617.5
+      ],
+      "metricHeights": [
+        166.9375,
+        166.9375
+      ],
+      "ruleColumns": "407.656px 407.672px 407.656px",
+      "contractColumns": "408.328px 408.328px 408.344px",
+      "metricCount": 2,
+      "sidebarCount": 0,
+      "provider": "Mock Wallet A",
+      "network": "Đã kết nối · Đúng mạngMock local governance · Chain ID: 31337",
+      "delegate": "Ủy quyền biểu quyếtChưa ủy quyền. Tự ủy quyền GOV để kích hoạt quyền biểu quyết.Kích hoạt quyền biểu quyết",
+      "source": "API · Block #9000 · Revision mock-governance-v1Block hash: 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7Chain ID: 31337 · Deployment ID: mock-governance-visual · Clock: mode=timestampĐồng bộ lúc tải: syncedTải dữ liệu mới nhất",
+      "providerRequests": [
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_accounts"
+        },
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_chainId"
+        }
+      ],
+      "subscriptions": [
+        {
+          "name": "Mock Wallet A",
+          "counts": {
+            "accountsChanged": 1,
+            "chainChanged": 1,
+            "disconnect": 1
+          }
+        },
+        {
+          "name": "Mock Wallet B",
+          "counts": {}
+        }
+      ],
+      "networkBadge": {
+        "text": "Mock local governance",
+        "width": 90,
+        "whiteSpace": "normal"
+      },
+      "overflowingControls": []
+    },
+    {
+      "state": "mock-none",
+      "width": 1440,
+      "height": 900,
+      "screenshot": "docs/evidence/tv3-governance-reference/governance-mock-none-1440x900.png",
+      "clientWidth": 1425,
+      "scrollWidth": 1425,
+      "shellWidth": 1345,
+      "cards": [
+        {
+          "width": 1345,
+          "height": 609.21875
+        },
+        {
+          "width": 1345,
+          "height": 560.96875
+        },
+        {
+          "width": 1345,
+          "height": 237.53125
+        },
+        {
+          "width": 1345,
+          "height": 178
+        }
+      ],
+      "gaps": [
+        20,
+        20,
+        20
+      ],
+      "metricWidths": [
+        642.5,
+        642.5
+      ],
+      "metricHeights": [
+        166.9375,
+        166.9375
+      ],
+      "ruleColumns": "424.328px 424.328px 424.344px",
+      "contractColumns": "425px 425px 425px",
+      "metricCount": 2,
+      "sidebarCount": 0,
+      "provider": "Mock Wallet A",
+      "network": "Đã kết nối · Đúng mạngMock local governance · Chain ID: 31337",
+      "delegate": "Ủy quyền biểu quyếtChưa ủy quyền. Tự ủy quyền GOV để kích hoạt quyền biểu quyết.Kích hoạt quyền biểu quyết",
+      "source": "API · Block #9000 · Revision mock-governance-v1Block hash: 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7Chain ID: 31337 · Deployment ID: mock-governance-visual · Clock: mode=timestampĐồng bộ lúc tải: syncedTải dữ liệu mới nhất",
+      "providerRequests": [
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_accounts"
+        },
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_chainId"
+        }
+      ],
+      "subscriptions": [
+        {
+          "name": "Mock Wallet A",
+          "counts": {
+            "accountsChanged": 1,
+            "chainChanged": 1,
+            "disconnect": 1
+          }
+        },
+        {
+          "name": "Mock Wallet B",
+          "counts": {}
+        }
+      ],
+      "networkBadge": {
+        "text": "Mock local governance",
+        "width": 90,
+        "whiteSpace": "normal"
+      },
+      "overflowingControls": []
+    },
+    {
+      "state": "mock-none",
+      "width": 1650,
+      "height": 928,
+      "screenshot": "docs/evidence/tv3-governance-reference/governance-mock-none-1650x928.png",
+      "clientWidth": 1635,
+      "scrollWidth": 1635,
+      "shellWidth": 1530,
+      "cards": [
+        {
+          "width": 1530,
+          "height": 609.21875
+        },
+        {
+          "width": 1530,
+          "height": 542.125
+        },
+        {
+          "width": 1530,
+          "height": 237.53125
+        },
+        {
+          "width": 1530,
+          "height": 178
+        }
+      ],
+      "gaps": [
+        20,
+        20,
+        20
+      ],
+      "metricWidths": [
+        735,
+        735
+      ],
+      "metricHeights": [
+        166.9375,
+        166.9375
+      ],
+      "ruleColumns": "486px 486px 486px",
+      "contractColumns": "486.656px 486.672px 486.656px",
+      "metricCount": 2,
+      "sidebarCount": 0,
+      "provider": "Mock Wallet A",
+      "network": "Đã kết nối · Đúng mạngMock local governance · Chain ID: 31337",
+      "delegate": "Ủy quyền biểu quyếtChưa ủy quyền. Tự ủy quyền GOV để kích hoạt quyền biểu quyết.Kích hoạt quyền biểu quyết",
+      "source": "API · Block #9000 · Revision mock-governance-v1Block hash: 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7Chain ID: 31337 · Deployment ID: mock-governance-visual · Clock: mode=timestampĐồng bộ lúc tải: syncedTải dữ liệu mới nhất",
+      "providerRequests": [
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_accounts"
+        },
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_chainId"
+        }
+      ],
+      "subscriptions": [
+        {
+          "name": "Mock Wallet A",
+          "counts": {
+            "accountsChanged": 1,
+            "chainChanged": 1,
+            "disconnect": 1
+          }
+        },
+        {
+          "name": "Mock Wallet B",
+          "counts": {}
+        }
+      ],
+      "networkBadge": {
+        "text": "Mock local governance",
+        "width": 90,
+        "whiteSpace": "normal"
+      },
+      "overflowingControls": []
+    },
+    {
+      "state": "mock-none",
+      "width": 1920,
+      "height": 1080,
+      "screenshot": "docs/evidence/tv3-governance-reference/governance-mock-none-1920x1080.png",
+      "clientWidth": 1905,
+      "scrollWidth": 1905,
+      "shellWidth": 1530,
+      "cards": [
+        {
+          "width": 1530,
+          "height": 609.21875
+        },
+        {
+          "width": 1530,
+          "height": 542.125
+        },
+        {
+          "width": 1530,
+          "height": 237.53125
+        },
+        {
+          "width": 1530,
+          "height": 178
+        }
+      ],
+      "gaps": [
+        20,
+        20,
+        20
+      ],
+      "metricWidths": [
+        735,
+        735
+      ],
+      "metricHeights": [
+        166.9375,
+        166.9375
+      ],
+      "ruleColumns": "486px 486px 486px",
+      "contractColumns": "486.656px 486.672px 486.656px",
+      "metricCount": 2,
+      "sidebarCount": 0,
+      "provider": "Mock Wallet A",
+      "network": "Đã kết nối · Đúng mạngMock local governance · Chain ID: 31337",
+      "delegate": "Ủy quyền biểu quyếtChưa ủy quyền. Tự ủy quyền GOV để kích hoạt quyền biểu quyết.Kích hoạt quyền biểu quyết",
+      "source": "API · Block #9000 · Revision mock-governance-v1Block hash: 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7Chain ID: 31337 · Deployment ID: mock-governance-visual · Clock: mode=timestampĐồng bộ lúc tải: syncedTải dữ liệu mới nhất",
+      "providerRequests": [
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_accounts"
+        },
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_chainId"
+        }
+      ],
+      "subscriptions": [
+        {
+          "name": "Mock Wallet A",
+          "counts": {
+            "accountsChanged": 1,
+            "chainChanged": 1,
+            "disconnect": 1
+          }
+        },
+        {
+          "name": "Mock Wallet B",
+          "counts": {}
+        }
+      ],
+      "networkBadge": {
+        "text": "Mock local governance",
+        "width": 90,
+        "whiteSpace": "normal"
+      },
+      "overflowingControls": []
+    },
+    {
+      "state": "mock-none",
+      "width": 1024,
+      "height": 768,
+      "screenshot": "docs/evidence/tv3-governance-reference/governance-mock-none-1024x768.png",
+      "clientWidth": 1009,
+      "scrollWidth": 1009,
+      "shellWidth": 953,
+      "cards": [
+        {
+          "width": 953,
+          "height": 628.0625
+        },
+        {
+          "width": 953,
+          "height": 560.96875
+        },
+        {
+          "width": 953,
+          "height": 256.375
+        },
+        {
+          "width": 953,
+          "height": 178
+        }
+      ],
+      "gaps": [
+        20,
+        20,
+        20
+      ],
+      "metricWidths": [
+        446.5,
+        446.5
+      ],
+      "metricHeights": [
+        166.9375,
+        166.9375
+      ],
+      "ruleColumns": "293.656px 293.672px 293.656px",
+      "contractColumns": "294.328px 294.328px 294.344px",
+      "metricCount": 2,
+      "sidebarCount": 0,
+      "provider": "Mock Wallet A",
+      "network": "Đã kết nối · Đúng mạngMock local governance · Chain ID: 31337",
+      "delegate": "Ủy quyền biểu quyếtChưa ủy quyền. Tự ủy quyền GOV để kích hoạt quyền biểu quyết.Kích hoạt quyền biểu quyết",
+      "source": "API · Block #9000 · Revision mock-governance-v1Block hash: 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7Chain ID: 31337 · Deployment ID: mock-governance-visual · Clock: mode=timestampĐồng bộ lúc tải: syncedTải dữ liệu mới nhất",
+      "providerRequests": [
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_accounts"
+        },
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_chainId"
+        }
+      ],
+      "subscriptions": [
+        {
+          "name": "Mock Wallet A",
+          "counts": {
+            "accountsChanged": 1,
+            "chainChanged": 1,
+            "disconnect": 1
+          }
+        },
+        {
+          "name": "Mock Wallet B",
+          "counts": {}
+        }
+      ],
+      "networkBadge": {
+        "text": "Mock local governance",
+        "width": 90,
+        "whiteSpace": "normal"
+      },
+      "overflowingControls": []
+    },
+    {
+      "state": "mock-none",
+      "width": 390,
+      "height": 844,
+      "screenshot": "docs/evidence/tv3-governance-reference/governance-mock-none-390x844.png",
+      "clientWidth": 390,
+      "scrollWidth": 390,
+      "shellWidth": 362,
+      "cards": [
+        {
+          "width": 362,
+          "height": 816.578125
+        },
+        {
+          "width": 362,
+          "height": 836.5625
+        },
+        {
+          "width": 362,
+          "height": 345.09375
+        },
+        {
+          "width": 362,
+          "height": 396
+        }
+      ],
+      "gaps": [
+        20,
+        20,
+        20
+      ],
+      "metricWidths": [
+        160.5,
+        160.5
+      ],
+      "metricHeights": [
+        192.53125,
+        192.53125
+      ],
+      "ruleColumns": "158.5px 158.5px",
+      "contractColumns": "330px",
+      "metricCount": 2,
+      "sidebarCount": 0,
+      "provider": "Mock Wallet A",
+      "network": "Đã kết nối · Đúng mạngMock local governance · Chain ID: 31337",
+      "delegate": "Ủy quyền biểu quyếtChưa ủy quyền. Tự ủy quyền GOV để kích hoạt quyền biểu quyết.Kích hoạt quyền biểu quyết",
+      "source": "API · Block #9000 · Revision mock-governance-v1Block hash: 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7Chain ID: 31337 · Deployment ID: mock-governance-visual · Clock: mode=timestampĐồng bộ lúc tải: syncedTải dữ liệu mới nhất",
+      "providerRequests": [
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_accounts"
+        },
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_chainId"
+        }
+      ],
+      "subscriptions": [
+        {
+          "name": "Mock Wallet A",
+          "counts": {
+            "accountsChanged": 1,
+            "chainChanged": 1,
+            "disconnect": 1
+          }
+        },
+        {
+          "name": "Mock Wallet B",
+          "counts": {}
+        }
+      ],
+      "networkBadge": {
+        "text": "Mock local governance",
+        "width": 0,
+        "whiteSpace": "normal"
+      },
+      "overflowingControls": []
+    },
+    {
+      "state": "mock-wrong",
+      "width": 1366,
+      "height": 768,
+      "screenshot": "docs/evidence/tv3-governance-reference/governance-mock-wrong-1366x768.png",
+      "clientWidth": 1351,
+      "scrollWidth": 1351,
+      "shellWidth": 1295,
+      "cards": [
+        {
+          "width": 1295,
+          "height": 670.359375
+        },
+        {
+          "width": 1295,
+          "height": 560.96875
+        },
+        {
+          "width": 1295,
+          "height": 256.375
+        },
+        {
+          "width": 1295,
+          "height": 178
+        }
+      ],
+      "gaps": [
+        20,
+        20,
+        20
+      ],
+      "metricWidths": [
+        617.5,
+        617.5
+      ],
+      "metricHeights": [
+        166.9375,
+        166.9375
+      ],
+      "ruleColumns": "407.656px 407.672px 407.656px",
+      "contractColumns": "408.328px 408.328px 408.344px",
+      "metricCount": 2,
+      "sidebarCount": 0,
+      "provider": "Mock Wallet A",
+      "network": "Đã kết nối · Chưa sẵn sàngChain ID: 1",
+      "delegate": "Ủy quyền biểu quyếtCần đúng mạng và cấu hình deployment để kiểm tra ủy quyền.Kích hoạt quyền biểu quyết",
+      "source": "API · Block #9000 · Revision mock-governance-v1Block hash: 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7Chain ID: 31337 · Deployment ID: mock-governance-visual · Clock: mode=timestampĐồng bộ lúc tải: syncedTải dữ liệu mới nhất",
+      "providerRequests": [
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_accounts"
+        },
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_chainId"
+        }
+      ],
+      "subscriptions": [
+        {
+          "name": "Mock Wallet A",
+          "counts": {
+            "accountsChanged": 1,
+            "chainChanged": 1,
+            "disconnect": 1
+          }
+        },
+        {
+          "name": "Mock Wallet B",
+          "counts": {}
+        }
+      ],
+      "networkBadge": {
+        "text": "Mock local governance",
+        "width": 90,
+        "whiteSpace": "normal"
+      },
+      "overflowingControls": []
+    },
+    {
+      "state": "mock-wrong",
+      "width": 1440,
+      "height": 900,
+      "screenshot": "docs/evidence/tv3-governance-reference/governance-mock-wrong-1440x900.png",
+      "clientWidth": 1425,
+      "scrollWidth": 1425,
+      "shellWidth": 1345,
+      "cards": [
+        {
+          "width": 1345,
+          "height": 670.359375
+        },
+        {
+          "width": 1345,
+          "height": 560.96875
+        },
+        {
+          "width": 1345,
+          "height": 237.53125
+        },
+        {
+          "width": 1345,
+          "height": 178
+        }
+      ],
+      "gaps": [
+        20,
+        20,
+        20
+      ],
+      "metricWidths": [
+        642.5,
+        642.5
+      ],
+      "metricHeights": [
+        166.9375,
+        166.9375
+      ],
+      "ruleColumns": "424.328px 424.328px 424.344px",
+      "contractColumns": "425px 425px 425px",
+      "metricCount": 2,
+      "sidebarCount": 0,
+      "provider": "Mock Wallet A",
+      "network": "Đã kết nối · Chưa sẵn sàngChain ID: 1",
+      "delegate": "Ủy quyền biểu quyếtCần đúng mạng và cấu hình deployment để kiểm tra ủy quyền.Kích hoạt quyền biểu quyết",
+      "source": "API · Block #9000 · Revision mock-governance-v1Block hash: 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7Chain ID: 31337 · Deployment ID: mock-governance-visual · Clock: mode=timestampĐồng bộ lúc tải: syncedTải dữ liệu mới nhất",
+      "providerRequests": [
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_accounts"
+        },
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_chainId"
+        }
+      ],
+      "subscriptions": [
+        {
+          "name": "Mock Wallet A",
+          "counts": {
+            "accountsChanged": 1,
+            "chainChanged": 1,
+            "disconnect": 1
+          }
+        },
+        {
+          "name": "Mock Wallet B",
+          "counts": {}
+        }
+      ],
+      "networkBadge": {
+        "text": "Mock local governance",
+        "width": 90,
+        "whiteSpace": "normal"
+      },
+      "overflowingControls": []
+    },
+    {
+      "state": "mock-wrong",
+      "width": 1650,
+      "height": 928,
+      "screenshot": "docs/evidence/tv3-governance-reference/governance-mock-wrong-1650x928.png",
+      "clientWidth": 1635,
+      "scrollWidth": 1635,
+      "shellWidth": 1530,
+      "cards": [
+        {
+          "width": 1530,
+          "height": 670.359375
+        },
+        {
+          "width": 1530,
+          "height": 542.125
+        },
+        {
+          "width": 1530,
+          "height": 237.53125
+        },
+        {
+          "width": 1530,
+          "height": 178
+        }
+      ],
+      "gaps": [
+        20,
+        20,
+        20
+      ],
+      "metricWidths": [
+        735,
+        735
+      ],
+      "metricHeights": [
+        166.9375,
+        166.9375
+      ],
+      "ruleColumns": "486px 486px 486px",
+      "contractColumns": "486.656px 486.672px 486.656px",
+      "metricCount": 2,
+      "sidebarCount": 0,
+      "provider": "Mock Wallet A",
+      "network": "Đã kết nối · Chưa sẵn sàngChain ID: 1",
+      "delegate": "Ủy quyền biểu quyếtCần đúng mạng và cấu hình deployment để kiểm tra ủy quyền.Kích hoạt quyền biểu quyết",
+      "source": "API · Block #9000 · Revision mock-governance-v1Block hash: 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7Chain ID: 31337 · Deployment ID: mock-governance-visual · Clock: mode=timestampĐồng bộ lúc tải: syncedTải dữ liệu mới nhất",
+      "providerRequests": [
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_accounts"
+        },
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_chainId"
+        }
+      ],
+      "subscriptions": [
+        {
+          "name": "Mock Wallet A",
+          "counts": {
+            "accountsChanged": 1,
+            "chainChanged": 1,
+            "disconnect": 1
+          }
+        },
+        {
+          "name": "Mock Wallet B",
+          "counts": {}
+        }
+      ],
+      "networkBadge": {
+        "text": "Mock local governance",
+        "width": 90,
+        "whiteSpace": "normal"
+      },
+      "overflowingControls": []
+    },
+    {
+      "state": "mock-wrong",
+      "width": 1920,
+      "height": 1080,
+      "screenshot": "docs/evidence/tv3-governance-reference/governance-mock-wrong-1920x1080.png",
+      "clientWidth": 1905,
+      "scrollWidth": 1905,
+      "shellWidth": 1530,
+      "cards": [
+        {
+          "width": 1530,
+          "height": 670.359375
+        },
+        {
+          "width": 1530,
+          "height": 542.125
+        },
+        {
+          "width": 1530,
+          "height": 237.53125
+        },
+        {
+          "width": 1530,
+          "height": 178
+        }
+      ],
+      "gaps": [
+        20,
+        20,
+        20
+      ],
+      "metricWidths": [
+        735,
+        735
+      ],
+      "metricHeights": [
+        166.9375,
+        166.9375
+      ],
+      "ruleColumns": "486px 486px 486px",
+      "contractColumns": "486.656px 486.672px 486.656px",
+      "metricCount": 2,
+      "sidebarCount": 0,
+      "provider": "Mock Wallet A",
+      "network": "Đã kết nối · Chưa sẵn sàngChain ID: 1",
+      "delegate": "Ủy quyền biểu quyếtCần đúng mạng và cấu hình deployment để kiểm tra ủy quyền.Kích hoạt quyền biểu quyết",
+      "source": "API · Block #9000 · Revision mock-governance-v1Block hash: 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7Chain ID: 31337 · Deployment ID: mock-governance-visual · Clock: mode=timestampĐồng bộ lúc tải: syncedTải dữ liệu mới nhất",
+      "providerRequests": [
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_accounts"
+        },
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_chainId"
+        }
+      ],
+      "subscriptions": [
+        {
+          "name": "Mock Wallet A",
+          "counts": {
+            "accountsChanged": 1,
+            "chainChanged": 1,
+            "disconnect": 1
+          }
+        },
+        {
+          "name": "Mock Wallet B",
+          "counts": {}
+        }
+      ],
+      "networkBadge": {
+        "text": "Mock local governance",
+        "width": 90,
+        "whiteSpace": "normal"
+      },
+      "overflowingControls": []
+    },
+    {
+      "state": "mock-wrong",
+      "width": 1024,
+      "height": 768,
+      "screenshot": "docs/evidence/tv3-governance-reference/governance-mock-wrong-1024x768.png",
+      "clientWidth": 1009,
+      "scrollWidth": 1009,
+      "shellWidth": 953,
+      "cards": [
+        {
+          "width": 953,
+          "height": 689.203125
+        },
+        {
+          "width": 953,
+          "height": 560.96875
+        },
+        {
+          "width": 953,
+          "height": 256.375
+        },
+        {
+          "width": 953,
+          "height": 178
+        }
+      ],
+      "gaps": [
+        20,
+        20,
+        20
+      ],
+      "metricWidths": [
+        446.5,
+        446.5
+      ],
+      "metricHeights": [
+        166.9375,
+        166.9375
+      ],
+      "ruleColumns": "293.656px 293.672px 293.656px",
+      "contractColumns": "294.328px 294.328px 294.344px",
+      "metricCount": 2,
+      "sidebarCount": 0,
+      "provider": "Mock Wallet A",
+      "network": "Đã kết nối · Chưa sẵn sàngChain ID: 1",
+      "delegate": "Ủy quyền biểu quyếtCần đúng mạng và cấu hình deployment để kiểm tra ủy quyền.Kích hoạt quyền biểu quyết",
+      "source": "API · Block #9000 · Revision mock-governance-v1Block hash: 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7Chain ID: 31337 · Deployment ID: mock-governance-visual · Clock: mode=timestampĐồng bộ lúc tải: syncedTải dữ liệu mới nhất",
+      "providerRequests": [
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_accounts"
+        },
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_chainId"
+        }
+      ],
+      "subscriptions": [
+        {
+          "name": "Mock Wallet A",
+          "counts": {
+            "accountsChanged": 1,
+            "chainChanged": 1,
+            "disconnect": 1
+          }
+        },
+        {
+          "name": "Mock Wallet B",
+          "counts": {}
+        }
+      ],
+      "networkBadge": {
+        "text": "Mock local governance",
+        "width": 90,
+        "whiteSpace": "normal"
+      },
+      "overflowingControls": []
+    },
+    {
+      "state": "mock-wrong",
+      "width": 390,
+      "height": 844,
+      "screenshot": "docs/evidence/tv3-governance-reference/governance-mock-wrong-390x844.png",
+      "clientWidth": 390,
+      "scrollWidth": 390,
+      "shellWidth": 362,
+      "cards": [
+        {
+          "width": 362,
+          "height": 866.765625
+        },
+        {
+          "width": 362,
+          "height": 836.5625
+        },
+        {
+          "width": 362,
+          "height": 345.09375
+        },
+        {
+          "width": 362,
+          "height": 396
+        }
+      ],
+      "gaps": [
+        20,
+        20,
+        20
+      ],
+      "metricWidths": [
+        160.5,
+        160.5
+      ],
+      "metricHeights": [
+        165.03125,
+        165.03125
+      ],
+      "ruleColumns": "158.5px 158.5px",
+      "contractColumns": "330px",
+      "metricCount": 2,
+      "sidebarCount": 0,
+      "provider": "Mock Wallet A",
+      "network": "Đã kết nối · Chưa sẵn sàngChain ID: 1",
+      "delegate": "Ủy quyền biểu quyếtCần đúng mạng và cấu hình deployment để kiểm tra ủy quyền.Kích hoạt quyền biểu quyết",
+      "source": "API · Block #9000 · Revision mock-governance-v1Block hash: 0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7Chain ID: 31337 · Deployment ID: mock-governance-visual · Clock: mode=timestampĐồng bộ lúc tải: syncedTải dữ liệu mới nhất",
+      "providerRequests": [
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_accounts"
+        },
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_chainId"
+        }
+      ],
+      "subscriptions": [
+        {
+          "name": "Mock Wallet A",
+          "counts": {
+            "accountsChanged": 1,
+            "chainChanged": 1,
+            "disconnect": 1
+          }
+        },
+        {
+          "name": "Mock Wallet B",
+          "counts": {}
+        }
+      ],
+      "networkBadge": {
+        "text": "Mock local governance",
+        "width": 0,
+        "whiteSpace": "normal"
+      },
+      "overflowingControls": []
+    }
+  ],
+  "interactions": {
+    "beforeNetworkRecovery": {
+      "summaryRequests": 1,
+      "chain": "Đã kết nối · Chưa sẵn sàngChain ID: 1"
+    },
+    "networkRecovery": {
+      "summaryRequests": 1,
+      "chain": "Đã kết nối · Đúng mạngMock local governance · Chain ID: 31337",
+      "providerRequests": [
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_accounts"
+        },
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_chainId"
+        },
+        {
+          "provider": "Mock Wallet A",
+          "method": "wallet_switchEthereumChain",
+          "params": [
+            {
+              "chainId": "0x7a69"
+            }
+          ]
+        },
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_chainId"
+        }
+      ],
+      "alerts": []
+    },
+    "accountCopy": "Đã sao chép địa chỉ đầy đủ.",
+    "contractCopy": "Đã sao chép địa chỉ đầy đủ.",
+    "managementFocus": {
+      "active": "wallet-panel",
+      "targetTop": 87.9375,
+      "headerBottom": -67,
+      "hash": "#wallet-panel",
+      "scrollWidth": 1425,
+      "clientWidth": 1425
+    },
+    "multiProvider": {
+      "identity": "Mock Wallet B0x222222…2222220x2222222222222222222222222222222222222222",
+      "address": "0x2222222222222222222222222222222222222222",
+      "summaryRequests": 1,
+      "requests": [
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_accounts"
+        },
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_chainId"
+        },
+        {
+          "provider": "Mock Wallet B",
+          "method": "eth_accounts"
+        },
+        {
+          "provider": "Mock Wallet B",
+          "method": "eth_chainId"
+        }
+      ],
+      "subscriptions": [
+        {
+          "name": "Mock Wallet A",
+          "counts": {
+            "accountsChanged": 0,
+            "chainChanged": 0,
+            "disconnect": 0
+          }
+        },
+        {
+          "name": "Mock Wallet B",
+          "counts": {
+            "accountsChanged": 1,
+            "chainChanged": 1,
+            "disconnect": 1
+          }
+        }
+      ]
+    },
+    "mobileManagementFocus": {
+      "active": "wallet-panel",
+      "targetTop": 88.109375,
+      "headerBottom": -97.0625,
+      "viewport": 390
+    },
+    "disconnect": {
+      "preference": "1",
+      "notice": "Đã ngắt kết nối trên trang. Thao tác này không hủy yêu cầu ký đang chờ trong ví. Đã xác minh MetaMask không còn cấp quyền tài khoản cho trang này.",
+      "noticeBottom": 231.15625,
+      "mainTop": 247.15625,
+      "requests": [
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_accounts"
+        },
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_chainId"
+        },
+        {
+          "provider": "Mock Wallet B",
+          "method": "eth_accounts"
+        },
+        {
+          "provider": "Mock Wallet B",
+          "method": "eth_chainId"
+        },
+        {
+          "provider": "Mock Wallet B",
+          "method": "wallet_revokePermissions",
+          "params": [
+            {
+              "eth_accounts": {}
+            }
+          ]
+        },
+        {
+          "provider": "Mock Wallet B",
+          "method": "wallet_getPermissions"
+        }
+      ],
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    "noticeDismissal": {
+      "preference": "1",
+      "noticePresent": false,
+      "requestCount": 6,
+      "ruleCount": 6
+    },
+    "reloadDisconnected": {
+      "preference": "1",
+      "disconnected": true,
+      "metricCount": 0,
+      "requests": [],
+      "notice": "Trang đang giữ lựa chọn ngắt kết nối. Bấm Kết nối ví khi bạn muốn dùng lại."
+    },
+    "explicitReconnect": {
+      "preference": null,
+      "requests": [
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_requestAccounts"
+        },
+        {
+          "provider": "Mock Wallet A",
+          "method": "eth_chainId"
+        }
+      ],
+      "summaryRequests": 1,
+      "metricCount": 2
+    },
+    "pendingOffRoute": {
+      "route": "/proposals",
+      "status": "Đang chờ ký trong ví…Xem tiến trình ủy quyền",
+      "walletPanels": 0,
+      "sendRequests": 1,
+      "clientWidth": 1425,
+      "scrollWidth": 1425,
+      "noticeBottom": 150.6875,
+      "mainTop": 166.6875
+    },
+    "failedOffRoute": {
+      "route": "/proposals",
+      "status": "Không gửi được giao dịch.Bạn đã từ chối ký trong ví. Nội dung form vẫn được giữ lại.Xem tiến trình ủy quyền",
+      "sendRequests": 1
+    },
+    "failedReturn": {
+      "active": "wallet-panel",
+      "status": "Không gửi được giao dịch.Bạn đã từ chối ký trong ví. Nội dung form vẫn được giữ lại.",
+      "globalTransactionStatusCount": 0,
+      "sendRequests": 1
+    }
+  },
+  "routeSmoke": {
+    "overview": {
+      "sidebar": 1,
+      "walletPanels": 0,
+      "trend": false,
+      "clientWidth": 1425,
+      "scrollWidth": 1425
+    },
+    "proposals": {
+      "columns": [
+        "Đề xuất",
+        "Người tạo",
+        "Người nhận",
+        "Số tiền",
+        "Hạn bỏ phiếu",
+        "Trạng thái"
+      ],
+      "rows": 20,
+      "wrapperClient": 1343,
+      "wrapperScroll": 1343,
+      "tableClient": 1343,
+      "tableScroll": 1343,
+      "sidebar": 0,
+      "walletPanels": 0
+    },
+    "treasury": {
+      "heading": "Ngân quỹ",
+      "columns": [
+        "Giao dịch",
+        "Block",
+        "Người gửi",
+        "Hướng",
+        "Người nhận",
+        "Số tiền"
+      ],
+      "rows": 10,
+      "wrapperClient": 1301,
+      "wrapperScroll": 1301,
+      "tableClient": 1301,
+      "tableScroll": 1301,
+      "trend": true,
+      "sidebar": 0,
+      "walletPanels": 0
+    },
+    "returnGovernance": {
+      "cards": 4,
+      "sidebar": 0,
+      "clientWidth": 1425,
+      "scrollWidth": 1425
+    }
+  },
+  "console": {
+    "errors": {
+      "entries": [],
+      "nextSeq": 32,
+      "dropped": 0
+    },
+    "consoleErrors": {
+      "entries": [],
+      "nextSeq": 32,
+      "dropped": 0
+    }
+  },
+  "mockRequestSummary": {
+    "initialApiPaths": [
+      "/api/summary"
+    ],
+    "initialRpcMethods": {
+      "eth_call": 54
+    },
+    "offRouteApiPaths": [
+      "/api/summary",
+      "/api/proposals"
+    ],
+    "offRouteRpcMethods": {
+      "eth_call": 3,
+      "eth_getCode": 1,
+      "eth_chainId": 1
+    }
+  },
+  "evidenceCaveat": "Mock Wallet A/B and local HTTP RPC/API are deterministic test doubles; no real MetaMask, Sepolia acceptance or blockchain broadcast."
+}

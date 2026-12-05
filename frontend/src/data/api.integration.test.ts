@@ -6,6 +6,10 @@ const fixtureRoot = new URL("../../../fixtures/api/", import.meta.url);
 function fixture(file: string) {
   const body = JSON.parse(readFileSync(new URL(file, fixtureRoot), "utf8"));
   if (body.context) body.context.dataKind = "chain";
+  // Adapt only proposal DTOs for a simulated chain response; keep the bundled fixtures synthetic.
+  for (const item of Array.isArray(body.data) ? body.data : [body.data]) {
+    if (item?.stateSource === "synthetic") item.stateSource = "contract";
+  }
   return body;
 }
 
@@ -176,6 +180,19 @@ describe("fixture-backed BE05 six-endpoint consumer contract at one snapshot", (
     await expect(loadProposalDetail("1", proposalPages[0].context)).rejects.toMatchObject({ status: 404, code: "PROPOSAL_NOT_FOUND" });
   });
 
+  it("rejects operation drift between list and detail at the same snapshot", async () => {
+    const listItem = fixture("proposals-search-sc01.json").data[0];
+    vi.stubGlobal("fetch", vi.fn(async (input: string) => {
+      const body = serveFixture(input);
+      if (new URL(input).pathname === `/api/proposals/${listItem.proposalId}`) {
+        const json = await body.json();
+        return response({ ...json, data: { ...json.data, operation: { ...json.data.operation, status: "Ready" } } });
+      }
+      return body;
+    }));
+    await expect(loadProposalSnapshot(listItem, proposalPages[0].context)).rejects.toThrow("Chi tiết proposal không khớp danh sách tại cùng snapshot.");
+  });
+
   it("rejects hash/revision drift, duplicate votes and missing transfers", async () => {
     const context = { ...proposalPages[0].context };
     const id = proposalPages[0].data[0].proposalId;
@@ -232,5 +249,70 @@ describe("fixture-backed BE05 six-endpoint consumer contract at one snapshot", (
       return body;
     }));
     await expect(loadTreasurySnapshot(context)).rejects.toThrow(/khớp lịch sử Transfer/);
+  });
+});
+
+describe("exact JSON scalars at Transfer and vote boundaries", () => {
+  it.each(["amount", "proposalId", "blockNumber", "transactionIndex", "logIndex"])("rejects coerced Transfer %s", async (field) => {
+    for (const value of [0, 9007199254740992, {}, [], "01", "-1"]) {
+      vi.stubGlobal("fetch", vi.fn(async () => response({
+        context: transferPages[0].context,
+        data: [{ ...allTransfers[0], [field]: value }],
+        pagination: { totalCount: 1, nextCursor: null },
+      })));
+      await expect(loadTransfers()).rejects.toThrow("Transfer API sai cấu trúc.");
+    }
+  });
+
+  it.each(["amount", "proposalId"])("rejects uint256 overflow in Transfer %s", async (field) => {
+    vi.stubGlobal("fetch", vi.fn(async () => response({
+      context: transferPages[0].context,
+      data: [{ ...allTransfers[0], [field]: (1n << 256n).toString() }],
+      pagination: { totalCount: 1, nextCursor: null },
+    })));
+    await expect(loadTransfers()).rejects.toThrow("Transfer API sai cấu trúc.");
+  });
+
+  it.each(["requestId", "blockHash"])("rejects malformed optional Transfer %s before rendering metadata", async (field) => {
+    for (const value of [{ unexpected: "object" }, [], 0, "0x1234"]) {
+      vi.stubGlobal("fetch", vi.fn(async () => response({
+        context: transferPages[0].context,
+        data: [{ ...allTransfers[0], [field]: value }],
+        pagination: { totalCount: 1, nextCursor: null },
+      })));
+      await expect(loadTransfers()).rejects.toThrow("Transfer API sai cấu trúc.");
+    }
+  });
+
+  it.each(["weight", "blockNumber", "transactionIndex", "logIndex"])("rejects coerced vote %s", async (field) => {
+    const id = "41188251149770464419086128880638239388642337502157923625475508004855043094545";
+    const base = fixture(`votes/${id}.json`);
+    for (const value of [0, 9007199254740992, {}, [], "01", "-1"]) {
+      vi.stubGlobal("fetch", vi.fn(async () => response({
+        ...base, data: [{ ...base.data[0], [field]: value }],
+        pagination: { totalCount: 1, nextCursor: null },
+      })));
+      await expect(loadVotes(id, base.context)).rejects.toThrow("Phiếu API sai cấu trúc.");
+    }
+  });
+
+  it("preserves exact maximum uint256 Transfer amounts and vote weights", async () => {
+    const maximum = ((1n << 256n) - 1n).toString();
+    vi.stubGlobal("fetch", vi.fn(async () => response({
+      context: transferPages[0].context,
+      data: [{ ...allTransfers[0], amount: maximum }],
+      pagination: { totalCount: 1, nextCursor: null },
+    })));
+    expect((await loadTransfers())[0].amount).toBe(maximum);
+    const id = "41188251149770464419086128880638239388642337502157923625475508004855043094545";
+    const base = fixture(`votes/${id}.json`);
+    for (const weight of [maximum, (1n << 256n).toString()]) {
+      vi.stubGlobal("fetch", vi.fn(async () => response({
+        ...base, data: [{ ...base.data[0], weight }],
+        pagination: { totalCount: 1, nextCursor: null },
+      })));
+      if (weight === maximum) expect((await loadVotes(id, base.context))[0].weight).toBe(maximum);
+      else await expect(loadVotes(id, base.context)).rejects.toThrow("Phiếu API sai cấu trúc.");
+    }
   });
 });

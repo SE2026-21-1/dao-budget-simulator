@@ -1,0 +1,9 @@
+{
+  "scope": "Offline final delivery only; no new product/receiver/wallet/campaign run",
+  "exit": 0,
+  "jsonFiles": 41,
+  "relativeLinks": 57,
+  "preexistingSkip": "api.live.test.ts byte-identical toCDC; opt-in live test remainsSKIP, not relabeledPASS",
+  "sourceTests": "final-checks.txt205PASS/1SKIP,test/lint/build/parse/docs0;341docassertions",
+  "rawPacket": "74payload originalSHAinventory unchanged"
+}

@@ -1,0 +1,107 @@
+
+> frontend@0.0.0 test
+> vitest run src/components/TokenAmount.test.tsx src/components/ApiHealth.test.tsx src/data/useProposalFixtures.test.tsx src/chain/wallet.test.tsx --maxWorkers=1 --reporter=verbose
+
+
+ RUN  v4.1.12 /tmp/dao-tv4-pr69-final-review/frontend
+
+ ✓ src/chain/wallet.test.tsx > wallet session lifecycle > keeps GOV reads after repeated unchanged account and chain events 68ms
+ ✓ src/chain/wallet.test.tsx > wallet session lifecycle > does not overwrite newer account or chain events with a delayed connect response 12ms
+ ✓ src/chain/wallet.test.tsx > wallet session lifecycle > preserves GOV reads loaded by newer events while connect is pending 9ms
+ ✓ src/chain/wallet.test.tsx > wallet session lifecycle > preserves GOV reads loaded by a newer chain event while switching is pending 13ms
+ ✓ src/chain/wallet.test.tsx > wallet session lifecycle > preserves zero GOV reads when connect completes without a selection change 7ms
+ ✓ src/chain/wallet.test.tsx > wallet session lifecycle > preserves zero GOV reads when switchNetwork completes without a selection change 6ms
+ ✓ src/chain/wallet.test.tsx > wallet session lifecycle > applies a current connect chain response while retaining a newer account event 9ms
+ ✓ src/chain/wallet.test.tsx > wallet session lifecycle > never sends through another provider when selection changes during deployment checks 17ms
+ ✓ src/chain/wallet.test.tsx > wallet session lifecycle > blocks governor signing when its snapshot is invalidated during deployment RPC checks 7ms
+ ✓ src/chain/wallet.test.tsx > wallet session lifecycle > revokes a route-owned signing lease on unmount during deployment RPC 13ms
+ ✓ src/chain/wallet.test.tsx > wallet session lifecycle > revokes a route-owned signing lease on unmount during wallet chain check 14ms
+ ✓ src/chain/wallet.test.tsx > wallet session lifecycle > rechecks snapshot validity after an awaited wallet provider check before sending 7ms
+ ✓ src/chain/wallet.test.tsx > wallet session lifecycle > sends the governor action when its provided snapshot signal remains live 8ms
+ ✓ src/chain/wallet.test.tsx > wallet session lifecycle > invalidates token signing immediately on an account event, before React commits 7ms
+ ✓ src/chain/wallet.test.tsx > wallet session lifecycle > still sends the exact token action after a repeated same-account event 7ms
+ ✓ src/chain/wallet.test.tsx > wallet session lifecycle > does not let an old receipt callback refresh the account replaced in the same event turn 8ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > clears the signer synchronously and clears all account, chain and GOV state 9ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > keeps passive events, discovery, focus and provider switches disconnected without prompting 6ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > persists the opt-out through a mock reload without passive restoration or permission requests 7ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > ignores a restoration response that arrives after disconnect 4ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > discards GOV reads that finish after disconnect 5ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > retains the opt-out after reconnect rejection, including a mock reload 8ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > retains the opt-out after reconnect empty accounts, including a mock reload 8ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > retains the opt-out after reconnect chain failure, including a mock reload 8ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > retains the opt-out after reconnect invalid chain, including a mock reload 7ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > unblocks only a successful explicit reconnect and accepts its newest account and chain events 9ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > guards duplicate connect calls and disconnect during a pending account request before React renders 10ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > does not let a stale connect finally clear a newer reconnect operation 8ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > connects only the explicitly selected provider after switching while disconnected 9ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > waits for documented MetaMask revocation verification and prevents reconnect races across provider switches 11ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > confirms revocation only after MetaMask returns a permission list without eth_accounts 5ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > settles a pending MetaMask account approval before revoking its permission 6ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > keeps a local disconnect and manual instructions after revocation user rejection 6ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > keeps a local disconnect and manual instructions after revocation unsupported method 5ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > keeps a local disconnect and manual instructions after revocation unsupported operation 5ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > keeps a local disconnect and manual instructions after revocation provider failure 6ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > does not claim revocation when verification reports permission remains 6ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > does not claim revocation when verification reports malformed response 5ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > does not claim revocation when verification reports malformed entry 5ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > warns accurately when saving the opt-out is blocked while still disconnecting locally 5ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > does not restore a wallet when reading storage is blocked and explains the persistence limit 4ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > warns when a successful reconnect cannot remove the stored opt-out 9ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > blocks a later token send after disconnect during deployment checks 7ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > blocks a later governor send after disconnect during deployment checks 5ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > blocks a later send after disconnect during an awaited wallet chain check 14ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > preserves the result of an already-dispatched send but refuses later app sends 6ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > deduplicates repeated disconnects while permission revocation is pending 6ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > does not overlap an old provider's pending authorization with a new provider's connect 6ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > observes pending connection rejection after disconnect with MetaMask=false 6ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > observes pending connection rejection after disconnect with MetaMask=true 7ms
+ ✓ src/chain/wallet.test.tsx > intentional disconnect lifecycle (mock providers, not extension evidence) > settles revocation feedback accurately even when another provider is selected 5ms
+ ✓ src/components/TokenAmount.test.tsx > opens a body portal on hover with the localized, unrounded exact amount 112ms
+ ✓ src/components/TokenAmount.test.tsx > opens on focus, lets the keyboard reach copy, and restores focus on Escape 23ms
+ ✓ src/components/TokenAmount.test.tsx > ignores stationary hover after Copy and Escape, but accepts the next intentional interaction 25ms
+ ✓ src/components/TokenAmount.test.tsx > toggles on touch taps even when the first tap also focuses the trigger 9ms
+ ✓ src/components/TokenAmount.test.tsx > keeps the portal open across the pointer gap so its copy button can be used 16ms
+ ✓ src/components/TokenAmount.test.tsx > copies the canonical uint256 decimal without grouping, rounding, or symbol 7ms
+ ✓ src/components/TokenAmount.test.tsx > uses the token's own symbol and decimals and trims canonical trailing zeroes 7ms
+ ✓ src/components/TokenAmount.test.tsx > announces clipboard failures instead of claiming success 7ms
+ ✓ src/components/TokenAmount.test.tsx > clears copy feedback when the displayed exact amount changes 9ms
+ ✓ src/components/TokenAmount.test.tsx > ignores a stale copy success after an exact amount change 11ms
+ ✓ src/components/TokenAmount.test.tsx > ignores a stale copy error after an exact amount change 9ms
+ ✓ src/components/TokenAmount.test.tsx > ignores an older copy result when a newer copy has already completed 8ms
+ ✓ src/components/TokenAmount.test.tsx > ignores pending clipboard completion after Escape and reopening 13ms
+ ✓ src/components/TokenAmount.test.tsx > ignores pending clipboard completion after outside and reopening 13ms
+ ✓ src/components/TokenAmount.test.tsx > ignores pending clipboard completion after timer and reopening 14ms
+ ✓ src/components/TokenAmount.test.tsx > ignores pending clipboard completion after unmount and reopening 14ms
+ ✓ src/components/TokenAmount.test.tsx > closes on an outside click 6ms
+ ✓ src/components/TokenAmount.test.tsx > repositions on scroll and resize while clamping to the viewport 17ms
+ ✓ src/components/TokenAmount.test.tsx > cleans up a pending hover-close timer when unmounted 9ms
+ ✓ src/components/TokenAmount.test.tsx > does not silently replace invalid or missing raw amount undefined with zero 12ms
+ ✓ src/components/TokenAmount.test.tsx > does not silently replace invalid or missing raw amount null with zero 2ms
+ ✓ src/components/TokenAmount.test.tsx > does not silently replace invalid or missing raw amount  with zero 2ms
+ ✓ src/components/TokenAmount.test.tsx > does not silently replace invalid or missing raw amount not-an-amount with zero 3ms
+ ✓ src/data/useProposalFixtures.test.tsx > published snapshot refresh > revokes a lease when a pinned child API returns 409 87ms
+ ✓ src/data/useProposalFixtures.test.tsx > published snapshot refresh > revokes a lease when a pinned child API returns 503 15ms
+ ✓ src/data/useProposalFixtures.test.tsx > published snapshot refresh > revokes writes but retains the displayed snapshot after non-JSON HTTP 409 (<html>Snapshot invalidated</html>) 19ms
+ ✓ src/data/useProposalFixtures.test.tsx > published snapshot refresh > revokes writes but retains the displayed snapshot after non-JSON HTTP 409 () 14ms
+ ✓ src/data/useProposalFixtures.test.tsx > published snapshot refresh > revokes writes but retains the displayed snapshot after non-JSON HTTP 503 (<html>Service unavailable</html>) 13ms
+ ✓ src/data/useProposalFixtures.test.tsx > published snapshot refresh > revokes writes but retains the displayed snapshot after non-JSON HTTP 503 () 13ms
+ ✓ src/data/useProposalFixtures.test.tsx > published snapshot refresh > retains the last snapshot on refresh failure and recovers with a fresh request 12ms
+ ✓ src/data/useProposalFixtures.test.tsx > published snapshot refresh > revokes the retained snapshot on 409 and only restores writes after canonical success 16ms
+ ✓ src/data/useProposalFixtures.test.tsx > published snapshot refresh > revokes the retained snapshot on 503 and only restores writes after canonical success 17ms
+ ✓ src/data/useProposalFixtures.test.tsx > published snapshot refresh > ignores a superseded success while the 409 snapshot remains revoked 12ms
+ ✓ src/data/useProposalFixtures.test.tsx > published snapshot refresh > ignores a superseded success while the 503 snapshot remains revoked 9ms
+ ✓ src/data/useProposalFixtures.test.tsx > published snapshot refresh > aborts superseded requests and ignores late responses from an older attempt 7ms
+ ✓ src/data/useProposalFixtures.test.tsx > published snapshot refresh > still exposes an initial load failure rather than fabricating a snapshot 9ms
+ ✓ src/data/useProposalFixtures.test.tsx > published snapshot owner lifetime > revokes the signing lease on unmount before deferred preflight resumes 10ms
+ ✓ src/data/useProposalFixtures.test.tsx > published snapshot owner lifetime > creates a fresh live lease after StrictMode replay and route remount without reviving the old lease 14ms
+ ✓ src/components/ApiHealth.test.tsx > keeps malformed health database out of React children and recovers through native retry 121ms
+ ✓ src/components/ApiHealth.test.tsx > keeps malformed health indexer out of React children and recovers through native retry 31ms
+ ✓ src/components/ApiHealth.test.tsx > keeps malformed health publication out of React children and recovers through native retry 33ms
+ ✓ src/components/ApiHealth.test.tsx > keeps malformed health projectionLagBlocks out of React children and recovers through native retry 29ms
+ ✓ src/components/ApiHealth.test.tsx > preserves an unavailable health envelope with absent publication metadata 23ms
+
+ Test Files  4 passed (4)
+      Tests  94 passed (94)
+   Start at  13:48:26
+   Duration  8.41s (transform 921ms, setup 0ms, import 3.21s, tests 1.33s, environment 2.57s)
+

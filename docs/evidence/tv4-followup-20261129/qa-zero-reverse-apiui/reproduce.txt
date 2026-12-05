@@ -1,0 +1,24 @@
+Bounded QA05 zero-request/P2-first channels only. NOT check_qa07_e2e.mjs, NOT PostgreSQL18.4 QA07 campaign, NOT historical188 campaign.
+
+Product source: detached clean cdc4a313392e3694f67bec87d051c46772a733ea at /tmp/dao-tv4-zero-reverse-product-20261129.
+Harness source: scripts/check_qa05_zero_reverse.mjs + scripts/qa05_zero_reverse_pipeline.mjs from parent final worktree. Exact final executed bytes retained as final-runner.mjs.txt and final-measured-pipeline.mjs.txt. Snapshot and provider observer remain existing reviewed QA07 helpers, with their hashes in report.pipeline.toolingHashes.
+
+Prerequisites: Node24.15.0; locked root pg/ethers/tsx dependencies; locked frontend Vite dependencies; pinned recursive Foundry submodules; the four product contracts compiled using Solc0.8.37/Osaka; Foundry1.8.5; unprivileged private PostgreSQL16.15 binaries with their extracted shared libraries; Playwright1.56.1 (browser-package-lock.json); real /usr/bin/google-chrome. No Docker, system database, external RPC, private key or wallet required.
+
+Actual final command (new output directory only):
+export PATH=/home/ptdung/.nvm/versions/node/v24.15.0/bin:/home/ptdung/.foundry/bin:$PATH
+export LD_LIBRARY_PATH=/tmp/tv4-pg-private-20261129/root/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+export QA07_PLAYWRIGHT_MODULE=/tmp/dao-qa05-zero-browser-tools-20261129/node_modules/playwright/index.mjs
+export QA07_CHROME_BIN=/usr/bin/google-chrome
+cd /tmp/dao-tv4-final-acceptance-20261129
+node --import tsx scripts/check_qa05_zero_reverse.mjs docs/evidence/tv4-followup-20261129/qa-zero-reverse-apiui/final-measured/report.json --api-ui --project-root /tmp/dao-tv4-zero-reverse-product-20261129 --postgres-bin /tmp/tv4-pg-private-20261129/root/usr/lib/postgresql/16/bin
+
+stdout/stderr: final-measured-command.log; actual shell exit: final-measured-exit.txt. Internal worker/PostgreSQL/Vite commands, PIDs/exits and runtime versions are in final-measured/report.json; process logs in final-measured/. Dynamic product helpers/API import from the explicit product root, never the release-selected parent product source.
+
+Attempt provenance, not extra accepted cases:
+- attempt01: real receipt/state case completed; API/UI setup stopped on harness version-string regex rejecting the Ubuntu packaging suffix after exact16.15. Exit1 retained. No PostgreSQL server/API/browser started. First attempt's pre-edit runner did not record the Anvil PID; the owned lifecycle stop was awaited.
+- attempt02: corrected exact16.15-with-package-suffix guard and transport CORS handling; complete actual R/A/U case, exit0 retained. This prompted final evidence completeness additions (actual health response, raw SQL winning log comparison, explicit Chrome PID/exit). It is not counted as another QA case.
+- final: real-chain/worker/API/browser run including actual health, full winning SQL logs and Chrome PID/exit, exit0. Original exact screenshots and DOM text retained; not relabeled as the later layout-measured helper.
+- final-measured: final source bounded proof after the last source edit, adding only read-only DOM bounds/CSS/viewport and HTML evidence requested to classify an independently observed long fallback-ID title overflow. This is the authoritative final harness binding. Do not sum attempts, historical evidence, or treat them as a campaign rerun. U covers payment/snapshot/preflight rendering, NOT responsive-layout acceptance.
+
+No executable throwaway browser scaffold was created. Retained harness snapshots are non-executable evidence text. Only source ownership files and this new evidence directory were written; no commit, push, GitHub review/comment, receiver action, system PostgreSQL change, real wallet/signature, testnet transaction, or main promotion.

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act, useEffect } from "react";
+import { act, StrictMode, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import { MemoryRouter } from "react-router";
@@ -207,5 +207,39 @@ describe("published snapshot refresh", () => {
     expect(container.querySelector("output")!.textContent).toBe("No publication");
     await refresh();
     expect(container.querySelector("output")!.textContent).toBe("block:15");
+  });
+});
+
+describe("published snapshot owner lifetime", () => {
+  it("revokes the signing lease on unmount before deferred preflight resumes", async () => {
+    api.loadProposals.mockResolvedValue(collection("10"));
+    await act(async () => root.render(<MemoryRouter><Probe /></MemoryRouter>));
+    const lease = snapshotSignal!;
+    const preflight = deferred<void>();
+    const send = vi.fn();
+    const continuation = preflight.promise.then(() => { lease.throwIfAborted(); send(); });
+    const rejected = expect(continuation).rejects.toThrow("Trang đã đóng");
+    await act(async () => root.render(null));
+    expect(lease.aborted).toBe(true);
+    preflight.resolve();
+    await rejected;
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("creates a fresh live lease after StrictMode replay and route remount without reviving the old lease", async () => {
+    api.loadProposals.mockResolvedValue(collection("10"));
+    await act(async () => root.render(<StrictMode><MemoryRouter><Probe /></MemoryRouter></StrictMode>));
+    const first = snapshotSignal!;
+    expect(first.aborted).toBe(false);
+    expect(api.loadProposals.mock.calls[0][0].aborted).toBe(true);
+    expect(container.querySelector("output")!.textContent).toBe("block:10");
+    await act(async () => root.render(null));
+    expect(first.aborted).toBe(true);
+    api.loadProposals.mockResolvedValue(collection("11"));
+    await act(async () => root.render(<StrictMode><MemoryRouter><Probe /></MemoryRouter></StrictMode>));
+    expect(snapshotSignal).not.toBe(first);
+    expect(snapshotSignal?.aborted).toBe(false);
+    expect(first.aborted).toBe(true);
+    expect(container.querySelector("output")!.textContent).toBe("block:11");
   });
 });

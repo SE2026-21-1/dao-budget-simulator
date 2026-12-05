@@ -1,0 +1,64 @@
+name: SC10 new-case adapter
+on:
+  push:
+    branches: ['feat/sc10-new-case-adapter-*']
+  pull_request:
+    paths:
+      - 'scripts/sc10_case_*.mjs'
+      - 'tests/sc10-case*.test.mjs'
+      - 'tests/helpers/sc10-case-fork.mjs'
+      - 'docs/sc10-case-adapter.md'
+      - 'docs/evidence/sc10-new-case-adapter-20261205/**'
+      - '.github/workflows/sc10-case-adapter.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic-adapter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Record event and actual checkout
+        env:
+          EVENT: ${{ github.event_name }}
+          TRIGGER: ${{ github.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: printf 'event=%s\nassociated_head=%s\ntrigger=%s\nactual_checkout=%s\n' "$EVENT" "$HEAD" "$TRIGGER" "$(git rev-parse HEAD)"
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24.15.0'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+          path: deployment-source
+          submodules: recursive
+          persist-credentials: false
+      - uses: ./.github/actions/install-foundry
+      - name: Build only the pinned deployment artifacts
+        run: |
+          ln -s "$GITHUB_WORKSPACE/node_modules" deployment-source/node_modules
+          forge build --root deployment-source
+      - name: Syntax and focused fixtures
+        env:
+          SC10_SOURCE_ROOT: ${{ github.workspace }}/deployment-source
+        run: |
+          for file in scripts/sc10_case_*.mjs; do node --check "$file"; done
+          node --test tests/sc10-case-profile.test.mjs tests/sc10-case-execution.test.mjs tests/sc10-case-bootstrap.test.mjs tests/sc10-case-signers.test.mjs
+      - name: Operational synthetic transactions on an owned loopback fork only
+        env:
+          SC10_CASE_FORK_ALLOW_RPC_READ_ONLY: '1'
+          SC10_CASE_SOURCE_ROOT: ${{ github.workspace }}/deployment-source
+        run: |
+          export SC10_CASE_ANVIL="$(command -v anvil)"
+          node --test tests/sc10-case-fork.test.mjs
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: sc10-case-fork-${{ github.sha }}
+          path: /tmp/sc10-case-fork-evidence-*/
+          retention-days: 14

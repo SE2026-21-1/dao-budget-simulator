@@ -1,0 +1,149 @@
+Baseline HEAD: 70e61db62ea616657dda5e55dddbabe5f9757ace
+3787645ebae4191032fdca6bba754ee6a1bb613c3f02223f767dfc6cd8f2684d  scripts/sc10_case_execution.mjs
+▶ F85-TV2-01 post-loading persistence rechecks expiry and public state before private load
+  ✖ exact-expiry (264.491003ms)
+  ✖ after-expiry (92.790263ms)
+  ✖ anchor (81.078977ms)
+  ✖ actor (99.618558ms)
+  ✖ async-gate-expiry (98.521127ms)
+✖ F85-TV2-01 post-loading persistence rechecks expiry and public state before private load (639.582962ms)
+▶ F85-TV2-02 final authorized funding receipt crosses expiry and persists factual completion
+  ✖ 300000 (632.888795ms)
+  ✖ 300001 (598.63238ms)
+✖ F85-TV2-02 final authorized funding receipt crosses expiry and persists factual completion (1232.678741ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 0
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2453.872031
+
+✖ failing tests:
+
+test at tests/sc10-case-execution.test.mjs:172:13
+✖ exact-expiry (264.491003ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///tmp/dao-sc10-new-case-adapter-20261205/tests/sc10-case-execution.test.mjs:188:14)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///tmp/dao-sc10-new-case-adapter-20261205/tests/sc10-case-execution.test.mjs:172:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/sc10-case-execution.test.mjs:172:13
+✖ after-expiry (92.790263ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///tmp/dao-sc10-new-case-adapter-20261205/tests/sc10-case-execution.test.mjs:188:14)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///tmp/dao-sc10-new-case-adapter-20261205/tests/sc10-case-execution.test.mjs:172:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/sc10-case-execution.test.mjs:172:13
+✖ anchor (81.078977ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///tmp/dao-sc10-new-case-adapter-20261205/tests/sc10-case-execution.test.mjs:188:14)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///tmp/dao-sc10-new-case-adapter-20261205/tests/sc10-case-execution.test.mjs:172:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/sc10-case-execution.test.mjs:172:13
+✖ actor (99.618558ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///tmp/dao-sc10-new-case-adapter-20261205/tests/sc10-case-execution.test.mjs:188:14)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///tmp/dao-sc10-new-case-adapter-20261205/tests/sc10-case-execution.test.mjs:172:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/sc10-case-execution.test.mjs:172:13
+✖ async-gate-expiry (98.521127ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///tmp/dao-sc10-new-case-adapter-20261205/tests/sc10-case-execution.test.mjs:188:14)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///tmp/dao-sc10-new-case-adapter-20261205/tests/sc10-case-execution.test.mjs:172:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/sc10-case-execution.test.mjs:200:50
+✖ 300000 (632.888795ms)
+  Error: AUTHORITY_EXPIRED_OR_FUTURE
+      at check (file:///tmp/dao-sc10-new-case-adapter-20261205/scripts/sc10_case_execution.mjs:6:48)
+      at unexpired (file:///tmp/dao-sc10-new-case-adapter-20261205/scripts/sc10_case_execution.mjs:39:61)
+      at executeCaseStage (file:///tmp/dao-sc10-new-case-adapter-20261205/scripts/sc10_case_execution.mjs:349:76)
+      at async TestContext.<anonymous> (file:///tmp/dao-sc10-new-case-adapter-20261205/tests/sc10-case-execution.test.mjs:206:21)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///tmp/dao-sc10-new-case-adapter-20261205/tests/sc10-case-execution.test.mjs:200:42)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    code: 'AUTHORITY_EXPIRED_OR_FUTURE',
+    failureEvidence: { format: 'dao-budget-sc10-case-failure-v1', phase: 'FINAL_RECONCILIATION', errorCode: 'AUTHORITY_EXPIRED_OR_FUTURE', caseId: 'sc10-unit-execution', stage: 'FUNDING', deploymentSource: 'e17ef61a8a51518005c38b0808cdc06fe7a68bbf', chainId: '11155111', deployer: '0xBf4654dfd74adb6fb70Baac2C28f0760046324A8', profileSha256: 'ea9538d8729ca652e528b52213f13f7db1d9ad549d2928e42a3b193ebeefdadb', accountsSha256: '1a771800553c521958c9b3603c56e31f6298c8b23a22029f0f626e4c2a85cd79', authoritySha256: '50c9d1c590a36018dad5d2a5bb2fb0c388c429afc35b5793904086eb9ea00cf6', helperSha: '7777777777777777777777777777777777777777', attemptReservationAttempted: true, attemptPopulated: true, publicRpcAttempted: true, journalReservationAttempted: true, journalPopulated: true, signerLoadAttempted: true, signAttempted: true, signedIdentityPersisted: true, submitAttempted: true, signCapabilityEntered: true, submitCapabilityEntered: true, canSign: false, canSend: false, canResume: false }
+  }
+
+test at tests/sc10-case-execution.test.mjs:200:50
+✖ 300001 (598.63238ms)
+  Error: AUTHORITY_EXPIRED_OR_FUTURE
+      at check (file:///tmp/dao-sc10-new-case-adapter-20261205/scripts/sc10_case_execution.mjs:6:48)
+      at unexpired (file:///tmp/dao-sc10-new-case-adapter-20261205/scripts/sc10_case_execution.mjs:39:61)
+      at executeCaseStage (file:///tmp/dao-sc10-new-case-adapter-20261205/scripts/sc10_case_execution.mjs:349:76)
+      at async TestContext.<anonymous> (file:///tmp/dao-sc10-new-case-adapter-20261205/tests/sc10-case-execution.test.mjs:206:21)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///tmp/dao-sc10-new-case-adapter-20261205/tests/sc10-case-execution.test.mjs:200:42)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    code: 'AUTHORITY_EXPIRED_OR_FUTURE',
+    failureEvidence: { format: 'dao-budget-sc10-case-failure-v1', phase: 'FINAL_RECONCILIATION', errorCode: 'AUTHORITY_EXPIRED_OR_FUTURE', caseId: 'sc10-unit-execution', stage: 'FUNDING', deploymentSource: 'e17ef61a8a51518005c38b0808cdc06fe7a68bbf', chainId: '11155111', deployer: '0xBf4654dfd74adb6fb70Baac2C28f0760046324A8', profileSha256: 'ea9538d8729ca652e528b52213f13f7db1d9ad549d2928e42a3b193ebeefdadb', accountsSha256: '1a771800553c521958c9b3603c56e31f6298c8b23a22029f0f626e4c2a85cd79', authoritySha256: '50c9d1c590a36018dad5d2a5bb2fb0c388c429afc35b5793904086eb9ea00cf6', helperSha: '7777777777777777777777777777777777777777', attemptReservationAttempted: true, attemptPopulated: true, publicRpcAttempted: true, journalReservationAttempted: true, journalPopulated: true, signerLoadAttempted: true, signAttempted: true, signedIdentityPersisted: true, submitAttempted: true, signCapabilityEntered: true, submitCapabilityEntered: true, canSign: false, canSend: false, canResume: false }
+  }
+RED_EXIT=1

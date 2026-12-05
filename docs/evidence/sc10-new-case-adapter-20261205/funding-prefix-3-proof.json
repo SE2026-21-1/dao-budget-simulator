@@ -1,0 +1,72 @@
+{
+  "status": "PARTIAL_REVIEWABLE_NOT_AUTHORIZED",
+  "confirmedPrefix": 3,
+  "remaining": [
+    {
+      "id": "funding.3",
+      "stage": "FUNDING",
+      "role": "deployer",
+      "recipientRole": "D",
+      "label": "native prefund D",
+      "from": "0x2e3B3Cf7822632749037BcACB058B187f919EDbD",
+      "to": "0xF166791cAedc1A4F8A33Ae39D02Cf4F4923A5644",
+      "data": "0x",
+      "valueWei": "535851750000000",
+      "nonce": "3",
+      "gasEstimate": "218785",
+      "gasLimit": "262542",
+      "createdRole": null
+    },
+    {
+      "id": "funding.4",
+      "stage": "FUNDING",
+      "role": "deployer",
+      "recipientRole": "funding",
+      "label": "native prefund funding",
+      "from": "0x2e3B3Cf7822632749037BcACB058B187f919EDbD",
+      "to": "0xe7eA50fac1E86a32C610a29351f31c338247f1f6",
+      "data": "0x",
+      "valueWei": "94577700000000",
+      "nonce": "4",
+      "gasEstimate": "218785",
+      "gasLimit": "262542",
+      "createdRole": null
+    },
+    {
+      "id": "funding.5",
+      "stage": "FUNDING",
+      "role": "deployer",
+      "recipientRole": "caller",
+      "label": "native prefund caller",
+      "from": "0x2e3B3Cf7822632749037BcACB058B187f919EDbD",
+      "to": "0x1Ced8EE1Bf571a9eace785DD649bE88E78E5C4CA",
+      "data": "0x",
+      "valueWei": "510462750000000",
+      "nonce": "5",
+      "gasEstimate": "218785",
+      "gasLimit": "262542",
+      "createdRole": null
+    }
+  ],
+  "canSign": false,
+  "canSend": false,
+  "canResume": false,
+  "proof": {
+    "profileSha256": "ccbcc3aa7fc8447944e1d23e4547608ee1aa284da8c8a3c639efde8a5e446ca1",
+    "accountsSha256": "855004c581a89c45c099baf6ccdadbcacf7149219013318e5a2bd37eac7ad05f",
+    "journalSha256": "4576afea072ea38b3c34f0d82be19c7fff7e2c545200fd8fcb4c77692c0d0bd1",
+    "authoritySha256": "1ddeaf52f3a63104a5989146715efa7c507a3dcda3fb86e9c9fa7a50d3eb13c4",
+    "deploymentSource": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+    "balancesWei": {
+      "A": "535851750000000",
+      "B": "341766075000000",
+      "C": "237183450000000",
+      "D": "0",
+      "funding": "0",
+      "deployer": "48884979809342600",
+      "caller": "0",
+      "recipient": "0",
+      "outsider": "0"
+    }
+  }
+}

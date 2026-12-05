@@ -31,6 +31,7 @@ function EndpointDetails({ endpoint, connection }: { endpoint: ApiEndpoint; conn
     </tr>)}</tbody></table></div></div>
     <div><div className="api-docs-codehead"><h3>URL mẫu · {connection.scopeLabel}</h3><CopyButton value={examples.url} label={`Sao chép URL — ${endpoint.path}`} /></div><pre className="api-docs-url" tabIndex={0} aria-label={`URL mẫu ${endpoint.path}`}>{examples.url}</pre></div>
     <div><div className="api-docs-codehead"><h3>cURL mẫu · {connection.scopeLabel}</h3><CopyButton value={examples.curl} label={`Sao chép cURL — ${endpoint.path}`} /></div><pre className="api-docs-curl" tabIndex={0} aria-label={`cURL mẫu ${endpoint.path}`}>{examples.curl}</pre></div>
+    {connection.baseUrl === "/backend" && <p className="api-docs-hint">URL mẫu phía trên là đường dẫn tương đối dùng trong trình duyệt; cURL dùng origin HTTP(S) hiện tại để chạy độc lập.</p>}
     {endpoint.path.includes("{id}") && <p className="api-docs-hint">Thay &lt;PROPOSAL_ID&gt; bằng Proposal ID thập phân uint256 hợp lệ lấy từ danh sách. Đây không phải ID của một đề xuất thật.</p>}
     {!connection.baseUrl && <p className="api-docs-hint">URL là đường dẫn tương đối. Thay placeholder API Base URL trong cURL trước khi sử dụng; trang không thực thi lệnh.</p>}
     <div className="api-docs-response-selector"><label htmlFor={`response-${endpoint.operationId}`}>HTTP response được tài liệu hóa</label><select id={`response-${endpoint.operationId}`} value={response.status} onChange={event => setStatus(event.target.value)}>{endpoint.responses.map(item => <option key={item.status} value={item.status}>HTTP {item.status}</option>)}</select></div>
@@ -52,7 +53,7 @@ function EndpointCard({ endpoint, connection }: { endpoint: ApiEndpoint; connect
 }
 
 export default function ApiDocsPage() {
-  const connection = documentationConnection(apiBaseUrl, apiScope);
+  const connection = documentationConnection(apiBaseUrl, apiScope, window.location.origin);
   const [downloadError, setDownloadError] = useState("");
   const downloads = useRef(new Map<string, number>());
   useEffect(() => () => {

@@ -123,10 +123,15 @@ describe("configured links and clipboard", () => {
     const expected = "/backend/api/health?chainId=31337&deploymentId=synthetic-local-v1";
     expect(text()).not.toContain("Cấu hình URL không hợp lệ");
     expect(endpoint("/api/health").querySelector(".api-docs-url")!.textContent).toBe(expected);
+    expect(endpoint("/api/health").querySelector(".api-docs-curl")!.textContent)
+      .toBe(`curl -G '${window.location.origin}${expected}'`);
+    expect(text()).toContain("URL mẫu phía trên là đường dẫn tương đối dùng trong trình duyệt");
     expect(button("Mở Swagger UI ↗").disabled).toBe(true);
     expect(container.querySelector('a[href="/backend/docs/"]')).toBeNull();
     await act(async () => button("Sao chép URL — /api/health").click());
     expect(clipboard).toHaveBeenCalledWith(expected);
+    await act(async () => button("Sao chép cURL — /api/health").click());
+    expect(clipboard).toHaveBeenCalledWith(`curl -G '${window.location.origin}${expected}'`);
     expect(fetchRequest).not.toHaveBeenCalled();
   });
 

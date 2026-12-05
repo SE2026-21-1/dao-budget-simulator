@@ -161,11 +161,35 @@ describe("specification-derived API documentation", () => {
 
 describe("documentation connection and examples", () => {
   it.each(["/backend", "/backend/"])("uses the container runtime base %s for health examples", (base) => {
-    const connection = documentationConnection(base, { chainId: 31337, deploymentId: "synthetic-local-v1" });
+    const connection = documentationConnection(base, { chainId: 31337, deploymentId: "synthetic-local-v1" }, "http://localhost:8080");
     expect(connection).toMatchObject({ baseUrl: "/backend", swaggerUrl: null, invalidBase: false });
     const example = buildEndpointExamples(endpoint("/api/health"), connection);
     expect(example.url).toBe("/backend/api/health?chainId=31337&deploymentId=synthetic-local-v1");
-    expect(example.curl).toBe(`curl -G '${example.url}'`);
+    expect(example.curl).toBe("curl -G 'http://localhost:8080/backend/api/health?chainId=31337&deploymentId=synthetic-local-v1'");
+  });
+
+  it("keeps browser URLs relative while making relative-base cURL absolute and shell-safe", () => {
+    const deploymentId = "tv2 docs / α?&'$(touch /tmp/f78-curl-injection);`whoami`";
+    const connection = documentationConnection("/backend", { chainId: 31337, deploymentId }, "http://127.0.0.1:8080");
+    const example = buildEndpointExamples(endpoint("/api/proposals"), connection);
+    const query = new URLSearchParams({ chainId: "31337", deploymentId, limit: "20" }).toString();
+    expect(example.url).toBe(`/backend/api/proposals?${query}`);
+    const curlUrl = new URL(example.curl.match(/^curl -G '(.+)'$/)?.[1] ?? "");
+    expect(curlUrl.origin).toBe("http://127.0.0.1:8080");
+    expect(curlUrl.pathname).toBe("/backend/api/proposals");
+    expect(curlUrl.searchParams.get("deploymentId")).toBe(deploymentId);
+    expect(curlUrl.searchParams.get("chainId")).toBe("31337");
+    expect(curlUrl.searchParams.get("limit")).toBe("20");
+    expect(example.curl).not.toContain("$(touch");
+    expect(example.curl).not.toContain("`whoami`");
+  });
+
+  it("documents a frontend-origin placeholder when a relative base has no validated origin", () => {
+    const connection = documentationConnection("/backend", { chainId: 31337, deploymentId: "synthetic-local-v1" });
+    const example = buildEndpointExamples(endpoint("/api/health"), connection);
+    expect(connection.curlOrigin).toBeNull();
+    expect(example.url).toBe("/backend/api/health?chainId=31337&deploymentId=synthetic-local-v1");
+    expect(example.curl).toBe("curl -G '<FRONTEND_ORIGIN>/backend/api/health?chainId=31337&deploymentId=synthetic-local-v1'");
   });
 
   it("does not infer an unsupported Swagger route from an absolute container proxy base", () => {

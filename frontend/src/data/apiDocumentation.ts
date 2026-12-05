@@ -31,6 +31,7 @@ export interface ApiEndpoint {
 export interface DocumentationConnection {
   baseUrl: string | null;
   swaggerUrl: string | null;
+  curlOrigin: string | null;
   scope: { chainId: string; deploymentId: string };
   scopeLabel: string;
   invalidBase: boolean;
@@ -154,6 +155,7 @@ export function referencedSchemas(schema: unknown): { ref: string; schema: unkno
 export function documentationConnection(
   base: string,
   scope: { chainId: number; deploymentId: string } | null,
+  frontendOrigin = "",
 ): DocumentationConnection {
   let baseUrl: string | null = null;
   let invalidBase = false;
@@ -185,10 +187,25 @@ export function documentationConnection(
     && scope.deploymentId.length <= 128
     && scope.deploymentId.trim() === scope.deploymentId
     && !hasControlCharacters(scope.deploymentId);
+  let curlOrigin: string | null = null;
+  if (baseUrl === "/backend") {
+    try {
+      if (hasControlCharacters(frontendOrigin) || frontendOrigin.includes("\u007f")) throw new Error("Invalid frontend origin");
+      const origin = new URL(frontendOrigin);
+      if (
+        !/^https?:$/i.test(origin.protocol) || !origin.hostname || origin.username || origin.password
+        || origin.pathname !== "/" || origin.search || origin.hash
+      ) throw new Error("Invalid frontend origin");
+      curlOrigin = origin.origin;
+    } catch {
+      curlOrigin = null;
+    }
+  }
   return {
     baseUrl,
     swaggerUrl: baseUrl === null || baseUrl === "/backend" || new URL(baseUrl).pathname === "/backend"
       ? null : `${baseUrl}/docs/`,
+    curlOrigin,
     scope: configuredScope
       ? { chainId: String(scope.chainId), deploymentId: scope.deploymentId }
       : {
@@ -216,6 +233,10 @@ export function buildEndpointExamples(
   const path = endpoint.path.replace(/\{id\}/g, "<PROPOSAL_ID>");
   const search = query.toString();
   const url = `${connection.baseUrl ?? ""}${path}${search ? `?${search}` : ""}`;
-  const curlUrl = connection.baseUrl === null ? `<API_BASE_URL>${url}` : url;
+  const curlUrl = connection.baseUrl === null
+    ? `<API_BASE_URL>${url}`
+    : connection.baseUrl === "/backend"
+      ? `${connection.curlOrigin ?? "<FRONTEND_ORIGIN>"}${url}`
+      : url;
   return { url, curl: `curl -G '${curlUrl.replace(/'/g, "'\\''")}'` };
 }

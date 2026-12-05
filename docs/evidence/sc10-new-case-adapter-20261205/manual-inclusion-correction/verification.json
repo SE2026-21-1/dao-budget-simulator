@@ -1,0 +1,40 @@
+{
+  "classification": "CORRECTED_LOCAL_SYNTHETIC_HARNESS_NOT_GITHUB_CI_NOT_N1_EXECUTION",
+  "executionCheckoutHead": "bdb00f043ad5afd3476c726410961952e6e629b6",
+  "executionTree": "One uncommitted test helper correction; runtime modules unchanged from4c15dcbbe34966df653b19348442c449ad06d6f6",
+  "helperFile": "tests/helpers/sc10-case-fork.mjs",
+  "helperSha256": "ce0af2737ddbfcc6cc2696b5196bb37f152691e90d0bc46b78cb5dfddbe977a9",
+  "command": "SC10_CASE_FORK_ALLOW_RPC_READ_ONLY=1 node --test tests/sc10-case-fork.test.mjs",
+  "tests": 2,
+  "passed": 2,
+  "failed": 0,
+  "skipped": 0,
+  "exit": 0,
+  "localSends": 24,
+  "remoteMutations": 0,
+  "timeoutMs": 240000,
+  "confirmationDepth": 2,
+  "oldCIRuns": {
+    "47529609008": {
+      "event": "push",
+      "actualCheckout": "bdb00f043ad5afd3476c726410961952e6e629b6",
+      "conclusion": "success"
+    },
+    "47529630844": {
+      "event": "pull_request",
+      "actualCheckout": "146ec0f751cf5915158b3c90a22610f813e50ecf",
+      "conclusion": "failure",
+      "observed": "CASE_OPERATION_FAILED, CONFIRMING, bootstrap.15; no underlying raw exception retained"
+    },
+    "47529630883": {
+      "event": "pull_request",
+      "actualCheckout": "146ec0f751cf5915158b3c90a22610f813e50ecf",
+      "conclusion": "success"
+    },
+    "47529630919": {
+      "event": "pull_request",
+      "actualCheckout": "146ec0f751cf5915158b3c90a22610f813e50ecf",
+      "conclusion": "success"
+    }
+  }
+}

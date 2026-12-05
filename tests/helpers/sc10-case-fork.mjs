@@ -129,7 +129,14 @@ export async function createOwnedCaseFork({ allowRPCReadOnly = false } = {}) {
       await record('owned-mutations', { scenario, method,
         params: signed ? [{ transactionHash: signed.hash, rawBytesNotRetained: true }] : params, result, ownership });
       if (signed) {
-        // Real local descendants, not fabricated receipt/block responses.
+        // Manual mining makes inclusion deterministic; an accepted hash is not a receipt.
+        assert.equal(await raw('eth_getTransactionReceipt', [signed.hash]), null,
+          'MANUAL_FORK_TRANSACTION_MUST_BE_PENDING_BEFORE_INCLUSION');
+        await rpc('anvil_mine', ['0x1']);
+        const included = await raw('eth_getTransactionReceipt', [signed.hash]);
+        assert.equal(included?.transactionHash, signed.hash, 'REAL_LOCAL_INCLUSION_REQUIRED');
+        assert.match(included?.blockHash ?? '', /^0x[0-9a-fA-F]{64}$/, 'REAL_LOCAL_INCLUSION_BLOCK_REQUIRED');
+        // Only descendants of that genuinely included transaction count toward K2.
         await rpc('anvil_mine', ['0x2']);
       }
       return result;
@@ -182,7 +189,7 @@ export async function createOwnedCaseFork({ allowRPCReadOnly = false } = {}) {
     const port = await freePort(); endpoint = `http://127.0.0.1:${port}`;
     report.args = ['--host', '127.0.0.1', '--port', String(port), '--accounts', '0', '--chain-id', '11155111',
       '--fork-url', upstream, '--fork-block-number', String(BigInt(anchor.number)), '--hardfork', 'amsterdam',
-      '--gas-limit', String(BigInt(anchor.gasLimit)), '--gas-price', '500000000', '--disable-min-priority-fee',
+      '--gas-limit', String(BigInt(anchor.gasLimit)), '--gas-price', '500000000', '--disable-min-priority-fee', '--no-mining',
       '--no-fork-node-info', '--no-bal', '--silent'];
     report.anchor = anchor; report.localEndpoint = endpoint; report.firewallEndpoint = upstream;
     child = spawn(anvil, report.args, { cwd: join(directory, 'anvil'),

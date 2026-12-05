@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parsePublicJson } from '../scripts/sepolia_public_json.mjs';
+import { copyPublicJsonBytes, parsePublicJson } from '../scripts/sepolia_public_json.mjs';
 
 const MAX_BYTES = 4 * 1024 * 1024;
 const MAX_DEPTH = 128;
@@ -176,4 +176,27 @@ test('bounds nesting at 128 containers without restricting sibling objects', () 
   rejects(object(MAX_DEPTH + 1));
   rejects(array(10000));
   assert.equal(parsePublicJson(`[${Array(256).fill('{"owner":"public"}').join(',')}]`).length, 256);
+});
+
+test('raw byte copies own only the selected view bytes without parsing or reserialization', () => {
+  const expected = Buffer.from(' \n{ "title": "ngân sách", "value": "1" }\t\n', 'utf8');
+  const source = new Uint8Array(expected.length + 13).fill(0xff);
+  source.set(expected, 7);
+  const view = source.subarray(7, 7 + expected.length), snapshot = copyPublicJsonBytes(view);
+  assert.equal(Buffer.isBuffer(snapshot), true);
+  assert.deepEqual(snapshot, expected);
+  source.fill(0);
+  assert.deepEqual(snapshot, expected);
+  const buffer = Buffer.from(expected), copy = copyPublicJsonBytes(buffer);
+  buffer.fill(0);
+  assert.deepEqual(copy, expected);
+  assert.deepEqual(copyPublicJsonBytes(expected.toString('utf8')), expected);
+});
+
+test('raw byte copies refuse unsupported types and oversized data with fixed errors', () => {
+  for (const input of [null, 1, true, {}, [], new ArrayBuffer(2), new DataView(new ArrayBuffer(2)),
+    new Uint8Array(MAX_BYTES + 1), 'x'.repeat(MAX_BYTES + 1)]) {
+    assert.throws(() => copyPublicJsonBytes(input), error =>
+      error.code === 'INVALID_PUBLIC_JSON' && error.message === 'Invalid public JSON' && error.cause === undefined);
+  }
 });

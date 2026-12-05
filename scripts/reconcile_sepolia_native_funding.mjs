@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { getAddress, getCreateAddress, toQuantity } from 'ethers';
 import { DEPLOYMENT_SOURCE, ENDPOINT, FundingError, ROLES, validateFundingPacket } from './fund_sepolia_native.mjs';
 import { requireSepolia } from './governance_sepolia.mjs';
-import { parsePublicJson } from './sepolia_public_json.mjs';
+import { copyPublicJsonBytes, parsePublicJson } from './sepolia_public_json.mjs';
 
 export const REMAINDER_FORMAT = 'dao-budget-sepolia-native-funding-remainder-v1';
 export const PUBLIC_JOURNAL_FORMAT = 'dao-budget-sepolia-native-funding-public-journal-v1';
@@ -66,6 +66,8 @@ function snapshot(original, prefix) {
 /** Validates every original approval unchanged; the expired original is evidence, not new authority. */
 export function validateFundingRemainder({ packetBytes, accountsBytes, approvedPacketSha256, approvedAccountsSha256 }) {
   try {
+    packetBytes = copyPublicJsonBytes(packetBytes);
+    accountsBytes = copyPublicJsonBytes(accountsBytes);
     check(/^[0-9a-f]{64}$/.test(approvedPacketSha256) && sha(packetBytes) === approvedPacketSha256, 'PACKET_SHA_MISMATCH');
     const packet = parsePublicJson(packetBytes);
     fields(packet, ['format', 'status', 'originalPacketRaw', 'originalPacketSha256', 'journalSha256', 'deploymentSource',
@@ -204,9 +206,12 @@ export async function verifyRemainderPrefix(context, rpcInput) {
 export async function reconcileSepoliaNativeFunding({ packetBytes, accountsBytes, publicJournalBytes,
   approvedPacketSha256, approvedAccountsSha256, approvedJournalSha256, rpc: rpcInput, now }) {
   try {
+    packetBytes = copyPublicJsonBytes(packetBytes);
+    accountsBytes = copyPublicJsonBytes(accountsBytes);
+    publicJournalBytes = copyPublicJsonBytes(publicJournalBytes);
     const base = validateFundingPacket({ packetBytes, accountsBytes, approvedPacketSha256, approvedAccountsSha256 });
     const { packet: original, accounts } = base;
-    check(Buffer.isBuffer(publicJournalBytes) && sha(publicJournalBytes) === approvedJournalSha256, 'JOURNAL_SHA_MISMATCH');
+    check(sha(publicJournalBytes) === approvedJournalSha256, 'JOURNAL_SHA_MISMATCH');
     const journal = parsePublicJson(publicJournalBytes);
     fields(journal, ['format', 'status', 'deploymentSource', 'packetSha256', 'originalPacketSha256', 'accountsSha256',
       'chainId', 'confirmations', 'sender', 'validUntil', 'approvedFeeCapWei', 'approvedOutflowCapWei',

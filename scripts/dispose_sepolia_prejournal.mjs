@@ -255,27 +255,30 @@ async function readLedgerInputs(directory, paths, expectedHashes) {
 }
 /** Atomic exclusive sequence slots. No HEAD replacement, guard write, journal fabrication or actionable suffix. */
 export async function appendDisposition(directory, record, inputPaths) {
-  validRecord(record);
+  let snapshot;
+  try { snapshot = structuredClone(record); }
+  catch { throw new DispositionError('INVALID_DISPOSITION_SNAPSHOT'); }
+  validRecord(snapshot);
   directory = resolve(directory);
-  await readLedgerInputs(directory, inputPaths, record.hashes);
+  await readLedgerInputs(directory, inputPaths, snapshot.hashes);
   try { await mkdir(directory, { mode: 0o755 }); }
   catch (error) { if (error.code !== 'EEXIST') throw error; }
   check(await realpath(directory) === directory, 'LEDGER_SYMLINK_REFUSED');
   const names = (await readdir(directory)).sort();
   check(names.every((name, index) => name === `${String(index + 1).padStart(6, '0')}.json`), 'LEDGER_GAP_OR_UNEXPECTED_ENTRY');
-  let previousHash = record.hashes.attempt;
+  let previousHash = snapshot.hashes.attempt;
   for (let index = 0; index < names.length; index++) {
     const bytes = await readRegular(join(directory, names[index])), link = json(bytes);
     fields(link, ['format', 'sequence', 'attemptSha256', 'previousRecordSha256', 'disposition'], 'INVALID_LEDGER_LINK');
-    validRecord(link.disposition); sameCase(link.disposition, record);
-    check(link.format === LINK_FORMAT && link.sequence === index + 1 && link.attemptSha256 === record.hashes.attempt
+    validRecord(link.disposition); sameCase(link.disposition, snapshot);
+    check(link.format === LINK_FORMAT && link.sequence === index + 1 && link.attemptSha256 === snapshot.hashes.attempt
       && link.previousRecordSha256 === previousHash, 'BROKEN_LEDGER_LINK');
     previousHash = sha(bytes);
   }
   check(names.length < 999999, 'LEDGER_SEQUENCE_EXHAUSTED');
   const sequence = names.length + 1, path = join(directory, `${String(sequence).padStart(6, '0')}.json`);
-  const bytes = Buffer.from(JSON.stringify({ format: LINK_FORMAT, sequence, attemptSha256: record.hashes.attempt,
-    previousRecordSha256: previousHash, disposition: record }, null, 2) + '\n');
+  const bytes = Buffer.from(JSON.stringify({ format: LINK_FORMAT, sequence, attemptSha256: snapshot.hashes.attempt,
+    previousRecordSha256: previousHash, disposition: snapshot }, null, 2) + '\n');
   const handle = await open(path, 'wx', 0o600);
   try { await handle.writeFile(bytes); await handle.sync(); } finally { await handle.close(); }
   const parent = await open(directory, 'r');

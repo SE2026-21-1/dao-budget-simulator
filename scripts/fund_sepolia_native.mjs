@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { dirname, isAbsolute, join, parse, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Transaction, Wallet, ZeroAddress, getAddress, toQuantity } from 'ethers';
-import { parsePublicJson } from './sepolia_public_json.mjs';
+import { copyPublicJsonBytes, parsePublicJson } from './sepolia_public_json.mjs';
 
 export const DEPLOYMENT_SOURCE = 'e17ef61a8a51518005c38b0808cdc06fe7a68bbf';
 export const ENDPOINT = 'https://ethereum-sepolia-rpc.publicnode.com';
@@ -54,6 +54,8 @@ function address(value) {
 /** Public bytes, not reserialized objects, are bound to the explicit human approvals. */
 export function validateFundingPacket({ packetBytes, accountsBytes, approvedPacketSha256, approvedAccountsSha256 }) {
   try {
+    packetBytes = copyPublicJsonBytes(packetBytes);
+    accountsBytes = copyPublicJsonBytes(accountsBytes);
     check(/^[0-9a-f]{64}$/.test(approvedPacketSha256) && digest(packetBytes) === approvedPacketSha256, 'PACKET_SHA_MISMATCH');
     check(/^[0-9a-f]{64}$/.test(approvedAccountsSha256) && digest(accountsBytes) === approvedAccountsSha256, 'ACCOUNTS_SHA_MISMATCH');
     const packet = parsePublicJson(packetBytes), map = parsePublicJson(accountsBytes);
@@ -108,7 +110,7 @@ function unexpired(packet, clock) {
     && now < iso(packet.validity.expiresAt) && now - iso(packet.validity.createdAt) <= 300000, 'PACKET_EXPIRED_OR_FUTURE');
 }
 
-async function gate(rpc, context, completed, clock, implementation, initial = false) {
+async function stateGate(rpc, context, completed, clock, implementation, initial = false) {
   const { packet, accounts } = context;
   unexpired(packet, clock);
   if (context.original) {
@@ -139,6 +141,11 @@ async function gate(rpc, context, completed, clock, implementation, initial = fa
       check(balance >= remaining + RESERVE, 'INSUFFICIENT_PRESERVED_RESERVE');
     }
   }));
+}
+
+async function gate(rpc, context, completed, clock, implementation, initial = false) {
+  await stateGate(rpc, context, completed, clock, implementation, initial);
+  const { packet } = context;
   const quote = quantity(await rpc('eth_gasPrice'));
   check(quote > 0n, 'FEE_CAP_EXCEEDED');
   const pending = await rpc('eth_getBlockByNumber', ['pending', false]);
@@ -180,8 +187,10 @@ export async function fundSepoliaNative({ packetBytes, accountsBytes, approvedPa
   let signAttempted = false, submitAttempted = false;
   let packetSha256 = null, accountsSha256 = null;
   try {
-    if (typeof packetBytes === 'string' || Buffer.isBuffer(packetBytes) || packetBytes instanceof Uint8Array) packetSha256 = digest(packetBytes);
-    if (typeof accountsBytes === 'string' || Buffer.isBuffer(accountsBytes) || accountsBytes instanceof Uint8Array) accountsSha256 = digest(accountsBytes);
+    packetBytes = copyPublicJsonBytes(packetBytes);
+    accountsBytes = copyPublicJsonBytes(accountsBytes);
+    packetSha256 = digest(packetBytes);
+    accountsSha256 = digest(accountsBytes);
     const isRemainder = parsePublicJson(packetBytes).format === 'dao-budget-sepolia-native-funding-remainder-v1';
     const validate = isRemainder
       ? (await import('./reconcile_sepolia_native_funding.mjs')).validateFundingRemainder : validateFundingPacket;
@@ -264,7 +273,7 @@ export async function fundSepoliaNative({ packetBytes, accountsBytes, approvedPa
       await persist(manifest);
     }
     phase = 'FINAL_RECONCILIATION';
-    await gate(rpc, context, context.packet.transactions.length, clock, implementation);
+    await stateGate(rpc, context, context.packet.transactions.length, clock, implementation);
     const { verifySessionReceipts } = await import('./reconcile_sepolia_native_funding.mjs');
     await verifySessionReceipts(context.packet.transactions, manifest.transactions, manifest.receipts, rpc);
     unexpired(context.packet, clock);

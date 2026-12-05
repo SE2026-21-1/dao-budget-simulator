@@ -28,7 +28,7 @@ Fee RPC inputs must be canonical quantities (`0x0` or lowercase `0x` plus a nonz
 
 These are arithmetic examples, not fresh RPC measurements. Price can exceed quote-only behavior, consuming more of the same cap-based reserve. Required headroom may reject even when baseFee alone fits the cap. Owner dung0611 has accepted this12.5% fee policy with the existing ceiling; technical peer review and any transaction authority remain separate.
 
-The unsigned envelope freezes one price. After signing, no gate replaces/reprices/resends it; later pending baseFee above that fixed price fails closed. Gates still enforce candidate fee feasibility, so conservative cap rejection can occur after signing too. No inclusion guarantee, promised number of blocks, atomic quote/header snapshot or TTL sample-to-dispatch guarantee is established. Each gate adds one pending-header read:21extra sequential reads on an uninterrupted original-six session. Historical timing figures are not candidate benchmarks.
+The unsigned envelope freezes one price. After signing, no gate replaces/reprices/resends it; later pending baseFee above that fixed price fails closed. Before any new send, gates still enforce prospective fee feasibility, so cap rejection can occur after signing too. After every approved transaction is CONFIRMED_K2, FINAL_RECONCILIATION runs the shared chain/anchor/actor/reserve/TTL state gate plus all signed-identity/receipt/canonical-membership/K2 checks, but does **not** read/select a prospective quote or pending fee floor for a send that will never occur. A subsequent baseFee444444445 therefore cannot invalidate an otherwise sound completed batch; expiry/reorg/receipt/state drift still fails closed. No inclusion guarantee, atomic quote/header snapshot or TTL sample-to-dispatch guarantee is established. Historical timing figures are not candidate benchmarks.
 
 ## Sanitized producer failure evidence
 
@@ -64,6 +64,8 @@ All six public inputs must match acknowledgment hashes. Attempt schema, recorded
 
 Interpreted public JSON is scanned for duplicate **decoded** object keys before schema validation, including nested/escaped spellings, equal duplicates and prototype-like names. This applies to packet/accounts, format dispatch, owner acknowledgment/attempt/failure, public reconciliation journal/remainder/embedded original and existing ledger links. Raw SHA approval does not make ambiguous JSON admissible or authenticate its owner. UTF-8 must decode without replacement; the parser accepts at most4MiB and128nested containers. Authority text and evidence bytes remain opaque checksum-bound artifacts, not JSON claims interpreted as authorization. Invalid JSON/failure records are refused before observations/append, not turned into favorable phase telemetry.
 
+Funding/reconciliation consumers consistently accept Buffer, plain Uint8Array (including offset views) or UTF-8 string inputs, with independent bounded byte copies before asynchronous work. Only the view's selected bytes are approved/hashed, not its entire backing buffer. Decode validated UTF-8 bytes directly when preserving executionPacketRaw/originalPacketRaw: whitespace, property order and checksum-bound bytes are never recovered by parsing and reserializing an approved packet. Caller mutation while requests are pending cannot change the retained approval bytes. This adds no real refresh, signature or execution authority.
+
 The original funding packet may be expired: historical evidence only. A separate fresh300s **read-only acknowledgment** is checked before/after observations; it does not create/extend a funding window.
 
 ### Observations and output
@@ -81,6 +83,8 @@ A separate ledger outside all input directories starts000001.json, binds the exa
 
 Both the CLI and exported `appendDisposition(directory, record, inputPaths)` require all seven public input paths (`packet`, `accounts`, `attempt`, `authority`, `failure`, `evidence`, `ownerAck`). Before **any mkdir/write**, input files/parents and every existing ledger ancestor must be canonical; symlink aliases are refused. Ledger ancestry is compared with input directories by canonical path **and device/inode identity**; hardlinked input/ledger files are refused. An existing non-symlink parent is required; no recursive directory creation. The writer repeats validation after observations and rechecks all seven raw hashes before creation, refusing input drift. This is fail-closed static namespace validation, not protection against a hostile same-UID/root process racing mounts/renames after checks; host/exclusive-use trust remains necessary. A missing path set cannot bypass the exported writer boundary.
 
+`appendDisposition` also takes an independent deep snapshot of the public record synchronously, before its first asynchronous boundary. Validation, input hash bindings, prior-case comparison, serialization and returned hash all use that same snapshot. Top-level authority flags and nested caps/hashes/validity/attestations/observations changed by a caller during filesystem awaits cannot change the persisted record. Unsupported snapshots fail with a fixed sanitized error before ledger creation.
+
 Future HUMAN read-only command, **NOT RUN here**, after applicable scope/review: every variable denotes a public file, never a private journal. NEW_LEDGER must be outside accounts/run/evidence input directories.
 
 ```bash
@@ -96,9 +100,9 @@ CLI pins Node24.15.0, PublicNode and real public-map rawSHA; no RPC transport ov
 
 ## Prepared re-review text — NOT SENT
 
-**TV1:** review ONLY candidate delta from e844: fee-floor selection and immutable post-sign identity; stage flags set before capabilities; sanitized CLI metadata; unknown/after-reservation/signing/submission proof stays blocked; append-only public record and no-authority boundary; filesystem/host limitations. No accepted deployment campaign or original F80 remediation reacceptance requested.
+**TV1:** review only the follow-up delta on8aadc: synchronous record snapshot and exact raw-byte-view preservation through funding/public reconciliation; inspect top-level/nested pending mutation and original/remainder consumer roundtrips. Previous canonical quantity/duplicate-key/canonical-path remediations remain in place. No unchanged deployment campaign or PR80 reacceptance requested.
 
-**TV2:** review12.5% ceil arithmetic/cap boundary and fee-versus-gas headroom; exact packet/map/helper/authority/attempt/failure/evidence/owner-ack bindings; actor/CREATE checks; original gross/reserve invariance; expired evidence versus fresh read-only acknowledgment; records never become retry/spending authority or reset budgets.
+**TV2:** review only completed-session reconciliation versus prospective send-fee selection, while retaining state/TTL/signed-identity/receipt/membership/K2 negatives. The accepted fee policy/arithmetic/caps are unchanged; no economic-policy reapproval requested. Findings remain reviewer-owned; no automatic resolution or dismissal.
 
 **Owner:** the12.5% fee policy is accepted, not spending authority. Confirm only actual evidence/attestation scope. Separately decide with peers how to close the historical insufficient-telemetry case. This implementation intentionally has NO guard-clear/new-spending transition. Any new packet/grant/operating-wrapper change is a separate explicitly authorized action, not automatic continuation.
 
@@ -111,4 +115,4 @@ node --test tests/sepolia-native-funding.test.mjs \
   tests/sepolia-public-json.test.mjs
 ```
 
-SC10 CI includes these four focused files and records the strict parser hash/syntax. Wiring is NOT GitHub CI PASS: distinguish an exact-head workflow_dispatch checkout from PR synthetic merge CI and report actual run/checkout/results. No HUMAN script or real wallet is used. The TV2 remediation requests review of only the canonical-quantity, duplicate-key and canonical-directory delta; do not dismiss/resolve reviewer findings or duplicate an outstanding TV1 request.
+SC10 CI includes these four focused files and records the strict parser hash/syntax. Wiring is NOT GitHub CI PASS: distinguish an exact-head workflow_dispatch checkout from PR synthetic merge CI and report actual run/checkout/results. No HUMAN script or real wallet is used. Request only missing scoped TV1/TV2 reviews after the new HEAD is verified; do not dismiss/resolve findings or duplicate an outstanding request.

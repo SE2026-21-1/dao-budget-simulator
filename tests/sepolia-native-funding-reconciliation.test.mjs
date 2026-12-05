@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
 import { getCreateAddress, keccak256, Transaction, Wallet, toQuantity } from 'ethers';
-import { DEPLOYMENT_SOURCE, ENDPOINT, ROLES, fundSepoliaNative } from '../scripts/fund_sepolia_native.mjs';
+import { DEPLOYMENT_SOURCE, ENDPOINT, ROLES, fundSepoliaNative, validateFundingPacket } from '../scripts/fund_sepolia_native.mjs';
 import { SEPOLIA } from '../scripts/governance_sepolia.mjs';
 import { PUBLIC_JOURNAL_FORMAT, READ_ONLY_METHODS, REMAINDER_FORMAT,
   reconcileSepoliaNativeFunding, validateFundingRemainder, main } from '../scripts/reconcile_sepolia_native_funding.mjs';
@@ -467,3 +467,80 @@ for (const embedded of [false, true]) test(`duplicate ${embedded ? 'embedded ori
   assert.equal(f.state.calls.length, before);
   assert.equal(f.state.reserves, 0); assert.equal(f.state.unlocks, 0); assert.deepEqual(f.state.sent, []);
 });
+
+function byteInput(bytes, kind) {
+  if (kind === 'string') return bytes.toString('utf8');
+  if (kind === 'Buffer') return Buffer.from(bytes);
+  if (kind === 'Uint8Array') return Uint8Array.from(bytes);
+  const storage = new Uint8Array(bytes.length + 11).fill(0xff);
+  storage.set(bytes, 5);
+  const view = storage.subarray(5, 5 + bytes.length);
+  assert.equal(view.byteOffset, 5);
+  return view;
+}
+
+for (const kind of ['Buffer', 'string', 'Uint8Array', 'offset Uint8Array']) {
+  test(`${kind} preserves approved original and remainder bytes through validation, journal and reconciliation`, async () => {
+    const f = fixture(1), original = Buffer.concat([Buffer.from(' \n'), f.packetBytes, Buffer.from('\n\t')]);
+    const originalHash = sha(original), mapHash = sha(f.accountsBytes);
+    const seed = { ...f.journal, packetSha256: originalHash, originalPacketSha256: originalHash,
+      executionPacketRaw: original.toString('utf8') };
+    const firstJournal = Buffer.concat([Buffer.from('\n'), encode(seed), Buffer.from(' ')]);
+    const validated = validateFundingPacket({ packetBytes: byteInput(original, kind), accountsBytes: byteInput(f.accountsBytes, kind),
+      approvedPacketSha256: originalHash, approvedAccountsSha256: mapHash });
+    assert.equal(validated.packetSha256, originalHash);
+    const first = await f.reconcile({ packetBytes: byteInput(original, kind), accountsBytes: byteInput(f.accountsBytes, kind),
+      approvedPacketSha256: originalHash, approvedAccountsSha256: mapHash,
+      publicJournalBytes: byteInput(firstJournal, kind), approvedJournalSha256: sha(firstJournal) });
+    assert.equal(first.status, 'REMAINDER_UNSIGNED');
+    assert.equal(first.remainder.originalPacketRaw, original.toString('utf8'));
+    const raw = Buffer.concat([Buffer.from(' \n'), encode(first.remainder), Buffer.from('\n\t')]);
+    const packetBytes = byteInput(raw, kind), accountsBytes = byteInput(f.accountsBytes, kind);
+    const input = { packetBytes, accountsBytes, approvedPacketSha256: sha(raw), approvedAccountsSha256: mapHash };
+    const remainder = validateFundingRemainder(input);
+    assert.deepEqual(remainder.originalPacketBytes, original);
+    let mutationReached = false;
+    f.state.beforeRpc = () => {
+      if (mutationReached) return;
+      mutationReached = true;
+      for (const value of [packetBytes, accountsBytes]) if (value instanceof Uint8Array) value.fill(0);
+    };
+    const funded = await f.fund(first.remainder, input);
+    assert.equal(mutationReached, true);
+    assert.equal(funded.status, 'FUNDED_K2');
+    assert.equal(funded.executionPacketRaw, raw.toString('utf8'));
+    assert.equal(sha(Buffer.from(funded.executionPacketRaw, 'utf8')), sha(raw));
+    assert.equal(funded.packetSha256, sha(raw));
+    assert.equal(funded.originalPacketSha256, originalHash);
+    assert.deepEqual(f.state.sent.map(tx => tx.nonce), [1, 2, 3, 4, 5]);
+    f.state.beforeRpc = null;
+    f.exportJournal(funded);
+    const exported = Buffer.concat([Buffer.from(' \n'), encode(f.journal), Buffer.from('\t')]);
+    const final = await f.reconcile({ packetBytes: byteInput(original, kind), accountsBytes: byteInput(f.accountsBytes, kind),
+      approvedPacketSha256: originalHash, approvedAccountsSha256: mapHash,
+      publicJournalBytes: byteInput(exported, kind), approvedJournalSha256: sha(exported) });
+    assert.equal(final.status, 'COMPLETE');
+    assert.equal(final.confirmedPrefixLength, 6);
+    assert.equal(final.originalPacketSha256, originalHash);
+    assert.equal(final.journalSha256, sha(exported));
+  });
+
+  test(`${kind} original funding session retains exact approval and reconciles as complete`, async () => {
+    const f = fixture(0), fresh = structuredClone(f.packet);
+    fresh.validity.createdAt = new Date(f.state.now).toISOString();
+    fresh.validity.expiresAt = new Date(f.state.now + 300000).toISOString();
+    const raw = Buffer.concat([Buffer.from(' \n'), encode(fresh), Buffer.from('\t\n')]), packetHash = sha(raw);
+    const mapHash = sha(f.accountsBytes);
+    const funded = await f.fund(fresh, { packetBytes: byteInput(raw, kind), accountsBytes: byteInput(f.accountsBytes, kind),
+      approvedPacketSha256: packetHash, approvedAccountsSha256: mapHash });
+    assert.equal(funded.status, 'FUNDED_K2'); assert.equal(funded.packetSha256, packetHash);
+    const journal = { ...f.journal, status: funded.status, packetSha256: packetHash, originalPacketSha256: packetHash,
+      validUntil: fresh.validity.expiresAt, executionPacketRaw: raw.toString('utf8'), transactions: funded.transactions };
+    const bytes = encode(journal);
+    const result = await f.reconcile({ packetBytes: byteInput(raw, kind), accountsBytes: byteInput(f.accountsBytes, kind),
+      approvedPacketSha256: packetHash, approvedAccountsSha256: mapHash,
+      publicJournalBytes: byteInput(bytes, kind), approvedJournalSha256: sha(bytes) });
+    assert.equal(result.status, 'COMPLETE'); assert.equal(result.confirmedPrefixLength, 6);
+    assert.deepEqual(f.state.sent.map(tx => tx.nonce), [0, 1, 2, 3, 4, 5]);
+  });
+}

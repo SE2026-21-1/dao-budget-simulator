@@ -4,6 +4,17 @@ const INVALID = Symbol('invalid public JSON');
 const DUPLICATE = Symbol('duplicate public JSON key');
 const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
+/** Own exactly the approved bytes, including only the selected portion of a byte view. */
+export function copyPublicJsonBytes(value) {
+  if ((typeof value !== 'string' && !(value instanceof Uint8Array)) ||
+      (typeof value === 'string' ? Buffer.byteLength(value, 'utf8') : value.byteLength) > MAX_BYTES) {
+    const error = new Error('Invalid public JSON');
+    error.code = 'INVALID_PUBLIC_JSON';
+    throw error;
+  }
+  return Buffer.from(value);
+}
+
 /** Parse public JSON only: at most 4 MiB of UTF-8 and 128 nested containers. */
 export function parsePublicJson(bytes) {
   try {

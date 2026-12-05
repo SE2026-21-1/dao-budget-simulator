@@ -223,6 +223,59 @@ test('ledger links exact old guard and record bytes without rewriting inputs or 
   assert.equal(JSON.parse(old).previousRecordSha256, sha(input.attemptBytes)); noAuthority(link.disposition);
 }));
 for (const [name, mutate] of [
+  ['top-level authority flags', record => {
+    record.canRetry = true; record.canSign = true; record.canSend = true;
+    record.fundingAuthorityGranted = true; record.guardDisposition = 'ALLOW_RETRY';
+  }],
+  ['nested caps, hashes, validity, attestations and observations', record => {
+    record.caps.feeCapWei = '500000001'; record.caps.cumulativeOutflowCapWei = '9999999999999999';
+    record.caps.ttlSeconds = 301;
+    for (const name of Object.keys(record.hashes)) record.hashes[name] = 'b'.repeat(64);
+    record.originalValidity.expiresAt = '2099-01-01T00:00:00.000Z';
+    record.ownerAttestations.exclusiveUse = 'PENDING';
+    record.observations.anchor.hash = hash(999);
+    record.observations.snapshots[0].nonce = '999';
+    record.observations.snapshots[0].balanceWei = '999';
+    record.observations.conditionalCreateNonces.push(999);
+  }],
+]) test(`append snapshots ${name} before returning its pending promise`, async () => temporary(async (root, paths) => {
+  const record = await assessPrejournalFailure(fixture().inputs()), expected = structuredClone(record);
+  const directory = join(root, 'ledger'), first = await appendDisposition(directory, record, paths);
+  const firstBytes = await readFile(first.path);
+  const pending = appendDisposition(directory, record, paths);
+  mutate(record);
+  const appended = await pending, bytes = await readFile(appended.path), stored = JSON.parse(bytes);
+  assert.notDeepEqual(record, expected);
+  assert.deepEqual(stored.disposition, expected); noAuthority(stored.disposition);
+  assert.equal(appended.sequence, 2); assert.equal(stored.sequence, 2);
+  assert.equal(stored.attemptSha256, expected.hashes.attempt);
+  assert.equal(first.sha256, sha(firstBytes)); assert.equal(stored.previousRecordSha256, first.sha256);
+  assert.equal(appended.sha256, sha(bytes));
+  const next = await appendDisposition(directory, expected, paths), nextBytes = await readFile(next.path);
+  const nextLink = JSON.parse(nextBytes);
+  assert.equal(next.sequence, 3); assert.equal(nextLink.sequence, 3);
+  assert.deepEqual(nextLink.disposition, expected);
+  assert.equal(nextLink.previousRecordSha256, appended.sha256);
+  assert.equal(nextLink.attemptSha256, expected.hashes.attempt);
+  assert.equal(next.sha256, sha(nextBytes));
+  assert.deepEqual(await readFile(first.path), firstBytes);
+  assert.deepEqual(await readFile(appended.path), bytes);
+}));
+for (const [name, mutate] of [
+  ['function', record => { record.observations.unsupported = () => 'private snapshot detail'; }],
+  ['throwing accessor', record => {
+    Object.defineProperty(record.observations, 'unsupported', {
+      enumerable: true, get() { throw new Error('private snapshot detail'); },
+    });
+  }],
+]) test(`append sanitizes unsupported ${name} snapshots before creating a ledger`, async () => temporary(async (root, paths) => {
+  const record = await assessPrejournalFailure(fixture().inputs()), directory = join(root, 'ledger');
+  mutate(record);
+  await assert.rejects(appendDisposition(directory, record, paths), error =>
+    error.code === 'INVALID_DISPOSITION_SNAPSHOT' && error.message === 'INVALID_DISPOSITION_SNAPSHOT');
+  await assert.rejects(access(directory), { code: 'ENOENT' });
+}));
+for (const [name, mutate] of [
   ['retry permission', r => { r.canRetry = true; }],
   ['spending permission', r => { r.fundingAuthorityGranted = true; }],
   ['cap reset', r => { r.caps.cumulativeOutflowCapWei = '9999999999999999'; }],

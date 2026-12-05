@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { chmod, link, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Transaction, Wallet, encryptKeystoreJson, keccak256, toQuantity } from 'ethers';
+import { Transaction, Wallet, encryptKeystoreJson, getCreateAddress, keccak256, toQuantity } from 'ethers';
 import { DEPLOYMENT_SOURCE, ENDPOINT, ROLES, fundSepoliaNative, reserveFundingJournal, validateFundingPacket } from '../scripts/fund_sepolia_native.mjs';
 import { journal } from '../scripts/sepolia_cli.mjs';
 import { SEPOLIA } from '../scripts/governance_sepolia.mjs';
@@ -28,6 +28,14 @@ function fixture() {
   for (const role of ROLES) {
     const key = accounts[role].toLowerCase();
     state.balances[key] = role === 'deployer' ? 50000000000000000n : 0n;
+    state.nonces[key] = 0n;
+    state.pendingNonces[key] = 0n;
+    state.codes[key] = '0x';
+    state.pendingCodes[key] = '0x';
+  }
+  for (let nonce = 6; nonce <= 10; nonce++) {
+    const key = getCreateAddress({ from: accounts.deployer, nonce }).toLowerCase();
+    state.balances[key] = 0n;
     state.nonces[key] = 0n;
     state.pendingNonces[key] = 0n;
     state.codes[key] = '0x';
@@ -451,6 +459,176 @@ test('final funded state is rechecked after the last canonical receipt', async (
   assert.equal(f.state.sends.length, 6);
   assert.equal(f.state.snapshots.at(-1).receipts.length, 6);
   assert.equal(f.state.snapshots.at(-1).status, 'FAIL_STOP');
+});
+
+test('six confirmed transfers finish FUNDED_K2 when final base fee crosses 444444445 without prospective fee RPC reads', async () => {
+  const f = fixture();
+  let final = false, finalFeeReads = 0;
+  f.state.persistHook = snapshot => {
+    if (snapshot.status !== 'RESERVED_BEFORE_UNLOCK' || snapshot.receipts.length !== 6) return;
+    final = true;
+    f.state.baseFee = 444444445n;
+    f.state.price = 500000001n;
+  };
+  f.state.beforeRpc = (method, params) => {
+    if (final && (method === 'eth_gasPrice' || (method === 'eth_getBlockByNumber' && params[0] === 'pending'))) {
+      finalFeeReads++;
+    }
+  };
+  const result = await f.run();
+  assert.equal(final, true);
+  assert.equal(result.status, 'FUNDED_K2');
+  assert.equal(result.receipts.length, 6);
+  assert.equal(finalFeeReads, 0);
+  assert.deepEqual(f.state.sends.map(tx => tx.gasPrice), Array(6).fill(400000000n));
+  assert.ok(result.transactions.every(tx => tx.status === 'CONFIRMED_K2' && tx.gasPriceWei === '400000000'));
+});
+
+for (const [name, mutate, code] of [
+  ['expiry', f => { f.state.now = Date.parse(f.packet.validity.expiresAt); }, 'PACKET_EXPIRED_OR_FUTURE'],
+  ['chain drift', f => { f.state.chainId = '0x1'; }, 'FUNDING_OPERATION_FAILED'],
+  ['genesis drift', f => { f.state.genesis = hash(99); }, 'FUNDING_OPERATION_FAILED'],
+  ['anchor reorg', f => { f.state.anchorHash = hash(99); }, 'ANCHOR_NOT_CANONICAL'],
+  ['anchor K2 loss', f => { f.state.head = '0x65'; }, 'ANCHOR_NOT_K2'],
+  ['actor code drift', f => { f.state.pendingCodes[f.accounts.outsider.toLowerCase()] = '0x60'; }, 'ACTOR_CODE_DRIFT'],
+  ['recipient balance drift', f => { f.state.balances[f.accounts.A.toLowerCase()]++; }, 'ACTOR_BALANCE_DRIFT'],
+  ['pending balance drift', f => { f.state.pendingBalances[f.accounts.A.toLowerCase()] = 1n; }, 'PENDING_BALANCE_DRIFT'],
+  ['reserve loss', f => { f.state.balances[f.accounts.deployer.toLowerCase()] = 35854554500000000n - 1n; }, 'INSUFFICIENT_PRESERVED_RESERVE'],
+  ['receipt reorg', f => { f.state.blocks.get('101').hash = hash(99); }, 'PREFIX_REORG'],
+  ['receipt identity drift', f => { f.state.receipts.get(f.state.sends[0].hash).from = f.accounts.outsider; }, 'RECEIPT_IDENTITY_MISMATCH'],
+  ['receipt price drift', f => { f.state.receipts.get(f.state.sends[0].hash).effectiveGasPrice = toQuantity(400000001n); }, 'PREFIX_PRICE_MISMATCH'],
+  ['receipt K2 loss', f => { f.state.head = '0x6b'; }, 'PREFIX_NOT_K2'],
+]) test(`fee-free final reconciliation still fail-stops ${name}`, async () => {
+  const f = fixture();
+  let changed = false;
+  f.state.persistHook = snapshot => {
+    if (changed || snapshot.receipts.length !== 6) return;
+    changed = true;
+    f.state.baseFee = 444444445n;
+    mutate(f);
+  };
+  await assert.rejects(f.run(), error => {
+    assert.equal(error.code, code);
+    assert.equal(error.failureEvidence.phase, 'FINAL_RECONCILIATION');
+    return true;
+  });
+  const retained = f.state.snapshots.at(-1);
+  assert.equal(retained.status, 'FAIL_STOP');
+  assert.equal(retained.receipts.length, 6);
+  assert.ok(retained.transactions.every(tx => tx.status === 'CONFIRMED_K2'));
+  assert.equal(f.state.sends.length, 6);
+});
+
+test('fee-free final reconciliation retains the frozen signed price even when transaction and receipt prices agree', async () => {
+  const f = fixture();
+  let final = false;
+  f.state.persistHook = snapshot => { if (snapshot.receipts.length === 6) final = true; };
+  const rpc = async (method, params = []) => {
+    const result = await f.rpc(method, params);
+    if (final && method === 'eth_getTransactionByHash') return { ...result, gasPrice: toQuantity(400000001n) };
+    if (final && method === 'eth_getTransactionReceipt') return { ...result, effectiveGasPrice: toQuantity(400000001n) };
+    return result;
+  };
+  await assert.rejects(f.run({ rpc }), { code: 'SESSION_RECEIPT_CHANGED' });
+  assert.equal(f.state.sends.length, 6);
+  assert.equal(f.state.snapshots.at(-1).status, 'FAIL_STOP');
+  assert.equal(f.state.snapshots.at(-1).transactions[0].gasPriceWei, '400000000');
+});
+
+test('expiry during final receipt verification still prevents FUNDED_K2', async () => {
+  const f = fixture();
+  let final = false, receiptReads = 0;
+  f.state.persistHook = snapshot => { if (snapshot.receipts.length === 6) final = true; };
+  f.state.beforeRpc = method => {
+    if (final && method === 'eth_getTransactionReceipt') {
+      receiptReads++;
+      f.state.now = Date.parse(f.packet.validity.expiresAt);
+    }
+  };
+  await assert.rejects(f.run(), { code: 'PACKET_EXPIRED_OR_FUTURE' });
+  assert.ok(receiptReads > 0);
+  assert.equal(f.state.sends.length, 6);
+  assert.equal(f.state.snapshots.at(-1).status, 'FAIL_STOP');
+});
+
+for (const [name, field, value, code] of [
+  ['malformed quote', 'eth_gasPrice', true, 'UNKNOWN_RPC_QUANTITY'],
+  ['malformed base fee', 'baseFeePerGas', true, 'UNKNOWN_RPC_QUANTITY'],
+  ['excess quote', 'eth_gasPrice', toQuantity(500000001n), 'FEE_CAP_EXCEEDED'],
+  ['excess base fee headroom', 'baseFeePerGas', toQuantity(444444445n), 'FEE_CAP_EXCEEDED'],
+]) test(`after one confirmation ${name} still stops before the next signature or send`, async () => {
+  const f = fixture();
+  let next = false;
+  f.state.persistHook = snapshot => { if (snapshot.receipts.length === 1) next = true; };
+  const rpc = async (method, params = []) => {
+    if (next && field === method) return value;
+    const result = await f.rpc(method, params);
+    if (next && field === 'baseFeePerGas' && method === 'eth_getBlockByNumber' && params[0] === 'pending') {
+      return { ...result, baseFeePerGas: value };
+    }
+    return result;
+  };
+  await assert.rejects(f.run({ rpc }), error => {
+    assert.equal(error.code, code);
+    assert.equal(error.failureEvidence.phase, 'PRE_SIGN_GATE');
+    return true;
+  });
+  assert.equal(f.state.signed.length, 1);
+  assert.equal(f.state.sends.length, 1);
+  assert.equal(f.state.snapshots.at(-1).receipts.length, 1);
+  assert.equal(f.state.snapshots.at(-1).status, 'FAIL_STOP');
+});
+
+for (const changedPrefix of [false, true]) test(`complete approved suffix ${changedPrefix ? 'still rejects changed prefix membership' : 'finishes without final prospective fee reads'}`, async () => {
+  const f = fixture();
+  const original = f.bytes();
+  f.state.persistHook = snapshot => {
+    if (snapshot.receipts.length === 4) f.state.now = Date.parse(f.packet.validity.expiresAt);
+  };
+  await assert.rejects(f.run(), { code: 'PACKET_EXPIRED_OR_FUTURE' });
+  const previousJournal = f.state.snapshots.at(-1);
+  const canonicalPrefix = f.state.sends.map(tx => {
+    const receipt = f.state.receipts.get(tx.hash);
+    return { nonce: String(tx.nonce), transactionHash: tx.hash, blockNumber: String(BigInt(receipt.blockNumber)),
+      blockHash: receipt.blockHash, transactionIndex: '0', gasUsed: String(BigInt(receipt.gasUsed)),
+      effectiveGasPrice: String(tx.gasPrice), spentWei: String(tx.value + BigInt(receipt.gasUsed) * tx.gasPrice) };
+  });
+  const remainder = { ...f.packet, format: 'dao-budget-sepolia-native-funding-remainder-v1',
+    originalPacketRaw: original.packetBytes.toString('utf8'), originalPacketSha256: original.approvedPacketSha256,
+    journalSha256: sha(JSON.stringify(previousJournal)),
+    validity: { createdAt: new Date(f.state.now).toISOString(), expiresAt: new Date(f.state.now + 300000).toISOString(), maxAgeSeconds: 300 },
+    anchor: { number: '104', hash: f.state.blocks.get('104').hash }, startingNonce: '4', canonicalPrefix,
+    prefixSpentWei: String(canonicalPrefix.reduce((sum, proof) => sum + BigInt(proof.spentWei), 0n)),
+    initialBalancesWei: Object.fromEntries(ROLES.map(role => [role, String(f.state.balances[f.accounts[role].toLowerCase()])])),
+    expectedActorNonces: Object.fromEntries(ROLES.map(role => [role, { latest: role === 'deployer' ? '4' : '0', pending: role === 'deployer' ? '4' : '0' }])),
+    transactions: f.packet.transactions.slice(4), exclusiveUseAttestation: 'PENDING', offMachineBackupAcknowledgement: 'PENDING' };
+  const packetBytes = Buffer.from(JSON.stringify(remainder));
+  let final = false, finalFeeReads = 0, reservations = 0;
+  f.state.persistHook = null;
+  f.state.beforeRpc = (method, params) => {
+    if (final && (method === 'eth_gasPrice' || (method === 'eth_getBlockByNumber' && params[0] === 'pending'))) finalFeeReads++;
+  };
+  const run = () => f.run({ packetBytes, approvedPacketSha256: sha(packetBytes), reserveJournal: async () => {
+    assert.equal(++reservations, 1, 'new suffix journal is reserved only once');
+    return async manifest => {
+      f.state.snapshots.push(structuredClone(manifest));
+      if (manifest.receipts.length !== 2) return;
+      final = true;
+      f.state.baseFee = 444444445n;
+      if (changedPrefix) f.state.blocks.get('101').transactions = [hash(9000)];
+    };
+  } });
+  if (changedPrefix) await assert.rejects(run(), { code: 'PREFIX_MEMBERSHIP_MISMATCH' });
+  else {
+    const result = await run();
+    assert.equal(result.status, 'FUNDED_K2');
+    assert.deepEqual(result.transactions.map(tx => tx.nonce), ['4', '5']);
+    assert.equal(result.receipts.length, 2);
+  }
+  assert.equal(final, true);
+  assert.equal(finalFeeReads, 0);
+  assert.equal(f.state.sends.length, 6);
+  assert.equal(f.state.snapshots.at(-1).status, changedPrefix ? 'FAIL_STOP' : 'FUNDED_K2');
 });
 
 test('journal uses new owned0700 parent; refuses unsafe/symlink parents and existing output', async () => {

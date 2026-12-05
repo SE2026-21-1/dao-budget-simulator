@@ -12,6 +12,10 @@ owner/signers/gas/broadcast authorization. Chưa promote `Dev`→`main` hoặc c
 
 ## Trạng thái các task TV1
 
+**TV1: 9/10 nhiệm vụ COMPLETED (90%, SC01–SC09); SC10 PENDING/BLOCKED, chờ Sepolia.**
+SC01 đã [nghiệm thu chính thức tại PR3](https://github.com/SE2026-21-1/dao-budget-simulator/pull/3#issuecomment-7430660011);
+xem [source, evidence và giới hạn nghiệm thu](docs/sc01-validation.md).
+
 Cập nhật SC09 ngày 28/11/2026 trên reviewed Dev `f15f19252957d9ca37b424facdbb13afc8da0b05`:
 [tài liệu contract](docs/contracts.md), [review dữ liệu same-H/ledger](docs/reviews/sc09-backend-data-review.md),
 [phần báo cáo TV1](docs/report/tv1-smart-contracts.md), [8 slide kỹ thuật](docs/slides/tv1-smart-contracts.md).
@@ -19,16 +23,16 @@ Các mục evidence có ngày/SHA cũ bên dưới là lịch sử, không là c
 
 | Task | Trạng thái |
 |---|---|
-| SC01 — Nền tảng và chuẩn tích hợp | Đã tích hợp; ABI/compiler checks và historical checklist được phân biệt trong docs/contracts.md |
-| SC02 — Token và voting power | Đã tích hợp từ Dev qua PR #10; có unit test và review TV4 |
-| SC03 — Treasury và chống chi lặp | Đã tích hợp từ Dev qua PR #11; review độc lập TV4 được ghi riêng |
-| SC04 — Governor và giới hạn proposal | Đã merge `f57fcfd` qua PR #13; có unit/security tests |
-| SC05 — Timelock và quyền sau deploy | Final-role integration/audit đã có; TV1 review TC10 ở #60 chỉ thuộc contract, không thay backend/deployment/testnet approval |
-| SC06 — ABI và dữ liệu tích hợp | ABI Governor/Treasury chia sẻ, ABI token từ build; manifest/receipt local TV4 không thay testnet hay consumer acceptance |
-| SC07 — Hoàn thiện unit test và test biên | Có unit/security SC01–SC04 và QA TV4; còn peer review và nghiệm thu theo phạm vi |
-| SC08 — Tích hợp local | Browser adapter flow đã có; Issue19 CLOSED/COMPLETED với scoped MetaMask account-switch/guard acceptance và documented historical503 limitation; không suy thành full MetaMask governance campaign |
-| SC09 — Review dữ liệu và tài liệu contract | Architecture/roles/lifecycle, review FR13/FR15, report và slides đã bàn giao trong PR tài liệu; peer acceptance chờ TV2/TV4 |
-| SC10 — Testnet và bàn giao | TV4 dung0611 nhận owner/operator, pin chuẩn bị e17ef61; map/signers/funding/final packet/authorization pending, chưa deployment hoặc Executed/Defeated testnet |
+| SC01 — Nền tảng và chuẩn tích hợp | COMPLETED; [nghiệm thu TV1](https://github.com/SE2026-21-1/dao-budget-simulator/pull/3#issuecomment-7430660011), [source/evidence/limitations](docs/sc01-validation.md) |
+| SC02 — Token và voting power | COMPLETED; đã tích hợp qua PR #10, có unit test và review TV4 |
+| SC03 — Treasury và chống chi lặp | COMPLETED; đã tích hợp qua PR #11, review độc lập TV4 được ghi riêng |
+| SC04 — Governor và giới hạn proposal | COMPLETED; đã merge `f57fcfd` qua PR #13, có unit/security tests |
+| SC05 — Timelock và quyền sau deploy | COMPLETED phạm vi thiết kế/local handoff; final-role integration/audit đã có, không thay actual deployment/testnet acceptance |
+| SC06 — ABI và dữ liệu tích hợp | COMPLETED; [Issue #43](https://github.com/SE2026-21-1/dao-budget-simulator/issues/43) closed, giữ scoped ABI/config/encoding và consumer acceptance |
+| SC07 — Hoàn thiện unit test và test biên | COMPLETED phạm vi test/mapping TV1; không đóng toàn QA04/QA05 |
+| SC08 — Tích hợp local | COMPLETED phạm vi local integration đã accepted; không thay current-release/Sepolia E2E hoặc full MetaMask governance campaign |
+| SC09 — Review dữ liệu và tài liệu contract | COMPLETED phạm vi documentation/data review; [TV4 approval PR66](https://github.com/SE2026-21-1/dao-budget-simulator/pull/66#pullrequestreview-6101123940) |
+| SC10 — Testnet và bàn giao | PENDING/BLOCKED, chờ Sepolia; giữ deployment pin e17ef61, actual deployment/audit/Executed+Defeated và same-H acceptance chưa hoàn tất |
 
 ## Môi trường Foundry — TV4 Operation
 

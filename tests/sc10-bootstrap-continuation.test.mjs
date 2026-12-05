@@ -171,8 +171,14 @@ function memoryStore(binding, m) {
   }
   return { store, entries, state, rewrite };
 }
-async function campaign() {
-  const f = fixture(), m = machine(f), funding = await executeCaseStage(m.options), fundingJournalBytes = encode(funding);
+async function campaign({ expireFundingAtFinalReceipt = false } = {}) {
+  const f = fixture(), m = machine(f), fundingDispatchTimes = [];
+  if (expireFundingAtFinalReceipt) m.saved.onRpc = method => {
+    if (method === 'eth_sendRawTransaction') fundingDispatchTimes.push(m.saved.now);
+    if (method === 'eth_getTransactionReceipt' && m.saved.sends === 6) m.saved.now = f.now + 300000;
+  };
+  const funding = await executeCaseStage(m.options), fundingJournalBytes = encode(funding);
+  m.saved.onRpc = undefined;
   const options = { ...m.options, campaignId: 'synthetic-campaign', fundingJournalBytes, approvedFundingJournalSha256: sha256(fundingJournalBytes),
     bootstrapAudit: async ({ journal, confirmedPrefix }) => {
       assert.ok(Object.isFrozen(journal)); assert.equal(journal.records.length, confirmedPrefix); m.saved.audits.push(confirmedPrefix);
@@ -193,7 +199,7 @@ async function campaign() {
       prefixProofSha256: proof.prefixProofSha256, ...update };
     const authorityBytes = encode(authority); return { ...options, authorityBytes, approvedAuthoritySha256: sha256(authorityBytes) };
   }
-  return { f, m, options, ledger, grant, fundingSends, fundingSigns, fundingLoads };
+  return { f, m, options, ledger, grant, fundingSends, fundingSigns, fundingLoads, fundingDispatchTimes };
 }
 
 test('four fresh grants retain global operations, original budget and complete no-quote reconciliation', async () => {
@@ -378,5 +384,59 @@ test('pure signature reuse never accepts changed r/s/v or unsigned identity afte
     assert.equal(c.m.saved.sends, c.fundingSends, `${boundary}/${field} must never broadcast`);
     assert.equal(c.m.saved.signs, c.fundingSigns + (boundary === 'after-sign' ? 1 : 0));
     assert.equal(c.m.saved.loads, c.fundingLoads + (boundary === 'after-sign' ? 1 : 0));
+  }
+});
+
+test('F85 completed funding after expiry needs fresh segment authority and full prerequisite proof', async () => {
+  const c = await campaign({ expireFundingAtFinalReceipt: true });
+  const funding = JSON.parse(c.options.fundingJournalBytes);
+  assert.equal(funding.status, 'FUNDED_K2');
+  assert.equal(funding.records.length, 6);
+  assert.equal(c.m.saved.now, c.f.now + 300000);
+  assert.equal(c.fundingDispatchTimes.length, 6);
+  assert.ok(c.fundingDispatchTimes.every(time => time < c.f.now + 300000));
+  const prefix = await reconcileBootstrapCampaign(c.options);
+  assert.equal(prefix.status, 'PREFIX_K2_REVIEWABLE'); assert.equal(prefix.confirmedPrefix, 0);
+  assert.equal(prefix.canSign, false); assert.equal(prefix.canSend, false);
+  await assert.rejects(executeBootstrapSegment(c.options));
+  await assert.rejects(executeBootstrapSegment({ ...c.options, authorityBytes: c.f.authorityBytes,
+    approvedAuthoritySha256: c.f.approvedAuthoritySha256 }));
+  assert.equal(c.m.saved.loads, c.fundingLoads); assert.equal(c.m.saved.signs, c.fundingSigns);
+  assert.equal(c.m.saved.sends, c.fundingSends); assert.equal(c.ledger.state.claims, 0);
+  const fresh = await c.grant(), authority = JSON.parse(fresh.authorityBytes);
+  assert.ok(Date.parse(authority.createdAt) >= Date.parse(JSON.parse(funding.authorityRaw).expiresAt));
+  const result = await executeBootstrapSegment(fresh);
+  assert.equal(result.status, 'SEGMENT_K2'); assert.equal(result.fromPrefix, 0); assert.equal(result.toPrefix, 5);
+  assert.equal(c.m.saved.sends, c.fundingSends + 5);
+  assert.equal((await reconcileBootstrapCampaign(c.options)).confirmedPrefix, 5);
+});
+
+test('F85 expired funding status cannot bypass partial, unknown, K2, identity or canonical receipt proof', async () => {
+  for (const fault of ['partial', 'pending', 'unknown', 'missing-identity', 'wrong-identity', 'below-k2', 'receipt-drift', 'reorg']) {
+    const c = await campaign({ expireFundingAtFinalReceipt: true }), fresh = await c.grant();
+    const funding = JSON.parse(c.options.fundingJournalBytes), last = funding.records.at(-1), hashValue = last.transactionHash;
+    if (fault === 'partial') { funding.records.pop(); funding.receipts.pop(); }
+    if (fault === 'missing-identity') delete last.transactionHash;
+    if (fault === 'partial' || fault === 'missing-identity') {
+      c.options.fundingJournalBytes = encode(funding); c.options.approvedFundingJournalSha256 = sha256(c.options.fundingJournalBytes);
+      fresh.fundingJournalBytes = c.options.fundingJournalBytes; fresh.approvedFundingJournalSha256 = c.options.approvedFundingJournalSha256;
+    }
+    if (fault === 'pending' || fault === 'unknown') {
+      c.m.receipts.delete(hashValue);
+      if (fault === 'unknown') c.m.transactions.delete(hashValue);
+      else c.m.transactions.set(hashValue, { ...c.m.transactions.get(hashValue), blockHash: null, blockNumber: null, transactionIndex: null });
+    }
+    if (fault === 'wrong-identity') c.m.transactions.set(hashValue, { ...c.m.transactions.get(hashValue), r: '0x' + '11'.repeat(32) });
+    if (fault === 'below-k2') {
+      const original = c.options.rpc, rpc = (method, params) => method === 'eth_blockNumber' ? Promise.resolve('0xc') : original(method, params);
+      c.options.rpc = fresh.rpc = rpc;
+    }
+    if (fault === 'receipt-drift') c.m.receipts.set(hashValue, { ...c.m.receipts.get(hashValue), gasUsed: '0x5209' });
+    if (fault === 'reorg') c.m.saved.reorg = true;
+    const proof = await reconcileBootstrapCampaign(c.options);
+    assert.equal(proof.status, 'BLOCKED', fault); assert.equal(proof.canSign, false); assert.equal(proof.canResume, false);
+    await assert.rejects(executeBootstrapSegment(fresh), undefined, fault);
+    assert.equal(c.m.saved.loads, c.fundingLoads, fault); assert.equal(c.m.saved.signs, c.fundingSigns, fault);
+    assert.equal(c.m.saved.sends, c.fundingSends, fault); assert.equal(c.ledger.state.claims, 0, fault);
   }
 });

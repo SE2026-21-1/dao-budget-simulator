@@ -14,13 +14,15 @@ const audit = input => auditCaseBootstrapPrefix({ ...input, root: SOURCE_ROOT })
 const noAuthority = result => { assert.equal(result.canSign, false); assert.equal(result.canSend, false); assert.equal(result.canResume, false); };
 const helperSha = 'b'.repeat(40); // Explicit synthetic helper binding, never an actual execution approval.
 
-async function fundingStage(fork, fixture) {
+async function fundingStage(fork, fixture, { expireAtLastReceipt = false } = {}) {
   const directory = join(fork.directory, 'initial-fake-funding');
   await mkdir(directory, { mode: 0o700 });
   const reservations = await createSyntheticCaseReservations({ ledgerDirectory: join(directory, 'ledger'), journalPath: join(directory, 'journal.json'),
     inputPaths: ['synthetic-profile.json', 'synthetic-accounts.json', 'synthetic-basis.json'].map(name => join(fork.directory, name)),
     caseId: fixture.profile.caseId, profileSha256: fixture.context.profileSha256, deployer: fixture.accounts.deployer, stage: 'FUNDING' });
   const now = Date.now();
+  let clock = now;
+  const dispatchTimes = [];
   const anchor = await fork.rpc('eth_getBlockByNumber', [toQuantity(BigInt(await fork.rpc('eth_blockNumber')) - 2n), false]);
   const authorityBytes = encode({ format: 'dao-budget-sc10-case-authority-v1', caseId: fixture.profile.caseId,
     profileSha256: fixture.context.profileSha256, accountsSha256: fixture.context.accountsSha256, deploymentSource: SOURCE,
@@ -33,13 +35,27 @@ async function fundingStage(fork, fixture) {
     const record = journal.records.at(-1); assert.equal(record.status, 'SIGNED'); assert.equal(record.transactionHash, signed.hash);
     assert.equal(record.unsigned.nonce, String(signed.nonce));
   });
-  return executeCaseStage({ ...fixture.approval, ...reservations, stage: 'FUNDING', helperSha, authorityBytes,
-    approvedAuthoritySha256: sha256(authorityBytes), clock: () => now, rpc: fork.rpc,
+  const funded = await executeCaseStage({ ...fixture.approval, ...reservations, stage: 'FUNDING', helperSha, authorityBytes,
+    approvedAuthoritySha256: sha256(authorityBytes), clock: () => clock,
+    rpc: async (method, params = []) => {
+      if (method === 'eth_sendRawTransaction') dispatchTimes.push(clock);
+      if (expireAtLastReceipt && method === 'eth_getTransactionReceipt' && dispatchTimes.length === 6) clock = now + 300000;
+      return fork.rpc(method, params);
+    },
     reserveJournal: async () => { const persist = await reservations.reserveJournal(); return async value => { await persist(value); journal = value; }; },
     loadSigner: async () => unsigned => fixture.wallets.deployer.signTransaction(unsigned), confirmationOptions: { pollMs: 1, timeoutMs: 10000 } });
+  if (expireAtLastReceipt) {
+    assert.equal(clock, now + 300000); assert.equal(dispatchTimes.length, 6);
+    assert.ok(dispatchTimes.every(time => time < now + 300000));
+    assert.deepEqual(JSON.parse(await readFile(join(directory, 'journal.json'))), funded);
+    await fork.save('F85-expired-funding-dispatch-proof.json', {
+      classification: 'SYNTHETIC_CLOCK_FAKE_KEYS_LOCAL_FORK_ONLY', expiresAt: now + 300000,
+      finalizedAt: clock, dispatchTimes, status: funded.status, count: funded.records.length });
+  }
+  return funded;
 }
 
-async function campaign(fork, fixture, funded, name) {
+async function campaign(fork, fixture, funded, name, { grantStartAt = 0 } = {}) {
   const directory = join(fork.directory, name); await mkdir(directory, { mode: 0o700 });
   const fundingJournalBytes = encode(funded), approvedFundingJournalSha256 = sha256(fundingJournalBytes);
   const campaignId = `synthetic-${name}`;
@@ -53,7 +69,7 @@ async function campaign(fork, fixture, funded, name) {
     const proof = await reconcileBootstrapCampaign(base); noAuthority(proof);
     assert.equal(proof.status, 'PREFIX_K2_REVIEWABLE', `Fresh prefix proof: ${proof.errorCode}`);
     const fromPrefix = proof.confirmedPrefix, toPrefix = [5, 10, 15, 17].find(end => end > fromPrefix);
-    const now = Date.now(); clock = now; stats = { loads: 0, signs: 0, sends: 0 }; latestJournal = undefined; latestAttempt = undefined;
+    const now = Math.max(Date.now(), grantStartAt); clock = now; stats = { loads: 0, signs: 0, sends: 0 }; latestJournal = undefined; latestAttempt = undefined;
     const anchor = await fork.rpc('eth_getBlockByNumber', [toQuantity(BigInt(await fork.rpc('eth_blockNumber')) - 2n), false]);
     const authorityBytes = encode({ format: 'dao-budget-sc10-bootstrap-segment-authority-v1', caseId: fixture.profile.caseId, campaignId,
       profileSha256: fixture.context.profileSha256, accountsSha256: fixture.context.accountsSha256, deploymentSource: SOURCE, helperSha,
@@ -176,5 +192,36 @@ test('synthetic retained campaign: journal/sign/submission faults never authoriz
     assert.equal(t.signal.aborted, false, 'A timed-out case cannot publish a PASS report');
     fork.report.status = 'SYNTHETIC_CONTINUATION_OPERATIONAL_PASS_NOT_ACTUAL_N1_ACCEPTANCE';
   } catch (error) { fork.report.status = 'SYNTHETIC_CONTINUATION_OPERATIONAL_FAILED'; fork.report.failure = error.stack; throw error; }
+  finally { await fork.close(); }
+});
+
+test('F85 expired fully-proved funding is usable only under a fresh exact continuation grant', {
+  skip: process.env[ALLOW_RPC_ENV] !== '1' ? `Requires ${ALLOW_RPC_ENV}=1; no remote I/O by default` : false,
+  timeout: 240000,
+}, async t => {
+  const fork = await createOwnedCaseFork({ allowRPCReadOnly: true }); t.diagnostic(`Owned F85 prerequisite evidence: ${fork.directory}`);
+  try {
+    const fixture = await buildSyntheticCase(fork);
+    const funded = await fundingStage(fork, fixture, { expireAtLastReceipt: true });
+    assert.equal(funded.status, 'FUNDED_K2');
+    const originalExpiry = Date.parse(JSON.parse(funded.authorityRaw).expiresAt);
+    const run = await campaign(fork, fixture, funded, 'F85-expired-funding-prerequisite', { grantStartAt: originalExpiry + 1 });
+    const prefix = await run.reconcile(); noAuthority(prefix);
+    assert.equal(prefix.status, 'PREFIX_K2_REVIEWABLE'); assert.equal(prefix.confirmedPrefix, 0);
+    let forbiddenLoads = 0;
+    await assert.rejects(executeBootstrapSegment({ ...run.base, loadSigner: async () => { forbiddenLoads++; throw new Error('NO_AUTHORITY'); } }));
+    assert.equal(forbiddenLoads, 0); assert.deepEqual(await run.store.readHistory(), []);
+    assert.equal(fork.report.sends.length, 6);
+    const grant = await run.grant(), authority = JSON.parse(grant.authorityBytes);
+    assert.ok(Date.parse(authority.createdAt) > originalExpiry);
+    const result = await grant.execute(); assert.equal(result.status, 'SEGMENT_K2');
+    assert.equal(result.confirmedPrefix, 5); assert.equal(grant.stats.signs, 5); assert.equal(grant.stats.sends, 5);
+    const proof = await run.reconcile(); noAuthority(proof);
+    assert.equal(proof.status, 'PREFIX_K2_REVIEWABLE'); assert.equal(proof.confirmedPrefix, 5);
+    await fork.save('F85-fresh-continuation-prefix5.json', proof);
+    assert.equal(fork.report.sends.length, 11); assert.equal(fork.report.remoteMutations, 0);
+    assert.equal(t.signal.aborted, false);
+    fork.report.status = 'SYNTHETIC_F85_EXPIRED_FUNDING_FRESH_CONTINUATION_PASS_NOT_REAL_AUTHORITY';
+  } catch (error) { fork.report.status = 'SYNTHETIC_F85_PREREQUISITE_FAILED'; fork.report.failure = error.stack; throw error; }
   finally { await fork.close(); }
 });

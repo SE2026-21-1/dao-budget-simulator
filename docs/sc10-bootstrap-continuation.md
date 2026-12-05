@@ -81,3 +81,11 @@ Review only this continuation delta: TV1 durable successor claims, trusted-host/
 ### Verification cost without weakening source proofs
 
 The engine memoizes only deterministic signature recovery for an identical unsigned identity, expected hash and exact r/s/v tuple within one execution/proof call. Each observation still checks all RPC transaction fields, receipt stability, canonical block membership and K2; changed signatures or identity require fresh recovery and fail if mismatched. No transaction/receipt/canonical/actor observation is cached. The existing execution-only source-state audit cache remains keyed by the complete confirmed prefix plus canonical/pending state; public reconciliation does not cache source audits. This removes repeated pure cryptographic work, not a gate or an RPC observation.
+
+### PR85 F85-TV2-01/02 prerequisite remediation
+
+The parent adapter now rechecks its public gate and expiry after awaited LOADING_SIGNER persistence, before any private callback. Fully dispatched funding can factually persist the existing FUNDED_K2 terminal status after authority expiry only after complete signed-identity/canonical-stable-receipt/K2 reconciliation. This does not revive spending authority or create an extra terminal status, journal rewrite/finalizer command or historical-case recovery.
+
+Continuation still requires its own NEW exact authority and freshly proves every retained funding receipt/identity/K2, initial allocation and full bootstrap prefix. A terminal string alone is insufficient; partial/pending/unknown/missing or wrong identity/receipt drift/reorg/below-K2 prerequisites remain blocked without signer load. Whole-stage BOOTSTRAP's existing terminal-expiry behavior is unchanged; this continuation's independently reviewed readonly segment-finalization semantics are unchanged.
+
+New consumer regressions use fake journals/clocks/RPC and an owned fake-key fork. They model all six funding dispatches before expiry and late observation of the sixth receipt, then no authority versus a NEW prefix-bound authority. They do not read or repair any real journal, resume old funding, mint a live packet or certify wall-clock Sepolia inclusion. Original PR85/PR86 accepted evidence remains historical at its recorded SHA; only the changed parent boundary and new prerequisite cases require re-review.

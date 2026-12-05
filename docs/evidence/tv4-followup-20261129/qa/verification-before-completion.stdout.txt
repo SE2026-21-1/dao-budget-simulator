@@ -1,0 +1,85 @@
+{
+  "scope": "Offline documentation/inventory/evidence consistency only; not product tests or a new runtime case",
+  "command": "python3 docs/evidence/tv4-followup-20261129/qa/verify_docs.py",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux",
+    "machine": "x86_64",
+    "dependencies": "standard library only"
+  },
+  "checkedAtUtc": "2026-11-29T12:37:51.991986+00:00",
+  "status": "PASS",
+  "exitCode": 0,
+  "limits": [
+    "no external URLs fetched",
+    "no Markdown/browser render",
+    "no secret/history audit",
+    "no build/lint/product tests",
+    "no RPC/API/DB/services/wallet/receiver/testnet",
+    "parent-provided later GitHub facts recorded, not revalidated by this checker",
+    "no whole-release acceptance"
+  ],
+  "sourceHashesChecked": 14,
+  "currentTreeDifferencesFromPinnedReview": [
+    {
+      "path": "package.json",
+      "reviewedSha256": "ce0b504ad739902df0db22178ad943378f51b6c072772cfe888bd6145625828a",
+      "currentSha256": "6305afb34c78b38ac94bd943435077b63382196007dfc331899c26f2662f42c4",
+      "scope": "later parent integration; not relabeled as reviewed baseline"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "reviewedSha256": "89ccefba60ded2d560769ac213b40bd521bb8ee62e44ddd94d383016631205cd",
+      "currentSha256": "cbe407d4f9fc4d3168e9b1883296be4f3ac93fedf46c4710cae63731eb6d2cc2",
+      "scope": "later parent integration; not relabeled as reviewed baseline"
+    }
+  ],
+  "relativeLinksChecked": 24,
+  "generatedOutputLinks": [
+    "docs/evidence/tv4-followup-20261129/qa/verification.json",
+    "docs/evidence/tv4-followup-20261129/qa/verification.stdout.txt"
+  ],
+  "externalUrlsNotChecked": 21,
+  "inventory": {
+    "QA01Rows": 12,
+    "QA04Rows": 28,
+    "QA05GroupedRows": 40,
+    "totalGroupedRows": 80,
+    "receiptColumns": {
+      "BLOCKED": 29,
+      "N/A": 10,
+      "PASS": 1
+    },
+    "apiColumns": {
+      "BLOCKED": 29,
+      "N/A": 10,
+      "SKIP": 1
+    },
+    "uiColumns": {
+      "BLOCKED": 29,
+      "N/A": 10,
+      "SKIP": 1
+    },
+    "countsAreNotCampaignTotals": true
+  },
+  "namedTestsChecked": 9,
+  "narrowCase": {
+    "receipt": "PASS",
+    "api": "SKIP",
+    "ui": "SKIP",
+    "fullAcceptance": "BLOCKED",
+    "source": "498fcf5f15fadf38194612d89916ac519e88b59d",
+    "h": "29",
+    "hash": "0xd97356d6050b382eb5bd63819a5a70274b278c0eeae633dfeee7b82d5e25fa5f",
+    "rawSha256": "ef3a14923c70ac35d7d7845dce7e0c44a7c41ce3a8b69288b5db13543378961d",
+    "commandLogSha256": "558244e5987ad8e5b667a50dc5a467da1a4258b2ea9d2060207356ef5f934cd3"
+  },
+  "fileSha256": {
+    "docs/report/tv4-qa-devops.md": "7064cb7bc64e6e75b1bad8479f50c8c74af59edf2751b05c24cc9ce3d0e81692",
+    "docs/evidence/tv4-followup-20261129/qa/inventory.md": "e8e31e15d6a6d1e9515eaca884601dde511fbda1c18fa087acf846d1f87026bc",
+    "docs/evidence/tv4-followup-20261129/qa/scope.json": "607737de7b558bec5fe34000dbe04f561adc2db3cb0f0988bd860d92851a2990",
+    "docs/evidence/tv4-followup-20261129/qa/verify_docs.py": "fab25fe495e99d64e2f70e9a1243d615fbce7b4f198e574b3dc2eda86dfed517"
+  },
+  "assertionsPassed": 243,
+  "durationSeconds": 0.10426
+}

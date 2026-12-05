@@ -1,0 +1,51 @@
+{
+  "browserVersion": "Google Chrome for Testing 159.0.8154.6",
+  "cases": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pageStatus": 200,
+      "relativeUrl": "/backend/api/health?chainId=31337&deploymentId=tv2+docs+%2F+%CE%B1%3F%26%27%24%28touch+%2Ftmp%2Ff78-curl-injection%29%3B%60whoami%60",
+      "curl": "curl -G 'http://127.0.0.1:8080/backend/api/health?chainId=31337&deploymentId=tv2+docs+%2F+%CE%B1%3F%26%27%24%28touch+%2Ftmp%2Ff78-curl-injection%29%3B%60whoami%60'",
+      "copiedMatches": true,
+      "curlExit": 0,
+      "curlResponse": {
+        "context": {
+          "chainId": "31337",
+          "deploymentId": "synthetic-local-v1"
+        },
+        "data": {
+          "status": "ok"
+        }
+      },
+      "documentOverflow": false,
+      "pageErrors": [],
+      "screenshot": "/tmp/f78-browser-evidence/api-docs-390x844.png"
+    },
+    {
+      "viewport": {
+        "width": 1366,
+        "height": 900
+      },
+      "pageStatus": 200,
+      "relativeUrl": "/backend/api/health?chainId=31337&deploymentId=tv2+docs+%2F+%CE%B1%3F%26%27%24%28touch+%2Ftmp%2Ff78-curl-injection%29%3B%60whoami%60",
+      "curl": "curl -G 'http://127.0.0.1:8080/backend/api/health?chainId=31337&deploymentId=tv2+docs+%2F+%CE%B1%3F%26%27%24%28touch+%2Ftmp%2Ff78-curl-injection%29%3B%60whoami%60'",
+      "copiedMatches": true,
+      "curlExit": 0,
+      "curlResponse": {
+        "context": {
+          "chainId": "31337",
+          "deploymentId": "synthetic-local-v1"
+        },
+        "data": {
+          "status": "ok"
+        }
+      },
+      "documentOverflow": false,
+      "pageErrors": [],
+      "screenshot": "/tmp/f78-browser-evidence/api-docs-1366x900.png"
+    }
+  ]
+}

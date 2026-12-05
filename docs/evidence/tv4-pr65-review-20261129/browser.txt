@@ -1,0 +1,283 @@
+DAO Budget Simulator API
+ 1.0.0 
+OAS 3.0
+../openapi.json
+
+Read API for an indexed DAO deployment. Use the chain ID and deployment name from your running environment. Example qa07-e2e is the isolated QA07 demo scope. No authentication is required. Unknown/repeated query keys are rejected. API routes accept GET and CORS preflight OPTIONS; other methods receive 405. Responses use canonical decimal strings for on-chain quantities (timestamps are seconds since Unix epoch), not JavaScript numbers. Cursor tokens are signed and tied to the snapshot and request, with a default lifetime of 900 seconds (configurable 60–86400).
+
+Servers
+/
+Overview
+GET
+/api/summary
+Deployment summary
+Proposals
+GET
+/api/proposals
+List proposals
+GET
+/api/proposals/{id}
+Proposal detail
+GET
+/api/proposals/{id}/votes
+List votes for a proposal
+Treasury
+GET
+/api/treasury/transfers
+List treasury transfers
+Operations
+GET
+/api/health
+Pipeline health
+
+Reports current PostgreSQL, indexer and publication readiness. A usable publication can be degraded. Does not probe the RPC.
+
+Parameters
+Cancel
+Name	Description
+
+chainId *
+string
+(query)
+	
+
+Positive canonical decimal uint256. Choose the chain of the indexed deployment. The server also checks the exact upper bound 2^256-1.
+
+
+
+deploymentId *
+string
+(query)
+	
+
+Exact deployment name (not the internal database ID). No surrounding whitespace or control characters U+0000–U+001F. The server measures the 128-character cap in UTF-16 code units.
+
+Execute
+Clear
+Responses
+Curl
+curl -X 'GET' \
+  'http://127.0.0.1:38665/api/health?chainId=31337&deploymentId=tv4-synthetic-offline' \
+  -H 'accept: */*'
+Request URL
+http://127.0.0.1:38665/api/health?chainId=31337&deploymentId=tv4-synthetic-offline
+Server response
+Code	Details
+503	
+
+Error: Service Unavailable
+
+Response body
+Download
+{
+  "context": null,
+  "data": {
+    "status": "unavailable",
+    "database": "down",
+    "indexer": "not_ready",
+    "publication": "not_ready"
+  }
+}
+Response headers
+ cache-control: no-store 
+ connection: keep-alive 
+ content-length: 114 
+ content-type: application/json; charset=utf-8 
+ date: Sun,29 Nov 2026 02:41:01 GMT 
+ keep-alive: timeout=5 
+ x-content-type-options: nosniff 
+Responses
+Code	Description	Links
+200	
+
+Publication ready (ok or degraded).
+
+Media type
+application/json
+Controls Accept header.
+Example Value
+Schema
+{
+  "context": {
+    "chainId": "31337",
+    "deploymentId": "qa07-e2e",
+    "asOfBlock": "24",
+    "asOfBlockHash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+    "asOfTimestamp": "1800000060",
+    "snapshotRevision": "323ce374-f4e4-4d20-986b-020cb3d7c2b0",
+    "dataKind": "chain",
+    "sync": {
+      "status": "synced",
+      "headBlock": "26",
+      "confirmedBlock": "24",
+      "indexedBlock": "24",
+      "publicationBlock": "24",
+      "lagBlocks": "0",
+      "lagSeconds": "0",
+      "confirmations": "2",
+      "lastIndexedAt": "2026-11-28T10:18:46Z",
+      "lastRpcCheckAt": "2026-11-28T10:18:46Z",
+      "recoveryStatus": "ready"
+    }
+  },
+  "data": {
+    "status": "ok",
+    "database": "up",
+    "indexer": "synced",
+    "publication": "ready",
+    "recoveryStatus": "ready",
+    "projectionStatus": "current",
+    "publicationBlock": "24",
+    "projectionLagBlocks": "0",
+    "rawDecodeComplete": true,
+    "rawDecodeIssues": {
+      "unknownTopics": 0,
+      "decodeErrors": 0
+    },
+    "ignoredAncillaryEvents": 16
+  }
+}
+	No links
+400	
+
+INVALID_ARGUMENT (invalid, unknown or repeated query parameter).
+
+Media type
+application/json
+Example Value
+Schema
+{
+  "context": null,
+  "error": {
+    "code": "INVALID_ARGUMENT",
+    "message": "Query parameter không được hỗ trợ hoặc bị lặp.",
+    "details": {
+      "field": "unexpected"
+    },
+    "retryable": false
+  }
+}
+	No links
+403	
+
+Origin header is outside the configured CORS allowlist, when the list is enabled. Code INVALID_ARGUMENT.
+
+Media type
+application/json
+Example Value
+Schema
+{
+  "context": {
+    "chainId": "824043813966175398045161491233170775502266182571799041388671200060617050533414845455523",
+    "deploymentId": "string",
+    "asOfBlock": "85",
+    "asOfBlockHash": "0xc8C4aE2056eb145Fe76d72cC701DD6ba7B3c7CEb1fF1009DA02fBBBE13edD0f7",
+    "asOfTimestamp": "0",
+    "snapshotRevision": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "dataKind": "chain",
+    "sync": {
+      "status": "synced",
+      "headBlock": "string",
+      "confirmedBlock": "string",
+      "indexedBlock": "string",
+      "lagBlocks": "string",
+      "lagSeconds": "string",
+      "confirmations": "string",
+      "lastIndexedAt": "2026-11-29T02:41:01.732Z",
+      "publicationBlock": "string",
+      "lastRpcCheckAt": "2026-11-29T02:41:01.732Z",
+      "recoveryStatus": "unverified"
+    }
+  },
+  "error": {
+    "code": "INVALID_ARGUMENT",
+    "message": "string",
+    "details": {
+      "additionalProp1": {}
+    },
+    "retryable": false
+  }
+}
+	No links
+404	
+
+DEPLOYMENT_NOT_FOUND: the chain/deployment pair is not registered.
+
+Media type
+application/json
+Example Value
+Schema
+{
+  "context": {
+    "chainId": "3385245892480739403946984106738614",
+    "deploymentId": "string",
+    "asOfBlock": "3890701324907990861711504739539893446226853056066588480623000697264428246872622",
+    "asOfBlockHash": "0x97AdEF161Fe284cAb84fBfaEcBBac71eb73f5d11d886eB01d6B50ac906cb1fBC",
+    "asOfTimestamp": "0",
+    "snapshotRevision": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "dataKind": "chain",
+    "sync": {
+      "status": "synced",
+      "headBlock": "string",
+      "confirmedBlock": "string",
+      "indexedBlock": "string",
+      "lagBlocks": "string",
+      "lagSeconds": "string",
+      "confirmations": "string",
+      "lastIndexedAt": "2026-11-29T02:41:01.745Z",
+      "publicationBlock": "string",
+      "lastRpcCheckAt": "2026-11-29T02:41:01.745Z",
+      "recoveryStatus": "unverified"
+    }
+  },
+  "error": {
+    "code": "INVALID_ARGUMENT",
+    "message": "string",
+    "details": {
+      "additionalProp1": {}
+    },
+    "retryable": false
+  }
+}
+	No links
+503	
+
+Database unavailable, or the deployment has no trustworthy publication (including recovery or rebuild). This is a health envelope.
+
+Media type
+application/json
+Example Value
+Schema
+{
+  "context": null,
+  "data": {
+    "status": "unavailable",
+    "database": "down",
+    "indexer": "not_ready",
+    "publication": "not_ready"
+  }
+}
+	No links
+Schemas
+DecimalUint
+Hash32
+Address
+Cursor
+RecoveryStatus
+Sync
+ReadyContext
+NotReadyContext
+Pagination
+Operation
+Proposal
+Vote
+Transfer
+Summary
+HealthReady
+HealthUnavailable
+Error
+SummaryResponse
+ProposalsResponse
+ProposalResponse
+VotesResponse
+TransfersResponse

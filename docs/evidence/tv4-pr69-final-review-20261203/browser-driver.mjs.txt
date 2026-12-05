@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { createServer as createHttpServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { once } from 'node:events';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { createHash } from 'node:crypto';
+import { chromium } from '/tmp/tv4-20261203-browser-driver/node_modules/playwright/index.mjs';
+const root='/tmp/dao-tv4-pr69-final-review', output=process.argv[2];
+assert.ok(output); await mkdir(output);
+const readJson=async name=>JSON.parse(await readFile(resolve(root,name),'utf8'));
+const spec=await readJson('indexer/api/openapi.json');
+const manifest=await readJson('fixtures/api/manifest.json');
+const records=await Promise.all(manifest.routes.filter(r=>r.status===200).map(async r=>({...r,body:await readJson(`fixtures/api/${r.file}`)})));
+const firstId=records.find(r=>r.file==='proposals-page-1.json').body.data[0].proposalId;
+let responseMode='valid';
+const api=createHttpServer((req,res)=>{
+  const url=new URL(req.url,'http://127.0.0.1');
+  const r=records.find(r=>r.path===url.pathname && ['cursor','state','proposalId','direction'].every(k=>(r.query[k]??null)===url.searchParams.get(k)) && Object.entries(r.query).every(([k,v])=>['limit','asOfBlock','asOfBlockHash'].includes(k)||url.searchParams.get(k)===String(v)));
+  res.setHeader('Access-Control-Allow-Origin','*');res.setHeader('Content-Type','application/json');
+  if(!r){res.statusCode=404;res.end(JSON.stringify({error:{code:'TEST_NO_ROUTE',message:url.pathname}}));return;}
+  const body=structuredClone(r.body);
+  // Synthetic HTTP envelope exercises live-consumer shape; no chain is contacted.
+  if(body.context) body.context.dataKind='chain';
+  if(responseMode==='revision-object' && body.context) body.context.snapshotRevision={bad:true};
+  if(responseMode==='number-transfer' && r.path==='/api/treasury/transfers' && body.data.length) body.data[0].amount=10000000000000000001;
+  if(responseMode==='health-object' && r.path==='/api/health') body.data.database={bad:true};
+  if(responseMode==='edge-proposal' && r.file==='proposals-page-1.json'){body.data[0].title=' \t ';body.data[0].deadline=((1n<<256n)-1n).toString();}
+  res.end(JSON.stringify(body));
+});
+api.listen(0,'127.0.0.1');await once(api,'listening');
+const apiBase=`http://127.0.0.1:${api.address().port}`;
+const require=createRequire(`${root}/frontend/package.json`);
+const {createServer}=await import(pathToFileURL(require.resolve('vite')).href);
+const report={source:'b1f9076e6f573061a7d1ea656eec0205a2f48caf plus authored remediation; sourceHashes bind checked bytes',scope:'Owned real Chromium and fixture/synthetic HTTP only. No live backend, wallet, RPC, database, signing or human visual acceptance.',runtime:{node:process.version},docs:[],recovery:[],pageErrors:[],status:'RUNNING',sourceHashes:{}};
+for(const file of ['frontend/src/data/api.ts','frontend/src/data/useProposalFixtures.ts','frontend/src/components/TokenAmount.tsx','frontend/src/pages/ProposalListPage.tsx','frontend/src/data/apiDocumentation.ts','frontend/src/pages/ApiDocsPage.tsx','frontend/src/App.tsx']) report.sourceHashes[file]=createHash('sha256').update(await readFile(resolve(root,file))).digest('hex');
+let browser,vite;
+try{
+  browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});report.runtime.chromium=browser.version();
+  for(const configured of [false,true]){
+    for(const k of Object.keys(process.env))if(k.startsWith('VITE_'))delete process.env[k];
+    Object.assign(process.env,configured?{VITE_API_BASE_URL:apiBase,VITE_CHAIN_ID:'31337',VITE_DEPLOYMENT_ID:'synthetic-local-v1'}:{VITE_DATA_SOURCE:'fixture'});
+    vite=await createServer({root:`${root}/frontend`,envDir:false,server:{host:'127.0.0.1',port:0,strictPort:true}});await vite.listen();
+    const base=`http://127.0.0.1:${vite.httpServer.address().port}`;
+    for(const [width,height]of [[390,844],[1366,768]]){
+      const context=await browser.newContext({viewport:{width,height},permissions:['clipboard-read','clipboard-write']});
+      try{
+        const page=await context.newPage();page.on('pageerror',e=>report.pageErrors.push(e.message));
+        const dataRequests=[];page.on('request',r=>{if(['fetch','xhr'].includes(r.resourceType()))dataRequests.push(r.url());});
+        await page.goto(`${base}/api-docs`);await page.locator('.api-docs-endpoint').nth(5).waitFor();await page.evaluate(()=>document.fonts.ready);
+        assert.equal(await page.locator('.api-docs-endpoint').count(),6);assert.equal(await page.locator('.app-status-sidebar').count(),0);
+        assert.equal(await page.locator('a[href="/api-docs"][aria-current="page"]').count(),1);
+        await page.screenshot({path:resolve(output,`docs-${configured?'configured':'offline'}-${width}-collapsed.png`),fullPage:true});
+        const endpoints=page.locator('.api-docs-endpoint');
+        for(let i=0;i<6;i++)await endpoints.nth(i).locator('summary').click();
+        await page.locator('.api-docs-url').nth(5).waitFor();
+        assert.equal(await page.locator('.api-docs-response-schema').count(),6);
+        const dimensions=await page.evaluate(()=>({viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth}));assert.ok(dimensions.scrollWidth<=width);
+        const url=await page.locator('.api-docs-url').first().innerText();
+        await page.getByRole('button',{name:'Sao chép URL — /api/health',exact:true}).click();
+        await page.waitForFunction(()=>[...document.querySelectorAll('[role="status"]')].some(e=>e.textContent==='Đã sao chép.'));
+        assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),url);
+        const curl=await page.locator('.api-docs-curl').first().innerText();
+        await page.getByRole('button',{name:'Sao chép cURL — /api/health',exact:true}).click();
+        await page.waitForFunction(()=>[...document.querySelectorAll('.api-docs-copy')].some(e=>e.querySelector('button')?.getAttribute('aria-label')==='Sao chép cURL — /api/health' && e.querySelector('[role="status"]')?.textContent==='Đã sao chép.'));
+        assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),curl);
+        const cdp=await context.newCDPSession(page);await cdp.send('DOM.enable');await cdp.send('CSS.enable');
+        const doc=await cdp.send('DOM.getDocument');const node=await cdp.send('DOM.querySelector',{nodeId:doc.root.nodeId,selector:'h1'});
+        const fonts=await cdp.send('CSS.getPlatformFontsForNode',{nodeId:node.nodeId});assert.ok(fonts.fonts.some(f=>f.isCustomFont&&f.familyName.includes('Inter')));
+        const info=await cdp.send('Target.getTargetInfo');await cdp.send('Browser.setPermission',{permission:{name:'clipboard-write'},setting:'denied',origin:base,browserContextId:info.targetInfo.browserContextId});
+        await page.getByRole('button',{name:'Sao chép URL — /api/health',exact:true}).click();await page.getByText('Không sao chép được. Hãy chọn nội dung và sao chép thủ công.',{exact:true}).waitFor();
+        await page.screenshot({path:resolve(output,`docs-${configured?'configured':'offline'}-${width}-expanded.png`),fullPage:true});
+        await context.setOffline(true);const downloaded=page.waitForEvent('download');await page.getByRole('button',{name:'Tải OpenAPI JSON đầy đủ',exact:true}).click();const download=await downloaded;assert.deepEqual(JSON.parse(await readFile(await download.path(),'utf8')),spec);await context.setOffline(false);
+        const reload=await page.reload();assert.equal(reload.status(),200);await page.locator('.api-docs-endpoint').nth(5).waitFor();
+        assert.deepEqual(dataRequests,[]);
+        report.docs.push({configured,width,height,endpoints:6,dimensions,clipboard:'canonical URL/cURL readback and actual denied permission PASS',offlineDownload:'complete source JSON deep-equal PASS',reload:200,fonts:fonts.fonts,dataRequests});
+      }finally{await context.close();}
+    }
+    if(configured){
+      const context=await browser.newContext({viewport:{width:390,height:844}});try{
+        const page=await context.newPage();page.on('pageerror',e=>report.pageErrors.push(e.message));
+        responseMode='revision-object';await page.goto(`${base}/proposals`);await page.getByRole('alert').waitFor();responseMode='valid';await page.getByRole('button',{name:'Thử lại',exact:true}).click();await page.locator('.proposal-table__title').first().waitFor();report.recovery.push('object revision rejected, native retry restores proposal list');
+        responseMode='number-transfer';await page.goto(`${base}/treasury`);await page.getByRole('alert').first().waitFor();responseMode='valid';await page.getByLabel('Ngân quỹ Treasury').getByRole('button',{name:'Tải dữ liệu mới nhất',exact:true}).click();await page.locator('.treasury-stat--balance .token-amount').waitFor();report.recovery.push('numeric Transfer rejected, native refresh restores exact Treasury');
+        responseMode='health-object';await page.goto(base);const aside=page.locator('.app-status-sidebar');await aside.getByRole('alert').waitFor();responseMode='valid';await aside.locator('summary').click();await aside.getByRole('button',{name:'Kiểm tra lại',exact:true}).click();await aside.getByRole('alert').waitFor({state:'detached'});report.recovery.push('object health scalar rejected, native recheck restores shell without crash');
+        responseMode='edge-proposal';await page.goto(`${base}/proposals`);const title=page.locator('.proposal-table__title').first();await title.waitFor();assert.ok((await title.innerText()).includes(firstId));assert.ok((await page.locator('tbody').innerText()).includes('Chưa xác định'));assert.equal(await page.locator(`td[title="${(1n<<256n)-1n}"]`).count(),1);assert.equal((await page.locator('body').innerText()).includes('Invalid Date'),false);report.recovery.push('whitespace title retains full ID and uint256 deadline retains raw title with bounded fallback');
+        await page.screenshot({path:resolve(output,'edge-proposals-390.png'),fullPage:true});responseMode='valid';
+      }finally{await context.close();}
+    }
+    await vite.close();vite=undefined;
+  }
+  assert.deepEqual(report.pageErrors,[]);report.status='PASS';
+}catch(e){report.status='FAIL';report.error=e.stack;process.exitCode=1;}
+finally{await browser?.close();await vite?.close();await new Promise(done=>api.close(done));await writeFile(resolve(output,'browser.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));}

@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: private paths, symlinks, hard links, Git checkout, Windows mount and permissive files fail closed
+ok 1 - private paths, symlinks, hard links, Git checkout, Windows mount and permissive files fail closed
+  ---
+  duration_ms: 19805.693616
+  type: 'test'
+  ...
+# Subtest: interrupted or partial wallet generation cannot be exported or certified complete
+ok 2 - interrupted or partial wallet generation cannot be exported or certified complete
+  ---
+  duration_ms: 1893.783588
+  type: 'test'
+  ...
+# Subtest: truncated encrypted file and interrupted metadata export fail without overwriting existing data
+ok 3 - truncated encrypted file and interrupted metadata export fail without overwriting existing data
+  ---
+  duration_ms: 2408.80373
+  type: 'test'
+  ...
+# Subtest: unwritable parent and invalid owner/source are rejected without generating files
+ok 4 - unwritable parent and invalid owner/source are rejected without generating files
+  ---
+  duration_ms: 724.343406
+  type: 'test'
+  ...
+# Subtest: keystore KDF/cipher structure, private file permissions, and FD boundaries are checked
+ok 5 - keystore KDF/cipher structure, private file permissions, and FD boundaries are checked
+  ---
+  duration_ms: 2639.086737
+  type: 'test'
+  ...
+# Subtest: CLI help describes offline metadata, inherited FDs and no generation/export/signing
+ok 6 - CLI help describes offline metadata, inherited FDs and no generation/export/signing
+  ---
+  duration_ms: 1120.701135
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29093.197649

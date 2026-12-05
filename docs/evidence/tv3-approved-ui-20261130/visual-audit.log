@@ -1,0 +1,238 @@
+{
+  "browser": "Chrome/157.0.8103.78",
+  "zoom": "Fresh isolated profile; DPR 1; CSS zoom 1; viewport scale 1",
+  "results": [
+    {
+      "width": 1366,
+      "height": 768,
+      "metrics": {
+        "innerWidth": 1366,
+        "dpr": 1,
+        "scale": 1,
+        "overflow": false,
+        "cssZoom": "1",
+        "font": "Inter, Arial, sans-serif",
+        "hero": {
+          "x": 44,
+          "y": 247.09375,
+          "width": 943,
+          "height": 252
+        },
+        "recent": {
+          "x": 44,
+          "y": 523.09375,
+          "width": 943,
+          "height": 453.796875
+        },
+        "health": {
+          "x": 1011,
+          "y": 247.09375,
+          "width": 296,
+          "height": 344.6875
+        },
+        "snapshot": {
+          "x": 1011,
+          "y": 615.78125,
+          "width": 296,
+          "height": 332.6875
+        },
+        "depositDisabled": true
+      },
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "metrics": {
+        "innerWidth": 1440,
+        "dpr": 1,
+        "scale": 1,
+        "overflow": false,
+        "cssZoom": "1",
+        "font": "Inter, Arial, sans-serif",
+        "hero": {
+          "x": 44,
+          "y": 247.09375,
+          "width": 1017,
+          "height": 252
+        },
+        "recent": {
+          "x": 44,
+          "y": 523.09375,
+          "width": 1017,
+          "height": 453.796875
+        },
+        "health": {
+          "x": 1085,
+          "y": 247.09375,
+          "width": 296,
+          "height": 344.6875
+        },
+        "snapshot": {
+          "x": 1085,
+          "y": 615.78125,
+          "width": 296,
+          "height": 332.6875
+        },
+        "depositDisabled": true
+      },
+      "violations": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "metrics": {
+        "innerWidth": 1920,
+        "dpr": 1,
+        "scale": 1,
+        "overflow": false,
+        "cssZoom": "1",
+        "font": "Inter, Arial, sans-serif",
+        "hero": {
+          "x": 172.5,
+          "y": 247.09375,
+          "width": 1216,
+          "height": 254.5
+        },
+        "recent": {
+          "x": 172.5,
+          "y": 525.59375,
+          "width": 1216,
+          "height": 453.796875
+        },
+        "health": {
+          "x": 1412.5,
+          "y": 247.09375,
+          "width": 320,
+          "height": 344.6875
+        },
+        "snapshot": {
+          "x": 1412.5,
+          "y": 615.78125,
+          "width": 320,
+          "height": 332.6875
+        },
+        "depositDisabled": true
+      },
+      "violations": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "metrics": {
+        "innerWidth": 390,
+        "dpr": 1,
+        "scale": 1,
+        "overflow": false,
+        "cssZoom": "1",
+        "font": "Inter, Arial, sans-serif",
+        "hero": {
+          "x": 16,
+          "y": 371.09375,
+          "width": 343,
+          "height": 487.5
+        },
+        "recent": {
+          "x": 16,
+          "y": 906.59375,
+          "width": 343,
+          "height": 492.390625
+        },
+        "health": {
+          "x": 16,
+          "y": 1446.984375,
+          "width": 343,
+          "height": 368.6875
+        },
+        "snapshot": {
+          "x": 16,
+          "y": 1863.671875,
+          "width": 343,
+          "height": 338.6875
+        },
+        "depositDisabled": true
+      },
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/proposals",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/treasury",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/governance",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/proposals/new",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/proposals/32591545501524741886300998079617704300347801580532258275547383289645120742286",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/proposals",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/treasury",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/governance",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/proposals/new",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/proposals/32591545501524741886300998079617704300347801580532258275547383289645120742286",
+      "overflow": false,
+      "violations": []
+    }
+  ],
+  "exceptions": [],
+  "external": [],
+  "font": {
+    "family": "Inter Variable",
+    "axes": {
+      "opsz": {
+        "name": "Optical size",
+        "min": 14,
+        "default": 14,
+        "max": 32
+      },
+      "wght": {
+        "name": "Weight",
+        "min": 100,
+        "default": 400,
+        "max": 900
+      }
+    },
+    "missingVietnameseGlyphs": []
+  }
+}

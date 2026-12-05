@@ -1,0 +1,79 @@
+{
+  "browser": "159.0.8154.6",
+  "viewports": [
+    {
+      "width": 1366,
+      "height": 768,
+      "scroll": 1366,
+      "client": 1366,
+      "formWidth": 960,
+      "previewColumns": "296.656px 296.672px 296.656px",
+      "fieldColumns": "515.859px 382.141px",
+      "font": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "scroll": 1440,
+      "client": 1440,
+      "formWidth": 960,
+      "previewColumns": "296.656px 296.672px 296.656px",
+      "fieldColumns": "515.859px 382.141px",
+      "font": true
+    },
+    {
+      "width": 1650,
+      "height": 928,
+      "scroll": 1650,
+      "client": 1650,
+      "formWidth": 960,
+      "previewColumns": "296.656px 296.672px 296.656px",
+      "fieldColumns": "515.859px 382.141px",
+      "font": true
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "scroll": 1920,
+      "client": 1920,
+      "formWidth": 960,
+      "previewColumns": "296.656px 296.672px 296.656px",
+      "fieldColumns": "515.859px 382.141px",
+      "font": true
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "scroll": 1024,
+      "client": 1024,
+      "formWidth": 960,
+      "previewColumns": "296.656px 296.672px 296.656px",
+      "fieldColumns": "515.859px 382.141px",
+      "font": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scroll": 390,
+      "client": 390,
+      "formWidth": 362,
+      "previewColumns": "159px 159px",
+      "fieldColumns": "330px",
+      "font": true
+    }
+  ],
+  "clipboard": "recipient+Request ID exact",
+  "refresh": "form and requestId retained; review invalidated",
+  "budget": "warning only",
+  "reload": "direct production route works; no draft/transaction persistence claim",
+  "fonts": {
+    "fonts": [
+      {
+        "familyName": "Inter Variable",
+        "postScriptName": "InterVariable",
+        "isCustomFont": true,
+        "glyphCount": 11
+      }
+    ]
+  }
+}

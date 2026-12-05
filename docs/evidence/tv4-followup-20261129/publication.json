@@ -1,0 +1,42 @@
+{
+  "sealedAtUtc": "2026-11-30T01:37:01.892602+00:00",
+  "executionCheckoutBase": "77ebaf4611be4f3051a8385bd019c77efc353751",
+  "materializedSameCodeCommits": {
+    "ci": "87dfec63bd1f6f26fae7bea0070a0e04092aa2a3",
+    "css": "41100872ba6e7437bbe13d78de5f2a8b078357b5",
+    "qaTooling": "03755e3eff7dc8165344aade10955dcfac1f300c"
+  },
+  "sourceHashes": {
+    ".github/workflows/ci.yml": "88258d9be925027e47c175741a582268ab12f258030ea108dac21c2c4ac7da1a",
+    "frontend/src/index.css": "5ea59fe2a47a8947c67129b6e81ca1fa2bc71d236a2c437bc8053f61c5b22443",
+    "frontend/src/data/api.ts": "b18c3f5fe65b95c370e940db85d427ca4c48a7179f493ef04d9f1d995cedab1c",
+    "scripts/check_qa05_zero_reverse.mjs": "ec50b686f968b7c53b328eca0e064014a18fab4757d1a1e89ac2897aa6c291d2",
+    "scripts/qa05_zero_reverse_pipeline.mjs": "7917a679aa0bc20aa5a0ff216addeaef5443fe05d8fa86a1fd8d77bd68ccd99e"
+  },
+  "newLocalFrontend": {
+    "command": "npm run test --prefix frontend",
+    "pass": 205,
+    "skip": 1,
+    "fail": 0,
+    "exit": 0,
+    "seconds": 17.62,
+    "skipNotChanged": true
+  },
+  "lintExit": 0,
+  "buildExit": 0,
+  "toolingParseExit": 0,
+  "docs": {
+    "assertions": 341,
+    "exit": 0
+  },
+  "actualNewCase": {
+    "productSource": "cdc4a313392e3694f67bec87d051c46772a733ea",
+    "toolingCodeMaterializedAfterRun": true,
+    "seconds": 27.27,
+    "exit": 0,
+    "channels": "one R/A/U PASS; not wholeQA, historical188, receiver or testnet"
+  },
+  "projectNov30": "INSUFFICIENT_SCOPES exit1; NOTUPDATED",
+  "release": "main unchanged/PR52Draft/groupdecision missing",
+  "noReexecution": "No accepted historical campaign or receiver rerun; source commits materialize exact previously checked bytes, not relabeled execution SHA"
+}

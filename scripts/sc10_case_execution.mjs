@@ -312,6 +312,8 @@ export async function executeCaseStage(options) {
     phase = 'RESERVED_GATE'; await gate(0);
     phase = 'LOADING_SIGNER'; flags.signerLoadAttempted = true; await persistAttempt(attempt());
     check(typeof loadSigner === 'function', 'SIGNER_REQUIRED');
+    // The durable attempt write can cross expiry or public-state changes.
+    await gate(0); unexpired(authority, clock);
     const signer = await loadSigner(freeze({ ...context, stage, authority, journal: clone(journal) }));
     check(typeof signer === 'function', 'SIGNER_REQUIRED');
     for (const [index, operation] of stageOperations(context, stage).entries()) {
@@ -346,7 +348,9 @@ export async function executeCaseStage(options) {
     phase = 'FINAL_RECONCILIATION';
     const result = await reconcileCaseStage({ ...options, rpc, journalBytes: Buffer.from(JSON.stringify(journal)),
       approvedJournalSha256: sha256(Buffer.from(JSON.stringify(journal))) });
-    check(result.status === 'COMPLETE_K2', 'FINAL_RECONCILIATION_FAILED'); unexpired(authority, clock);
+    check(result.status === 'COMPLETE_K2', 'FINAL_RECONCILIATION_FAILED');
+    // Funding completion is factual, not a new spending capability.
+    if (stage === 'BOOTSTRAP') unexpired(authority, clock);
     journal.status = stage === 'FUNDING' ? 'FUNDED_K2' : 'BOOTSTRAP_K2'; await persistJournal(freeze(clone(journal)));
     phase = 'COMPLETE'; await persistAttempt(attempt()); return freeze(clone(journal));
   } catch (error) {

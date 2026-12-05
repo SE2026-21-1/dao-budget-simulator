@@ -17,7 +17,7 @@ const noAuthority = value => {
 };
 const audit = options => auditCaseBootstrapPrefix({ ...options, root: SOURCE_ROOT });
 
-async function stageRun(fork, fixture, { name, stage = 'FUNDING', prerequisite, fault, checkpoints = [] }) {
+async function stageRun(fork, fixture, { name, stage = 'FUNDING', prerequisite, fault, checkpoints = [], now = Date.now() }) {
   const directory = join(fork.directory, name);
   await mkdir(directory, { mode: 0o700 });
   const ledgerDirectory = join(directory, 'attempt-ledger');
@@ -27,7 +27,6 @@ async function stageRun(fork, fixture, { name, stage = 'FUNDING', prerequisite, 
     caseId: fixture.profile.caseId, profileSha256: fixture.context.profileSha256, deployer: fixture.accounts.deployer, stage };
   const reservations = await createSyntheticCaseReservations(reservationOptions);
   const helperSha = sha256(await readFile(new URL('../scripts/sc10_case_execution.mjs', import.meta.url)));
-  const now = Date.now();
   let clock = now;
   const block = await fork.rpc('eth_getBlockByNumber', [toQuantity(BigInt(await fork.rpc('eth_blockNumber')) - 2n), false]);
   const prerequisiteJournalBytes = prerequisite ? encode(prerequisite) : undefined;
@@ -42,15 +41,21 @@ async function stageRun(fork, fixture, { name, stage = 'FUNDING', prerequisite, 
     custodyExclusiveUse: 'CONFIRMED_BY_OWNER', backup: 'CONFIRMED_BY_OWNER',
     ...(stage === 'BOOTSTRAP' ? { sixSignerTrust: 'CONFIRMED_BY_OWNER' } : {}),
     prerequisiteJournalSha256: approvedPrerequisiteJournalSha256 ?? null });
-  const stats = { loads: 0, signs: 0, sends: 0, submitCalls: 0, rpcCalls: 0, journalWrites: 0 };
-  const captured = new Map();
+  const stats = { loads: 0, signs: 0, sends: 0, submitCalls: 0, rpcCalls: 0, journalWrites: 0,
+    signTimes: [], sendTimes: [], receiptHashes: [] };
+  const captured = new Map(), observedReceipts = new Set();
   let latestJournal, latestAttempt, injected = false;
   const input = { ...fixture.approval, authorityBytes, approvedAuthoritySha256: sha256(authorityBytes),
     stage, helperSha, prerequisiteJournalBytes, approvedPrerequisiteJournalSha256,
     clock: () => clock, bootstrapAudit: audit, confirmationOptions: { pollMs: 1, timeoutMs: 10000 },
     reserveAttempt: async () => {
       const persist = await reservations.reserveAttempt();
-      return async value => { await persist(value); latestAttempt = value; };
+      return async value => {
+        await persist(value); latestAttempt = value;
+        if (fault === 'loading-signer-expiry' && value.phase === 'LOADING_SIGNER' && !injected) {
+          injected = true; clock = now + 300000;
+        }
+      };
     },
     reserveJournal: async () => {
       if (fault === 'pre-journal') throw new Error('INJECTED_PRE_JOURNAL_FAILURE');
@@ -78,10 +83,11 @@ async function stageRun(fork, fixture, { name, stage = 'FUNDING', prerequisite, 
       assert.equal(latestAttempt.journalPopulated, true);
       assert.equal(latestJournal.status, 'RESERVED_BEFORE_SIGNER');
       assert.deepEqual(JSON.parse(await readFile(journalPath)), latestJournal);
+      if (fault === 'signer-load-expiry') clock = now + 300000;
       return async unsigned => {
         const wallet = Object.values(fixture.wallets).find(candidate => candidate.address === unsigned.from);
         assert.ok(wallet, 'Only a synthetic actor may sign');
-        stats.signs++;
+        stats.signs++; stats.signTimes.push(clock);
         const raw = await wallet.signTransaction(unsigned);
         if (fault === 'post-sign') throw new Error('INJECTED_AFTER_REAL_SYNTHETIC_SIGNATURE');
         if (fault === 'expiry') clock = now + 300001;
@@ -98,11 +104,22 @@ async function stageRun(fork, fixture, { name, stage = 'FUNDING', prerequisite, 
       if (method === 'eth_sendRawTransaction') {
         stats.submitCalls++;
         if (fault === 'unknown-submission') throw new Error('INJECTED_DISCONNECT_BEFORE_LOCAL_ACCEPTANCE');
+        stats.sendTimes.push(clock);
         const result = await fork.rpc(method, params); stats.sends++;
         if (fault === 'lost-response') throw new Error('INJECTED_LOST_RESPONSE_AFTER_LOCAL_ACCEPTANCE');
         return result;
       }
-      return fork.rpc(method, params);
+      const result = await fork.rpc(method, params);
+      if (method === 'eth_getTransactionReceipt' && result && !observedReceipts.has(result.transactionHash)) {
+        observedReceipts.add(result.transactionHash); stats.receiptHashes.push(result.transactionHash);
+        if (fault === 'final-receipt-expiry' && observedReceipts.size === 6 && !injected) {
+          assert.equal(stats.sends, 6);
+          assert.equal(result.transactionHash, latestJournal.records[5].transactionHash);
+          assert.equal(clock, now, 'All six dispatches precede the first observation of the sixth real receipt');
+          injected = true; clock = now + 300000;
+        }
+      }
+      return result;
     } };
   fork.beginScenario(name, async signed => {
     const persisted = JSON.parse(await readFile(journalPath));
@@ -145,6 +162,133 @@ async function stageRun(fork, fixture, { name, stage = 'FUNDING', prerequisite, 
 
 test('owned case fork requires explicit test-only read permission before any I/O', async () => {
   await assert.rejects(createOwnedCaseFork(), /allowRPCReadOnly/);
+});
+
+test('F85-TV2-01 owned fork expires during LOADING_SIGNER persistence before private entry', {
+  skip: process.env[ALLOW_RPC_ENV] !== '1' ? `Requires ${ALLOW_RPC_ENV}=1; no fork or RPC starts by default` : false,
+  timeout: 240000,
+}, async t => {
+  const fork = await createOwnedCaseFork({ allowRPCReadOnly: true });
+  t.diagnostic(`Owned synthetic evidence: ${fork.directory}`);
+  try {
+    const fixture = await buildSyntheticCase(fork);
+    const run = await stageRun(fork, fixture, { name: 'loading-signer-expiry', fault: 'loading-signer-expiry' });
+    let failure;
+    await assert.rejects(run.execute(), error => {
+      failure = error;
+      return error.code === 'AUTHORITY_EXPIRED_OR_FUTURE';
+    });
+    const authority = JSON.parse(run.input.authorityBytes);
+    assert.equal(run.input.clock(), Date.parse(authority.expiresAt), 'Exact expiry is already invalid');
+    assert.equal(failure.failureEvidence.phase, 'LOADING_SIGNER');
+    assert.equal(failure.failureEvidence.attemptPopulated, true);
+    assert.equal(failure.failureEvidence.journalPopulated, true);
+    assert.equal(failure.failureEvidence.signAttempted, false);
+    assert.equal(failure.failureEvidence.submitAttempted, false);
+    noAuthority(failure.failureEvidence);
+    assert.equal(run.stats.loads, 0); assert.equal(run.stats.signs, 0); assert.equal(run.stats.sends, 0);
+    assert.equal(run.stats.submitCalls, 0);
+    const journalBytes = await readFile(run.journalPath);
+    const journal = JSON.parse(journalBytes);
+    assert.equal(journal.status, 'FAIL_STOP');
+    assert.deepEqual(journal, run.journal());
+    assert.deepEqual(journal.records, []); assert.deepEqual(journal.receipts, []);
+    const attemptBytes = await run.readAttempt();
+    assert.deepEqual(JSON.parse(attemptBytes), failure.failureEvidence);
+    const inspected = inspectCaseAttempt({ ...fixture.approval, stage: 'FUNDING', attemptBytes,
+      approvedAttemptSha256: sha256(attemptBytes) });
+    assert.equal(inspected.status, 'HOLD'); assert.equal(inspected.guardMayBeReset, false); noAuthority(inspected);
+    const proof = await run.reconcile(journalBytes);
+    assert.equal(proof.status, 'PARTIAL_REVIEWABLE_NOT_AUTHORIZED');
+    assert.equal(proof.confirmedPrefix, 0); noAuthority(proof);
+    await run.assertNoRetry();
+    assert.deepEqual(await readFile(run.journalPath), journalBytes, 'Retry cannot rewrite the retained failure journal');
+    assert.deepEqual(await run.readAttempt(), attemptBytes, 'Both durable fences retain the original attempt');
+    await fork.save('loading-signer-expiry-evidence.json', { stats: run.stats, failure: failure.failureEvidence, proof });
+    assert.equal(fork.report.sends.length, 0); assert.equal(fork.report.remoteMutations, 0);
+    fork.report.status = 'SYNTHETIC_OWNED_FORK_LOADING_SIGNER_EXPIRY_PASS_NOT_N1_ACCEPTANCE';
+  } catch (error) {
+    fork.report.status = 'SYNTHETIC_OWNED_FORK_TEST_FAILED'; fork.report.failure = error.stack;
+    throw error;
+  } finally { await fork.close(); }
+});
+
+test('F85-TV2-02 owned fork finalizes funding at sixth real receipt expiry but requires fresh bootstrap authority', {
+  skip: process.env[ALLOW_RPC_ENV] !== '1' ? `Requires ${ALLOW_RPC_ENV}=1; no fork or RPC starts by default` : false,
+  timeout: 240000,
+}, async t => {
+  const fork = await createOwnedCaseFork({ allowRPCReadOnly: true });
+  t.diagnostic(`Owned synthetic evidence: ${fork.directory}`);
+  try {
+    for (const method of ['eth_sendRawTransaction', 'eth_sendTransaction', 'anvil_setBalance', 'evm_mine', 'personal_unlockAccount']) {
+      await fork.assertFirewallRejects(method);
+    }
+    const fixture = await buildSyntheticCase(fork);
+    const funding = await stageRun(fork, fixture, { name: 'complete-funding-at-expiry', fault: 'final-receipt-expiry' });
+    const funded = await funding.execute();
+    const authority = JSON.parse(funding.input.authorityBytes), expiresAt = Date.parse(authority.expiresAt);
+    assert.equal(funding.input.clock(), expiresAt, 'Expiry occurs during the sixth genuine local receipt observation');
+    assert.equal(funding.stats.loads, 1); assert.equal(funding.stats.signs, 6); assert.equal(funding.stats.sends, 6);
+    assert.equal(funding.stats.submitCalls, 6);
+    for (const times of [funding.stats.signTimes, funding.stats.sendTimes]) {
+      assert.equal(times.length, 6);
+      assert.ok(times.every(time => time >= Date.parse(authority.createdAt) && time < expiresAt),
+        'Every signature and dispatch must precede expiry');
+    }
+    assert.equal(funded.status, 'FUNDED_K2');
+    assert.equal(funded.records.length, 6); assert.equal(funded.receipts.length, 6);
+    assert.ok(funded.records.every(record => record.status === 'CONFIRMED_K2'));
+    const hashes = funded.records.map(record => record.transactionHash);
+    assert.deepEqual(funding.stats.receiptHashes, hashes);
+    const journalBytes = await readFile(funding.journalPath);
+    assert.deepEqual(JSON.parse(journalBytes), funded, 'Factual terminal status is durably persisted after expiry');
+    assert.equal(JSON.parse(await funding.readAttempt()).phase, 'COMPLETE');
+    const beforeProof = { ...funding.stats };
+    const proof = await funding.reconcile(journalBytes, (method, params) => {
+      assert.ok(!/^(eth_send|anvil_|evm_|personal_|wallet_|miner_)/.test(method));
+      assert.ok(!['eth_gasPrice', 'eth_estimateGas'].includes(method), 'Readonly proof cannot select new spending terms');
+      return fork.rpc(method, params);
+    });
+    assert.equal(proof.status, 'COMPLETE_K2'); assert.equal(proof.confirmedPrefix, 6);
+    assert.deepEqual(proof.remaining, []); noAuthority(proof);
+    assert.deepEqual(funding.stats, beforeProof);
+    assert.deepEqual(await readFile(funding.journalPath), journalBytes, 'Readonly proof cannot rewrite the terminal journal');
+    const head = BigInt(await fork.rpc('eth_blockNumber'));
+    for (const record of funded.records) {
+      const block = await fork.rpc('eth_getBlockByNumber', [record.receipt.blockNumber, false]);
+      assert.equal(block.hash, record.receipt.blockHash); assert.ok(block.transactions.includes(record.transactionHash));
+      assert.ok(head >= BigInt(record.receipt.blockNumber) + 2n, 'Inclusion plus two genuine descendants remains required');
+    }
+    await funding.assertNoRetry();
+
+    // Only the first bootstrap gates run: a separate fresh stage grant is required,
+    // and expiry immediately after its signer load prevents even the first signature.
+    const bootstrap = await stageRun(fork, fixture, { name: 'fresh-bootstrap-after-funding-expiry',
+      stage: 'BOOTSTRAP', prerequisite: funded, now: expiresAt, fault: 'signer-load-expiry' });
+    await assert.rejects(executeCaseStage({ ...bootstrap.input, authorityBytes: funding.input.authorityBytes,
+      approvedAuthoritySha256: funding.input.approvedAuthoritySha256 }), { code: 'INVALID_AUTHORITY_SCHEMA' });
+    assert.equal(bootstrap.stats.rpcCalls, 0); assert.equal(bootstrap.stats.loads, 0);
+    const fresh = JSON.parse(bootstrap.input.authorityBytes);
+    assert.equal(fresh.stage, 'BOOTSTRAP'); assert.equal(Date.parse(fresh.createdAt), expiresAt);
+    assert.equal(Date.parse(fresh.expiresAt) - Date.parse(fresh.createdAt), 300000);
+    assert.equal(fresh.prerequisiteJournalSha256, sha256(encode(funded)));
+    assert.notEqual(bootstrap.input.approvedAuthoritySha256, funding.input.approvedAuthoritySha256);
+    await assert.rejects(bootstrap.execute(), { code: 'AUTHORITY_EXPIRED_OR_FUTURE' });
+    assert.equal(bootstrap.stats.loads, 1, 'Fresh authority and full funding proof pass the initial bootstrap gates');
+    assert.equal(bootstrap.stats.signs, 0); assert.equal(bootstrap.stats.sends, 0);
+    assert.equal(bootstrap.stats.submitCalls, 0);
+    assert.deepEqual([...bootstrap.stats.receiptHashes].sort(), [...hashes].sort(),
+      'Bootstrap independently reobserves every funding receipt before private entry');
+    assert.deepEqual(bootstrap.journal().initialBalancesWei, proof.proof.balancesWei);
+    await bootstrap.assertNoRetry();
+    assert.equal(fork.report.sends.length, 6); assert.equal(fork.report.remoteMutations, 0);
+    assert.equal(new Set(fork.report.sends.map(row => row.hash)).size, 6);
+    await fork.save('funding-expiry-readonly-proof.json', { stats: funding.stats, proof, bootstrapStats: bootstrap.stats });
+    fork.report.status = 'SYNTHETIC_OWNED_FORK_FUNDING_EXPIRY_AND_FRESH_BOOTSTRAP_GATES_PASS_NOT_N1_ACCEPTANCE';
+  } catch (error) {
+    fork.report.status = 'SYNTHETIC_OWNED_FORK_TEST_FAILED'; fork.report.failure = error.stack;
+    throw error;
+  } finally { await fork.close(); }
 });
 
 test('synthetic operational six funding + seventeen bootstrap on an OS-owned Sepolia fork', {

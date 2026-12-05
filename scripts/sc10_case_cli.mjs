@@ -81,4 +81,6 @@ export async function main(argv){
   throw new CaseError('UNKNOWN_CASE_COMMAND');
  }catch(error){console.error(JSON.stringify({status:'FAIL_STOP',error:error instanceof CaseError?error.code:'CASE_CLI_FAILED',failureEvidence:error instanceof CaseError?error.failureEvidence??null:null,recovery:'Preserve attempts, journals and identities. No resend, rerun, guard reset or automatic resume.'}));return 1;}
 }
+// Shared boundary helpers; continuation commands retain the same source/private/RPC gates.
+export { common, commonFlags, flags, verifyHelper, readPublic, outputNew, readonlyRpc, executionRpc };
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))process.exitCode=await main(process.argv.slice(2));

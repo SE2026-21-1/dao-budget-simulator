@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { dirname, isAbsolute, join, parse, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Transaction, Wallet, ZeroAddress, getAddress, toQuantity } from 'ethers';
+import { copyPublicJsonBytes, parsePublicJson } from './sepolia_public_json.mjs';
 
 export const DEPLOYMENT_SOURCE = 'e17ef61a8a51518005c38b0808cdc06fe7a68bbf';
 export const ENDPOINT = 'https://ethereum-sepolia-rpc.publicnode.com';
@@ -24,7 +25,9 @@ export class FundingError extends Error {
   constructor(code) { super(code); this.code = code; }
 }
 const check = (condition, code) => { if (!condition) throw new FundingError(code); };
-const safeError = error => error instanceof FundingError ? error : new FundingError('FUNDING_OPERATION_FAILED');
+const safeError = error => error instanceof FundingError ? error
+  : new FundingError(['DUPLICATE_PUBLIC_JSON_KEY', 'INVALID_PUBLIC_JSON'].includes(error?.code)
+    ? error.code : 'FUNDING_OPERATION_FAILED');
 function keys(value, names, code) {
   check(value && typeof value === 'object' && !Array.isArray(value)
     && JSON.stringify(Object.keys(value).sort()) === JSON.stringify([...names].sort()), code);
@@ -32,6 +35,10 @@ function keys(value, names, code) {
 function integer(value) {
   check(typeof value === 'string' && /^(0|[1-9][0-9]*)$/.test(value) && value.length <= 78
     && BigInt(value) < (1n << 256n), 'NONCANONICAL_INTEGER');
+  return BigInt(value);
+}
+function quantity(value) {
+  check(typeof value === 'string' && /^0x(?:0|[1-9a-fA-F][0-9a-fA-F]*)$/.test(value), 'UNKNOWN_RPC_QUANTITY');
   return BigInt(value);
 }
 function iso(value) {
@@ -47,9 +54,11 @@ function address(value) {
 /** Public bytes, not reserialized objects, are bound to the explicit human approvals. */
 export function validateFundingPacket({ packetBytes, accountsBytes, approvedPacketSha256, approvedAccountsSha256 }) {
   try {
+    packetBytes = copyPublicJsonBytes(packetBytes);
+    accountsBytes = copyPublicJsonBytes(accountsBytes);
     check(/^[0-9a-f]{64}$/.test(approvedPacketSha256) && digest(packetBytes) === approvedPacketSha256, 'PACKET_SHA_MISMATCH');
     check(/^[0-9a-f]{64}$/.test(approvedAccountsSha256) && digest(accountsBytes) === approvedAccountsSha256, 'ACCOUNTS_SHA_MISMATCH');
-    const packet = JSON.parse(packetBytes.toString()), map = JSON.parse(accountsBytes.toString());
+    const packet = parsePublicJson(packetBytes), map = parsePublicJson(accountsBytes);
     keys(map, ['format', 'chainId', 'approvedSourceCommit', 'signerOwner', 'accounts'], 'INVALID_ROLE_MAP');
     check(map.format === 'dao-budget-sepolia-accounts-v1' && map.chainId === '11155111'
       && map.approvedSourceCommit === DEPLOYMENT_SOURCE && map.signerOwner === 'dung0611', 'ROLE_MAP_BINDING_MISMATCH');
@@ -101,7 +110,7 @@ function unexpired(packet, clock) {
     && now < iso(packet.validity.expiresAt) && now - iso(packet.validity.createdAt) <= 300000, 'PACKET_EXPIRED_OR_FUTURE');
 }
 
-async function gate(rpc, context, completed, clock, implementation, initial = false) {
+async function stateGate(rpc, context, completed, clock, implementation, initial = false) {
   const { packet, accounts } = context;
   unexpired(packet, clock);
   if (context.original) {
@@ -132,8 +141,19 @@ async function gate(rpc, context, completed, clock, implementation, initial = fa
       check(balance >= remaining + RESERVE, 'INSUFFICIENT_PRESERVED_RESERVE');
     }
   }));
-  const price = BigInt(await rpc('eth_gasPrice'));
-  check(price > 0n && price <= FEE, 'FEE_CAP_EXCEEDED');
+}
+
+async function gate(rpc, context, completed, clock, implementation, initial = false) {
+  await stateGate(rpc, context, completed, clock, implementation, initial);
+  const { packet } = context;
+  const quote = quantity(await rpc('eth_gasPrice'));
+  check(quote > 0n, 'FEE_CAP_EXCEEDED');
+  const pending = await rpc('eth_getBlockByNumber', ['pending', false]);
+  const baseFee = quantity(pending?.baseFeePerGas);
+  check(baseFee >= 0n, 'FEE_CAP_EXCEEDED');
+  const headroom = (baseFee * 9n + 7n) / 8n;
+  const price = quote > headroom ? quote : headroom;
+  check(price <= FEE, 'FEE_CAP_EXCEEDED');
   unexpired(packet, clock);
   return price;
 }
@@ -144,7 +164,7 @@ async function estimate(rpc, transaction, gasPrice) {
   check(current > 0n && (current * 120n + 99n) / 100n <= GAS, 'GAS_HEADROOM_EXCEEDED');
   const pending = await rpc('eth_getBlockByNumber', ['pending', false]);
   check(BigInt(pending.gasLimit) >= GAS, 'BLOCK_GAS_LIMIT_EXCEEDED');
-  check(BigInt(pending.baseFeePerGas) <= gasPrice, 'SIGNED_PRICE_BELOW_BASE_FEE');
+  check(quantity(pending?.baseFeePerGas) <= gasPrice, 'SIGNED_PRICE_BELOW_BASE_FEE');
 }
 
 function validateSigned(raw, unsigned) {
@@ -161,18 +181,29 @@ function validateSigned(raw, unsigned) {
  * No retry/resume, transport override, fee override or confirmation override is supported.
  */
 export async function fundSepoliaNative({ packetBytes, accountsBytes, approvedPacketSha256, approvedAccountsSha256,
-  rpc, reserveJournal, sign, loadSigner, clock = Date.now }) {
+  rpc, reserveJournal, sign, loadSigner, clock = Date.now, executionHelperSha }) {
   let persist, manifest;
+  let phase = 'VALIDATING', journalReservationAttempted = false, signerLoadAttempted = false;
+  let signAttempted = false, submitAttempted = false;
+  let packetSha256 = null, accountsSha256 = null;
   try {
-    const isRemainder = JSON.parse(packetBytes.toString('utf8')).format === 'dao-budget-sepolia-native-funding-remainder-v1';
+    packetBytes = copyPublicJsonBytes(packetBytes);
+    accountsBytes = copyPublicJsonBytes(accountsBytes);
+    packetSha256 = digest(packetBytes);
+    accountsSha256 = digest(accountsBytes);
+    const isRemainder = parsePublicJson(packetBytes).format === 'dao-budget-sepolia-native-funding-remainder-v1';
     const validate = isRemainder
       ? (await import('./reconcile_sepolia_native_funding.mjs')).validateFundingRemainder : validateFundingPacket;
     const context = validate({ packetBytes, accountsBytes, approvedPacketSha256, approvedAccountsSha256 });
     const implementation = await import('./governance_sepolia.mjs');
+    phase = 'INITIAL_GATE';
     const initialPrice = await gate(rpc, context, 0, clock, implementation, true);
+    phase = 'INITIAL_ESTIMATE';
     for (const transaction of context.packet.transactions) await estimate(rpc, transaction, initialPrice);
     unexpired(context.packet, clock);
     check(typeof reserveJournal === 'function', 'NEW_JOURNAL_REQUIRED');
+    phase = 'RESERVING_JOURNAL';
+    journalReservationAttempted = true;
     persist = await reserveJournal();
     manifest = { format: 'dao-budget-sepolia-native-funding-journal-v1', status: 'RESERVED_BEFORE_UNLOCK',
       deploymentSource: DEPLOYMENT_SOURCE, packetSha256: context.packetSha256, accountsSha256: context.accountsSha256,
@@ -189,13 +220,19 @@ export async function fundSepoliaNative({ packetBytes, accountsBytes, approvedPa
     }
     await persist(manifest);
     // Reservation/fsync may cross expiry or state drift for either packet format.
+    phase = 'RESERVED_GATE';
     const reservedPrice = await gate(rpc, context, 0, clock, implementation, true);
+    phase = 'RESERVED_ESTIMATE';
     for (const transaction of context.packet.transactions) await estimate(rpc, transaction, reservedPrice);
     unexpired(context.packet, clock);
+    phase = 'LOADING_SIGNER';
+    signerLoadAttempted = true;
     const signer = loadSigner ? await loadSigner(context.accounts.deployer) : sign;
     check(typeof signer === 'function', 'SIGNER_REQUIRED');
     for (const [index, approved] of context.packet.transactions.entries()) {
+      phase = 'PRE_SIGN_GATE';
       const price = await gate(rpc, context, index, clock, implementation);
+      phase = 'PRE_SIGN_ESTIMATE';
       await estimate(rpc, approved, price);
       const unsigned = Object.freeze({ type: 0, chainId: 11155111n, from: context.accounts.deployer,
         to: context.accounts[approved.role], nonce: Number(approved.nonce), value: BigInt(approved.valueWei),
@@ -205,28 +242,38 @@ export async function fundSepoliaNative({ packetBytes, accountsBytes, approvedPa
       manifest.transactions.push(record);
       await persist(manifest);
       unexpired(context.packet, clock);
+      phase = 'SIGNING';
+      signAttempted = true;
       const raw = await signer(unsigned);
       validateSigned(raw, unsigned);
-      // Signing may be asynchronous; no signed bytes reach RPC before this second full public gate.
+      // The signed price is frozen; later gates must never replace or resend it.
+      phase = 'SIGNED_GATE';
       await gate(rpc, context, index, clock, implementation);
+      phase = 'SIGNED_ESTIMATE';
       await estimate(rpc, approved, unsigned.gasPrice);
+      phase = 'SUBMITTING';
+      submitAttempted = true;
       const hash = await implementation.submitSignedTransaction(rpc, raw, async expectedHash => {
         record.transactionHash = expectedHash;
         record.status = 'SIGNED';
         await persist(manifest);
-        // The durable write itself may be asynchronous; recheck immediately before network submission.
+        // Recheck after the durable write, immediately before network submission.
+        phase = 'SUBMISSION_GATE';
         await gate(rpc, context, index, clock, implementation);
+        phase = 'SUBMISSION_ESTIMATE';
         await estimate(rpc, approved, unsigned.gasPrice);
         unexpired(context.packet, clock);
       });
       record.status = 'SUBMITTED';
       await persist(manifest);
+      phase = 'CONFIRMING';
       const receipt = await implementation.waitConfirmed(rpc, hash);
       record.status = 'CONFIRMED_K2';
       manifest.receipts.push({ ...receipt, role: approved.role });
       await persist(manifest);
     }
-    await gate(rpc, context, context.packet.transactions.length, clock, implementation);
+    phase = 'FINAL_RECONCILIATION';
+    await stateGate(rpc, context, context.packet.transactions.length, clock, implementation);
     const { verifySessionReceipts } = await import('./reconcile_sepolia_native_funding.mjs');
     await verifySessionReceipts(context.packet.transactions, manifest.transactions, manifest.receipts, rpc);
     unexpired(context.packet, clock);
@@ -235,6 +282,12 @@ export async function fundSepoliaNative({ packetBytes, accountsBytes, approvedPa
     return manifest;
   } catch (error) {
     const failure = safeError(error);
+    failure.failureEvidence = Object.freeze({
+      format: 'dao-budget-sepolia-native-funding-failure-v1',
+      executionHelperSha: typeof executionHelperSha === 'string' && /^[0-9a-f]{40}$/.test(executionHelperSha) ? executionHelperSha : null,
+      deploymentSource: DEPLOYMENT_SOURCE, packetSha256, accountsSha256, phase, errorCode: failure.code,
+      journalReservationAttempted, signerLoadAttempted, signAttempted, submitAttempted,
+    });
     if (persist && manifest) {
       manifest.status = 'FAIL_STOP';
       manifest.failure = failure.code;
@@ -380,12 +433,12 @@ export async function main(argv) {
     const packetBytes = await readFile(args['--packet']), accountsBytes = await readFile(args['--accounts']);
     const input = { packetBytes, accountsBytes, approvedPacketSha256: args['--approve-packet-sha256'],
       approvedAccountsSha256: args['--approve-accounts-sha256'] };
-    const validate = JSON.parse(packetBytes.toString('utf8')).format === 'dao-budget-sepolia-native-funding-remainder-v1'
+    const validate = parsePublicJson(packetBytes).format === 'dao-budget-sepolia-native-funding-remainder-v1'
       ? (await import('./reconcile_sepolia_native_funding.mjs')).validateFundingRemainder : validateFundingPacket;
     const { packet } = validate(input);
     check(args['--approve-valid-until'] === packet.validity.expiresAt, 'VALID_UNTIL_APPROVAL_MISMATCH');
     const { createRpc } = await import('./governance_local.mjs');
-    const result = await fundSepoliaNative({ ...input, rpc: createRpc(ENDPOINT),
+    const result = await fundSepoliaNative({ ...input, executionHelperSha: args['--approve-toolkit-head'], rpc: createRpc(ENDPOINT),
       reserveJournal: () => reserveFundingJournal(args['--output'], {
         toolkitHead: args['--approve-toolkit-head'], authorizationRef: args['--authorization-ref'],
         exclusiveUseAttestation: args['--attest-exclusive-use'], offMachineBackupAcknowledgement: args['--acknowledge-off-machine-backup'],
@@ -394,6 +447,7 @@ export async function main(argv) {
     return 0;
   } catch (error) {
     console.error(JSON.stringify({ status: 'FAIL_STOP', error: safeError(error).code,
+      failureEvidence: error instanceof FundingError ? error.failureEvidence ?? null : null,
       recovery: 'Preserve the journal and chain; never rerun, retry, or resend automatically. Human reconciliation required.' }));
     return 1;
   }

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { chmod, link, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Transaction, Wallet, encryptKeystoreJson, keccak256, toQuantity } from 'ethers';
+import { Transaction, Wallet, encryptKeystoreJson, getCreateAddress, keccak256, toQuantity } from 'ethers';
 import { DEPLOYMENT_SOURCE, ENDPOINT, ROLES, fundSepoliaNative, reserveFundingJournal, validateFundingPacket } from '../scripts/fund_sepolia_native.mjs';
 import { journal } from '../scripts/sepolia_cli.mjs';
 import { SEPOLIA } from '../scripts/governance_sepolia.mjs';
@@ -28,6 +28,14 @@ function fixture() {
   for (const role of ROLES) {
     const key = accounts[role].toLowerCase();
     state.balances[key] = role === 'deployer' ? 50000000000000000n : 0n;
+    state.nonces[key] = 0n;
+    state.pendingNonces[key] = 0n;
+    state.codes[key] = '0x';
+    state.pendingCodes[key] = '0x';
+  }
+  for (let nonce = 6; nonce <= 10; nonce++) {
+    const key = getCreateAddress({ from: accounts.deployer, nonce }).toLowerCase();
+    state.balances[key] = 0n;
     state.nonces[key] = 0n;
     state.pendingNonces[key] = 0n;
     state.codes[key] = '0x';
@@ -419,6 +427,7 @@ test('human CLI leaves exclusive-use and backup approvals pending until explicit
     assert.equal(await main(Object.entries(common).flat()), 1);
     assert.equal(errors.at(-1).error, 'EXCLUSIVE_USE_ATTESTATION_REQUIRED');
     common['--attest-exclusive-use'] = 'CONFIRMED_BY_OWNER';
+    assert.equal(errors.at(-1).failureEvidence, null);
     assert.equal(await main(Object.entries(common).flat()), 1);
     assert.equal(errors.at(-1).error, 'OFF_MACHINE_BACKUP_ACKNOWLEDGEMENT_REQUIRED');
   } finally { console.error = previous; }
@@ -450,6 +459,176 @@ test('final funded state is rechecked after the last canonical receipt', async (
   assert.equal(f.state.sends.length, 6);
   assert.equal(f.state.snapshots.at(-1).receipts.length, 6);
   assert.equal(f.state.snapshots.at(-1).status, 'FAIL_STOP');
+});
+
+test('six confirmed transfers finish FUNDED_K2 when final base fee crosses 444444445 without prospective fee RPC reads', async () => {
+  const f = fixture();
+  let final = false, finalFeeReads = 0;
+  f.state.persistHook = snapshot => {
+    if (snapshot.status !== 'RESERVED_BEFORE_UNLOCK' || snapshot.receipts.length !== 6) return;
+    final = true;
+    f.state.baseFee = 444444445n;
+    f.state.price = 500000001n;
+  };
+  f.state.beforeRpc = (method, params) => {
+    if (final && (method === 'eth_gasPrice' || (method === 'eth_getBlockByNumber' && params[0] === 'pending'))) {
+      finalFeeReads++;
+    }
+  };
+  const result = await f.run();
+  assert.equal(final, true);
+  assert.equal(result.status, 'FUNDED_K2');
+  assert.equal(result.receipts.length, 6);
+  assert.equal(finalFeeReads, 0);
+  assert.deepEqual(f.state.sends.map(tx => tx.gasPrice), Array(6).fill(400000000n));
+  assert.ok(result.transactions.every(tx => tx.status === 'CONFIRMED_K2' && tx.gasPriceWei === '400000000'));
+});
+
+for (const [name, mutate, code] of [
+  ['expiry', f => { f.state.now = Date.parse(f.packet.validity.expiresAt); }, 'PACKET_EXPIRED_OR_FUTURE'],
+  ['chain drift', f => { f.state.chainId = '0x1'; }, 'FUNDING_OPERATION_FAILED'],
+  ['genesis drift', f => { f.state.genesis = hash(99); }, 'FUNDING_OPERATION_FAILED'],
+  ['anchor reorg', f => { f.state.anchorHash = hash(99); }, 'ANCHOR_NOT_CANONICAL'],
+  ['anchor K2 loss', f => { f.state.head = '0x65'; }, 'ANCHOR_NOT_K2'],
+  ['actor code drift', f => { f.state.pendingCodes[f.accounts.outsider.toLowerCase()] = '0x60'; }, 'ACTOR_CODE_DRIFT'],
+  ['recipient balance drift', f => { f.state.balances[f.accounts.A.toLowerCase()]++; }, 'ACTOR_BALANCE_DRIFT'],
+  ['pending balance drift', f => { f.state.pendingBalances[f.accounts.A.toLowerCase()] = 1n; }, 'PENDING_BALANCE_DRIFT'],
+  ['reserve loss', f => { f.state.balances[f.accounts.deployer.toLowerCase()] = 35854554500000000n - 1n; }, 'INSUFFICIENT_PRESERVED_RESERVE'],
+  ['receipt reorg', f => { f.state.blocks.get('101').hash = hash(99); }, 'PREFIX_REORG'],
+  ['receipt identity drift', f => { f.state.receipts.get(f.state.sends[0].hash).from = f.accounts.outsider; }, 'RECEIPT_IDENTITY_MISMATCH'],
+  ['receipt price drift', f => { f.state.receipts.get(f.state.sends[0].hash).effectiveGasPrice = toQuantity(400000001n); }, 'PREFIX_PRICE_MISMATCH'],
+  ['receipt K2 loss', f => { f.state.head = '0x6b'; }, 'PREFIX_NOT_K2'],
+]) test(`fee-free final reconciliation still fail-stops ${name}`, async () => {
+  const f = fixture();
+  let changed = false;
+  f.state.persistHook = snapshot => {
+    if (changed || snapshot.receipts.length !== 6) return;
+    changed = true;
+    f.state.baseFee = 444444445n;
+    mutate(f);
+  };
+  await assert.rejects(f.run(), error => {
+    assert.equal(error.code, code);
+    assert.equal(error.failureEvidence.phase, 'FINAL_RECONCILIATION');
+    return true;
+  });
+  const retained = f.state.snapshots.at(-1);
+  assert.equal(retained.status, 'FAIL_STOP');
+  assert.equal(retained.receipts.length, 6);
+  assert.ok(retained.transactions.every(tx => tx.status === 'CONFIRMED_K2'));
+  assert.equal(f.state.sends.length, 6);
+});
+
+test('fee-free final reconciliation retains the frozen signed price even when transaction and receipt prices agree', async () => {
+  const f = fixture();
+  let final = false;
+  f.state.persistHook = snapshot => { if (snapshot.receipts.length === 6) final = true; };
+  const rpc = async (method, params = []) => {
+    const result = await f.rpc(method, params);
+    if (final && method === 'eth_getTransactionByHash') return { ...result, gasPrice: toQuantity(400000001n) };
+    if (final && method === 'eth_getTransactionReceipt') return { ...result, effectiveGasPrice: toQuantity(400000001n) };
+    return result;
+  };
+  await assert.rejects(f.run({ rpc }), { code: 'SESSION_RECEIPT_CHANGED' });
+  assert.equal(f.state.sends.length, 6);
+  assert.equal(f.state.snapshots.at(-1).status, 'FAIL_STOP');
+  assert.equal(f.state.snapshots.at(-1).transactions[0].gasPriceWei, '400000000');
+});
+
+test('expiry during final receipt verification still prevents FUNDED_K2', async () => {
+  const f = fixture();
+  let final = false, receiptReads = 0;
+  f.state.persistHook = snapshot => { if (snapshot.receipts.length === 6) final = true; };
+  f.state.beforeRpc = method => {
+    if (final && method === 'eth_getTransactionReceipt') {
+      receiptReads++;
+      f.state.now = Date.parse(f.packet.validity.expiresAt);
+    }
+  };
+  await assert.rejects(f.run(), { code: 'PACKET_EXPIRED_OR_FUTURE' });
+  assert.ok(receiptReads > 0);
+  assert.equal(f.state.sends.length, 6);
+  assert.equal(f.state.snapshots.at(-1).status, 'FAIL_STOP');
+});
+
+for (const [name, field, value, code] of [
+  ['malformed quote', 'eth_gasPrice', true, 'UNKNOWN_RPC_QUANTITY'],
+  ['malformed base fee', 'baseFeePerGas', true, 'UNKNOWN_RPC_QUANTITY'],
+  ['excess quote', 'eth_gasPrice', toQuantity(500000001n), 'FEE_CAP_EXCEEDED'],
+  ['excess base fee headroom', 'baseFeePerGas', toQuantity(444444445n), 'FEE_CAP_EXCEEDED'],
+]) test(`after one confirmation ${name} still stops before the next signature or send`, async () => {
+  const f = fixture();
+  let next = false;
+  f.state.persistHook = snapshot => { if (snapshot.receipts.length === 1) next = true; };
+  const rpc = async (method, params = []) => {
+    if (next && field === method) return value;
+    const result = await f.rpc(method, params);
+    if (next && field === 'baseFeePerGas' && method === 'eth_getBlockByNumber' && params[0] === 'pending') {
+      return { ...result, baseFeePerGas: value };
+    }
+    return result;
+  };
+  await assert.rejects(f.run({ rpc }), error => {
+    assert.equal(error.code, code);
+    assert.equal(error.failureEvidence.phase, 'PRE_SIGN_GATE');
+    return true;
+  });
+  assert.equal(f.state.signed.length, 1);
+  assert.equal(f.state.sends.length, 1);
+  assert.equal(f.state.snapshots.at(-1).receipts.length, 1);
+  assert.equal(f.state.snapshots.at(-1).status, 'FAIL_STOP');
+});
+
+for (const changedPrefix of [false, true]) test(`complete approved suffix ${changedPrefix ? 'still rejects changed prefix membership' : 'finishes without final prospective fee reads'}`, async () => {
+  const f = fixture();
+  const original = f.bytes();
+  f.state.persistHook = snapshot => {
+    if (snapshot.receipts.length === 4) f.state.now = Date.parse(f.packet.validity.expiresAt);
+  };
+  await assert.rejects(f.run(), { code: 'PACKET_EXPIRED_OR_FUTURE' });
+  const previousJournal = f.state.snapshots.at(-1);
+  const canonicalPrefix = f.state.sends.map(tx => {
+    const receipt = f.state.receipts.get(tx.hash);
+    return { nonce: String(tx.nonce), transactionHash: tx.hash, blockNumber: String(BigInt(receipt.blockNumber)),
+      blockHash: receipt.blockHash, transactionIndex: '0', gasUsed: String(BigInt(receipt.gasUsed)),
+      effectiveGasPrice: String(tx.gasPrice), spentWei: String(tx.value + BigInt(receipt.gasUsed) * tx.gasPrice) };
+  });
+  const remainder = { ...f.packet, format: 'dao-budget-sepolia-native-funding-remainder-v1',
+    originalPacketRaw: original.packetBytes.toString('utf8'), originalPacketSha256: original.approvedPacketSha256,
+    journalSha256: sha(JSON.stringify(previousJournal)),
+    validity: { createdAt: new Date(f.state.now).toISOString(), expiresAt: new Date(f.state.now + 300000).toISOString(), maxAgeSeconds: 300 },
+    anchor: { number: '104', hash: f.state.blocks.get('104').hash }, startingNonce: '4', canonicalPrefix,
+    prefixSpentWei: String(canonicalPrefix.reduce((sum, proof) => sum + BigInt(proof.spentWei), 0n)),
+    initialBalancesWei: Object.fromEntries(ROLES.map(role => [role, String(f.state.balances[f.accounts[role].toLowerCase()])])),
+    expectedActorNonces: Object.fromEntries(ROLES.map(role => [role, { latest: role === 'deployer' ? '4' : '0', pending: role === 'deployer' ? '4' : '0' }])),
+    transactions: f.packet.transactions.slice(4), exclusiveUseAttestation: 'PENDING', offMachineBackupAcknowledgement: 'PENDING' };
+  const packetBytes = Buffer.from(JSON.stringify(remainder));
+  let final = false, finalFeeReads = 0, reservations = 0;
+  f.state.persistHook = null;
+  f.state.beforeRpc = (method, params) => {
+    if (final && (method === 'eth_gasPrice' || (method === 'eth_getBlockByNumber' && params[0] === 'pending'))) finalFeeReads++;
+  };
+  const run = () => f.run({ packetBytes, approvedPacketSha256: sha(packetBytes), reserveJournal: async () => {
+    assert.equal(++reservations, 1, 'new suffix journal is reserved only once');
+    return async manifest => {
+      f.state.snapshots.push(structuredClone(manifest));
+      if (manifest.receipts.length !== 2) return;
+      final = true;
+      f.state.baseFee = 444444445n;
+      if (changedPrefix) f.state.blocks.get('101').transactions = [hash(9000)];
+    };
+  } });
+  if (changedPrefix) await assert.rejects(run(), { code: 'PREFIX_MEMBERSHIP_MISMATCH' });
+  else {
+    const result = await run();
+    assert.equal(result.status, 'FUNDED_K2');
+    assert.deepEqual(result.transactions.map(tx => tx.nonce), ['4', '5']);
+    assert.equal(result.receipts.length, 2);
+  }
+  assert.equal(final, true);
+  assert.equal(finalFeeReads, 0);
+  assert.equal(f.state.sends.length, 6);
+  assert.equal(f.state.snapshots.at(-1).status, changedPrefix ? 'FAIL_STOP' : 'FUNDED_K2');
 });
 
 test('journal uses new owned0700 parent; refuses unsafe/symlink parents and existing output', async () => {
@@ -595,3 +774,283 @@ for (const kind of ['one-descendant-reinclusion', 'K2-reinclusion', 'membership'
     assert.equal(retained.receipts[0].blockNumber, '0x65');
   });
 }
+
+for (const [name, quote, baseFee, expected] of [
+  ['pending base dominates low quote', 100000000n, 300000000n, 337500000n],
+  ['12.5 percent rounds upward', 1n, 9n, 11n],
+  ['exact eighth boundary', 1n, 8n, 9n],
+  ['quote dominates', 400000000n, 300000000n, 400000000n],
+  ['cap boundary', 1n, 444444444n, 500000000n],
+]) test(`pre-sign BigInt fee selection: ${name}`, async () => {
+  const f = fixture();
+  f.state.price = quote;
+  f.state.baseFee = baseFee;
+  const result = await f.run();
+  assert.deepEqual(f.state.sends.map(tx => tx.gasPrice), Array(6).fill(expected));
+  assert.ok(result.transactions.every(tx => tx.gasPriceWei === String(expected)));
+});
+
+for (const [quote, baseFee] of [[0n, 1n], [500000001n, 1n], [1n, 444444445n]]) {
+  test(`fee cap is fail-stop without clipping: quote ${quote}, base ${baseFee}`, async () => {
+    const f = fixture();
+    f.state.price = quote;
+    f.state.baseFee = baseFee;
+    await assert.rejects(f.run(), error => {
+      assert.equal(error.code, 'FEE_CAP_EXCEEDED');
+      assert.equal(error.failureEvidence.phase, 'INITIAL_GATE');
+      assert.equal(error.failureEvidence.journalReservationAttempted, false);
+      return true;
+    });
+    assert.equal(f.state.reserved, false);
+    assert.equal(f.state.signed.length, 0);
+    assert.equal(f.state.sends.length, 0);
+  });
+}
+
+function assertEvidence(error, f, phase, flags, helper = null) {
+  const bytes = f.bytes();
+  assert.deepEqual(error.failureEvidence, {
+    format: 'dao-budget-sepolia-native-funding-failure-v1', executionHelperSha: helper,
+    deploymentSource: DEPLOYMENT_SOURCE, packetSha256: sha(bytes.packetBytes), accountsSha256: sha(bytes.accountsBytes),
+    phase, errorCode: error.code, journalReservationAttempted: flags[0], signerLoadAttempted: flags[1],
+    signAttempted: flags[2], submitAttempted: flags[3],
+  });
+  assert.ok(Object.isFrozen(error.failureEvidence));
+  assert.ok(!JSON.stringify(error.failureEvidence).includes('synthetic sensitive'));
+  return true;
+}
+
+test('initial gate failure provides sanitized evidence without claiming an omitted helper SHA', async () => {
+  const f = fixture();
+  f.state.chainId = '0x1';
+  await assert.rejects(f.run(), error => assertEvidence(error, f, 'INITIAL_GATE', [false, false, false, false]));
+});
+
+for (const position of [1, 6]) test(`initial estimate ${position} failure remains before all capabilities`, async () => {
+  const f = fixture();
+  let estimates = 0;
+  f.state.beforeRpc = method => {
+    if (method === 'eth_estimateGas' && ++estimates === position) throw new Error('synthetic sensitive payload');
+  };
+  const helper = 'a'.repeat(40);
+  await assert.rejects(f.run({ executionHelperSha: helper }),
+    error => assertEvidence(error, f, 'INITIAL_ESTIMATE', [false, false, false, false], helper));
+  assert.equal(f.state.reserved, false);
+});
+
+test('failed reservation records attempted capability even when no file was created', async () => {
+  const f = fixture();
+  await assert.rejects(f.run({ reserveJournal: async () => { throw new Error('synthetic sensitive path'); } }),
+    error => assertEvidence(error, f, 'RESERVING_JOURNAL', [true, false, false, false]));
+  assert.equal(f.state.reserved, false);
+});
+
+for (const stage of ['gate', 'estimate']) test(`post-reservation ${stage} cannot claim pre-journal evidence`, async () => {
+  const f = fixture();
+  f.state.persistHook = snapshot => {
+    if (snapshot.status === 'RESERVED_BEFORE_UNLOCK') {
+      if (stage === 'gate') f.state.chainId = '0x1';
+      else f.state.estimate = 207392n;
+    }
+  };
+  await assert.rejects(f.run(), error => assertEvidence(error, f,
+    stage === 'gate' ? 'RESERVED_GATE' : 'RESERVED_ESTIMATE', [true, false, false, false]));
+  assert.equal(f.state.unlocked, false);
+});
+
+for (const stage of ['load', 'sign', 'submit']) test(`${stage} errors retain monotonic capability evidence`, async () => {
+  const f = fixture();
+  let extra = {};
+  if (stage === 'load') extra.loadSigner = async () => { throw new Error('synthetic sensitive load'); };
+  if (stage === 'sign') extra = { loadSigner: undefined, sign: async () => { throw new Error('synthetic sensitive signature'); } };
+  if (stage === 'submit') f.state.beforeRpc = method => {
+    if (method === 'eth_sendRawTransaction') throw new Error('synthetic sensitive transport');
+  };
+  await assert.rejects(f.run(extra), error => assertEvidence(error, f,
+    { load: 'LOADING_SIGNER', sign: 'SIGNING', submit: 'SUBMISSION_ESTIMATE' }[stage],
+    [true, true, stage !== 'load', stage === 'submit']));
+  assert.equal(f.state.sends.length, 0);
+});
+
+test('base fee rise after signing never reprices the frozen signature or sends it', async () => {
+  const f = fixture();
+  f.state.price = 1n;
+  f.state.baseFee = 300000000n;
+  f.state.afterSign = unsigned => {
+    assert.equal(unsigned.gasPrice, 337500000n);
+    f.state.baseFee = 337500001n;
+  };
+  await assert.rejects(f.run({ loadSigner: async address => {
+    const sign = await f.loadSigner(address);
+    return unsigned => {
+      assert.ok(Object.isFrozen(unsigned));
+      return sign(unsigned);
+    };
+  } }), error => {
+    assert.equal(error.code, 'SIGNED_PRICE_BELOW_BASE_FEE');
+    return assertEvidence(error, f, 'SIGNED_ESTIMATE', [true, true, true, false]);
+  });
+  assert.deepEqual(f.state.signed.map(tx => tx.gasPrice), [337500000n]);
+  assert.equal(f.state.sends.length, 0);
+});
+
+const malformedFeeQuantities = [
+  ['boolean true', true], ['boolean false', false], ['number', 400000000], ['decimal string', '400000000'],
+  ['leading zero', '0x01'], ['zero padding', '0x00'], ['empty string', ''], ['null', null], ['missing', undefined],
+  ['negative number', -1], ['negative decimal', '-1'], ['negative hex', '-0x1'], ['uppercase prefix', '0X1'],
+  ['empty hex', '0x'], ['whitespace', ' 0x1'], ['fraction', 1.5], ['bigint', 1n], ['object', {}], ['array', []],
+];
+for (const [stage, targetGate, precedingEstimates, flags] of [
+  ['INITIAL', 1, 0, [false, false, false, false]],
+  ['RESERVED', 2, 6, [true, false, false, false]],
+  ['PRE_SIGN', 3, 12, [true, true, false, false]],
+  ['SIGNED', 4, 13, [true, true, true, false]],
+  ['SUBMISSION', 5, 14, [true, true, true, true]],
+]) for (const field of ['eth_gasPrice', 'gate baseFeePerGas', 'estimate baseFeePerGas']) {
+  for (const [name, malformed] of stage === 'INITIAL' ? malformedFeeQuantities : [['boolean true', true]]) {
+    const inEstimate = field === 'estimate baseFeePerGas';
+    const phase = `${stage}_${inEstimate ? 'ESTIMATE' : 'GATE'}`;
+    test(`rejects noncanonical ${field} ${name} at ${phase}`, async () => {
+      const f = fixture();
+      let gateReads = 0, estimateReads = 0, pendingReads = 0, malformedReads = 0;
+      let reservations = 0, loads = 0, previousMethod;
+      const rpc = async (method, params = []) => {
+        const previous = previousMethod;
+        previousMethod = method;
+        if (method === 'eth_gasPrice') {
+          gateReads++;
+          if (field === method && gateReads === targetGate) {
+            malformedReads++;
+            return malformed;
+          }
+        }
+        if (method === 'eth_estimateGas') estimateReads++;
+        const result = await f.rpc(method, params);
+        if (method === 'eth_getBlockByNumber' && params[0] === 'pending') {
+          pendingReads++;
+          if (gateReads === targetGate && field !== 'eth_gasPrice'
+            && previous === (inEstimate ? 'eth_estimateGas' : 'eth_gasPrice')) {
+            malformedReads++;
+            const block = { ...result, baseFeePerGas: malformed };
+            if (malformed === undefined) delete block.baseFeePerGas;
+            return block;
+          }
+        }
+        return result;
+      };
+      await assert.rejects(f.run({
+        rpc,
+        reserveJournal: async () => { reservations++; return f.reserveJournal(); },
+        loadSigner: async address => { loads++; return f.loadSigner(address); },
+      }), error => {
+        assert.equal(error.code, 'UNKNOWN_RPC_QUANTITY');
+        assert.equal(error.message, 'UNKNOWN_RPC_QUANTITY');
+        return assertEvidence(error, f, phase, flags);
+      });
+      assert.equal(malformedReads, 1);
+      assert.equal(gateReads, targetGate);
+      assert.equal(estimateReads, precedingEstimates + Number(inEstimate));
+      assert.equal(pendingReads, gateReads + estimateReads - Number(field === 'eth_gasPrice'));
+      assert.equal(reservations, Number(flags[0]));
+      assert.equal(loads, Number(flags[1]));
+      assert.equal(f.state.reserved, flags[0]);
+      assert.equal(f.state.unlocked, flags[1]);
+      assert.equal(f.state.signed.length, Number(flags[2]));
+      assert.equal(f.state.sends.length, 0);
+      if (flags[2]) assert.equal(f.state.signed[0].gasPrice, 400000000n);
+    });
+  }
+}
+
+test('canonical RPC quantities accept uppercase hex digits with lowercase prefix and zero base fee', async () => {
+  const f = fixture();
+  let pendingReads = 0;
+  const rpc = async (method, params = []) => {
+    if (method === 'eth_gasPrice') return '0x17D78400';
+    const result = await f.rpc(method, params);
+    if (method === 'eth_getBlockByNumber' && params[0] === 'pending') {
+      return { ...result, baseFeePerGas: ++pendingReads % 2 ? '0xBEBC200' : '0x0' };
+    }
+    return result;
+  };
+  const result = await f.run({ rpc });
+  assert.equal(result.status, 'FUNDED_K2');
+  assert.deepEqual(f.state.sends.map(tx => tx.gasPrice), Array(6).fill(400000000n));
+});
+
+for (const [name, target, key, escapedKey = key] of [
+  ['packet format', 'packet', 'format'],
+  ['packet nested validity', 'packet', 'maxAgeSeconds'],
+  ['packet nested transaction', 'packet', 'nonce'],
+  ['packet nested escaped nonce', 'packet', 'latest', '\\u006catest'],
+  ['accounts format', 'accounts', 'format'],
+  ['accounts nested escaped role', 'accounts', 'A', '\\u0041'],
+  ['packet ignored nested evidence', 'packet', null],
+]) test(`duplicate public ${name} rejects matching raw hashes before all capabilities`, async () => {
+  const f = fixture();
+  const input = f.bytes();
+  const field = target === 'packet' ? 'packetBytes' : 'accountsBytes';
+  const raw = input[field].toString('utf8');
+  input[field] = Buffer.from(key === null
+    ? raw.replace('{', '{"referenceEvidence":[{"label":"discarded","label":"retained"}],')
+    : raw.replace(`"${key}":`, `"${escapedKey}":"discarded","${key}":`));
+  if (target === 'accounts') {
+    const packet = JSON.parse(input.packetBytes.toString('utf8'));
+    packet.accountsSha256 = sha(input.accountsBytes);
+    input.packetBytes = Buffer.from(JSON.stringify(packet));
+  }
+  input.approvedPacketSha256 = sha(input.packetBytes);
+  input.approvedAccountsSha256 = sha(input.accountsBytes);
+  assert.throws(() => validateFundingPacket(input), error =>
+    error.code === 'DUPLICATE_PUBLIC_JSON_KEY' && error.message === 'DUPLICATE_PUBLIC_JSON_KEY');
+  let rpcCalls = 0, reservations = 0, loads = 0;
+  await assert.rejects(f.run({
+    ...input,
+    rpc: async (...args) => { rpcCalls++; return f.rpc(...args); },
+    reserveJournal: async () => { reservations++; return f.reserveJournal(); },
+    loadSigner: async address => { loads++; return f.loadSigner(address); },
+  }), error => {
+    assert.equal(error.code, 'DUPLICATE_PUBLIC_JSON_KEY');
+    assert.equal(error.message, 'DUPLICATE_PUBLIC_JSON_KEY');
+    assert.deepEqual(error.failureEvidence, {
+      format: 'dao-budget-sepolia-native-funding-failure-v1', executionHelperSha: null,
+      deploymentSource: DEPLOYMENT_SOURCE, packetSha256: input.approvedPacketSha256,
+      accountsSha256: input.approvedAccountsSha256, phase: 'VALIDATING', errorCode: error.code,
+      journalReservationAttempted: false, signerLoadAttempted: false, signAttempted: false, submitAttempted: false,
+    });
+    assert.ok(!JSON.stringify(error).includes('discarded'));
+    return true;
+  });
+  assert.equal(rpcCalls, 0);
+  assert.equal(reservations, 0);
+  assert.equal(loads, 0);
+  assert.equal(f.state.signed.length, 0);
+  assert.equal(f.state.sends.length, 0);
+  assert.equal(f.state.reserved, false);
+  assert.equal(f.state.unlocked, false);
+});
+
+for (const field of ['packetBytes', 'accountsBytes']) test(`invalid public ${field} errors are sanitized before all capabilities`, async () => {
+  const f = fixture();
+  const input = f.bytes();
+  input[field] = Buffer.from('{"synthetic sensitive public payload":');
+  input.approvedPacketSha256 = sha(input.packetBytes);
+  input.approvedAccountsSha256 = sha(input.accountsBytes);
+  let rpcCalls = 0;
+  await assert.rejects(f.run({ ...input, rpc: async (...args) => { rpcCalls++; return f.rpc(...args); } }), error => {
+    assert.equal(error.code, 'INVALID_PUBLIC_JSON');
+    assert.equal(error.message, 'INVALID_PUBLIC_JSON');
+    assert.equal(error.failureEvidence.phase, 'VALIDATING');
+    assert.equal(error.failureEvidence.journalReservationAttempted, false);
+    assert.equal(error.failureEvidence.signerLoadAttempted, false);
+    assert.equal(error.failureEvidence.signAttempted, false);
+    assert.equal(error.failureEvidence.submitAttempted, false);
+    assert.ok(!JSON.stringify(error).includes('synthetic sensitive'));
+    return true;
+  });
+  assert.equal(rpcCalls, 0);
+  assert.equal(f.state.reserved, false);
+  assert.equal(f.state.unlocked, false);
+  assert.equal(f.state.signed.length, 0);
+  assert.equal(f.state.sends.length, 0);
+});

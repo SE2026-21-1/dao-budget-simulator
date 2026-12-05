@@ -95,11 +95,12 @@ function fixture() {
 
 function machine(f) {
   const balances = { ...f.profile.initialBalancesWei }, nonces = { ...f.profile.initialNonces }, transactions = new Map(), receipts = new Map();
-  const saved = { attempts: [], journals: [], signs: 0, sends: 0, rpc: [], now: f.now, quote: 100000000n, base: 50000000n, estimate: 21000n, mode: 'K2' };
+  const saved = { attempts: [], journals: [], loads: 0, signs: 0, sends: 0, rpc: [], now: f.now, quote: 100000000n, base: 50000000n, estimate: 21000n, mode: 'K2' };
   const roleOf = address => address && ROLES.find(role => f.accounts[role].toLowerCase() === address.toLowerCase());
   const rpc = async (method, params = []) => {
     saved.rpc.push(method);
     if (saved.rpc.length === 1) assert.ok(saved.attempts.at(-1)?.attemptPopulated, 'attempt must precede RPC');
+    await saved.onRpc?.(method, params);
     if (method === 'eth_chainId') return toQuantity(11155111);
     if (method === 'eth_blockNumber') return toQuantity(saved.mode === 'INCLUDED' ? 12 : 14);
     if (method === 'eth_gasPrice') return toQuantity(saved.quote);
@@ -111,7 +112,7 @@ function machine(f) {
     if (method === 'eth_getBlockByNumber') {
       if (params[0] === 'pending') return { baseFeePerGas: toQuantity(saved.base), gasLimit: '0x1c9c380' };
       if (params[0] === '0x0') return { number: '0x0', hash: SEPOLIA.genesisHash };
-      if (params[0] === '0xa') return { number: '0xa', hash: anchorHash, transactions: [] };
+      if (params[0] === '0xa') return { number: '0xa', hash: saved.anchorDrift ? blockHash : anchorHash, transactions: [] };
       return { number: '0xc', hash: saved.reorg ? anchorHash : blockHash, transactions: [...transactions.keys()] };
     }
     if (method === 'eth_getTransactionByHash') return transactions.get(params[0]) ?? null;
@@ -149,6 +150,7 @@ function machine(f) {
       saved.journals.push(structuredClone(value)); await saved.onJournal?.(value);
     }; },
     loadSigner: async context => {
+      saved.loads++;
       assert.equal(saved.journals.at(-1).status, 'RESERVED_BEFORE_SIGNER'); assert.equal(context.profileSha256, f.approvedProfileSha256);
       return async unsigned => { saved.signs++; await saved.onSign?.(unsigned); const { from, ...request } = unsigned; return f.wallets[roleOf(from)].signTransaction(request); };
     }, confirmationOptions: { pollMs: 1, timeoutMs: 10 } };
@@ -163,6 +165,122 @@ test('profile-driven nonzero nonces, variable values/gas and full funding K2; re
   assert.ok(Object.isFrozen(journal.records[0].unsigned)); assert.ok(!JSON.stringify(journal).includes('serialized'));
   m.saved.quote = cap + 1n; m.saved.rpc.length = 0;
   assert.equal((await m.reconcile(journal)).status, 'COMPLETE_K2'); assert.ok(!m.saved.rpc.includes('eth_gasPrice'));
+});
+
+test('F85-TV2-01 post-loading persistence rechecks expiry and public state before private load', async t => {
+  for (const boundary of ['exact-expiry', 'after-expiry', 'anchor', 'actor', 'async-gate-expiry']) {
+    await t.test(boundary, async () => {
+      const f = fixture(), m = machine(f); let armed = false;
+      m.saved.onAttempt = async value => {
+        if (value.phase !== 'LOADING_SIGNER') return;
+        armed = true;
+        if (boundary === 'exact-expiry') m.saved.now = f.now + 300000;
+        if (boundary === 'after-expiry') m.saved.now = f.now + 300001;
+        if (boundary === 'anchor') m.saved.anchorDrift = true;
+        if (boundary === 'actor') m.nonces.A = '99';
+      };
+      m.saved.onRpc = async method => {
+        if (armed && boundary === 'async-gate-expiry' && method === 'eth_getBalance') {
+          await Promise.resolve(); m.saved.now = f.now + 300000;
+        }
+      };
+      await assert.rejects(executeCaseStage(m.options));
+      assert.equal(m.saved.loads, 0); assert.equal(m.saved.signs, 0); assert.equal(m.saved.sends, 0);
+      const durable = m.saved.journals.at(-1);
+      assert.equal(durable.status, 'FAIL_STOP'); assert.equal(durable.records.length, 0);
+      assert.equal(m.saved.attempts.at(-1).canResume, false);
+      const result = await m.reconcile(durable);
+      assert.equal(result.canSign, false); assert.equal(result.canSend, false); assert.equal(result.canResume, false);
+      assert.equal(m.saved.loads, 0); assert.equal(m.saved.sends, 0);
+    });
+  }
+});
+
+test('F85-TV2-02 final authorized funding receipt crosses expiry and persists factual completion', async t => {
+  for (const offset of [300000, 300001]) await t.test(String(offset), async () => {
+    const f = fixture(), m = machine(f), dispatchTimes = [];
+    m.saved.onRpc = async method => {
+      if (method === 'eth_sendRawTransaction') dispatchTimes.push(m.saved.now);
+      if (method === 'eth_getTransactionReceipt' && m.saved.sends === 6) m.saved.now = f.now + offset;
+    };
+    const funding = await executeCaseStage(m.options);
+    assert.equal(funding.status, 'FUNDED_K2'); assert.equal(m.saved.journals.at(-1).status, 'FUNDED_K2');
+    assert.equal(funding.records.length, 6); assert.ok(funding.records.every(row => row.status === 'CONFIRMED_K2'));
+    assert.equal(dispatchTimes.length, 6); assert.ok(dispatchTimes.every(now => now < f.now + 300000));
+    assert.equal(m.saved.loads, 1); assert.equal(m.saved.signs, 6); assert.equal(m.saved.sends, 6);
+    const complete = await m.reconcile(funding);
+    assert.equal(complete.status, 'COMPLETE_K2'); assert.equal(complete.canSign, false);
+    assert.equal(complete.canSend, false); assert.equal(complete.canResume, false);
+    const prerequisiteJournalBytes = encode(funding);
+    const authority = { ...JSON.parse(f.authorityBytes), stage: 'BOOTSTRAP', sessionId: 'fresh-after-funding',
+      sixSignerTrust: 'CONFIRMED_BY_OWNER', prerequisiteJournalSha256: sha256(prerequisiteJournalBytes) };
+    const options = { ...m.options, stage: 'BOOTSTRAP', prerequisiteJournalBytes,
+      approvedPrerequisiteJournalSha256: sha256(prerequisiteJournalBytes), bootstrapAudit: async () => ({ fixtureProof: true }) };
+    for (const grant of [JSON.parse(f.authorityBytes), authority]) {
+      const authorityBytes = encode(grant);
+      await assert.rejects(executeCaseStage({ ...options, authorityBytes, approvedAuthoritySha256: sha256(authorityBytes) }));
+      assert.equal(m.saved.loads, 1); assert.equal(m.saved.signs, 6); assert.equal(m.saved.sends, 6);
+    }
+    m.saved.onRpc = undefined;
+    authority.createdAt = new Date(m.saved.now).toISOString();
+    authority.expiresAt = new Date(m.saved.now + 300000).toISOString();
+    const authorityBytes = encode(authority);
+    const bootstrap = await executeCaseStage({ ...options, authorityBytes, approvedAuthoritySha256: sha256(authorityBytes) });
+    assert.equal(bootstrap.status, 'BOOTSTRAP_K2'); assert.equal(bootstrap.records.length, 17);
+    assert.equal(m.saved.loads, 2); assert.equal(m.saved.signs, 23); assert.equal(m.saved.sends, 23);
+    for (const hash of funding.records.map(row => row.transactionHash)) assert.ok(m.transactions.has(hash));
+  });
+});
+
+test('F85 funding completion status never replaces full bootstrap prerequisite proof', async t => {
+  for (const corruption of ['partial', 'pending', 'unknown', 'missing-identity', 'wrong-identity', 'K2', 'reorg', 'changed-receipt']) {
+    await t.test(corruption, async () => {
+      const f = fixture(), m = machine(f), funding = structuredClone(await executeCaseStage(m.options));
+      const tail = funding.records.at(-1), hash = tail.transactionHash;
+      if (corruption === 'partial') funding.records.pop();
+      if (corruption === 'pending' || corruption === 'unknown') {
+        tail.status = 'SIGNED'; delete tail.receipt; m.receipts.delete(hash);
+        if (corruption === 'unknown') m.transactions.delete(hash);
+        else Object.assign(m.transactions.get(hash), { blockHash: null, blockNumber: null, transactionIndex: null });
+      }
+      if (corruption === 'missing-identity') delete tail.transactionHash;
+      if (corruption === 'wrong-identity') m.transactions.get(hash).r = ZeroHash;
+      if (corruption === 'K2') m.saved.mode = 'INCLUDED';
+      if (corruption === 'reorg') m.saved.reorg = true;
+      if (corruption === 'changed-receipt') m.receipts.get(hash).gasUsed = '0x5209';
+      const prerequisiteJournalBytes = encode(funding);
+      const authorityBytes = encode({ ...JSON.parse(f.authorityBytes), stage: 'BOOTSTRAP', sessionId: 'reject-forged-completion',
+        sixSignerTrust: 'CONFIRMED_BY_OWNER', prerequisiteJournalSha256: sha256(prerequisiteJournalBytes) });
+      await assert.rejects(executeCaseStage({ ...m.options, stage: 'BOOTSTRAP', authorityBytes,
+        approvedAuthoritySha256: sha256(authorityBytes), prerequisiteJournalBytes,
+        approvedPrerequisiteJournalSha256: sha256(prerequisiteJournalBytes), bootstrapAudit: async () => ({ fixtureProof: true }) }),
+      { code: 'FUNDING_PREREQUISITE_NOT_COMPLETE' });
+      assert.equal(m.saved.loads, 1); assert.equal(m.saved.signs, 6); assert.equal(m.saved.sends, 6);
+    });
+  }
+});
+
+test('F85 whole BOOTSTRAP retains terminal expiry guard after its final K2 receipt', async () => {
+  const f = fixture(), m = machine(f), funding = await executeCaseStage(m.options);
+  const prerequisiteJournalBytes = encode(funding);
+  const authorityBytes = encode({ ...JSON.parse(f.authorityBytes), stage: 'BOOTSTRAP', sessionId: 'whole-bootstrap-terminal-expiry',
+    sixSignerTrust: 'CONFIRMED_BY_OWNER', prerequisiteJournalSha256: sha256(prerequisiteJournalBytes) });
+  m.saved.onRpc = async method => {
+    if (method === 'eth_getTransactionReceipt' && m.saved.sends === 23) m.saved.now = f.now + 300000;
+  };
+  const options = { ...m.options, stage: 'BOOTSTRAP', authorityBytes, approvedAuthoritySha256: sha256(authorityBytes),
+    prerequisiteJournalBytes, approvedPrerequisiteJournalSha256: sha256(prerequisiteJournalBytes),
+    bootstrapAudit: async () => ({ fixtureProof: true }) };
+  await assert.rejects(executeCaseStage(options), error => {
+    assert.equal(error.code, 'AUTHORITY_EXPIRED_OR_FUTURE');
+    assert.equal(error.failureEvidence.phase, 'FINAL_RECONCILIATION'); return true;
+  });
+  const journal = m.saved.journals.at(-1);
+  assert.equal(journal.status, 'FAIL_STOP'); assert.equal(journal.records.length, 17);
+  assert.ok(journal.records.every(row => row.status === 'CONFIRMED_K2'));
+  const journalBytes = encode(journal);
+  assert.equal((await reconcileCaseStage({ ...options, journalBytes, approvedJournalSha256: sha256(journalBytes) })).status, 'COMPLETE_K2');
+  assert.equal(m.saved.loads, 2); assert.equal(m.saved.signs, 23); assert.equal(m.saved.sends, 23);
 });
 
 test('strict raw approvals and duplicate keys fail before attempt, RPC or signer', async () => {

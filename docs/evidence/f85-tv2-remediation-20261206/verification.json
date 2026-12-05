@@ -1,0 +1,52 @@
+{
+  "classification": "SYNTHETIC_F85_REMEDIATION_REVIEW_ONLY_NOT_REAL_CASE_AUTHORITY",
+  "baselineHead": "70e61db62ea616657dda5e55dddbabe5f9757ace",
+  "baselineExecutionSha256": "3787645ebae4191032fdca6bba754ee6a1bb613c3f02223f767dfc6cd8f2684d",
+  "runtimeCommit": "ab27c0981fab6957122880c17ab7a8a4840a505d",
+  "localExecutionCheckoutHead": "70e61db62ea616657dda5e55dddbabe5f9757ace",
+  "localTree": "Candidate working-tree code, subsequently committed unchanged as runtimeCommit; not a checkout/CI claim for that later commit.",
+  "source": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "node": "24.15.0",
+  "anvil": "1.8.5",
+  "red": {
+    "command": "/home/ptdung/.nvm/versions/node/v24.15.0/bin/node --test --test-name-pattern='^F85-TV2-0[12] ' tests/sc10-case-execution.test.mjs",
+    "exit": 1,
+    "pass": 0,
+    "fail": 9,
+    "note": "7leaf regressions plus2parents; retained as failure, not9distinct new consumer cases"
+  },
+  "green": {
+    "command": "node --test tests/sc10-case-execution.test.mjs",
+    "exit": 0,
+    "pass": 41,
+    "fail": 0,
+    "skipped": 0,
+    "durationMs": 29732.231827
+  },
+  "ownedFork": {
+    "command": "SC10_CASE_FORK_ALLOW_RPC_READ_ONLY=1 node --test --test-name-pattern='F85-TV2-0[12] owned fork' tests/sc10-case-fork.test.mjs",
+    "exit": 0,
+    "pass": 2,
+    "fail": 0,
+    "skipped": 0,
+    "durationMs": 41256.121344,
+    "remoteMutations": 0,
+    "old17OperationCampaignManuallyRerun": false,
+    "ownedChildrenStopped": true
+  },
+  "syntaxExit": 0,
+  "terminalPolicy": "Only FUNDING may record existing FUNDED_K2 after complete readonly identity/canonical/stable/K2 proof beyond deadline. No deadline extension, new send, new journal-fixer command or historical recovery. Whole BOOTSTRAP terminal expiry policy unchanged.",
+  "codeHashes": {
+    "scripts/sc10_case_execution.mjs": "de5876d69268e7996a50cc557a8dd4b3e08d0d8f8cc4e49c249f6d35e1dfd21e",
+    "tests/sc10-case-execution.test.mjs": "fb73bd80a188e352bc44905a9c52d5a6f022cdc8877c3b9f4d115ab435f9bf21",
+    "tests/sc10-case-fork.test.mjs": "213e6527f7f2a30647dde7b08fcaf13e8893da8c26874de35b29bfcf4d93c572"
+  },
+  "limits": [
+    "No real wallet/private journal/key/account access",
+    "Synthetic clocks/known fake keys/owned loopback mutations only",
+    "No actual live300s packet or authority created",
+    "Finalization is non-authorizing; bootstrap/segment need a new exact authority and fresh full readonly prerequisite proof",
+    "Historical NOT_ELIGIBLE/HOLD guard/authority/budget/UNKNOWN exposure unchanged",
+    "Local proof is not CI, human execution acceptance, real-time inclusion or power-loss durability proof"
+  ]
+}

@@ -1,0 +1,593 @@
+"""Disposable fake-only tests. No RPC, wallet, real ledger, helper execution or grant."""
+import copy
+import datetime as dt
+import importlib.util
+import json
+import os
+import pathlib
+import pty
+import stat
+import sys
+import tempfile
+import termios
+import time
+import unittest
+from unittest import mock
+
+spec = importlib.util.spec_from_file_location('human_controller',
+    pathlib.Path(__file__).with_name('dao-sc10-funding-222-controller.py'))
+c = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(c)
+
+
+def iso(seconds):
+    return dt.datetime.fromtimestamp(seconds, dt.timezone.utc).isoformat()
+
+
+class FakeDependencies:
+    node = '/FAKE/never-executed-node'
+
+    def __init__(self, root):
+        self.root = root
+        self.policy_path = str(root / 'policy.json')
+        self.events = []
+        self.shown = []
+        self.answers = [c.ACK, c.READY, 'HASH']
+        self.exit_code = 0
+        self.mutate = False
+        self.expire = False
+        self.packet = None
+        self.installation = {'root': c.ROOT, 'helperSha': '4' * 40,
+                             'sourceRoot': c.SOURCE_ROOT, 'publicRoot': '/PUBLIC'}
+        public_setup = '/PUBLIC/funding-222-public-setup-20261206/'
+        self.setup = {'cli': c.CLI, 'campaignId': c.CAMPAIGN, 'commonArgs': [
+            '--profile', public_setup + 'case-profile.json', '--accounts', public_setup + 'accounts.json',
+            '--approve-profile-sha256', c.PROFILE, '--approve-accounts-sha256', c.MAP,
+            '--source-root', '/home/ptdung/dao-sc10-deploy-e17ef61', '--campaign-id', c.CAMPAIGN,
+            '--segment-size', '2', '--approve-helper-head', self.installation['helperSha']],
+            'inputpaths': {'profile': public_setup + 'case-profile.json', 'accounts': public_setup + 'accounts.json'},
+            'bindings': {'caseId': c.CASE, 'campaignId': c.CAMPAIGN, 'helperSha': self.installation['helperSha'],
+                         'deploymentSource': c.SOURCE, 'accountsSha256': c.MAP, 'profileSha256': c.PROFILE,
+                         'segmentSize': 2, 'stage': 'FUNDING', 'chainId': '11155111'},
+            'sixRows': [{'recipient': 'FAKE-' + str(i), 'nonce': str(i)} for i in range(6)]}
+        self.proof = {'status': 'PREFIX_K2_REVIEWABLE', 'confirmedPrefix': 0, 'historySha256': 'a' * 64,
+                      'prefixProofSha256': 'b' * 64, 'canSign': False, 'canSend': False, 'canResume': False}
+        c.durable_new(self.policy_path, c.encoded({'format': 'sc10-funding-222-timing-policy-v1',
+            'status': 'OWNER_REVIEW_REQUIRED', 'minimumSecondsBeforeExecute': 240,
+            'minimumSecondsBeforePrivateInput': 210, 'fullPolicy': 'KNOWN FAKE HOLD policy; no real approval',
+            'helperSha': self.installation['helperSha'], 'caseId': c.CASE, 'campaignId': c.CAMPAIGN,
+            'deploymentSource': c.SOURCE, 'accountsSha256': c.MAP, 'profileSha256': c.PROFILE,
+            'basisSha256': c.BASIS}))
+
+    def approve(self):
+        # Explicit fake-only dependency injection; no production descriptor is read.
+        pass
+
+    def show(self, value):
+        self.shown.append(value)
+
+    def ask(self, text):
+        self.events.append('ask')
+        answer = self.answers.pop(0)
+        return self.packet['authoritySha256'] if answer == 'HASH' else answer
+
+    def new_run(self):
+        self.events.append('newrun')
+        self.directory = self.root / 'public-run'
+        self.directory.mkdir(mode=0o700)
+        return str(self.directory)
+
+    def reconcile(self, setup, output):
+        self.events.append('reconcile')
+        proof = copy.deepcopy(self.proof)
+        c.durable_new(output, c.encoded(proof))
+        return proof
+
+    def public(self, *args):
+        self.events.append(args[0])
+        if args[0] == 'check':
+            return copy.deepcopy(self.setup)
+        if args[0] == 'authority':
+            assert self.events.count('authority') == 1
+            assert args[1:] == ('--proof', str(self.directory / 'reconcile-before-grant.json'), '--run-directory', str(self.directory))
+            expiry = iso(time.time() + 299)
+            prefix = self.proof['confirmedPrefix']
+            boundary = min(6, (prefix // 2 + 1) * 2)
+            authority = {k: v for k, v in self.setup['bindings'].items() if k != 'chainId'}
+            authority.update({'fromPrefix': prefix, 'toPrefix': boundary, 'expiresAt': expiry, 'maxAgeSeconds': 300,
+                              'synthetic': 'KNOWN FAKE DATA NOT A REVIEWED GRANT'})
+            raw = c.encoded(authority)
+            path = self.directory / 'fake-authority.json'
+            c.durable_new(str(path), raw)
+            self.packet = {'authorityPath': str(path), 'authoritySha256': c.digest(raw),
+                'authority': authority, 'expiresAt': expiry, 'fromPrefix': prefix, 'toPrefix': boundary,
+                'historySha256': self.proof['historySha256'], 'prefixProofSha256': self.proof['prefixProofSha256'],
+                'rows': self.setup['sixRows'][prefix:boundary], 'sixRows': self.setup['sixRows'],
+                'bindings': self.setup['bindings']}
+            return copy.deepcopy(self.packet)
+        if args[0] == 'verify':
+            assert args[-2:] == ('--minimum-seconds', '240')
+            assert args[1:5] == ('--authority', self.packet['authorityPath'], '--proof', str(self.directory / 'reconcile-before-grant.json'))
+            assert (self.directory / 'owner-authorization.json').exists()
+            value = copy.deepcopy(self.packet)
+            if self.mutate:
+                (self.directory / 'fake-authority.json').write_text('{}')
+            if self.expire:
+                value['expiresAt'] = iso(time.time() - 1)
+                value['authority']['expiresAt'] = value['expiresAt']
+            return value
+        raise AssertionError(args)
+
+    def private_config(self):
+        self.events.append('private')
+        authorization = c.public_json(str(self.directory / 'owner-authorization.json'))
+        assert authorization['typedExactHash'] == self.packet['authoritySha256']
+        assert authorization['timingAndHoldAcknowledgment'] == c.ACK
+        assert stat.S_IMODE((self.directory / 'owner-authorization.json').stat().st_mode) == 0o600
+        return '/PRIVATE/KNOWN-FAKE/config.json'
+
+    def execute(self, command, expires, log_path, minimum_private):
+        self.events.append('execute')
+        assert command[:3] == [self.node, c.CLI, 'execute-segment']
+        assert command[3:19] == self.setup['commonArgs']
+        assert command[19:] == ['--authority', self.packet['authorityPath'], '--approve-authority-sha256',
+                               self.packet['authoritySha256'], '--signer-config', '/PRIVATE/KNOWN-FAKE/config.json']
+        assert minimum_private == 210
+        assert self.events.count('authority') == self.events.count('execute') == 1
+        assert self.events.count('reconcile') == 1
+        assert not any('reset' in arg or 'suffix' in arg or 'ledger' in arg for arg in command)
+        return self.exit_code
+
+
+class PipelineTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix='known-fake-human-')
+        self.addCleanup(self.temp.cleanup)
+        self.d = FakeDependencies(pathlib.Path(self.temp.name))
+
+    def test_prepare_is_offline_public_only(self):
+        self.assertEqual(c.run('prepare', self.d), 0)
+        self.assertEqual(self.d.events, ['check'])
+        self.assertFalse(hasattr(self.d, 'directory'))
+
+    def test_timing_ack_is_not_transaction_authority(self):
+        self.d.answers = ['decline']
+        with self.assertRaises(c.Halt):
+            c.run('human', self.d)
+        self.assertNotIn('authority', self.d.events)
+        self.assertNotIn('private', self.d.events)
+
+    def test_no_go_policy_cannot_be_acked_into_authority(self):
+        policy = c.public_json(self.d.policy_path)
+        policy['status'] = 'NO_GO'
+        policy['minimumSecondsBeforeExecute'] = None
+        policy.pop('minimumSecondsBeforePrivateInput')
+        policy['reason'] = 'KNOWN FAKE measured budget exceeds TTL'
+        pathlib.Path(self.d.policy_path).write_bytes(c.encoded(policy))
+        with self.assertRaises(c.Halt):
+            c.run('human', self.d)
+        self.assertEqual(self.d.events, ['check'])
+        self.assertEqual(self.d.shown[-1]['status'], 'TIMING_NO_GO')
+        self.assertEqual(self.d.shown[-1]['reason'], policy['reason'])
+
+    def test_prepare_passes_public_setup_but_explicitly_reports_timing_no_go(self):
+        policy = c.public_json(self.d.policy_path)
+        policy['status'] = 'NO_GO'
+        policy.pop('minimumSecondsBeforeExecute')
+        policy.pop('minimumSecondsBeforePrivateInput')
+        pathlib.Path(self.d.policy_path).write_bytes(c.encoded(policy))
+        self.assertEqual(c.run('prepare', self.d), 0)
+        self.assertEqual(self.d.events, ['check'])
+        self.assertFalse(hasattr(self.d, 'directory'))
+        self.assertEqual(self.d.shown[-1]['status'], 'TIMING_NO_GO')
+        self.assertFalse(self.d.shown[-1]['executionAllowed'])
+
+    def test_future_local_config_is_funding_only_and_never_opens_store(self):
+        private_root = str(pathlib.Path(self.temp.name) / 'fake-private-configs')
+        keystore = str(pathlib.Path(self.temp.name) / 'NEW-KNOWN-FAKE-keystore.json')
+        opened = []
+        original_open = os.open
+        def guarded_open(path, *args, **kwargs):
+            self.assertNotEqual(str(path), keystore, 'Controller must not open keystore')
+            opened.append(str(path))
+            return original_open(path, *args, **kwargs)
+        production = c.Production()
+        with mock.patch.object(c, 'PRIVATE', private_root), \
+             mock.patch.object(production, 'approve'), \
+             mock.patch.object(production, 'ask', return_value=keystore), \
+             mock.patch.object(c.os, 'open', side_effect=guarded_open):
+            config_path = production.private_config()
+        config = c.public_json(config_path)
+        self.assertEqual(set(config), {'format', 'caseId', 'owner', 'deploymentSource', 'accountsSha256', 'signers'})
+        self.assertEqual(config['signers'], {'deployer': {'path': keystore}})
+        self.assertEqual(config['accountsSha256'], c.MAP)
+        self.assertEqual(stat.S_IMODE(os.stat(config_path).st_mode), 0o600)
+        self.assertEqual(stat.S_IMODE(os.stat(os.path.dirname(config_path)).st_mode), 0o700)
+        self.assertNotIn(keystore, opened)
+
+    def test_authority_decline_never_enters_private(self):
+        self.d.answers = [c.ACK, c.READY, 'not the hash']
+        with self.assertRaises(c.Halt):
+            c.run('human', self.d)
+        self.assertEqual(self.d.events.count('authority'), 1)
+        self.assertNotIn('private', self.d.events)
+        self.assertFalse((self.d.directory / 'owner-authorization.json').exists())
+
+    def test_success_exact_one_execute_and_durable_authorization(self):
+        self.assertEqual(c.run('human', self.d), 0)
+        self.assertEqual(self.d.events.count('execute'), 1)
+        self.assertLess(self.d.events.index('verify'), self.d.events.index('private'))
+        self.assertNotIn('KNOWN-FAKE/config', json.dumps(self.d.shown))
+
+    def test_clean_odd_prefixes_only_authorize_remaining_original_boundary(self):
+        for prefix in (1, 3, 5):
+            with self.subTest(prefix=prefix), tempfile.TemporaryDirectory(prefix='known-fake-odd-prefix-') as directory:
+                dependency = FakeDependencies(pathlib.Path(directory))
+                dependency.proof['confirmedPrefix'] = prefix
+                self.assertEqual(c.run('human', dependency), 0)
+                self.assertEqual(dependency.packet['fromPrefix'], prefix)
+                self.assertEqual(dependency.packet['toPrefix'], prefix + 1)
+                self.assertEqual(dependency.packet['rows'], [dependency.setup['sixRows'][prefix]])
+                self.assertEqual(dependency.events.count('execute'), 1)
+
+    def test_regranting_completed_row_is_rejected(self):
+        self.d.proof['confirmedPrefix'] = 1
+        self.d.new_run()
+        packet = self.d.public('authority', '--proof', str(self.d.directory / 'reconcile-before-grant.json'),
+                               '--run-directory', str(self.d.directory))
+        packet['rows'] = self.d.setup['sixRows'][:2]
+        with self.assertRaises(c.Halt):
+            c.check_packet(packet, self.d.proof, 240)
+
+    def test_failed_engine_has_no_retry_refresh_or_auto_suffix(self):
+        self.d.exit_code = 1
+        self.assertEqual(c.run('human', self.d), 1)
+        self.assertEqual(self.d.events.count('authority'), 1)
+        self.assertEqual(self.d.events.count('execute'), 1)
+        self.assertTrue((self.d.directory / 'owner-authorization.json').exists())
+
+    def test_actual_pregrant_hold_blocks_before_grant_or_private(self):
+        self.d.proof['status'] = 'SIGNING_UNKNOWN_HOLD'
+        with self.assertRaises(c.Halt):
+            c.run('human', self.d)
+        self.assertNotIn('private', self.d.events)
+        self.assertNotIn('execute', self.d.events)
+        self.assertNotIn('authority', self.d.events)
+
+    def test_changed_hash_blocks_before_private(self):
+        self.d.mutate = True
+        with self.assertRaises(c.Halt):
+            c.run('human', self.d)
+        self.assertNotIn('private', self.d.events)
+
+    def test_expiry_blocks_before_private(self):
+        self.d.expire = True
+        with self.assertRaises(c.Halt):
+            c.run('human', self.d)
+        self.assertNotIn('private', self.d.events)
+
+    def test_authorization_durability_failure_blocks_private(self):
+        original = c.durable_new
+        def failure(path, data):
+            if path.endswith('owner-authorization.json'):
+                raise OSError('KNOWN FAKE fsync failure')
+            return original(path, data)
+        with mock.patch.object(c, 'durable_new', side_effect=failure):
+            with self.assertRaises(OSError):
+                c.run('human', self.d)
+        self.assertNotIn('private', self.d.events)
+        self.assertNotIn('execute', self.d.events)
+
+    def test_argument_fence_cannot_override_fixed_ledger(self):
+        self.d.setup['commonArgs'] += ['--ledger', '/FAKE/reset']
+        with self.assertRaises(c.Halt):
+            c.run('prepare', self.d)
+        self.assertNotIn('authority', self.d.events)
+
+    def test_durable_new_never_resets_existing_authorization(self):
+        path = str(pathlib.Path(self.temp.name) / 'authorization.json')
+        c.durable_new(path, b'KNOWN FAKE first')
+        with self.assertRaises(FileExistsError):
+            c.durable_new(path, b'replacement')
+        self.assertEqual(pathlib.Path(path).read_bytes(), b'KNOWN FAKE first')
+
+
+class PublicBoundarySafetyTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix='known-fake-public-boundaries-')
+        self.addCleanup(self.temp.cleanup)
+        self.root = pathlib.Path(self.temp.name)
+
+    def test_symlink_ancestor_is_rejected_before_any_mkdir(self):
+        target = self.root / 'target'
+        target.mkdir(mode=0o700)
+        link = self.root / 'symlink'
+        link.symlink_to(target, target_is_directory=True)
+        with mock.patch.object(c.os, 'mkdir', wraps=os.mkdir) as mkdir:
+            with self.assertRaises((c.Halt, OSError)):
+                c.secure_directory(str(link / 'must-not-create' / 'leaf'))
+            mkdir.assert_not_called()
+        self.assertEqual(list(target.iterdir()), [])
+
+    def test_writable_ancestor_is_rejected_before_any_mkdir(self):
+        unsafe = self.root / 'unsafe'
+        unsafe.mkdir(mode=0o700)
+        unsafe.chmod(0o777)
+        try:
+            with mock.patch.object(c.os, 'mkdir', wraps=os.mkdir) as mkdir:
+                with self.assertRaises(c.Halt):
+                    c.secure_directory(str(unsafe / 'must-not-create' / 'leaf'))
+                mkdir.assert_not_called()
+            self.assertEqual(list(unsafe.iterdir()), [])
+        finally:
+            unsafe.chmod(0o700)
+
+    def test_existing_nonprivate_final_directory_is_not_chmodded_or_reset(self):
+        existing = self.root / 'existing'
+        existing.mkdir(mode=0o755)
+        existing.chmod(0o755)  # Explicit unsafe fixture, independent of the caller's secure umask.
+        with self.assertRaises(c.Halt):
+            c.secure_directory(str(existing))
+        self.assertEqual(stat.S_IMODE(existing.stat().st_mode), 0o755)
+        self.assertEqual(list(existing.iterdir()), [])
+
+    def test_new_directories_use_no_follow_dirfds_and_fsync(self):
+        target = self.root / 'new-parent' / 'new-leaf'
+        original_open = os.open
+        with mock.patch.object(c.os, 'open', wraps=original_open) as opened, \
+             mock.patch.object(c.os, 'fsync', wraps=os.fsync) as synced:
+            c.secure_directory(str(target))
+        self.assertEqual(stat.S_IMODE(target.stat().st_mode), 0o700)
+        self.assertEqual(stat.S_IMODE(target.parent.stat().st_mode), 0o700)
+        self.assertTrue(any('dir_fd' in call.kwargs for call in opened.call_args_list))
+        self.assertTrue(all(call.args[1] & os.O_NOFOLLOW for call in opened.call_args_list))
+        self.assertGreaterEqual(synced.call_count, 4)
+
+    def test_duplicate_nested_public_json_keys_are_rejected(self):
+        path = self.root / 'duplicate.json'
+        path.write_bytes(b'{"policy":{"status":"NO_GO","status":"OWNER_REVIEW_REQUIRED"}}')
+        with self.assertRaisesRegex(c.Halt, 'Duplicate JSON key'):
+            c.public_json(str(path))
+
+    def test_duplicate_child_stdout_keys_are_rejected(self):
+        with self.assertRaisesRegex(c.Halt, 'Duplicate JSON key'):
+            c.Production().command([sys.executable, '-I', '-c', """print('{"status":"A","status":"B"}')"""])
+
+    def test_duplicate_authority_keys_are_rejected_even_with_matching_sha(self):
+        dependency = FakeDependencies(self.root)
+        dependency.new_run()
+        packet = dependency.public('authority', '--proof', str(dependency.directory / 'reconcile-before-grant.json'),
+                                   '--run-directory', str(dependency.directory))
+        raw = c.encoded(packet['authority']).rstrip()
+        raw = raw[:-1] + b', "fromPrefix": 0}\n'
+        pathlib.Path(packet['authorityPath']).write_bytes(raw)
+        packet['authoritySha256'] = c.digest(raw)
+        with self.assertRaisesRegex(c.Halt, 'Duplicate JSON key'):
+            c.check_packet(packet, dependency.proof, 240)
+
+    def test_fifo_is_rejected_without_blocking(self):
+        fifo = self.root / 'fifo'
+        os.mkfifo(fifo, 0o600)
+        started = time.monotonic()
+        with self.assertRaises(c.Halt):
+            c.public_json(str(fifo))
+        self.assertLess(time.monotonic() - started, 1)
+
+    def test_hardlinks_empty_and_oversized_public_files_are_rejected(self):
+        path = self.root / 'file.json'
+        path.write_bytes(b'{}')
+        alias = self.root / 'alias.json'
+        os.link(path, alias)
+        with self.assertRaises(c.Halt):
+            c.public_json(str(path))
+        alias.unlink()
+        path.write_bytes(b'')
+        with self.assertRaises(c.Halt):
+            c.public_json(str(path))
+        with path.open('wb') as stream:
+            stream.truncate(4 * 1024 * 1024 + 1)
+        with self.assertRaises(c.Halt):
+            c.public_json(str(path))
+
+    def test_failed_readonly_reconcile_durably_keeps_both_child_streams(self):
+        script = self.root / 'known-fake-readonly.py'
+        script.write_text("import sys\n"
+                          """print('{"status":"KNOWN_FAKE_HOLD"}')\n"""
+                          'print("KNOWN_FAKE_READONLY_DIAGNOSTIC",file=sys.stderr)\n'
+                          "sys.exit(7)\n")
+        production = c.Production()
+        production.node = sys.executable
+        output = str(self.root / 'proof.json')
+        with mock.patch.object(production, 'approve'), self.assertRaises(c.Halt):
+            production.reconcile({'cli': str(script), 'commonArgs': []}, output)
+        self.assertEqual(pathlib.Path(output + '.stdout.log').read_bytes(), b'{"status":"KNOWN_FAKE_HOLD"}\n')
+        self.assertEqual(pathlib.Path(output + '.stderr.log').read_bytes(), b'KNOWN_FAKE_READONLY_DIAGNOSTIC\n')
+        self.assertEqual(stat.S_IMODE(os.stat(output + '.stdout.log').st_mode), 0o600)
+        self.assertEqual(stat.S_IMODE(os.stat(output + '.stderr.log').st_mode), 0o600)
+        self.assertFalse(pathlib.Path(output).exists())
+
+
+FAKE_CHILD = r'''
+import json,os,pathlib,sys,time
+root=pathlib.Path(sys.argv[1]); mode=sys.argv[2]
+def durable(name, value):
+    f=os.open(str(root/name),os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+    os.write(f,value);os.fsync(f);os.close(f)
+    d=os.open(str(root),os.O_RDONLY|os.O_DIRECTORY);os.fsync(d);os.close(d)
+durable('claim', b'KNOWN FAKE claim')
+durable('attempt', b'LOADING_SIGNER')
+if mode=='fail': sys.exit(17)
+if mode=='expired': time.sleep(.25); sys.exit(18)
+time.sleep(.06)
+durable('journal', b'KNOWN FAKE journal durable')
+durable('gate', b'KNOWN FAKE post-fsync/public/deadline gate success')
+if mode=='wrong-pipe':
+    r,w=os.pipe(); duplicate=os.dup(r);time.sleep(.15);sys.exit(19)
+duplicate=os.open('/proc/self/fd/3', os.O_RDONLY|os.O_NONBLOCK)
+if mode=='exit-after-dup':
+    time.sleep(.04);sys.exit(20)
+chunks=[];end=time.monotonic()+3
+while time.monotonic()<end:
+    try: value=os.read(duplicate,4096)
+    except BlockingIOError: time.sleep(.005);continue
+    if not value: break
+    chunks.append(value)
+assert b''.join(chunks)==b'KNOWN-FAKE-password'
+durable('received', b'KNOWN FAKE received only after gate')
+'''
+
+
+class BrokerTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix='known-fake-broker-')
+        self.addCleanup(self.temp.cleanup)
+        self.root = pathlib.Path(self.temp.name)
+        self.child = None
+        self.calls = 0
+
+    def spawn(self, *args):
+        self.child = c.start_engine(*args)
+        return self.child
+
+    def prompt(self, alive, timeout):
+        self.calls += 1
+        self.assertLessEqual(timeout, 20)
+        self.assertTrue((self.root / 'claim').exists())
+        self.assertTrue((self.root / 'journal').exists())
+        self.assertTrue((self.root / 'gate').exists())
+        self.assertTrue(alive())
+        self.assertEqual(os.readlink(f'/proc/{self.child.pid}/exe'), os.path.realpath(sys.executable))
+        return bytearray(b'KNOWN-FAKE-password')
+
+    def engine(self, mode, **kwargs):
+        return c.broker([sys.executable, '-I', '-c', FAKE_CHILD, str(self.root), mode],
+                        kwargs.pop('expiry', time.time() + 5), str(self.root / 'engine.log'),
+                        executable=kwargs.pop('executable', os.path.realpath(sys.executable)),
+                        spawn=self.spawn, prompt=kwargs.pop('prompt', self.prompt), **kwargs)
+
+    def test_actual_anonymous_pipe_prompts_only_after_fake_durable_gate(self):
+        report = []
+        self.assertEqual(self.engine('normal', report=report.append), 0)
+        self.assertEqual(self.calls, 1)
+        self.assertTrue((self.root / 'received').exists())
+        self.assertGreater(report[0]['remainingSeconds'], 0)
+        self.assertNotIn('KNOWN-FAKE-password', (self.root / 'engine.log').read_text())
+
+    def test_loading_phase_file_alone_never_prompts(self):
+        self.assertEqual(self.engine('fail'), 17)
+        self.assertTrue((self.root / 'attempt').exists())
+        self.assertEqual(self.calls, 0)
+
+    def test_expiry_before_consumer_never_prompts_and_reaps_child(self):
+        with self.assertRaises(c.Halt):
+            self.engine('expired', expiry=time.time() + .12)
+        self.assertEqual(self.calls, 0)
+        self.assertIsNotNone(self.child.poll())
+
+    def test_private_time_floor_at_consumer_blocks_prompt(self):
+        with self.assertRaises(c.Halt):
+            self.engine('normal', minimum_private=10)
+        self.assertEqual(self.calls, 0)
+        self.assertIsNotNone(self.child.poll())
+
+    def test_wrong_executable_never_prompts(self):
+        # Fake child eventually exits without reading, so no timeout-scale wait.
+        self.assertEqual(self.engine('exit-after-dup', executable='/NOT/the/pinned/exe'), 20)
+        self.assertEqual(self.calls, 0)
+
+    def test_other_pipe_dup_is_not_the_fd3_consumer(self):
+        self.assertEqual(self.engine('wrong-pipe'), 19)
+        self.assertEqual(self.calls, 0)
+
+    def test_child_exit_during_prompt_never_delivers_and_cleans_up(self):
+        def prompt(alive, timeout):
+            self.calls += 1
+            time.sleep(.10)
+            self.assertFalse(alive())
+            return bytearray(b'KNOWN-FAKE-password')
+        with self.assertRaises(c.Halt):
+            self.engine('exit-after-dup', prompt=prompt)
+        self.assertEqual(self.calls, 1)
+        self.assertFalse((self.root / 'received').exists())
+        self.assertIsNotNone(self.child.poll())
+
+    def test_prompt_timeout_after_real_consumer_cleans_up_engine(self):
+        master, slave = pty.openpty()
+        def prompt(alive, timeout):
+            self.assertLessEqual(timeout, 20)
+            return c.hidden_prompt(alive, timeout=.12, tty_fd=slave)
+        try:
+            with self.assertRaises(c.Halt):
+                self.engine('normal', prompt=prompt)
+            self.assertIsNotNone(self.child.poll())
+            self.assertFalse((self.root / 'received').exists())
+        finally:
+            os.close(master)
+            os.close(slave)
+
+    def test_floor_recheck_after_prompt_does_not_write_password(self):
+        offset = [0]
+        def prompt(alive, timeout):
+            self.calls += 1
+            self.assertTrue(alive())
+            offset[0] = 10
+            return bytearray(b'KNOWN-FAKE-password')
+        with self.assertRaises(c.Halt):
+            self.engine('normal', prompt=prompt, minimum_private=1,
+                        clock=lambda: time.time() + offset[0])
+        self.assertEqual(self.calls, 1)
+        self.assertFalse((self.root / 'received').exists())
+
+    def test_pid_starttime_binding_rejects_mismatch(self):
+        self.assertFalse(c.consumer_open(os.getpid(), 'not-the-starttime', os.path.realpath(sys.executable), 'pipe:[123]'))
+
+    def test_prompt_timeout_is_bounded_and_restores_hidden_terminal(self):
+        master, slave = pty.openpty()
+        original = termios.tcgetattr(slave)
+        start = time.monotonic()
+        try:
+            with self.assertRaises(c.Halt):
+                c.hidden_prompt(lambda: True, timeout=.12, tty_fd=slave)
+            self.assertLess(time.monotonic() - start, 1)
+            self.assertEqual(termios.tcgetattr(slave), original)
+            self.assertIn(b'hidden; <=20s', os.read(master, 4096))
+        finally:
+            os.close(master)
+            os.close(slave)
+        with self.assertRaises(c.Halt):
+            c.hidden_prompt(lambda: True, timeout=21)
+
+    def test_prompt_cancels_on_engine_exit_without_input(self):
+        master, slave = pty.openpty()
+        try:
+            with self.assertRaises(c.Halt):
+                c.hidden_prompt(lambda: False, timeout=.12, tty_fd=slave)
+        finally:
+            os.close(master)
+            os.close(slave)
+
+    def test_validator_never_inherits_even_an_inheritable_fd3(self):
+        # Separate fake Python probe checks inherited FD3 before opening files.
+        read_fd, write_fd = os.pipe()
+        backup = None
+        try:
+            try:
+                backup = os.dup(3)
+            except OSError:
+                pass
+            os.dup2(read_fd, 3, inheritable=True)
+            probe = 'import os,json\ntry: os.fstat(3); present=True\nexcept OSError: present=False\nprint(json.dumps({"fd3":present}))'
+            result = c.Production().command([sys.executable, '-I', '-c', probe])
+            self.assertFalse(result['fd3'])
+        finally:
+            if backup is not None:
+                os.dup2(backup, 3)
+                os.close(backup)
+            elif read_fd != 3:
+                os.close(3)
+            os.close(read_fd)
+            os.close(write_fd)
+
+
+if __name__ == '__main__':
+    unittest.main()

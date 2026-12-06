@@ -6,7 +6,7 @@ import {execFileSync} from 'node:child_process';
 import {dirname,isAbsolute,join,parse,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildCaseProfile,validateCaseProfile,sha256,CaseError,SOURCE,ENDPOINT} from './sc10_case_profile.mjs';
-import {executeCaseStage,reconcileCaseStage,proposeCaseStageSuffix,inspectCaseAttempt} from './sc10_case_execution.mjs';
+import {executeCaseStage,reconcileCaseStage,proposeCaseStageSuffix,inspectCaseAttempt,copyFundingCampaignEvidenceBytes} from './sc10_case_execution.mjs';
 import {createCaseReservations,CASE_ATTEMPT_LEDGER_DIRECTORY} from './sc10_case_journal.mjs';
 import {auditCaseBootstrapPrefix} from './sc10_case_bootstrap.mjs';
 import {loadCaseSigner,readCasePrivateFile} from './sc10_case_signers.mjs';
@@ -42,7 +42,9 @@ const commonFlags=['--profile','--accounts','--approve-profile-sha256','--approv
 function readonlyRpc(){const transport=createRpc(ENDPOINT);return(method,params=[])=>{if(!readMethods.has(method))throw new CaseError('READ_ONLY_METHOD_DENIED');return transport(method,params);};}
 function executionRpc(){const transport=createRpc(ENDPOINT);return(method,params=[])=>{if(!readMethods.has(method)&&!['eth_gasPrice','eth_estimateGas','eth_sendRawTransaction'].includes(method))throw new CaseError('EXECUTION_METHOD_DENIED');return transport(method,params);};}
 function publicJournal(bytes){
- const j=parsePublicJson(bytes);assert.equal(j.format,'dao-budget-sc10-case-journal-v1');const allowed=new Set(['format','caseId','stage','profileSha256','accountsSha256','authoritySha256','authorityRaw','helperSha','deploymentSource','chainId','confirmations','prerequisiteJournalSha256','prerequisiteJournalRaw','initialBalancesWei','records','receipts','status','failure']);assert(Object.keys(j).every(k=>allowed.has(k)));assert.equal(j.deploymentSource,SOURCE);assert(Array.isArray(j.records)&&Array.isArray(j.receipts));
+ const j=parsePublicJson(bytes);
+ if(j.format==='dao-budget-sc10-funding-campaign-evidence-v1')return copyFundingCampaignEvidenceBytes(bytes);
+ assert.equal(j.format,'dao-budget-sc10-case-journal-v1');const allowed=new Set(['format','caseId','stage','profileSha256','accountsSha256','authoritySha256','authorityRaw','helperSha','deploymentSource','chainId','confirmations','prerequisiteJournalSha256','prerequisiteJournalRaw','initialBalancesWei','records','receipts','status','failure']);assert(Object.keys(j).every(k=>allowed.has(k)));assert.equal(j.deploymentSource,SOURCE);assert(Array.isArray(j.records)&&Array.isArray(j.receipts));
  function scan(v){if(v&&typeof v==='object')for(const [k,x]of Object.entries(v)){assert(!['password','privatekey','mnemonic','seed','keystore','signedraw','rawtransaction'].includes(k.toLowerCase()));scan(x);}}
  scan(j);for(const key of ['authorityRaw','prerequisiteJournalRaw'])if(j[key])scan(parsePublicJson(j[key]));return bytes;
 }

@@ -49,16 +49,17 @@ export function createVirtualScheduler() {
 
 async function source(root, baseline = false) {
   root = resolve(root);
-  if (baseline) {
-    assert.equal(git(root, ['rev-parse', 'HEAD']), BASELINE, 'baseline source root must be exact58c');
+  const helperHead = git(root, ['rev-parse', 'HEAD']);
+  if (baseline || helperHead === BASELINE) {
+    assert.equal(helperHead, BASELINE, 'baseline source root must be exact58c');
     git(root, ['diff', '--quiet', 'HEAD', '--', 'scripts', 'tests/helpers/sc10-funding-synthetic.mjs']);
   }
   const engine = await moduleAt(root, 'scripts/sc10_case_execution.mjs');
   const { fundingFixture } = await moduleAt(root, 'tests/helpers/sc10-funding-synthetic.mjs');
   const { sha256 } = await moduleAt(root, 'scripts/sc10_case_profile.mjs');
-  return { root, engine, fundingFixture, sha256, helperHead: git(root, ['rev-parse', 'HEAD']),
+  return { root, engine, fundingFixture, sha256, helperHead,
     executionSha256: sha256(await readFile(join(root, 'scripts/sc10_case_execution.mjs'))),
-    independentReadsSha256: baseline ? null : sha256(await readFile(join(root, 'scripts/sc10_independent_reads.mjs'))) };
+    independentReadsSha256: helperHead === BASELINE ? null : sha256(await readFile(join(root, 'scripts/sc10_independent_reads.mjs'))) };
 }
 
 function rawEntries(entries) {
@@ -215,6 +216,10 @@ export async function measurePublicPrefix0({ sourceRoot, profilePath, accountsPa
       finally { active--; request.elapsedMs = round(performance.now() - start); request.completedAt = new Date().toISOString(); }
     };
     // Metadata stays outside the exact200-request proof, with a fresh H-2 anchor.
+    const metadataRpc = async (method, params) => {
+      assert(readMethods.has(method), 'READ_ONLY_METHOD_DENIED');
+      return transport(method, params);
+    };
     const metadataHead = quantity(await metadataRpc('eth_blockNumber', []));
     assert(metadataHead >= 2n);
     const anchorNumber = '0x' + (metadataHead - 2n).toString(16);

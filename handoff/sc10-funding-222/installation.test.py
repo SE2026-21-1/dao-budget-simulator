@@ -130,7 +130,9 @@ class InstallationTests(unittest.TestCase):
         self.assertEqual(self.calls, [])
 
     def test_untrusted_executable_hash_and_metadata_never_execute(self):
+        self.node.chmod(0o700)  # Only this owned, never-executed disposable fixture.
         self.node.write_bytes(b'KNOWN FAKE CHANGED EXECUTABLE')
+        self.node.chmod(0o500)
         with self.assertRaisesRegex(c.Halt, 'hash mismatch'):
             self.approve()
         self.installation['nodeSha256'] = c.digest(self.node.read_bytes())
@@ -212,7 +214,11 @@ class InstallationTests(unittest.TestCase):
             broker.assert_not_called()
 
     def test_original_policy_is_byte_exact_no_go_not_runtime_helper_approval(self):
-        raw = c.public_bytes(c.POLICY)
+        # The repository is review input, not an installed trusted-mode checkout.
+        policy_path = self.directory / 'owned-no-go-policy.json'
+        policy_path.write_bytes(pathlib.Path(c.POLICY).read_bytes())
+        policy_path.chmod(0o600)
+        raw = c.public_bytes(policy_path)
         self.assertEqual(c.digest(raw), '3cf22f0d7716319c1b2a60a55b91229265ef0950bc0f13fe8c91c0007273553e')
         policy = c.strict_json(raw)
         self.assertEqual(policy['status'], 'NO_GO')

@@ -1,0 +1,25 @@
+2026-12-06T14:11:34+00:00
+Linux DESKTOP-NCHMCO5 5.10.16.3-microsoft-standard-WSL2 #1 SMP Fri Apr 2 22:23:49 UTC 2021 x86_64 GNU/Linux
+CPU(s):                          8
+On-line CPU(s) list:             0-7
+Model name:                      Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz
+Thread(s) per core:              2
+Core(s) per socket:              4
+Socket(s):                       1
+               total        used        free      shared  buff/cache   available
+Mem:            6244        2153        3095           0        1229        4091
+Swap:           2048           0        2048
+v24.15.0
+anvil Version: 1.8.5
+Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+Build Profile: dist
+e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+ f3dae6e6ee381f25eb6a246f7da9b85c91a68219 lib/forge-std (v1.17.0)
+ c64a1edb67b6e3f4a15cca8909c9482ad33a02b0 lib/openzeppelin-contracts (v4.8.0-952-gc64a1edb)
+ 232ff9ba8194e406967f52ecc5cb52ed764209e9 lib/openzeppelin-contracts/lib/erc4626-tests (v0.1.1)
+ 3b20d60d14b343ee4f908cb8079495c07f5e8981 lib/openzeppelin-contracts/lib/forge-std (v1.9.6)
+ 7328abe100445fc53885c21d0e713b95293cf14c lib/openzeppelin-contracts/lib/halmos-cheatcodes (7328abe)
+70f53fd4a8e76bc1dade6f7d1677735e4f50dd54f7f8f257010b1ba6618d8a5b  /tmp/tv1-architecture-eval/candidate.tar.gz
+d1de76d8edf2fededf6f8b30d244e2c0529ac607923a018283b77e9c74bd932c  /tmp/node-v24.15.0-linux-x64/bin/node
+00f97668e1ae0fcca118fd7d2d1b6d25c0496447a523ca6bc2dfd10958c99604  /home/nvdungmim/.foundry/bin/anvil

@@ -1,0 +1,224 @@
+{
+  "phases": [
+    {
+      "name": "funding",
+      "elapsedSeconds": 27.587370200000002,
+      "logicalRpcCalls": 2761,
+      "journalWrites": 26,
+      "persistenceSeconds": 15.956353499999981,
+      "persistenceWallShare": 0.5783934236689215,
+      "signingSeconds": 0.014202100000000427,
+      "methods": {
+        "eth_chainId": 30,
+        "eth_getBlockByNumber": 135,
+        "eth_blockNumber": 48,
+        "eth_getCode": 812,
+        "eth_getTransactionCount": 812,
+        "eth_getBalance": 813,
+        "eth_gasPrice": 27,
+        "eth_estimateGas": 30,
+        "eth_sendRawTransaction": 6,
+        "eth_getTransactionReceipt": 36,
+        "eth_getTransactionByHash": 12
+      }
+    },
+    {
+      "name": "bootstrap",
+      "elapsedSeconds": 114.99232350000001,
+      "logicalRpcCalls": 20876,
+      "journalWrites": 70,
+      "persistenceSeconds": 43.85782039999985,
+      "persistenceWallShare": 0.38139781043731885,
+      "signingSeconds": 0.07483769999998913,
+      "methods": {
+        "eth_chainId": 137,
+        "eth_getBlockByNumber": 2991,
+        "eth_blockNumber": 178,
+        "eth_getTransactionByHash": 379,
+        "eth_getTransactionReceipt": 1105,
+        "eth_getCode": 2796,
+        "eth_getTransactionCount": 2296,
+        "eth_getBalance": 1324,
+        "eth_gasPrice": 71,
+        "eth_estimateGas": 68,
+        "eth_sendRawTransaction": 17,
+        "eth_call": 9372,
+        "eth_getLogs": 142
+      }
+    },
+    {
+      "name": "governance-demo",
+      "elapsedSeconds": 6.741887199999997,
+      "logicalRpcCalls": 69,
+      "persistenceSeconds": null,
+      "persistenceWallShare": null,
+      "signingSeconds": null,
+      "methods": {
+        "eth_gasPrice": 7,
+        "eth_estimateGas": 7,
+        "eth_sendRawTransaction": 7,
+        "eth_getTransactionReceipt": 14,
+        "eth_blockNumber": 7,
+        "eth_getBlockByNumber": 12,
+        "eth_call": 9,
+        "evm_mine": 5,
+        "anvil_mine": 1
+      }
+    }
+  ],
+  "gas": {
+    "FUNDING": {
+      "transactions": 6,
+      "gasUsed": "1227600",
+      "gasLimit": "1575252",
+      "actualLocalFeeWei": "284793583800",
+      "atCeilingFeeWei": "613800000000000"
+    },
+    "BOOTSTRAP": {
+      "transactions": 17,
+      "gasUsed": "60824429",
+      "gasLimit": "77296593",
+      "actualLocalFeeWei": "1023447006613",
+      "atCeilingFeeWei": "30412214500000000"
+    },
+    "DEMO": {
+      "transactions": 7,
+      "gasUsed": "1792193",
+      "gasLimit": "2309299",
+      "actualLocalFeeWei": "35145587",
+      "atCeilingFeeWei": "896096500000000"
+    }
+  },
+  "totalGasUsed": "63844222",
+  "feeSensitivity": [
+    {
+      "weiPerGas": "100000000",
+      "feeWei": "6384422200000000",
+      "outsideApprovedCeiling": false
+    },
+    {
+      "weiPerGas": "500000000",
+      "feeWei": "31922111000000000",
+      "outsideApprovedCeiling": false
+    },
+    {
+      "weiPerGas": "1000000000",
+      "feeWei": "63844222000000000",
+      "outsideApprovedCeiling": true
+    }
+  ],
+  "upstreamRequests": 901,
+  "localMutationCalls": 289,
+  "ownedLocalSends": 82,
+  "remoteMutationCalls": 0,
+  "history": [
+    {
+      "unrelatedTransactions": 0,
+      "status": "COMPLETE_K2",
+      "elapsedMs": 4587.791199999978,
+      "calls": 1818,
+      "methods": {
+        "eth_chainId": 10,
+        "eth_getBlockByNumber": 370,
+        "eth_blockNumber": 46,
+        "eth_getTransactionByHash": 77,
+        "eth_getTransactionReceipt": 205,
+        "eth_getCode": 112,
+        "eth_getTransactionCount": 72,
+        "eth_getBalance": 18,
+        "eth_call": 892,
+        "eth_getLogs": 16
+      }
+    },
+    {
+      "unrelatedTransactions": 10,
+      "status": "COMPLETE_K2",
+      "elapsedMs": 5368.137700000021,
+      "calls": 1968,
+      "methods": {
+        "eth_chainId": 10,
+        "eth_getBlockByNumber": 490,
+        "eth_blockNumber": 46,
+        "eth_getTransactionByHash": 77,
+        "eth_getTransactionReceipt": 235,
+        "eth_getCode": 112,
+        "eth_getTransactionCount": 72,
+        "eth_getBalance": 18,
+        "eth_call": 892,
+        "eth_getLogs": 16
+      }
+    },
+    {
+      "unrelatedTransactions": 50,
+      "status": "COMPLETE_K2",
+      "elapsedMs": 5088.66810000001,
+      "calls": 2568,
+      "methods": {
+        "eth_chainId": 10,
+        "eth_getBlockByNumber": 970,
+        "eth_blockNumber": 46,
+        "eth_getTransactionByHash": 77,
+        "eth_getTransactionReceipt": 355,
+        "eth_getCode": 112,
+        "eth_getTransactionCount": 72,
+        "eth_getBalance": 18,
+        "eth_call": 892,
+        "eth_getLogs": 16
+      }
+    }
+  ],
+  "serialHistoryLatencyModels": [
+    {
+      "unrelatedTransactions": 0,
+      "logicalRequests": 1818,
+      "modelSecondsAt100ms": 181.8,
+      "modelSecondsAt187_656344ms": 341.15923339200003,
+      "classification": "ALL_CALLS_SERIAL_FIXED_LATENCY_RPC_ONLY_MODEL_NOT_FORECAST"
+    },
+    {
+      "unrelatedTransactions": 10,
+      "logicalRequests": 1968,
+      "modelSecondsAt100ms": 196.8,
+      "modelSecondsAt187_656344ms": 369.307684992,
+      "classification": "ALL_CALLS_SERIAL_FIXED_LATENCY_RPC_ONLY_MODEL_NOT_FORECAST"
+    },
+    {
+      "unrelatedTransactions": 50,
+      "logicalRequests": 2568,
+      "modelSecondsAt100ms": 256.8,
+      "modelSecondsAt187_656344ms": 481.901491392,
+      "classification": "ALL_CALLS_SERIAL_FIXED_LATENCY_RPC_ONLY_MODEL_NOT_FORECAST"
+    }
+  ],
+  "clockWaitSeconds": {
+    "executed": 480,
+    "defeated": 360,
+    "totalForSequentialProfile": 840
+  },
+  "confirmationModel": [
+    {
+      "rows": 2,
+      "secondsAtInclusion1": 36,
+      "secondsAtInclusion3": 60,
+      "meaning": "last dispatch without RPC/HUMAN/unlock/fsync overhead; 12s block assumption only"
+    },
+    {
+      "rows": 5,
+      "secondsAtInclusion1": 144,
+      "secondsAtInclusion3": 240,
+      "meaning": "last dispatch without RPC/HUMAN/unlock/fsync overhead; 12s block assumption only"
+    },
+    {
+      "rows": 6,
+      "secondsAtInclusion1": 180,
+      "secondsAtInclusion3": 300,
+      "meaning": "last dispatch without RPC/HUMAN/unlock/fsync overhead; 12s block assumption only"
+    },
+    {
+      "rows": 17,
+      "secondsAtInclusion1": 576,
+      "secondsAtInclusion3": 960,
+      "meaning": "last dispatch without RPC/HUMAN/unlock/fsync overhead; 12s block assumption only"
+    }
+  ]
+}

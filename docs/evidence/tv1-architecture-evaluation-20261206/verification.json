@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "checks": [
+    "6+17 durable K2 journals",
+    "7 successful governance receipts",
+    "30 gas records and bounds",
+    "700 For success / 100 For defeated votes",
+    "60/300/120 timing from real local events",
+    "12 fault/reorg dispositions and no capabilities",
+    "history 1818/1968/2568 requests",
+    "bounded4 error drain",
+    "fee ceiling exact boundary",
+    "5 genuine pending/timeout cases",
+    "3 loopback HTTP fault cases",
+    "0 upstream mutations"
+  ],
+  "readOnlyVerification": true
+}

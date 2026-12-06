@@ -1,0 +1,62 @@
+{
+  "classification": "OWNED_UNFORKED_ANVIL_31337_ONLY_NOT_OPERATIONAL_AUTHORITY",
+  "args": [
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "39889",
+    "--chain-id",
+    "31337",
+    "--accounts",
+    "0",
+    "--no-mining",
+    "--base-fee",
+    "0",
+    "--silent"
+  ],
+  "cases": [
+    {
+      "case": "genuine-pending",
+      "result": "RECEIPT_TIMEOUT",
+      "sends": 1
+    },
+    {
+      "case": "included-zero-descendants",
+      "result": "K2_TIMEOUT_NO_RESEND",
+      "sends": 1
+    },
+    {
+      "case": "two-descendants",
+      "result": "CANONICAL_K2",
+      "receipt": {
+        "type": "0x0",
+        "status": "0x1",
+        "cumulativeGasUsed": "0x5208",
+        "logs": [],
+        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "transactionHash": "0xb1332dd851cb008e3345fcc874fb2964353949f9b83d8fd06e3492a589b0077c",
+        "transactionIndex": "0x0",
+        "blockHash": "0xb329e847ec67ef263bde14e4efb48a07849dbbbe7a1af8e6f8819d0394f68a55",
+        "blockNumber": "0x1",
+        "gasUsed": "0x5208",
+        "effectiveGasPrice": "0x1dcd6500",
+        "from": "0xfde09e37b79230ce630c14655c6da661ba3f5954",
+        "to": "0xfde09e37b79230ce630c14655c6da661ba3f5954",
+        "contractAddress": null,
+        "blockTimestamp": 1796566797
+      },
+      "sends": 1
+    },
+    {
+      "case": "hung-receipt-rpc",
+      "result": "BOUNDED_TIMEOUT"
+    },
+    {
+      "case": "receipt-disappears-after-real-revert",
+      "result": "NO_RECEIPT_NOT_SUCCESS"
+    }
+  ],
+  "status": "PASS",
+  "stopped": true,
+  "diagnostics": ""
+}

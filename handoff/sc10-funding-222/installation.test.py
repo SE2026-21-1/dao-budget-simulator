@@ -218,7 +218,7 @@ class InstallationTests(unittest.TestCase):
         policy_path = self.directory / 'owned-no-go-policy.json'
         policy_path.write_bytes(pathlib.Path(c.POLICY).read_bytes())
         policy_path.chmod(0o600)
-        raw = c.public_bytes(policy_path)
+        raw = c.public_bytes(str(policy_path))
         self.assertEqual(c.digest(raw), '3cf22f0d7716319c1b2a60a55b91229265ef0950bc0f13fe8c91c0007273553e')
         policy = c.strict_json(raw)
         self.assertEqual(policy['status'], 'NO_GO')

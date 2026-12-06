@@ -2,6 +2,7 @@ import { Transaction, toQuantity } from 'ethers';
 import { SOURCE, ROLES, CaseError, sha256, quantity, uint, validateCaseProfile } from './sc10_case_profile.mjs';
 import { copyPublicJsonBytes, parsePublicJson } from './sepolia_public_json.mjs';
 import { SEPOLIA, submitSignedTransaction, waitConfirmed } from './governance_sepolia.mjs';
+import { readIndependent } from './sc10_independent_reads.mjs';
 
 const check = (yes, code) => { if (!yes) throw new CaseError(code); };
 const hash = value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
@@ -86,17 +87,30 @@ function stageBudget(context, stage) {
   check(uint(context.profile.fundingOutflowCapWei) + uint(context.profile.reserveAfterFundingWei) <= uint(context.profile.totalBudgetWei), 'TOTAL_BUDGET_EXCEEDED');
   return cost;
 }
+async function emptyCreations(rpc, context) {
+  const observations = await readIndependent(rpc, context.profile.creates.flatMap(creation =>
+    ['latest', 'pending'].flatMap(tag => ['eth_getCode', 'eth_getTransactionCount', 'eth_getBalance']
+      .map(method => [method, [creation.address, tag]]))));
+  for (let i = 0; i < observations.length; i += 3) {
+    check(observations[i] === '0x' && quantity(observations[i + 1]) === 0n
+      && quantity(observations[i + 2]) === 0n, 'CREATE_ADDRESS_COLLISION');
+  }
+}
 async function actors(rpc, context, stage, prefix, journal, { pendingRecord = false, initial = false } = {}) {
   const nonces = expectedNonces(context, stage, prefix), balances = {}, expected = journal?.initialBalancesWei ? expectedBalances(context, journal, prefix) : null;
-  for (const role of ROLES) {
-    const account = context.accounts[role];
-    check(await rpc('eth_getCode', [account, 'latest']) === '0x' && await rpc('eth_getCode', [account, 'pending']) === '0x', 'ACTOR_CODE_DRIFT');
-    const latest = quantity(await rpc('eth_getTransactionCount', [account, 'latest']));
-    const pending = quantity(await rpc('eth_getTransactionCount', [account, 'pending']));
+  const observations = stage === 'FUNDING' ? await readIndependent(rpc, ROLES.flatMap(role =>
+    ['eth_getCode', 'eth_getTransactionCount', 'eth_getBalance'].flatMap(method =>
+      ['latest', 'pending'].map(tag => [method, [context.accounts[role], tag]])))) : null;
+  for (const [index, role] of ROLES.entries()) {
+    const account = context.accounts[role], offset = index * 6;
+    check((observations ? observations[offset] : await rpc('eth_getCode', [account, 'latest'])) === '0x'
+      && (observations ? observations[offset + 1] : await rpc('eth_getCode', [account, 'pending'])) === '0x', 'ACTOR_CODE_DRIFT');
+    const latest = quantity(observations ? observations[offset + 2] : await rpc('eth_getTransactionCount', [account, 'latest']));
+    const pending = quantity(observations ? observations[offset + 3] : await rpc('eth_getTransactionCount', [account, 'pending']));
     const pendingDelta = pendingRecord && stageOperations(context, stage)[prefix]?.role === role ? 1n : 0n;
     check(latest === nonces[role] && pending === nonces[role] + pendingDelta, 'ACTOR_NONCE_DRIFT');
-    const balance = quantity(await rpc('eth_getBalance', [account, 'latest']));
-    const pendingBalance = quantity(await rpc('eth_getBalance', [account, 'pending']));
+    const balance = quantity(observations ? observations[offset + 4] : await rpc('eth_getBalance', [account, 'latest']));
+    const pendingBalance = quantity(observations ? observations[offset + 5] : await rpc('eth_getBalance', [account, 'pending']));
     if (!pendingRecord) check(balance === pendingBalance, 'PENDING_BALANCE_DRIFT');
     if (expected && !initial) check(balance === expected[role], 'ACTOR_BALANCE_DRIFT');
     if (initial && stage === 'FUNDING' && role !== 'deployer') check(balance === uint(context.profile.initialBalancesWei[role]), 'INITIAL_ACTOR_BALANCE_DRIFT');
@@ -105,11 +119,7 @@ async function actors(rpc, context, stage, prefix, journal, { pendingRecord = fa
       .reduce((sum, op) => sum + uint(op.valueWei) + uint(op.gasLimit) * uint(context.profile.policy.feeCapWei), 0n);
     if (!pendingRecord) check(balance >= remaining + (stage === 'FUNDING' && role === 'deployer' ? uint(context.profile.reserveAfterFundingWei) : 0n), 'INSUFFICIENT_PRESERVED_RESERVE');
   }
-  if (stage === 'FUNDING') for (const creation of context.profile.creates) for (const tag of ['latest', 'pending']) {
-    check(await rpc('eth_getCode', [creation.address, tag]) === '0x'
-      && quantity(await rpc('eth_getTransactionCount', [creation.address, tag])) === 0n
-      && quantity(await rpc('eth_getBalance', [creation.address, tag])) === 0n, 'CREATE_ADDRESS_COLLISION');
-  }
+  if (stage === 'FUNDING') await emptyCreations(rpc, context);
   return balances;
 }
 async function fee(rpc, context, stage) {
@@ -955,11 +965,7 @@ async function fundingCampaignProof(options, context, history, activeRecords = [
     check(quantity(await rpc('eth_chainId')) === 11155111n, 'WRONG_CHAIN');
     check(same((await rpc('eth_getBlockByNumber', ['0x0', false]))?.hash, SEPOLIA.genesisHash), 'WRONG_GENESIS');
   }
-  if (currentState) for (const creation of context.profile.creates) for (const tag of ['latest', 'pending']) {
-    check(await rpc('eth_getCode', [creation.address, tag]) === '0x'
-      && quantity(await rpc('eth_getTransactionCount', [creation.address, tag])) === 0n
-      && quantity(await rpc('eth_getBalance', [creation.address, tag])) === 0n, 'CREATE_ADDRESS_COLLISION');
-  }
+  if (currentState) await emptyCreations(rpc, context);
   let initialBalancesWei = baseline;
   for (const [ordinal, entry] of history.entries()) {
     const { claim, seal, journal } = entry;

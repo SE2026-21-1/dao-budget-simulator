@@ -53,3 +53,7 @@ python3 -I -W error::ResourceWarning handoff/sc10-funding-222/installation.test.
 Tests use disposable public descriptors, fake subprocess/PTY/password bytes and memory journals, not actual case authority, wallets or production ledger. Public-producer→engine regression stops at a synthetic claim before private/sign/send. The tracked packet checksum manifest covers launcher/controller/public/core/policy/tests/runbook; review applies to those exact bytes, not the old unversioned HOME copies.
 
 TV1 review requested only for the new installation/FD/authority/private-ordering and concurrency boundary. TV2 review requested only for the new observation/correlation/drain behavior, exact producer/authority/history bindings and timing evidence. Existing PR87 engine and numerical/accounting acceptance is not re-requested.
+
+## PR88 F88-TV1-01 terminal cleanup remediation
+
+`hidden_prompt` discards unread terminal input with TCSAFLUSH before restoring original attributes/echo on every exit. Setup/cleanup failures close owned FDs, preserve caller-owned FDs and prevent password delivery. Application-buffer wiping remains, without a claim to erase all memory copies. The [new remediation evidence](../../docs/evidence/pr88-f88-tv1-01/README.md) retains pre-fix failing sentinel regressions, post-fix PTY/FD/controller checks and failed diagnostics separately from historical evidence. **remediation implemented, awaiting independent verification**; TIMING_NO_GO, installation pins and all authority gates remain unchanged.

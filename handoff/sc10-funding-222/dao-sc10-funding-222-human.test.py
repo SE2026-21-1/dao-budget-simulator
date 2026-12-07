@@ -2,10 +2,13 @@
 import copy
 import datetime as dt
 import importlib.util
+import contextlib
+import io
 import json
 import os
 import pathlib
 import pty
+import select
 import stat
 import sys
 import tempfile
@@ -525,6 +528,49 @@ class BrokerTests(unittest.TestCase):
             os.close(master)
             os.close(slave)
 
+    def test_real_prompt_delivers_once_or_cleanup_failure_delivers_nothing(self):
+        # One real broker child per subcase; no signer/engine or live authority.
+        real_set = termios.tcsetattr
+        for fail_cleanup in (False, True):
+            with self.subTest(fail_cleanup=fail_cleanup):
+                with tempfile.TemporaryDirectory(prefix='known-fake-delivery-') as root:
+                    self.root = pathlib.Path(root)
+                    master, slave = pty.openpty()
+                    original = termios.tcgetattr(slave)
+                    def restore(fd, when, attrs):
+                        if fail_cleanup and when == termios.TCSAFLUSH:
+                            raise OSError('injected restoration failure')
+                        return real_set(fd, when, attrs)
+                    def prompt(alive, timeout):
+                        self.calls += 1
+                        typed = False
+                        def feed():
+                            nonlocal typed
+                            if not typed:
+                                typed = True
+                                os.write(master, b'KNOWN-FAKE-password\n')
+                            return alive()
+                        return c.hidden_prompt(feed, timeout=.12, tty_fd=slave)
+                    try:
+                        with mock.patch.object(c.termios, 'tcsetattr', side_effect=restore):
+                            if fail_cleanup:
+                                with self.assertRaises(OSError):
+                                    self.engine('normal', prompt=prompt)
+                            else:
+                                self.assertEqual(self.engine('normal', prompt=prompt), 0)
+                        self.assertEqual(self.calls, 1)
+                        self.assertEqual((self.root / 'received').exists(), not fail_cleanup)
+                        self.assertIsNotNone(self.child.poll())
+                        self.assertNotIn('KNOWN-FAKE-password', (self.root / 'engine.log').read_text())
+                        if not fail_cleanup:
+                            self.assertEqual(termios.tcgetattr(slave), original)
+                        os.fstat(slave)
+                    finally:
+                        self.calls = 0
+                        real_set(slave, termios.TCSAFLUSH, original)
+                        os.close(master)
+                        os.close(slave)
+
     def test_floor_recheck_after_prompt_does_not_write_password(self):
         offset = [0]
         def prompt(alive, timeout):
@@ -587,6 +633,169 @@ class BrokerTests(unittest.TestCase):
                 os.close(3)
             os.close(read_fd)
             os.close(write_fd)
+
+
+class PromptCleanupTests(unittest.TestCase):
+    """Known-fake disposable PTYs; injected exceptions, not physical Ctrl-C."""
+
+    def setUp(self):
+        self.master, self.slave = pty.openpty()
+        self.addCleanup(os.close, self.master)
+        self.addCleanup(os.close, self.slave)
+        self.original = termios.tcgetattr(self.slave)
+        self.fake = b'KNOWN_FAKE_FRAGMENT'
+        self.output = io.StringIO()
+        self.errors = io.StringIO()
+
+    def assert_private(self, error=None):
+        captured = self.output.getvalue() + self.errors.getvalue()
+        if error is not None:
+            captured += str(error)
+        while select.select([self.master], [], [], 0)[0]:
+            captured += os.read(self.master, 8192).decode(errors='replace')
+        self.assertFalse(self.fake.decode() in captured, 'fake input escaped to output/error')
+
+    def assert_restored_and_empty(self):
+        self.assertEqual(termios.tcgetattr(self.slave), self.original)
+        os.fstat(self.slave)  # caller-owned FD remains usable
+        sentinel = b'NEXT_READER_SENTINEL\n'
+        os.write(self.master, sentinel)
+        self.assertTrue(select.select([self.slave], [], [], 1)[0], 'next reader timed out')
+        self.assertTrue(os.read(self.slave, 8192) == sentinel, 'queued prompt input reached next reader')
+        self.assertFalse(select.select([self.slave], [], [], .01)[0], 'unexpected input suffix')
+
+    def cancellation(self, mode):
+        entered = False
+        def alive():
+            nonlocal entered
+            if not entered:
+                entered = True
+                os.write(self.master, self.fake)  # deliberately no Enter
+                time.sleep(.01)  # let the PTY line discipline consume the write
+                return True
+            if mode == 'interrupt':
+                raise KeyboardInterrupt('injected interruption')
+            if mode == 'exception':
+                raise RuntimeError('injected exception')
+            return mode != 'keepalive'
+        expected = {'interrupt': KeyboardInterrupt, 'exception': RuntimeError}.get(mode, c.Halt)
+        with contextlib.redirect_stdout(self.output), contextlib.redirect_stderr(self.errors):
+            with self.assertRaises(expected) as caught:
+                c.hidden_prompt(alive, timeout=.12, tty_fd=self.slave)
+        self.assert_private(caught.exception)
+        self.assert_restored_and_empty()
+
+    def test_partial_timeout(self):
+        self.cancellation('timeout')
+
+    def test_partial_keepalive_failure(self):
+        self.cancellation('keepalive')
+
+    def test_partial_injected_keyboard_interrupt(self):
+        self.cancellation('interrupt')
+
+    def test_partial_exception(self):
+        self.cancellation('exception')
+
+    def input_prompt(self, data, **kwargs):
+        typed = False
+        def alive():
+            nonlocal typed
+            if not typed:
+                typed = True
+                os.write(self.master, data)
+            return True
+        with contextlib.redirect_stdout(self.output), contextlib.redirect_stderr(self.errors):
+            return c.hidden_prompt(alive, timeout=.12, tty_fd=self.slave, **kwargs)
+
+    def test_valid_input_and_queued_suffix(self):
+        result = self.input_prompt(self.fake + b'\nUNREAD_FAKE_SUFFIX')
+        self.assertTrue(result == self.fake, 'valid password bytes changed')
+        result[:] = b'\0' * len(result)
+        self.assert_private()
+        self.assert_restored_and_empty()
+
+    def test_eof_invalid_and_overlong_restore_and_discard(self):
+        for data, message in ((b'\x04', 'closed'), (b'\n', 'Invalid'),
+                              (self.fake + b'\x00\n', 'Invalid'),
+                              (b'x' * 4097, 'too long')):
+            with self.subTest(message=message):
+                if message == 'too long':
+                    # Noncanonical fixture reaches the application's >4096 limit;
+                    # Linux canonical lines themselves are capped at 4096 bytes.
+                    attrs = termios.tcgetattr(self.slave)
+                    attrs[3] &= ~termios.ICANON
+                    termios.tcsetattr(self.slave, termios.TCSANOW, attrs)
+                    self.original = termios.tcgetattr(self.slave)
+                with self.assertRaisesRegex(c.Halt, message) as caught:
+                    self.input_prompt(data)
+                self.assert_private(caught.exception)
+                self.assert_restored_and_empty()
+
+    def test_owned_fd_closed_after_success(self):
+        owned = os.dup(self.slave)
+        with mock.patch.object(c.os, 'open', return_value=owned):
+            def alive():
+                os.write(self.master, self.fake + b'\n')
+                return True
+            result = c.hidden_prompt(alive, timeout=.12)
+        self.assertTrue(result == self.fake, 'valid password bytes changed')
+        result[:] = b'\0' * len(result)
+        with self.assertRaises(OSError):
+            os.fstat(owned)
+        self.assert_private()
+        self.assert_restored_and_empty()
+
+    def test_setup_failures_close_owned_not_borrowed(self):
+        for owned in (False, True):
+            for stage in ('get', 'set', 'flush'):
+                with self.subTest(owned=owned, stage=stage):
+                    fd = os.dup(self.slave) if owned else self.slave
+                    target = {'get': 'tcgetattr', 'set': 'tcsetattr', 'flush': 'tcflush'}[stage]
+                    with mock.patch.object(c.os, 'open', return_value=fd), \
+                         mock.patch.object(c.termios, target, side_effect=OSError('injected setup failure')):
+                        with self.assertRaises(OSError) as caught:
+                            c.hidden_prompt(lambda: True, timeout=.12, tty_fd=None if owned else fd)
+                    if owned:
+                        with self.assertRaises(OSError):
+                            os.fstat(fd)
+                    else:
+                        os.fstat(fd)
+                    # A failed restoration cannot guarantee terminal attributes.
+                    termios.tcsetattr(self.slave, termios.TCSAFLUSH, self.original)
+                    self.assert_private(caught.exception)
+
+    def test_cleanup_failures_never_return_password_and_close_owned_fd(self):
+        real_set = termios.tcsetattr
+        real_write = os.write
+        for stage in ('restore', 'newline'):
+            for owned in (False, True):
+                with self.subTest(stage=stage, owned=owned):
+                    fd = os.dup(self.slave) if owned else self.slave
+                    def restore(fd, when, attrs):
+                        if when == termios.TCSAFLUSH:
+                            raise OSError('injected restoration failure')
+                        return real_set(fd, when, attrs)
+                    def write(fd, data):
+                        if fd != self.master and data == b'\n':
+                            raise OSError('injected newline failure')
+                        return real_write(fd, data)
+                    def alive():
+                        real_write(self.master, self.fake + b'\n')
+                        return True
+                    with mock.patch.object(c.os, 'open', return_value=fd), \
+                         mock.patch.object(c.termios, 'tcsetattr', side_effect=restore if stage == 'restore' else real_set), \
+                         mock.patch.object(c.os, 'write', side_effect=write):
+                        with self.assertRaises(OSError) as caught:
+                            c.hidden_prompt(alive, timeout=.12, tty_fd=None if owned else fd)
+                    if owned:
+                        with self.assertRaises(OSError):
+                            os.fstat(fd)
+                    else:
+                        os.fstat(fd)
+                    real_set(self.slave, termios.TCSAFLUSH, self.original)
+                    self.assert_private(caught.exception)
+                    self.assert_restored_and_empty()
 
 
 if __name__ == '__main__':

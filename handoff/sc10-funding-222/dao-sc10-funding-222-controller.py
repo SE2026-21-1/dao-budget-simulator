@@ -330,37 +330,44 @@ def hidden_prompt(keepalive, timeout=20, tty_fd=None):
     require(0 < timeout <= 20, 'Password prompt bound exceeds 20 seconds')
     owned = tty_fd is None
     fd = os.open('/dev/tty', os.O_RDWR | os.O_NOCTTY) if owned else tty_fd
-    old = termios.tcgetattr(fd)
     secret = bytearray()
     try:
-        settings = termios.tcgetattr(fd)
-        settings[3] &= ~(termios.ECHO | termios.ECHONL)
-        termios.tcsetattr(fd, termios.TCSANOW, settings)
-        termios.tcflush(fd, termios.TCIFLUSH)
-        os.write(fd, b'Deployer password (hidden; <=20s; only this segment): ')
-        end = time.monotonic() + timeout
-        while True:
-            require(keepalive(), 'Engine exited, consumer closed or grant expired during password prompt')
-            remaining = end - time.monotonic()
-            require(remaining > 0, 'Password prompt timeout; no automatic retry')
-            if not select.select([fd], [], [], min(0.05, remaining))[0]:
-                continue
-            data = os.read(fd, 4097)
-            require(data, 'Password prompt closed')
-            secret.extend(data)
-            require(len(secret) <= 4096, 'Password too long')
-            if secret.endswith(b'\n'):
-                secret.pop()
-                if secret.endswith(b'\r'):
+        old = termios.tcgetattr(fd)
+        try:
+            settings = termios.tcgetattr(fd)
+            settings[3] &= ~(termios.ECHO | termios.ECHONL)
+            termios.tcsetattr(fd, termios.TCSANOW, settings)
+            termios.tcflush(fd, termios.TCIFLUSH)
+            os.write(fd, b'Deployer password (hidden; <=20s; only this segment): ')
+            end = time.monotonic() + timeout
+            while True:
+                require(keepalive(), 'Engine exited, consumer closed or grant expired during password prompt')
+                remaining = end - time.monotonic()
+                require(remaining > 0, 'Password prompt timeout; no automatic retry')
+                if not select.select([fd], [], [], min(0.05, remaining))[0]:
+                    continue
+                data = os.read(fd, 4097)
+                require(data, 'Password prompt closed')
+                secret.extend(data)
+                require(len(secret) <= 4096, 'Password too long')
+                if secret.endswith(b'\n'):
                     secret.pop()
-                require(secret and not any(c in secret for c in (0, 10, 13)), 'Invalid password input')
-                return bytearray(secret)
+                    if secret.endswith(b'\r'):
+                        secret.pop()
+                    require(secret and not any(c in secret for c in (0, 10, 13)), 'Invalid password input')
+                    break
+        finally:
+            # Discard unread canonical input before restoring echo, on every exit.
+            # Restoration failure propagates: no password may reach the broker.
+            termios.tcsetattr(fd, termios.TCSAFLUSH, old)
+            os.write(fd, b'\n')
+        return bytearray(secret)
     finally:
-        secret[:] = b'\0' * len(secret)
-        termios.tcsetattr(fd, termios.TCSANOW, old)
-        os.write(fd, b'\n')
-        if owned:
-            os.close(fd)
+        try:
+            secret[:] = b'\0' * len(secret)
+        finally:
+            if owned:
+                os.close(fd)
 
 
 def broker(command, expires_at, log_path, *, executable, prompt=hidden_prompt,

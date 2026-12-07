@@ -1,0 +1,51 @@
+.................................................
+----------------------------------------------------------------------
+Ran 49 tests in 4.353s
+
+OK
+human_exit=0
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.091s
+
+OK
+installation_exit=0
+Python syntax PASS, exit 0
+launcher_syntax_exit=0
+whitespace_exit=0
+README.md: OK
+dao-sc10-funding-222.sh: OK
+dao-sc10-funding-222-controller.py: OK
+dao-sc10-funding-222-public.mjs: OK
+public-core.mjs: OK
+dao-sc10-funding-222-timing-policy.json: OK
+dao-sc10-funding-222-public.test.mjs: OK
+dao-sc10-funding-222-human.test.py: OK
+installation.test.py: OK
+packet_exit=0
+README.md: OK
+failed-environment-after.txt: OK
+failed-first-after.txt: OK
+human-after.txt: OK
+installation-after.txt: OK
+regression-before.txt: OK
+reproduction-before.txt: OK
+remediation_evidence_exit=0
+baseline58c-synthetic-prefix4-trace.json: OK
+candidate-synthetic-prefix4-trace.json: OK
+critical-path-summary.json: OK
+public-prefix0-measurement.json: OK
+transport-probe-report.json: OK
+transport-probe-requests.json: OK
+failed-installation-ba54eed.txt: OK
+failed-installation-source-3e58e8e.txt: OK
+failed-model-source-3e58e8e.txt: OK
+failed-public-probe-source-3e58e8e.txt: OK
+installation-tests-final.txt: OK
+measurement-tests-ba54eed.txt: OK
+model-command-ba54eed.txt: OK
+node-focused-source-3e58e8e.txt: OK
+public-command-ba54eed.txt: OK
+python-human-source-3e58e8e.txt: OK
+README.md: OK
+historical_evidence_exit=0

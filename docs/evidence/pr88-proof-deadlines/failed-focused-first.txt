@@ -1,0 +1,184 @@
+✔ exact reviewed schema and original next boundaries, including partial prefix (50.345785ms)
+✔ schema extras, cap, source, history and proof drift fail closed (13.325674ms)
+✔ expiry, future creation, minimum margin and malformed deadlines fail closed (33.10077ms)
+✔ proof checksum and binding drift are detected (4.638321ms)
+✔ readonly wrapper refuses broadcast and signing before transport (2.837096ms)
+✔ producer authority reaches the actual reviewed engine claim boundary with synthetic RPC only, never a signer (907.103718ms)
+✔ public admission rejects noncanonical quote/baseFee before any estimate and preserves the approved fee policy (5.967262ms)
+✔ synthetic duplicate-key public proof is rejected before any authority file can be produced (126.387663ms)
+✔ external installation denial happens before importing any helper implementation (1.104489ms)
+✔ owned explicit installation fixture reaches only injected synthetic helper (1.386197ms)
+✔ root and executable mismatches deny before helper imports (1.365759ms)
+✔ latest/pending observations of the same address cannot overlap, including case aliases (43.865373ms)
+✔ failure drains started observations without dispatching a later observation of any address (8.547635ms)
+✔ V2 rejects missing deadline policy before RPC/claim/private (476.889547ms)
+✔ V2 rejects extra deadline policy before RPC/claim/private (180.889708ms)
+✔ V2 rejects zero deadline policy before RPC/claim/private (151.838578ms)
+✔ V2 rejects negative deadline policy before RPC/claim/private (217.790698ms)
+✔ V2 rejects fractional deadline policy before RPC/claim/private (206.557892ms)
+✔ V2 rejects string deadline policy before RPC/claim/private (166.780827ms)
+✔ V2 rejects oversized deadline policy before RPC/claim/private (159.785123ms)
+✔ V2 rejects ascending deadline policy before RPC/claim/private (171.921087ms)
+✔ V2 rejects format deadline policy before RPC/claim/private (165.413566ms)
+✔ V1 cannot silently carry a V2 margin policy and old raw approval cannot approve changed V2 policy (209.739295ms)
+✔ exact remaining margin at claim boundary fails closed without replacement (152.448518ms)
+✔ exact remaining margin at private boundary fails closed without replacement (228.310136ms)
+✔ exact remaining margin at sign boundary fails closed without replacement (189.22022ms)
+✔ exact remaining margin at signed boundary fails closed without replacement (314.476299ms)
+✔ exact remaining margin at dispatch boundary fails closed without replacement (294.831652ms)
+✔ actual authority expiry across awaited preclaim-rpc is not replaced by a budget estimate (161.562773ms)
+✔ actual authority expiry across awaited private-rpc is not replaced by a budget estimate (182.308838ms)
+✔ actual authority expiry across awaited private-persist is not replaced by a budget estimate (191.492826ms)
+✔ actual authority expiry across awaited sign-persist is not replaced by a budget estimate (181.28421ms)
+✔ actual authority expiry across awaited signed-persist is not replaced by a budget estimate (221.291089ms)
+✔ actual authority expiry across awaited dispatch-rpc is not replaced by a budget estimate (149.135188ms)
+✔ margin is rechecked after awaited RPC even while authority itself remains unexpired (123.881225ms)
+✔ V2 raw authority, cumulative funding evidence and final factual post-expiry K2 retain existing semantics (1387.039684ms)
+✔ empty-prefix reconciliation performs exact fresh 30/54/30/54/30 groups with bounded reverse singleton completions (414.793437ms)
+✔ creation pass 2 is observed afresh rather than reused (146.072125ms)
+✔ creation pass 3 is observed afresh rather than reused (166.01941ms)
+✔ actor eth_getCode rejects undefined before private capability (163.97435ms)
+✔ actor eth_getCode rejects null before private capability (141.898064ms)
+✔ actor eth_getCode rejects [] before private capability (158.228009ms)
+✔ actor eth_getCode rejects {} before private capability (165.024744ms)
+✔ actor eth_getCode rejects "0x00" before private capability (158.271776ms)
+✔ actor eth_getTransactionCount rejects undefined before private capability (129.173459ms)
+✔ actor eth_getTransactionCount rejects null before private capability (179.898269ms)
+✔ actor eth_getTransactionCount rejects [] before private capability (156.677181ms)
+✔ actor eth_getTransactionCount rejects {} before private capability (148.61537ms)
+✔ actor eth_getTransactionCount rejects "0x00" before private capability (157.211588ms)
+✔ actor eth_getBalance rejects undefined before private capability (146.00682ms)
+✔ actor eth_getBalance rejects null before private capability (190.016974ms)
+✔ actor eth_getBalance rejects [] before private capability (148.499993ms)
+✔ actor eth_getBalance rejects {} before private capability (178.118832ms)
+✔ actor eth_getBalance rejects "0x00" before private capability (139.996374ms)
+✔ creation eth_getCode rejects undefined before private capability (132.25544ms)
+✔ creation eth_getCode rejects null before private capability (128.449576ms)
+✔ creation eth_getCode rejects [] before private capability (138.367599ms)
+✔ creation eth_getCode rejects {} before private capability (135.780337ms)
+✔ creation eth_getCode rejects "0x00" before private capability (139.049408ms)
+✔ creation eth_getTransactionCount rejects undefined before private capability (143.039201ms)
+✔ creation eth_getTransactionCount rejects null before private capability (99.266606ms)
+✔ creation eth_getTransactionCount rejects [] before private capability (128.570397ms)
+✔ creation eth_getTransactionCount rejects {} before private capability (132.825802ms)
+✔ creation eth_getTransactionCount rejects "0x00" before private capability (147.900753ms)
+✔ creation eth_getBalance rejects undefined before private capability (213.306082ms)
+✔ creation eth_getBalance rejects null before private capability (171.229301ms)
+✔ creation eth_getBalance rejects [] before private capability (141.667865ms)
+✔ creation eth_getBalance rejects {} before private capability (174.141019ms)
+✔ creation eth_getBalance rejects "0x00" before private capability (181.303389ms)
+✔ creation collision eth_getCode/latest remains fatal (141.167836ms)
+✔ creation collision eth_getTransactionCount/latest remains fatal (119.733592ms)
+✔ creation collision eth_getBalance/latest remains fatal (177.067513ms)
+✔ creation collision eth_getCode/pending remains fatal (126.136606ms)
+✔ creation collision eth_getTransactionCount/pending remains fatal (123.500028ms)
+✔ creation collision eth_getBalance/pending remains fatal (167.664024ms)
+✔ actor validation preserves ACTOR_CODE_DRIFT/latest (166.482239ms)
+✔ actor validation preserves ACTOR_CODE_DRIFT/pending (131.684014ms)
+✔ actor validation preserves ACTOR_NONCE_DRIFT/latest (140.988642ms)
+✔ actor validation preserves ACTOR_NONCE_DRIFT/pending (158.824915ms)
+✔ actor validation preserves PENDING_BALANCE_DRIFT/pending (223.341436ms)
+✔ actor validation preserves INITIAL_ACTOR_BALANCE_DRIFT/both (162.649988ms)
+✔ actor validation preserves INSUFFICIENT_PRESERVED_RESERVE/both (150.009491ms)
+✔ post-LOADING_SIGNER expiry-at-persist fails after durable persistence with zero private/sign/send (263.876645ms)
+✔ post-LOADING_SIGNER balance-state-at-persist fails after durable persistence with zero private/sign/send (195.11447ms)
+✔ post-LOADING_SIGNER expiry-during-read fails after durable persistence with zero private/sign/send (171.78857ms)
+✔ post-LOADING_SIGNER nonce-during-read fails after durable persistence with zero private/sign/send (132.463785ms)
+✔ post-LOADING_SIGNER balance-during-read fails after durable persistence with zero private/sign/send (133.039419ms)
+✔ post-LOADING_SIGNER code-during-read fails after durable persistence with zero private/sign/send (188.291488ms)
+✔ post-LOADING_SIGNER creation-during-read fails after durable persistence with zero private/sign/send (179.308239ms)
+✔ post-LOADING_SIGNER anchor-during-read fails after durable persistence with zero private/sign/send (145.066627ms)
+✔ post-LOADING_SIGNER quote fails after durable persistence with zero private/sign/send (151.501646ms)
+✔ post-LOADING_SIGNER gas fails after durable persistence with zero private/sign/send (186.581085ms)
+✔ a failed post-persist group drains started RPCs before durable failure and never dispatches queued reads (155.770719ms)
+✔ successful synthetic funding retains fee, per-identity receipt and private/durable ordering around independent groups (540.161476ms)
+✔ awaited preclaim expiry failure creates no claim or private capability (182.208181ms)
+✔ awaited preclaim anchored-balance failure creates no claim or private capability (158.866045ms)
+✔ unchanged singleton transport batch-reordered fails the post-persist gate closed (221.39582ms)
+✔ unchanged singleton transport batch-missing fails the post-persist gate closed (265.411146ms)
+✔ unchanged singleton transport batch-duplicate fails the post-persist gate closed (251.145504ms)
+✔ unchanged singleton transport wrong-id fails the post-persist gate closed (222.380145ms)
+✔ unchanged singleton transport missing-id fails the post-persist gate closed (194.645967ms)
+✔ unchanged singleton transport missing-result fails the post-persist gate closed (239.720914ms)
+✔ unchanged singleton transport rpc-error fails the post-persist gate closed (195.820744ms)
+✔ unchanged singleton transport timeout fails the post-persist gate closed (223.638088ms)
+✔ fixed four singleton workers preserve input order under reverse completions (20.991411ms)
+✔ all descriptors are owned before first dispatch and RPC receives immutable params (8.267289ms)
+✔ invalid or mutating descriptors anywhere reject before any RPC starts (2.526563ms)
+✔ SYNTHETIC_RPC_FAILURE stops queued reads, drains all started reads and never retries (2.350522ms)
+✔ ETIMEDOUT stops queued reads, drains all started reads and never retries (1.784201ms)
+✔ synchronous throws and even undefined rejection are failures, not missing successes (1.416125ms)
+✔ existing transport keeps singleton IDs and rejects batch-shaped, missing, duplicate and mismatched responses without fallback (23.419963ms)
+✔ virtual scheduler flushes earliest ties before resumed source dispatch (33.975735ms)
+✖ prefix2 model retains engine-produced fake history and exact persisted identities before dispatch (2663.57156ms)
+✔ modeled expiry after factual first K2 retains one dispatch, sealed failure and actual reviewable prefix (580.115676ms)
+✔ whole-prefix barrier, max4 reverse completion and ordered public records preserve every receipt observation (2834.083485ms)
+✔ second-pass missing cannot hide behind the first successful observation (564.692162ms)
+✔ second-pass wrong-receipt cannot hide behind the first successful observation (581.613227ms)
+✔ second-pass receipt-drift cannot hide behind the first successful observation (639.969493ms)
+✔ second-pass reorg cannot hide behind the first successful observation (492.169878ms)
+✔ failed second-pass worker stops queued identities and drains started proofs before readonly failure returns (2022.715765ms)
+✔ post-persistence prefix failure drains proof RPCs before failure journal and never enters new private capability (1470.442216ms)
+ℹ tests 121
+ℹ suites 0
+ℹ pass 120
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35635.909893
+
+✖ failing tests:
+
+test at tests/sc10-latency-measurement.test.mjs:20:1
+✖ prefix2 model retains engine-produced fake history and exact persisted identities before dispatch (2663.57156ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   code: 'CASE_OPERATION_FAILED',
+  +   evidence: {
+  +     accountsSha256: '691c1f7b0dade2c2af8da0037c256e8f513ceabc134dd1c1df054a2cb8d077aa',
+  +     attemptPopulated: true,
+  +     attemptReservationAttempted: true,
+  +     authoritySha256: 'c0e1ee9bd26c1ad8dbb33457279c182ecf429ca11293d47fb521eafb7ff53e9d',
+  +     campaignId: 'synthetic-funding',
+  +     canResume: false,
+  +     canSend: false,
+  +     canSign: false,
+  +     caseId: 'sc10-funding-unit',
+  +     chainId: '11155111',
+  +     claimSha256: '9605b3c78cff8cfdf00675001bb07d655a35359d7a8d2c8decb87c2dc307f1b4',
+  +     deployer: '0x5c30606CD43c2E62Dd1a781AdABE23540C85Bf2D',
+  +     deploymentSource: 'e17ef61a8a51518005c38b0808cdc06fe7a68bbf',
+  +     errorCode: 'CASE_OPERATION_FAILED',
+  +     format: 'dao-budget-sc10-case-failure-v1',
+  +     helperSha: '7777777777777777777777777777777777777777',
+  +     journalPopulated: true,
+  +     journalReservationAttempted: true,
+  +     ordinal: 1,
+  +     phase: 'CONFIRMING',
+  +     profileSha256: '3e0ee334fb4b13355460d5d7bf16fbc3a4332c771a7b0d3fa023feb879e7b1c2',
+  +     publicRpcAttempted: true,
+  +     segmentSize: 2,
+  +     signAttempted: true,
+  +     signCapabilityEntered: true,
+  +     signedIdentityPersisted: true,
+  +     signerLoadAttempted: true,
+  +     stage: 'FUNDING',
+  +     submitAttempted: true,
+  +     submitCapabilityEntered: true
+  +   }
+  + }
+  - null
+
+      at TestContext.<anonymous> (file:///tmp/dao-pr88-fix/tests/sc10-latency-measurement.test.mjs:22:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { code: 'CASE_OPERATION_FAILED', evidence: { format: 'dao-budget-sc10-case-failure-v1', caseId: 'sc10-funding-unit', campaignId: 'synthetic-funding', profileSha256: '3e0ee334fb4b13355460d5d7bf16fbc3a4332c771a7b0d3fa023feb879e7b1c2', accountsSha256: '691c1f7b0dade2c2af8da0037c256e8f513ceabc134dd1c1df054a2cb8d077aa', deploymentSource: 'e17ef61a8a51518005c38b0808cdc06fe7a68bbf', helperSha: '7777777777777777777777777777777777777777', deployer: '0x5c30606CD43c2E62Dd1a781AdABE23540C85Bf2D', segmentSize: 2, stage: 'FUNDING', chainId: '11155111', authoritySha256: 'c0e1ee9bd26c1ad8dbb33457279c182ecf429ca11293d47fb521eafb7ff53e9d', ordinal: 1, claimSha256: '9605b3c78cff8cfdf00675001bb07d655a35359d7a8d2c8decb87c2dc307f1b4', phase: 'CONFIRMING', errorCode: 'CASE_OPERATION_FAILED', attemptReservationAttempted: true, attemptPopulated: true, publicRpcAttempted: true, journalReservationAttempted: true, journalPopulated: true, signerLoadAttempted: true, signAttempted: true, signedIdentityPersisted: true, submitAttempted: true, signCapabilityEntered: true, submitCapabilityEntered: true, canSign: false, canSend: false, canResume: false } },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

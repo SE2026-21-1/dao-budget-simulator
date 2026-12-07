@@ -1,5 +1,7 @@
 # SC10 funding continuation — isolated review candidate
 
+**Current PR88 policy delta:** owner-selected target TTL480 is implemented only through versioned profile-v2/funding-authority-v3; legacy TTL300 formats and historical timing analysis below retain their old semantics. Accepted profile/helper/campaign bindings are not migrated. See [authority policy](sc10-authority-policy.md) and [TTL480 evidence](evidence/pr88-ttl480/README.md). Funding remains2/2/2; TIMING_NO_GO.
+
 Owner dung0611 chose B: no real FUNDING until an executable funding continuation is implemented, synthetically tested and appropriately reviewed. This grants candidate development only, not key access, signing, funding, bootstrap or deployment. New follow-up is stacked on exact PR86 `1f504d613c30d3f20fe96364a74251538328354e` to reuse its reviewed retained claims/seals and directly verify the bootstrap consumer, without rewriting PR85/PR86 or importing unrelated ancestry. PR85 remains `ba411afc834f6528a5e927bce3c278b6ef758ea1`; operating checkout/e17 deployment preparation remain unchanged.
 
 ## What is reused and what changes

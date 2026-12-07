@@ -43,6 +43,10 @@ CASE = 'sc10-new-20261205t083534z'
 ACK = 'ACK TIMING AND HOLD'
 READY = 'READY FOR ONE FUNDING SEGMENT'
 STOP = 'STOP: preserve every claim, attempt, journal, seal and transaction identity. No retry, refresh, resend, reset or automatic successor.'
+TARGET_AUTHORITY_TTL_SECONDS = 480
+AUTHORITY_LIFETIMES = {'dao-budget-sc10-funding-segment-authority-v1': 300,
+                       'dao-budget-sc10-funding-segment-authority-v2': 300,
+                       'dao-budget-sc10-funding-segment-authority-v3': 480}
 
 
 class Halt(RuntimeError):
@@ -534,6 +538,19 @@ def require_proof(proof):
 
 def check_packet(packet, proof, minimum, clock=time.time, setup=None):
     authority = packet['authority']
+    lifetime = AUTHORITY_LIFETIMES.get(authority.get('format'))
+    require(lifetime is not None and type(authority.get('maxAgeSeconds')) is int
+            and authority['maxAgeSeconds'] == lifetime, 'Authority version/max-age mismatch')
+    require(isinstance(authority.get('createdAt'), str) and isinstance(authority.get('expiresAt'), str),
+            'Invalid authority time')
+    try:
+        created = epoch(authority['createdAt'])
+        expires = epoch(authority['expiresAt'])
+    except (TypeError, ValueError, OverflowError) as error:
+        raise Halt('Invalid authority time') from error
+    require(expires > created and expires - created == lifetime, 'Authority created/expiry range mismatch')
+    current = clock()
+    require(created <= current < expires, 'Authority expired or created in the future; no refresh')
     if setup is not None:
         require(packet['sixRows'] == setup['sixRows'] and packet['bindings'] == setup['bindings'],
                 'Original scope or complete bindings changed')
@@ -547,8 +564,9 @@ def check_packet(packet, proof, minimum, clock=time.time, setup=None):
     require(packet['rows'] == packet['sixRows'][prefix:boundary], 'Current rows would regrant or skip an original row')
     require(packet['historySha256'] == proof['historySha256'] and packet['prefixProofSha256'] == proof['prefixProofSha256'], 'Fresh proof drift')
     require(authority['fromPrefix'] == packet['fromPrefix'] and authority['toPrefix'] == packet['toPrefix']
-            and authority['expiresAt'] == packet['expiresAt'] and authority['maxAgeSeconds'] == 300, 'Packet/grant mismatch')
-    require(epoch(packet['expiresAt']) - clock() >= minimum, 'Insufficient remaining grant time; no refresh')
+            and authority['createdAt'] == packet['createdAt']
+            and authority['expiresAt'] == packet['expiresAt'], 'Packet/grant mismatch')
+    require(expires - current >= minimum, 'Insufficient remaining grant time; no refresh')
     raw = public_bytes(packet['authorityPath'])
     require(digest(raw) == packet['authoritySha256'] and strict_json(raw) == authority, 'Authority hash/content changed')
 
@@ -565,10 +583,18 @@ def run(mode, dependencies=None):
         d.show({'status': 'TIMING_POLICY_UNAVAILABLE', 'executionAllowed': False})
         require(mode == 'prepare', 'No measured timing proposal: HOLD')
         return 0
-    require(policy.get('format') == 'sc10-funding-222-timing-policy-v1', 'Invalid timing proposal format: HOLD')
+    require(policy.get('format') in ('sc10-funding-222-timing-policy-v1', 'sc10-funding-222-timing-policy-v2'),
+            'Invalid timing proposal format: HOLD')
+    if policy['format'] == 'sc10-funding-222-timing-policy-v2':
+        require(type(policy.get('targetAuthorityTtlSeconds')) is int
+                and policy['targetAuthorityTtlSeconds'] == TARGET_AUTHORITY_TTL_SECONDS
+                and type(policy.get('boundProfileTtlSeconds')) is int
+                and policy['boundProfileTtlSeconds'] == 300, 'Invalid target/bound-profile lifetime contract: HOLD')
+        require(policy.get('status') == 'NO_GO',
+                'TIMING_NO_GO: TTL480 target conflicts with the pinned TTL300 profile; no ACK, grant or private input')
     if policy.get('status') == 'NO_GO':
         d.show({'status': 'TIMING_NO_GO', 'executionAllowed': False,
-                'reason': policy.get('reason', 'Measured 300-second timing budget is not viable; do not reduce margins or floors to force a pass.'),
+                'reason': policy.get('reason', 'Measured timing budget and pinned profile binding do not authorize execution; do not reduce margins or floors to force a pass.'),
                 'fullTimingAndHoldPolicy': policy})
         require(mode == 'prepare', 'TIMING_NO_GO: no ACK, grant or private input is permitted')
         return 0
@@ -592,7 +618,7 @@ def run(mode, dependencies=None):
     proof_path = os.path.join(directory, 'reconcile-before-grant.json')
     proof = d.reconcile(setup, proof_path)      # fixed production store; HUMAN only
     require_proof(proof)
-    require(d.ask('Review is prepared. Type READY FOR ONE FUNDING SEGMENT to start its 300s TTL: ') == READY, 'Owner not ready; no grant created')
+    require(d.ask('Review is prepared. Type READY FOR ONE FUNDING SEGMENT to start its 480s TTL (requires a separately reviewed TTL480 profile binding): ') == READY, 'Owner not ready; no grant created')
     packet = d.public('authority', '--proof', proof_path, '--run-directory', directory)
     check_packet(packet, proof, minimum, setup=setup)
     d.show({'fullExactGrantReview': packet, 'fullTimingAndHoldPolicy': policy,

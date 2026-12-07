@@ -4,6 +4,7 @@ import {resolve,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomUUID,createHash} from 'node:crypto';
 import {performance} from 'node:perf_hooks';
+import {authorityLifetimeSeconds,profileLifetimeSeconds,PROFILE_TTL480,TARGET_AUTHORITY_TTL_SECONDS} from '../../scripts/sc10_authority_policy.mjs';
 // Only the guarded public entrypoint constructs this factory in production.
 // Tests inject owned public fixtures and known-fake transports, never production overrides.
 export function createPublicHelper({installation,cli,engine,createRpc,ENDPOINT,quantity,uint,parsePublicJson,checkSetup}){
@@ -41,15 +42,36 @@ function validateProof(proof,bindings){
  assert.equal(proof.prefixProofSha256,sha(JSON.stringify({...bindings,records:proof.records,initialBalancesWei:proof.initialBalancesWei})));
  assert(proof.proof?.balancesWei); return Math.min(6,(Math.floor(proof.confirmedPrefix/2)+1)*2);
 }
-function buildAuthority(profile,bindings,proof,anchor,now=Date.now()){
+function requireTargetProfile(profile){
+ assert.equal(profile.format,PROFILE_TTL480,'New funding authority requires the separately reviewed TTL480 profile binding');
+ assert.equal(profile.policy.ttlSeconds,TARGET_AUTHORITY_TTL_SECONDS);
+}
+function authorityFields(profile,bindings,proof,anchor,now,format,ttl,sessionId){
  const toPrefix=validateProof(proof,bindings); const {deployer,chainId,...bound}=bindings;
- return {format:'dao-budget-sc10-funding-segment-authority-v1',...bound,owner:profile.owner,sessionId:'human-'+randomUUID(),createdAt:new Date(now).toISOString(),expiresAt:new Date(now+300000).toISOString(),maxAgeSeconds:300,feeCapWei:profile.policy.feeCapWei,fundingOutflowCapWei:profile.fundingOutflowCapWei,totalBudgetWei:profile.totalBudgetWei,anchor,custodyExclusiveUse:'CONFIRMED_BY_OWNER',backup:'CONFIRMED_BY_OWNER',fromPrefix:proof.confirmedPrefix,toPrefix,historySha256:proof.historySha256,prefixProofSha256:proof.prefixProofSha256};
+ return {format,...bound,owner:profile.owner,sessionId,createdAt:new Date(now).toISOString(),expiresAt:new Date(now+ttl*1000).toISOString(),maxAgeSeconds:ttl,feeCapWei:profile.policy.feeCapWei,fundingOutflowCapWei:profile.fundingOutflowCapWei,totalBudgetWei:profile.totalBudgetWei,anchor,custodyExclusiveUse:'CONFIRMED_BY_OWNER',backup:'CONFIRMED_BY_OWNER',fromPrefix:proof.confirmedPrefix,toPrefix,historySha256:proof.historySha256,prefixProofSha256:proof.prefixProofSha256};
+}
+function buildAuthority(profile,bindings,proof,anchor,now=Date.now()){
+ requireTargetProfile(profile);
+ return authorityFields(profile,bindings,proof,anchor,now,'dao-budget-sc10-funding-segment-authority-v3',TARGET_AUTHORITY_TTL_SECONDS,'human-'+randomUUID());
+}
+function validateDeadline(value){
+ const fields=['beforeClaimMs','beforePrivateMs','beforeSignMs','beforeDispatchMs'];
+ assert.deepEqual(Object.keys(value).sort(),['format',...fields].sort());
+ assert.equal(value.format,'dao-budget-sc10-deadline-admission-v1');
+ assert(fields.every((field,index)=>Number.isSafeInteger(value[field])&&value[field]>0&&value[field]<=300000&&(!index||value[field]<=value[fields[index-1]])));
 }
 function validateAuthority(a,profile,bindings,proof,minimum=0,now=Date.now()){
- const expected=buildAuthority(profile,bindings,proof,a.anchor,Date.parse(a.createdAt));
- expected.sessionId=a.sessionId;assert.match(a.sessionId,/^[A-Za-z0-9_-]{1,128}$/);
+ assert(['dao-budget-sc10-funding-segment-authority-v1','dao-budget-sc10-funding-segment-authority-v2','dao-budget-sc10-funding-segment-authority-v3'].includes(a.format));
+ const ttl=authorityLifetimeSeconds(a.format);
+ assert.equal(profileLifetimeSeconds(profile.format),ttl);assert.equal(profile.policy.ttlSeconds,ttl);
+ assert.equal(typeof a.createdAt,'string');assert.equal(typeof a.expiresAt,'string');
+ assert.match(a.sessionId,/^[A-Za-z0-9_-]{1,128}$/);
+ const expected=authorityFields(profile,bindings,proof,a.anchor,Date.parse(a.createdAt),a.format,ttl,a.sessionId);
+ if(a.format==='dao-budget-sc10-funding-segment-authority-v2'||(a.format==='dao-budget-sc10-funding-segment-authority-v3'&&Object.hasOwn(a,'deadlineAdmission'))){
+  validateDeadline(a.deadlineAdmission);expected.deadlineAdmission=a.deadlineAdmission;
+ }
  assert.deepEqual(a,expected);assert(/^\d+$/.test(a.anchor.number));assert.match(a.anchor.hash,/^0x[0-9a-fA-F]{64}$/);
- const remaining=(Date.parse(a.expiresAt)-now)/1000;assert(Number.isFinite(minimum)&&minimum>=0&&minimum<300);assert(now>=Date.parse(a.createdAt)&&remaining>minimum);return remaining;
+ const remaining=(Date.parse(a.expiresAt)-now)/1000;assert(Number.isFinite(minimum)&&minimum>=0&&minimum<300);assert(Number.isFinite(now)&&now>=Date.parse(a.createdAt)&&remaining>minimum);return remaining;
 }
 function readonlyTransport(log=[]){
  const transport=createRpc(ENDPOINT); const allowed=new Set(['eth_chainId','eth_blockNumber','eth_getBlockByNumber','eth_getBlockByHash','eth_getTransactionByHash','eth_getTransactionReceipt','eth_getBalance','eth_getTransactionCount','eth_getCode','eth_getStorageAt','eth_getLogs','eth_call','eth_gasPrice','eth_estimateGas']);
@@ -76,10 +98,11 @@ async function main(argv){
  if(command==='measure')return measure(input,context,result);
  const proofPath=flags['--proof'];assert(resolve(proofPath)===proofPath&&proofPath.startsWith(PUBLIC+'/'));
  const proofBytes=await cli.readPublic(proofPath);const proof=parsePublicJson(proofBytes);validateProof(proof,result.bindings);
- assert(!proof.planningOnly,'PLANNING_PROOF_NOT_AUTHORITY');const rpc=readonlyTransport();
+ assert(!proof.planningOnly,'PLANNING_PROOF_NOT_AUTHORITY');
  if(command==='authority'){
+ requireTargetProfile(context.profile);const rpc=readonlyTransport();
  const directory=flags['--run-directory'];assert(resolve(directory)===directory&&directory.startsWith(PUBLIC+'/'));const s=await lstat(directory);assert(s.isDirectory()&&!s.isSymbolicLink()&&s.uid===process.getuid()&&(s.mode&0o777)===0o700);
- const preflight=await publicGate(context,proof,rpc);const a=buildAuthority(context.profile,result.bindings,proof,preflight.anchor);const bytes=encode(a);const path=join(directory,'authority.json');await cli.outputNew(path,bytes);const p=await packet(a,path,sha(bytes),proofBytes,result,300,preflight);await cli.outputNew(join(directory,'packet.json'),encode(p));return p;
+ const preflight=await publicGate(context,proof,rpc);const a=buildAuthority(context.profile,result.bindings,proof,preflight.anchor);const bytes=encode(a);const path=join(directory,'authority.json');await cli.outputNew(path,bytes);const p=await packet(a,path,sha(bytes),proofBytes,result,TARGET_AUTHORITY_TTL_SECONDS,preflight);await cli.outputNew(join(directory,'packet.json'),encode(p));return p;
  }
  const path=flags['--authority'];assert(resolve(path)===path&&path.startsWith(PUBLIC+'/'));
  const bytes=await cli.readPublic(path);const a=parsePublicJson(bytes);const retained=parsePublicJson(await cli.readPublic(join(resolve(path,'..'),'packet.json')));assert.equal(retained.authoritySha256,sha(bytes));assert.equal(retained.authorityPath,path);assert.deepEqual(retained.authority,a);

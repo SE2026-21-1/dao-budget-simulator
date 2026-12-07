@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createPublicHelper} from './public-core.mjs';
 import {start} from './dao-sc10-funding-222-public.mjs';
-import {mkdtemp,writeFile,readdir,rm} from 'node:fs/promises';
+import {mkdtemp,mkdir,writeFile,readFile,readdir,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {resolve,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -18,17 +18,44 @@ const dependencies={installation,cli,engine:{},ENDPOINT,quantity,uint,parsePubli
  createRpc:()=>async()=>{throw Error('SYNTHETIC_NETWORK_DISABLED');}};
 const {buildAuthority,validateAuthority,validateProof,sha,readonlyTransport,publicGate}=createPublicHelper(dependencies);
 const bindings={caseId:'synthetic',campaignId:'synthetic-222',profileSha256:'1'.repeat(64),accountsSha256:'2'.repeat(64),deploymentSource:'3'.repeat(40),helperSha:'4'.repeat(40),deployer:'0x'+'5'.repeat(40),segmentSize:2,stage:'FUNDING',chainId:'11155111'};
-const profile={owner:'synthetic-owner',policy:{feeCapWei:'500000000'},fundingOutflowCapWei:'3000',totalBudgetWei:'5000'};
+const profile={format:'dao-budget-sc10-case-profile-v2',owner:'synthetic-owner',policy:{feeCapWei:'500000000',ttlSeconds:480},fundingOutflowCapWei:'3000',totalBudgetWei:'5000'};
+const legacyProfile={...profile,format:'dao-budget-sc10-case-profile-v1',policy:{...profile.policy,ttlSeconds:300}};
+const deadlineAdmission={format:'dao-budget-sc10-deadline-admission-v1',beforeClaimMs:240000,beforePrivateMs:210000,beforeSignMs:60000,beforeDispatchMs:30000};
 const now=1800000000000,anchor={number:'42',hash:'0x'+'a'.repeat(64)};
 function proof(prefix=0){const records=Array.from({length:prefix},(_,i)=>({synthetic:i}));const initialBalancesWei={deployer:'5000'};return {status:'PREFIX_K2_REVIEWABLE',confirmedPrefix:prefix,records,initialBalancesWei,prefixProofSha256:sha(JSON.stringify({...bindings,records,initialBalancesWei})),historySha256:'6'.repeat(64),proof:{balancesWei:{deployer:'5000'}},canSign:false,canSend:false,canResume:false};}
-test('exact reviewed schema and original next boundaries, including partial prefix',()=>{for(const prefix of [0,1,2,3,4,5]){const p=proof(prefix),a=buildAuthority(profile,bindings,p,anchor,now);assert.equal(a.toPrefix,Math.min(6,(Math.floor(prefix/2)+1)*2));assert.equal(validateAuthority(a,profile,bindings,p,20,now),300);assert(!Object.hasOwn(a,'deployer'));assert(!Object.hasOwn(a,'chainId'));assert(!Object.hasOwn(a,'authorizationRef'));assert(!Object.hasOwn(a,'sixSignerTrust'));}});
+test('TTL480 producer uses exact reviewed schema and original next boundaries, including partial prefix',()=>{for(const prefix of [0,1,2,3,4,5]){const p=proof(prefix),a=buildAuthority(profile,bindings,p,anchor,now);assert.equal(a.format,'dao-budget-sc10-funding-segment-authority-v3');assert.equal(a.maxAgeSeconds,480);assert.equal(a.createdAt,new Date(now).toISOString());assert.equal(a.expiresAt,new Date(now+480000).toISOString());assert.equal(a.toPrefix,Math.min(6,(Math.floor(prefix/2)+1)*2));assert.equal(validateAuthority(a,profile,bindings,p,20,now),480);assert(!Object.hasOwn(a,'deployer'));assert(!Object.hasOwn(a,'chainId'));assert(!Object.hasOwn(a,'authorizationRef'));assert(!Object.hasOwn(a,'sixSignerTrust'));}});
 test('schema extras, cap, source, history and proof drift fail closed',()=>{const p=proof(),a=buildAuthority(profile,bindings,p,anchor,now);for(const patch of [{authorizationRef:'not-reviewed'},{feeCapWei:'500000001'},{helperSha:'f'.repeat(40)},{historySha256:'7'.repeat(64)},{prefixProofSha256:'8'.repeat(64)},{custodyExclusiveUse:'NO'},{toPrefix:6}])assert.throws(()=>validateAuthority({...a,...patch},profile,bindings,p,0,now));});
-test('expiry, future creation, minimum margin and malformed deadlines fail closed',()=>{const p=proof(),a=buildAuthority(profile,bindings,p,anchor,now);for(const time of [now-1,now+300000,now+301000])assert.throws(()=>validateAuthority(a,profile,bindings,p,0,time));assert.throws(()=>validateAuthority(a,profile,bindings,p,30,now+270000));assert.throws(()=>validateAuthority({...a,expiresAt:'invalid'},profile,bindings,p,0,now));assert.throws(()=>validateAuthority({...a,expiresAt:new Date(now+301000).toISOString()},profile,bindings,p,0,now));});
+test('expiry, future creation, version/max-age and unchanged minimum floors fail closed',()=>{const p=proof(),a=buildAuthority(profile,bindings,p,anchor,now);for(const time of [now-1,now+480000,now+481000])assert.throws(()=>validateAuthority(a,profile,bindings,p,0,time));assert.throws(()=>validateAuthority(a,profile,bindings,p,30,now+450000));assert.throws(()=>validateAuthority(a,profile,bindings,p,300,now));for(const patch of [{expiresAt:'invalid'},{expiresAt:new Date(now+481000).toISOString()},{expiresAt:new Date(now+479000).toISOString()},{expiresAt:a.createdAt},{createdAt:'invalid'},{maxAgeSeconds:300},{maxAgeSeconds:'480'},{format:'dao-budget-sc10-funding-segment-authority-v4'},{format:'dao-budget-sc10-funding-segment-authority-v2'}])assert.throws(()=>validateAuthority({...a,...patch},profile,bindings,p,0,now));});
+test('legacy v1/v2 reads preserve approved bytes, hashes and original 300-second expiry without extension',()=>{
+ const p=proof(),base=buildAuthority(profile,bindings,p,anchor,now);
+ for(const format of ['dao-budget-sc10-funding-segment-authority-v1','dao-budget-sc10-funding-segment-authority-v2']){
+  const a={...base,format,maxAgeSeconds:300,expiresAt:new Date(now+300000).toISOString(),...(format.endsWith('-v2')?{deadlineAdmission}:{})};
+  const bytes=Buffer.from(JSON.stringify(a,null,4)+'\r\n'),hash=sha(bytes),retained=parsePublicJson(bytes);
+  assert.equal(validateAuthority(retained,legacyProfile,bindings,p,0,now+299000),1);
+  assert.equal(sha(bytes),hash);assert.deepEqual(retained,a);
+  for(const time of [now+300000,now+400000])assert.throws(()=>validateAuthority(retained,legacyProfile,bindings,p,0,time));
+  assert.throws(()=>validateAuthority({...retained,maxAgeSeconds:480,expiresAt:base.expiresAt},legacyProfile,bindings,p,0,now));
+  assert.throws(()=>validateAuthority(retained,profile,bindings,p,0,now));
+ }
+ assert.throws(()=>buildAuthority(legacyProfile,bindings,p,anchor,now));
+ assert.throws(()=>buildAuthority({...profile,policy:{...profile.policy,ttlSeconds:300}},bindings,p,anchor,now));
+});
+test('legacy v2 requires strict deadline admission and v3 optional deadlines retain the unchanged threshold contract',()=>{
+ const p=proof(),v3=buildAuthority(profile,bindings,p,anchor,now);
+ const v2={...v3,format:'dao-budget-sc10-funding-segment-authority-v2',maxAgeSeconds:300,expiresAt:new Date(now+300000).toISOString()};
+ assert.throws(()=>validateAuthority(v2,legacyProfile,bindings,p,0,now));
+ for(const [a,approvedProfile]of [[v2,legacyProfile],[v3,profile]]){
+  assert.equal(validateAuthority({...a,deadlineAdmission},approvedProfile,bindings,p,0,now),a.maxAgeSeconds);
+  for(const value of [null,{...deadlineAdmission,beforeClaimMs:480000},{...deadlineAdmission,beforeSignMs:210001},{...deadlineAdmission,beforeDispatchMs:0},{...deadlineAdmission,beforeClaimMs:'240000'},{...deadlineAdmission,extra:true}]){
+   assert.throws(()=>validateAuthority({...a,deadlineAdmission:value},approvedProfile,bindings,p,0,now));
+  }
+ }
+});
 test('proof checksum and binding drift are detected',()=>{const p=proof();validateProof(p,bindings);assert.throws(()=>validateProof({...p,initialBalancesWei:{deployer:'5001'}},bindings));assert.throws(()=>validateProof(p,{...bindings,campaignId:'other'}));assert.throws(()=>validateProof({...p,canSend:true},bindings));assert.notEqual(sha(Buffer.from('authority\n')),sha(Buffer.from('authority\r\n')));});
 test('readonly wrapper refuses broadcast and signing before transport',async()=>{const log=[],rpc=readonlyTransport(log);for(const method of ['eth_sendRawTransaction','eth_sendTransaction','personal_unlockAccount','eth_sign'])await assert.rejects(rpc(method,[]));assert.equal(log.length,0);});
 
 test('producer authority reaches the actual reviewed engine claim boundary with synthetic RPC only, never a signer',async()=>{
- const c=fundingFixture(2),proof=await reconcileFundingCampaign(c.options);
+ const c=fundingFixture(2,'dao-budget-sc10-case-profile-v2'),proof=await reconcileFundingCampaign(c.options);
  assert.equal(proof.status,'PREFIX_K2_REVIEWABLE');
  const authority=buildAuthority(c.profile,c.binding,proof,{number:'10',hash:'0x'+'aa'.repeat(32)},c.saved.now);
  let claims=0;
@@ -73,6 +100,34 @@ test('synthetic duplicate-key public proof is rejected before any authority file
  try{await writeFile(path,'{"status":"BAD","status":"PREFIX_K2_REVIEWABLE"}',{mode:0o600});
   await assert.rejects(main(['authority','--proof',path,'--run-directory',directory]),{code:'DUPLICATE_PUBLIC_JSON_KEY'});
   assert.deepEqual(await readdir(directory),['proof.json']);
+ }finally{await rm(directory,{recursive:true});}
+});
+
+test('legacy bound profile blocks new grant before public preflight or transport creation',async()=>{
+ const directory=await mkdtemp(join(tmpdir(),'sc10-synthetic-legacy-profile-')),path=directory+'/proof.json';
+ let transports=0;
+ const {main}=createPublicHelper({...dependencies,installation:{...installation,publicRoot:directory},
+  createRpc:()=>{transports++;throw Error('MUST_NOT_CREATE_TRANSPORT');},
+  checkSetup:async()=>({input:{},context:{profile:legacyProfile},result:{bindings}})});
+ try{await writeFile(path,encode(proof()),{mode:0o600});
+  await assert.rejects(main(['authority','--proof',path,'--run-directory',directory]),/separately reviewed TTL480 profile binding/);
+  assert.equal(transports,0);assert.deepEqual(await readdir(directory),['proof.json']);
+ }finally{await rm(directory,{recursive:true});}
+});
+
+test('public new grant writes only TTL480 v3 and offline verification retains its exact approved bytes',async()=>{
+ const directory=await mkdtemp(join(tmpdir(),'sc10-synthetic-ttl480-')),path=directory+'/proof.json',run=directory+'/run';
+ const c=fundingFixture(2,'dao-budget-sc10-case-profile-v2'),p=await reconcileFundingCampaign(c.options);
+ const {main}=createPublicHelper({...dependencies,installation:{...installation,publicRoot:directory},createRpc:()=>c.options.rpc,
+  checkSetup:async()=>({input:c.options,context:{profile:c.profile,accounts:c.accounts},result:{bindings:c.binding,sixRows:c.profile.funding}})});
+ try{await mkdir(run,{mode:0o700});await writeFile(path,encode(p),{mode:0o600});
+  const packet=await main(['authority','--proof',path,'--run-directory',run]),bytes=await readFile(packet.authorityPath);
+  assert.equal(packet.authority.format,'dao-budget-sc10-funding-segment-authority-v3');assert.equal(packet.authority.maxAgeSeconds,480);
+  assert.equal(Date.parse(packet.expiresAt)-Date.parse(packet.createdAt),480000);assert.equal(packet.remainingSeconds,480);
+  const calls=c.saved.rpc.length,verified=await main(['verify','--authority',packet.authorityPath,'--proof',path,'--minimum-seconds','0']);
+  assert.equal(verified.authoritySha256,sha(bytes));assert.deepEqual(verified.authority,packet.authority);
+  assert.equal(verified.expiresAt,packet.expiresAt);assert.deepEqual(await readFile(packet.authorityPath),bytes);
+  assert.equal(c.saved.rpc.length,calls);assert.equal(c.saved.loads,0);assert.equal(c.saved.signs,0);assert.equal(c.saved.sends,0);
  }finally{await rm(directory,{recursive:true});}
 });
 

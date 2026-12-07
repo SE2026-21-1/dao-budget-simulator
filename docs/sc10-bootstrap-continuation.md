@@ -1,5 +1,7 @@
 # SC10 bounded bootstrap continuation — review candidate
 
+**Current PR88 policy delta:** owner-selected target TTL480 is implemented through profile-v2/bootstrap-authority-v2 (whole-stage case-authority-v2). Legacy TTL300 formats and historical timing analysis below remain unchanged. No accepted profile/helper/campaign or funding prerequisite is migrated;5/5/5/2 remains separately unproven. See [authority policy](sc10-authority-policy.md) and [TTL480 evidence](evidence/pr88-ttl480/README.md). TIMING_NO_GO remains.
+
 Base PR85 HEAD `70e61db62ea616657dda5e55dddbabe5f9757ace`; deployment source remains `e17ef61a8a51518005c38b0808cdc06fe7a68bbf`. This follow-up is development/synthetic-test authority only. Owner has not selected a real execution schedule or granted signing/funding/bootstrap authority. TV1 review6203761035 was COMMENTED/CONDITIONAL for the unchanged review-only boundary, not operational approval; do not request review again for that unchanged scope. TV2 planning7432416538 remains conditional, not new-case accounting/execution acceptance.
 
 Case `sc10-new-20261205t083534z`, original immutable profile/map/basis/30operation population stay unchanged. Accounts digest `9a4fa2624c20d2ff8213428e59a93020dd3ef26e2a1bfb87ace3401d2f2f24ac`. Old historical case remains NOT_ELIGIBLE/HOLD; all its guards, artifacts, authority, cap and UNKNOWN exposure remain untouched. No old money/exposure credit.

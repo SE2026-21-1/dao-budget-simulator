@@ -93,17 +93,20 @@ class FakeDependencies:
         if args[0] == 'authority':
             assert self.events.count('authority') == 1
             assert args[1:] == ('--proof', str(self.directory / 'reconcile-before-grant.json'), '--run-directory', str(self.directory))
-            expiry = iso(time.time() + 299)
+            created = iso(int(time.time()) - 1)
+            expiry = iso(c.epoch(created) + 480)
             prefix = self.proof['confirmedPrefix']
             boundary = min(6, (prefix // 2 + 1) * 2)
             authority = {k: v for k, v in self.setup['bindings'].items() if k != 'chainId'}
-            authority.update({'fromPrefix': prefix, 'toPrefix': boundary, 'expiresAt': expiry, 'maxAgeSeconds': 300,
+            authority.update({'format': 'dao-budget-sc10-funding-segment-authority-v3',
+                              'fromPrefix': prefix, 'toPrefix': boundary, 'createdAt': created,
+                              'expiresAt': expiry, 'maxAgeSeconds': 480,
                               'synthetic': 'KNOWN FAKE DATA NOT A REVIEWED GRANT'})
             raw = c.encoded(authority)
             path = self.directory / 'fake-authority.json'
             c.durable_new(str(path), raw)
             self.packet = {'authorityPath': str(path), 'authoritySha256': c.digest(raw),
-                'authority': authority, 'expiresAt': expiry, 'fromPrefix': prefix, 'toPrefix': boundary,
+                'authority': authority, 'createdAt': created, 'expiresAt': expiry, 'fromPrefix': prefix, 'toPrefix': boundary,
                 'historySha256': self.proof['historySha256'], 'prefixProofSha256': self.proof['prefixProofSha256'],
                 'rows': self.setup['sixRows'][prefix:boundary], 'sixRows': self.setup['sixRows'],
                 'bindings': self.setup['bindings']}
@@ -185,6 +188,33 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(self.d.shown[-1]['status'], 'TIMING_NO_GO')
         self.assertFalse(self.d.shown[-1]['executionAllowed'])
 
+    def test_ttl480_target_with_pinned_ttl300_profile_is_no_go_before_any_ack(self):
+        policy = c.public_json(self.d.policy_path)
+        policy.update({'format': 'sc10-funding-222-timing-policy-v2', 'status': 'NO_GO',
+                       'targetAuthorityTtlSeconds': 480, 'boundProfileTtlSeconds': 300,
+                       'reason': 'KNOWN FAKE TTL480 target conflicts with pinned legacy profile'})
+        pathlib.Path(self.d.policy_path).write_bytes(c.encoded(policy))
+        self.assertEqual(c.run('prepare', self.d), 0)
+        self.assertEqual(self.d.shown[-1]['status'], 'TIMING_NO_GO')
+        self.assertEqual(self.d.shown[-1]['fullTimingAndHoldPolicy'], policy)
+        with self.assertRaisesRegex(c.Halt, 'TIMING_NO_GO'):
+            c.run('human', self.d)
+        self.assertEqual(self.d.events, ['check', 'check'])
+        self.assertFalse(hasattr(self.d, 'directory'))
+
+    def test_conflicting_v2_policy_cannot_enable_execution_or_repin_profile_ttl(self):
+        original = c.public_json(self.d.policy_path)
+        for patch in ({'status': 'OWNER_REVIEW_REQUIRED'}, {'targetAuthorityTtlSeconds': 300},
+                      {'boundProfileTtlSeconds': 480}, {'targetAuthorityTtlSeconds': '480'}):
+            with self.subTest(patch=patch):
+                policy = {**original, 'format': 'sc10-funding-222-timing-policy-v2', 'status': 'NO_GO',
+                          'targetAuthorityTtlSeconds': 480, 'boundProfileTtlSeconds': 300, **patch}
+                pathlib.Path(self.d.policy_path).write_bytes(c.encoded(policy))
+                with self.assertRaises(c.Halt):
+                    c.run('human', self.d)
+        self.assertTrue(all(event == 'check' for event in self.d.events))
+        self.assertFalse(hasattr(self.d, 'directory'))
+
     def test_future_local_config_is_funding_only_and_never_opens_store(self):
         private_root = str(pathlib.Path(self.temp.name) / 'fake-private-configs')
         keystore = str(pathlib.Path(self.temp.name) / 'NEW-KNOWN-FAKE-keystore.json')
@@ -241,6 +271,67 @@ class PipelineTests(unittest.TestCase):
         packet['rows'] = self.d.setup['sixRows'][:2]
         with self.assertRaises(c.Halt):
             c.check_packet(packet, self.d.proof, 240)
+
+    def test_packet_rejects_version_max_age_future_and_expiry_range_even_with_matching_raw_hash(self):
+        self.d.new_run()
+        packet = self.d.public('authority', '--proof', str(self.d.directory / 'reconcile-before-grant.json'),
+                               '--run-directory', str(self.d.directory))
+        created = c.epoch(packet['createdAt'])
+        for patch in ({'format': 'dao-budget-sc10-funding-segment-authority-v4'},
+                      {'format': 'dao-budget-sc10-funding-segment-authority-v2'},
+                      {'maxAgeSeconds': 300}, {'maxAgeSeconds': '480'},
+                      {'createdAt': iso(created + 2), 'expiresAt': iso(created + 482)},
+                      {'expiresAt': iso(created)}, {'expiresAt': iso(created - 1)},
+                      {'expiresAt': iso(created + 481)}, {'expiresAt': iso(created + 479)},
+                      {'createdAt': 'invalid'}, {'expiresAt': 'invalid'},
+                      {'createdAt': None}, {'expiresAt': 480}):
+            with self.subTest(patch=patch):
+                candidate = copy.deepcopy(packet)
+                candidate['authority'].update(patch)
+                for field in ('createdAt', 'expiresAt'):
+                    candidate[field] = candidate['authority'][field]
+                raw = c.encoded(candidate['authority'])
+                pathlib.Path(candidate['authorityPath']).write_bytes(raw)
+                candidate['authoritySha256'] = c.digest(raw)
+                with self.assertRaises(c.Halt):
+                    c.check_packet(candidate, self.d.proof, 0, clock=lambda: created + 1,
+                                   setup=self.d.setup)
+
+    def test_packet_rejects_envelope_timestamp_drift_independently_of_authority_hash(self):
+        self.d.new_run()
+        packet = self.d.public('authority', '--proof', str(self.d.directory / 'reconcile-before-grant.json'),
+                               '--run-directory', str(self.d.directory))
+        for field in ('createdAt', 'expiresAt'):
+            with self.subTest(field=field):
+                candidate = copy.deepcopy(packet)
+                candidate[field] = iso(c.epoch(candidate[field]) + 1)
+                with self.assertRaisesRegex(c.Halt, 'Packet/grant mismatch'):
+                    c.check_packet(candidate, self.d.proof, 0)
+
+    def test_legacy_packet_read_keeps_original_expiry_and_bytes_without_extension(self):
+        self.d.new_run()
+        packet = self.d.public('authority', '--proof', str(self.d.directory / 'reconcile-before-grant.json'),
+                               '--run-directory', str(self.d.directory))
+        created = c.epoch(packet['createdAt'])
+        for version in (1, 2):
+            with self.subTest(version=version):
+                candidate = copy.deepcopy(packet)
+                candidate['authority'].update({'format': f'dao-budget-sc10-funding-segment-authority-v{version}',
+                                               'maxAgeSeconds': 300, 'expiresAt': iso(created + 300)})
+                if version == 2:
+                    candidate['authority']['deadlineAdmission'] = {
+                        'format': 'dao-budget-sc10-deadline-admission-v1', 'beforeClaimMs': 240000,
+                        'beforePrivateMs': 210000, 'beforeSignMs': 60000, 'beforeDispatchMs': 30000}
+                candidate['expiresAt'] = candidate['authority']['expiresAt']
+                raw = json.dumps(candidate['authority'], indent=4).encode() + b'\r\n'
+                pathlib.Path(candidate['authorityPath']).write_bytes(raw)
+                candidate['authoritySha256'] = c.digest(raw)
+                c.check_packet(candidate, self.d.proof, 0, clock=lambda: created + 299, setup=self.d.setup)
+                self.assertEqual(pathlib.Path(candidate['authorityPath']).read_bytes(), raw)
+                self.assertEqual(candidate['expiresAt'], iso(created + 300))
+                for offset in (300, 400):
+                    with self.assertRaises(c.Halt):
+                        c.check_packet(candidate, self.d.proof, 0, clock=lambda: created + offset)
 
     def test_failed_engine_has_no_retry_refresh_or_auto_suffix(self):
         self.d.exit_code = 1

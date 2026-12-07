@@ -6,12 +6,15 @@ on:
     paths:
       - 'scripts/sc10_independent_reads.mjs'
       - 'scripts/sc10_measure_funding_latency.mjs'
+      - 'scripts/sc10_measure_fake_overhead.mjs'
       - 'scripts/sc10_case_execution.mjs'
       - 'tests/sc10-*latency*.test.mjs'
       - 'tests/sc10-independent-reads.test.mjs'
       - 'tests/sc10-address-observation-order.test.mjs'
       - 'tests/sc10-prefix-proof-scheduling.test.mjs'
       - 'tests/sc10-deadline-admission.test.mjs'
+      - 'tests/sc10-fake-overhead.test.mjs'
+      - 'docs/evidence/pr88-overhead-adjudication/**'
       - 'handoff/sc10-funding-222/**'
       - '.github/workflows/sc10-funding-latency.yml'
 permissions:
@@ -40,8 +43,10 @@ jobs:
           node --check scripts/sc10_independent_reads.mjs
           node --check scripts/sc10_case_execution.mjs
           node --check scripts/sc10_measure_funding_latency.mjs
+          node --check scripts/sc10_measure_fake_overhead.mjs
           node --check handoff/sc10-funding-222/dao-sc10-funding-222-public.mjs
           node --check handoff/sc10-funding-222/public-core.mjs
           node --test tests/sc10-independent-reads.test.mjs tests/sc10-address-observation-order.test.mjs tests/sc10-funding-read-latency.test.mjs tests/sc10-prefix-proof-scheduling.test.mjs tests/sc10-deadline-admission.test.mjs tests/sc10-latency-measurement.test.mjs handoff/sc10-funding-222/dao-sc10-funding-222-public.test.mjs
+          node --test tests/sc10-fake-overhead.test.mjs docs/evidence/pr88-overhead-adjudication/cost-table.test.mjs
           python3 -I -W error::ResourceWarning handoff/sc10-funding-222/dao-sc10-funding-222-human.test.py
           python3 -I -W error::ResourceWarning handoff/sc10-funding-222/installation.test.py

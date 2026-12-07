@@ -1,0 +1,491 @@
+{
+  "format": "pr88-ttl480-retained-timing-v1",
+  "status": "TIMING_NO_GO",
+  "targetAuthorityTtlSeconds": 480,
+  "sourceTraceHashes": {
+    "scripts/sc10_case_execution.mjs": {
+      "baseline": "438db9abb2ef259feaa09a5c38699e0fcde69b38a5d0d8f7fdfde3517ac20319",
+      "candidate": "0768a6fbef1c7f7cdc778c957551840e097f7c844607d0adacd4a7fa2935277a"
+    },
+    "scripts/sc10_measure_funding_latency.mjs": {
+      "baseline": "f2c3917c19c59bc8628b54dae947ffc7325c4e79734c690ade5de7c76223800d",
+      "candidate": "f2c3917c19c59bc8628b54dae947ffc7325c4e79734c690ade5de7c76223800d"
+    },
+    "scripts/sc10_independent_reads.mjs": {
+      "baseline": "4aea6d9d8e1d4f7ad9c8cabd45982714da97b2739d8209e54e0893055a4f6842",
+      "candidate": "4aea6d9d8e1d4f7ad9c8cabd45982714da97b2739d8209e54e0893055a4f6842"
+    },
+    "tests/helpers/sc10-funding-synthetic.mjs": {
+      "baseline": "68d82db22db0cf57e12363a63e9068c5c4100480de16b678d511f57f99f02bd0",
+      "candidate": "68d82db22db0cf57e12363a63e9068c5c4100480de16b678d511f57f99f02bd0"
+    }
+  },
+  "retainedInputs": {
+    "docs/evidence/pr88-proof-deadlines/comparison.json": "f920032ad57a671733d0b783df2181f0d8ea1a93fbf84802357422db3573453c",
+    "docs/evidence/pr88-overhead-adjudication/cost-table.mjs": "2e7ac599905660242c874c88786034c6f53909af258c7790173e0dc556110c86"
+  },
+  "classifications": {
+    "measured": "Prior public per-call latency samples and earlier local fake component samples only; no new measurements in this calculator.",
+    "modeled": "Retained dependency waves at fixed per-call latency; bootstrap chain waits only. No candidate campaign rerun.",
+    "assumptions": {
+      "blockSeconds": 12,
+      "descendants": 2,
+      "humanSeconds": 30,
+      "privateSignFsyncSeconds": 20,
+      "safetySeconds": 30,
+      "pollingSeconds": 8
+    },
+    "missing": [
+      "operator-host HUMAN/FD3/full loader overhead",
+      "production-store persistence bounds",
+      "actual segmented bootstrap proof and unrelated-history growth",
+      "operational deadline thresholds and binding/cutover disposition"
+    ]
+  },
+  "funding": [
+    {
+      "boundary": "0→2",
+      "classification": "RETAINED_ENGINE_MODEL_REPROJECTED_NOT_NEW_TTL_PASS",
+      "phaseSeconds": {
+        "preclaim": 14.825,
+        "claimToLoadMarker": 9.758,
+        "loadMarkerToFirstSign": 30.4,
+        "firstSignToFirstSend": 21.018,
+        "firstSendToSecondSignExcludingInjectedWait": 23.457,
+        "secondSignToLastSend": 22.894
+      },
+      "dependencyWaves": 652,
+      "readsThroughLastDispatch": 1497,
+      "actualHumanPrivateSeconds": null,
+      "targetHostEquivalence": "UNCONFIRMED",
+      "scenarios": [
+        {
+          "inclusionBlocks": 1,
+          "lastDispatchSeconds": 158.352,
+          "withProposedAllowancesSeconds": 246.352,
+          "residualAtTtl300Seconds": 53.648,
+          "residualAtTtl480Seconds": 233.648,
+          "classification": "MODEL_NOT_END_TO_END_BOUND_OR_OPERATIONAL_PASS"
+        },
+        {
+          "inclusionBlocks": 2,
+          "lastDispatchSeconds": 170.352,
+          "withProposedAllowancesSeconds": 258.352,
+          "residualAtTtl300Seconds": 41.648,
+          "residualAtTtl480Seconds": 221.648,
+          "classification": "MODEL_NOT_END_TO_END_BOUND_OR_OPERATIONAL_PASS"
+        },
+        {
+          "inclusionBlocks": 3,
+          "lastDispatchSeconds": 182.352,
+          "withProposedAllowancesSeconds": 270.352,
+          "residualAtTtl300Seconds": 29.648,
+          "residualAtTtl480Seconds": 209.648,
+          "classification": "MODEL_NOT_END_TO_END_BOUND_OR_OPERATIONAL_PASS"
+        }
+      ],
+      "latencySensitivity": [
+        {
+          "latencyMs": 106.47999535544213,
+          "lastDispatchPlusAllowancesSeconds": 217.425,
+          "residualAtTtl480Seconds": 262.575,
+          "classification": "PER_CALL_SCENARIO_NOT_END_TO_END_PERCENTILE"
+        },
+        {
+          "latencyMs": 187.65634399999544,
+          "lastDispatchPlusAllowancesSeconds": 270.352,
+          "residualAtTtl480Seconds": 209.648,
+          "classification": "PER_CALL_SCENARIO_NOT_END_TO_END_PERCENTILE"
+        },
+        {
+          "latencyMs": 143.99,
+          "lastDispatchPlusAllowancesSeconds": 241.881,
+          "residualAtTtl480Seconds": 238.119,
+          "classification": "PER_CALL_SCENARIO_NOT_END_TO_END_PERCENTILE"
+        }
+      ]
+    },
+    {
+      "boundary": "2→4",
+      "classification": "RETAINED_ENGINE_MODEL_REPROJECTED_NOT_NEW_TTL_PASS",
+      "phaseSeconds": {
+        "preclaim": 13.136,
+        "claimToLoadMarker": 13.887,
+        "loadMarkerToFirstSign": 42.786,
+        "firstSignToFirstSend": 29.274,
+        "firstSendToSecondSignExcludingInjectedWait": 29.837,
+        "secondSignToLastSend": 29.274
+      },
+      "dependencyWaves": 843,
+      "readsThroughLastDispatch": 1709,
+      "actualHumanPrivateSeconds": null,
+      "targetHostEquivalence": "UNCONFIRMED",
+      "scenarios": [
+        {
+          "inclusionBlocks": 1,
+          "lastDispatchSeconds": 194.194,
+          "withProposedAllowancesSeconds": 282.194,
+          "residualAtTtl300Seconds": 17.806,
+          "residualAtTtl480Seconds": 197.806,
+          "classification": "MODEL_NOT_END_TO_END_BOUND_OR_OPERATIONAL_PASS"
+        },
+        {
+          "inclusionBlocks": 2,
+          "lastDispatchSeconds": 206.194,
+          "withProposedAllowancesSeconds": 294.194,
+          "residualAtTtl300Seconds": 5.806,
+          "residualAtTtl480Seconds": 185.806,
+          "classification": "MODEL_NOT_END_TO_END_BOUND_OR_OPERATIONAL_PASS"
+        },
+        {
+          "inclusionBlocks": 3,
+          "lastDispatchSeconds": 218.194,
+          "withProposedAllowancesSeconds": 306.194,
+          "residualAtTtl300Seconds": -6.194,
+          "residualAtTtl480Seconds": 173.806,
+          "classification": "MODEL_NOT_END_TO_END_BOUND_OR_OPERATIONAL_PASS"
+        }
+      ],
+      "latencySensitivity": [
+        {
+          "latencyMs": 106.47999535544213,
+          "lastDispatchPlusAllowancesSeconds": 237.763,
+          "residualAtTtl480Seconds": 242.237,
+          "classification": "PER_CALL_SCENARIO_NOT_END_TO_END_PERCENTILE"
+        },
+        {
+          "latencyMs": 187.65634399999544,
+          "lastDispatchPlusAllowancesSeconds": 306.194,
+          "residualAtTtl480Seconds": 173.806,
+          "classification": "PER_CALL_SCENARIO_NOT_END_TO_END_PERCENTILE"
+        },
+        {
+          "latencyMs": 143.99,
+          "lastDispatchPlusAllowancesSeconds": 269.384,
+          "residualAtTtl480Seconds": 210.616,
+          "classification": "PER_CALL_SCENARIO_NOT_END_TO_END_PERCENTILE"
+        }
+      ]
+    },
+    {
+      "boundary": "4→6",
+      "classification": "RETAINED_ENGINE_MODEL_REPROJECTED_NOT_NEW_TTL_PASS",
+      "phaseSeconds": {
+        "preclaim": 16.514,
+        "claimToLoadMarker": 17.264,
+        "loadMarkerToFirstSign": 52.919,
+        "firstSignToFirstSend": 36.03,
+        "firstSendToSecondSignExcludingInjectedWait": 38.47,
+        "secondSignToLastSend": 37.907
+      },
+      "dependencyWaves": 1061,
+      "readsThroughLastDispatch": 2017,
+      "actualHumanPrivateSeconds": null,
+      "targetHostEquivalence": "UNCONFIRMED",
+      "scenarios": [
+        {
+          "inclusionBlocks": 1,
+          "lastDispatchSeconds": 235.103,
+          "withProposedAllowancesSeconds": 323.103,
+          "residualAtTtl300Seconds": -23.103,
+          "residualAtTtl480Seconds": 156.897,
+          "classification": "MODEL_NOT_END_TO_END_BOUND_OR_OPERATIONAL_PASS"
+        },
+        {
+          "inclusionBlocks": 2,
+          "lastDispatchSeconds": 247.103,
+          "withProposedAllowancesSeconds": 335.103,
+          "residualAtTtl300Seconds": -35.103,
+          "residualAtTtl480Seconds": 144.897,
+          "classification": "MODEL_NOT_END_TO_END_BOUND_OR_OPERATIONAL_PASS"
+        },
+        {
+          "inclusionBlocks": 3,
+          "lastDispatchSeconds": 259.103,
+          "withProposedAllowancesSeconds": 347.103,
+          "residualAtTtl300Seconds": -47.103,
+          "residualAtTtl480Seconds": 132.897,
+          "classification": "MODEL_NOT_END_TO_END_BOUND_OR_OPERATIONAL_PASS"
+        }
+      ],
+      "latencySensitivity": [
+        {
+          "latencyMs": 106.47999535544213,
+          "lastDispatchPlusAllowancesSeconds": 260.975,
+          "residualAtTtl480Seconds": 219.025,
+          "classification": "PER_CALL_SCENARIO_NOT_END_TO_END_PERCENTILE"
+        },
+        {
+          "latencyMs": 187.65634399999544,
+          "lastDispatchPlusAllowancesSeconds": 347.103,
+          "residualAtTtl480Seconds": 132.897,
+          "classification": "PER_CALL_SCENARIO_NOT_END_TO_END_PERCENTILE"
+        },
+        {
+          "latencyMs": 143.99,
+          "lastDispatchPlusAllowancesSeconds": 300.773,
+          "residualAtTtl480Seconds": 179.227,
+          "classification": "PER_CALL_SCENARIO_NOT_END_TO_END_PERCENTILE"
+        }
+      ]
+    }
+  ],
+  "bootstrap": [
+    {
+      "boundary": "0→5",
+      "actualBoundarySeconds": null,
+      "actualProofSeconds": null,
+      "classification": "CHAIN_ONLY_ASSUMPTION_NOT_BOOTSTRAP_TRACE_OR_READY",
+      "adapterAtStart": {
+        "prefix": 0,
+        "pinnedStateOnePass": 5,
+        "pinnedStateTwoPasses": 10,
+        "historyCalls": 0,
+        "adapterCallsExcludingSourceGates": 135,
+        "sourceRolePasses": 0,
+        "actualBoundarySeconds": null,
+        "classification": "SOURCE_COUNT_FORMULA_NOT_WALL_MEASUREMENT"
+      },
+      "adapterAtEnd": {
+        "prefix": 5,
+        "pinnedStateOnePass": 197,
+        "pinnedStateTwoPasses": 394,
+        "historyCalls": 0,
+        "adapterCallsExcludingSourceGates": 539,
+        "sourceRolePasses": 0,
+        "actualBoundarySeconds": null,
+        "classification": "SOURCE_COUNT_FORMULA_NOT_WALL_MEASUREMENT"
+      },
+      "scenarios": [
+        {
+          "rows": 5,
+          "inclusionBlocks": 1,
+          "lastDispatchSeconds": 144,
+          "completionK2Seconds": 180,
+          "proofHumanPrivateSeconds": 298,
+          "proofResidualSeconds": 248,
+          "classification": "UNRESOLVED_NOT_A_PASS",
+          "withProposedAllowancesExcludingProofSeconds": 232,
+          "residualProofAtTtl300Seconds": 68,
+          "residualProofAtTtl480Seconds": 248
+        },
+        {
+          "rows": 5,
+          "inclusionBlocks": 2,
+          "lastDispatchSeconds": 192,
+          "completionK2Seconds": 240,
+          "proofHumanPrivateSeconds": 250,
+          "proofResidualSeconds": 200,
+          "classification": "UNRESOLVED_NOT_A_PASS",
+          "withProposedAllowancesExcludingProofSeconds": 280,
+          "residualProofAtTtl300Seconds": 20,
+          "residualProofAtTtl480Seconds": 200
+        },
+        {
+          "rows": 5,
+          "inclusionBlocks": 3,
+          "lastDispatchSeconds": 240,
+          "completionK2Seconds": 300,
+          "proofHumanPrivateSeconds": 202,
+          "proofResidualSeconds": 152,
+          "classification": "UNRESOLVED_NOT_A_PASS",
+          "withProposedAllowancesExcludingProofSeconds": 328,
+          "residualProofAtTtl300Seconds": -28,
+          "residualProofAtTtl480Seconds": 152
+        }
+      ]
+    },
+    {
+      "boundary": "5→10",
+      "actualBoundarySeconds": null,
+      "actualProofSeconds": null,
+      "classification": "CHAIN_ONLY_ASSUMPTION_NOT_BOOTSTRAP_TRACE_OR_READY",
+      "adapterAtStart": {
+        "prefix": 5,
+        "pinnedStateOnePass": 197,
+        "pinnedStateTwoPasses": 394,
+        "historyCalls": 0,
+        "adapterCallsExcludingSourceGates": 539,
+        "sourceRolePasses": 0,
+        "actualBoundarySeconds": null,
+        "classification": "SOURCE_COUNT_FORMULA_NOT_WALL_MEASUREMENT"
+      },
+      "adapterAtEnd": {
+        "prefix": 10,
+        "pinnedStateOnePass": 197,
+        "pinnedStateTwoPasses": 394,
+        "historyCalls": 0,
+        "adapterCallsExcludingSourceGates": 559,
+        "sourceRolePasses": 2,
+        "actualBoundarySeconds": null,
+        "classification": "SOURCE_COUNT_FORMULA_NOT_WALL_MEASUREMENT"
+      },
+      "scenarios": [
+        {
+          "rows": 5,
+          "inclusionBlocks": 1,
+          "lastDispatchSeconds": 144,
+          "completionK2Seconds": 180,
+          "proofHumanPrivateSeconds": 298,
+          "proofResidualSeconds": 248,
+          "classification": "UNRESOLVED_NOT_A_PASS",
+          "withProposedAllowancesExcludingProofSeconds": 232,
+          "residualProofAtTtl300Seconds": 68,
+          "residualProofAtTtl480Seconds": 248
+        },
+        {
+          "rows": 5,
+          "inclusionBlocks": 2,
+          "lastDispatchSeconds": 192,
+          "completionK2Seconds": 240,
+          "proofHumanPrivateSeconds": 250,
+          "proofResidualSeconds": 200,
+          "classification": "UNRESOLVED_NOT_A_PASS",
+          "withProposedAllowancesExcludingProofSeconds": 280,
+          "residualProofAtTtl300Seconds": 20,
+          "residualProofAtTtl480Seconds": 200
+        },
+        {
+          "rows": 5,
+          "inclusionBlocks": 3,
+          "lastDispatchSeconds": 240,
+          "completionK2Seconds": 300,
+          "proofHumanPrivateSeconds": 202,
+          "proofResidualSeconds": 152,
+          "classification": "UNRESOLVED_NOT_A_PASS",
+          "withProposedAllowancesExcludingProofSeconds": 328,
+          "residualProofAtTtl300Seconds": -28,
+          "residualProofAtTtl480Seconds": 152
+        }
+      ]
+    },
+    {
+      "boundary": "10→15",
+      "actualBoundarySeconds": null,
+      "actualProofSeconds": null,
+      "classification": "CHAIN_ONLY_ASSUMPTION_NOT_BOOTSTRAP_TRACE_OR_READY",
+      "adapterAtStart": {
+        "prefix": 10,
+        "pinnedStateOnePass": 197,
+        "pinnedStateTwoPasses": 394,
+        "historyCalls": 0,
+        "adapterCallsExcludingSourceGates": 559,
+        "sourceRolePasses": 2,
+        "actualBoundarySeconds": null,
+        "classification": "SOURCE_COUNT_FORMULA_NOT_WALL_MEASUREMENT"
+      },
+      "adapterAtEnd": {
+        "prefix": 15,
+        "pinnedStateOnePass": 197,
+        "pinnedStateTwoPasses": 394,
+        "historyCalls": 0,
+        "adapterCallsExcludingSourceGates": 579,
+        "sourceRolePasses": 4,
+        "actualBoundarySeconds": null,
+        "classification": "SOURCE_COUNT_FORMULA_NOT_WALL_MEASUREMENT"
+      },
+      "scenarios": [
+        {
+          "rows": 5,
+          "inclusionBlocks": 1,
+          "lastDispatchSeconds": 144,
+          "completionK2Seconds": 180,
+          "proofHumanPrivateSeconds": 298,
+          "proofResidualSeconds": 248,
+          "classification": "UNRESOLVED_NOT_A_PASS",
+          "withProposedAllowancesExcludingProofSeconds": 232,
+          "residualProofAtTtl300Seconds": 68,
+          "residualProofAtTtl480Seconds": 248
+        },
+        {
+          "rows": 5,
+          "inclusionBlocks": 2,
+          "lastDispatchSeconds": 192,
+          "completionK2Seconds": 240,
+          "proofHumanPrivateSeconds": 250,
+          "proofResidualSeconds": 200,
+          "classification": "UNRESOLVED_NOT_A_PASS",
+          "withProposedAllowancesExcludingProofSeconds": 280,
+          "residualProofAtTtl300Seconds": 20,
+          "residualProofAtTtl480Seconds": 200
+        },
+        {
+          "rows": 5,
+          "inclusionBlocks": 3,
+          "lastDispatchSeconds": 240,
+          "completionK2Seconds": 300,
+          "proofHumanPrivateSeconds": 202,
+          "proofResidualSeconds": 152,
+          "classification": "UNRESOLVED_NOT_A_PASS",
+          "withProposedAllowancesExcludingProofSeconds": 328,
+          "residualProofAtTtl300Seconds": -28,
+          "residualProofAtTtl480Seconds": 152
+        }
+      ]
+    },
+    {
+      "boundary": "15→17",
+      "actualBoundarySeconds": null,
+      "actualProofSeconds": null,
+      "classification": "CHAIN_ONLY_ASSUMPTION_NOT_BOOTSTRAP_TRACE_OR_READY",
+      "adapterAtStart": {
+        "prefix": 15,
+        "pinnedStateOnePass": 197,
+        "pinnedStateTwoPasses": 394,
+        "historyCalls": 0,
+        "adapterCallsExcludingSourceGates": 579,
+        "sourceRolePasses": 4,
+        "actualBoundarySeconds": null,
+        "classification": "SOURCE_COUNT_FORMULA_NOT_WALL_MEASUREMENT"
+      },
+      "adapterAtEnd": {
+        "prefix": 17,
+        "pinnedStateOnePass": 197,
+        "pinnedStateTwoPasses": 394,
+        "historyCalls": 0,
+        "adapterCallsExcludingSourceGates": 587,
+        "sourceRolePasses": 4,
+        "actualBoundarySeconds": null,
+        "classification": "SOURCE_COUNT_FORMULA_NOT_WALL_MEASUREMENT"
+      },
+      "scenarios": [
+        {
+          "rows": 2,
+          "inclusionBlocks": 1,
+          "lastDispatchSeconds": 36,
+          "completionK2Seconds": 72,
+          "proofHumanPrivateSeconds": 406,
+          "proofResidualSeconds": 356,
+          "classification": "UNRESOLVED_NOT_A_PASS",
+          "withProposedAllowancesExcludingProofSeconds": 124,
+          "residualProofAtTtl300Seconds": 176,
+          "residualProofAtTtl480Seconds": 356
+        },
+        {
+          "rows": 2,
+          "inclusionBlocks": 2,
+          "lastDispatchSeconds": 48,
+          "completionK2Seconds": 96,
+          "proofHumanPrivateSeconds": 394,
+          "proofResidualSeconds": 344,
+          "classification": "UNRESOLVED_NOT_A_PASS",
+          "withProposedAllowancesExcludingProofSeconds": 136,
+          "residualProofAtTtl300Seconds": 164,
+          "residualProofAtTtl480Seconds": 344
+        },
+        {
+          "rows": 2,
+          "inclusionBlocks": 3,
+          "lastDispatchSeconds": 60,
+          "completionK2Seconds": 120,
+          "proofHumanPrivateSeconds": 382,
+          "proofResidualSeconds": 332,
+          "classification": "UNRESOLVED_NOT_A_PASS",
+          "withProposedAllowancesExcludingProofSeconds": 148,
+          "residualProofAtTtl300Seconds": 152,
+          "residualProofAtTtl480Seconds": 332
+        }
+      ]
+    }
+  ]
+}

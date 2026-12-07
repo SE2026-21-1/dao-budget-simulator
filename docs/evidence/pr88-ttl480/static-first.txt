@@ -1,0 +1,21 @@
+v24.15.0
+syntax PASS scripts/sc10_authority_policy.mjs
+syntax PASS scripts/sc10_case_profile.mjs
+syntax PASS scripts/sc10_case_execution.mjs
+syntax PASS scripts/sc10_case_cli.mjs
+syntax PASS scripts/sc10_funding_continuation_cli.mjs
+syntax PASS scripts/sc10_bootstrap_continuation_cli.mjs
+syntax PASS handoff/sc10-funding-222/public-core.mjs
+syntax PASS handoff/sc10-funding-222/dao-sc10-funding-222-public.test.mjs
+syntax PASS tests/helpers/sc10-case-fork.mjs
+syntax PASS tests/helpers/sc10-funding-synthetic.mjs
+syntax PASS tests/sc10-authority-ttl480.test.mjs
+syntax PASS tests/sc10-case-profile.test.mjs
+syntax PASS docs/evidence/pr88-ttl480/timing.mjs
+syntax PASS docs/evidence/pr88-ttl480/timing.test.mjs
+syntax PASS handoff/sc10-funding-222/dao-sc10-funding-222-controller.py
+syntax PASS handoff/sc10-funding-222/dao-sc10-funding-222-human.test.py
+YAML and target480/bound300 NO_GO policy PASS
+SC10 case-profile adapter candidate; NO authority from this CLI. Commands: profile, validate, execute, reconcile, inspect-attempt, propose-suffix, export-journal. profile builds new profile-v2/TTL480; validate retains historical profile-v1/TTL300 support. No accepted profile/hash/helper/campaign is migrated. profile/validate never sign or connect to RPC. execute needs exact profile/map/authority/helper approvals, stage FUNDING or BOOTSTRAP, source-root e17, NEW journal and fixed durable attempt ledger; BOOTSTRAP additionally needs approved complete funding evidence and six-signer trust. New case-authority-v2 binds TTL480; historical case-authority-v1 stays TTL300 without extension. Password ONLY anonymous pipe FD3 after durable attempt+journal. No ledger override, retry/resume/replacement or DEMO execution. Readonly reconciliation never unlocks/signs/sends; suffix output is NOT authority. TIMING_NO_GO; no installation or real execution authority.
+SC10 FUNDING continuation REVIEW CANDIDATE. Commands: reconcile, export-funding, execute-segment. Common: --profile --accounts --approve-profile-sha256 --approve-accounts-sha256 --source-root --campaign-id --segment-size --approve-helper-head. --segment-size is exactly2,3or6 and immutable per campaign; owner target remains2/2/2. Readonly reconcile/export-funding require --output and never load signer/sign/send; export-funding requires actual complete canonicalK2 history and emits an actual-history prerequisite bundle, not a legacy journal. execute-segment requires --authority --approve-authority-sha256 --signer-config; fresh exact grant and full retained proof before private capability. FUNDING loads only deployer, password only anonymous FD3 after durable attempt+journal. New profile-v2/funding-authority-v3 binds TTL480; historical profile-v1/authority-v1-v2 remains TTL300, never extended. Version/profile mismatch fails closed; no automatic profile/helper/campaign migration. K2/original cumulative grosscap, fixed production case/actor/stage fences and exclusive claims remain. No live packet generator, bootstrap authority, retry/resend/replacement/automatic resume or journal repair. Unsealed/crash/UNKNOWN/pending/reorg states HOLD. TIMING_NO_GO; no installation or HUMAN execution authority.
+SC10 bootstrap continuation REVIEW CANDIDATE. Commands: reconcile, execute-segment. All commands require --profile --accounts --approve-profile-sha256 --approve-accounts-sha256 --source-root --funding-journal --approve-funding-journal-sha256 --campaign-id --approve-helper-head. reconcile additionally requires --output and never unlocks/signs/sends. execute-segment additionally requires --authority --approve-authority-sha256 --signer-config and exact new segment authority; password only anonymous FD3 after durable attempt+journal. New profile-v2/bootstrap-authority-v2 binds TTL480; historical profile-v1/authority-v1 remains TTL300 without extension. No automatic binding or campaign migration. Fixed per-user retained campaign ledger, proposed schedule5/5/5/2, source e17 and K2 remain. Unknown/pending/unsealed/reorg states HOLD. Never auto-resume, retry, resend, replace or clear fences. TIMING_NO_GO; no installation or real execution authority.

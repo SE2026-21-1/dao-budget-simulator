@@ -198,6 +198,28 @@ async function receiptProof(rpc, record, operation, verifiedSignatures) {
   if (record.receipt) check(JSON.stringify(record.receipt) === JSON.stringify(receipt), 'JOURNAL_RECEIPT_DRIFT');
   return { state: quantity(await rpc('eth_blockNumber')) >= number + 2n ? 'K2' : 'INCLUDED', receipt };
 }
+
+// Only an already-classified confirmed prefix enters this second pass. The
+// serial history walk and its UNKNOWN/PENDING/tail decisions remain the barrier.
+async function reobservePrefix(rpc, records, operationFor, verifiedSignatures) {
+  const jobs = freeze(records.map((record, index) =>
+    ({ record: clone(record), operation: clone(operationFor(record, index)) })));
+  let next = 0, failed = false, failure;
+  async function worker() {
+    while (!failed && next < jobs.length) {
+      const { record, operation } = jobs[next++];
+      try {
+        check((await receiptProof(rpc, record, operation, verifiedSignatures)).state === 'K2', 'PREFIX_REOBSERVATION_DRIFT');
+      } catch (error) {
+        if (!failed) { failed = true; failure = error; }
+      }
+    }
+  }
+  // Drain complete started proofs, including their dependent RPCs, before the
+  // caller can persist a failure. Workers never append/reorder the prefix.
+  await Promise.all(Array.from({ length: Math.min(4, jobs.length) }, () => worker()));
+  if (failed) throw failure;
+}
 function binding(context, stage, journal) {
   check(journal?.format === 'dao-budget-sc10-case-journal-v1' && journal.caseId === context.profile.caseId
     && journal.stage === stage && journal.profileSha256 === context.profileSha256 && journal.accountsSha256 === context.accountsSha256
@@ -625,8 +647,7 @@ async function campaignProof(options, context, history, activeRecords = [], veri
   }
   const aggregate = segmentAggregate(context, initialBalancesWei, records);
   // Reobserve every retained signed identity after the entire history has been inspected.
-  for (const [index, record] of records.entries())
-    check((await receiptProof(rpc, record, checkedSegmentRecord(context, record, index), verifiedSignatures)).state === 'K2', 'PREFIX_REOBSERVATION_DRIFT');
+  await reobservePrefix(rpc, records, (record, index) => checkedSegmentRecord(context, record, index), verifiedSignatures);
   const accounting = campaignAccounting(context, funding, aggregate, records.length);
   const balancesWei = await actors(rpc, context, 'BOOTSTRAP', records.length, aggregate);
   const bootstrapProof = await audit(options.bootstrapAudit, context, aggregate, rpc, records.length);
@@ -1023,8 +1044,7 @@ async function fundingCampaignProof(options, context, history, activeRecords = [
     records.push(clone(record));
   }
   const aggregate = fundingAggregate(context, initialBalancesWei, records);
-  for (const [index, record] of records.entries())
-    check((await receiptProof(rpc, record, fundingRecord(context, record, index), verifiedSignatures)).state === 'K2', 'PREFIX_REOBSERVATION_DRIFT');
+  await reobservePrefix(rpc, records, (record, index) => fundingRecord(context, record, index), verifiedSignatures);
   const accounting = fundingAccounting(context, aggregate, records.length);
   const balancesWei = currentState ? await actors(rpc, context, 'FUNDING', records.length, aggregate)
     : Object.fromEntries(Object.entries(expectedBalances(context, aggregate, records.length)).map(([role, value]) => [role, String(value)]));
@@ -1035,8 +1055,7 @@ async function fundingCampaignProof(options, context, history, activeRecords = [
 }
 async function fundingTailProof(status, context, options, rpc, records, tail, initialBalancesWei, verifiedSignatures) {
   const aggregate = fundingAggregate(context, initialBalancesWei, [...records, tail]);
-  for (const [index, record] of records.entries())
-    check((await receiptProof(rpc, record, fundingRecord(context, record, index), verifiedSignatures)).state === 'K2', 'PREFIX_REOBSERVATION_DRIFT');
+  await reobservePrefix(rpc, records, (record, index) => fundingRecord(context, record, index), verifiedSignatures);
   const accounting = fundingAccounting(context, aggregate, records.length);
   const proof = { accounting };
   if (['SIGNING_UNKNOWN_HOLD', 'SIGNED_SUBMISSION_UNKNOWN_HOLD'].includes(status))

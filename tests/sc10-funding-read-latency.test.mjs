@@ -196,13 +196,19 @@ test('a failed post-persist group drains started RPCs before durable failure and
   assert.equal(active, 0); assert.equal(pending.length, 4); assert.equal(c.state.finishes, 1); zeroCapabilities(c);
 });
 
-test('successful synthetic funding retains serial fee, receipt and private/durable ordering around independent groups', async () => {
+test('successful synthetic funding retains fee, per-identity receipt and private/durable ordering around independent groups', async () => {
   const c = fundingFixture(), grant = await c.grant(), original = grant.rpc, events = [];
-  let active = 0, peak = 0;
+  let active = 0, peak = 0, receiptActive = 0;
   grant.rpc = async (method, params = []) => {
-    if (!independent(method) || !['latest', 'pending'].includes(params[1])) assert.equal(active, 0, method);
+    const receiptRead = ['eth_getTransactionByHash', 'eth_getTransactionReceipt', 'eth_blockNumber'].includes(method)
+      || (method === 'eth_getBlockByNumber' && params[0] === '0xc');
+    if (!independent(method) || !['latest', 'pending'].includes(params[1]))
+      assert.equal(active, receiptRead ? receiptActive : 0, method);
+    else assert.equal(receiptActive, 0, 'actor/CREATE pass crossed a receipt barrier');
     events.push({ kind: 'rpc', method, params }); peak = Math.max(peak, ++active);
-    try { await turn(); return await original(method, params); } finally { active--; }
+    if (receiptRead) receiptActive++;
+    try { await turn(); return await original(method, params); }
+    finally { active--; if (receiptRead) receiptActive--; }
   };
   c.saved.onAttempt = value => events.push({ kind: 'attempt', phase: value.phase });
   c.saved.onJournal = value => events.push({ kind: 'journal', status: value.records.at(-1)?.status ?? value.status });

@@ -40,6 +40,21 @@ function validateAuthority(context, bytes, digest, stage, helperSha, prerequisit
 function unexpired(authority, clock) { const now = clock(); check(Number.isFinite(now) && now >= iso(authority.createdAt)
   && now < iso(authority.expiresAt) && now - iso(authority.createdAt) <= 300000, 'AUTHORITY_EXPIRED_OR_FUTURE'); }
 
+const DEADLINE_FIELDS = ['beforeClaimMs', 'beforePrivateMs', 'beforeSignMs', 'beforeDispatchMs'];
+function deadlinePolicy(value) {
+  keys(value, ['format', ...DEADLINE_FIELDS], 'INVALID_DEADLINE_ADMISSION');
+  check(value.format === 'dao-budget-sc10-deadline-admission-v1'
+    && DEADLINE_FIELDS.every((field, index) => Number.isSafeInteger(value[field]) && value[field] > 0
+      && value[field] <= 300000 && (!index || value[field] <= value[DEADLINE_FIELDS[index - 1]])),
+  'INVALID_DEADLINE_ADMISSION');
+}
+function admit(authority, clock, boundary) {
+  const now = clock();
+  unexpired(authority, () => now);
+  if (authority.deadlineAdmission)
+    check(iso(authority.expiresAt) - now > authority.deadlineAdmission[boundary], 'INSUFFICIENT_AUTHORITY_MARGIN');
+}
+
 // The historical receipt helpers consume BigInt themselves: validate their inputs first, too.
 function checkedRpc(rpc) {
   check(typeof rpc === 'function', 'RPC_REQUIRED');
@@ -855,14 +870,15 @@ function fundingInputs(options) {
 }
 function fundingAuthority(context, options, bytes, digest) {
   const authority = parsePublicJson(approved(bytes, digest, 'AUTHORITY_SHA_MISMATCH'));
-  keys(authority, ['format', ...FUNDING_BINDING_KEYS.filter(key => !['deployer', 'chainId'].includes(key)),
+  const version2 = authority.format === 'dao-budget-sc10-funding-segment-authority-v2';
+  keys(authority, ['format', ...(version2 ? ['deadlineAdmission'] : []), ...FUNDING_BINDING_KEYS.filter(key => !['deployer', 'chainId'].includes(key)),
     'owner', 'sessionId', 'createdAt', 'expiresAt', 'maxAgeSeconds', 'feeCapWei', 'fundingOutflowCapWei',
     'totalBudgetWei', 'anchor', 'custodyExclusiveUse', 'backup', ...FUNDING_RANGE_KEYS.filter(key => key !== 'authoritySha256')],
   'INVALID_FUNDING_SEGMENT_AUTHORITY_SCHEMA');
   const binding = fundingBinding(context, options);
   for (const key of FUNDING_BINDING_KEYS.filter(key => !['deployer', 'chainId'].includes(key)))
     check(authority[key] === binding[key], 'AUTHORITY_BINDING_MISMATCH');
-  check(authority.format === 'dao-budget-sc10-funding-segment-authority-v1' && authority.owner === context.profile.owner
+  check((version2 || authority.format === 'dao-budget-sc10-funding-segment-authority-v1') && authority.owner === context.profile.owner
     && typeof authority.sessionId === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(authority.sessionId)
     && authority.feeCapWei === context.profile.policy.feeCapWei
     && authority.fundingOutflowCapWei === context.profile.fundingOutflowCapWei
@@ -871,6 +887,7 @@ function fundingAuthority(context, options, bytes, digest) {
   'AUTHORITY_BINDING_MISMATCH');
   check(authority.maxAgeSeconds === 300 && iso(authority.expiresAt) > iso(authority.createdAt)
     && iso(authority.expiresAt) - iso(authority.createdAt) <= 300000, 'INVALID_AUTHORITY_TIME');
+  if (version2) deadlinePolicy(authority.deadlineAdmission);
   keys(authority.anchor, ['number', 'hash'], 'INVALID_AUTHORITY_ANCHOR'); uint(authority.anchor.number);
   check(/^0x[0-9a-fA-F]{64}$/.test(authority.anchor.hash), 'INVALID_AUTHORITY_ANCHOR');
   fundingRange(authority.fromPrefix, authority.toPrefix, options.segmentSize);
@@ -1247,7 +1264,7 @@ export async function executeFundingSegment(options) {
     if (!history.length) check(quantity(await checkedRpc(own.rpc)('eth_getBalance',
       [context.accounts.deployer, toQuantity(uint(authority.anchor.number))])) === uint(predecessor.initialBalancesWei.deployer),
     'ANCHORED_DEPLOYER_BALANCE_DRIFT');
-    unexpired(authority, clock);
+    admit(authority, clock, 'beforeClaimMs');
     phase = 'RESERVING_ATTEMPT'; flags.attemptReservationAttempted = true;
     lease = await own.store.claim({ fromPrefix: authority.fromPrefix, toPrefix: authority.toPrefix, historySha256,
       authoritySha256, prefixProofSha256: authority.prefixProofSha256 });
@@ -1286,7 +1303,7 @@ export async function executeFundingSegment(options) {
     };
     phase = 'RESERVED_GATE'; await gate(); unexpired(authority, clock);
     phase = 'LOADING_SIGNER'; flags.signerLoadAttempted = true; await lease.persistAttempt(attempt());
-    await gate(); unexpired(authority, clock); check(typeof own.loadSigner === 'function', 'SIGNER_REQUIRED');
+    await gate(); admit(authority, clock, 'beforePrivateMs'); check(typeof own.loadSigner === 'function', 'SIGNER_REQUIRED');
     const signer = await own.loadSigner(freeze({ ...context, stage: 'FUNDING', authority, journal: clone(journal) }));
     check(typeof signer === 'function', 'SIGNER_REQUIRED');
     for (let index = authority.fromPrefix; index < authority.toPrefix; index++) {
@@ -1297,18 +1314,18 @@ export async function executeFundingSegment(options) {
       const record = { operationId: operation.id, status: 'AWAITING_SIGNER', unsigned, signAttempted: false };
       journal.records.push(record); await lease.persistJournal(freeze(clone(journal)));
       phase = 'PRE_SIGN_PERSISTED_GATE'; flags.signCapabilityEntered = true; await lease.persistAttempt(attempt());
-      await gate(); await estimate(rpc, context, operation, price); unexpired(authority, clock);
+      await gate(); await estimate(rpc, context, operation, price); admit(authority, clock, 'beforeSignMs');
       phase = 'SIGNING'; flags.signAttempted = true; record.signAttempted = true;
       let raw = await signer(transaction); signedIdentity(raw, transaction);
       const hashValue = await submitSignedTransaction(async (method, params) => {
         check(method === 'eth_sendRawTransaction', 'UNEXPECTED_SUBMISSION_METHOD');
         phase = 'SUBMISSION_GATE'; flags.submitCapabilityEntered = true; await lease.persistAttempt(attempt());
-        await gate(); await estimate(rpc, context, operation, price); unexpired(authority, clock);
+        await gate(); await estimate(rpc, context, operation, price); admit(authority, clock, 'beforeDispatchMs');
         phase = 'SUBMITTING'; flags.submitAttempted = true; return rpc(method, params);
       }, raw, async expectedHash => {
         record.transactionHash = expectedHash; record.status = 'SIGNED'; await lease.persistJournal(freeze(clone(journal)));
         flags.signedIdentityPersisted = true; phase = 'SIGNED_PERSISTED_GATE'; await lease.persistAttempt(attempt());
-        await gate(); await estimate(rpc, context, operation, price); unexpired(authority, clock);
+        await gate(); await estimate(rpc, context, operation, price); admit(authority, clock, 'beforeDispatchMs');
       });
       raw = undefined;
       record.status = 'SUBMITTED'; await lease.persistJournal(freeze(clone(journal)));

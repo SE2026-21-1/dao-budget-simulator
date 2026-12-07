@@ -4,12 +4,13 @@ import { CONFIG, SPECS } from '../../scripts/governance_local.mjs';
 import { SEPOLIA } from '../../scripts/governance_sepolia.mjs';
 import { SOURCE, ENDPOINT, ROLES, sha256, validateCaseProfile } from '../../scripts/sc10_case_profile.mjs';
 import { reconcileFundingCampaign } from '../../scripts/sc10_case_execution.mjs';
+import { profileLifetimeSeconds, PROFILE_TTL300 } from '../../scripts/sc10_authority_policy.mjs';
 export const encode = value => Buffer.from(JSON.stringify(value));
 export const cap = 500000000n;
 const anchorHash = '0x' + 'aa'.repeat(32), blockHash = '0x' + 'bb'.repeat(32), coder = AbiCoder.defaultAbiCoder();
 
 // Public deterministic test keys; this helper has no filesystem, socket or provider access.
-export function fundingFixture(segmentSize = 2) {
+export function fundingFixture(segmentSize = 2, profileFormat = PROFILE_TTL300) {
   const wallets = Object.fromEntries(ROLES.map(role => [role, new Wallet(id(`SC10_FUNDING_CONTINUATION_PUBLIC_TEST_KEY:${role}`))]));
   const accounts = Object.fromEntries(ROLES.map(role => [role, wallets[role].address]));
   const map = { format: 'dao-budget-sepolia-accounts-v1', chainId: '11155111', approvedSourceCommit: SOURCE, signerOwner: 'dung0611', accounts };
@@ -66,9 +67,10 @@ export function fundingFixture(segmentSize = 2) {
   const manifestTemplate = { format: SEPOLIA.format, chainId: '11155111', network: SEPOLIA, sourceCommit: SOURCE, provenance, testnetScripts,
     roleMap: map, accounts, confirmations: '2', config: CONFIG, contracts: Object.fromEntries(creates.map(row => [row.role, { address: row.address, abiVersion: SPECS[row.role].abiVersion }])),
     transactions: [], receipts: [], mode: 'SEPOLIA', status: 'IN_PROGRESS' };
-  const profile = { format: 'dao-budget-sc10-case-profile-v1', caseId, owner: 'dung0611', deploymentSource: SOURCE, chainId: '11155111', endpoint: ENDPOINT,
+  const ttlSeconds = profileLifetimeSeconds(profileFormat);
+  const profile = { format: profileFormat, caseId, owner: 'dung0611', deploymentSource: SOURCE, chainId: '11155111', endpoint: ENDPOINT,
     accountsSha256, basisSha256: '4'.repeat(64), provenanceSha256: '5'.repeat(64), manifestSha256: '6'.repeat(64),
-    policy: { feeCapWei: String(cap), ttlSeconds: 300, confirmations: 2, gasPaddingNumerator: 120, gasPaddingDenominator: 100, planningCeilingWei: '50000000000000000' },
+    policy: { feeCapWei: String(cap), ttlSeconds, confirmations: 2, gasPaddingNumerator: 120, gasPaddingDenominator: 100, planningCeilingWei: '50000000000000000' },
     totalBudgetWei: String(total), fundingOutflowCapWei: String(outflow), reserveAfterFundingWei: String(total - outflow), initialNonces, initialBalancesWei,
     creates, funding, bootstrap, demo, manifestTemplate, sourceBindings: { sourceHashes: {}, artifacts, testnetScripts } };
   const profileBytes = encode(profile), approval = { profileBytes, accountsBytes, approvedProfileSha256: sha256(profileBytes), approvedAccountsSha256: accountsSha256 };
@@ -142,13 +144,14 @@ export function fundingFixture(segmentSize = 2) {
     }
   };
   const options = { ...approval, helperSha, campaignId, segmentSize, store, rpc, clock: () => saved.now,
-    loadSigner: async () => { saved.loads++; return async unsigned => { saved.signs++; await saved.onSign?.(unsigned); const { from, ...request } = unsigned; return wallets[roleOf(from)].signTransaction(request); }; },
+    loadSigner: async () => { saved.loads++; await saved.onLoad?.(); return async unsigned => { saved.signs++; await saved.onSign?.(unsigned); const { from, ...request } = unsigned; return wallets[roleOf(from)].signTransaction(request); }; },
     confirmationOptions: { pollMs: 1, timeoutMs: 10 } };
   async function grant(update = {}) {
     const proof = await reconcileFundingCampaign(options); assert.equal(proof.status, 'PREFIX_K2_REVIEWABLE', proof.errorCode);
-    const authority = { format: 'dao-budget-sc10-funding-segment-authority-v1', caseId, campaignId, profileSha256: approval.approvedProfileSha256, accountsSha256,
+    const authority = { format: ttlSeconds === 480 ? 'dao-budget-sc10-funding-segment-authority-v3' : 'dao-budget-sc10-funding-segment-authority-v1',
+      caseId, campaignId, profileSha256: approval.approvedProfileSha256, accountsSha256,
       deploymentSource: SOURCE, helperSha, owner: profile.owner, stage: 'FUNDING', segmentSize, sessionId: `grant-${state.claims}`,
-      createdAt: new Date(saved.now).toISOString(), expiresAt: new Date(saved.now + 300000).toISOString(), maxAgeSeconds: 300,
+      createdAt: new Date(saved.now).toISOString(), expiresAt: new Date(saved.now + ttlSeconds * 1000).toISOString(), maxAgeSeconds: ttlSeconds,
       feeCapWei: String(cap), fundingOutflowCapWei: String(outflow), totalBudgetWei: String(total), anchor: { number: '10', hash: anchorHash },
       custodyExclusiveUse: 'CONFIRMED_BY_OWNER', backup: 'CONFIRMED_BY_OWNER', fromPrefix: proof.confirmedPrefix,
       toPrefix: Math.min(6, (Math.floor(proof.confirmedPrefix / segmentSize) + 1) * segmentSize), historySha256: proof.historySha256,

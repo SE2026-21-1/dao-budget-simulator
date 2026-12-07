@@ -3,6 +3,7 @@ import { SOURCE, ROLES, CaseError, sha256, quantity, uint, validateCaseProfile }
 import { copyPublicJsonBytes, parsePublicJson } from './sepolia_public_json.mjs';
 import { SEPOLIA, submitSignedTransaction, waitConfirmed } from './governance_sepolia.mjs';
 import { readIndependent } from './sc10_independent_reads.mjs';
+import { authorityLifetimeSeconds, profileLifetimeSeconds, PROFILE_TTL300, PROFILE_TTL480 } from './sc10_authority_policy.mjs';
 
 const check = (yes, code) => { if (!yes) throw new CaseError(code); };
 const hash = value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
@@ -16,13 +17,20 @@ function safe(error) { return error instanceof CaseError ? error : new CaseError
 function approved(bytes, digest, code) { const own = copyPublicJsonBytes(bytes); check(hash(digest) && sha256(own) === digest, code); return own; }
 function iso(value) { check(typeof value === 'string' && Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value, 'INVALID_AUTHORITY_TIME'); return Date.parse(value); }
 function stageOperations(context, stage) { check(stage === 'FUNDING' || stage === 'BOOTSTRAP', 'INVALID_EXECUTION_STAGE'); return context.profile[stage.toLowerCase()]; }
+function authorityTime(context, authority) {
+  const age = authorityLifetimeSeconds(authority.format);
+  check(age !== undefined && profileLifetimeSeconds(context.profile.format) === age
+    && context.profile.policy.ttlSeconds === age, 'AUTHORITY_BINDING_MISMATCH');
+  const duration = iso(authority.expiresAt) - iso(authority.createdAt);
+  check(authority.maxAgeSeconds === age && duration > 0 && duration <= age * 1000, 'INVALID_AUTHORITY_TIME');
+}
 function validateAuthority(context, bytes, digest, stage, helperSha, prerequisiteDigest) {
   const authority = parsePublicJson(approved(bytes, digest, 'AUTHORITY_SHA_MISMATCH'));
   keys(authority, ['format', 'caseId', 'profileSha256', 'accountsSha256', 'deploymentSource', 'helperSha', 'owner', 'stage',
     'sessionId', 'createdAt', 'expiresAt', 'maxAgeSeconds', 'feeCapWei', 'fundingOutflowCapWei', 'totalBudgetWei', 'anchor',
     'custodyExclusiveUse', 'backup', ...(stage === 'BOOTSTRAP' ? ['sixSignerTrust'] : []), 'prerequisiteJournalSha256'], 'INVALID_AUTHORITY_SCHEMA');
   const { profile } = context;
-  check(authority.format === 'dao-budget-sc10-case-authority-v1' && authority.caseId === profile.caseId
+  check(['dao-budget-sc10-case-authority-v1', 'dao-budget-sc10-case-authority-v2'].includes(authority.format) && authority.caseId === profile.caseId
     && authority.profileSha256 === context.profileSha256 && authority.accountsSha256 === context.accountsSha256
     && authority.deploymentSource === SOURCE && authority.owner === profile.owner && authority.stage === stage
     && /^[0-9a-f]{40,64}$/.test(helperSha) && authority.helperSha === helperSha
@@ -31,14 +39,14 @@ function validateAuthority(context, bytes, digest, stage, helperSha, prerequisit
     && authority.totalBudgetWei === profile.totalBudgetWei && authority.custodyExclusiveUse === 'CONFIRMED_BY_OWNER'
     && authority.backup === 'CONFIRMED_BY_OWNER' && (stage !== 'BOOTSTRAP' || (authority.sixSignerTrust === 'CONFIRMED_BY_OWNER' && hash(prerequisiteDigest)))
     && authority.prerequisiteJournalSha256 === (stage === 'BOOTSTRAP' ? prerequisiteDigest : null), 'AUTHORITY_BINDING_MISMATCH');
-  check(authority.maxAgeSeconds === 300 && iso(authority.expiresAt) > iso(authority.createdAt)
-    && iso(authority.expiresAt) - iso(authority.createdAt) <= 300000, 'INVALID_AUTHORITY_TIME');
+  authorityTime(context, authority);
   keys(authority.anchor, ['number', 'hash'], 'INVALID_AUTHORITY_ANCHOR'); uint(authority.anchor.number);
   check(/^0x[0-9a-fA-F]{64}$/.test(authority.anchor.hash), 'INVALID_AUTHORITY_ANCHOR');
   return freeze(authority);
 }
 function unexpired(authority, clock) { const now = clock(); check(Number.isFinite(now) && now >= iso(authority.createdAt)
-  && now < iso(authority.expiresAt) && now - iso(authority.createdAt) <= 300000, 'AUTHORITY_EXPIRED_OR_FUTURE'); }
+  && now < iso(authority.expiresAt) && now - iso(authority.createdAt) < authorityLifetimeSeconds(authority.format) * 1000,
+  'AUTHORITY_EXPIRED_OR_FUTURE'); }
 
 const DEADLINE_FIELDS = ['beforeClaimMs', 'beforePrivateMs', 'beforeSignMs', 'beforeDispatchMs'];
 function deadlinePolicy(value) {
@@ -365,6 +373,7 @@ export async function executeCaseStage(options) {
     // The durable attempt write can cross expiry or public-state changes.
     await gate(0); unexpired(authority, clock);
     const signer = await loadSigner(freeze({ ...context, stage, authority, journal: clone(journal) }));
+    unexpired(authority, clock);
     check(typeof signer === 'function', 'SIGNER_REQUIRED');
     for (const [index, operation] of stageOperations(context, stage).entries()) {
       phase = 'PRE_SIGN_GATE'; const price = await gate(index); await estimate(rpc, context, operation, price);
@@ -557,14 +566,14 @@ function segmentAuthority(context, options, bytes, digest) {
   for (const [key, expected] of Object.entries(campaignBinding(context, options))) {
     if (!['deployer', 'chainId'].includes(key)) check(authority[key] === expected, 'AUTHORITY_BINDING_MISMATCH');
   }
-  check(authority.format === 'dao-budget-sc10-bootstrap-segment-authority-v1' && authority.owner === context.profile.owner
+  check(['dao-budget-sc10-bootstrap-segment-authority-v1', 'dao-budget-sc10-bootstrap-segment-authority-v2'].includes(authority.format)
+    && authority.owner === context.profile.owner
     && typeof authority.sessionId === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(authority.sessionId)
     && authority.feeCapWei === context.profile.policy.feeCapWei
     && authority.fundingOutflowCapWei === context.profile.fundingOutflowCapWei && authority.totalBudgetWei === context.profile.totalBudgetWei
     && authority.custodyExclusiveUse === 'CONFIRMED_BY_OWNER' && authority.backup === 'CONFIRMED_BY_OWNER'
     && authority.sixSignerTrust === 'CONFIRMED_BY_OWNER' && hash(authority.historySha256) && hash(authority.prefixProofSha256), 'AUTHORITY_BINDING_MISMATCH');
-  check(authority.maxAgeSeconds === 300 && iso(authority.expiresAt) > iso(authority.createdAt)
-    && iso(authority.expiresAt) - iso(authority.createdAt) <= 300000, 'INVALID_AUTHORITY_TIME');
+  authorityTime(context, authority);
   keys(authority.anchor, ['number', 'hash'], 'INVALID_AUTHORITY_ANCHOR'); uint(authority.anchor.number);
   check(/^0x[0-9a-fA-F]{64}$/.test(authority.anchor.hash), 'INVALID_AUTHORITY_ANCHOR');
   segmentRange(authority.fromPrefix, authority.toPrefix);
@@ -772,6 +781,7 @@ export async function executeBootstrapSegment(options) {
     // Persistence is an asynchronous boundary, so recheck before entering the private callback.
     await gate(); unexpired(authority, clock); check(typeof own.loadSigner === 'function', 'SIGNER_REQUIRED');
     const signer = await own.loadSigner(freeze({ ...context, stage: 'BOOTSTRAP', authority, journal: clone(journal) }));
+    unexpired(authority, clock);
     check(typeof signer === 'function', 'SIGNER_REQUIRED');
     for (let index = authority.fromPrefix; index < authority.toPrefix; index++) {
       const operation = context.profile.bootstrap[index];
@@ -871,23 +881,24 @@ function fundingInputs(options) {
 function fundingAuthority(context, options, bytes, digest) {
   const authority = parsePublicJson(approved(bytes, digest, 'AUTHORITY_SHA_MISMATCH'));
   const version2 = authority.format === 'dao-budget-sc10-funding-segment-authority-v2';
-  keys(authority, ['format', ...(version2 ? ['deadlineAdmission'] : []), ...FUNDING_BINDING_KEYS.filter(key => !['deployer', 'chainId'].includes(key)),
+  const version3 = authority.format === 'dao-budget-sc10-funding-segment-authority-v3';
+  const hasDeadline = version2 || (version3 && Object.hasOwn(authority, 'deadlineAdmission'));
+  keys(authority, ['format', ...(hasDeadline ? ['deadlineAdmission'] : []), ...FUNDING_BINDING_KEYS.filter(key => !['deployer', 'chainId'].includes(key)),
     'owner', 'sessionId', 'createdAt', 'expiresAt', 'maxAgeSeconds', 'feeCapWei', 'fundingOutflowCapWei',
     'totalBudgetWei', 'anchor', 'custodyExclusiveUse', 'backup', ...FUNDING_RANGE_KEYS.filter(key => key !== 'authoritySha256')],
   'INVALID_FUNDING_SEGMENT_AUTHORITY_SCHEMA');
   const binding = fundingBinding(context, options);
   for (const key of FUNDING_BINDING_KEYS.filter(key => !['deployer', 'chainId'].includes(key)))
     check(authority[key] === binding[key], 'AUTHORITY_BINDING_MISMATCH');
-  check((version2 || authority.format === 'dao-budget-sc10-funding-segment-authority-v1') && authority.owner === context.profile.owner
+  check((version2 || version3 || authority.format === 'dao-budget-sc10-funding-segment-authority-v1') && authority.owner === context.profile.owner
     && typeof authority.sessionId === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(authority.sessionId)
     && authority.feeCapWei === context.profile.policy.feeCapWei
     && authority.fundingOutflowCapWei === context.profile.fundingOutflowCapWei
     && authority.totalBudgetWei === context.profile.totalBudgetWei && authority.custodyExclusiveUse === 'CONFIRMED_BY_OWNER'
     && authority.backup === 'CONFIRMED_BY_OWNER' && hash(authority.historySha256) && hash(authority.prefixProofSha256),
   'AUTHORITY_BINDING_MISMATCH');
-  check(authority.maxAgeSeconds === 300 && iso(authority.expiresAt) > iso(authority.createdAt)
-    && iso(authority.expiresAt) - iso(authority.createdAt) <= 300000, 'INVALID_AUTHORITY_TIME');
-  if (version2) deadlinePolicy(authority.deadlineAdmission);
+  authorityTime(context, authority);
+  if (hasDeadline) deadlinePolicy(authority.deadlineAdmission);
   keys(authority.anchor, ['number', 'hash'], 'INVALID_AUTHORITY_ANCHOR'); uint(authority.anchor.number);
   check(/^0x[0-9a-fA-F]{64}$/.test(authority.anchor.hash), 'INVALID_AUTHORITY_ANCHOR');
   fundingRange(authority.fromPrefix, authority.toPrefix, options.segmentSize);
@@ -1160,7 +1171,9 @@ export function copyFundingCampaignEvidenceBytes(bytes) {
       && attempt.canSign === false && attempt.canSend === false && attempt.canResume === false, 'INVALID_FUNDING_ATTEMPT_SCHEMA');
     if (journal.failure !== undefined) check(JSON.stringify(journal.failure) === JSON.stringify(attempt), 'FUNDING_FAILURE_ATTEMPT_MISMATCH');
     const authority = parsePublicJson(journal.authorityRaw);
-    const context = { profile: { caseId: bundle.caseId, owner: authority.owner, policy: { feeCapWei: authority.feeCapWei },
+    const age = authorityLifetimeSeconds(authority.format);
+    const context = { profile: { format: age === 480 ? PROFILE_TTL480 : PROFILE_TTL300,
+      caseId: bundle.caseId, owner: authority.owner, policy: { feeCapWei: authority.feeCapWei, ttlSeconds: age },
       fundingOutflowCapWei: authority.fundingOutflowCapWei, totalBudgetWei: authority.totalBudgetWei },
       profileSha256: bundle.profileSha256, accountsSha256: bundle.accountsSha256, accounts: { deployer: bundle.deployer } };
     check(typeof authority.owner === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(authority.owner), 'INVALID_FUNDING_EVIDENCE_AUTHORITY');
@@ -1305,6 +1318,7 @@ export async function executeFundingSegment(options) {
     phase = 'LOADING_SIGNER'; flags.signerLoadAttempted = true; await lease.persistAttempt(attempt());
     await gate(); admit(authority, clock, 'beforePrivateMs'); check(typeof own.loadSigner === 'function', 'SIGNER_REQUIRED');
     const signer = await own.loadSigner(freeze({ ...context, stage: 'FUNDING', authority, journal: clone(journal) }));
+    unexpired(authority, clock);
     check(typeof signer === 'function', 'SIGNER_REQUIRED');
     for (let index = authority.fromPrefix; index < authority.toPrefix; index++) {
       const operation = context.profile.funding[index];

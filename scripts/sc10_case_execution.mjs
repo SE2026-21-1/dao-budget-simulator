@@ -1266,6 +1266,10 @@ export async function executeFundingSegment(options) {
     ({ own, context } = fundingInputs(options));
     authoritySha256 = sha256(own.authorityBytes);
     authority = fundingAuthority(context, own, own.authorityBytes, own.approvedAuthoritySha256);
+    // Historical V3 evidence may omit admission, but a new execution must
+    // carry the owner's explicit raw-approved policy. Never supply defaults.
+    check(authority.format !== 'dao-budget-sc10-funding-segment-authority-v3'
+      || Object.hasOwn(authority, 'deadlineAdmission'), 'DEADLINE_ADMISSION_REQUIRED');
     const clock = own.clock ?? Date.now; unexpired(authority, clock);
     const history = await ownedFundingHistory(own.store), historySha256 = segmentHistorySha(history), verifiedSignatures = new Set();
     check(authority.historySha256 === historySha256, 'HISTORY_SHA_MISMATCH');
@@ -1355,15 +1359,25 @@ export async function executeFundingSegment(options) {
     return freeze({ ...clone(journal), confirmedPrefix: authority.toPrefix });
   } catch (error) {
     const failure = safe(error);
-    failure.failureEvidence = freeze({ format: 'dao-budget-sc10-case-failure-v1', ...(context && own ? fundingBinding(context, own) : {}),
+    const evidence = () => freeze({ format: 'dao-budget-sc10-case-failure-v1', ...(context && own ? fundingBinding(context, own) : {}),
       authoritySha256, ...(lease ? { ordinal: lease.ordinal, claimSha256: lease.claimSha256 } : {}),
       phase, errorCode: failure.code, ...flags, canSign: false, canSend: false, canResume: false });
+    failure.failureEvidence = evidence();
     if (lease && attempt && !sealingAttempted) {
-      try { await lease.persistAttempt(failure.failureEvidence); } catch { /* Preserve actual retained capability evidence. */ }
+      try { await lease.persistAttempt(failure.failureEvidence); } catch { /* Retain the journal identity even if this attempt write fails. */ }
       if (journal && flags.journalPopulated) {
         journal.status = 'FAIL_STOP'; journal.failure = failure.failureEvidence;
-        try { await lease.persistJournal(freeze(clone(journal))); sealingAttempted = true; await lease.finish(); }
-        catch { /* An unsealed claim is an explicit non-resumable HOLD; never retry sealing. */ }
+        try {
+          await lease.persistJournal(freeze(clone(journal)));
+          // A failed SIGNED write may have lost only its acknowledgement. If
+          // recovery retains that identity, its final attempt must say so too.
+          if (!flags.signedIdentityPersisted && journal.records.some(record => record.transactionHash)) {
+            flags.signedIdentityPersisted = true; failure.failureEvidence = evidence();
+            journal.failure = failure.failureEvidence; await lease.persistJournal(freeze(clone(journal)));
+          }
+          await lease.persistAttempt(failure.failureEvidence);
+          sealingAttempted = true; await lease.finish();
+        } catch { /* Incomplete failure evidence stays an unsealed HOLD; never retry sealing. */ }
       }
     }
     throw failure;

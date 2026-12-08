@@ -379,15 +379,18 @@ def hidden_prompt(keepalive, timeout=20, tty_fd=None):
 
 def broker(command, expires_at, log_path, *, executable, prompt=hidden_prompt,
            spawn=start_engine, clock=time.time, env=None, minimum_private=0,
-           report=None):
+           minimum_execute=0, report=None):
     """One engine only. No password until the pinned live consumer opens FD3."""
     require(clock() < expires_at, 'Grant expired before engine')
     log_fd = os.open(log_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
-    read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
-    pipe_name = os.readlink(f'/proc/self/fd/{read_fd}')
+    read_fd = write_fd = -1
     child = None
     secret = None
     try:
+        read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+        pipe_name = os.readlink(f'/proc/self/fd/{read_fd}')
+        require(expires_at - clock() > minimum_execute,
+                'Insufficient remaining grant time immediately before engine entry')
         child = spawn(command, read_fd, write_fd, log_fd, environment() if env is None else env)
         identity = process_identity(child.pid)
         os.close(read_fd)
@@ -401,8 +404,11 @@ def broker(command, expires_at, log_path, *, executable, prompt=hidden_prompt,
                     report({'status': 'ACTUAL_REVIEWED_PASSWORD_CONSUMER_OPEN',
                             'remainingSeconds': remaining, 'minimumSecondsBeforePrivateInput': minimum_private})
                 def alive():
-                    return (child.poll() is None and expires_at - clock() >= minimum_private
-                            and clock() < expires_at and consumer_open(child.pid, identity, executable, pipe_name))
+                    if child.poll() is not None or not consumer_open(child.pid, identity, executable, pipe_name):
+                        return False
+                    remaining = expires_at - clock()
+                    return remaining >= minimum_private and remaining > 0
+                require(alive(), 'Grant/engine/consumer changed before password prompt')
                 secret = prompt(alive, timeout=min(20, expires_at - clock()))
                 require(alive(), 'Grant/engine/consumer changed before password delivery')
                 require(isinstance(secret, bytearray) and 0 < len(secret) <= 4096
@@ -505,11 +511,11 @@ class Production:
                     'signers': {'deployer': {'path': path}}}))
         return config
 
-    def execute(self, command, expires_at, log_path, minimum_private):
+    def execute(self, command, expires_at, log_path, minimum_private, minimum_execute):
         self.approve()
         require(command[0] == self.node and command[1] == CLI, 'Engine executable/entrypoint drift')
         return broker(command, expires_at, log_path, executable=self.node,
-                      minimum_private=minimum_private, report=self.show)
+                      minimum_private=minimum_private, minimum_execute=minimum_execute, report=self.show)
 
 
 def validate_setup(setup, installation):
@@ -552,8 +558,11 @@ def check_packet(packet, proof, minimum, clock=time.time, setup=None, timing_pol
     except (TypeError, ValueError, OverflowError) as error:
         raise Halt('Invalid authority time') from error
     require(expires > created and expires - created == lifetime, 'Authority created/expiry range mismatch')
-    current = clock()
-    require(created <= current < expires, 'Authority expired or created in the future; no refresh')
+    def require_remaining():
+        current = clock()
+        require(created <= current < expires, 'Authority expired or created in the future; no refresh')
+        require(expires - current > minimum, 'Insufficient remaining grant time; no refresh')
+    require_remaining()
     if setup is not None:
         require(packet['sixRows'] == setup['sixRows'] and packet['bindings'] == setup['bindings'],
                 'Original scope or complete bindings changed')
@@ -573,9 +582,9 @@ def check_packet(packet, proof, minimum, clock=time.time, setup=None, timing_pol
     require(authority['fromPrefix'] == packet['fromPrefix'] and authority['toPrefix'] == packet['toPrefix']
             and authority['createdAt'] == packet['createdAt']
             and authority['expiresAt'] == packet['expiresAt'], 'Packet/grant mismatch')
-    require(expires - current >= minimum, 'Insufficient remaining grant time; no refresh')
     raw = public_bytes(packet['authorityPath'])
     require(digest(raw) == packet['authoritySha256'] and strict_json(raw) == authority, 'Authority hash/content changed')
+    require_remaining()  # Public file reads/hash checks also consume the original window.
 
 
 def validate_timing_policy(policy):
@@ -586,21 +595,17 @@ def validate_timing_policy(policy):
             and type(policy.get('boundProfileTtlSeconds')) is int
             and policy['boundProfileTtlSeconds'] == 480
             and policy.get('ownerScheduleSelected') == '2/2/2', 'Invalid TTL480 timing policy')
-    fields = ('beforeClaimMs', 'beforePrivateMs', 'beforeSignMs', 'beforeDispatchMs')
     d = policy.get('deadlineAdmission')
-    require(isinstance(d, dict) and set(d) == {'format', *fields}
-            and d['format'] == 'dao-budget-sc10-deadline-admission-v1', 'Invalid deadline schema')
-    values = [d[k] for k in fields]
-    require(all(type(v) is int and 0 < v <= 300000 for v in values)
-            and values == sorted(values, reverse=True)
-            and d['beforeSignMs'] > d['beforeDispatchMs'] >= 30000,
-            'Invalid deadline reserves')
+    require(isinstance(d, dict) and d == {
+        'format': 'dao-budget-sc10-deadline-admission-v1',
+        'beforeClaimMs': 300000, 'beforePrivateMs': 240000,
+        'beforeSignMs': 120000, 'beforeDispatchMs': 30000}
+        and all(type(v) is int for k, v in d.items() if k != 'format'),
+        'Timing policy must retain the exact selected deadlines')
     execute = policy.get('minimumSecondsBeforeExecute')
     private = policy.get('minimumSecondsBeforePrivateInput')
-    require(type(execute) is int and type(private) is int
-            and 20 < private <= execute < 480
-            and execute * 1000 >= d['beforeClaimMs']
-            and private * 1000 >= d['beforePrivateMs'], 'Invalid entry/private reserve')
+    require(type(execute) is int and execute == 400
+            and type(private) is int and private == 300, 'Invalid entry/private reserve')
     require(all(policy.get(k) == v for k, v in {
         'caseId': CASE, 'campaignId': CAMPAIGN, 'deploymentSource': SOURCE,
         'accountsSha256': MAP, 'profileSha256': PROFILE, 'basisSha256': BASIS}.items()),
@@ -685,7 +690,7 @@ def run(mode, dependencies=None):
     check_packet(verified, proof, minimum, setup=setup, timing_policy=policy if policy['format'].endswith('-v3') else None)
     command = [d.node, setup['cli'], 'execute-segment', *setup['commonArgs'],
                '--authority', packet['authorityPath'], '--approve-authority-sha256', approved, '--signer-config', config]
-    result = d.execute(command, epoch(packet['expiresAt']), os.path.join(directory, 'engine.log'), minimum_private)
+    result = d.execute(command, epoch(packet['expiresAt']), os.path.join(directory, 'engine.log'), minimum_private, minimum)
     d.show({'status': 'ONE_ENGINE_ATTEMPT_FINISHED', 'exitCode': result, 'publicRunDirectory': directory, 'recovery': STOP})
     return 0 if result == 0 else 1
 

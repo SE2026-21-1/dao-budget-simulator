@@ -38,3 +38,11 @@ funding, bootstrap or deployment was accessed. All signatures, transactions,
 claims and grants in tests are known-fake in-memory/disposable fixtures. A new
 external V2 installation and separate human timing/exact-hash acceptance remain
 necessary. No descriptor or operational state was created or changed here.
+
+## Subsequent runtime-completion delta
+
+The original results above remain historical evidence for the runtime fix.
+Follow-up defects/regressions and actual command outcomes are recorded separately
+in [pr88-runtime-completion](../../docs/evidence/pr88-runtime-completion/README.md),
+with parent source0de97a06952441fd353451e5adb34d7b182b5039 and exact source hashes.
+Do not transfer the old approvals/results to those changed bytes or sum populations.

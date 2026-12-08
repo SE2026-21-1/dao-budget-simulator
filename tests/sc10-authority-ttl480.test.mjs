@@ -123,7 +123,8 @@ for (const kind of ['case', 'funding', 'bootstrap']) {
       [{ expiresAt: initial.createdAt }, 'INVALID_AUTHORITY_TIME'],
       [{ expiresAt: new Date(Date.parse(initial.createdAt) - 1).toISOString() }, 'INVALID_AUTHORITY_TIME'],
       [{ createdAt: initial.createdAt.replace('.000Z', 'Z') }, 'INVALID_AUTHORITY_TIME'],
-      [{ format: legacy }, 'AUTHORITY_BINDING_MISMATCH'], [{ format: 'unknown-authority' }, 'AUTHORITY_BINDING_MISMATCH']
+      [{ format: legacy, ...(kind === 'funding' ? { deadlineAdmission: undefined } : {}) }, 'AUTHORITY_BINDING_MISMATCH'],
+      [{ format: 'unknown-authority', ...(kind === 'funding' ? { deadlineAdmission: undefined } : {}) }, 'AUTHORITY_BINDING_MISMATCH']
     ]) {
       const rpcCount = c.saved.rpc.length;
       await assert.rejects(run(approve(grant, change)), { code });
@@ -216,8 +217,13 @@ test('profile versions reject a mismatched lifetime even with a fresh matching r
   }
 });
 
-test('funding V3 optional admission keeps the strict unchanged V1 threshold schema and 300000-ms ceiling', async () => {
+test('new funding V3 requires explicit admission with the unchanged strict schema and 300000-ms ceiling', async () => {
   const c = fundingFixture(6, PROFILE_TTL480), grant = await c.grant();
+  const rpcCount = c.saved.rpc.length;
+  await assert.rejects(executeFundingSegment(approve(grant, { deadlineAdmission: undefined })),
+    { code: 'DEADLINE_ADMISSION_REQUIRED' });
+  assert.equal(c.saved.rpc.length, rpcCount); assert.equal(c.state.claims, 0);
+  assert.equal(c.saved.loads, 0); assert.equal(c.saved.signs, 0); assert.equal(c.saved.sends, 0);
   for (const value of [null, [], {}, { ...policy(), extra: 1 }, { ...policy(), beforeClaimMs: 300001 },
     { ...policy(), beforeDispatchMs: 0 }, { ...policy(), beforeDispatchMs: -1 }, { ...policy(), beforeDispatchMs: 1.5 },
     { ...policy(), beforeDispatchMs: '1' }, { ...policy(), beforeSignMs: 3500 }, { ...policy(), format: 'unknown' }]) {
@@ -288,12 +294,12 @@ for (const profileFormat of [PROFILE_TTL300, PROFILE_TTL480])
     assert.equal(fresh.saved.sends, 23); assert.equal(fresh.saved.signs, 23);
   });
 
-test('one millisecond before target expiry is still authorized without extending the approved end', async () => {
-  const c = fundingFixture(6, PROFILE_TTL480), grant = await c.grant();
+test('new TTL480 admission rejects the last millisecond without extending or rewriting the approved expiry', async () => {
+  const c = fundingFixture(6, PROFILE_TTL480), grant = await c.grant(), raw = Buffer.from(grant.authorityBytes);
   c.saved.now = endOf(grant) - 1;
-  const result = await executeFundingSegment(grant);
-  assert.equal(result.status, 'FUNDING_K2'); assert.equal(c.saved.sends, 6);
-  assert.equal(JSON.parse(result.authorityRaw).expiresAt, JSON.parse(grant.authorityBytes).expiresAt);
+  await assert.rejects(executeFundingSegment(grant), { code: 'INSUFFICIENT_AUTHORITY_MARGIN' });
+  assert.equal(c.state.claims, 0); assert.equal(c.saved.loads, 0); assert.equal(c.saved.signs, 0); assert.equal(c.saved.sends, 0);
+  assert.deepEqual(grant.authorityBytes, raw); assert.equal(sha256(raw), grant.approvedAuthoritySha256);
 });
 
 test('case journal intake revalidates the embedded version lifetime after all raw hashes are repaired', async () => {
@@ -306,11 +312,15 @@ test('case journal intake revalidates the embedded version lifetime after all ra
   assert.equal(result.canSign, false); assert.equal(result.canSend, false); assert.equal(c.saved.sends, 6);
 });
 
-test('funding history and public bundle intake revalidate embedded version lifetime, not only repaired hashes', async () => {
-  const c = fundingFixture(6, PROFILE_TTL480); await executeFundingSegment(await c.grant());
+for (const defect of ['lifetime', 'deadline'])
+test(`funding history and public bundle intake revalidate embedded ${defect}, not only repaired hashes`, async () => {
+  const c = fundingFixture(6, PROFILE_TTL480); await executeFundingSegment(await c.grant({ deadlineAdmission: policy() }));
   const proof = await reconcileFundingCampaign(c.options), bundle = structuredClone(proof.fundingEvidence);
   const retained = c.entries[0], entry = bundle.history[0], journal = JSON.parse(entry.journalRaw);
-  const authority = JSON.parse(journal.authorityRaw); authority.maxAgeSeconds = 300;
+  const authority = JSON.parse(journal.authorityRaw);
+  const code = defect === 'lifetime' ? 'INVALID_AUTHORITY_TIME' : 'INVALID_DEADLINE_ADMISSION';
+  if (defect === 'lifetime') authority.maxAgeSeconds = 300;
+  else authority.deadlineAdmission.beforeDispatchMs = authority.deadlineAdmission.beforeSignMs + 1;
   journal.authorityRaw = encode(authority).toString(); journal.authoritySha256 = sha256(journal.authorityRaw);
   entry.claim.authoritySha256 = journal.authoritySha256; entry.claimSha256 = sha256(JSON.stringify(entry.claim) + '\n');
   journal.claimSha256 = entry.claimSha256; entry.journalRaw = encode(journal).toString(); entry.journalSha256 = sha256(entry.journalRaw);
@@ -318,11 +328,11 @@ test('funding history and public bundle intake revalidate embedded version lifet
   entry.attemptRaw = encode(attempt).toString(); entry.attemptSha256 = sha256(entry.attemptRaw);
   Object.assign(entry.seal, { claimSha256: entry.claimSha256, journalSha256: entry.journalSha256, attemptSha256: entry.attemptSha256 });
   bundle.historySha256 = sha256(JSON.stringify(bundle.history.map(({ claimSha256, journalSha256 }) => ({ claimSha256, journalSha256 }))));
-  assert.throws(() => copyFundingCampaignEvidenceBytes(encode(bundle)), { code: 'INVALID_AUTHORITY_TIME' });
+  assert.throws(() => copyFundingCampaignEvidenceBytes(encode(bundle)), { code });
   Object.assign(retained, { claim: entry.claim, claimSha256: entry.claimSha256, journalBytes: Buffer.from(entry.journalRaw),
     journalSha256: entry.journalSha256, attemptBytes: Buffer.from(entry.attemptRaw), attemptSha256: entry.attemptSha256, seal: entry.seal });
   const result = await reconcileFundingCampaign(c.options);
-  assert.equal(result.status, 'BLOCKED'); assert.equal(result.errorCode, 'INVALID_AUTHORITY_TIME');
+  assert.equal(result.status, 'BLOCKED'); assert.equal(result.errorCode, code);
   assert.equal(result.canSign, false); assert.equal(result.canSend, false); assert.equal(c.saved.sends, 6);
 });
 
@@ -337,4 +347,33 @@ test('bootstrap history intake revalidates embedded version lifetime after repai
   const result = await reconcileBootstrapCampaign(campaign.options);
   assert.equal(result.status, 'BLOCKED'); assert.equal(result.errorCode, 'INVALID_AUTHORITY_TIME');
   assert.equal(result.canSign, false); assert.equal(result.canSend, false); assert.equal(c.saved.sends, 11);
+});
+
+test('historical raw V3 without admission remains readable after expiry but never becomes a new execution grant', async () => {
+  const c = fundingFixture(6, PROFILE_TTL480), grant = await c.grant();
+  await executeFundingSegment(grant);
+  const proof = await reconcileFundingCampaign(c.options), bundle = structuredClone(proof.fundingEvidence);
+  const entry = bundle.history[0], journal = JSON.parse(entry.journalRaw), authority = JSON.parse(journal.authorityRaw);
+  delete authority.deadlineAdmission;
+  const historicalRaw = encode(authority).toString() + '\n ';
+  journal.authorityRaw = historicalRaw; journal.authoritySha256 = sha256(historicalRaw);
+  entry.claim.authoritySha256 = journal.authoritySha256; entry.claimSha256 = sha256(JSON.stringify(entry.claim) + '\n');
+  journal.claimSha256 = entry.claimSha256; entry.journalRaw = encode(journal).toString(); entry.journalSha256 = sha256(entry.journalRaw);
+  const attempt = JSON.parse(entry.attemptRaw); attempt.authoritySha256 = journal.authoritySha256; attempt.claimSha256 = entry.claimSha256;
+  entry.attemptRaw = encode(attempt).toString(); entry.attemptSha256 = sha256(entry.attemptRaw);
+  Object.assign(entry.seal, { claimSha256: entry.claimSha256, journalSha256: entry.journalSha256, attemptSha256: entry.attemptSha256 });
+  bundle.historySha256 = sha256(JSON.stringify(bundle.history.map(({ claimSha256, journalSha256 }) => ({ claimSha256, journalSha256 }))));
+  const bytes = encode(bundle);
+  assert.deepEqual(copyFundingCampaignEvidenceBytes(bytes), bytes);
+  Object.assign(c.entries[0], { claim: entry.claim, claimSha256: entry.claimSha256, journalBytes: Buffer.from(entry.journalRaw),
+    journalSha256: entry.journalSha256, attemptBytes: Buffer.from(entry.attemptRaw), attemptSha256: entry.attemptSha256, seal: entry.seal });
+  c.saved.now = endOf(grant) + 1;
+  const historical = await reconcileFundingCampaign(c.options);
+  assert.equal(historical.status, 'COMPLETE_K2', historical.errorCode);
+  assert.equal(historical.canSign, false); assert.equal(historical.canSend, false); assert.equal(historical.canResume, false);
+  assert.equal(JSON.parse(historical.fundingEvidence.history[0].journalRaw).authorityRaw, historicalRaw);
+  const count = c.saved.rpc.length;
+  await assert.rejects(executeFundingSegment({ ...grant, authorityBytes: Buffer.from(historicalRaw),
+    approvedAuthoritySha256: sha256(historicalRaw) }), { code: 'DEADLINE_ADMISSION_REQUIRED' });
+  assert.equal(c.saved.rpc.length, count); assert.equal(c.saved.signs, 6); assert.equal(c.saved.sends, 6);
 });

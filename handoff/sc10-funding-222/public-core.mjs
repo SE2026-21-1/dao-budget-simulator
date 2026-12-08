@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {fundingTiming,checkAuthorityTiming} from './funding-timing.mjs';
+import {fundingTiming,checkAuthorityTiming,FUNDING_DEADLINE_ADMISSION} from './funding-timing.mjs';
 import {readFile,lstat,mkdir} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -58,8 +58,9 @@ function authorityFields(profile,bindings,proof,anchor,now,format,ttl,sessionId)
 }
 function buildAuthority(profile,bindings,proof,anchor,now=Date.now(),deadlineAdmission){
  requireTargetProfile(profile);
+ assert.deepEqual(deadlineAdmission,FUNDING_DEADLINE_ADMISSION,'New funding authority requires the exact selected deadline policy');
  const a=authorityFields(profile,bindings,proof,anchor,now,'dao-budget-sc10-funding-segment-authority-v3',TARGET_AUTHORITY_TTL_SECONDS,'human-'+randomUUID());
- if(deadlineAdmission!==undefined){validateDeadline(deadlineAdmission);a.deadlineAdmission=structuredClone(deadlineAdmission);}
+ a.deadlineAdmission=structuredClone(deadlineAdmission);
  return a;
 }
 function validateDeadline(value){
@@ -111,7 +112,13 @@ async function main(argv){
  requireTargetProfile(context.profile);const timing=fundingTiming(result.timingPolicy);const rpc=readonlyTransport();
  const directory=flags['--run-directory'];assert(resolve(directory)===directory&&directory.startsWith(PUBLIC+'/'));const s=await lstat(directory);assert(s.isDirectory()&&!s.isSymbolicLink()&&s.uid===process.getuid()&&(s.mode&0o777)===0o700);
  const preflight=await publicGate(context,proof,rpc);const a=buildAuthority(context.profile,result.bindings,proof,preflight.anchor,Date.now(),timing.deadlineAdmission);
- checkAuthorityTiming(a,result.timingPolicy);const bytes=encode(a);const path=join(directory,'authority.json');await cli.outputNew(path,bytes);const p=await packet(a,path,sha(bytes),proofBytes,result,TARGET_AUTHORITY_TTL_SECONDS,preflight);await cli.outputNew(join(directory,'packet.json'),encode(p));return p;
+ checkAuthorityTiming(a,result.timingPolicy);const bytes=encode(a);const path=join(directory,'authority.json');await cli.outputNew(path,bytes);
+ const remaining=validateAuthority(a,context.profile,result.bindings,proof,timing.minimumSecondsBeforeExecute);
+ const p=await packet(a,path,sha(bytes),proofBytes,result,remaining,preflight);
+ await cli.outputNew(join(directory,'packet.json'),encode(p));
+ // Persistence consumes the original window; never return a freshly reset TTL.
+ p.remainingSeconds=validateAuthority(a,context.profile,result.bindings,proof,timing.minimumSecondsBeforeExecute);
+ return p;
  }
  const path=flags['--authority'];assert(resolve(path)===path&&path.startsWith(PUBLIC+'/'));
  const bytes=await cli.readPublic(path);const a=parsePublicJson(bytes);const retained=parsePublicJson(await cli.readPublic(join(resolve(path,'..'),'packet.json')));assert.equal(retained.authoritySha256,sha(bytes));assert.equal(retained.authorityPath,path);assert.deepEqual(retained.authority,a);

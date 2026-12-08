@@ -51,6 +51,19 @@ The existing executor enforces these values at the awaited boundaries. Wrapper
 minimums now use the actual 480-second lifetime rather than an obsolete 299-second
 ceiling. Exact expiry and engine margin equality still reject.
 
+V3 fixes those exact values; a differently selected policy needs a new timing-policy
+version/review, not silent edits under V3. New producer output always carries that
+policy. New V3 engine execution requires an explicit raw-approved deadline object;
+historical V3 evidence without one is still readable, never upgraded into a new
+execution grant. Generic engine policy validation is not hard-coded to this wrapper.
+
+Authority/packet persistence consumes the same original TTL and is checked before
+returning a grant. Entry is checked strictly again after local file I/O and
+installation/pipe setup, immediately before engine spawn. Password-consumer
+identity observation is followed by a fresh clock check before prompt/delivery;
+a slow observation cannot borrow a stale300s result. Pipe setup failure closes the
+owned log FD. F88 terminal restoration/flushing and borrowed-FD rules are unchanged.
+
 The 400-second entry floor limits time spent reviewing/selecting files to under
 80 seconds after creation. The 300-second password floor is deliberately stricter
 than the engine's 240-second private boundary. The 120-second signing reserve
@@ -107,3 +120,12 @@ retain the original cancellation/cleanup guarantees.
 No real wallet, retained operational store, RPC endpoint, live authority, installed
 pin, source contract or bootstrap schedule is changed by the development/test work.
 The runtime delta requires independent review; earlier approvals are not transferred.
+
+## Runtime completion follow-up
+
+The [runtime-completion packet](../../docs/evidence/pr88-runtime-completion/README.md)
+records the additional clock/policy/recovery fixes, focused regressions, all three
+modeled funding paths and inactive installation preparation. Post-sign failure
+sealing now requires matching durable journal/attempt evidence; recovery that
+retains a signed hash records that fact, otherwise the state stays unsealed HOLD.
+No recovery path signs or sends again. These changes require their own review.

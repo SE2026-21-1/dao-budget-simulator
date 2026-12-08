@@ -149,6 +149,9 @@ export function fundingFixture(segmentSize = 2, profileFormat = PROFILE_TTL300) 
   async function grant(update = {}) {
     const proof = await reconcileFundingCampaign(options); assert.equal(proof.status, 'PREFIX_K2_REVIEWABLE', proof.errorCode);
     const authority = { format: ttlSeconds === 480 ? 'dao-budget-sc10-funding-segment-authority-v3' : 'dao-budget-sc10-funding-segment-authority-v1',
+      // Explicit fake-only admission for new synthetic V3 executions.
+      ...(ttlSeconds === 480 ? { deadlineAdmission: { format: 'dao-budget-sc10-deadline-admission-v1',
+        beforeClaimMs: 4000, beforePrivateMs: 3000, beforeSignMs: 2000, beforeDispatchMs: 1000 } } : {}),
       caseId, campaignId, profileSha256: approval.approvedProfileSha256, accountsSha256,
       deploymentSource: SOURCE, helperSha, owner: profile.owner, stage: 'FUNDING', segmentSize, sessionId: `grant-${state.claims}`,
       createdAt: new Date(saved.now).toISOString(), expiresAt: new Date(saved.now + ttlSeconds * 1000).toISOString(), maxAgeSeconds: ttlSeconds,

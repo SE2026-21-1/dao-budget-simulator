@@ -209,7 +209,7 @@ class InstallationTests(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 production.private_config()
             with self.assertRaises(FileNotFoundError):
-                production.execute(['/NEVER', '/NEVER'], 0, '/NEVER', 21)
+                production.execute(['/NEVER', '/NEVER'], 0, '/NEVER', 300, 400)
             ask.assert_not_called()
             broker.assert_not_called()
 

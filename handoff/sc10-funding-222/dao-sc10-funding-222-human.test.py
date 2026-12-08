@@ -128,13 +128,14 @@ class FakeDependencies:
         assert stat.S_IMODE((self.directory / 'owner-authorization.json').stat().st_mode) == 0o600
         return '/PRIVATE/KNOWN-FAKE/config.json'
 
-    def execute(self, command, expires, log_path, minimum_private):
+    def execute(self, command, expires, log_path, minimum_private, minimum_execute):
         self.events.append('execute')
         assert command[:3] == [self.node, c.CLI, 'execute-segment']
         assert command[3:19] == self.setup['commonArgs']
         assert command[19:] == ['--authority', self.packet['authorityPath'], '--approve-authority-sha256',
                                self.packet['authoritySha256'], '--signer-config', '/PRIVATE/KNOWN-FAKE/config.json']
         assert minimum_private == 300
+        assert minimum_execute == 400
         assert self.events.count('authority') == self.events.count('execute') == 1
         assert self.events.count('reconcile') == 1
         assert not any('reset' in arg or 'suffix' in arg or 'ledger' in arg for arg in command)
@@ -230,6 +231,81 @@ class PipelineTests(unittest.TestCase):
                     c.run('human', self.d)
         self.assertTrue(all(event == 'check' for event in self.d.events))
         self.assertFalse(hasattr(self.d, 'directory'))
+
+    def test_versioned_policy_rejects_every_substituted_reserve_before_ack(self):
+        original = c.public_json(self.d.policy_path)
+        for field in ('minimumSecondsBeforeExecute', 'minimumSecondsBeforePrivateInput'):
+            for delta in (-1, 1):
+                with self.subTest(field=field, delta=delta):
+                    pathlib.Path(self.d.policy_path).write_bytes(c.encoded({
+                        **original, field: original[field] + delta}))
+                    with self.assertRaises(c.Halt):
+                        c.run('human', self.d)
+        for field in ('beforeClaimMs', 'beforePrivateMs', 'beforeSignMs', 'beforeDispatchMs'):
+            for delta in (-1, 1):
+                with self.subTest(field=field, delta=delta):
+                    policy = copy.deepcopy(original)
+                    policy['deadlineAdmission'][field] += delta
+                    pathlib.Path(self.d.policy_path).write_bytes(c.encoded(policy))
+                    with self.assertRaises(c.Halt):
+                        c.run('human', self.d)
+        self.assertTrue(all(event == 'check' for event in self.d.events))
+        self.assertFalse(hasattr(self.d, 'directory'))
+
+    def test_entry_floor_is_strict_and_rechecked_after_authority_file_read(self):
+        self.d.new_run()
+        packet = self.d.public('authority', '--proof', str(self.d.directory / 'reconcile-before-grant.json'),
+                               '--run-directory', str(self.d.directory))
+        expires = c.epoch(packet['expiresAt'])
+        for remaining in (400, 399.999, 0):
+            with self.subTest(remaining=remaining):
+                with self.assertRaises(c.Halt):
+                    c.check_packet(packet, self.d.proof, 400, clock=lambda: expires - remaining)
+        c.check_packet(packet, self.d.proof, 400, clock=lambda: expires - 400.001)
+        current = [expires - 400.001]
+        original = c.public_bytes
+        def delayed(path):
+            raw = original(path)
+            current[0] = expires - 400
+            return raw
+        with mock.patch.object(c, 'public_bytes', side_effect=delayed):
+            with self.assertRaises(c.Halt):
+                c.check_packet(packet, self.d.proof, 400, clock=lambda: current[0])
+        self.assertNotIn('private', self.d.events)
+        self.assertNotIn('execute', self.d.events)
+
+    def test_file_selection_and_authorization_persistence_consume_original_window(self):
+        check = c.check_packet
+        for boundary in ('selection', 'authorization'):
+            with self.subTest(boundary=boundary):
+                with tempfile.TemporaryDirectory(prefix='fake-expiry-boundary-') as directory:
+                    d = FakeDependencies(pathlib.Path(directory))
+                    current = [None]
+                    def checked(packet, *args, **kwargs):
+                        if current[0] is None:
+                            current[0] = c.epoch(packet['createdAt']) + 1
+                        return check(packet, *args, clock=lambda: current[0], **kwargs)
+                    select_file = d.private_config
+                    def selected():
+                        config = select_file()
+                        current[0] = c.epoch(d.packet['expiresAt']) - 400
+                        return config
+                    persist = c.durable_new
+                    def persisted(path, data):
+                        persist(path, data)
+                        if path.endswith('owner-authorization.json') and boundary == 'authorization':
+                            current[0] = c.epoch(d.packet['expiresAt'])
+                    if boundary == 'selection':
+                        d.private_config = selected
+                    with mock.patch.object(c, 'check_packet', side_effect=checked), \
+                         mock.patch.object(c, 'durable_new', side_effect=persisted):
+                        with self.assertRaises(c.Halt):
+                            c.run('human', d)
+                    self.assertNotIn('execute', d.events)
+                    self.assertEqual(d.events.count('authority'), 1)
+                    if boundary == 'authorization':
+                        self.assertNotIn('private', d.events)
+
 
     def test_authority_cannot_drop_or_change_the_displayed_deadline_policy(self):
         self.d.answers = [c.ACK, c.READY, 'HASH']
@@ -616,6 +692,81 @@ class BrokerTests(unittest.TestCase):
             self.engine('normal', minimum_private=10)
         self.assertEqual(self.calls, 0)
         self.assertIsNotNone(self.child.poll())
+
+    def test_engine_entry_rechecks_after_setup_before_spawn(self):
+        expires = 2000.0
+        for remaining in (400, 399.999, 0):
+            with self.subTest(remaining=remaining):
+                log = str(self.root / f'entry-{remaining}.log')
+                with mock.patch.object(c, 'start_engine') as spawn:
+                    with self.assertRaises(c.Halt):
+                        c.broker(['/FAKE'], expires, log, executable='/FAKE',
+                                 clock=lambda: expires - remaining, minimum_execute=400, spawn=spawn)
+                    spawn.assert_not_called()
+        self.assertEqual(self.calls, 0)
+
+    def test_password_floor_equality_and_awaited_prompt_recheck(self):
+        expires = 2000.0
+        current = [expires - 300]
+        self.assertEqual(self.engine('normal', expiry=expires, minimum_private=300,
+                                     clock=lambda: current[0]), 0)
+        self.assertEqual(self.calls, 1)
+        for remaining in (299.999, 0):
+            with self.subTest(remaining=remaining):
+                with tempfile.TemporaryDirectory(prefix='fake-prompt-expiry-') as directory:
+                    self.root = pathlib.Path(directory)
+                    current[0] = expires - 300
+                    def delayed(alive, timeout):
+                        value = self.prompt(alive, timeout)
+                        current[0] = expires - remaining
+                        return value
+                    with self.assertRaises(c.Halt):
+                        self.engine('normal', expiry=expires, minimum_private=300,
+                                    clock=lambda: current[0], prompt=delayed)
+                    self.assertFalse((self.root / 'received').exists())
+                    self.assertIsNotNone(self.child.poll())
+
+    def test_consumer_observation_cannot_consume_the_password_floor_before_delivery(self):
+        expires = 2000.0
+        current = [expires - 300]
+        returned = [False]
+        secret = bytearray(b'KNOWN-FAKE-password')
+        observe = c.consumer_open
+        def delayed_observation(*args):
+            # The fake child has the parent's Python executable even before exec.
+            # Ignore its transient inherited duplicate until its real gate exists.
+            opened = (self.root / 'gate').exists() and observe(*args)
+            if opened and returned[0]:
+                current[0] = expires - 299.999
+            return opened
+        def prompt(alive, timeout):
+            returned[0] = True
+            return secret
+        with mock.patch.object(c, 'consumer_open', side_effect=delayed_observation):
+            with self.assertRaises(c.Halt):
+                self.engine('normal', expiry=expires, minimum_private=300,
+                            clock=lambda: current[0], prompt=prompt)
+        self.assertTrue(returned[0], 'The regression must reach the post-prompt observation')
+        self.assertFalse((self.root / 'received').exists())
+        self.assertTrue(secret and all(value == 0 for value in secret))
+        self.assertIsNotNone(self.child.poll())
+
+    def test_pipe_setup_failure_still_closes_owned_log_fd(self):
+        opened = []
+        original = os.open
+        def capture(*args, **kwargs):
+            fd = original(*args, **kwargs)
+            opened.append(fd)
+            return fd
+        with mock.patch.object(c.os, 'open', side_effect=capture), \
+             mock.patch.object(c.os, 'pipe2', side_effect=OSError('KNOWN FAKE pipe setup failure')):
+            with self.assertRaises(OSError):
+                self.engine('normal')
+        self.assertEqual(len(opened), 1)
+        with self.assertRaises(OSError):
+            os.fstat(opened[0])
+        self.assertEqual(self.calls, 0)
+
 
     def test_wrong_executable_never_prompts(self):
         # Fake child eventually exits without reading, so no timeout-scale wait.

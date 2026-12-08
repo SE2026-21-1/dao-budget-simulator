@@ -2,6 +2,12 @@
 
 **PREPARATION_COMPLETE_PENDING_OPERATIONAL_DECISION. TIMING_NO_GO remains.** This packet closes the authorized offline/public preparation work, not actual funding/bootstrap/deployment readiness. No actual store/wallet/backup/private key/password, live authority, signer, RPC, transaction, DB or runtime configuration was accessed/changed. No installation/repin/cutover/migration/reset, replacement campaign/branch/PR, Ready/merge/release or member message/review request is authorized or performed.
 
+## Operator-host addendum —2026-12-08
+
+Owner confirmed the current Linux ptdung session is the prepared-wallet operator host and permits fake-only measurement outside an authority window. [One existing-tool smoke and one calibration](operator-host-20261208/README.md) ran at source53e1dda020e03bc1746bb7809c0346cf47789c53, both exit0; original JSON, every sample, source/runtime/dependency provenance and stderr are retained. Raw generic UNCONFIRMED labels are not rewritten; separate attestation identifies the host only, not actual-wallet KDF, production-store or full-loader equivalence.
+
+This is an evidence-only addition, not renewed core implementation approval or a timing/cutover decision. The existing funding0/2/4 model and once-only allowances remain conditional; HUMAN/FD3/full-loader/durable-store bounds and explicit conservative admission thresholds/HOLD-risk disposition remain missing. Bootstrap operational proof/schedule stays pending separately. No wallet/private store/authority, real RPC, installation or executor change occurred.
+
 ## Verified starting source / existing acceptance
 
 Actual clean PR88 head/remote `b90853f3abdcd925846c36ef93dfb14b3f1a353d`, branch `feat/sc10-funding-latency-20261206`; actual base PR87 `58c179d369c1981b042305ba4b2742408510586f`. No applicable AGENTS.md found. [TV1 review6233076036](https://github.com/SE2026-21-1/dao-budget-simulator/pull/88#pullrequestreview-6233076036) and [TV2 review6236257361](https://github.com/SE2026-21-1/dao-budget-simulator/pull/88#pullrequestreview-6236257361) APPROVE technical implementation at that exact head. F88-TV1-01 stays RESOLVED. Neither reviewer accepts operational timing/margins/binding cutover or spending. New preparation files/tests/docs are a separate delta, not retrospectively approved.
@@ -62,7 +68,7 @@ Only affected offline preparation/binding/profile checks are run locally. No ful
 ## Owner/operator next steps, in order
 
 1. Review/accept the exact public candidate delta as preparation; do not install or replace the V1 input. Confirm the new preparation-only review scope, not old technical/numerical/custody acceptance again.
-2. Identify the actual operator host; preserve one smoke and one bounded calibration report from the existing tool if separately run there. Collect only separately scoped, comparable HUMAN/full-loader/persistence evidence; the existing tool cannot measure those gaps.
+2. Owner-confirmed host smoke/calibration is now [retained](operator-host-20261208/README.md); do not repeat it to hunt faster samples. Collect only separately scoped, comparable HUMAN/FD3/full-loader/durable-store evidence and state its limits; the existing fake tool cannot measure those gaps or bound actual-wallet KDF.
 3. Decide conservative funding margins/remaining-path risk from actual timing, separately assess bootstrap proof and operational schedule/six-signer execution. Keep funding-only decisions independent of bootstrap-only acknowledgements.
 4. Separately authorize a stage-specific actual-state examiner. Unknown/retained state means HOLD; genuine no-attempt evidence is required before considering the coordinated public binding/consumer/installation change. No current utility migrates history.
 5. Only under later explicit operational authority can actual funding/bootstrap happen. Then complete the actual manifest/read-only assembly, TV2 five-role registration, final-H backend/browser and separately selected app release gates; this preparation grants none of them.

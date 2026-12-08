@@ -1,0 +1,74 @@
+{
+  "format": "pr88-operator-fake-overhead-attestation-v1",
+  "status": "OPERATOR_MEASUREMENT_COMPLETED",
+  "timingDisposition": "TIMING_NO_GO",
+  "measuredSourceHead": "53e1dda020e03bc1746bb7809c0346cf47789c53",
+  "deploymentSource": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "candidateProfileSha256": "71fb2ae71ff4cb23e1ea1cd7cdacaec578c6ca8ef36792633d865a9587ef6a5a",
+  "hostConfirmation": {
+    "basis": "Owner dung0611/TV4 explicitly selected current_ptdung in the current turn: Linux ptdung prepared-wallet machine, same current session, fake-only measurement outside authority window",
+    "operatorHostIdentityConfirmedByOwner": true,
+    "outsideAuthorityWindowAttestedByOwner": true,
+    "actualAuthorityOrPrivateStoreInspected": false,
+    "confirmationIsNotKdfFilesystemOrProductionTimingEquivalence": true
+  },
+  "runtime": {
+    "version": "24.15.0",
+    "sha256": "d1de76d8edf2fededf6f8b30d244e2c0529ac607923a018283b77e9c74bd932c",
+    "globalRuntimeChanged": false
+  },
+  "dependencyValidation": {
+    "packageLockSha256": "d94981e7893c37325fc636eef749fad984bf163f24d38b6c776644af4af90c68",
+    "installedMetadataEntriesMatched": 48,
+    "fieldsMatched": [
+      "version",
+      "integrity",
+      "resolved"
+    ],
+    "installedPackageJsonVersionsMatched": true,
+    "ethersVersion": "6.17.0",
+    "thirdPartyCodeByteAttestation": false,
+    "installedOrUpdated": false
+  },
+  "toolSha256": "c6bdc6eaaa0613c36dcff9387b4cba66e8ea4323c0bd26f73f8f83f31e97211e",
+  "startedAtUtc": "2026-12-08T08:43:17Z",
+  "finishedAtUtc": "2026-12-08T08:43:35Z",
+  "invocations": [
+    {
+      "profile": "smoke",
+      "exitCode": 0,
+      "report": "smoke.json",
+      "sha256": "bf1b4b82b5f9b8f7bbdd6aa41f25f3035ddf3998dad12d0252df10ede8ef909e",
+      "stdoutEqualsReport": true,
+      "stderrBytes": 0,
+      "sampleStages": [
+        "FUNDING1",
+        "BOOTSTRAP6"
+      ]
+    },
+    {
+      "profile": "calibration",
+      "exitCode": 0,
+      "report": "calibration.json",
+      "sha256": "19bd483b64e1bfba3a03d2d4eccc9285f27896cce1f964ec6515b1b918622eeb",
+      "stdoutEqualsReport": true,
+      "stderrBytes": 0,
+      "sampleStages": [
+        "FUNDING1",
+        "BOOTSTRAP6",
+        "FUNDING1",
+        "BOOTSTRAP6",
+        "FUNDING1",
+        "BOOTSTRAP6"
+      ]
+    }
+  ],
+  "rawGenericHostFlagRetained": "UNCONFIRMED_REQUIRES_OPERATOR_RUN_AND_REVIEW; external owner attestation identifies host only, raw report not rewritten",
+  "limitations": [
+    "Public fake scrypt presets do not bound or represent actual-wallet KDF",
+    "Scratch persistence is not production claim/journal/attempt/seal/fence protocol",
+    "HUMAN/local selection, FD3 waiting and full-loader wall are not measured",
+    "No real authority/store/wallet/RPC/sign/send operation; only dummy31337 fake signatures, never broadcast",
+    "No operational margin or installation/binding decision follows; all unmeasured components remain unknown"
+  ]
+}

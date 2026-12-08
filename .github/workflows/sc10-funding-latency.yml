@@ -18,6 +18,8 @@ on:
       - 'tests/sc10-fake-overhead.test.mjs'
       - 'tests/sc10-authority-ttl480.test.mjs'
       - 'tests/sc10-case-profile.test.mjs'
+      - 'tests/sc10-readiness-*.test.mjs'
+      - 'docs/evidence/pr88-readiness-preparation/**'
       - 'docs/evidence/pr88-ttl480/**'
       - 'docs/evidence/pr88-overhead-adjudication/**'
       - 'handoff/sc10-funding-222/**'
@@ -55,5 +57,6 @@ jobs:
           node --check handoff/sc10-funding-222/public-core.mjs
           node --test tests/sc10-independent-reads.test.mjs tests/sc10-address-observation-order.test.mjs tests/sc10-funding-read-latency.test.mjs tests/sc10-prefix-proof-scheduling.test.mjs tests/sc10-deadline-admission.test.mjs tests/sc10-latency-measurement.test.mjs handoff/sc10-funding-222/dao-sc10-funding-222-public.test.mjs
           node --test tests/sc10-fake-overhead.test.mjs tests/sc10-case-profile.test.mjs tests/sc10-authority-ttl480.test.mjs docs/evidence/pr88-ttl480/timing.test.mjs
+          node --test tests/sc10-readiness-profile.test.mjs tests/sc10-readiness-bindings.test.mjs
           python3 -I -W error::ResourceWarning handoff/sc10-funding-222/dao-sc10-funding-222-human.test.py
           python3 -I -W error::ResourceWarning handoff/sc10-funding-222/installation.test.py

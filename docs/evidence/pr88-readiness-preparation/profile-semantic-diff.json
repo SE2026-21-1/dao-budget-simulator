@@ -1,0 +1,12 @@
+[
+  {
+    "path": "/format",
+    "before": "dao-budget-sc10-case-profile-v1",
+    "after": "dao-budget-sc10-case-profile-v2"
+  },
+  {
+    "path": "/policy/ttlSeconds",
+    "before": 300,
+    "after": 480
+  }
+]

@@ -1,5 +1,7 @@
 # PR88 authority policy: explicit TTL480 target, legacy TTL300 retained
 
+**Current preparation:** TV1 review6233076036 and TV2 review6236257361 technically APPROVE the implementation at exact `b90853f3abdcd925846c36ef93dfb14b3f1a353d`. New [public candidate/binding/timing/downstream preparation](evidence/pr88-readiness-preparation/README.md) does not reopen that scope or grant operational acceptance. Accepted profile remains V1/300; candidate V2/480 is prepared separately, not accepted/installed. TIMING_NO_GO remains.
+
 Owner dung0611/TV4 selected480seconds for **new funding/bootstrap authority policy**, with permission to implement and synthetically test on the existing PR88 branch. This is not installation/cutover, a real grant, signing/send/funding/bootstrap/deploy authority, deadline-margin acceptance, independent review or permission to remove TIMING_NO_GO.
 
 ## Wire versions and exact lifetime

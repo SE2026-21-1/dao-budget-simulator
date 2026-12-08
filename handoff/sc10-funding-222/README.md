@@ -2,6 +2,8 @@
 
 This is new launcher/controller/public-producer wiring. PR87 approvals at `58c179d369c1981b042305ba4b2742408510586f` do not cover it or the independent-read scheduling delta. The existing HOME launcher, reviewed58c checkout and operating checkout are untouched. Policy remains **NO_GO**, with no executable timing floors and no transaction command supplied here.
 
+TV1/TV2 technically approved exact helper implementation `b90853f3abdcd925846c36ef93dfb14b3f1a353d` (reviews6233076036/6236257361). The [new readiness-preparation packet](../../docs/evidence/pr88-readiness-preparation/README.md) provides a separate V2/480 profile candidate and non-migrating application procedure. It does not change this packet's accepted V1 profile pin, installation descriptor or NO_GO gate; existing approvals do not select a cutover helper or cover future preparation edits automatically.
+
 ## Immutable scope
 
 Case `sc10-new-20261205t083534z`; campaign `sc10-new-20261205t083534z-funding-222`; six original recipients/nonces, original2row boundaries, K2/no-resend. The accepted profile remains TTL300; owner-selected **target TTL480 applies only to new versioned profile/authority pairs**, not a rewrite of accepted input. Map `9a4fa2624c20d2ff8213428e59a93020dd3ef26e2a1bfb87ace3401d2f2f24ac`, profile `8c15c49b01317807b904ffdb54db76af9ecca898b6314783d1bcc4c2c498184d`, basis `a73c161636a4a2f277560e13fe60a8b6f78900f1982e1e1917c78deec4209c8e`, deployment source `e17ef61a8a51518005c38b0808cdc06fe7a68bbf`.

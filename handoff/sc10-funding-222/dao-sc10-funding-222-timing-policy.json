@@ -1,56 +1,44 @@
 {
-  "format": "sc10-funding-222-timing-policy-v2",
-  "status": "NO_GO",
+  "format": "sc10-funding-222-timing-policy-v3",
+  "status": "OWNER_REVIEW_REQUIRED",
   "caseId": "sc10-new-20261205t083534z",
   "campaignId": "sc10-new-20261205t083534z-funding-222",
   "ownerScheduleSelected": "2/2/2",
-  "scheduleSelectionIsNotTimingRiskAcceptanceOrAuthority": true,
   "targetAuthorityTtlSeconds": 480,
-  "boundProfileTtlSeconds": 300,
-  "profileBindingDisposition": "LEGACY_TTL300_PIN_REQUIRES_SEPARATE_REVIEW_NO_MIGRATION",
-  "ownerSelectedTtlIsNotTimingAcceptance": true,
-  "helperSha": "58c179d369c1981b042305ba4b2742408510586f",
+  "boundProfileTtlSeconds": 480,
   "deploymentSource": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
   "accountsSha256": "9a4fa2624c20d2ff8213428e59a93020dd3ef26e2a1bfb87ace3401d2f2f24ac",
-  "profileSha256": "8c15c49b01317807b904ffdb54db76af9ecca898b6314783d1bcc4c2c498184d",
+  "profileSha256": "71fb2ae71ff4cb23e1ea1cd7cdacaec578c6ca8ef36792633d865a9587ef6a5a",
   "basisSha256": "a73c161636a4a2f277560e13fe60a8b6f78900f1982e1e1917c78deec4209c8e",
-  "minimumSecondsBeforeExecute": null,
-  "minimumSecondsBeforePrivateInput": null,
-  "reason": "Owner selected TTL480 for new versioned authorities, not installation or execution. The unchanged accepted profile/helper/campaign bindings remain TTL300 and are not silently migrated. Target-host overhead, actual bootstrap critical paths and operational floors remain unproven; TIMING_NO_GO must stop before ACK/grant/private input.",
-  "proposalOnlyNotAccepted": {
-    "authorityTtlSeconds": 480,
-    "confirmations": 2,
-    "blockSecondsAssumption": 12,
-    "firstRowInclusionBlocksAssumption": [1, 2, 3],
-    "firstRowInclusionAndK2Seconds": [36, 48, 60],
-    "humanGrantReviewAndLocalSelectionSeconds": 30,
-    "passwordUnlockSigningAndFsyncSeconds": 20,
-    "safetyMarginSeconds": 30,
-    "pollJitterSeconds": 8,
-    "humanAndPrivateOverheadsMeasured": false,
-    "privateAllowanceIsNotAnUpperBound": true,
-    "finalSecondReceiptMayCompleteAfterExpiryWithoutNewSignOrSend": true
+  "minimumSecondsBeforeExecute": 400,
+  "minimumSecondsBeforePrivateInput": 300,
+  "deadlineAdmission": {
+    "format": "dao-budget-sc10-deadline-admission-v1",
+    "beforeClaimMs": 300000,
+    "beforePrivateMs": 240000,
+    "beforeSignMs": 120000,
+    "beforeDispatchMs": 30000
   },
-  "measurement": {
-    "directory": "/home/ptdung/dao-sepolia-new-public-sc10-new-20261205t083534z/funding-222-public-setup-20261206/measurement-2026-12-06T09-15-29-473Z",
-    "requestsSha256": "81f79744728d1e3123078310e0b530a5b9e0096f9422a3f5aad6527fb64b23ab",
-    "readOnlyRequestCount": 588,
-    "meanMilliseconds": 106.47999535544213,
-    "empiricalP95Milliseconds": 187.65634399999544,
-    "actualProductionLedgerReadiness": "UNKNOWN_NOT_READ",
-    "futurePrefix2And4ActualHistoryOverhead": "UNKNOWN_UNMEASURED",
-    "emptyHistoryProofIsPlanningAssumptionNotEvidenceOfNoAttempt": true
+  "reason": "TTL480 candidate and producer are bound together. A timing acknowledgement and a separate exact segment authority remain mandatory. Runtime reserves reject slow execution; model estimates do not certify future timing.",
+  "assumptionsNotBounds": {
+    "firstRowInclusionAndK2Seconds": 60,
+    "humanReviewSeconds": 30,
+    "privatePersistenceSeconds": 20,
+    "pollingSeconds": 8,
+    "safetySeconds": 30
   },
-  "modeledLastSendBudgetProvenance": "RETAINED_HISTORICAL_SERIAL_MODEL_NOT_CURRENT_CANDIDATE_EXECUTION",
-  "modeledLastSendBudget": [
-    {"prefix": 0, "target": 2, "serialRpcCalls": 1497, "rpcSecondsAtMean": 159.40055304709685, "totalAtOneBlockInclusion": 283.4005530470969, "totalAtThreeBlockInclusion": 307.4005530470969},
-    {"prefix": 2, "target": 4, "serialRpcCalls": 1709, "rpcSecondsAtMean": 181.9743120624506, "totalAtOneBlockInclusion": 305.9743120624506, "totalAtThreeBlockInclusion": 329.9743120624506},
-    {"prefix": 4, "target": 6, "serialRpcCalls": 2017, "rpcSecondsAtMean": 214.77015063192678, "totalAtOneBlockInclusion": 338.77015063192675, "totalAtThreeBlockInclusion": 362.77015063192675}
+  "retainedFundingModelSeconds": [
+    270.352,
+    306.194,
+    347.103
   ],
-  "interpretation": "Retained historical serial model below is not rewritten as new evidence. See docs/evidence/pr88-ttl480/ for the TTL480 re-projection of the retained candidate trace and independent bootstrap gap. Per-call p95, proposed allowances and local fake overhead are not upper bounds.",
-  "holdPolicy": "Preserve actual claims, attempts, journals, seals, identities and original single cumulative gross cap. No automatic retry, refresh, successor, resend, replacement, repair, fence reset or budget reset. Clean successful canonical stable K2 prefix can proceed only to the next original boundary under a fresh exact authority; signed/UNKNOWN/pending, insufficient K2, drift, reorg, missing or unsealed evidence remains HOLD. Historical case is not recovered.",
-  "publicPreparationOnly": true,
+  "limits": [
+    "No inclusion, KDF, filesystem or RPC latency guarantee.",
+    "A post-sign refusal preserves signed identity and HOLD; never resign or resend.",
+    "No automatic next grant or bootstrap. Bootstrap timing is a separate decision.",
+    "Existing installation pins are not modified. A newly reviewed explicit V2 installation is required.",
+    "Actual retained store reconciliation remains mandatory; old/mismatched/unsealed history cannot be migrated or reset."
+  ],
   "executionAuthority": false,
-  "bootstrapAuthority": false,
-  "nextDecision": "Review TTL480 version/binding compatibility and the separate operational profile/helper/campaign conflict, without migrating accepted inputs or resetting fences. Keep selected funding2/2/2 and TIMING_NO_GO until actual timing and independent operational decisions justify otherwise. No installation/cutover or execution authority."
+  "bootstrapAuthority": false
 }

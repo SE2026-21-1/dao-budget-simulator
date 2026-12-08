@@ -44,23 +44,18 @@ class FakeDependencies:
                              'sourceRoot': c.SOURCE_ROOT, 'publicRoot': '/PUBLIC'}
         public_setup = '/PUBLIC/funding-222-public-setup-20261206/'
         self.setup = {'cli': c.CLI, 'campaignId': c.CAMPAIGN, 'commonArgs': [
-            '--profile', public_setup + 'case-profile.json', '--accounts', public_setup + 'accounts.json',
+            '--profile', c.CANDIDATE, '--accounts', public_setup + 'accounts.json',
             '--approve-profile-sha256', c.PROFILE, '--approve-accounts-sha256', c.MAP,
             '--source-root', '/home/ptdung/dao-sc10-deploy-e17ef61', '--campaign-id', c.CAMPAIGN,
             '--segment-size', '2', '--approve-helper-head', self.installation['helperSha']],
-            'inputpaths': {'profile': public_setup + 'case-profile.json', 'accounts': public_setup + 'accounts.json'},
+            'inputpaths': {'profile': c.CANDIDATE, 'accounts': public_setup + 'accounts.json'},
             'bindings': {'caseId': c.CASE, 'campaignId': c.CAMPAIGN, 'helperSha': self.installation['helperSha'],
                          'deploymentSource': c.SOURCE, 'accountsSha256': c.MAP, 'profileSha256': c.PROFILE,
                          'segmentSize': 2, 'stage': 'FUNDING', 'chainId': '11155111'},
             'sixRows': [{'recipient': 'FAKE-' + str(i), 'nonce': str(i)} for i in range(6)]}
         self.proof = {'status': 'PREFIX_K2_REVIEWABLE', 'confirmedPrefix': 0, 'historySha256': 'a' * 64,
                       'prefixProofSha256': 'b' * 64, 'canSign': False, 'canSend': False, 'canResume': False}
-        c.durable_new(self.policy_path, c.encoded({'format': 'sc10-funding-222-timing-policy-v1',
-            'status': 'OWNER_REVIEW_REQUIRED', 'minimumSecondsBeforeExecute': 240,
-            'minimumSecondsBeforePrivateInput': 210, 'fullPolicy': 'KNOWN FAKE HOLD policy; no real approval',
-            'helperSha': self.installation['helperSha'], 'caseId': c.CASE, 'campaignId': c.CAMPAIGN,
-            'deploymentSource': c.SOURCE, 'accountsSha256': c.MAP, 'profileSha256': c.PROFILE,
-            'basisSha256': c.BASIS}))
+        c.durable_new(self.policy_path, pathlib.Path(c.POLICY).read_bytes())
 
     def approve(self):
         # Explicit fake-only dependency injection; no production descriptor is read.
@@ -101,6 +96,7 @@ class FakeDependencies:
             authority.update({'format': 'dao-budget-sc10-funding-segment-authority-v3',
                               'fromPrefix': prefix, 'toPrefix': boundary, 'createdAt': created,
                               'expiresAt': expiry, 'maxAgeSeconds': 480,
+                              'deadlineAdmission': c.public_json(self.policy_path)['deadlineAdmission'],
                               'synthetic': 'KNOWN FAKE DATA NOT A REVIEWED GRANT'})
             raw = c.encoded(authority)
             path = self.directory / 'fake-authority.json'
@@ -112,7 +108,7 @@ class FakeDependencies:
                 'bindings': self.setup['bindings']}
             return copy.deepcopy(self.packet)
         if args[0] == 'verify':
-            assert args[-2:] == ('--minimum-seconds', '240')
+            assert args[-2:] == ('--minimum-seconds', '400')
             assert args[1:5] == ('--authority', self.packet['authorityPath'], '--proof', str(self.directory / 'reconcile-before-grant.json'))
             assert (self.directory / 'owner-authorization.json').exists()
             value = copy.deepcopy(self.packet)
@@ -138,7 +134,7 @@ class FakeDependencies:
         assert command[3:19] == self.setup['commonArgs']
         assert command[19:] == ['--authority', self.packet['authorityPath'], '--approve-authority-sha256',
                                self.packet['authoritySha256'], '--signer-config', '/PRIVATE/KNOWN-FAKE/config.json']
-        assert minimum_private == 210
+        assert minimum_private == 300
         assert self.events.count('authority') == self.events.count('execute') == 1
         assert self.events.count('reconcile') == 1
         assert not any('reset' in arg or 'suffix' in arg or 'ledger' in arg for arg in command)
@@ -214,6 +210,43 @@ class PipelineTests(unittest.TestCase):
                     c.run('human', self.d)
         self.assertTrue(all(event == 'check' for event in self.d.events))
         self.assertFalse(hasattr(self.d, 'directory'))
+
+    def test_real_ttl480_policy_reaches_review_without_automatic_authority(self):
+        self.assertEqual(c.run('prepare', self.d), 0)
+        self.assertEqual(self.d.shown[-1]['status'], 'TIMING_REVIEW_REQUIRED_NOT_AUTHORITY')
+        self.assertEqual(self.d.events, ['check'])
+        self.assertFalse(hasattr(self.d, 'directory'))
+
+    def test_policy_reserves_are_validated_before_any_owner_prompt(self):
+        original = c.public_json(self.d.policy_path)
+        for patch in ({'minimumSecondsBeforeExecute': 480},
+                      {'minimumSecondsBeforePrivateInput': 20},
+                      {'boundProfileTtlSeconds': 300},
+                      {'profileSha256': '0' * 64},
+                      {'deadlineAdmission': {**original['deadlineAdmission'], 'beforeDispatchMs': 29999}}):
+            with self.subTest(patch=patch):
+                pathlib.Path(self.d.policy_path).write_bytes(c.encoded({**original, **patch}))
+                with self.assertRaises(c.Halt):
+                    c.run('human', self.d)
+        self.assertTrue(all(event == 'check' for event in self.d.events))
+        self.assertFalse(hasattr(self.d, 'directory'))
+
+    def test_authority_cannot_drop_or_change_the_displayed_deadline_policy(self):
+        self.d.answers = [c.ACK, c.READY, 'HASH']
+        original = self.d.public
+        def substituted(*args):
+            value = original(*args)
+            if args[0] == 'authority':
+                value['authority'].pop('deadlineAdmission')
+                raw = c.encoded(value['authority'])
+                pathlib.Path(value['authorityPath']).write_bytes(raw)
+                value['authoritySha256'] = c.digest(raw)
+            return value
+        self.d.public = substituted
+        with self.assertRaisesRegex(c.Halt, 'deadline policy'):
+            c.run('human', self.d)
+        self.assertNotIn('private', self.d.events)
+        self.assertNotIn('execute', self.d.events)
 
     def test_future_local_config_is_funding_only_and_never_opens_store(self):
         private_root = str(pathlib.Path(self.temp.name) / 'fake-private-configs')

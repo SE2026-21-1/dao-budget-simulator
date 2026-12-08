@@ -1,63 +1,109 @@
-# FUNDING2/2/2 wrapper — review packet, NOT installed or authorized
+# FUNDING2/2/2 — TTL480 with runtime admission
 
-This is new launcher/controller/public-producer wiring. PR87 approvals at `58c179d369c1981b042305ba4b2742408510586f` do not cover it or the independent-read scheduling delta. The existing HOME launcher, reviewed58c checkout and operating checkout are untouched. Policy remains **NO_GO**, with no executable timing floors and no transaction command supplied here.
+The funding entrypoint now uses the committed TTL480 candidate end to end. It no
+longer pins a TTL300 profile while demanding TTL480, and it no longer treats a
+permanent `NO_GO` flag as the only valid new policy. The selected policy is
+`OWNER_REVIEW_REQUIRED`, **not automatic execution permission or a Sepolia timing
+certificate**. `prepare` performs offline checks and displays the proposal; it
+never creates an authority or asks for a password.
 
-TV1/TV2 technically approved exact helper implementation `b90853f3abdcd925846c36ef93dfb14b3f1a353d` (reviews6233076036/6236257361). The [new readiness-preparation packet](../../docs/evidence/pr88-readiness-preparation/README.md) provides a separate V2/480 profile candidate and non-migrating application procedure. It does not change this packet's accepted V1 profile pin, installation descriptor or NO_GO gate; existing approvals do not select a cutover helper or cover future preparation edits automatically.
+## Fixed bindings and installation
 
-## Immutable scope
+- Candidate: `docs/evidence/pr88-readiness-preparation/profile-candidate.json`,
+  SHA256 `71fb2ae71ff4cb23e1ea1cd7cdacaec578c6ca8ef36792633d865a9587ef6a5a`.
+- Case: `sc10-new-20261205t083534z`; campaign:
+  `sc10-new-20261205t083534z-funding-222`; original boundaries 2/4/6.
+- Source: `e17ef61a8a51518005c38b0808cdc06fe7a68bbf`. Accounts, artifacts,
+  operation identities/nonces/values, gas/fee caps and cumulative reserves do not
+  change. The old public handoff and all its file hashes are still checked. Its
+  profile is preserved; the CLI explicitly selects the separate committed candidate.
+- This entrypoint requires external installation format
+  `sc10-funding-222-approved-installation-v2`, bound to this candidate and an
+  explicitly reviewed clean helper HEAD plus the trusted Node24.15.0 executable
+  hash. The other descriptor fields are unchanged. A V1/old-profile descriptor
+  cannot install this revision by accident.
 
-Case `sc10-new-20261205t083534z`; campaign `sc10-new-20261205t083534z-funding-222`; six original recipients/nonces, original2row boundaries, K2/no-resend. The accepted profile remains TTL300; owner-selected **target TTL480 applies only to new versioned profile/authority pairs**, not a rewrite of accepted input. Map `9a4fa2624c20d2ff8213428e59a93020dd3ef26e2a1bfb87ace3401d2f2f24ac`, profile `8c15c49b01317807b904ffdb54db76af9ecca898b6314783d1bcc4c2c498184d`, basis `a73c161636a4a2f277560e13fe60a8b6f78900f1982e1e1917c78deec4209c8e`, deployment source `e17ef61a8a51518005c38b0808cdc06fe7a68bbf`.
+No installation descriptor is generated, overwritten or applied by this change.
+Changing helper/profile does not adopt retained history: the same fixed case and
+actor fences are used, and any incompatible/missing/unsealed/UNKNOWN predecessor
+continues to HOLD. Existing operator preparation/binding procedures remain relevant
+for state classification; their descriptions of the old hard-coded wrapper are
+historical. Never delete/reset a fence or create a different campaign to enter.
 
-Allocation40572133875000000wei includes5% monetary reserve1932006375000000wei; funding gross cap2887513800000000wei; price cap500000000wei/gas; funding gas248870 each.20% gas padding is separate. No numerical/accounting/wallet/backup/custody decision is requested again. Bootstrap schedule/six-signer acknowledgement is separate from funding-only readiness. Historical case remains NOT_ELIGIBLE/HOLD, exposure UNKNOWN, original artifacts/guard/authority/budget unchanged.
+## Actual admission rules
 
-## Installation approval, separate from authority
+All values below are **selected reviewable reserves**, not measured upper bounds.
+They make the runtime refuse slow work rather than requiring a claim that future
+RPC, KDF, fsync and inclusion delays have a proven global bound.
 
-The controller derives the checkout root from its tracked location. Before importing helper modules or selecting a Node executable it requires an **external, owner-held public** `funding-222-approved-installation.json` under the existing public case directory. This preparation does not create that file or change any installed pin. Absence, wrong bindings, dirty checkout or changed executable fails closed.
+| Boundary | Remaining authority time |
+|---|---:|
+| After owner review/file selection, before engine | more than 400s (offline verify) |
+| Actual password consumer before/during input | at least 300s |
+| Engine claim after initial fresh proof | more than 300s |
+| Engine private capability after persistence/fresh proof | more than 240s |
+| Each signing capability after persisted intent/fresh proof | more than 120s |
+| After signed-identity persistence and immediately before dispatch | more than 30s |
 
-The descriptor's exact fields are `format`, `root`, `publicRoot`, `sourceRoot`, `caseId`, `campaignId`, `deploymentSource`, `accountsSha256`, `profileSha256`, `basisSha256`, `nodeVersion`, `helperSha`, `nodeExecutable`, `nodeSha256`. Format is `sc10-funding-222-approved-installation-v1`; Node version is `v24.15.0`. Source/public paths remain the existing public paths. The helper SHA must be explicitly selected **after independent review**, never inferred from the current HEAD. The executable hash must refer to the separately trusted Node24.15.0 binary; the controller checks canonical metadata/hash and version before helper use. No placeholder or automatically approved installation is generated.
+`public-core.mjs` embeds the exact `deadlineAdmission` in the raw V3/480 authority.
+The controller and offline verifier reject a dropped/substituted deadline object.
+The existing executor enforces these values at the awaited boundaries. Wrapper
+minimums now use the actual 480-second lifetime rather than an obsolete 299-second
+ceiling. Exact expiry and engine margin equality still reject.
 
-This solves the self-referential-commit-hash problem: committed code does not embed its own future SHA. A descriptor, checksum, clean checkout or timing acknowledgement is **not spending authority**. Exact helper identity also enters each future authority/journal/history binding; old history cannot be silently migrated to a different helper.
+The 400-second entry floor limits time spent reviewing/selecting files to under
+80 seconds after creation. The 300-second password floor is deliberately stricter
+than the engine's 240-second private boundary. The 120-second signing reserve
+leaves time for the two post-sign proof/persistence boundaries and the separate
+30-second dispatch reserve. These reserves do not guarantee inclusion or prevent
+a late signer/network failure; such failures preserve actual evidence and HOLD.
+No signed transaction is retried, replaced or re-signed.
 
-The production CLI accepts only its fixed modes, no HOME/ledger/helper/source/timing/test override flags or environment. New run directories do not bypass the fixed OS-home ledger/fences. Installation/test seams are in-process fixture dependencies, not production switches.
+Funding models retained from earlier evidence (270.352/306.194/347.103 seconds)
+remain scenarios with assumptions, not a new end-to-end measurement. Operator
+smoke/calibration remains component evidence, not a full-loader/store bound.
+Bootstrap timing is explicitly separate; this funding path does not grant any
+bootstrap authority or certify 5/5/5/2.
 
-## One-segment control flow
+## One explicit attempt
 
-1. External installation gate → offline source/artifact/input checks → full policy display. NO_GO stops before ACK, live authority, run directory or private input.
-2. Only a future viable, independently reviewed timing proposal can request `ACK TIMING AND HOLD`. That text acknowledges timing/HOLD assumptions, not a payment.
-3. Retain one new0700 public run. Reconcile the **actual fixed store** before creating authority. Complete/UNKNOWN/pending/unsealed/reorg/blocked history stops. No assumed-empty proof is used by the controller.
-4. Only after separate version/binding disposition and operational readiness can HUMAN type `READY FOR ONE FUNDING SEGMENT` before the producer creates a single fresh authority. The source producer now requires profile-v2/TTL480 and emits funding-authority-v3; the still-pinned accepted profile-v1/TTL300 fails closed. No actual authority or binding migration is performed here. Public admission reads precede createdAt. Display all six original rows, only current untouched suffix, exact bindings, authority bytes SHA256 and expiresAt.
-5. Only typing the exact complete displayed SHA256 authorizes that one suffix. Fsync a new public owner-authorization file containing the full packet, external installation and policy/hash. No overwrite, refresh or automatic successor.
-6. Verify retained bytes/schema/hash/deadline **offline** inside TTL, avoiding redundant wrapper RPC. The engine still performs every actual-store/fresh public/durability/private/sign/submit gate. Recheck after HUMAN local file selection.
-7. HUMAN selects the NEW normalized deployer keystore locally; no path/password is printed publicly or requested in chat. A new0700 private configuration directory/0600 file is HUMAN-run only; it contains a path, not a password. Controller never opens the wallet.
-8. Launch one fixed Node engine with an anonymous FD3 pipe. Validators close inherited descriptors. The broker checks exact child PID/starttime, pinned executable and pipe inode, then waits for the reviewed loader's additional read-only open of that same pipe. Mere LOADING_SIGNER telemetry is insufficient. This source consumer opens only after real durability/public/expiry/private-file gates.
-9. Only then does a bounded20s no-echo terminal prompt obtain password bytes. Check child/deadline/private floor before/during/before delivery; use anonymous FD3 only, never argv/env/file/log. After delivery, do not kill/pause the signer to manufacture a deadline guarantee. Engine guards and factual post-expiry completion remain authoritative.
-10. Preserve all claims, attempts, journals, seals and signed identities on success or failure. No auto next segment, resend/replacement/reset or recovery from missing journal/nonce0. A new authority requires independently proved canonical stableK2 prefix; UNKNOWN/pending/unsealed/reorg remains HOLD.
+1. Validate external V2 installation before importing helper code.
+2. Offline-check the original handoff, exact candidate and V3 timing policy.
+3. `prepare` stops after displaying `TIMING_REVIEW_REQUIRED_NOT_AUTHORITY`.
+4. A human execution separately requires `ACK TIMING AND HOLD`.
+5. Reconcile the actual fixed retained store. Complete/UNKNOWN/pending/missing/
+   unsealed/reorg/binding-conflict states stop; no assumed-empty planning proof.
+6. `READY FOR ONE FUNDING SEGMENT` permits preparation of one fresh exact
+   authority. The human must separately type its full SHA256 to authorize it.
+7. Persist the full owner-authorization record; verify exact authority, deadlines
+   and remaining time offline, including after local file selection.
+8. The engine persists attempt/journal and rechecks public state before the lazy
+   FD3 consumer opens. The broker then prompts for the password with F88 cleanup.
+9. Deadline/state/fee failures stop at the current boundary. A post-sign failure
+   retains identity and HOLD. Late factual receipt completion grants no new send.
+10. There is no automatic successor, refresh, reset, migration or bootstrap.
 
-## Timing and trusted-host limits
+A manually configured legacy `NO_GO` still stops before acknowledgement/private
+input. Legacy V1/V2 policies cannot enable this TTL480 path. Unknown or malformed
+policy data is refused rather than silently replaced with defaults.
 
-The prior serial measurements/model remain in the existing public setup dossier, not relabeled as this candidate. New latency evidence is adjacent in `docs/evidence/sc10-funding-read-latency-20261206/`. Future prefix2/4 histories are synthetic; no real production ledger was inspected.
+## Focused verification
 
-Proposed, unmeasured allowances stay30s HUMAN review/local selection +20s unlock/sign/fsync +30s safety +8s poll jitter. First-row inclusion+K2 assumes12s/block and36/48/60s; no inclusion guarantee. A single public sample or empirical per-callp95 stress is not a confidence bound. All segments must fit a conservative last-dispatch budget before a runnable proposal is considered. The reviewed engine has expiry checks, **not an extra30s per-send buffer hook**. Wrapper floors at execute/password-consumer entry do not create that missing hook.
-
-Linux `/proc`, trusted same-UID/root host/terminal, exclusive custody and POSIX durability are assumptions, not cryptographic attestation or proof against filesystem rollback/power loss. Do not inspect real wallet processes to test the broker. The source, file/FD ownership and no-follow checks are defense in depth, not an adversarial same-user sandbox.
-
-## Synthetic verification commands
-
-From repository root, using Node24.15.0 and Python3:
+Node24.15.0 and Python3, fake input only:
 
 ```sh
-bash -n handoff/sc10-funding-222/dao-sc10-funding-222.sh
 node --test handoff/sc10-funding-222/dao-sc10-funding-222-public.test.mjs
-python3 -I -W error::ResourceWarning handoff/sc10-funding-222/dao-sc10-funding-222-human.test.py
-python3 -I -W error::ResourceWarning handoff/sc10-funding-222/installation.test.py
+python3 -I -B -W error::ResourceWarning handoff/sc10-funding-222/dao-sc10-funding-222-human.test.py
+python3 -I -B -W error::ResourceWarning handoff/sc10-funding-222/installation.test.py
+node --test --test-concurrency=1 tests/sc10-authority-ttl480.test.mjs tests/sc10-deadline-admission.test.mjs tests/sc10-readiness-bindings.test.mjs tests/sc10-readiness-profile.test.mjs
 ```
 
-Tests use disposable public descriptors, fake subprocess/PTY/password bytes and memory journals, not actual case authority, wallets or production ledger. Public-producer→engine regression stops at a synthetic claim before private/sign/send. The tracked packet checksum manifest covers launcher/controller/public/core/policy/tests/runbook; review applies to those exact bytes, not the old unversioned HOME copies.
+New integration tests execute the actual producer/engine across all three
+boundaries using public fake keys and in-memory RPC/store; they prove wiring and
+no duplicate sends, not real-time Sepolia admission. Negative tests cover every
+selected margin, signature/HOLD preservation and deadline substitution. PTY tests
+retain the original cancellation/cleanup guarantees.
 
-TV1 review requested only for the new installation/FD/authority/private-ordering and concurrency boundary. TV2 review requested only for the new observation/correlation/drain behavior, exact producer/authority/history bindings and timing evidence. Existing PR87 engine and numerical/accounting acceptance is not re-requested.
-
-## PR88 F88-TV1-01 terminal cleanup remediation
-
-`hidden_prompt` discards unread terminal input with TCSAFLUSH before restoring original attributes/echo on every exit. Setup/cleanup failures close owned FDs, preserve caller-owned FDs and prevent password delivery. Application-buffer wiping remains, without a claim to erase all memory copies. The [remediation evidence](../../docs/evidence/pr88-f88-tv1-01/README.md) retains pre-fix failing sentinel regressions, post-fix PTY/FD/controller checks and failed diagnostics separately from historical evidence. TV1 independently accepted F88-TV1-01 as RESOLVED at exact `d2b3d3ae6802dc6c43fd9378ca78846d54217dc7`; the proof/deadline follow-up is a new delta requiring independent review. TIMING_NO_GO, installation pins and all authority gates remain unchanged.
-
-The [PR88 proof/deadline follow-up](../../docs/evidence/pr88-proof-deadlines/DESIGN.md) remains historical evidence. The [versioned TTL480 policy](../../docs/sc10-authority-policy.md) is a new review delta: producer V3 requires profile V2, while original authority V1/V2 remains TTL300 for historical verification. No production deadline thresholds, profile/helper/campaign migration, installation or execution authority are inferred. Packet policy V2 explicitly binds the target480 versus accepted-profile300 conflict and retains NO_GO before ACK/grant/private input.
+No real wallet, retained operational store, RPC endpoint, live authority, installed
+pin, source contract or bootstrap schedule is changed by the development/test work.
+The runtime delta requires independent review; earlier approvals are not transferred.

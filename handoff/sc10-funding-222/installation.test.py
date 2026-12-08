@@ -27,7 +27,7 @@ class InstallationTests(unittest.TestCase):
         self.node.chmod(0o500)
         self.path = self.directory / 'approved-public-fixture.json'
         self.installation = {
-            'format': 'sc10-funding-222-approved-installation-v1', 'root': str(self.root),
+            'format': 'sc10-funding-222-approved-installation-v2', 'root': str(self.root),
             'helperSha': '4' * 40, 'publicRoot': c.PUBLIC, 'sourceRoot': c.SOURCE_ROOT,
             'caseId': c.CASE, 'campaignId': c.CAMPAIGN, 'deploymentSource': c.SOURCE,
             'accountsSha256': c.MAP, 'profileSha256': c.PROFILE, 'basisSha256': c.BASIS,
@@ -213,7 +213,7 @@ class InstallationTests(unittest.TestCase):
             ask.assert_not_called()
             broker.assert_not_called()
 
-    def test_target_policy_is_no_go_not_runtime_helper_approval(self):
+    def test_target_policy_requires_owner_review_not_runtime_helper_approval(self):
         # The repository is review input, not an installed trusted-mode checkout.
         policy_path = self.directory / 'owned-no-go-policy.json'
         policy_path.write_bytes(pathlib.Path(c.POLICY).read_bytes())
@@ -221,13 +221,14 @@ class InstallationTests(unittest.TestCase):
         raw = c.public_bytes(str(policy_path))
         # Versioned policy can change; a frozen historical digest is not the contract.
         policy = c.strict_json(raw)
-        self.assertEqual(policy['status'], 'NO_GO')
-        self.assertEqual(policy['format'], 'sc10-funding-222-timing-policy-v2')
+        self.assertEqual(policy['status'], 'OWNER_REVIEW_REQUIRED')
+        self.assertEqual(policy['format'], 'sc10-funding-222-timing-policy-v3')
         self.assertEqual(policy['targetAuthorityTtlSeconds'], 480)
-        self.assertEqual(policy['boundProfileTtlSeconds'], 300)
-        self.assertTrue(policy['ownerSelectedTtlIsNotTimingAcceptance'])
-        self.assertIsNone(policy['minimumSecondsBeforeExecute'])
-        self.assertIsNone(policy['minimumSecondsBeforePrivateInput'])
+        self.assertEqual(policy['boundProfileTtlSeconds'], 480)
+        c.validate_timing_policy(policy)
+        self.assertEqual(policy['profileSha256'], c.PROFILE)
+        self.assertEqual(policy['minimumSecondsBeforeExecute'], 400)
+        self.assertEqual(policy['minimumSecondsBeforePrivateInput'], 300)
         self.assertFalse(policy['executionAuthority'])
         self.assertFalse(policy['bootstrapAuthority'])
 

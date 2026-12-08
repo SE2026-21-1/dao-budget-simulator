@@ -93,10 +93,11 @@ class FakeDependencies:
             prefix = self.proof['confirmedPrefix']
             boundary = min(6, (prefix // 2 + 1) * 2)
             authority = {k: v for k, v in self.setup['bindings'].items() if k != 'chainId'}
-            authority.update({'format': 'dao-budget-sc10-funding-segment-authority-v3',
+            authority.update({'format': 'dao-budget-sc10-funding-segment-authority-v4',
                               'fromPrefix': prefix, 'toPrefix': boundary, 'createdAt': created,
                               'expiresAt': expiry, 'maxAgeSeconds': 480,
                               'deadlineAdmission': c.public_json(self.policy_path)['deadlineAdmission'],
+                              'remainingPathBudget': copy.deepcopy(next(b for b in c.selected_budgets() if b['fromPrefix'] == prefix)),
                               'synthetic': 'KNOWN FAKE DATA NOT A REVIEWED GRANT'})
             raw = c.encoded(authority)
             path = self.directory / 'fake-authority.json'
@@ -324,6 +325,44 @@ class PipelineTests(unittest.TestCase):
         self.assertNotIn('private', self.d.events)
         self.assertNotIn('execute', self.d.events)
 
+    def test_missing_or_changed_budget_stops_before_private_and_engine(self):
+        for prefix in (0, 2, 4):
+            for defect in ('missing', 'prefix', 'latency', 'extra'):
+                with self.subTest(prefix=prefix, defect=defect), tempfile.TemporaryDirectory(prefix='fake-budget-binding-') as directory:
+                    d = FakeDependencies(pathlib.Path(directory))
+                    d.proof['confirmedPrefix'] = prefix
+                    original = d.public
+                    def substituted(*args):
+                        value = original(*args)
+                        if args[0] == 'authority':
+                            authority = value['authority']
+                            if defect == 'missing':
+                                authority.pop('remainingPathBudget')
+                            elif defect == 'prefix':
+                                authority['remainingPathBudget']['fromPrefix'] += 1
+                            elif defect == 'latency':
+                                authority['remainingPathBudget']['rpcWaveMicroseconds'] -= 1
+                            else:
+                                authority['remainingPathBudget']['cacheProof'] = True
+                            raw = c.encoded(authority)
+                            pathlib.Path(value['authorityPath']).write_bytes(raw)
+                            value['authoritySha256'] = c.digest(raw)
+                        return value
+                    d.public = substituted
+                    with self.assertRaisesRegex(c.Halt, 'remaining-path budget'):
+                        c.run('human', d)
+                    self.assertNotIn('private', d.events)
+                    self.assertNotIn('execute', d.events)
+
+    def test_remaining_path_policy_cannot_change_before_ack(self):
+        policy = c.public_json(self.d.policy_path)
+        policy['remainingPathBudgets'][0]['persistenceMsPerTransaction'] -= 1
+        pathlib.Path(self.d.policy_path).write_bytes(c.encoded(policy))
+        with self.assertRaisesRegex(c.Halt, 'remaining-path assumptions'):
+            c.run('human', self.d)
+        self.assertEqual(self.d.events, ['check'])
+
+
     def test_future_local_config_is_funding_only_and_never_opens_store(self):
         private_root = str(pathlib.Path(self.temp.name) / 'fake-private-configs')
         keystore = str(pathlib.Path(self.temp.name) / 'NEW-KNOWN-FAKE-keystore.json')
@@ -386,7 +425,7 @@ class PipelineTests(unittest.TestCase):
         packet = self.d.public('authority', '--proof', str(self.d.directory / 'reconcile-before-grant.json'),
                                '--run-directory', str(self.d.directory))
         created = c.epoch(packet['createdAt'])
-        for patch in ({'format': 'dao-budget-sc10-funding-segment-authority-v4'},
+        for patch in ({'format': 'dao-budget-sc10-funding-segment-authority-v5'},
                       {'format': 'dao-budget-sc10-funding-segment-authority-v2'},
                       {'maxAgeSeconds': 300}, {'maxAgeSeconds': '480'},
                       {'createdAt': iso(created + 2), 'expiresAt': iso(created + 482)},
@@ -427,6 +466,9 @@ class PipelineTests(unittest.TestCase):
                 candidate = copy.deepcopy(packet)
                 candidate['authority'].update({'format': f'dao-budget-sc10-funding-segment-authority-v{version}',
                                                'maxAgeSeconds': 300, 'expiresAt': iso(created + 300)})
+                candidate['authority'].pop('remainingPathBudget')
+                if version == 1:
+                    candidate['authority'].pop('deadlineAdmission')
                 if version == 2:
                     candidate['authority']['deadlineAdmission'] = {
                         'format': 'dao-budget-sc10-deadline-admission-v1', 'beforeClaimMs': 240000,
@@ -663,10 +705,17 @@ class BrokerTests(unittest.TestCase):
         return bytearray(b'KNOWN-FAKE-password')
 
     def engine(self, mode, **kwargs):
-        return c.broker([sys.executable, '-I', '-c', FAKE_CHILD, str(self.root), mode],
-                        kwargs.pop('expiry', time.time() + 5), str(self.root / 'engine.log'),
-                        executable=kwargs.pop('executable', os.path.realpath(sys.executable)),
-                        spawn=self.spawn, prompt=kwargs.pop('prompt', self.prompt), **kwargs)
+        # This Python fake shares the parent's executable before exec; production
+        # changes Python→Node. Do not mistake transient inherited pipe duplicates
+        # for its post-exec consumer. The real /proc predicate is still required.
+        observe = c.consumer_open
+        def after_fake_gate(*args):
+            return (self.root / 'gate').exists() and observe(*args)
+        with mock.patch.object(c, 'consumer_open', side_effect=after_fake_gate):
+            return c.broker([sys.executable, '-I', '-c', FAKE_CHILD, str(self.root), mode],
+                           kwargs.pop('expiry', time.time() + 5), str(self.root / 'engine.log'),
+                           executable=kwargs.pop('executable', os.path.realpath(sys.executable)),
+                           spawn=self.spawn, prompt=kwargs.pop('prompt', self.prompt), **kwargs)
 
     def test_actual_anonymous_pipe_prompts_only_after_fake_durable_gate(self):
         report = []

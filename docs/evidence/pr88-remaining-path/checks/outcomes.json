@@ -1,0 +1,43 @@
+{
+  "format": "pr88-remaining-path-check-outcomes-v1",
+  "parentSource": "7b1e04394afe59a8ae5145e27ef3fe46522493b2",
+  "candidateSource": "Containing commit and ../SOURCE.SHA256SUMS",
+  "runtime": "Node24.15.0 verified standalone copy; Python3 isolated -I -B",
+  "initialAffectedNode": {"tests": 337, "passed": 335, "failed": 2, "skipped": 0, "exitCode": 1, "log": "node-first-failure.txt"},
+  "initialController": {"tests": 66, "errors": 1, "exitCode": 1, "log": "human-first-failure.txt"},
+  "initialInstallation": {"tests": 17, "passed": 17, "exitCode": 0, "log": "installation-first.txt"},
+  "causalBeforeAfter": {
+    "source": "before-after-regression-source.txt",
+    "originalSourceExit": 1,
+    "originalSourceCases": 3,
+    "originalSignatureDeltaPerCase": 2,
+    "originalSendDeltaPerCase": 2,
+    "newSourceExit": 0,
+    "newSourceCases": 3,
+    "newSignatureDeltaPerCase": 0,
+    "newSendDeltaPerCase": 0,
+    "remainingMsAtFirstSign": 150000,
+    "clockAndDependencies": "controlled memory fake-only; tests permission/refusal, NOT realtime completion",
+    "expiresAtUnchanged": true,
+    "logs": ["old-floor-before.txt", "remaining-path-after.txt", "before-after-exits.txt"]
+  },
+  "final": {
+    "remainingPathProducerEngine": {"tests": 128, "passed": 128, "failed": 0, "skipped": 0, "exitCode": 0, "log": "node-final.txt"},
+    "independentRealReceiptWatchdog": {"tests": 4, "passed": 4, "failed": 0, "skipped": 0, "exitCode": 0, "log": "receipt-final.txt"},
+    "controllerHumanPtyFd": {"tests": 66, "passed": 66, "exitCode": 0, "log": "human-final.txt"},
+    "installation": {"tests": 17, "passed": 17, "exitCode": 0, "log": "installation-final.txt"},
+    "syntax": {"javascript": "node --check changed source/test files", "python": "ast.parse and real exact-policy validation, no pyc", "workflow": "PyYAML parse", "launcher": "bash -n", "exitCode": 0}
+  },
+  "correctionLimits": {
+    "diagnostics": ["first-diagnostics.md", "receipt-watchdog-diagnostic.txt"],
+    "originalSanitizedNodeFailurePreciseCauseCaptured": false,
+    "structuralWatchdogIsolation": "Only9 source-structure/model cases pause receipt performance.now/setTimeout clocks; original authority clock still advances. NOT receipt-wall or TTL-PASS evidence.",
+    "syntheticChildSequencing": "Python fake post-exec durable gate required before the still-real proc identity predicate; production broker/F88 unchanged",
+    "productionTimeoutOrAuthorityClockOrThresholdOrAssertionRelaxed": false
+  },
+  "populationsOverlapAndAreNotSummedWithInitialHistoricalOrCi": true,
+  "historical298of299Unchanged": true,
+  "realRpcWalletAuthoritySigningSendingFunding": false,
+  "activeInstallationOrCutover": false,
+  "timingCertified": false
+}

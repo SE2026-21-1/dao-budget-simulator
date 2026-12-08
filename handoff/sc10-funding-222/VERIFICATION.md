@@ -46,3 +46,11 @@ Follow-up defects/regressions and actual command outcomes are recorded separatel
 in [pr88-runtime-completion](../../docs/evidence/pr88-runtime-completion/README.md),
 with parent source0de97a06952441fd353451e5adb34d7b182b5039 and exact source hashes.
 Do not transfer the old approvals/results to those changed bytes or sum populations.
+
+## Remaining-path V4 delta
+
+Subsequent admission and durable isolated-installation changes are separately
+documented and tested in [pr88-remaining-path](../../docs/evidence/pr88-remaining-path/README.md).
+The parent7b1e04394afe59a8ae5145e27ef3fe46522493b2 results/approvals above
+are not reassigned to the new source. The new packet retains red/green diagnostics
+and binds source, policy, budget, caller tests and focused workflow bytes.

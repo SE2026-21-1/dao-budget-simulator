@@ -1,5 +1,5 @@
 {
-  "format": "sc10-funding-222-timing-policy-v3",
+  "format": "sc10-funding-222-timing-policy-v4",
   "status": "OWNER_REVIEW_REQUIRED",
   "caseId": "sc10-new-20261205t083534z",
   "campaignId": "sc10-new-20261205t083534z-funding-222",
@@ -19,8 +19,85 @@
     "beforeSignMs": 120000,
     "beforeDispatchMs": 30000
   },
-  "reason": "TTL480 candidate and producer are bound together. A timing acknowledgement and a separate exact segment authority remain mandatory. Runtime reserves reject slow execution; model estimates do not certify future timing.",
-  "assumptionsNotBounds": {
+  "remainingPathBudgets": [
+    {
+      "format": "dao-budget-sc10-funding-remaining-path-v1",
+      "fromPrefix": 0, "toPrefix": 2,
+      "rpcWaveMicroseconds": 187657,
+      "signingMsPerTransaction": 1000, "persistenceMsPerTransaction": 9000,
+      "interTransactionPersistenceMs": 12000,
+      "interTransactionInclusionK2Ms": 60000, "interTransactionPollingMs": 8000,
+      "dispatchReserveMs": 30000,
+      "stages": [
+        {"operationIndex": 0, "postSignRpcWaves": 112, "beforeNextSignRpcWaves": 125},
+        {"operationIndex": 1, "postSignRpcWaves": 122, "beforeNextSignRpcWaves": 0}
+      ]
+    },
+    {
+      "format": "dao-budget-sc10-funding-remaining-path-v1",
+      "fromPrefix": 1, "toPrefix": 2,
+      "rpcWaveMicroseconds": 187657,
+      "signingMsPerTransaction": 1000, "persistenceMsPerTransaction": 9000,
+      "interTransactionPersistenceMs": 12000,
+      "interTransactionInclusionK2Ms": 60000, "interTransactionPollingMs": 8000,
+      "dispatchReserveMs": 30000,
+      "stages": [
+        {"operationIndex": 1, "postSignRpcWaves": 146, "beforeNextSignRpcWaves": 0}
+      ]
+    },
+    {
+      "format": "dao-budget-sc10-funding-remaining-path-v1",
+      "fromPrefix": 2, "toPrefix": 4,
+      "rpcWaveMicroseconds": 187657,
+      "signingMsPerTransaction": 1000, "persistenceMsPerTransaction": 9000,
+      "interTransactionInclusionK2Ms": 60000, "interTransactionPollingMs": 8000,
+      "interTransactionPersistenceMs": 12000,
+      "dispatchReserveMs": 30000,
+      "stages": [
+        {"operationIndex": 2, "postSignRpcWaves": 156, "beforeNextSignRpcWaves": 159},
+        {"operationIndex": 3, "postSignRpcWaves": 156, "beforeNextSignRpcWaves": 0}
+      ]
+    },
+    {
+      "format": "dao-budget-sc10-funding-remaining-path-v1",
+      "fromPrefix": 3, "toPrefix": 4,
+      "rpcWaveMicroseconds": 187657,
+      "signingMsPerTransaction": 1000, "persistenceMsPerTransaction": 9000,
+      "interTransactionInclusionK2Ms": 60000, "interTransactionPollingMs": 8000,
+      "interTransactionPersistenceMs": 12000,
+      "dispatchReserveMs": 30000,
+      "stages": [
+        {"operationIndex": 3, "postSignRpcWaves": 182, "beforeNextSignRpcWaves": 0}
+      ]
+    },
+    {
+      "format": "dao-budget-sc10-funding-remaining-path-v1",
+      "fromPrefix": 4, "toPrefix": 6,
+      "rpcWaveMicroseconds": 187657,
+      "signingMsPerTransaction": 1000, "persistenceMsPerTransaction": 9000,
+      "interTransactionInclusionK2Ms": 60000, "interTransactionPollingMs": 8000,
+      "interTransactionPersistenceMs": 12000,
+      "dispatchReserveMs": 30000,
+      "stages": [
+        {"operationIndex": 4, "postSignRpcWaves": 192, "beforeNextSignRpcWaves": 205},
+        {"operationIndex": 5, "postSignRpcWaves": 202, "beforeNextSignRpcWaves": 0}
+      ]
+    },
+    {
+      "format": "dao-budget-sc10-funding-remaining-path-v1",
+      "fromPrefix": 5, "toPrefix": 6,
+      "rpcWaveMicroseconds": 187657,
+      "signingMsPerTransaction": 1000, "persistenceMsPerTransaction": 9000,
+      "interTransactionInclusionK2Ms": 60000, "interTransactionPollingMs": 8000,
+      "interTransactionPersistenceMs": 12000,
+      "dispatchReserveMs": 30000,
+      "stages": [
+        {"operationIndex": 5, "postSignRpcWaves": 228, "beforeNextSignRpcWaves": 0}
+      ]
+    }
+  ],
+  "reason": "Explicit review-only remaining-path assumptions are raw-authority-bound; engine refuses before each signature if the remaining segment budget or existing floor is not met. This reduces partial-HOLD risk without certifying latency or activating installation.",
+  "retainedAssumptionsNotBounds": {
     "firstRowInclusionAndK2Seconds": 60,
     "humanReviewSeconds": 30,
     "privatePersistenceSeconds": 20,

@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {randomUUID,createHash} from 'node:crypto';
 import {performance} from 'node:perf_hooks';
 import {authorityLifetimeSeconds,profileLifetimeSeconds,PROFILE_TTL480,TARGET_AUTHORITY_TTL_SECONDS} from '../../scripts/sc10_authority_policy.mjs';
+import {selectedFundingBudget,validateFundingBudget} from '../../scripts/sc10_funding_budget.mjs';
 // Only the guarded public entrypoint constructs this factory in production.
 // Tests inject owned public fixtures and known-fake transports, never production overrides.
 export function createPublicHelper({installation,cli,engine,createRpc,ENDPOINT,quantity,uint,parsePublicJson,checkSetup}){
@@ -59,8 +60,9 @@ function authorityFields(profile,bindings,proof,anchor,now,format,ttl,sessionId)
 function buildAuthority(profile,bindings,proof,anchor,now=Date.now(),deadlineAdmission){
  requireTargetProfile(profile);
  assert.deepEqual(deadlineAdmission,FUNDING_DEADLINE_ADMISSION,'New funding authority requires the exact selected deadline policy');
- const a=authorityFields(profile,bindings,proof,anchor,now,'dao-budget-sc10-funding-segment-authority-v3',TARGET_AUTHORITY_TTL_SECONDS,'human-'+randomUUID());
+ const a=authorityFields(profile,bindings,proof,anchor,now,'dao-budget-sc10-funding-segment-authority-v4',TARGET_AUTHORITY_TTL_SECONDS,'human-'+randomUUID());
  a.deadlineAdmission=structuredClone(deadlineAdmission);
+ a.remainingPathBudget=selectedFundingBudget(a.fromPrefix,a.toPrefix);
  return a;
 }
 function validateDeadline(value){
@@ -70,14 +72,18 @@ function validateDeadline(value){
  assert(fields.every((field,index)=>Number.isSafeInteger(value[field])&&value[field]>0&&value[field]<=300000&&(!index||value[field]<=value[fields[index-1]])));
 }
 function validateAuthority(a,profile,bindings,proof,minimum=0,now=Date.now()){
- assert(['dao-budget-sc10-funding-segment-authority-v1','dao-budget-sc10-funding-segment-authority-v2','dao-budget-sc10-funding-segment-authority-v3'].includes(a.format));
+ assert(['dao-budget-sc10-funding-segment-authority-v1','dao-budget-sc10-funding-segment-authority-v2','dao-budget-sc10-funding-segment-authority-v3','dao-budget-sc10-funding-segment-authority-v4'].includes(a.format));
  const ttl=authorityLifetimeSeconds(a.format);
  assert.equal(profileLifetimeSeconds(profile.format),ttl);assert.equal(profile.policy.ttlSeconds,ttl);
  assert.equal(typeof a.createdAt,'string');assert.equal(typeof a.expiresAt,'string');
  assert.match(a.sessionId,/^[A-Za-z0-9_-]{1,128}$/);
  const expected=authorityFields(profile,bindings,proof,a.anchor,Date.parse(a.createdAt),a.format,ttl,a.sessionId);
- if(a.format==='dao-budget-sc10-funding-segment-authority-v2'||(a.format==='dao-budget-sc10-funding-segment-authority-v3'&&Object.hasOwn(a,'deadlineAdmission'))){
+ if(['dao-budget-sc10-funding-segment-authority-v2','dao-budget-sc10-funding-segment-authority-v4'].includes(a.format)||(a.format==='dao-budget-sc10-funding-segment-authority-v3'&&Object.hasOwn(a,'deadlineAdmission'))){
   validateDeadline(a.deadlineAdmission);expected.deadlineAdmission=a.deadlineAdmission;
+ }
+ if(a.format==='dao-budget-sc10-funding-segment-authority-v4'){
+  validateFundingBudget(a.remainingPathBudget,a.fromPrefix,a.toPrefix);
+  expected.remainingPathBudget=a.remainingPathBudget;
  }
  assert.deepEqual(a,expected);assert(/^\d+$/.test(a.anchor.number));assert.match(a.anchor.hash,/^0x[0-9a-fA-F]{64}$/);
  const remaining=(Date.parse(a.expiresAt)-now)/1000;assert(Number.isFinite(minimum)&&minimum>=0&&minimum<ttl);assert(Number.isFinite(now)&&now>=Date.parse(a.createdAt)&&remaining>minimum);return remaining;

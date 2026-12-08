@@ -22,13 +22,17 @@ class InstallationTests(unittest.TestCase):
         self.directory = pathlib.Path(self.temp.name)
         self.root = self.directory / 'synthetic-checkout'
         self.root.mkdir(mode=0o700)
+        (self.root / '.git').mkdir(mode=0o700)
+        self.source = self.directory / 'synthetic-source'
+        self.source.mkdir(mode=0o700)
+        (self.source / '.git').mkdir(mode=0o700)
         self.node = self.directory / 'never-executed-synthetic-node'
         self.node.write_bytes(b'KNOWN FAKE EXECUTABLE BYTES; runner must intercept every execution\n')
         self.node.chmod(0o500)
         self.path = self.directory / 'approved-public-fixture.json'
         self.installation = {
-            'format': 'sc10-funding-222-approved-installation-v2', 'root': str(self.root),
-            'helperSha': '4' * 40, 'publicRoot': c.PUBLIC, 'sourceRoot': c.SOURCE_ROOT,
+            'format': 'sc10-funding-222-approved-installation-v3', 'root': str(self.root),
+            'helperSha': '4' * 40, 'publicRoot': c.PUBLIC, 'sourceRoot': str(self.source),
             'caseId': c.CASE, 'campaignId': c.CAMPAIGN, 'deploymentSource': c.SOURCE,
             'accountsSha256': c.MAP, 'profileSha256': c.PROFILE, 'basisSha256': c.BASIS,
             'nodeVersion': c.NODE_VERSION, 'nodeExecutable': str(self.node),
@@ -37,6 +41,8 @@ class InstallationTests(unittest.TestCase):
         self.calls = []
         self.head = self.installation['helperSha']
         self.dirty = b''
+        self.source_head = c.SOURCE
+        self.source_diff = b''
         self.version = b'v24.15.0\n'
         self.returncode = 0
 
@@ -60,6 +66,10 @@ class InstallationTests(unittest.TestCase):
             operation = args[5:]
             if operation == ['rev-parse', 'HEAD']:
                 output = (self.head + '\n').encode()
+            elif operation == ['-C', str(self.source), 'rev-parse', 'HEAD']:
+                output = (self.source_head + '\n').encode()
+            elif operation == ['-C', str(self.source), 'diff', '--exit-code', 'HEAD', '--']:
+                output = self.source_diff
             elif operation == ['status', '--porcelain=v1', '--untracked-files=all']:
                 output = self.dirty
             else:
@@ -74,7 +84,7 @@ class InstallationTests(unittest.TestCase):
 
     def test_explicit_external_pin_is_required_before_any_node_execution(self):
         self.assertEqual(self.approve(), self.installation)
-        self.assertEqual(len(self.calls), 4)
+        self.assertEqual(len(self.calls), 6)
         self.assertEqual(self.calls[-1][0], [str(self.node), '--version'])
 
     def test_absent_descriptor_fails_before_any_child(self):
@@ -86,7 +96,7 @@ class InstallationTests(unittest.TestCase):
         self.head = '5' * 40
         with self.assertRaisesRegex(c.Halt, 'external reviewed helper SHA'):
             self.approve()
-        self.assertEqual(len(self.calls), 1)
+        self.assertEqual(len(self.calls), 3)
 
     def test_staged_unstaged_and_untracked_changes_fail_before_node(self):
         for dirty in (b' M scripts/sc10_case_execution.mjs\n', b'M  tracked\n', b'?? new.mjs\n'):
@@ -95,7 +105,7 @@ class InstallationTests(unittest.TestCase):
                 self.dirty = dirty
                 with self.assertRaisesRegex(c.Halt, 'not clean'):
                     self.approve()
-                self.assertEqual(len(self.calls), 2)
+                self.assertEqual(len(self.calls), 4)
 
     def test_every_fixed_binding_and_extra_authority_field_is_rejected(self):
         original = copy.deepcopy(self.installation)
@@ -222,7 +232,7 @@ class InstallationTests(unittest.TestCase):
         # Versioned policy can change; a frozen historical digest is not the contract.
         policy = c.strict_json(raw)
         self.assertEqual(policy['status'], 'OWNER_REVIEW_REQUIRED')
-        self.assertEqual(policy['format'], 'sc10-funding-222-timing-policy-v3')
+        self.assertEqual(policy['format'], 'sc10-funding-222-timing-policy-v4')
         self.assertEqual(policy['targetAuthorityTtlSeconds'], 480)
         self.assertEqual(policy['boundProfileTtlSeconds'], 480)
         c.validate_timing_policy(policy)
@@ -231,6 +241,37 @@ class InstallationTests(unittest.TestCase):
         self.assertEqual(policy['minimumSecondsBeforePrivateInput'], 300)
         self.assertFalse(policy['executionAuthority'])
         self.assertFalse(policy['bootstrapAuthority'])
+
+    def test_isolated_source_head_and_tracked_bytes_are_validated(self):
+        for attribute, value in (('source_head', 'f' * 40), ('source_diff', b'changed source')):
+            with self.subTest(attribute=attribute):
+                old = getattr(self, attribute)
+                setattr(self, attribute, value)
+                with self.assertRaises(c.Halt):
+                    self.approve()
+                setattr(self, attribute, old)
+
+    def test_writable_or_shared_git_administration_cannot_install(self):
+        for root in (self.root, self.source):
+            with self.subTest(root=root):
+                gitdir = root / '.git'
+                gitdir.chmod(0o775)
+                with self.assertRaises(c.Halt):
+                    self.approve()
+                gitdir.chmod(0o700)
+                for relative in ('commondir', 'objects/info/alternates'):
+                    marker = gitdir / relative
+                    marker.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+                    marker.write_text('/UNTRUSTED-SHARED-GIT')
+                    with self.assertRaises(c.Halt):
+                        self.approve()
+                    marker.unlink()
+                gitdir.rename(root / '.git-retained')
+                gitdir.write_text('gitdir: /UNTRUSTED-SHARED-GIT\n')
+                with self.assertRaises(c.Halt):
+                    self.approve()
+                gitdir.unlink()
+                (root / '.git-retained').rename(gitdir)
 
 
 if __name__ == '__main__':

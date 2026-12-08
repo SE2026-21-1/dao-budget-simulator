@@ -47,7 +47,8 @@ STOP = 'STOP: preserve every claim, attempt, journal, seal and transaction ident
 TARGET_AUTHORITY_TTL_SECONDS = 480
 AUTHORITY_LIFETIMES = {'dao-budget-sc10-funding-segment-authority-v1': 300,
                        'dao-budget-sc10-funding-segment-authority-v2': 300,
-                       'dao-budget-sc10-funding-segment-authority-v3': 480}
+                       'dao-budget-sc10-funding-segment-authority-v3': 480,
+                       'dao-budget-sc10-funding-segment-authority-v4': 480}
 
 
 class Halt(RuntimeError):
@@ -200,13 +201,13 @@ def approved_installation(descriptor_path=DESCRIPTOR, root=ROOT, runner=subproce
     require(stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid(),
             'Installation descriptor must be an owner-held public regular file')
     installation = public_json(descriptor_path)
-    expected = {'format': 'sc10-funding-222-approved-installation-v2', 'root': root,
-                'publicRoot': PUBLIC, 'sourceRoot': SOURCE_ROOT, 'caseId': CASE,
+    expected = {'format': 'sc10-funding-222-approved-installation-v3', 'root': root,
+                'publicRoot': PUBLIC, 'caseId': CASE,
                 'campaignId': CAMPAIGN, 'deploymentSource': SOURCE,
                 'accountsSha256': MAP, 'profileSha256': PROFILE, 'basisSha256': BASIS,
                 'nodeVersion': NODE_VERSION}
     require(isinstance(installation, dict) and set(installation) ==
-            set(expected) | {'helperSha', 'nodeExecutable', 'nodeSha256'},
+            set(expected) | {'helperSha', 'nodeExecutable', 'nodeSha256', 'sourceRoot'},
             'Installation descriptor schema mismatch; not execution authority')
     require(all(installation[k] == value for k, value in expected.items()),
             'Installation descriptor binding mismatch')
@@ -231,6 +232,21 @@ def approved_installation(descriptor_path=DESCRIPTOR, root=ROOT, runner=subproce
         require(result.returncode == 0, 'Installation validation command failed')
         return result.stdout
     git = ['/usr/bin/git', '-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null']
+    # New installations must not inherit writable/shared Git administration.
+    # Check metadata before consulting Git, which may otherwise follow gitfiles.
+    def standalone_checkout(path):
+        require(stat.S_ISDIR(canonical_path(path).st_mode), 'Invalid isolated checkout')
+        gitdir = os.path.join(path, '.git')
+        require(stat.S_ISDIR(canonical_path(gitdir).st_mode), 'Standalone Git directory required')
+        for name in ('commondir', 'objects/info/alternates'):
+            require(not os.path.lexists(os.path.join(gitdir, name)), 'Shared Git administration forbidden')
+    standalone_checkout(root)
+    source_root = installation['sourceRoot']
+    standalone_checkout(source_root)
+    require(command(git + ['-C', source_root, 'rev-parse', 'HEAD']).decode().strip() == SOURCE,
+            'Deployment checkout HEAD mismatch')
+    require(command(git + ['-C', source_root, 'diff', '--exit-code', 'HEAD', '--']) == b'',
+            'Deployment tracked source changed')
     require(command(git + ['rev-parse', 'HEAD']).decode().strip() == installation['helperSha'],
             'Installed HEAD is not the external reviewed helper SHA')
     require(command(git + ['status', '--porcelain=v1', '--untracked-files=all']) == b'',
@@ -241,6 +257,7 @@ def approved_installation(descriptor_path=DESCRIPTOR, root=ROOT, runner=subproce
                   'handoff/sc10-funding-222/dao-sc10-funding-222-public.mjs',
                   'handoff/sc10-funding-222/public-core.mjs',
                   'handoff/sc10-funding-222/funding-timing.mjs',
+                  'scripts/sc10_funding_budget.mjs',
                   'docs/evidence/pr88-readiness-preparation/profile-candidate.json',
                   'handoff/sc10-funding-222/dao-sc10-funding-222-timing-policy.json',
                   'scripts/sc10_case_cli.mjs', 'scripts/sc10_case_execution.mjs',
@@ -570,9 +587,14 @@ def check_packet(packet, proof, minimum, clock=time.time, setup=None, timing_pol
                     'profileSha256', 'segmentSize', 'stage'):
             require(authority.get(key) == setup['bindings'][key], 'Authority binding mismatch')
     if timing_policy is not None:
-        require(authority.get('format') == 'dao-budget-sc10-funding-segment-authority-v3'
+        require(authority.get('format') == 'dao-budget-sc10-funding-segment-authority-v4'
                 and authority.get('deadlineAdmission') == timing_policy['deadlineAdmission'],
                 'Authority deadline policy differs from the displayed policy')
+        budgets = timing_policy['remainingPathBudgets']
+        expected_budget = next((b for b in budgets if b['fromPrefix'] == proof['confirmedPrefix']), None)
+        require(expected_budget is not None
+                and encoded(authority.get('remainingPathBudget')) == encoded(expected_budget),
+                'Authority remaining-path budget differs from the displayed policy/prefix')
     prefix = proof['confirmedPrefix']
     boundary = min(6, (prefix // 2 + 1) * 2)
     require(packet['fromPrefix'] == prefix and packet['toPrefix'] == boundary, 'Not exactly the next original segment boundary')
@@ -587,8 +609,29 @@ def check_packet(packet, proof, minimum, clock=time.time, setup=None, timing_pol
     require_remaining()  # Public file reads/hash checks also consume the original window.
 
 
+def selected_budgets():
+    """Exact public V1 model, not measured upper bounds or an authority."""
+    budgets = []
+    for start, first, between, last in ((0, 112, 125, 122), (2, 156, 159, 156), (4, 192, 205, 202)):
+        for prefix in (start, start + 1):
+            stages = [{'operationIndex': start, 'postSignRpcWaves': first,
+                       'beforeNextSignRpcWaves': between},
+                      {'operationIndex': start + 1, 'postSignRpcWaves': last,
+                       'beforeNextSignRpcWaves': 0}]
+            if prefix != start:
+                stages[-1]['postSignRpcWaves'] = {1: 146, 3: 182, 5: 228}[prefix]
+            budgets.append({
+                'format': 'dao-budget-sc10-funding-remaining-path-v1',
+                'fromPrefix': prefix, 'toPrefix': start + 2, 'rpcWaveMicroseconds': 187657,
+                'signingMsPerTransaction': 1000, 'persistenceMsPerTransaction': 9000,
+                'interTransactionPersistenceMs': 12000,
+                'interTransactionInclusionK2Ms': 60000, 'interTransactionPollingMs': 8000,
+                'dispatchReserveMs': 30000, 'stages': stages[prefix - start:]})
+    return budgets
+
+
 def validate_timing_policy(policy):
-    require(policy.get('format') == 'sc10-funding-222-timing-policy-v3'
+    require(policy.get('format') == 'sc10-funding-222-timing-policy-v4'
             and policy.get('status') == 'OWNER_REVIEW_REQUIRED'
             and type(policy.get('targetAuthorityTtlSeconds')) is int
             and policy['targetAuthorityTtlSeconds'] == 480
@@ -606,6 +649,8 @@ def validate_timing_policy(policy):
     private = policy.get('minimumSecondsBeforePrivateInput')
     require(type(execute) is int and execute == 400
             and type(private) is int and private == 300, 'Invalid entry/private reserve')
+    require(encoded(policy.get('remainingPathBudgets')) == encoded(selected_budgets()),
+            'Timing remaining-path assumptions changed')
     require(all(policy.get(k) == v for k, v in {
         'caseId': CASE, 'campaignId': CAMPAIGN, 'deploymentSource': SOURCE,
         'accountsSha256': MAP, 'profileSha256': PROFILE, 'basisSha256': BASIS}.items()),
@@ -624,7 +669,7 @@ def run(mode, dependencies=None):
         d.show({'status': 'TIMING_POLICY_UNAVAILABLE', 'executionAllowed': False})
         require(mode == 'prepare', 'No measured timing proposal: HOLD')
         return 0
-    require(policy.get('format') in ('sc10-funding-222-timing-policy-v1', 'sc10-funding-222-timing-policy-v2', 'sc10-funding-222-timing-policy-v3'),
+    require(policy.get('format') in ('sc10-funding-222-timing-policy-v1', 'sc10-funding-222-timing-policy-v2', 'sc10-funding-222-timing-policy-v3', 'sc10-funding-222-timing-policy-v4'),
             'Invalid timing proposal format: HOLD')
     if policy['format'] == 'sc10-funding-222-timing-policy-v2':
         require(type(policy.get('targetAuthorityTtlSeconds')) is int
@@ -639,7 +684,7 @@ def run(mode, dependencies=None):
                 'fullTimingAndHoldPolicy': policy})
         require(mode == 'prepare', 'TIMING_NO_GO: no ACK, grant or private input is permitted')
         return 0
-    require(policy['format'] == 'sc10-funding-222-timing-policy-v3',
+    require(policy['format'] == 'sc10-funding-222-timing-policy-v4',
             'Runnable TTL480 requires the versioned timing policy, not a legacy policy')
     validate_timing_policy(policy)
     require(policy.get('status') == 'OWNER_REVIEW_REQUIRED', 'No runnable measured timing proposal: HOLD')
@@ -664,7 +709,7 @@ def run(mode, dependencies=None):
     require_proof(proof)
     require(d.ask('Review is prepared. Type READY FOR ONE FUNDING SEGMENT to start its 480s TTL: ') == READY, 'Owner not ready; no grant created')
     packet = d.public('authority', '--proof', proof_path, '--run-directory', directory)
-    check_packet(packet, proof, minimum, setup=setup, timing_policy=policy if policy['format'].endswith('-v3') else None)
+    check_packet(packet, proof, minimum, setup=setup, timing_policy=policy)
     d.show({'fullExactGrantReview': packet, 'fullTimingAndHoldPolicy': policy,
             'scope': 'ONE segment, only the displayed one or two untouched original recipients. No bootstrap, successor, retry, refresh, resend or reset authority.'})
     approved = d.ask('To authorize ONLY this exact segment, type its complete authoritySha256 exactly (anything else declines): ')
@@ -683,11 +728,11 @@ def run(mode, dependencies=None):
     verified = d.public('verify', '--authority', packet['authorityPath'], '--proof', proof_path,
                         '--minimum-seconds', str(minimum))
     require(verified['authoritySha256'] == approved and verified['authorityPath'] == packet['authorityPath'], 'Verified grant drift')
-    check_packet(verified, proof, minimum, setup=setup, timing_policy=policy if policy['format'].endswith('-v3') else None)
+    check_packet(verified, proof, minimum, setup=setup, timing_policy=policy)
     config = d.private_config()
     # Local file selection consumes TTL; recheck exact hash/time immediately before
     # entering engine. Engine performs another fresh proof before private loading.
-    check_packet(verified, proof, minimum, setup=setup, timing_policy=policy if policy['format'].endswith('-v3') else None)
+    check_packet(verified, proof, minimum, setup=setup, timing_policy=policy)
     command = [d.node, setup['cli'], 'execute-segment', *setup['commonArgs'],
                '--authority', packet['authorityPath'], '--approve-authority-sha256', approved, '--signer-config', config]
     result = d.execute(command, epoch(packet['expiresAt']), os.path.join(directory, 'engine.log'), minimum_private, minimum)

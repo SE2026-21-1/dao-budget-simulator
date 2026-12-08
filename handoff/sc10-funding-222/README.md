@@ -18,12 +18,13 @@ never creates an authority or asks for a password.
   change. The old public handoff and all its file hashes are still checked. Its
   profile is preserved; the CLI explicitly selects the separate committed candidate.
 - This entrypoint requires external installation format
-  `sc10-funding-222-approved-installation-v2`, bound to this candidate and an
-  explicitly reviewed clean helper HEAD plus the trusted Node24.15.0 executable
-  hash. The other descriptor fields are unchanged. A V1/old-profile descriptor
-  cannot install this revision by accident.
+  `sc10-funding-222-approved-installation-v3`, bound to this candidate, an explicitly
+  reviewed clean helper HEAD, trusted Node24.15.0 bytes and a separately isolated
+  sourceRoot at the same deployment commit. Helper/source Git administration must
+  be standalone and trusted; V1/V2 descriptors cannot install this revision.
 
-No installation descriptor is generated, overwritten or applied by this change.
+The runtime does not generate/apply an installation descriptor. A durable inactive
+candidate is prepared separately for review, never published to the active path.
 Changing helper/profile does not adopt retained history: the same fixed case and
 actor fences are used, and any incompatible/missing/unsealed/UNKNOWN predecessor
 continues to HOLD. Existing operator preparation/binding procedures remain relevant
@@ -42,20 +43,22 @@ RPC, KDF, fsync and inclusion delays have a proven global bound.
 | Actual password consumer before/during input | at least 300s |
 | Engine claim after initial fresh proof | more than 300s |
 | Engine private capability after persistence/fresh proof | more than 240s |
-| Each signing capability after persisted intent/fresh proof | more than 120s |
-| After signed-identity persistence and immediately before dispatch | more than 30s |
+| Each signing capability after persisted intent/fresh proof | more than max(120s, raw-bound remaining-path budget) |
+| Post-sign gate and immediately before dispatch | more than max(30s, still-pending raw-bound budget) |
 
-`public-core.mjs` embeds the exact `deadlineAdmission` in the raw V3/480 authority.
-The controller and offline verifier reject a dropped/substituted deadline object.
-The existing executor enforces these values at the awaited boundaries. Wrapper
-minimums now use the actual 480-second lifetime rather than an obsolete 299-second
-ceiling. Exact expiry and engine margin equality still reject.
+`public-core.mjs` embeds exact deadlines and `remainingPathBudget` in the raw
+V4/480 authority. PolicyV4 displays those assumptions before ACK. Producer,
+controller/offline verifier and engine reject missing/substituted budget,
+deadline, prefix or operation order. V4 fixes the selected numbers; changes require
+a new policy version/review, not an override flag. Existing V1/V2 TTL300 and V3
+TTL480 evidence remains readable with original raw bytes/hash/expiry.
 
-V3 fixes those exact values; a differently selected policy needs a new timing-policy
-version/review, not silent edits under V3. New producer output always carries that
-policy. New V3 engine execution requires an explicit raw-approved deadline object;
-historical V3 evidence without one is still readable, never upgraded into a new
-execution grant. Generic engine policy validation is not hard-coded to this wrapper.
+First-sign floors for prefix0/2/4 are197.369/218.387/242.407s; second-sign floor
+remains120s. The ledger includes remaining proof waves, signing, all ten pending
+durable calls across two rows, one between-row inclusion/K2+poll and one30s reserve.
+After work is reached, later guards remove those completed stages, not count them
+again. Final K2 after the last dispatch is excluded because it grants no new send.
+See [the formula/source mapping](../../docs/evidence/pr88-remaining-path/DESIGN.md).
 
 Authority/packet persistence consumes the same original TTL and is checked before
 returning a grant. Entry is checked strictly again after local file I/O and
@@ -66,11 +69,11 @@ owned log FD. F88 terminal restoration/flushing and borrowed-FD rules are unchan
 
 The 400-second entry floor limits time spent reviewing/selecting files to under
 80 seconds after creation. The 300-second password floor is deliberately stricter
-than the engine's 240-second private boundary. The 120-second signing reserve
-leaves time for the two post-sign proof/persistence boundaries and the separate
-30-second dispatch reserve. These reserves do not guarantee inclusion or prevent
-a late signer/network failure; such failures preserve actual evidence and HOLD.
-No signed transaction is retried, replaced or re-signed.
+than the engine's240-second private boundary. The120-second floor alone was not
+enough to cover the modeled remaining two-row path; V4 now refuses before signing
+when the larger raw-bound budget does not fit. These are reviewable assumptions,
+not measured network/KDF/store bounds. Delays/crashes after admission can still
+cause partial-HOLD. No signed transaction is retried, replaced or re-signed.
 
 Funding models retained from earlier evidence (270.352/306.194/347.103 seconds)
 remain scenarios with assumptions, not a new end-to-end measurement. Operator
@@ -80,8 +83,8 @@ bootstrap authority or certify 5/5/5/2.
 
 ## One explicit attempt
 
-1. Validate external V2 installation before importing helper code.
-2. Offline-check the original handoff, exact candidate and V3 timing policy.
+1. Validate external V3 installation before importing helper code.
+2. Offline-check the original handoff, exact candidate and V4 timing/budget policy.
 3. `prepare` stops after displaying `TIMING_REVIEW_REQUIRED_NOT_AUTHORITY`.
 4. A human execution separately requires `ACK TIMING AND HOLD`.
 5. Reconcile the actual fixed retained store. Complete/UNKNOWN/pending/missing/
@@ -97,8 +100,8 @@ bootstrap authority or certify 5/5/5/2.
 10. There is no automatic successor, refresh, reset, migration or bootstrap.
 
 A manually configured legacy `NO_GO` still stops before acknowledgement/private
-input. Legacy V1/V2 policies cannot enable this TTL480 path. Unknown or malformed
-policy data is refused rather than silently replaced with defaults.
+input. Legacy V1/V2/V3 policies cannot enable this new remaining-path producer.
+Unknown or malformed policy data is refused rather than replaced with defaults.
 
 ## Focused verification
 
@@ -109,6 +112,7 @@ node --test handoff/sc10-funding-222/dao-sc10-funding-222-public.test.mjs
 python3 -I -B -W error::ResourceWarning handoff/sc10-funding-222/dao-sc10-funding-222-human.test.py
 python3 -I -B -W error::ResourceWarning handoff/sc10-funding-222/installation.test.py
 node --test --test-concurrency=1 tests/sc10-authority-ttl480.test.mjs tests/sc10-deadline-admission.test.mjs tests/sc10-readiness-bindings.test.mjs tests/sc10-readiness-profile.test.mjs
+node --test tests/sc10-funding-remaining-path.test.mjs
 ```
 
 New integration tests execute the actual producer/engine across all three
@@ -129,3 +133,10 @@ modeled funding paths and inactive installation preparation. Post-sign failure
 sealing now requires matching durable journal/attempt evidence; recovery that
 retains a signed hash records that fact, otherwise the state stays unsealed HOLD.
 No recovery path signs or sends again. These changes require their own review.
+
+## Remaining-path follow-up
+
+[pr88-remaining-path](../../docs/evidence/pr88-remaining-path/README.md) records
+the new raw-bound admission contract, before/after regressions, measured/model/
+unknown separation and durable isolated candidate. Prior runtime reviews remain
+scoped to their original HEAD; this delta requires independent disposition.

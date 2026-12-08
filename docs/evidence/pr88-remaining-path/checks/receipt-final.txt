@@ -1,0 +1,14 @@
+▶ BE04 live receipt polling
+  ✔ keeps polling after null and returns the eventual receipt (15.698632ms)
+  ✔ times out after a finite deadline with step and transaction hash (42.666074ms)
+  ✔ reports RPC failures without exposing provider error details (1.345747ms)
+  ✔ accepts an expected revert and rejects a revert when success was expected (0.727566ms)
+✔ BE04 live receipt polling (62.991609ms)
+ℹ tests 4
+ℹ suites 1
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 207.463855

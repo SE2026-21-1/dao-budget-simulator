@@ -8,6 +8,8 @@ on:
       - 'scripts/sc10_measure_funding_latency.mjs'
       - 'scripts/sc10_measure_fake_overhead.mjs'
       - 'scripts/sc10_case_execution.mjs'
+      - 'scripts/sc10_funding_budget.mjs'
+      - 'scripts/receipt.mjs'
       - 'scripts/sc10_authority_policy.mjs'
       - 'scripts/sc10_case_profile.mjs'
       - 'tests/sc10-*latency*.test.mjs'
@@ -15,6 +17,8 @@ on:
       - 'tests/sc10-address-observation-order.test.mjs'
       - 'tests/sc10-prefix-proof-scheduling.test.mjs'
       - 'tests/sc10-deadline-admission.test.mjs'
+      - 'tests/sc10-funding-remaining-path.test.mjs'
+      - 'tests/indexer/be04-live-receipt.test.mjs'
       - 'tests/sc10-fake-overhead.test.mjs'
       - 'tests/sc10-authority-ttl480.test.mjs'
       - 'tests/sc10-case-profile.test.mjs'
@@ -22,6 +26,7 @@ on:
       - 'docs/evidence/pr88-readiness-preparation/**'
       - 'docs/evidence/pr88-ttl480/**'
       - 'docs/evidence/pr88-overhead-adjudication/**'
+      - 'docs/evidence/pr88-remaining-path/**'
       - 'handoff/sc10-funding-222/**'
       - '.github/workflows/sc10-funding-latency.yml'
 permissions:
@@ -49,14 +54,16 @@ jobs:
           bash -n handoff/sc10-funding-222/dao-sc10-funding-222.sh
           node --check scripts/sc10_independent_reads.mjs
           node --check scripts/sc10_case_execution.mjs
+          node --check scripts/sc10_funding_budget.mjs
           node --check scripts/sc10_authority_policy.mjs
           node --check scripts/sc10_case_profile.mjs
           node --check scripts/sc10_measure_funding_latency.mjs
           node --check scripts/sc10_measure_fake_overhead.mjs
           node --check handoff/sc10-funding-222/dao-sc10-funding-222-public.mjs
           node --check handoff/sc10-funding-222/public-core.mjs
-          node --test tests/sc10-independent-reads.test.mjs tests/sc10-address-observation-order.test.mjs tests/sc10-funding-read-latency.test.mjs tests/sc10-prefix-proof-scheduling.test.mjs tests/sc10-deadline-admission.test.mjs tests/sc10-latency-measurement.test.mjs handoff/sc10-funding-222/dao-sc10-funding-222-public.test.mjs
+          node --test tests/sc10-independent-reads.test.mjs tests/sc10-address-observation-order.test.mjs tests/sc10-funding-read-latency.test.mjs tests/sc10-prefix-proof-scheduling.test.mjs tests/sc10-deadline-admission.test.mjs tests/sc10-latency-measurement.test.mjs tests/sc10-funding-remaining-path.test.mjs handoff/sc10-funding-222/dao-sc10-funding-222-public.test.mjs
           node --test tests/sc10-fake-overhead.test.mjs tests/sc10-case-profile.test.mjs tests/sc10-authority-ttl480.test.mjs docs/evidence/pr88-ttl480/timing.test.mjs
           node --test tests/sc10-readiness-profile.test.mjs tests/sc10-readiness-bindings.test.mjs
+          node --test tests/indexer/be04-live-receipt.test.mjs
           python3 -I -W error::ResourceWarning handoff/sc10-funding-222/dao-sc10-funding-222-human.test.py
           python3 -I -W error::ResourceWarning handoff/sc10-funding-222/installation.test.py

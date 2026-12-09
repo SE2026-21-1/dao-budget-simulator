@@ -1,0 +1,313 @@
+﻿2026-12-03T14:45:38.4564799Z Current runner version: '2.338.2'
+2026-12-03T14:45:38.4601328Z ##[group]Runner Image Provisioner
+2026-12-03T14:45:38.4602656Z Hosted Compute Agent
+2026-12-03T14:45:38.4603836Z Version: 20261111.635
+2026-12-03T14:45:38.4605055Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T14:45:38.4606532Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T14:45:38.4607852Z Worker ID: {41b0bf94-8124-4e69-b2cb-5021cede07f8}
+2026-12-03T14:45:38.4609206Z Region: eastus2
+2026-12-03T14:45:38.4610177Z Cloud: Azure
+2026-12-03T14:45:38.4611152Z ##[endgroup]
+2026-12-03T14:45:38.4613619Z ##[group]Operating System
+2026-12-03T14:45:38.4614704Z Ubuntu
+2026-12-03T14:45:38.4615753Z 24.04.5
+2026-12-03T14:45:38.4616793Z LTS
+2026-12-03T14:45:38.4618069Z ##[endgroup]
+2026-12-03T14:45:38.4619231Z ##[group]Runner Image
+2026-12-03T14:45:38.4620342Z Image: ubuntu-24.04
+2026-12-03T14:45:38.4621320Z Version: 20261129.29.1
+2026-12-03T14:45:38.4623315Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T14:45:38.4626218Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-03T14:45:38.4628214Z ##[endgroup]
+2026-12-03T14:45:38.4630147Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T14:45:38.4633117Z Contents: read
+2026-12-03T14:45:38.4634153Z Metadata: read
+2026-12-03T14:45:38.4635045Z ##[endgroup]
+2026-12-03T14:45:38.4638275Z Secret source: Actions
+2026-12-03T14:45:38.4639868Z Cache mode: write
+2026-12-03T14:45:38.4641086Z Prepare workflow directory
+2026-12-03T14:45:38.5120032Z Prepare all required actions
+2026-12-03T14:45:38.5224507Z Getting action download info
+2026-12-03T14:45:38.8948604Z Download action repository 'actions/checkout@v7.0.1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T14:45:39.0537318Z Download action repository 'actions/setup-node@v7.1.0' (SHA:949feb2413d6458794dcd2491c4babbbce0c15c1)
+2026-12-03T14:45:39.1469131Z Download action repository 'actions/upload-artifact@v7.0.2' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T14:45:39.3270273Z Complete job name: Frontend lint and production build
+2026-12-03T14:45:39.4304976Z ##[group]Run actions/checkout@v7.0.1
+2026-12-03T14:45:39.4305993Z with:
+2026-12-03T14:45:39.4306495Z   persist-credentials: false
+2026-12-03T14:45:39.4307104Z   repository: SE2026-21-1/dao-budget-simulator
+2026-12-03T14:45:39.4311434Z   token: ***
+2026-12-03T14:45:39.4311914Z   ssh-strict: true
+2026-12-03T14:45:39.4312393Z   ssh-user: git
+2026-12-03T14:45:39.4312945Z   clean: true
+2026-12-03T14:45:39.4313440Z   sparse-checkout-cone-mode: true
+2026-12-03T14:45:39.4313996Z   fetch-depth: 1
+2026-12-03T14:45:39.4314465Z   fetch-tags: false
+2026-12-03T14:45:39.4314954Z   show-progress: true
+2026-12-03T14:45:39.4315425Z   lfs: false
+2026-12-03T14:45:39.4315869Z   submodules: false
+2026-12-03T14:45:39.4316347Z   set-safe-directory: true
+2026-12-03T14:45:39.4316889Z   allow-unsafe-pr-checkout: false
+2026-12-03T14:45:39.4317928Z ##[endgroup]
+2026-12-03T14:45:39.7054937Z Syncing repository: SE2026-21-1/dao-budget-simulator
+2026-12-03T14:45:39.7057006Z ##[group]Getting Git version info
+2026-12-03T14:45:39.7058386Z Working directory is '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+2026-12-03T14:45:39.7059812Z [command]/usr/bin/git version
+2026-12-03T14:45:39.7173548Z git version 2.56.1
+2026-12-03T14:45:39.7199713Z ##[endgroup]
+2026-12-03T14:45:39.7216308Z Temporarily overriding HOME='/home/runner/work/_temp/1904857b-b8d5-488d-9f96-26853e331cbb' before making global git config changes
+2026-12-03T14:45:39.7219920Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T14:45:39.7223511Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+2026-12-03T14:45:39.7280742Z Deleting the contents of '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+2026-12-03T14:45:39.7284834Z ##[group]Determining repository object format
+2026-12-03T14:45:39.7287117Z ##[endgroup]
+2026-12-03T14:45:39.7289601Z ##[group]Initializing the repository
+2026-12-03T14:45:39.7293210Z [command]/usr/bin/git init /home/runner/work/dao-budget-simulator/dao-budget-simulator
+2026-12-03T14:45:39.7430601Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T14:45:39.7433506Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T14:45:39.7436339Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T14:45:39.7438703Z hint: call:
+2026-12-03T14:45:39.7439773Z hint:
+2026-12-03T14:45:39.7441128Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T14:45:39.7442598Z hint:
+2026-12-03T14:45:39.7443385Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T14:45:39.7444654Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T14:45:39.7445669Z hint:
+2026-12-03T14:45:39.7446180Z hint: 	git branch -m <name>
+2026-12-03T14:45:39.7446778Z hint:
+2026-12-03T14:45:39.7447979Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T14:45:39.7467047Z Initialized empty Git repository in /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/
+2026-12-03T14:45:39.7480922Z [command]/usr/bin/git remote add origin https://github.com/SE2026-21-1/dao-budget-simulator
+2026-12-03T14:45:39.7629618Z ##[endgroup]
+2026-12-03T14:45:39.7631186Z ##[group]Disabling automatic garbage collection
+2026-12-03T14:45:39.7632549Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T14:45:39.7635411Z ##[endgroup]
+2026-12-03T14:45:39.7636976Z ##[group]Setting up auth
+2026-12-03T14:45:39.7638513Z Removing SSH command configuration
+2026-12-03T14:45:39.7639562Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T14:45:39.7680200Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T14:45:39.8083435Z Removing HTTP extra header
+2026-12-03T14:45:39.8098697Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T14:45:39.8164250Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T14:45:39.8414954Z Removing includeIf entries pointing to credentials config files
+2026-12-03T14:45:39.8420782Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T14:45:39.8469318Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T14:45:39.8726846Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-55a51f1d-87ad-412c-b652-2d3ba72663ac.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T14:45:39.8781560Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path /home/runner/work/_temp/git-credentials-55a51f1d-87ad-412c-b652-2d3ba72663ac.config
+2026-12-03T14:45:39.8826737Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-55a51f1d-87ad-412c-b652-2d3ba72663ac.config
+2026-12-03T14:45:39.8872363Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-55a51f1d-87ad-412c-b652-2d3ba72663ac.config
+2026-12-03T14:45:39.8917443Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-55a51f1d-87ad-412c-b652-2d3ba72663ac.config
+2026-12-03T14:45:39.8960064Z ##[endgroup]
+2026-12-03T14:45:39.8961515Z ##[group]Fetching the repository
+2026-12-03T14:45:39.8966611Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c156163327d6288ae3e805fcba15b28a143196c3:refs/remotes/pull/73/merge
+2026-12-03T14:45:42.2053808Z From https://github.com/SE2026-21-1/dao-budget-simulator
+2026-12-03T14:45:42.2056758Z  * [new ref]         c156163327d6288ae3e805fcba15b28a143196c3 -> pull/73/merge
+2026-12-03T14:45:42.2061386Z ##[endgroup]
+2026-12-03T14:45:42.2062448Z ##[group]Determining the checkout info
+2026-12-03T14:45:42.2063392Z ##[endgroup]
+2026-12-03T14:45:42.2068204Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T14:45:42.2151602Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T14:45:42.2199807Z ##[group]Checking out the ref
+2026-12-03T14:45:42.2204110Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/73/merge
+2026-12-03T14:45:42.6621737Z Note: switching to 'refs/remotes/pull/73/merge'.
+2026-12-03T14:45:42.6622619Z 
+2026-12-03T14:45:42.6623090Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T14:45:42.6724997Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T14:45:42.6726206Z state without impacting any branches by switching back to a branch.
+2026-12-03T14:45:42.6726796Z 
+2026-12-03T14:45:42.6727258Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T14:45:42.6728740Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T14:45:42.6729075Z 
+2026-12-03T14:45:42.6729236Z   git switch -c <new-branch-name>
+2026-12-03T14:45:42.6729461Z 
+2026-12-03T14:45:42.6729606Z Or undo this operation with:
+2026-12-03T14:45:42.6729875Z 
+2026-12-03T14:45:42.6729999Z   git switch -
+2026-12-03T14:45:42.6730176Z 
+2026-12-03T14:45:42.6730433Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T14:45:42.6730814Z 
+2026-12-03T14:45:42.6731200Z HEAD is now at c156163 Merge 293eedeb2fda1e3bbc09ba6219332a9564c9ee01 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+2026-12-03T14:45:42.6732531Z ##[endgroup]
+2026-12-03T14:45:42.6754767Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T14:45:42.6794842Z c156163327d6288ae3e805fcba15b28a143196c3
+2026-12-03T14:45:42.6805694Z ##[group]Removing auth
+2026-12-03T14:45:42.6806275Z Removing SSH command configuration
+2026-12-03T14:45:42.6811275Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T14:45:42.6859160Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T14:45:42.7121163Z Removing HTTP extra header
+2026-12-03T14:45:42.7122479Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T14:45:42.7169507Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T14:45:42.7420164Z Removing includeIf entries pointing to credentials config files
+2026-12-03T14:45:42.7423745Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T14:45:42.7464460Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+2026-12-03T14:45:42.7465597Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+2026-12-03T14:45:42.7466214Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T14:45:42.7466644Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T14:45:42.7474233Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+2026-12-03T14:45:42.7509966Z /home/runner/work/_temp/git-credentials-55a51f1d-87ad-412c-b652-2d3ba72663ac.config
+2026-12-03T14:45:42.7521890Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-55a51f1d\-87ad\-412c\-b652\-2d3ba72663ac\.config
+2026-12-03T14:45:42.7583208Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+2026-12-03T14:45:42.7618084Z /home/runner/work/_temp/git-credentials-55a51f1d-87ad-412c-b652-2d3ba72663ac.config
+2026-12-03T14:45:42.7629144Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-55a51f1d\-87ad\-412c\-b652\-2d3ba72663ac\.config
+2026-12-03T14:45:42.7674995Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T14:45:42.7709671Z /github/runner_temp/git-credentials-55a51f1d-87ad-412c-b652-2d3ba72663ac.config
+2026-12-03T14:45:42.7718651Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-55a51f1d\-87ad\-412c\-b652\-2d3ba72663ac\.config
+2026-12-03T14:45:42.7765472Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T14:45:42.7800958Z /github/runner_temp/git-credentials-55a51f1d-87ad-412c-b652-2d3ba72663ac.config
+2026-12-03T14:45:42.7809990Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-55a51f1d\-87ad\-412c\-b652\-2d3ba72663ac\.config
+2026-12-03T14:45:42.7854510Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T14:45:42.8099387Z Removing credentials config '/home/runner/work/_temp/git-credentials-55a51f1d-87ad-412c-b652-2d3ba72663ac.config'
+2026-12-03T14:45:42.8109412Z ##[endgroup]
+2026-12-03T14:45:42.8389612Z ##[group]Run actions/setup-node@v7.1.0
+2026-12-03T14:45:42.8390026Z with:
+2026-12-03T14:45:42.8390284Z   node-version: 24.15.0
+2026-12-03T14:45:42.8390566Z   check-latest: false
+2026-12-03T14:45:42.8393019Z   token: ***
+2026-12-03T14:45:42.8393312Z   package-manager-cache: true
+2026-12-03T14:45:42.8393619Z ##[endgroup]
+2026-12-03T14:45:42.9787809Z Attempting to download 24.15.0...
+2026-12-03T14:45:43.7469526Z Acquiring 24.15.0 - x64 from https://github.com/actions/node-versions/releases/download/24.15.0-24511264946/node-24.15.0-linux-x64.tar.gz
+2026-12-03T14:45:44.1652989Z Extracting ...
+2026-12-03T14:45:44.1799281Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/d02399cd-8e71-4c50-8f2c-35415b79a280 -f /home/runner/work/_temp/83aa7f85-9fbb-46aa-a15c-363e92e389f5
+2026-12-03T14:45:45.4019649Z Adding to the cache ...
+2026-12-03T14:45:47.0956128Z ##[group]Environment details
+2026-12-03T14:45:47.3338911Z node: v24.15.0
+2026-12-03T14:45:47.3339317Z npm: 11.12.1
+2026-12-03T14:45:47.3339572Z yarn: 1.22.22
+2026-12-03T14:45:47.3340112Z ##[endgroup]
+2026-12-03T14:45:47.3528774Z ##[group]Run mkdir -p reports
+2026-12-03T14:45:47.3529159Z [36;1mmkdir -p reports[0m
+2026-12-03T14:45:47.3529504Z [36;1mnpm ci 2>&1 | tee reports/frontend-root-install.log[0m
+2026-12-03T14:45:47.3579626Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T14:45:47.3579995Z ##[endgroup]
+2026-12-03T14:45:49.6857907Z 
+2026-12-03T14:45:49.6867915Z added 48 packages, and audited 49 packages in 2s
+2026-12-03T14:45:49.6868424Z 
+2026-12-03T14:45:49.6868787Z 7 packages are looking for funding
+2026-12-03T14:45:49.6869332Z   run `npm fund` for details
+2026-12-03T14:45:49.6909108Z 
+2026-12-03T14:45:49.6909546Z 2 high severity vulnerabilities
+2026-12-03T14:45:49.6909893Z 
+2026-12-03T14:45:49.6910381Z To address all issues (including breaking changes), run:
+2026-12-03T14:45:49.6911093Z   npm audit fix --force
+2026-12-03T14:45:49.6911386Z 
+2026-12-03T14:45:49.6911622Z Run `npm audit` for details.
+2026-12-03T14:45:49.7514003Z ##[group]Run mkdir -p reports
+2026-12-03T14:45:49.7514522Z [36;1mmkdir -p reports[0m
+2026-12-03T14:45:49.7514890Z [36;1mnpm ci --prefix frontend 2>&1 | tee reports/frontend-install.log[0m
+2026-12-03T14:45:49.7558879Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T14:45:49.7559229Z ##[endgroup]
+2026-12-03T14:45:56.4859927Z 
+2026-12-03T14:45:56.4861091Z added 94 packages, and audited 95 packages in 7s
+2026-12-03T14:45:56.4861553Z 
+2026-12-03T14:45:56.4865952Z 32 packages are looking for funding
+2026-12-03T14:45:56.4866478Z   run `npm fund` for details
+2026-12-03T14:45:56.5184023Z 
+2026-12-03T14:45:56.5184823Z 3 high severity vulnerabilities
+2026-12-03T14:45:56.5185190Z 
+2026-12-03T14:45:56.5185739Z To address issues that do not require attention, run:
+2026-12-03T14:45:56.5186328Z   npm audit fix
+2026-12-03T14:45:56.5186542Z 
+2026-12-03T14:45:56.5186925Z To address all issues (including breaking changes), run:
+2026-12-03T14:45:56.5187800Z   npm audit fix --force
+2026-12-03T14:45:56.5188084Z 
+2026-12-03T14:45:56.5188298Z Run `npm audit` for details.
+2026-12-03T14:45:56.5521973Z ##[group]Run npm run lint --prefix frontend 2>&1 | tee reports/frontend-lint.log
+2026-12-03T14:45:56.5522950Z [36;1mnpm run lint --prefix frontend 2>&1 | tee reports/frontend-lint.log[0m
+2026-12-03T14:45:56.5580220Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T14:45:56.5580804Z ##[endgroup]
+2026-12-03T14:45:56.6628513Z 
+2026-12-03T14:45:56.6629093Z > frontend@0.0.0 lint
+2026-12-03T14:45:56.6629584Z > oxlint
+2026-12-03T14:45:56.6629778Z 
+2026-12-03T14:45:56.8292109Z ##[warning]src/chain/wallet.tsx:35:14: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+2026-12-03T14:45:56.8305776Z ##[warning]src/chain/wallet.tsx:36:10: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+2026-12-03T14:45:56.8310318Z ##[warning]src/chain/wallet.tsx:320:17: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+2026-12-03T14:45:56.8314288Z ##[warning]src/chain/wallet.tsx:330:17: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+2026-12-03T14:45:56.8318220Z ##[warning]src/chain/wallet.tsx:355:17: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+2026-12-03T14:45:56.8322049Z ##[warning]src/chain/wallet.tsx:359:23: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+2026-12-03T14:45:56.8326068Z ##[warning]src/chain/wallet.tsx:364:23: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+2026-12-03T14:45:56.8329707Z ##[warning]src/chain/wallet.tsx:202:26: Calling setState synchronously within an effect can trigger cascading renders
+2026-12-03T14:45:56.8331390Z 
+2026-12-03T14:45:56.8331816Z Found 8 warnings and 0 errors.
+2026-12-03T14:45:56.8332448Z Finished in 125ms on 87 files with 116 rules using 4 threads.
+2026-12-03T14:45:56.8502085Z ##[group]Run npm run build --prefix frontend 2>&1 | tee reports/frontend-build.log
+2026-12-03T14:45:56.8503070Z [36;1mnpm run build --prefix frontend 2>&1 | tee reports/frontend-build.log[0m
+2026-12-03T14:45:56.8559750Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T14:45:56.8560324Z ##[endgroup]
+2026-12-03T14:45:56.9823008Z 
+2026-12-03T14:45:56.9823911Z > frontend@0.0.0 build
+2026-12-03T14:45:56.9824714Z > tsc -b && vite build
+2026-12-03T14:45:56.9883929Z 
+2026-12-03T14:46:04.5628320Z [36mvite v8.3.4 [32mbuilding client environment for production...[36m[39m
+2026-12-03T14:46:04.5730824Z transforming...
+2026-12-03T14:46:04.8287106Z ✓ 716 modules transformed.
+2026-12-03T14:46:04.8942018Z rendering chunks...
+2026-12-03T14:46:05.0171808Z computing gzip size...
+2026-12-03T14:46:05.0301020Z dist/index.html                             0.57 kB │ gzip:   0.34 kB
+2026-12-03T14:46:05.0301852Z dist/assets/dao-logo-Cjv5_78l.png           7.59 kB
+2026-12-03T14:46:05.0302798Z dist/assets/InterVariable-DiVDrmQJ.woff2  352.24 kB
+2026-12-03T14:46:05.0304203Z dist/assets/index-CQ8tlxs0.css            102.89 kB │ gzip:  17.56 kB
+2026-12-03T14:46:05.0305600Z dist/assets/ccip-DOzvzBnn.js                2.83 kB │ gzip:   1.30 kB
+2026-12-03T14:46:05.0307115Z dist/assets/index-BhrCjm3V.js             924.76 kB │ gzip: 261.05 kB
+2026-12-03T14:46:05.0307984Z 
+2026-12-03T14:46:05.0308903Z [33m[plugin builtin:vite-reporter] 
+2026-12-03T14:46:05.0309739Z (!) Some chunks are larger than 500 kB after minification. Consider:
+2026-12-03T14:46:05.0310403Z - Using dynamic import() to code-split the application
+2026-12-03T14:46:05.0312157Z - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+2026-12-03T14:46:05.0314720Z - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+2026-12-03T14:46:05.0316019Z [32m✓ built in 467ms[39m
+2026-12-03T14:46:05.0742858Z ##[group]Run mkdir -p reports
+2026-12-03T14:46:05.0743219Z [36;1mmkdir -p reports[0m
+2026-12-03T14:46:05.0743513Z [36;1mgit rev-parse HEAD > reports/commit.txt[0m
+2026-12-03T14:46:05.0743990Z [36;1mprintf '%s\n' 'c156163327d6288ae3e805fcba15b28a143196c3' > reports/event-sha.txt[0m
+2026-12-03T14:46:05.0744498Z [36;1mnode --version > reports/node-version.txt[0m
+2026-12-03T14:46:05.0744846Z [36;1mnpm --version > reports/npm-version.txt[0m
+2026-12-03T14:46:05.0745292Z [36;1mnpm ls --prefix frontend --depth=0 > reports/frontend-packages.txt 2>&1[0m
+2026-12-03T14:46:05.0746075Z [36;1mecho 'Frontend lint/typecheck/build only. Browser evidence is recorded separately; no wallet/API/chain E2E is claimed.' >> "$GITHUB_STEP_SUMMARY"[0m
+2026-12-03T14:46:05.0788785Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T14:46:05.0789154Z ##[endgroup]
+2026-12-03T14:46:05.5087380Z ##[group]Run actions/upload-artifact@v7.0.2
+2026-12-03T14:46:05.5087909Z with:
+2026-12-03T14:46:05.5088183Z   name: tv4-frontend-c156163327d6288ae3e805fcba15b28a143196c3
+2026-12-03T14:46:05.5088538Z   path: reports/
+frontend/dist/
+
+2026-12-03T14:46:05.5088792Z   retention-days: 14
+2026-12-03T14:46:05.5089018Z   if-no-files-found: warn
+2026-12-03T14:46:05.5089260Z   compression-level: 6
+2026-12-03T14:46:05.5089476Z   overwrite: false
+2026-12-03T14:46:05.5089693Z   include-hidden-files: false
+2026-12-03T14:46:05.5089927Z   archive: true
+2026-12-03T14:46:05.5090129Z ##[endgroup]
+2026-12-03T14:46:05.6709410Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T14:46:05.6712162Z The least common ancestor is /home/runner/work/dao-budget-simulator/dao-budget-simulator. This will be the root directory of the artifact
+2026-12-03T14:46:05.6713725Z With the provided path, there will be 20 files uploaded
+2026-12-03T14:46:05.6714958Z Artifact name is valid!
+2026-12-03T14:46:05.6715835Z Root directory input is valid!
+2026-12-03T14:46:05.9190664Z Uploading artifact: tv4-frontend-c156163327d6288ae3e805fcba15b28a143196c3.zip
+2026-12-03T14:46:05.9231548Z Beginning upload of artifact content to blob storage
+2026-12-03T14:46:06.1144208Z Uploaded bytes 649445
+2026-12-03T14:46:06.1268564Z Finished uploading artifact content to blob storage!
+2026-12-03T14:46:06.1269811Z SHA256 digest of uploaded artifact is 5b923a5a00927173e01ed30569036e05761c39d3fa6dd18f1ff172ae679b4552
+2026-12-03T14:46:06.1270486Z Finalizing artifact upload
+2026-12-03T14:46:06.6099879Z Artifact tv4-frontend-c156163327d6288ae3e805fcba15b28a143196c3 successfully finalized. Artifact ID 15733819097
+2026-12-03T14:46:06.6102454Z Artifact tv4-frontend-c156163327d6288ae3e805fcba15b28a143196c3 has been successfully uploaded! Final size is 649445 bytes. Artifact ID is 15733819097
+2026-12-03T14:46:06.6104911Z Artifact download URL: https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130374064/artifacts/15733819097
+2026-12-03T14:46:06.6292270Z Post job cleanup.
+2026-12-03T14:46:06.7650945Z Post job cleanup.
+2026-12-03T14:46:06.8693352Z [command]/usr/bin/git version
+2026-12-03T14:46:06.8748380Z git version 2.56.1
+2026-12-03T14:46:06.8784600Z Temporarily overriding HOME='/home/runner/work/_temp/3fc99687-98ae-470e-a0c3-e536e004b334' before making global git config changes
+2026-12-03T14:46:06.8786925Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T14:46:06.8790149Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+2026-12-03T14:46:06.8832441Z Removing SSH command configuration
+2026-12-03T14:46:06.8839627Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T14:46:06.8882259Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T14:46:06.9164875Z Removing HTTP extra header
+2026-12-03T14:46:06.9175644Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T14:46:06.9225617Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T14:46:06.9515526Z Removing includeIf entries pointing to credentials config files
+2026-12-03T14:46:06.9526183Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T14:46:06.9570934Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T14:46:07.0040596Z Cleaning up orphan processes

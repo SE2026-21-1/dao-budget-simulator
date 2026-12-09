@@ -1,0 +1,15 @@
+✔ execution audit cache invalidates on pending changes and never caches public reconciliation (4408.587893ms)
+✔ source audit changing pending state fails before signer capability (842.651063ms)
+✔ retained store bytes, claims and seals are independently snapshotted before RPC (1546.662352ms)
+✔ pure signature reuse never accepts changed r/s/v or unsigned identity after the first proof (6379.752395ms)
+✔ F85 completed funding after expiry needs fresh segment authority and full prerequisite proof (1601.545722ms)
+✔ F85 expired funding status cannot bypass partial, unknown, K2, identity or canonical receipt proof (6670.192469ms)
+✔ bootstrap second-pass receipt proofs retain the whole-prefix barrier and ordered output under reverse completion (1289.41319ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23466.654831

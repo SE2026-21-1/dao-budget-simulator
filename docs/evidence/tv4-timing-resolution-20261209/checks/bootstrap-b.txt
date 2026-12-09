@@ -1,0 +1,13 @@
+✔ accepted/lost response resolves only through actual K2; UNKNOWN, pending and included remain holds (5262.295416ms)
+✔ malformed fresh bindings fail before claims and cannot reset budgets or accept an old proof (9323.988814ms)
+✔ retained receipt drift, reorg, cap excess, sender balance and nonce drift fail closed without signing (9974.463179ms)
+✔ attempt or journal persistence failure cannot load signer; post-claim proof drift seals real failure (3036.710826ms)
+✔ approval bytes and store history are owned before asynchronous mutations (1513.786176ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29906.150083

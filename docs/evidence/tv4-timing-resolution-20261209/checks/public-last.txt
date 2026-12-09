@@ -1,0 +1,46 @@
+✔ TTL480 producer binds V4 remaining-path budget at every original boundary (19.693936ms)
+✔ schema extras, cap, source, history and proof drift fail closed (16.476204ms)
+✔ expiry, future creation, version/max-age and unchanged minimum floors fail closed (35.143808ms)
+✔ legacy v1/v2 reads preserve approved bytes, hashes and original 300-second expiry without extension (10.132686ms)
+✔ historical v2/v3 readers preserve deadline schema while live handoff requires its selected policy (8.999831ms)
+✔ proof checksum and binding drift are detected (1.774767ms)
+✔ readonly wrapper refuses broadcast and signing before transport (2.326131ms)
+✔ producer authority reaches the actual reviewed engine claim boundary with synthetic RPC only, never a signer (428.378425ms)
+✔ public admission rejects noncanonical quote/baseFee before any estimate and preserves the approved fee policy (2.022162ms)
+✔ synthetic duplicate-key public proof is rejected before any authority file can be produced (55.608614ms)
+✔ legacy bound profile blocks new grant before public preflight or transport creation (7.229502ms)
+✔ public new grant writes only TTL480 v4 and offline verification retains its exact approved bytes (125.555462ms)
+✔ external installation denial happens before importing any helper implementation (0.708384ms)
+✔ owned explicit installation fixture reaches only injected synthetic helper (0.451065ms)
+✔ root and executable mismatches deny before helper imports (0.658516ms)
+✔ runtime policy validates real reserves and rejects weakening, malformed or legacy policies (5.493315ms)
+✔ selected policy reaches all three funding boundaries with fresh explicit grants and one cumulative campaign (1107.070832ms)
+✔ selected deadlines reject PUBLIC_GATE without another signature or any broadcast (157.880206ms)
+✔ selected deadlines reject LOADING_SIGNER without another signature or any broadcast (131.198111ms)
+✔ selected deadlines reject PRE_SIGN_PERSISTED_GATE without another signature or any broadcast (126.766311ms)
+✔ selected deadlines reject SIGNED_PERSISTED_GATE without another signature or any broadcast (149.934178ms)
+✔ selected deadlines reject SUBMISSION_GATE without another signature or any broadcast (181.635826ms)
+✔ exact dispatch reserve equality and policy substitution are rejected (4.016977ms)
+✔ TTL480 selected deadlines admit every original boundary in the retained stress scenario, with modeled overhead counted once (2042.506815ms)
+ℹ {"classification":"VIRTUAL_MODEL_NOT_OPERATOR_TIMING_OR_BOUND","prefix":0,"signMs":[104983.30879200075,217457.8623199996],"claimMs":44824.851176000164,"loaderEntryMs":64341.11095200045,"dispatchMs":[126000.81932000106,240351.93628799816],"remainingAfterLastDispatchMs":239648.06371200184}
+ℹ {"classification":"VIRTUAL_MODEL_NOT_OPERATOR_TIMING_OR_BOUND","prefix":2,"signMs":[119808.15996800095,246919.9083279981],"claimMs":43135.94408000014,"loaderEntryMs":70909.08299200053,"dispatchMs":[149082.54963199998,276194.29799199844],"remainingAfterLastDispatchMs":203805.70200800156}
+ℹ {"classification":"VIRTUAL_MODEL_NOT_OPERATOR_TIMING_OR_BOUND","prefix":4,"signMs":[136697.23092800076,279196.7994959987],"claimMs":46513.75827200019,"loaderEntryMs":81042.52556800068,"dispatchMs":[172727.2489759985,317103.3809840022],"remainingAfterLastDispatchMs":162896.6190159978}
+✔ owner review time cannot consume the 400-second entry reserve (1.466124ms)
+✔ new producer refuses absent or substituted selected deadline policy (1.776805ms)
+✔ producer accounts for both durable writes without refreshing original authority (97.013096ms)
+✔ producer stops after authority.json durability consumes 80000ms of the original window (84.603767ms)
+✔ producer stops after authority.json durability consumes 480000ms of the original window (77.678726ms)
+✔ producer stops after packet.json durability consumes 80000ms of the original window (83.628076ms)
+✔ producer stops after packet.json durability consumes 480000ms of the original window (92.987579ms)
+✔ producer exposes its remaining-path budget rather than only the old 120-second sign floor (1.93381ms)
+✔ producer → actual controller packet validator → engine rejects insufficient first-sign budget at prefix0 (309.358702ms)
+✔ producer → actual controller packet validator → engine rejects insufficient first-sign budget at prefix2 (628.545666ms)
+✔ producer → actual controller packet validator → engine rejects insufficient first-sign budget at prefix4 (922.627945ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7485.802926

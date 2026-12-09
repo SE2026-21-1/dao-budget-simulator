@@ -1,17 +1,19 @@
 # TV2 — Release readiness and handover
 
-Audit date: 2026-12-08. Owner: daongocuong / TV2.
-Audited baseline: Dev `970ef0e845c711487c26a76ced88f8f3eaa8c52b`, tree `7ee0de644e924211dfae759278565cac4a87534c`; main `ad8c6cf17cced35c8ced5d6fcc5178b3f65892e4`.
+Original audit: 2026-12-08. Updated status: 2026-12-09. Owner: daongocuong / TV2.
+Original application baseline: Dev `970ef0e845c711487c26a76ced88f8f3eaa8c52b`, tree `7ee0de644e924211dfae759278565cac4a87534c`.
+Current audited Dev: `64477556074863d5122dfe76452fbc1b6ba17849`, tree `3aede00fa9424fb0fd051baa971762f03a51303a`; main remains `ad8c6cf17cced35c8ced5d6fcc5178b3f65892e4`.
+Dev advanced through documentation/evidence merges PR84 (`fe3ee9a`), PR77 (`939de2d`), PR79 (`94100c3`) and PR82 (`6447755`). The diff from `970ef0e` to `6447755` contains no product, dependency, migration or workflow paths. This source comparison is not selected-release acceptance.
 Deployment source pin `e17ef61a8a51518005c38b0808cdc06fe7a68bbf` is separate and unchanged.
 
 ## Current decision state
 
-- PR78 merged. PR69/70 are closed/merged by integration ancestry. PR88 has scoped TV2 technical approval on `b90853f3abdcd925846c36ef93dfb14b3f1a353d`; this is not actual Sepolia acceptance or execution authority.
+- PR78 merged. PR69/70 are closed/merged by integration ancestry. TV2 [APPROVED PR88 at `9939d52a`](https://github.com/SE2026-21-1/dao-budget-simulator/pull/88#pullrequestreview-6256870275), [PR75 at `a54c7129`](https://github.com/SE2026-21-1/dao-budget-simulator/pull/75#pullrequestreview-6256975061) and [PR90 at `e21284ed`](https://github.com/SE2026-21-1/dao-budget-simulator/pull/90#pullrequestreview-6257043926), each in its recorded technical/documentation scope. TV2 [COMMENTED on PR91 at `c012aa9`](https://github.com/SE2026-21-1/dao-budget-simulator/pull/91#pullrequestreview-6256827981) and [PR92 at `6bb6905`](https://github.com/SE2026-21-1/dao-budget-simulator/pull/92#pullrequestreview-6256914265) with scoped acceptance, not whole-PR approval. Reviewer-owned unresolved findings and release gates remain separate. None of these reviews grants actual Sepolia execution authority.
 - PR51 is superseded and closed without merge; preserve its historical evidence/attribution.
 - PR52 remains Open/Draft. PR62 and PR73 remain Open/Draft.
 - TV1, TV2 and TV3 support Option C (Core MVP first, defer What-if SDK/UI). Latest Issue44 review found no explicit TV4 final-scope confirmation, dependency-risk choice, selected SHA or full owner/timeline decision.
 - **OPTION C — PROPOSED / PENDING GROUP CONFIRMATION.**
-- Proposed candidate baseline for group review: Dev SHA/tree above. It is not the selected release SHA, final acceptance or a deployment pin.
+- Current Dev SHA/tree above is an available integration baseline for group review, not the selected release SHA, final acceptance or deployment pin. Historical application evidence remains bound to `970ef0e` or its actual earlier source.
 - `TIMING_NO_GO` remains. Issue20 actual Sepolia is an independent gate; historical C0 remains NOT_ELIGIBLE/HOLD/BLOCKED.
 
 ## BE01–BE10 TV2 status
@@ -61,7 +63,15 @@ Deferring PR62/73 does not defer core governance, BR05/TC09 insufficient-funds �
 - #42: BE10 accepted; historical BE06 H24 rebuild and separate API-only restart H22 are different evidence.
 - #43: SC06 accepted for referenced artifacts/ABI/config.
 - #20: actual Sepolia acceptance remains separately pending; no inference from local/synthetic.
-- PR78/Dev CI: exact Dev merge SHA/tree and Dev-push runs are recorded in [Issue44 packet](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7441538135).
+- PR78/Dev CI: exact application merge SHA/tree and Dev-push runs are recorded in [Issue44 packet](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7441538135). Later Dev documentation merges do not relabel those tests as a new application campaign.
+
+## Public API and backend handoff — 09/12/2026
+
+[TV2's read-only public probe](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7551558270) observed HTTP 530 with Cloudflare body `error code: 1033` for public API health/summary and read-only RPC; Netlify's static frontend returned 200. Its served bundle configures API host `api.dao-budget-simulator.xyz`, chain 31337 and deployment name `dao-demo-anvil`, but the deployed backend SHA and actual serving manifest were not verified. A Cloudflare edge response is neither API health JSON 503 nor proof of a PostgreSQL/publication defect.
+
+[PR92's backend packet](https://github.com/SE2026-21-1/dao-budget-simulator/blob/6bb690512fb7d8250d3ccc59b0605d4c5fc2db4c/docs/evidence/tv4-continuation-20261209/backend-readiness.vi.md) recorded backend VM SHUTOFF at its sampled time, host MemAvailable about 1.3 GiB versus a 2 GiB backend flavor plus overhead, Docker `restart: unless-stopped`, an unreviewed backend workflow trust-pin mismatch and no privileged offline autostart inventory. This is a time-bound operator packet, not a current VM read or permission to boot. Keep operational **NO_GO** until the designated infrastructure owner supplies safe offline containment/resource evidence and separate authorization. Do not start the VM or containers to make health green.
+
+Once a valid actual deployment packet and permitted backend runtime exist, TV2 can compare the image/release SHA and migration fingerprint, the same database and chain/deployment name in worker/API/frontend, four raw ingestion roles plus the fifth `governance_token` serving registration, raw/projection source scope, K, canonical header prefix, recovery phase, H/hash/revision, and six API responses with CORS. The [API readiness contract](api.md) returns JSON 200 for a usable publication (possibly `degraded`) or JSON 503 when it is unavailable; publication status requires direct checks at the actual instance. Local/fixture/archived manifests cannot fill that packet.
 
 Do not call SQL H58 a publication at H52. Every same-H claim must retain chain/deployment/manifest, H, block hash and publication revision. Do not reopen #19/#40–43 absent regression. Do not treat historical browser evidence as current receiver acceptance.
 

@@ -39,6 +39,7 @@ FETCH_TIMEOUT = 180
 API_LIMIT = 2 * 1024 * 1024
 POLICY_FIELDS = {"repository", "workflow_id", "workflow_path", "trusted_workflow_blob",
                  "approved_sha", "approved_run_id", "approved_artifact_id", "approved_digest",
+                 "approved_run_number", "approved_size",
                  "allow_pinned_source", "runtime_mode", "root", "smoke_url", "token_file", "download_uid"}
 
 
@@ -98,11 +99,12 @@ def read_private(path, limit):
 def validate_policy(value):
     require(type(value) is dict and set(value) == POLICY_FIELDS, "Unexpected policy fields")
     require(value["repository"] == REPOSITORY and value["workflow_path"] == WORKFLOW, "Untrusted repository or workflow")
-    for key in ("workflow_id", "approved_run_id", "approved_artifact_id", "download_uid"):
+    for key in ("workflow_id", "approved_run_id", "approved_artifact_id", "approved_run_number", "approved_size", "download_uid"):
         require(positive(value[key]), "Invalid numeric policy identity")
     for key in ("approved_sha", "trusted_workflow_blob"):
         require(isinstance(value[key], str) and SHA.fullmatch(value[key]), "Invalid policy SHA")
     require(isinstance(value["approved_digest"], str) and DIGEST.fullmatch(value["approved_digest"]), "Invalid approved digest")
+    require(value["approved_size"] <= MAX_ARCHIVE, "Approved artifact exceeds download limit")
     require(type(value["allow_pinned_source"]) is bool, "Explicit pinned-source policy required")
     require(value["runtime_mode"] == "fixture-preview", "Only fixture preview is approved")
     for key in ("root", "token_file"):
@@ -114,6 +116,28 @@ def validate_policy(value):
             url.path in ("", "/") and not url.query and not url.fragment and not url.username and not url.password,
             "Smoke URL must be explicit loopback HTTP origin")
     return value
+
+
+def approved_identity(policy, value):
+    """Only root-owned policy authorizes identity, archive size and high-water."""
+    expected = {"sha": policy["approved_sha"], "run_id": policy["approved_run_id"],
+                "artifact_id": policy["approved_artifact_id"], "digest": policy["approved_digest"],
+                "run_number": policy["approved_run_number"], "size": policy["approved_size"]}
+    require(type(value) is dict and set(value) == set(expected) and
+            all(type(value[key]) is type(item) and value[key] == item for key, item in expected.items()),
+            "Worker identity differs from approved policy")
+    return expected
+
+
+def close_worker_descriptors(archive_fd, result_fd):
+    # fork shares open-file descriptions: even a dropped UID can LOCK_UN an
+    # inherited supervisor lock. Keep only explicit channels and standard streams.
+    keep = {0, 1, 2, archive_fd, result_fd}
+    for entry in os.listdir("/proc/self/fd"):
+        fd = int(entry)
+        if fd not in keep:
+            with contextlib.suppress(OSError):
+                os.close(fd)
 
 
 def atomic_write(path, data, mode=0o600):
@@ -282,7 +306,7 @@ def fetch_isolated(policy, archive, baseline_sha=None):
     read_fd, write_fd = os.pipe()
     pid = os.fork()
     if pid == 0:
-        os.close(read_fd)
+        close_worker_descriptors(archive.fileno(), write_fd)
         try:
             os.setgroups([])
             os.setgid(policy["download_uid"])
@@ -305,7 +329,7 @@ def fetch_isolated(policy, archive, baseline_sha=None):
         ready, _, _ = select.select([read_fd], [], [], FETCH_TIMEOUT)
         require(ready, "Artifact verification/download timed out")
         result = strict_json(os.read(read_fd, 8193))
-        require(type(result) is dict and "identity" in result and len(json_bytes(result)) <= 8192,
+        require(type(result) is dict and set(result) == {"identity"} and len(json_bytes(result)) <= 8192,
                 "Authenticated artifact verification/download failed")
         _, status = os.waitpid(pid, 0)
         pid = None
@@ -619,7 +643,7 @@ class Agent:
             require(shutil.disk_usage(self.root).free >= MAX_ARCHIVE + DISK_RESERVE, "Insufficient download disk reserve")
             with tempfile.TemporaryFile(dir=self.root) as archive:
                 baseline_sha = state["last_pin"]["approved_sha"] if state["last_pin"] else None
-                identity = fetch_isolated(self.policy, archive, baseline_sha)
+                identity = approved_identity(self.policy, fetch_isolated(self.policy, archive, baseline_sha))
                 require(identity["run_number"] > state["high_water"] or
                         (check and state["last_pin"] == pin and identity["run_number"] == state["high_water"]),
                         "Automatic downgrade or reused run rejected")

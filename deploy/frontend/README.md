@@ -73,6 +73,8 @@ unknown or duplicate keys:
 | `approved_sha` | Full lowercase 40-character approved source SHA. |
 | `approved_run_id` | Positive integer identity of that successful trusted Dev push run. |
 | `approved_artifact_id` | Positive integer identity of its unique unexpired `tv4-frontend-<SHA>` artifact. |
+| `approved_run_number` | Positive workflow run number independently reviewed with the pin, example `463`; root uses this approved value for its high-water mark. |
+| `approved_size` | Exact independently reviewed ZIP byte size, example `638656`, bounded by the compressed archive limit. |
 | `approved_digest` | Exact downloaded archive digest, `sha256:` plus 64 lowercase hexadecimal characters, bound to GitHub metadata. |
 | `allow_pinned_source` | Explicit boolean. Normally `false`: require the approved source to remain current Dev. `true` permits only this deliberately approved older Dev ancestor; never an arbitrary run, PR artifact, or moving latest selection. Upgrades must descend the last approved pin and advance the workflow run number, even after rollback. |
 | `runtime_mode` | Exactly `fixture-preview`; no live/Sepolia mode is implemented or implicitly enabled. |
@@ -99,6 +101,20 @@ packages-write, deploy key, wallet key or tunnel secret is required. The agent
 uses authenticated GitHub requests and fails closed if a required token is absent,
 empty, expired, unauthorized or rate-limited; it does not fall back to anonymous
 artifact trust. Artifact-storage redirects never receive the GitHub token.
+
+The supervisor compares the worker's complete six-field identity (SHA, run ID,
+artifact ID, digest, run number, byte size) with protected policy, including exact
+types, before constructing a release path or extracting bytes. It reconstructs
+the identity from that policy; archive rehashing therefore uses the approved
+digest, never an unconstrained worker digest or high-water assertion. Old policy
+files without the two new approval metadata fields are rejected: review/update
+them deliberately, do not infer approval from worker output.
+
+The forked worker closes every inherited descriptor except standard streams and
+the explicitly allowed archive/result channels before dropping UID/GID. In
+particular it cannot retain or unlock the supervisor/apt maintenance flock.
+Network access still authenticates repository/workflow/run/artifact facts, but
+worker-selected facts cannot expand root promotion authority.
 
 ## Why fixture preview works with the existing artifact
 

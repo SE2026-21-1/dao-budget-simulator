@@ -1,6 +1,7 @@
 """Isolated failure fixtures, not a substitute for the real GitHub/Nginx deployment."""
 import contextlib
 import copy
+import fcntl
 import hashlib
 import http.server
 import importlib.util
@@ -59,7 +60,8 @@ def policy(root="/opt/dao-frontend", ident=None):
     return {"repository": agent.REPOSITORY, "workflow_id": 999, "workflow_path": agent.WORKFLOW,
             "trusted_workflow_blob": "b" * 40, "approved_sha": ident["sha"],
             "approved_run_id": ident["run_id"], "approved_artifact_id": ident["artifact_id"],
-            "approved_digest": ident["digest"], "allow_pinned_source": False,
+            "approved_digest": ident["digest"], "approved_run_number": ident["run_number"],
+            "approved_size": ident["size"], "allow_pinned_source": False,
             "runtime_mode": "fixture-preview", "root": str(root), "smoke_url": "http://127.0.0.1:8080",
             "token_file": "/etc/dao-frontend-cd/github-token", "download_uid": 65534}
 
@@ -379,6 +381,77 @@ class DeploymentTests(unittest.TestCase):
                 patch.object(agent.GitHub, "verify", side_effect=lambda *args: time.sleep(2)):
             with self.assertRaisesRegex(agent.Rejected, "timed out"):
                 agent.fetch_isolated(self.config, output)
+
+    def test_hostile_worker_cannot_choose_identity_or_poison_high_water(self):
+        self.apply()
+        original_state = (self.root / "state.json").read_bytes()
+        original_link = os.readlink(self.root / "current")
+        self.next_pin()
+        self.stop_server()
+        token = self.root / "worker-token"
+        token.write_text("local-fake-token")
+        token.chmod(0o600)
+        self.config["token_file"] = str(token)
+        data = zip_bytes({"frontend/dist/assets/index.js": b'console.log("UNAPPROVED_WORKER_ARTIFACT")'})
+        forged = identity(data, 999)
+        variants = [forged, {}, None, {**self.ident, "extra": "unapproved"}, {**self.ident, "run_number": True}]
+        variants += [{**self.ident, key: value} for key, value in
+                     (("sha", "f" * 40), ("run_id", 999), ("artifact_id", 1199),
+                      ("digest", forged["digest"]), ("run_number", 999), ("size", len(data)))]
+        def download(client, ident, handle):
+            handle.write(data)
+            handle.flush()
+        for candidate in variants:
+            with self.subTest(identity=candidate), patch.object(agent.os, "setgroups"), \
+                    patch.object(agent.os, "setgid"), patch.object(agent.os, "setuid"), \
+                    patch.object(agent.GitHub, "verify", return_value=candidate), \
+                    patch.object(agent.GitHub, "download", download), \
+                    self.assertRaisesRegex(agent.Rejected, "Worker identity differs"):
+                self.instance.run()
+            self.assertEqual((self.root / "state.json").read_bytes(), original_state)
+            self.assertEqual(os.readlink(self.root / "current"), original_link)
+            self.assertFalse((self.root / "transaction.json").exists())
+
+    def test_matching_worker_identity_cannot_substitute_archive_bytes(self):
+        self.apply()
+        original_state = (self.root / "state.json").read_bytes()
+        self.next_pin()
+        def hostile_fetch(config, handle, baseline_sha=None):
+            handle.write(self.data.replace(b"second", b"forged"))
+            handle.seek(0)
+            return copy.deepcopy(self.ident)
+        with patch.object(agent, "fetch_isolated", hostile_fetch), self.assertRaises(agent.Rejected):
+            self.instance.run()
+        self.assertEqual((self.root / "state.json").read_bytes(), original_state)
+
+    def test_worker_cannot_unlock_inherited_supervisor_descriptor(self):
+        self.stop_server()
+        token = self.root / "worker-token"
+        token.write_text("local-fake-token")
+        token.chmod(0o600)
+        self.config["token_file"] = str(token)
+        def hostile_verify(client, config, baseline_sha=None):
+            for entry in Path("/proc/self/fd").iterdir():
+                try:
+                    if os.readlink(entry) == str(self.root / ".lock"):
+                        fcntl.flock(int(entry.name), fcntl.LOCK_UN)
+                except FileNotFoundError:
+                    pass
+            return self.ident
+        def download(client, ident, handle):
+            handle.write(self.data)
+            handle.flush()
+        with self.instance.locked(), tempfile.TemporaryFile(dir=self.root) as output:
+            with patch.object(agent.os, "setgroups"), patch.object(agent.os, "setgid"), \
+                    patch.object(agent.os, "setuid"), patch.object(agent.GitHub, "verify", hostile_verify), \
+                    patch.object(agent.GitHub, "download", download):
+                self.assertEqual(agent.fetch_isolated(self.config, output), self.ident)
+            fd = os.open(self.root / ".lock", os.O_RDWR)
+            try:
+                with self.assertRaises(BlockingIOError):
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            finally:
+                os.close(fd)
 
     def fetch(self, config, handle, baseline_sha=None):
         handle.write(self.data)

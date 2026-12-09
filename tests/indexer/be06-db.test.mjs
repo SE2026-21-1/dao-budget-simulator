@@ -169,6 +169,17 @@ test('BE06 rebuilds a fresh DB exactly at H, exports/compares read-only, and rej
   assert.equal(built.projection.context.asOfBlock, H.toString());
   assert.equal(built.projection.context.asOfBlockHash, blockHash(H));
   assert.equal(built.decodeWarnings.complete, true);
+  const registered = await targetPool.query(`SELECT contract_role,contract_address,deployment_block::text,abi_version
+    FROM deployment_contracts WHERE deployment_id=$1 ORDER BY contract_role`, [built.target.deploymentId]);
+  assert.deepEqual(registered.rows, [
+    ...manifest.config.contracts.map((contract) => ({
+      contract_role: contract.role, contract_address: contract.address,
+      deployment_block: contract.deploymentBlock.toString(), abi_version: contract.abiVersion,
+    })),
+    { contract_role: 'governance_token', contract_address: manifest.governanceToken.address,
+      deployment_block: manifest.governanceToken.deploymentBlock.toString(), abi_version: manifest.governanceToken.abiVersion },
+  ].sort((a, b) => a.contract_role.localeCompare(b.contract_role)));
+  assert.equal(built.scope.contracts.length, 4, 'serving GOV metadata is not a raw ingestion source');
   assert.equal((await targetPool.query('SELECT count(*)::int AS n FROM indexed_blocks WHERE block_number>10')).rows[0].n, 0);
 
   const reference = await exportNormalizedDatabase(referencePool, manifest.config, H.toString());

@@ -256,12 +256,16 @@ async function createMetadata(pool: Pool, manifest: LoadedManifest, chain: Chain
         governanceToken: chain.governanceToken, budAddress: chain.links.budgetToken }), confirmationDepth(config),
     ]);
     const deploymentId = inserted.rows[0]!.deployment_id;
+    const insertContract = `INSERT INTO deployment_contracts
+      (deployment_id,chain_id,contract_role,contract_address,deployment_block,abi_version)
+      VALUES ($1,$2,$3,$4,$5,$6)`;
     for (const contract of config.contracts) {
-      await client.query(`INSERT INTO deployment_contracts
-        (deployment_id,chain_id,contract_role,contract_address,deployment_block,abi_version)
-        VALUES ($1,$2,$3,$4,$5,$6)`, [deploymentId, config.chainId.toString(), contract.role, contract.address,
+      await client.query(insertContract, [deploymentId, config.chainId.toString(), contract.role, contract.address,
         contract.deploymentBlock.toString(), contract.abiVersion]);
     }
+    const gov = manifest.governanceToken;
+    await client.query(insertContract, [deploymentId, config.chainId.toString(), 'governance_token', gov.address,
+      gov.deploymentBlock.toString(), gov.abiVersion]);
     await client.query('COMMIT');
     return { deploymentId, deploymentName };
   } catch (error) {

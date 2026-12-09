@@ -55,6 +55,33 @@ The new CLI supplies production fixed-root store functions, the same reviewed so
 |Reorg, changed stored receipt, wrong code/role/nonce/balance/profile/authority|HOLD/BLOCKED|Investigate retained evidence; do not silently replace receipts or choose a new plan|
 |All17K2 and source final audit|COMPLETE_K2|Public manifest/receipt handoff preparation only, not demo/DB/API or release acceptance|
 
+### Read-only actual manifest export
+
+`sc10_bootstrap_continuation_cli.mjs export-manifest` uses the same immutable
+profile/accounts/source/funding/helper/campaign flags as `reconcile`, plus
+`--approve-history-sha256` (the explicitly approved retained history digest from
+reconciliation) and `--output` (an absolute **new directory**). It takes no fresh
+funding/spending authority, signer configuration or password. No signing, sending,
+history/journal mutation, migration or operational installation is performed.
+
+Only actual complete seventeen-operation receipt reconciliation can produce the
+Sepolia `DEPLOYED_K2` manifest. Export freshly repeats the complete campaign,
+funding/accounting, exact e17 compiler/source/runtime/roles and canonicalK2 gates,
+including final receipt/header rereads. Partial, signed/unknown/pending tails,
+unsealed history, mismatched approvals and reorgs refuse without a bundle.
+
+The bundle contains `manifest.json`, five full compiler `abi/<key>.json` files,
+`proof.json`, `provenance.json` and `complete.json`. Accept it **only** if the
+completion marker exists and every listed byte digest matches; the marker is an
+exclusive atomic link of a fully synced file, followed by directory fsync.
+Existing output paths/symlinks refuse. A failed write may leave partial output or
+an uncertain completion: preserve the new directory, inspect the marker/digests
+and never overwrite it or assume that an error removed an already linked marker.
+The manifest retains original source provenance, all seventeen labeled records,
+actual creation coordinates and the final source audit H/hash/tipCheck separately
+from the adapter anchor. This is not DB registration, serving/demo/release
+acceptance; synthetic fixtures are never evidence of a real deployment.
+
 Attempt/intent exists before private/sign capability; exact signed identity persists before single broadcast. Journals and seals fsync actual bytes, not caller-provided replacements. Unsealed crash is intentionally HOLD; this candidate does not fabricate closure to claim all crash cases are recoverable. Persistence assumes honest Linux filesystem fsync/rename and trusted same-UID host; it is not anti-rollback storage, hardware-attested telemetry or power-cut proof. JS memory erasure is not guaranteed. Process-kill simulations and injected I/O failures must be labeled separately from actual power-loss testing.
 
 ## Original accounting remains cumulative

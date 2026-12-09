@@ -38,5 +38,5 @@ jobs:
         run: python3 -B deploy/frontend/test_nginx.py --nginx /usr/sbin/nginx --mime-types /etc/nginx/mime.types
       - name: Validate installer and sandbox units
         run: |
-          bash -n deploy/frontend/cd/install.sh
+          for script in deploy/frontend/cd/*.sh; do bash -n "$script"; done
           systemd-analyze verify deploy/frontend/cd/dao-frontend-cd.service deploy/frontend/cd/dao-frontend-cd.timer

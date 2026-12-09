@@ -132,6 +132,33 @@ for this artifact. `deploy/Dockerfile.frontend` does set that flag, and
 and implements `/backend` proxying. That separate Node/container path is not this
 stdlib/static preview and cannot be repurposed as a fixture server unchanged.
 
+### Public runtime schema
+
+Values in `__DAO_PUBLIC_CONFIG__` are strings. Runtime replaces, rather than
+merges with, Vite's build-time environment. The only emitted preview field is
+`VITE_DATA_SOURCE="fixture"`; every live-only field below is deliberately absent.
+
+| Field | Consumer and live requirement |
+| --- | --- |
+| `VITE_CONTAINER_RUNTIME` | Build-time flag only: `"1"` requires the global to exist before `config.ts` executes. Adding it to the runtime object does not change the compiled guard. |
+| `VITE_DATA_SOURCE` | `"fixture"` forces an empty API base and read-only synthetic data. Live must use an explicitly reviewed non-fixture configuration; no implicit Anvil fallback. |
+| `VITE_API_BASE_URL` | Trimmed base URL, trailing slash removed; no `/api` suffix. Future direct API: `https://api.dao-budget-simulator.xyz` only after readiness/CORS approval; reviewed proxy alternative: `/backend`. |
+| `VITE_CHAIN_ID` | Positive safe integer string for API scope; Sepolia must be `"11155111"`. |
+| `VITE_CHAIN_NAME` | Public chain label; falls back to `Chain <id>` when absent. Use `Sepolia` only for that verified deployment. |
+| `VITE_DEPLOYMENT_ID` | Exact nonempty backend registration name from the approved manifest, not a fabricated ID or internal SQL row ID. |
+| `VITE_RPC_URL` | Trimmed public browser RPC URL; required to enable the wallet deployment. Never include a private RPC credential or URL query token. |
+| `VITE_EXPLORER_URL` | Public explorer base; trailing slash removed; transaction URLs append `/tx/<encoded hash>`. Sepolia candidate: `https://sepolia.etherscan.io`. |
+| `VITE_GOVERNOR_ADDRESS` | Verified nonzero Viem-valid Governor address from the same manifest. |
+| `VITE_TIMELOCK_ADDRESS` | Verified nonzero Viem-valid Timelock address from the same manifest. |
+| `VITE_TREASURY_ADDRESS` | Verified nonzero Viem-valid Treasury address from the same manifest. |
+| `VITE_GOV_TOKEN_ADDRESS` | Verified nonzero Viem-valid GOV address from the same manifest. |
+| `VITE_BUD_TOKEN_ADDRESS` | Verified nonzero Viem-valid BUD address from the same manifest. |
+
+API reads require API base + valid chain ID + deployment ID. Wallet deployment
+additionally requires RPC + all five valid nonzero addresses. These are existing
+consumer requirements, not a claim that the preview agent accepts live inputs;
+its byte-exact fixture runtime intentionally prevents such activation.
+
 ## Future Sepolia gate: not enabled here
 
 Live preview requires a new reviewed policy/runtime implementation, not editing
@@ -316,3 +343,39 @@ scoped operator exercise using a backed-up disposable candidate configuration;
 never corrupt a production/shared config to demonstrate a failure. Browser
 banner/console checks and live preview evidence remain separate from these
 stdlib/Nginx checks.
+
+## Authorized small-VM memory maintenance
+
+`cd/prepare-vm.sh` is a separate manual root operation, never an artifact hook or
+timer step. It refuses any hostname other than `dao-demo-fe-01`, so it must not
+change the physical OpenStack host's swap. Run only with explicit operator
+authorization and after the current apt maintenance units are inactive:
+
+```sh
+sudo bash "$REPO/deploy/frontend/cd/prepare-vm.sh"
+```
+
+It takes the deployment lock, temporarily stops only the apt timers, checks that
+no apt maintenance service is running, and restores timers even on failure.
+Before creating `/swapfile`, it requires at least **2 GiB free inside the VM**.
+The file is exactly 512 MiB, root-owned `0600`; existing unknown files are never
+reformatted. It validates the replacement fstab before atomic installation,
+enables that swap, and persists `vm.swappiness=20`. A backup of fstab and the
+original effective apt unit definitions is kept under
+`/var/backups/dao-frontend-cd/memory.*`.
+
+Daily package metadata refresh runs at **02:47 UTC**, daily security upgrades at
+**03:07 UTC**. Both remain enabled with missed-run catch-up. Their existing
+Ubuntu entrypoints are wrapped in `flock --exclusive /opt/dao-frontend/.lock`,
+the same lock used by the agent: updates wait for a deployment; deployment fails
+closed while an update owns the lock. Scheduling alone would not prevent a long
+upgrade from overlapping the 15-minute CD timer. Manual package maintenance must
+use that same lock too. This does not disable unattended security updates or kill
+apt/dpkg processes.
+
+After maintenance inspect `free -m`, `swapon --show`, `df -B1 /`,
+`cat /proc/pressure/memory`, `systemctl list-timers apt-daily*`, and kernel OOM
+logs before retrying deployment. A swapfile is overflow capacity, not evidence
+that parallel package upgrades/builds are safe on a 512 MiB VM. No production
+build belongs on this VM. Reboot is a separate operator-authorized action, not
+an automatic agent recovery strategy.

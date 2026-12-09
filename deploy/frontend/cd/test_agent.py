@@ -109,6 +109,7 @@ class PolicyAndTrustTests(unittest.TestCase):
         key = "actions/runs/" + str(config["approved_run_id"])
         for field, bad in (("head_sha", "c" * 40), ("head_branch", "main"), ("head_branch", "feature/pr"),
                            ("event", "pull_request"), ("status", "in_progress"), ("conclusion", "failure"),
+                           ("conclusion", "cancelled"),
                            ("workflow_id", 888), ("path", "evil.yml"),
                            ("head_repository", {"full_name": "fork/repo"}), ("repository", {"full_name": "fork/repo"})):
             with self.subTest(field=field, bad=bad):

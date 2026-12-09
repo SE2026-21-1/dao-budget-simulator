@@ -1,0 +1,14 @@
+LIVE_SMOKE_FAILURE_AUTO_ROLLBACK_PASS: authenticated candidate reached failed smoke; prior state, symlink and HTTP source restored
+{"artifact_id":16238857261,"digest":"sha256:ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64","mode":"fixture-preview","run_id":48207926863,"run_number":463,"schema":1,"sha":"64477556074863d5122dfe76452fbc1b6ba17849","size":638656}
+Dec 09 06:52:22 dao-demo-fe-01 systemd[1]: Failed to start Pull one approved DAO frontend preview artifact.
+Dec 09 06:52:22 dao-demo-fe-01 systemd[1]: dao-frontend-cd.service: Consumed 6.784s CPU time.
+-- Boot 25b08aec4abc4b6b918f98ee3cbedf27 --
+Dec 09 07:04:27 dao-demo-fe-01 systemd[1]: Starting Pull one approved DAO frontend preview artifact...
+Dec 09 07:04:40 dao-demo-fe-01 python3[1651]: approved fixture-preview release activated
+Dec 09 07:04:40 dao-demo-fe-01 systemd[1]: dao-frontend-cd.service: Deactivated successfully.
+Dec 09 07:04:40 dao-demo-fe-01 systemd[1]: Finished Pull one approved DAO frontend preview artifact.
+Dec 09 07:06:10 dao-demo-fe-01 systemd[1]: Starting Pull one approved DAO frontend preview artifact...
+Dec 09 07:06:23 dao-demo-fe-01 python3[1792]: approved fixture-preview release activated
+Dec 09 07:06:23 dao-demo-fe-01 systemd[1]: dao-frontend-cd.service: Deactivated successfully.
+Dec 09 07:06:23 dao-demo-fe-01 systemd[1]: Finished Pull one approved DAO frontend preview artifact.
+LATEST_DEV_PREVIEW_ACTIVATED_PASS

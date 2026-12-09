@@ -1,0 +1,32 @@
+test_archive_file_member_expansion_and_disk_limits (test_agent.ArchiveTests.test_archive_file_member_expansion_and_disk_limits) ... ok
+test_runtime_fixture_is_explicit_and_head_module_is_valid (test_agent.ArchiveTests.test_runtime_fixture_is_explicit_and_head_module_is_valid) ... ok
+test_symlinks_and_special_files (test_agent.ArchiveTests.test_symlinks_and_special_files) ... ok
+test_tamper_and_missing_commit_or_asset (test_agent.ArchiveTests.test_tamper_and_missing_commit_or_asset) ... ok
+test_traversal_absolute_backslash_and_duplicate_paths (test_agent.ArchiveTests.test_traversal_absolute_backslash_and_duplicate_paths) ... ok
+test_check_does_not_activate_or_persist_approval (test_agent.DeploymentTests.test_check_does_not_activate_or_persist_approval) ... ok
+test_cleanup_never_follows_symlink (test_agent.DeploymentTests.test_cleanup_never_follows_symlink) ... ok
+test_concurrent_invocation_is_rejected (test_agent.DeploymentTests.test_concurrent_invocation_is_rejected) ... ok
+test_crash_journal_recovers_last_known_links (test_agent.DeploymentTests.test_crash_journal_recovers_last_known_links) ... ok
+test_failed_smoke_restores_links_state_and_old_assets (test_agent.DeploymentTests.test_failed_smoke_restores_links_state_and_old_assets) ... ok
+test_missing_assets_must_not_spa_fallback (test_agent.DeploymentTests.test_missing_assets_must_not_spa_fallback) ... ok
+test_repeated_pin_skips_network_and_rollback_stays_rolled_back (test_agent.DeploymentTests.test_repeated_pin_skips_network_and_rollback_stays_rolled_back) ... ok
+test_safe_downgrade_rejection (test_agent.DeploymentTests.test_safe_downgrade_rejection) ... ok
+test_tampered_previous_is_not_rollbackable (test_agent.DeploymentTests.test_tampered_previous_is_not_rollbackable) ... ok
+test_timeout_disk_or_download_failure_preserves_current (test_agent.DeploymentTests.test_timeout_disk_or_download_failure_preserves_current) ... ok
+test_worker_deadline_terminates_child (test_agent.DeploymentTests.test_worker_deadline_terminates_child) ... ok
+test_artifact_membership_digest_size_expiry (test_agent.PolicyAndTrustTests.test_artifact_membership_digest_size_expiry) ... ok
+test_dev_run_and_gate_rejections (test_agent.PolicyAndTrustTests.test_dev_run_and_gate_rejections) ... ok
+test_download_enforces_exact_bytes_and_sha (test_agent.PolicyAndTrustTests.test_download_enforces_exact_bytes_and_sha) ... ok
+test_explicit_pin_schema_and_sha_digest (test_agent.PolicyAndTrustTests.test_explicit_pin_schema_and_sha_digest) ... ok
+test_explicit_pinned_dev_source_only (test_agent.PolicyAndTrustTests.test_explicit_pinned_dev_source_only) ... ok
+test_incomplete_api_page_fails_closed (test_agent.PolicyAndTrustTests.test_incomplete_api_page_fails_closed) ... ok
+test_push_associated_with_pr_is_not_a_pr_event (test_agent.PolicyAndTrustTests.test_push_associated_with_pr_is_not_a_pr_event) ... ok
+test_signed_download_redirect_strips_token (test_agent.PolicyAndTrustTests.test_signed_download_redirect_strips_token) ... ok
+test_source_blobs_and_workflow_identity_never_auto_update (test_agent.PolicyAndTrustTests.test_source_blobs_and_workflow_identity_never_auto_update) ... ok
+test_source_history_downgrade_or_divergence_is_rejected (test_agent.PolicyAndTrustTests.test_source_history_downgrade_or_divergence_is_rejected) ... ok
+test_timeouts_rate_limits_and_no_credential_redirect (test_agent.PolicyAndTrustTests.test_timeouts_rate_limits_and_no_credential_redirect) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 10.365s
+
+OK

@@ -1,0 +1,11 @@
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+nginx: [emerg] unknown directive "tv4_invalid_directive" in /etc/nginx/conf.d/dao-frontend-preview.conf:1
+nginx: configuration file /etc/nginx/nginx.conf test failed
+Installation failed; restoring Nginx from /var/backups/dao-frontend-cd/nginx.0g7c2WdZ
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+active
+INVALID_NGINX_INSTALL_RESTORED_PASS

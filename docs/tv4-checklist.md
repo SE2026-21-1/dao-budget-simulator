@@ -1,14 +1,74 @@
 # TV4 — Checklist kiểm thử bảo mật và vận hành
 
-> **Hiện hành 29/11/2026:** [nghiệm thu, source và gates mới](evidence/tv4-followup-20261129/acceptance.md).
-> PR65/68 đã merge commit vào Dev, sau independent peer disposition và current-base CI.
-> #19/#40/#41/#42/#43 CLOSED/completed; source/config approval, execution và actual acceptance vẫn khác nhau.
-> #41 local pipeline/H52 và #40 actual lifecycle được nhận riêng; #20 ví/funding/testnet và #44 release vẫn BLOCKED.
+> **Hiện hành 09/12/2026:** Dev **`970ef0e845c711487c26a76ced88f8f3eaa8c52b`**, sau PR78 giữ PR69/70. Source tích hợp không tự là release pin.
+> [Tổng kết QA01–QA10 và CI hiện tại](tv4-work-summary.md#bàn-giao-hiện-hành--dev970ef-sau-pr78); [canonical report/demo](report/tv4-qa-devops.md); [evidence lịch sử đã nhận](evidence/tv4-followup-20261129/acceptance.md).
+> #19/#40/#41/#42/#43 completed; #6/#7/#16 partial; #20 actual deployment và #44 group release giữ gate riêng.
+> **Option C chưa có xác nhận quyết định nhóm**; không claim hoàn thành toàn bộ hoặc tạo actual manifest giả.
 
 Nguồn yêu cầu: [đặc tả nhóm trên Dev](https://github.com/SE2026-21-1/dao-budget-simulator/blob/Dev/docs/requirements/DAO_Budget_Simulator_Requirements_Nhom_4.md), mục 7–10.
 TV4 chịu trách nhiệm chính về invariant/attack/E2E, deploy/seed/demo,
 CI, check-roles và tổng hợp evidence. Mỗi thành viên vẫn viết test/tài liệu phần mình.
 TV1 review deployment; TV4 review logic chi tiền của TV1. Mỗi PR cần người khác review.
+
+## Checklist bàn giao hiện hành — Dev970ef
+
+Checkbox xác nhận delivery/evidence trong phạm vi ghi rõ, không biến QA task có
+phần còn thiếu thành Done. Các checklist ngày cũ bên dưới chỉ là lịch sử.
+
+### Đã có bằng chứng / tài liệu bàn giao
+
+- [x] QA01 — Dựng môi trường chung và CI: contracts/ABI/backend/PostgreSQL/frontend Vitest/container/Compose,
+  toolchain và artifacts theo SHA; [kiến trúc và verify-only release](cicd.md).
+  Actual push [47545107188](https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47545107188)
+  trên970ef: frontend834PASS/1opt-in-liveSKIP, lint8warnings/0errors/buildPASS,
+  Foundry182PASS/ABI2PASS; BE02 103 và21 là hai invocation riêng, không tổng hợp chồng lặp.
+- [x] QA02 — Viết deploy seed và manifest; QA03 — Kiểm tra role và review contract: local manifest, final-role audit và scoped security
+  review; [submission identity/receipt safety](evidence/tv4-20261124-submission-identity.md).
+  Local evidence không phải deployment testnet.
+- [x] QA04 — Lập test matrix và dữ liệu nghiệm thu: [FR/BR/NFR→TC/INV matrix và disposition](test-plan.md).
+  QA05 — Viết kịch bản tấn công tái hiện được; QA06 — Viết stateful invariant tests:
+  attack/regression và bounded invariant evidence có oracle, actors/reset,
+  receipt/state/balances. Giữ partial #6/#7/#16 và Ready(single) N/A đúng scope.
+- [x] QA07 — Nghiệm thu E2E và dựng lại dữ liệu: accepted same-H pipeline/rebuild/reorg/receiver/extension scopes
+  #19/#40/#41/#42; [runbook](qa07-e2e.md) và [evidence index](evidence/tv4-followup-20261129/acceptance.md).
+  Không mở lại accepted campaigns; adapter không đổi thành MetaMask, H58 không đổi thành publicationH52.
+- [x] QA08 — Kiểm tra chất lượng và triển khai testnet: accepted local quality/browser/performance
+  và preparation scopes. #20 đã nhận public map/profile, allocation/reserve/incoming
+  accounting, backup/custody/exclusive-use, TTL480/FUNDING2/2/2; không yêu cầu lại.
+- [x] PR78: TV3 exact-head APPROVE
+  [6203455510](https://github.com/SE2026-21-1/dao-budget-simulator/pull/78#pullrequestreview-6203455510),
+  F78-TV3-01 resolved và human owner visual acceptance; không bịa chi tiết visual.
+- [x] QA09 — Tổng hợp GitHub evidence và tài liệu; QA10 — Chốt bản nộp và diễn tập bảo vệ: [report/phương pháp](report/tv4-qa-devops.md#phương-pháp-và-evidence-đã-nhận),
+  [demo/video checklist](report/tv4-qa-devops.md#demovideo-checklist--planned-không-phải-đã-quay),
+  [tổng kết đóng góp và defense handoff](tv4-work-summary.md#bàn-giao-hiện-hành--dev970ef-sau-pr78).
+  Đây là handoff tài liệu, không phải final slides/rehearsal/video đã được nhóm nhận.
+
+Tên task theo [phân công TV4, mục1](TV4_Cong_viec_Testing_Deployment.md#1-danh-sách-đầu-việc);
+checkbox delivery không thay các tiêu chí hoàn thành của task.
+
+### Chưa có nghiệm thu tương ứng
+
+- [ ] #6/#7/#16: disposition chính xác cho remaining case/channel/changed consumers;
+  clone sạch trên máy thành viên khác nếu tiêu chí còn yêu cầu. Không thay bằng current CI
+  hoặc rerun trọn campaign lịch sử.
+- [ ] #20 technical new delta peer acceptance và model/timing/HOLD risk:
+  theo [issue20 hiện hành](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20),
+  không mở lại public preparation đã accepted.
+- [ ] #20 actual state **UNKNOWN_NOT_READ_HOLD**: cần user quyết định disposition
+  được ủy quyền riêng; không tự đọc private state hoặc yêu cầu lệnh/dữ liệu riêng tư.
+- [ ] #20 installation/cutover và live funding/bootstrap/actual manifest/roles/receipts,
+  Executed+Defeated/sameH. Public profile, local warp và CI không đạt actual deployment gate.
+- [ ] Nhóm #44/PR52: quyết định source/scope (What-if nếu selected) và Option C nếu
+  thực sự chọn, full SHA, actual manifest/checksums/current reviews/checks và release signoff.
+  Không tự promote main/tag/release; GHCR publish không phải group acceptance.
+- [ ] QA09–QA10/nhóm: final report/presentation/slides, demo/rehearsal/video/defense
+  gắn selected source và provenance; phân biệt planned/historical/observed.
+- [ ] Public downstream release packet như [TV2 readiness](evidence/tv2-followup-20261202/RELEASE_READINESS.md):
+  selected source/scope/actual manifest/owners/final deliverables cùng quyết định nhóm.
+  Gap này đã được ghi nhận; chưa phát hiện yêu cầu thêm tool/file công khai riêng.
+
+Server rollout/SSH #56 vẫn ngoài scope. Không đọc private state, chạy lại accepted
+campaign, hoặc dùng tài liệu/checklist để ký thay peer/user/nhóm.
 
 ## Phạm vi ngày 27/11/2026 — lịch sử
 

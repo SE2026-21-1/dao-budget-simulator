@@ -1,0 +1,246 @@
+47244922871.logs/0_offline-account-compatibility.txt:2: 2026-12-04T01:36:50.6400144Z ##[group]Runner Image Provisioner
+47244922871.logs/0_offline-account-compatibility.txt:16: 2026-12-04T01:36:50.6407545Z ##[group]Runner Image
+47244922871.logs/0_offline-account-compatibility.txt:34: 2026-12-04T01:36:52.9148281Z ##[group]Run actions/checkout@v7.0.1
+47244922871.logs/0_offline-account-compatibility.txt:148: 2026-12-04T01:36:57.7496009Z ##[group]Run printf 'event=%s\ntrigger_sha=%s\nexpected_head=%s\ncheckout_sha=%s\n' \
+47244922871.logs/0_offline-account-compatibility.txt:149: 2026-12-04T01:36:57.7496543Z [36;1mprintf 'event=%s\ntrigger_sha=%s\nexpected_head=%s\ncheckout_sha=%s\n' \[0m
+47244922871.logs/0_offline-account-compatibility.txt:163: 2026-12-04T01:36:58.5489218Z trigger_sha=e844f8a644019f6182d7a3b3fca3382aa8155272
+47244922871.logs/0_offline-account-compatibility.txt:165: 2026-12-04T01:36:58.5489894Z checkout_sha=e844f8a644019f6182d7a3b3fca3382aa8155272
+47244922871.logs/0_offline-account-compatibility.txt:171: 2026-12-04T01:36:58.5553139Z ##[group]Run git fetch --no-tags --depth=1 origin e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+47244922871.logs/0_offline-account-compatibility.txt:177: 2026-12-04T01:36:58.8937049Z ##[group]Run actions/setup-node@v7.1.0
+47244922871.logs/0_offline-account-compatibility.txt:204: 2026-12-04T01:37:05.1951265Z ##[group]Run npm ci --ignore-scripts --no-audit --no-fund
+47244922871.logs/0_offline-account-compatibility.txt:210: 2026-12-04T01:37:06.1102243Z ##[group]Run node --check scripts/sepolia_account_preparation.mjs
+47244922871.logs/0_offline-account-compatibility.txt:219: 2026-12-04T01:37:06.2263610Z ##[group]Run node --test tests/sepolia-account-preparation.test.mjs
+47244922871.logs/0_offline-account-compatibility.txt:245: 2026-12-04T01:37:19.5005626Z ℹ tests 22
+47244922871.logs/0_offline-account-compatibility.txt:247: 2026-12-04T01:37:19.5006360Z ℹ pass 22
+47244922871.logs/0_offline-account-compatibility.txt:248: 2026-12-04T01:37:19.5007836Z ℹ fail 0
+47244922871.logs/0_offline-account-compatibility.txt:250: 2026-12-04T01:37:19.5008852Z ℹ skipped 0
+47244922871.logs/0_offline-account-compatibility.txt:253: 2026-12-04T01:37:19.5066925Z ##[group]Run node --test tests/sepolia-native-funding.test.mjs tests/sepolia-native-funding-reconciliation.test.mjs
+47244922871.logs/0_offline-account-compatibility.txt:445: 2026-12-04T01:37:22.0123099Z ℹ tests 188
+47244922871.logs/0_offline-account-compatibility.txt:447: 2026-12-04T01:37:22.0124007Z ℹ pass 188
+47244922871.logs/0_offline-account-compatibility.txt:448: 2026-12-04T01:37:22.0124335Z ℹ fail 0
+47244922871.logs/0_offline-account-compatibility.txt:450: 2026-12-04T01:37:22.0126525Z ℹ skipped 0
+47244928499.logs/10_Container build, release validation and Compose smoke.txt:2: 2026-12-04T01:36:51.2849335Z ##[group]Runner Image Provisioner
+47244928499.logs/10_Container build, release validation and Compose smoke.txt:16: 2026-12-04T01:36:51.2857970Z ##[group]Runner Image
+47244928499.logs/10_Container build, release validation and Compose smoke.txt:35: 2026-12-04T01:36:52.0345738Z ##[group]Run actions/checkout@v7.0.1
+47244928499.logs/10_Container build, release validation and Compose smoke.txt:129: 2026-12-04T01:36:53.8626153Z HEAD is now at 194727f Merge e844f8a644019f6182d7a3b3fca3382aa8155272 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+47244928499.logs/10_Container build, release validation and Compose smoke.txt:228: 2026-12-04T01:36:58.2032055Z ##[group]Run actions/setup-node@v7.1.0
+47244928499.logs/10_Container build, release validation and Compose smoke.txt:248: 2026-12-04T01:37:02.8713765Z ##[group]Run ./.github/actions/install-foundry
+47244928499.logs/10_Container build, release validation and Compose smoke.txt:253: 2026-12-04T01:37:02.8867942Z ##[group]Run foundry-rs/foundry-toolchain@v1
+47244928499.logs/10_Container build, release validation and Compose smoke.txt:299: 2026-12-04T01:37:06.3013736Z ##[group]Run bash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"
+47244928499.logs/10_Container build, release validation and Compose smoke.txt:316: 2026-12-04T01:37:06.3400706Z ##[group]Run npm ci && forge build
+47244928499.logs/10_Container build, release validation and Compose smoke.txt:459: 2026-12-04T01:37:13.6230134Z ##[group]Run node --test scripts/cd/release.test.mjs deploy/operations.test.mjs
+47244928499.logs/10_Container build, release validation and Compose smoke.txt:470: 2026-12-04T01:37:13.7318045Z ℹ tests 7
+47244928499.logs/10_Container build, release validation and Compose smoke.txt:472: 2026-12-04T01:37:13.7318380Z ℹ pass 7
+47244928499.logs/10_Container build, release validation and Compose smoke.txt:473: 2026-12-04T01:37:13.7318541Z ℹ fail 0
+47244928499.logs/10_Container build, release validation and Compose smoke.txt:475: 2026-12-04T01:37:13.7318925Z ℹ skipped 0
+47244928499.logs/10_Container build, release validation and Compose smoke.txt:478: 2026-12-04T01:37:13.7394757Z ##[group]Run docker build --file deploy/Dockerfile.frontend --tag dao-frontend:${GITHUB_SHA} .
+47244928499.logs/10_Container build, release validation and Compose smoke.txt:807: 2026-12-04T01:37:43.6756788Z ##[group]Run bash scripts/cd/container-smoke.sh
+47244928499.logs/1_BE01 fixtures and PostgreSQL constraints.txt:2: 2026-12-04T01:36:51.8532783Z ##[group]Runner Image Provisioner
+47244928499.logs/1_BE01 fixtures and PostgreSQL constraints.txt:16: 2026-12-04T01:36:51.8543415Z ##[group]Runner Image
+47244928499.logs/1_BE01 fixtures and PostgreSQL constraints.txt:35: 2026-12-04T01:36:52.7324775Z ##[group]Run actions/checkout@v7.0.1
+47244928499.logs/1_BE01 fixtures and PostgreSQL constraints.txt:129: 2026-12-04T01:36:54.4466552Z HEAD is now at 194727f Merge e844f8a644019f6182d7a3b3fca3382aa8155272 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+47244928499.logs/1_BE01 fixtures and PostgreSQL constraints.txt:161: 2026-12-04T01:36:54.5796897Z ##[group]Run actions/setup-node@v7.1.0
+47244928499.logs/1_BE01 fixtures and PostgreSQL constraints.txt:178: 2026-12-04T01:36:59.9287791Z ##[group]Run mkdir -p reports
+47244928499.logs/1_BE01 fixtures and PostgreSQL constraints.txt:187: 2026-12-04T01:37:00.1115497Z ##[group]Run bash scripts/check_be01_database.sh 2>&1 | tee reports/be01-database.log
+47244928499.logs/1_BE01 fixtures and PostgreSQL constraints.txt:300: 2026-12-04T01:37:16.2970419Z ##[group]Run mkdir -p reports
+47244928499.logs/1_BE01 fixtures and PostgreSQL constraints.txt:307: 2026-12-04T01:37:16.3221218Z ##[group]Run actions/upload-artifact@v7.0.2
+47244928499.logs/2_be08-release-gate _ be08.txt:2: 2026-12-04T01:36:51.5343730Z ##[group]Runner Image Provisioner
+47244928499.logs/2_be08-release-gate _ be08.txt:16: 2026-12-04T01:36:51.5361795Z ##[group]Runner Image
+47244928499.logs/2_be08-release-gate _ be08.txt:139: 2026-12-04T01:37:04.8585878Z ##[group]Run actions/checkout@v7.0.1
+47244928499.logs/2_be08-release-gate _ be08.txt:236: 2026-12-04T01:37:06.3640117Z HEAD is now at 194727f Merge e844f8a644019f6182d7a3b3fca3382aa8155272 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+47244928499.logs/2_be08-release-gate _ be08.txt:335: 2026-12-04T01:37:10.6822973Z ##[group]Run actions/setup-node@v7.1.0
+47244928499.logs/2_be08-release-gate _ be08.txt:367: 2026-12-04T01:37:15.9170997Z ##[group]Run ./.github/actions/install-foundry
+47244928499.logs/2_be08-release-gate _ be08.txt:375: 2026-12-04T01:37:15.9302224Z ##[group]Run foundry-rs/foundry-toolchain@v1
+47244928499.logs/2_be08-release-gate _ be08.txt:424: 2026-12-04T01:37:20.2288300Z ##[group]Run bash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"
+47244928499.logs/2_be08-release-gate _ be08.txt:444: 2026-12-04T01:37:20.2729595Z ##[group]Run actions/setup-python@v7.0.0
+47244928499.logs/2_be08-release-gate _ be08.txt:459: 2026-12-04T01:37:20.4278310Z ##[group]Run npm ci
+47244928499.logs/2_be08-release-gate _ be08.txt:484: 2026-12-04T01:37:22.5248559Z ##[group]Run mkdir -p reports && forge build
+47244928499.logs/2_be08-release-gate _ be08.txt:624: 2026-12-04T01:37:29.1303033Z ##[group]Run npm run test:be08:native -- --admin-env BE08_ADMIN_URL --output reports/be08 --benchmark
+47244928499.logs/2_be08-release-gate _ be08.txt:2866: 2026-12-04T01:38:34.4265969Z Ran 9 test suites in 31.06s (36.19s CPU time): 182 tests passed, 0 failed, 0 skipped (182 total tests)
+47244928499.logs/2_be08-release-gate _ be08.txt:2867: 2026-12-04T01:38:34.5480549Z SC01 OK: compiler ABI, calldata, descriptionHash and proposalId agree
+47244928499.logs/2_be08-release-gate _ be08.txt:2880: 2026-12-04T01:43:21.5440931Z ##[group]Run actions/upload-artifact@v7.0.2
+47244928499.logs/3_BE04 projection semantics and atomic PostgreSQL publication.txt:2: 2026-12-04T01:36:52.1564985Z ##[group]Runner Image Provisioner
+47244928499.logs/3_BE04 projection semantics and atomic PostgreSQL publication.txt:16: 2026-12-04T01:36:52.1573666Z ##[group]Runner Image
+47244928499.logs/3_BE04 projection semantics and atomic PostgreSQL publication.txt:34: 2026-12-04T01:36:52.9142194Z ##[group]Run actions/checkout@v7.0.1
+47244928499.logs/3_BE04 projection semantics and atomic PostgreSQL publication.txt:128: 2026-12-04T01:36:55.0474336Z HEAD is now at 194727f Merge e844f8a644019f6182d7a3b3fca3382aa8155272 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+47244928499.logs/3_BE04 projection semantics and atomic PostgreSQL publication.txt:160: 2026-12-04T01:36:55.1946620Z ##[group]Run actions/setup-node@v7.1.0
+47244928499.logs/3_BE04 projection semantics and atomic PostgreSQL publication.txt:177: 2026-12-04T01:37:00.2164078Z ##[group]Run npm ci
+47244928499.logs/3_BE04 projection semantics and atomic PostgreSQL publication.txt:193: 2026-12-04T01:37:02.1301324Z ##[group]Run npm run typecheck && npm run build
+47244928499.logs/3_BE04 projection semantics and atomic PostgreSQL publication.txt:205: 2026-12-04T01:37:05.4828550Z ##[group]Run npm run test:be04
+47244928499.logs/3_BE04 projection semantics and atomic PostgreSQL publication.txt:247: 2026-12-04T01:37:06.9332135Z ℹ tests 32
+47244928499.logs/3_BE04 projection semantics and atomic PostgreSQL publication.txt:249: 2026-12-04T01:37:06.9332787Z ℹ pass 32
+47244928499.logs/3_BE04 projection semantics and atomic PostgreSQL publication.txt:250: 2026-12-04T01:37:06.9333053Z ℹ fail 0
+47244928499.logs/3_BE04 projection semantics and atomic PostgreSQL publication.txt:252: 2026-12-04T01:37:06.9333632Z ℹ skipped 0
+47244928499.logs/3_BE04 projection semantics and atomic PostgreSQL publication.txt:255: 2026-12-04T01:37:06.9442229Z ##[group]Run npm run test:be04:db
+47244928499.logs/3_BE04 projection semantics and atomic PostgreSQL publication.txt:341: 2026-12-04T01:37:24.4302074Z ℹ tests 11
+47244928499.logs/3_BE04 projection semantics and atomic PostgreSQL publication.txt:343: 2026-12-04T01:37:24.4302495Z ℹ pass 11
+47244928499.logs/3_BE04 projection semantics and atomic PostgreSQL publication.txt:344: 2026-12-04T01:37:24.4302668Z ℹ fail 0
+47244928499.logs/3_BE04 projection semantics and atomic PostgreSQL publication.txt:346: 2026-12-04T01:37:24.4303254Z ℹ skipped 0
+47244928499.logs/4_Frontend lint and production build.txt:2: 2026-12-04T01:36:52.5010449Z ##[group]Runner Image Provisioner
+47244928499.logs/4_Frontend lint and production build.txt:16: 2026-12-04T01:36:52.5017641Z ##[group]Runner Image
+47244928499.logs/4_Frontend lint and production build.txt:35: 2026-12-04T01:36:54.6556788Z ##[group]Run actions/checkout@v7.0.1
+47244928499.logs/4_Frontend lint and production build.txt:129: 2026-12-04T01:36:58.2064037Z HEAD is now at 194727f Merge e844f8a644019f6182d7a3b3fca3382aa8155272 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+47244928499.logs/4_Frontend lint and production build.txt:161: 2026-12-04T01:36:58.3081594Z ##[group]Run actions/setup-node@v7.1.0
+47244928499.logs/4_Frontend lint and production build.txt:178: 2026-12-04T01:37:05.5824637Z ##[group]Run mkdir -p reports
+47244928499.logs/4_Frontend lint and production build.txt:198: 2026-12-04T01:37:09.7578766Z ##[group]Run npm run lint --prefix frontend 2>&1 | tee reports/frontend-lint.log
+47244928499.logs/4_Frontend lint and production build.txt:217: 2026-12-04T01:37:09.9150284Z ##[group]Run npm run build --prefix frontend 2>&1 | tee reports/frontend-build.log
+47244928499.logs/4_Frontend lint and production build.txt:248: 2026-12-04T01:37:14.0305444Z ##[group]Run mkdir -p reports
+47244928499.logs/4_Frontend lint and production build.txt:258: 2026-12-04T01:37:14.3349386Z ##[group]Run actions/upload-artifact@v7.0.2
+47244928499.logs/5_BE05 HTTP API and immutable PostgreSQL snapshots.txt:2: 2026-12-04T01:36:51.7110179Z ##[group]Runner Image Provisioner
+47244928499.logs/5_BE05 HTTP API and immutable PostgreSQL snapshots.txt:16: 2026-12-04T01:36:51.7118107Z ##[group]Runner Image
+47244928499.logs/5_BE05 HTTP API and immutable PostgreSQL snapshots.txt:35: 2026-12-04T01:36:52.6131686Z ##[group]Run actions/checkout@v7.0.1
+47244928499.logs/5_BE05 HTTP API and immutable PostgreSQL snapshots.txt:131: 2026-12-04T01:36:54.5548599Z HEAD is now at 194727f Merge e844f8a644019f6182d7a3b3fca3382aa8155272 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+47244928499.logs/5_BE05 HTTP API and immutable PostgreSQL snapshots.txt:230: 2026-12-04T01:37:01.3176277Z ##[group]Run actions/setup-node@v7.1.0
+47244928499.logs/5_BE05 HTTP API and immutable PostgreSQL snapshots.txt:258: 2026-12-04T01:37:06.8370806Z ##[group]Run npm ci
+47244928499.logs/5_BE05 HTTP API and immutable PostgreSQL snapshots.txt:276: 2026-12-04T01:37:08.4852447Z ##[group]Run npm run typecheck && npm run build
+47244928499.logs/5_BE05 HTTP API and immutable PostgreSQL snapshots.txt:290: 2026-12-04T01:37:12.2078866Z ##[group]Run npm run test:api:db
+47244928499.logs/5_BE05 HTTP API and immutable PostgreSQL snapshots.txt:371: 2026-12-04T01:37:26.8036173Z ℹ tests 7
+47244928499.logs/5_BE05 HTTP API and immutable PostgreSQL snapshots.txt:373: 2026-12-04T01:37:26.8037295Z ℹ pass 7
+47244928499.logs/5_BE05 HTTP API and immutable PostgreSQL snapshots.txt:374: 2026-12-04T01:37:26.8037688Z ℹ fail 0
+47244928499.logs/5_BE05 HTTP API and immutable PostgreSQL snapshots.txt:376: 2026-12-04T01:37:26.8038444Z ℹ skipped 0
+47244928499.logs/5_BE05 HTTP API and immutable PostgreSQL snapshots.txt:379: 2026-12-04T01:37:27.3317807Z ##[group]Run npm run test:api:docs
+47244928499.logs/5_BE05 HTTP API and immutable PostgreSQL snapshots.txt:390: 2026-12-04T01:37:28.1724651Z ℹ tests 1
+47244928499.logs/5_BE05 HTTP API and immutable PostgreSQL snapshots.txt:392: 2026-12-04T01:37:28.1725831Z ℹ pass 1
+47244928499.logs/5_BE05 HTTP API and immutable PostgreSQL snapshots.txt:393: 2026-12-04T01:37:28.1726174Z ℹ fail 0
+47244928499.logs/5_BE05 HTTP API and immutable PostgreSQL snapshots.txt:395: 2026-12-04T01:37:28.1726903Z ℹ skipped 0
+47244928499.logs/5_BE05 HTTP API and immutable PostgreSQL snapshots.txt:401: 2026-12-04T01:37:28.7336649Z ##[group]Run ./.github/actions/install-foundry
+47244928499.logs/5_BE05 HTTP API and immutable PostgreSQL snapshots.txt:408: 2026-12-04T01:37:28.7467351Z ##[group]Run foundry-rs/foundry-toolchain@v1
+47244928499.logs/5_BE05 HTTP API and immutable PostgreSQL snapshots.txt:456: 2026-12-04T01:37:32.8754837Z ##[group]Run bash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"
+47244928499.logs/5_BE05 HTTP API and immutable PostgreSQL snapshots.txt:475: 2026-12-04T01:37:32.9057958Z ##[group]Run forge build
+47244928499.logs/5_BE05 HTTP API and immutable PostgreSQL snapshots.txt:608: 2026-12-04T01:37:38.4602669Z ##[group]Run forge test --match-path tests/unit/OperationAbiCompatibility.t.sol
+47244928499.logs/5_BE05 HTTP API and immutable PostgreSQL snapshots.txt:622: 2026-12-04T01:37:39.2186251Z ##[group]Run npm run test:be05:live
+47244928499.logs/5_BE05 HTTP API and immutable PostgreSQL snapshots.txt:642: 2026-12-04T01:37:50.7600106Z ##[group]Run actions/upload-artifact@v7.0.2
+47244928499.logs/6_BE07 recovery, RPC failures and native database regressions.txt:2: 2026-12-04T01:36:51.4548719Z ##[group]Runner Image Provisioner
+47244928499.logs/6_BE07 recovery, RPC failures and native database regressions.txt:16: 2026-12-04T01:36:51.4558646Z ##[group]Runner Image
+47244928499.logs/6_BE07 recovery, RPC failures and native database regressions.txt:139: 2026-12-04T01:37:06.0935221Z ##[group]Run actions/checkout@v7.0.1
+47244928499.logs/6_BE07 recovery, RPC failures and native database regressions.txt:237: 2026-12-04T01:37:10.2708251Z HEAD is now at 194727f Merge e844f8a644019f6182d7a3b3fca3382aa8155272 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+47244928499.logs/6_BE07 recovery, RPC failures and native database regressions.txt:336: 2026-12-04T01:37:14.5830108Z ##[group]Run actions/setup-node@v7.1.0
+47244928499.logs/6_BE07 recovery, RPC failures and native database regressions.txt:366: 2026-12-04T01:37:18.7023570Z ##[group]Run npm ci
+47244928499.logs/6_BE07 recovery, RPC failures and native database regressions.txt:389: 2026-12-04T01:37:20.2303521Z ##[group]Run ./.github/actions/install-foundry
+47244928499.logs/6_BE07 recovery, RPC failures and native database regressions.txt:398: 2026-12-04T01:37:20.2415086Z ##[group]Run foundry-rs/foundry-toolchain@v1
+47244928499.logs/6_BE07 recovery, RPC failures and native database regressions.txt:448: 2026-12-04T01:37:22.6248527Z ##[group]Run bash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"
+47244928499.logs/6_BE07 recovery, RPC failures and native database regressions.txt:469: 2026-12-04T01:37:22.6527944Z ##[group]Run forge build
+47244928499.logs/6_BE07 recovery, RPC failures and native database regressions.txt:604: 2026-12-04T01:37:27.6306377Z ##[group]Run node scripts/check_be07_local.mjs
+47244928499.logs/6_BE07 recovery, RPC failures and native database regressions.txt:612: 2026-12-04T01:37:29.7787125Z typecheck: exit 0
+47244928499.logs/6_BE07 recovery, RPC failures and native database regressions.txt:613: 2026-12-04T01:37:31.1791889Z build: exit 0
+47244928499.logs/6_BE07 recovery, RPC failures and native database regressions.txt:614: 2026-12-04T01:37:40.9356045Z unit: exit 0
+47244928499.logs/6_BE07 recovery, RPC failures and native database regressions.txt:615: 2026-12-04T01:37:42.8697286Z be02-db: exit 0
+47244928499.logs/6_BE07 recovery, RPC failures and native database regressions.txt:616: 2026-12-04T01:37:45.0079645Z be03-db: exit 0
+47244928499.logs/6_BE07 recovery, RPC failures and native database regressions.txt:617: 2026-12-04T01:37:47.3422791Z be04-db: exit 0
+47244928499.logs/6_BE07 recovery, RPC failures and native database regressions.txt:618: 2026-12-04T01:37:48.9305019Z api-db: exit 0
+47244928499.logs/6_BE07 recovery, RPC failures and native database regressions.txt:619: 2026-12-04T01:37:49.5212260Z be06-db: exit 0
+47244928499.logs/6_BE07 recovery, RPC failures and native database regressions.txt:620: 2026-12-04T01:37:51.7185405Z be07-db: exit 0
+47244928499.logs/6_BE07 recovery, RPC failures and native database regressions.txt:621: 2026-12-04T01:38:32.2190032Z be07-live: exit 0
+47244928499.logs/6_BE07 recovery, RPC failures and native database regressions.txt:622: 2026-12-04T01:38:32.2273021Z ##[group]Run actions/upload-artifact@v7.0.2
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:2: 2026-12-04T01:36:52.4340206Z ##[group]Runner Image Provisioner
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:16: 2026-12-04T01:36:52.4347549Z ##[group]Runner Image
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:36: 2026-12-04T01:36:54.5124508Z ##[group]Run actions/checkout@v7.0.1
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:207: 2026-12-04T01:37:01.0404548Z HEAD is now at 194727f Merge e844f8a644019f6182d7a3b3fca3382aa8155272 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:296: 2026-12-04T01:37:05.8047908Z ##[group]Run actions/setup-python@v7.0.0
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:314: 2026-12-04T01:37:06.5516082Z ##[group]Run ./.github/actions/install-foundry
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:328: 2026-12-04T01:37:06.5632510Z ##[group]Run foundry-rs/foundry-toolchain@v1
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:383: 2026-12-04T01:37:11.3204069Z ##[group]Run bash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:409: 2026-12-04T01:37:11.8655615Z ##[group]Run actions/setup-node@v7.1.0
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:435: 2026-12-04T01:37:16.5845694Z ##[group]Run npm ci
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:460: 2026-12-04T01:37:18.1033318Z ##[group]Run mkdir -p reports
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:909: 2026-12-04T01:37:41.4798922Z Ran 9 test suites in 18.35s (21.45s CPU time): 182 tests passed, 0 failed, 0 skipped (182 total tests)
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:910: 2026-12-04T01:37:41.9395337Z SC01 OK: compiler ABI, calldata, descriptionHash and proposalId agree
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:911: 2026-12-04T01:37:41.9463076Z ##[group]Run node --test tests/smoke/bootstrap.test.mjs tests/smoke/dependency-provenance.test.mjs tests/smoke/sepolia.test.mjs tests/smoke/qa07-snapshot.test.mjs
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:991: 2026-12-04T01:38:08.7111046Z ℹ tests 67
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:993: 2026-12-04T01:38:08.7111620Z ℹ pass 67
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:994: 2026-12-04T01:38:08.7111849Z ℹ fail 0
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:996: 2026-12-04T01:38:08.7112314Z ℹ skipped 0
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:999: 2026-12-04T01:38:08.7169409Z ##[group]Run node --import tsx scripts/check_sc06_chain.mjs 2>&1 | tee reports/sc06-versions.log
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:1028: 2026-12-04T01:38:09.2267293Z HEAD is now at 5ba9371 merge(sc06): integrate canonical ABI and chain fixtures
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:1339: 2026-12-04T01:38:34.0639768Z ℹ tests 32
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:1341: 2026-12-04T01:38:34.0640146Z ℹ pass 32
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:1342: 2026-12-04T01:38:34.0640299Z ℹ fail 0
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:1344: 2026-12-04T01:38:34.0640637Z ℹ skipped 0
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:1348: 2026-12-04T01:38:34.1354692Z ##[group]Run node --import tsx --test tests/smoke/interruption.test.mjs
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:1369: 2026-12-04T01:38:56.1022823Z ℹ tests 8
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:1371: 2026-12-04T01:38:56.1023255Z ℹ pass 8
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:1372: 2026-12-04T01:38:56.1023415Z ℹ fail 0
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:1374: 2026-12-04T01:38:56.1023924Z ℹ skipped 0
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:1377: 2026-12-04T01:38:56.1078094Z ##[group]Run node --import tsx scripts/smoke_treasury.mjs --output reports/sc03-local-smoke.json 2>&1 | tee reports/sc03-smoke.log
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:1391: 2026-12-04T01:38:57.6255416Z ##[group]Run bash scripts/check_governance_database.sh --output reports/sc04-local-smoke.json 2>&1 | tee reports/sc04-smoke.log
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:1479: 2026-12-04T01:39:18.0263414Z ##[group]Run bash scripts/check_be04_database.sh --live --output reports/be04-live.json 2>&1 | tee reports/be04-live.log
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:1502: 2026-12-04T01:39:26.9092613Z ##[group]Run mkdir -p reports
+47244928499.logs/7_Foundry, governance invariants and live PostgreSQL acceptance.txt:1518: 2026-12-04T01:39:26.9540413Z ##[group]Run actions/upload-artifact@v7.0.2
+47244928499.logs/8_BE06 pinned-H rebuild and normalized compare.txt:2: 2026-12-04T01:36:51.6757100Z ##[group]Runner Image Provisioner
+47244928499.logs/8_BE06 pinned-H rebuild and normalized compare.txt:16: 2026-12-04T01:36:51.6768197Z ##[group]Runner Image
+47244928499.logs/8_BE06 pinned-H rebuild and normalized compare.txt:137: 2026-12-04T01:37:05.0512495Z ##[group]Run actions/checkout@v7.0.1
+47244928499.logs/8_BE06 pinned-H rebuild and normalized compare.txt:242: 2026-12-04T01:37:06.9387355Z HEAD is now at 194727f Merge e844f8a644019f6182d7a3b3fca3382aa8155272 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+47244928499.logs/8_BE06 pinned-H rebuild and normalized compare.txt:341: 2026-12-04T01:37:13.6962412Z ##[group]Run actions/setup-node@v7.1.0
+47244928499.logs/8_BE06 pinned-H rebuild and normalized compare.txt:378: 2026-12-04T01:37:19.0773186Z ##[group]Run npm ci
+47244928499.logs/8_BE06 pinned-H rebuild and normalized compare.txt:408: 2026-12-04T01:37:21.5876690Z ##[group]Run ./.github/actions/install-foundry
+47244928499.logs/8_BE06 pinned-H rebuild and normalized compare.txt:424: 2026-12-04T01:37:21.6010139Z ##[group]Run foundry-rs/foundry-toolchain@v1
+47244928499.logs/8_BE06 pinned-H rebuild and normalized compare.txt:481: 2026-12-04T01:37:25.3407091Z ##[group]Run bash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"
+47244928499.logs/8_BE06 pinned-H rebuild and normalized compare.txt:509: 2026-12-04T01:37:25.3821072Z ##[group]Run mkdir -p reports
+47244928499.logs/8_BE06 pinned-H rebuild and normalized compare.txt:673: 2026-12-04T01:37:37.3203004Z ℹ tests 6
+47244928499.logs/8_BE06 pinned-H rebuild and normalized compare.txt:675: 2026-12-04T01:37:37.3205180Z ℹ pass 6
+47244928499.logs/8_BE06 pinned-H rebuild and normalized compare.txt:676: 2026-12-04T01:37:37.3205739Z ℹ fail 0
+47244928499.logs/8_BE06 pinned-H rebuild and normalized compare.txt:678: 2026-12-04T01:37:37.3206752Z ℹ skipped 0
+47244928499.logs/8_BE06 pinned-H rebuild and normalized compare.txt:681: 2026-12-04T01:37:37.3421092Z ##[group]Run node --input-type=module <<'NODE'
+47244928499.logs/8_BE06 pinned-H rebuild and normalized compare.txt:703: 2026-12-04T01:37:37.6242858Z ##[group]Run npm run test:be06:db
+47244928499.logs/8_BE06 pinned-H rebuild and normalized compare.txt:723: 2026-12-04T01:37:38.5504845Z ℹ tests 1
+47244928499.logs/8_BE06 pinned-H rebuild and normalized compare.txt:725: 2026-12-04T01:37:38.5505621Z ℹ pass 1
+47244928499.logs/8_BE06 pinned-H rebuild and normalized compare.txt:726: 2026-12-04T01:37:38.5506006Z ℹ fail 0
+47244928499.logs/8_BE06 pinned-H rebuild and normalized compare.txt:728: 2026-12-04T01:37:38.5506732Z ℹ skipped 0
+47244928499.logs/8_BE06 pinned-H rebuild and normalized compare.txt:731: 2026-12-04T01:37:38.5651235Z ##[group]Run npm run test:be06:live -- --output reports/be06-live.json --be06
+47244928499.logs/8_BE06 pinned-H rebuild and normalized compare.txt:760: 2026-12-04T01:37:51.6676504Z ##[group]Run actions/upload-artifact@v7.0.2
+47244928499.logs/9_BE02 TypeScript and isolated PostgreSQL storage.txt:2: 2026-12-04T01:36:51.4163928Z ##[group]Runner Image Provisioner
+47244928499.logs/9_BE02 TypeScript and isolated PostgreSQL storage.txt:16: 2026-12-04T01:36:51.4178268Z ##[group]Runner Image
+47244928499.logs/9_BE02 TypeScript and isolated PostgreSQL storage.txt:35: 2026-12-04T01:36:52.3506240Z ##[group]Run actions/checkout@v7.0.1
+47244928499.logs/9_BE02 TypeScript and isolated PostgreSQL storage.txt:129: 2026-12-04T01:36:54.5310925Z HEAD is now at 194727f Merge e844f8a644019f6182d7a3b3fca3382aa8155272 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+47244928499.logs/9_BE02 TypeScript and isolated PostgreSQL storage.txt:161: 2026-12-04T01:36:54.6697625Z ##[group]Run actions/setup-node@v7.1.0
+47244928499.logs/9_BE02 TypeScript and isolated PostgreSQL storage.txt:178: 2026-12-04T01:36:59.5545239Z ##[group]Run mkdir -p reports
+47244928499.logs/9_BE02 TypeScript and isolated PostgreSQL storage.txt:195: 2026-12-04T01:37:01.7684667Z ##[group]Run npm run typecheck 2>&1 | tee reports/be02-typecheck.log
+47244928499.logs/9_BE02 TypeScript and isolated PostgreSQL storage.txt:203: 2026-12-04T01:37:04.0387677Z ##[group]Run npm run build 2>&1 | tee reports/be02-build.log
+47244928499.logs/9_BE02 TypeScript and isolated PostgreSQL storage.txt:211: 2026-12-04T01:37:06.1623098Z ##[group]Run npm run test:be02 2>&1 | tee reports/be02-tests.log
+47244928499.logs/9_BE02 TypeScript and isolated PostgreSQL storage.txt:322: 2026-12-04T01:37:17.1671787Z ℹ tests 103
+47244928499.logs/9_BE02 TypeScript and isolated PostgreSQL storage.txt:324: 2026-12-04T01:37:17.1672699Z ℹ pass 103
+47244928499.logs/9_BE02 TypeScript and isolated PostgreSQL storage.txt:325: 2026-12-04T01:37:17.1673113Z ℹ fail 0
+47244928499.logs/9_BE02 TypeScript and isolated PostgreSQL storage.txt:327: 2026-12-04T01:37:17.1673984Z ℹ skipped 0
+47244928499.logs/9_BE02 TypeScript and isolated PostgreSQL storage.txt:330: 2026-12-04T01:37:17.1727436Z ##[group]Run npm run test:be02:db:linux 2>&1 | tee reports/be02-database.log
+47244928499.logs/9_BE02 TypeScript and isolated PostgreSQL storage.txt:432: 2026-12-04T01:37:34.9211900Z ℹ tests 21
+47244928499.logs/9_BE02 TypeScript and isolated PostgreSQL storage.txt:434: 2026-12-04T01:37:34.9213305Z ℹ pass 21
+47244928499.logs/9_BE02 TypeScript and isolated PostgreSQL storage.txt:435: 2026-12-04T01:37:34.9213624Z ℹ fail 0
+47244928499.logs/9_BE02 TypeScript and isolated PostgreSQL storage.txt:437: 2026-12-04T01:37:34.9214327Z ℹ skipped 0
+47244928499.logs/9_BE02 TypeScript and isolated PostgreSQL storage.txt:442: 2026-12-04T01:37:35.2861051Z ##[group]Run mkdir -p reports
+47244928499.logs/9_BE02 TypeScript and isolated PostgreSQL storage.txt:458: 2026-12-04T01:37:35.5254932Z ##[group]Run actions/upload-artifact@v7.0.2
+47244928578.logs/0_offline-account-compatibility.txt:2: 2026-12-04T01:36:50.9888960Z ##[group]Runner Image Provisioner
+47244928578.logs/0_offline-account-compatibility.txt:16: 2026-12-04T01:36:50.9897727Z ##[group]Runner Image
+47244928578.logs/0_offline-account-compatibility.txt:34: 2026-12-04T01:36:51.6286088Z ##[group]Run actions/checkout@v7.0.1
+47244928578.logs/0_offline-account-compatibility.txt:128: 2026-12-04T01:36:53.3912215Z HEAD is now at 194727f Merge e844f8a644019f6182d7a3b3fca3382aa8155272 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+47244928578.logs/0_offline-account-compatibility.txt:160: 2026-12-04T01:36:53.5324211Z ##[group]Run printf 'event=%s\ntrigger_sha=%s\nexpected_head=%s\ncheckout_sha=%s\n' \
+47244928578.logs/0_offline-account-compatibility.txt:161: 2026-12-04T01:36:53.5324844Z [36;1mprintf 'event=%s\ntrigger_sha=%s\nexpected_head=%s\ncheckout_sha=%s\n' \[0m
+47244928578.logs/0_offline-account-compatibility.txt:175: 2026-12-04T01:36:53.5458824Z trigger_sha=194727fdb62295a713a68e1ba0dbe7a21cf6d33c
+47244928578.logs/0_offline-account-compatibility.txt:177: 2026-12-04T01:36:53.5459591Z checkout_sha=194727fdb62295a713a68e1ba0dbe7a21cf6d33c
+47244928578.logs/0_offline-account-compatibility.txt:183: 2026-12-04T01:36:53.5517043Z ##[group]Run git fetch --no-tags --depth=1 origin e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+47244928578.logs/0_offline-account-compatibility.txt:189: 2026-12-04T01:36:53.7655193Z ##[group]Run actions/setup-node@v7.1.0
+47244928578.logs/0_offline-account-compatibility.txt:215: 2026-12-04T01:36:59.2966591Z ##[group]Run npm ci --ignore-scripts --no-audit --no-fund
+47244928578.logs/0_offline-account-compatibility.txt:221: 2026-12-04T01:37:00.3670111Z ##[group]Run node --check scripts/sepolia_account_preparation.mjs
+47244928578.logs/0_offline-account-compatibility.txt:230: 2026-12-04T01:37:00.4947855Z ##[group]Run node --test tests/sepolia-account-preparation.test.mjs
+47244928578.logs/0_offline-account-compatibility.txt:256: 2026-12-04T01:37:16.3188051Z ℹ tests 22
+47244928578.logs/0_offline-account-compatibility.txt:258: 2026-12-04T01:37:16.3188625Z ℹ pass 22
+47244928578.logs/0_offline-account-compatibility.txt:259: 2026-12-04T01:37:16.3189029Z ℹ fail 0
+47244928578.logs/0_offline-account-compatibility.txt:261: 2026-12-04T01:37:16.3189787Z ℹ skipped 0
+47244928578.logs/0_offline-account-compatibility.txt:264: 2026-12-04T01:37:16.3260663Z ##[group]Run node --test tests/sepolia-native-funding.test.mjs tests/sepolia-native-funding-reconciliation.test.mjs
+47244928578.logs/0_offline-account-compatibility.txt:456: 2026-12-04T01:37:19.2348322Z ℹ tests 188
+47244928578.logs/0_offline-account-compatibility.txt:458: 2026-12-04T01:37:19.2348712Z ℹ pass 188
+47244928578.logs/0_offline-account-compatibility.txt:459: 2026-12-04T01:37:19.2348879Z ℹ fail 0
+47244928578.logs/0_offline-account-compatibility.txt:461: 2026-12-04T01:37:19.2349249Z ℹ skipped 0
+47244928696.logs/0_Anonymous attestation, extraction and contract gates.txt:2: 2026-12-04T01:36:52.4224442Z ##[group]Runner Image Provisioner
+47244928696.logs/0_Anonymous attestation, extraction and contract gates.txt:16: 2026-12-04T01:36:52.4231805Z ##[group]Runner Image
+47244928696.logs/0_Anonymous attestation, extraction and contract gates.txt:35: 2026-12-04T01:36:54.6866924Z ##[group]Run actions/checkout@v7.0.1
+47244928696.logs/0_Anonymous attestation, extraction and contract gates.txt:132: 2026-12-04T01:36:58.5423416Z HEAD is now at 194727f Merge e844f8a644019f6182d7a3b3fca3382aa8155272 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+47244928696.logs/0_Anonymous attestation, extraction and contract gates.txt:231: 2026-12-04T01:37:05.2499667Z ##[group]Run actions/setup-python@v7.0.0
+47244928696.logs/0_Anonymous attestation, extraction and contract gates.txt:246: 2026-12-04T01:37:05.4995660Z ##[group]Run python3 tests/test_install_foundry_versions.py
+47244928696.logs/0_Anonymous attestation, extraction and contract gates.txt:267: 2026-12-04T01:37:08.2080309Z ##[group]Run ./.github/actions/install-foundry
+47244928696.logs/0_Anonymous attestation, extraction and contract gates.txt:291: 2026-12-04T01:37:08.2207054Z ##[group]Run set -euo pipefail
+47244928696.logs/0_Anonymous attestation, extraction and contract gates.txt:351: 2026-12-04T01:37:23.4193140Z ##[group]Run bash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"
+47244928696.logs/0_Anonymous attestation, extraction and contract gates.txt:377: 2026-12-04T01:37:23.4465488Z ##[group]Run set -euo pipefail
+47244928696.logs/0_Anonymous attestation, extraction and contract gates.txt:407: 2026-12-04T01:37:23.4699685Z ##[group]Run set -euo pipefail
+47244928696.logs/0_Anonymous attestation, extraction and contract gates.txt:856: 2026-12-04T01:37:45.0458055Z Ran 9 test suites in 16.46s (21.55s CPU time): 182 tests passed, 0 failed, 0 skipped (182 total tests)
+47244928696.logs/0_Anonymous attestation, extraction and contract gates.txt:857: 2026-12-04T01:37:45.2837225Z SC01 OK: compiler ABI, calldata, descriptionHash and proposalId agree
+47244928696.logs/0_Anonymous attestation, extraction and contract gates.txt:858: 2026-12-04T01:37:45.2923723Z ##[group]Run actions/upload-artifact@v7.0.2

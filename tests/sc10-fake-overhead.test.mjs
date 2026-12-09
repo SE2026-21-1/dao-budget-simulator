@@ -78,11 +78,13 @@ test('public fake smoke uses actual FD3 loader with one/six identities, emits no
       assert(Number.isFinite(signature.signMs) && signature.signMs >= 0);
     }
     assert(sample.preparationMs >= 0); assert(sample.privateIoAndDecrypt.decryptMs >= 0);
+    assert(Number.isFinite(sample.syntheticLoaderWallMs) && sample.syntheticLoaderWallMs >= sample.privateIoAndDecrypt.decryptMs);
+    assert(Number.isFinite(sample.syntheticChildWallMs) && sample.syntheticChildWallMs >= sample.syntheticLoaderWallMs);
     assert.equal(sample.scratchRemoved, true); assert.equal(sample.scratchFilesystem.directoryMode, '0700'); assert.equal(sample.scratchFilesystem.fileMode, '0600');
     assert.deepEqual(sample.persistenceSurrogate.map(item => item.byteLength), [4096, 65536]);
     for (const item of sample.persistenceSurrogate) for (const key of ['openMs', 'writeMs', 'fileFsyncMs', 'closeMs', 'renameMs', 'directoryFsyncMs', 'totalMs']) assert(Number.isFinite(item[key]) && item[key] >= 0);
   }
-  assert(report.exclusions.includes('FD3 password delivery/read/wait'));
+  assert(report.exclusions.includes('HUMAN FD3 password delivery/read/wait'));
   assert.match(report.provenance.sourceHashes['scripts/sc10_case_signers.mjs'], /^[0-9a-f]{64}$/);
   assert.deepEqual(await scratch(), before);
 });

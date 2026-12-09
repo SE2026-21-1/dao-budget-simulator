@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createVirtualScheduler, measureSyntheticBoundary } from '../scripts/sc10_measure_funding_latency.mjs';
+import { createVirtualScheduler, measureSyntheticBoundary, measureGuardedFundingBoundary } from '../scripts/sc10_measure_funding_latency.mjs';
 
 test('virtual scheduler flushes earliest ties before resumed source dispatch', async () => {
   const clock = createVirtualScheduler(), events = [];
@@ -53,4 +53,37 @@ test('modeled expiry after factual first K2 retains one dispatch, sealed failure
   assert.equal(row.failure.evidence.submitAttempted, true);
   assert.equal(row.sealed, true);
   assert.equal(row.holdStatusAfterFailure, 'PREFIX_K2_REVIEWABLE');
+});
+
+for (const [prefix, preSignWaves] of [[0, 293], [2, 372], [4, 462]]) {
+  test(`V4 prefix ${prefix}: full-grant model charges all eight pre-sign durable calls once`, async () => {
+    const row = await measureGuardedFundingBoundary({ prefix, latencyMs: 187.657 });
+    assert.equal(row.failure, null);
+    assert.equal(row.status, prefix === 4 ? 'FUNDING_K2' : 'SEGMENT_K2');
+    assert.deepEqual(row.signs.map(sign => sign.precedingWrites), [8, 15]);
+    // HUMAN + full-loader assumptions + eight durable calls + actual source waves.
+    // Omitting the pre-sign writes used to overstate availability by 24000ms.
+    assert(Math.abs(row.signs[0].atMs - (30000 + 20000 + 24000 + preSignWaves * 187.657)) < 0.001);
+    assert.equal(row.signs[0].remainingMs, row.ttlMs - row.signs[0].atMs);
+    assert(row.signs[0].remainingMs > row.requiredFirstSignMs);
+    assert(row.signs[1].remainingMs > 120000);
+    assert.equal(row.sends.length, 2);
+    assert.equal(row.writes, 22);
+    assert(row.maxOutstanding <= 4);
+  });
+}
+
+test('V4 full-grant model refuses prefix4 before signing when current observed-mean sensitivity lacks reserve', async () => {
+  const row = await measureGuardedFundingBoundary({ prefix: 4, latencyMs: 267.3447759302325 });
+  assert.equal(row.failure.code, 'INSUFFICIENT_FUNDING_REMAINING_PATH');
+  assert.equal(row.failure.phase, 'PRE_SIGN_PERSISTED_GATE');
+  assert.equal(row.requiredFirstSignMs, 284500);
+  assert(Math.abs(row.failure.remainingMs - 282486.71352023425) < 0.001);
+  assert.deepEqual(row.signs, []); assert.deepEqual(row.sends, []);
+});
+
+test('guarded measurement rejects unsupported prefixes and unbounded latency before fixture work', async () => {
+  for (const options of [{ prefix: 6, latencyMs: 1 }, { prefix: '0', latencyMs: 1 },
+    ...[-1, NaN, Infinity, 5001].map(latencyMs => ({ prefix: 0, latencyMs }))])
+    await assert.rejects(measureGuardedFundingBoundary(options));
 });

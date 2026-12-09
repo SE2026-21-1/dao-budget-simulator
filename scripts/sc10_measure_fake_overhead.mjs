@@ -65,8 +65,8 @@ async function denyNetwork() {
   http.default.request = http.default.get = https.default.request = https.default.get = denied;
   dgram.default.createSocket = denied; syncBuiltinESMExports();
 }
-// Child-only instrumentation: never time loadCaseSigner as a whole, since that includes FD3.
-// Only I/O on this child's generated paths is timed; /proc/FD3 and its waiting are excluded.
+// Component timings exclude /proc/FD3. The separate loader wall metric includes
+// import, validation and auto-fed synthetic FD3; it never models HUMAN input.
 function instrumentPrivateIo(root) {
   const metrics = { metadataMs: 0, openMs: 0, statMs: 0, readMs: 0, closeMs: 0, filesRead: 0, decryptMs: 0, decryptCount: 0 };
   const restore = [];
@@ -126,10 +126,12 @@ async function worker(stage, profileName) {
     const preparationMs = elapsed(preparationStart);
     const instrumentation = instrumentPrivateIo(root);
     let sign;
+    const loaderStart = clock();
     try {
       const { loadCaseSigner } = await import('./sc10_case_signers.mjs');
       sign = await loadCaseSigner({ context: ctx, stage, configPath });
     } finally { instrumentation.restore(); }
+    const syntheticLoaderWallMs = elapsed(loaderStart);
     assert.equal(instrumentation.metrics.filesRead, roles.length + 1);
     assert.equal(instrumentation.metrics.decryptCount, roles.length);
     const signatures = [];
@@ -142,6 +144,7 @@ async function worker(stage, profileName) {
     }
     result = {
       stage: stage === 'FUNDING' ? 'FUNDING1' : 'BOOTSTRAP6', preparationMs,
+      syntheticLoaderWallMs,
       privateIoAndDecrypt: instrumentation.metrics, signatures,
       persistenceSurrogate: [await persistenceSurrogate(root, 4096), await persistenceSurrogate(root, 65536)],
       scratchFilesystem: { typeHex: '0x' + (Number(filesystem.type) >>> 0).toString(16), blockSize: filesystem.bsize, directoryMode: '0700', fileMode: '0600' },
@@ -157,6 +160,7 @@ async function child(stage, profile) {
   // Process substitution supplies an anonymous FIFO, as in the existing signer fixtures.
   // Its auto-fed public password is NOT a human/FD3-wait measurement.
   const code = 'exec "$@" 3< <(cat)';
+  const childStart = clock();
   const child = spawn('/bin/bash', ['--noprofile', '--norc', '-c', code, 'sc10-public-fake', process.execPath, SCRIPT, '--fake-worker', stage, profile], {
     cwd: fileURLToPath(new URL('../', import.meta.url)),
     env: { PATH: '/usr/bin:/bin', LANG: 'C', LC_ALL: 'C', TZ: 'UTC' }, stdio: ['pipe', 'pipe', 'pipe'],
@@ -168,7 +172,8 @@ async function child(stage, profile) {
   child.stderr.resume(); child.stdin.on('error', () => {}); child.stdin.end(PASSWORD + '\n');
   try {
     const status = await new Promise((resolve, reject) => { child.once('error', reject); child.once('close', resolve); });
-    assert.equal(status, 0); assert(!tooLarge); return JSON.parse(stdout);
+    assert.equal(status, 0); assert(!tooLarge);
+    return { ...JSON.parse(stdout), syntheticChildWallMs: elapsed(childStart) };
   } finally { clearTimeout(timer); }
 }
 async function provenance() {
@@ -201,7 +206,9 @@ async function main(args) {
         maxKeystoresPerWorker: 6, maxScryptCoreMemoryBytes: 128 * PROFILES[opt.profile].scrypt.N * PROFILES[opt.profile].scrypt.r,
         scryptCoreMemoryIsNotProcessRssBound: true, persistencePayloadBytes: [4096, 65536],
       },
-      exclusions: ['human prompt/review/local selection', 'FD3 password delivery/read/wait', 'authority time', 'RPC/inclusion/K2/polling', 'production fixed-root store', 'full loader wall time/import/validation CPU'],
+      exclusions: ['human prompt/review/local selection', 'HUMAN FD3 password delivery/read/wait', 'authority time', 'RPC/inclusion/K2/polling', 'production fixed-root store'],
+      loaderWallInterpretation: 'Observed actual loader import/validation/KDF/auto-fed public FD3 on generated fake inputs; not HUMAN latency, actual-wallet KDF equivalence or a bound',
+      childWallInterpretation: 'Observed process launch through exit including fake input generation, loader, signatures, scratch persistence and cleanup; overlaps components and must not be added to them',
       persistenceEquivalence: 'NON_EQUIVALENT_OWNED_SCRATCH_SURROGATE_NOT_PRODUCTION_STORE',
       kdfLimits: 'Chosen public-fake scrypt profiles only; neither loader-supported maximum nor actual-wallet KDF bound or equivalence',
       provenance: await provenance(), samples,

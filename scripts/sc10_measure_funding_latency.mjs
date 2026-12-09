@@ -141,6 +141,61 @@ export async function measureSyntheticBoundary({ root = candidateRoot, prefix, l
     sealed: !c.state.active, retainedBefore, retainedAfter: rawEntries(c.entries), journals, requests };
 }
 
+/** Current V4/480 model, including durable work BEFORE the first signature.
+ * All identities, RPC and stores are synthetic; no real authority is created.
+ */
+export async function measureGuardedFundingBoundary({ prefix, latencyMs }) {
+  assert([0, 2, 4].includes(prefix));
+  assert(Number.isFinite(latencyMs) && latencyMs >= 0 && latencyMs <= 5000);
+  const implementation = await source(candidateRoot);
+  const { PROFILE_TTL480 } = await moduleAt(candidateRoot, 'scripts/sc10_authority_policy.mjs');
+  const { selectedFundingBudget, requiredFundingRemaining } = await moduleAt(candidateRoot, 'scripts/sc10_funding_budget.mjs');
+  const c = implementation.fundingFixture(2, PROFILE_TTL480);
+  while (c.saved.sends < prefix) await implementation.engine.executeFundingSegment(await c.grant());
+  const grant = await c.grant(), authority = JSON.parse(grant.authorityBytes);
+  authority.format = 'dao-budget-sc10-funding-segment-authority-v4';
+  authority.deadlineAdmission = { format: 'dao-budget-sc10-deadline-admission-v1',
+    beforeClaimMs: 300000, beforePrivateMs: 240000, beforeSignMs: 120000, beforeDispatchMs: 30000 };
+  authority.remainingPathBudget = selectedFundingBudget(prefix, prefix + 2);
+  const authorityBytes = Buffer.from(encode(authority)), scheduler = createVirtualScheduler(), epoch = c.saved.now;
+  const signs = [], sends = [];
+  let delayed = false, writes = 0, lastClockMs = 0, loaderEntryMs;
+  c.saved.onJournal = async () => { writes++; await scheduler.wait(3000); };
+  c.saved.onAttempt = async () => { writes++; await scheduler.wait(3000); };
+  c.saved.onLoad = async () => { loaderEntryMs = scheduler.now; await scheduler.wait(20000); };
+  c.saved.onSign = async () => {
+    signs.push({ atMs: scheduler.now, remainingMs: 480000 - scheduler.now, precedingWrites: writes });
+    await scheduler.wait(1000);
+  };
+  await scheduler.wait(30000); // HUMAN assumption once, not a measured duration.
+  let result, failure;
+  try {
+    result = await implementation.engine.executeFundingSegment({ ...grant, authorityBytes,
+      approvedAuthoritySha256: implementation.sha256(authorityBytes),
+      clock: () => { lastClockMs = scheduler.now; return epoch + lastClockMs; },
+      // Only this known-fake scheduler's receipt watchdog, not an execution
+      // policy or authority expiry; immediate fake K2 never waits for mining.
+      confirmationOptions: { pollMs: 1, timeoutMs: 1000 },
+      rpc: async (method, params) => {
+        if (method === 'eth_sendRawTransaction') sends.push(scheduler.now);
+        const interRow = method === 'eth_getTransactionReceipt' && sends.length === 1 && !delayed;
+        if (interRow) delayed = true;
+        await scheduler.wait(latencyMs + (interRow ? 68000 : 0));
+        return grant.rpc(method, params);
+      } });
+  } catch (error) {
+    failure = { code: error.code, phase: error.failureEvidence?.phase, remainingMs: 480000 - lastClockMs };
+  }
+  return { classification: 'CURRENT_V4_VIRTUAL_MODEL_NOT_LIVE_TIMING_OR_BOUND',
+    helperHead: implementation.helperHead, executionSha256: implementation.executionSha256,
+    prefix, latencyMs, ttlMs: 480000,
+    assumptions: { humanMs: 30000, loaderMs: 20000, signingMs: 1000, durableCallMs: 3000,
+      interRowInclusionK2Ms: 60000, interRowPollingMs: 8000 },
+    requiredFirstSignMs: requiredFundingRemaining(authority, prefix), loaderEntryMs, signs, sends,
+    writes, maxOutstanding: scheduler.maxActive, virtualElapsedMs: scheduler.now,
+    status: result?.status ?? 'SYNTHETIC_FAIL_STOP', failure: failure ?? null };
+}
+
 export async function measureSyntheticMatrix({ baselineSourceRoot, timingModelPath, transportProbePath }) {
   assert(baselineSourceRoot, 'explicit read-only baselineSourceRoot is required');
   const baseline = await source(baselineSourceRoot, true);
@@ -255,8 +310,9 @@ async function main(argv) {
   const [mode, ...args] = argv, flags = {};
   assert(args.length % 2 === 0);
   const allowed = mode === 'synthetic' ? ['--baseline-source-root', '--timing-model', '--transport-probe', '--output']
-    : mode === 'public' ? ['--source-root', '--profile', '--accounts', '--samples', '--output'] : [];
-  assert(allowed.length, 'mode must be synthetic or public');
+    : mode === 'public' ? ['--source-root', '--profile', '--accounts', '--samples', '--output']
+      : mode === 'guarded' ? ['--latency-ms', '--output'] : [];
+  assert(allowed.length, 'mode must be synthetic, public or guarded');
   for (let i = 0; i < args.length; i += 2) {
     assert(allowed.includes(args[i]) && !Object.hasOwn(flags, args[i])); flags[args[i]] = args[i + 1];
   }
@@ -266,6 +322,12 @@ async function main(argv) {
     for (const flag of allowed) assert(flags[flag], `missing ${flag}`);
     report = await measureSyntheticMatrix({ baselineSourceRoot: flags['--baseline-source-root'],
       timingModelPath: flags['--timing-model'], transportProbePath: flags['--transport-probe'] });
+  } else if (mode === 'guarded') {
+    assert(flags['--latency-ms'], 'missing --latency-ms');
+    const rows = [];
+    for (const prefix of [0, 2, 4])
+      rows.push(await measureGuardedFundingBoundary({ prefix, latencyMs: Number(flags['--latency-ms']) }));
+    report = { format: 'sc10-guarded-funding-model-v1', status: 'SYNTHETIC_ONLY_NOT_AUTHORITY', rows };
   } else {
     for (const flag of ['--source-root', '--profile', '--accounts']) assert(flags[flag], `missing ${flag}`);
     report = await measurePublicPrefix0({ sourceRoot: flags['--source-root'], profilePath: flags['--profile'],

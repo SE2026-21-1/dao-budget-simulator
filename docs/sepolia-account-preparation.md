@@ -245,15 +245,19 @@ accounts.json. Owner dung0611/sourcee17/chain11155111 giữ nguyên.
 
 - Linux supported filesystem như toolkit; canonical absolute paths, không symlink/
   Git checkout/Windows mount; private directories owned0700, files owned0600,
-  regular/single-link/size<=1MiB. Destination parent phải đã tồn tại và owned0700.
+  regular/single-link; source và exact candidate output đều size<=1MiB, kể cả53bytes
+  chèn address. Destination parent phải đã tồn tại và owned0700.
 - Source phải là unexported layout đúng PREPARATION.json/bootstrap/demo và9roles.
   Existing accounts.json/keystores.json/PREPARED.json hoặc partial outputs: STOP,
   reconcile riêng; không xóa/overwrite để chạy tiếp.
 - Source và destination khác nhau, không nested; destination **chưa tồn tại**,
-  kể cả dangling symlink. Kiểm source/owner/expected map, crypto/KDF bounds của
-  đủ9files trước decrypt; chỉ nhận anonymous password pipes FD3/4, không file/
-  argv/env. Bounds kế thừa toolkit, salt hex1–64bytes; không chứng nhận KDF/password
-  strength hoặc tự thay parameters.
+  kể cả dangling symlink. Kiểm source/owner/expected map, exact output với validator
+  exporter gốc, size và crypto/KDF bounds của đủ9files trước đọc password/decrypt;
+  chỉ nhận anonymous password pipes FD3/4, không file/argv/env. Bounds kế thừa
+  toolkit, salt hex1–64bytes; không chứng nhận KDF/password strength hoặc tự thay parameters.
+  Optional `x-ethers`0.1 phải dùng scrypt, mnemonic counter16bytes, ciphertext
+  entropy16/20/24/28/32bytes, locale/path đúng type và path indices<2^31.
+  Malformed metadata bị từ chối trước password; không strip/sửa extensions.
 - Decrypt tuần tự, so cả derived address và metadata address hiện có với expected
   role. Bất kỳ mismatch/password/format error: sanitized failure, chưa tạo dest.
   Recheck source bytes/layout trước copy. Chỉ khi đủ9roles mới tạo destination.

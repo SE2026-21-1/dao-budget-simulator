@@ -5,10 +5,14 @@ on:
     paths:
       - 'scripts/*sepolia_accounts.mjs'
       - 'scripts/sepolia_account_preparation.mjs'
+      - 'scripts/normalize_sepolia_keystores.mjs'
       - 'tests/sepolia-account-preparation.test.mjs'
+      - 'tests/sepolia-keystore-normalization.test.mjs'
       - 'tests/helpers/sepolia-preparation-guard.mjs'
+      - 'tests/helpers/sepolia-normalization-write-failure.mjs'
       - 'docs/sepolia-account-preparation.md'
       - 'docs/examples/sepolia-accounts.template.json'
+      - 'docs/examples/sepolia-normalization.expected.json'
       - '.github/workflows/sepolia-account-preparation.yml'
       - 'package*.json'
   workflow_dispatch:
@@ -22,8 +26,8 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - name: Fetch only the immutable deployment preparation source
-        run: git fetch --no-tags --depth=1 origin e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+      - name: Fetch immutable deployment and original toolkit sources
+        run: git fetch --no-tags --depth=1 origin e17ef61a8a51518005c38b0808cdc06fe7a68bbf 01fe9d0d652d02417d87eb871cbd24d0a35eda5a
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: '24.15.0'
@@ -34,5 +38,9 @@ jobs:
           node --check scripts/sepolia_account_preparation.mjs
           node --check scripts/prepare_sepolia_accounts.mjs
           node --check scripts/validate_sepolia_accounts.mjs
+          node --check scripts/normalize_sepolia_keystores.mjs
+          node --check tests/sepolia-keystore-normalization.test.mjs
+          node --check tests/helpers/sepolia-preparation-guard.mjs
+          node --check tests/helpers/sepolia-normalization-write-failure.mjs
       - name: Test disposable encrypted wallets with network and signing denied
-        run: node --test tests/sepolia-account-preparation.test.mjs
+        run: node --test tests/sepolia-account-preparation.test.mjs tests/sepolia-keystore-normalization.test.mjs

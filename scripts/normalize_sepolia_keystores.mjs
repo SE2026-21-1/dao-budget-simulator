@@ -7,7 +7,7 @@ import { dirname, isAbsolute, join, parse, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { decryptKeystoreJson, getAddress, ZeroAddress } from 'ethers';
 import { APPROVED_SOURCE, ROLES, BOOTSTRAP, DEMO, PreparationError, binding,
-  reviewedImplementation, parseArgs, fail } from './sepolia_account_preparation.mjs';
+  reviewedImplementation, keystoreAddress, parseArgs, fail } from './sepolia_account_preparation.mjs';
 
 function requireSafe(value, code) { if (!value) throw new PreparationError(code); }
 function exactKeys(value, keys, code) {
@@ -78,6 +78,30 @@ function keystore(value, expectedAddress) {
     && k.c <= 10000000 && k.prf === 'hmac-sha256' && k.dklen === 32;
   requireSafe((scrypt || pbkdf2) && typeof k.salt === 'string'
     && /^(?:[0-9a-f]{2}){1,64}$/i.test(k.salt), 'UNSUPPORTED_KDF');
+  // ethers recognizes this optional extension case-insensitively. Reject malformed
+  // mnemonic metadata before passwords; the original Wallet consumer validates it.
+  const extensionKeys = Object.keys(value).filter(key => key.toLowerCase() === 'x-ethers');
+  requireSafe(extensionKeys.length <= 1, 'INVALID_KEYSTORE');
+  if (extensionKeys.length) {
+    const extension = value[extensionKeys[0]];
+    requireSafe(extension && typeof extension === 'object' && !Array.isArray(extension)
+      && new Set(Object.keys(extension).map(key => key.toLowerCase())).size === Object.keys(extension).length, 'INVALID_KEYSTORE');
+    const metadata = Object.fromEntries(Object.entries(extension).map(([key, value]) => [key.toLowerCase(), value]));
+    requireSafe(metadata.version == null || typeof metadata.version === 'string', 'INVALID_KEYSTORE');
+    if (metadata.version === '0.1') {
+      requireSafe(scrypt && typeof metadata.mnemoniccounter === 'string'
+        && /^(?:0x)?[0-9a-fA-F]{32}$/.test(metadata.mnemoniccounter)
+        && typeof metadata.mnemonicciphertext === 'string'
+        && /^(?:0x)?(?:[0-9a-fA-F]{2}){16}(?:[0-9a-fA-F]{8}){0,4}$/.test(metadata.mnemonicciphertext)
+        && (metadata.locale == null || typeof metadata.locale === 'string')
+        && (metadata.path == null || typeof metadata.path === 'string'), 'INVALID_KEYSTORE');
+      const path = metadata.path || "m/44'/60'/0'/0/0";
+      const parts = path.split('/');
+      if (parts[0] === 'm') parts.shift();
+      requireSafe(parts.every(part => /^[0-9]+'?$/.test(part)
+        && Number.parseInt(part, 10) < 0x80000000), 'INVALID_KEYSTORE');
+    }
+  }
   if (Object.hasOwn(value, 'address')) {
     requireSafe(typeof value.address === 'string' && /^(?:0x)?[0-9a-f]{40}$/i.test(value.address), 'INVALID_KEYSTORE');
     const address = getAddress(`0x${value.address.replace(/^0x/i, '')}`);
@@ -146,14 +170,27 @@ export async function normalizeKeystores(sourceDirectory, destination, expectedM
   const accounts = implementation.validateRoleMap(expected.value, source);
   const preparation = await layout(sourceDirectory, source, owner);
   const stores = [];
-  // All paths, role sets, public bindings and crypto/KDF bounds precede ANY decryption.
+  // Validate every exact output candidate before ANY password read or decryption.
   requireSafe(!destination.endsWith('/.git'), 'UNSAFE_PATH');
   for (const role of ROLES) {
     const group = BOOTSTRAP.includes(role) ? 'bootstrap' : 'demo';
     const path = join(sourceDirectory, group, role);
     const snapshot = await readJson(path);
-    keystore(snapshot.value, accounts[role]);
-    stores.push({ role, group, path, ...snapshot });
+    let output = snapshot.bytes;
+    const added = !Object.hasOwn(snapshot.value, 'address');
+    if (added) {
+      const text = output.toString('utf8');
+      // Preserve every original byte after the first object opener, including crypto metadata.
+      const opener = text.indexOf('{');
+      const address = `"address":"${accounts[role].slice(2).toLowerCase()}",`;
+      requireSafe(output.length + Buffer.byteLength(address) <= 1024 * 1024, 'PRIVATE_FILE_REQUIRED');
+      output = Buffer.from(text.slice(0, opener + 1) + address + text.slice(opener + 1));
+    }
+    requireSafe(output.length <= 1024 * 1024, 'PRIVATE_FILE_REQUIRED');
+    const candidate = JSON.parse(output.toString('utf8'));
+    requireSafe(keystoreAddress(candidate) === accounts[role], 'EXISTING_ADDRESS_MISMATCH');
+    keystore(candidate, accounts[role]);
+    stores.push({ role, group, path, ...snapshot, output, added });
   }
   let bootstrapPassword, demoPassword;
   try {
@@ -161,7 +198,7 @@ export async function normalizeKeystores(sourceDirectory, destination, expectedM
     demoPassword = await password(demoPasswordFd);
     for (const store of stores) {
       try {
-        const account = await decryptKeystoreJson(JSON.stringify(store.value),
+        const account = await decryptKeystoreJson(store.output.toString('utf8'),
           BOOTSTRAP.includes(store.role) ? bootstrapPassword : demoPassword);
         requireSafe(account.address === accounts[store.role], 'DERIVED_ADDRESS_MISMATCH');
         // Do not retain/return the decrypted private key or instantiate a signer.
@@ -182,15 +219,8 @@ export async function normalizeKeystores(sourceDirectory, destination, expectedM
   await writeNew(join(destination, 'PREPARATION.json'), preparation.bytes);
   const added = [];
   for (const store of stores) {
-    let bytes = store.bytes;
-    if (!Object.hasOwn(store.value, 'address')) {
-      const text = bytes.toString('utf8');
-      // Preserve every original byte after the first object opener, including crypto metadata.
-      const opener = text.indexOf('{');
-      bytes = Buffer.from(text.slice(0, opener + 1) + `"address":"${accounts[store.role].slice(2).toLowerCase()}",` + text.slice(opener + 1));
-      added.push(store.role);
-    }
-    await writeNew(join(destination, store.group, store.role), bytes);
+    await writeNew(join(destination, store.group, store.role), store.output);
+    if (store.added) added.push(store.role);
   }
   for (const group of ['bootstrap', 'demo']) await syncDirectory(join(destination, group));
   await syncDirectory(destination);

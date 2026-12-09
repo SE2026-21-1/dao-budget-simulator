@@ -7,13 +7,14 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { Wallet, encryptKeystoreJson, keccak256, concat } from 'ethers';
-import { APPROVED_SOURCE, ROLES, BOOTSTRAP, initialize } from '../scripts/sepolia_account_preparation.mjs';
+import { APPROVED_SOURCE, REVIEWED_MODULES, ROLES, BOOTSTRAP, initialize } from '../scripts/sepolia_account_preparation.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const passwords = ['synthetic-bootstrap-only-827!', 'synthetic-demo-only-914!'];
 const owner = 'synthetic-only-custodian';
+const originalToolkitCommit = '01fe9d0d652d02417d87eb871cbd24d0a35eda5a';
 const wallets = {};
-let parent, original, expectedPath, expected, serial = 0;
+let parent, original, originalToolkit, expectedPath, expected, serial = 0;
 const group = role => BOOTSTRAP.includes(role) ? 'bootstrap' : 'demo';
 // Fast, valid V3 PBKDF2 fixtures ONLY. No production KDF tuning/generation option exists.
 function fixture(wallet, password) {
@@ -35,7 +36,8 @@ async function cli(script, args, { secrets = passwords, fault = false, regularFd
     : 'IFS= read -r bootstrap; IFS= read -r demo; exec "$@" 3< <(printf "%s" "$bootstrap") 4< <(printf "%s" "$demo")';
   const command = [process.execPath, '--import', join(root, 'tests/helpers/sepolia-preparation-guard.mjs')];
   if (fault) command.push('--import', join(root, 'tests/helpers/sepolia-normalization-write-failure.mjs'));
-  command.push(join(root, 'scripts', script), ...args);
+  const toolkit = script === 'normalize_sepolia_keystores.mjs' ? root : originalToolkit;
+  command.push(join(toolkit, 'scripts', script), ...args);
   const child = spawn('bash', ['--noprofile', '--norc', '-c', transport, 'synthetic-only', ...(regularFd ? [expectedPath] : []), ...command],
     { cwd: root, stdio: ['pipe', 'pipe', 'pipe'] });
   let out = '', err = '';
@@ -77,13 +79,23 @@ async function rejected(source, dest, options, map) {
 }
 before(async () => {
   parent = await mkdtemp(join(tmpdir(), 'sc10-normalization-SYNTHETIC-'));await chmod(parent, 0o700);
+  // Exercise exact immutable original consumers, not the normalizer's updated module.
+  originalToolkit = join(parent, 'original-toolkit');await mkdir(join(originalToolkit, 'scripts'), { recursive: true });
+  await writeFile(join(originalToolkit, '.git'), `gitdir: ${execFileSync('git', ['rev-parse', '--absolute-git-dir'], { cwd: root, encoding: 'utf8' }).trim()}\n`);
+  await symlink(join(root, 'node_modules'), join(originalToolkit, 'node_modules'));
+  await writeFile(join(originalToolkit, 'package.json'), '{"type":"module"}');
+  for (const name of ['sepolia_account_preparation.mjs', 'prepare_sepolia_accounts.mjs', 'validate_sepolia_accounts.mjs', ...REVIEWED_MODULES]) {
+    await writeFile(join(originalToolkit, 'scripts', name),
+      execFileSync('git', ['show', `${originalToolkitCommit}:scripts/${name}`], { cwd: root }));
+  }
   original = join(parent, 'source');await initialize(original, APPROVED_SOURCE, owner);
   for (const role of ROLES) {
     const wallet = Wallet.createRandom();wallets[role] = wallet;
     let value = fixture(wallet, passwords[BOOTSTRAP.includes(role) ? 0 : 1]);
     if (role === 'outsider') {
       // Also exercise default ethers scrypt, not only PBKDF2, without weakening parameters.
-      value = JSON.parse(await encryptKeystoreJson({ address: wallet.address, privateKey: wallet.privateKey }, passwords[1]));
+      value = JSON.parse(await encryptKeystoreJson({ address: wallet.address, privateKey: wallet.privateKey,
+        mnemonic: { entropy: wallet.mnemonic.entropy, path: wallet.path, locale: 'en' } }, passwords[1]));
       delete value.address;
     }
     await writeFile(join(original, group(role), role), ` \n${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 });
@@ -117,6 +129,50 @@ test('missing-address source fails original exporter; normalized copy derives al
   assert.equal(validated.code, 0, validated.err);
   assert.equal(JSON.parse(validated.out).status, 'OFFLINE_KEYSTORE_COMPATIBILITY_PASS_NOT_AUTHORIZED');
   assert.deepEqual(JSON.parse(await readFile(join(dest, 'accounts.json'))).accounts, expected.accounts);
+});
+
+test('exact 1MiB output is consumable, but first-over and 1MiB missing-address sources fail before password input', async () => {
+  const limit = 1024 * 1024;
+  const insertion = Buffer.byteLength(`"address":"${wallets.A.address.slice(2).toLowerCase()}",`);
+  const pad = async (source, role, size) => {
+    const path = join(source, group(role), role), bytes = await readFile(path);
+    await writeFile(path, Buffer.concat([bytes, Buffer.alloc(size - bytes.length, 0x20)]));
+    assert.equal((await lstat(path)).size, size);
+  };
+  for (const size of [limit - insertion + 1, limit]) {
+    const source = await copy();await pad(source, 'outsider', size);
+    assert.equal(await rejected(source, destination(), { regularFd: true }), 'PRIVATE_FILE_REQUIRED');
+  }
+  const source = await copy(), dest = destination();
+  await pad(source, 'A', limit - insertion);
+  await mutate(source, 'B', value => { value.address = wallets.B.address.slice(2).toLowerCase(); });
+  await pad(source, 'B', limit);
+  const before = await snapshot(source), retained = await readFile(join(source, 'bootstrap/B'));
+  const result = await normalize(source, dest);assert.equal(result.code, 0, result.err);
+  assert.deepEqual(await snapshot(source), before);
+  assert.equal((await lstat(join(dest, 'bootstrap/A'))).size, limit);
+  assert.deepEqual(await readFile(join(dest, 'bootstrap/B')), retained);
+  const exported = await cli('prepare_sepolia_accounts.mjs', ['export', ...toolkitArgs(dest)]);
+  assert.equal(exported.code, 0, exported.err);
+  const validated = await cli('validate_sepolia_accounts.mjs', [...toolkitArgs(dest), '--password-fd', '3', '--demo-password-fd', '4']);
+  assert.equal(validated.code, 0, validated.err);
+});
+
+test('malformed optional ethers mnemonic metadata fails before password input without output', async () => {
+  for (const fn of [
+    metadata => { metadata.mnemonicCiphertext = '00'; },
+    metadata => { metadata.mnemonicCiphertext = '00'.repeat(17); },
+    metadata => { metadata.mnemonicCounter = '00'; },
+    metadata => { metadata.path = "m/2147483648'/0"; },
+    metadata => { metadata.path = 'm/not-an-index'; },
+    metadata => { metadata.locale = 1; },
+    metadata => { metadata.version = 1; },
+    metadata => { metadata.Version = metadata.version; },
+  ]) {
+    const source = await copy();
+    await mutate(source, 'outsider', value => { fn(value['x-ethers']); });
+    assert.equal(await rejected(source, destination(), { regularFd: true }), 'INVALID_KEYSTORE');
+  }
 });
 
 test('wrong bootstrap or demo password creates no destination and never reveals exceptions/secrets', async () => {

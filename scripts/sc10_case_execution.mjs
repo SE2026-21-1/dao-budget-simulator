@@ -1,3 +1,4 @@
+import { performance } from 'node:perf_hooks';
 import { Transaction, toQuantity } from 'ethers';
 import { SOURCE, ROLES, CaseError, sha256, quantity, uint, validateCaseProfile } from './sc10_case_profile.mjs';
 import { copyPublicJsonBytes, parsePublicJson } from './sepolia_public_json.mjs';
@@ -48,6 +49,19 @@ function validateAuthority(context, bytes, digest, stage, helperSha, prerequisit
 function unexpired(authority, clock) { const now = clock(); check(Number.isFinite(now) && now >= iso(authority.createdAt)
   && now < iso(authority.expiresAt) && now - iso(authority.createdAt) < authorityLifetimeSeconds(authority.format) * 1000,
   'AUTHORITY_EXPIRED_OR_FUTURE'); }
+
+// A wall-clock correction must not renew a capability's original deadline.
+// Explicit test clocks retain their virtual timeline, but cannot run backwards.
+function executionClock(wallClock) {
+  const wall = wallClock ?? Date.now, origin = wall(), started = performance.now();
+  let previous = origin;
+  return () => {
+    const now = wall();
+    check(Number.isFinite(now) && now >= previous, 'AUTHORITY_CLOCK_ROLLBACK');
+    previous = now;
+    return wallClock == null ? Math.max(now, origin + performance.now() - started) : now;
+  };
+}
 
 const DEADLINE_FIELDS = ['beforeClaimMs', 'beforePrivateMs', 'beforeSignMs', 'beforeDispatchMs'];
 function deadlinePolicy(value) {
@@ -291,13 +305,14 @@ async function audit(bootstrapAudit, context, journal, rpc, prefix) {
 }
 
 export async function executeCaseStage(options) {
-  const { stage, helperSha, reserveAttempt, reserveJournal, loadSigner, clock = Date.now, bootstrapAudit, confirmationOptions } = options;
+  const { stage, helperSha, reserveAttempt, reserveJournal, loadSigner, bootstrapAudit, confirmationOptions } = options;
   let context, authority, journal, persistAttempt, persistJournal;
   const flags = { attemptReservationAttempted: false, attemptPopulated: false, publicRpcAttempted: false,
     journalReservationAttempted: false, journalPopulated: false, signerLoadAttempted: false, signAttempted: false,
     signedIdentityPersisted: false, submitAttempted: false, signCapabilityEntered: false, submitCapabilityEntered: false };
   let phase = 'VALIDATING', authorityDigest = null;
   try {
+    const clock = executionClock(options.clock);
     // Own every approval-bearing byte before the first await, including the prerequisite.
     const profileBytes = copyPublicJsonBytes(options.profileBytes), accountsBytes = copyPublicJsonBytes(options.accountsBytes);
     const authorityBytes = copyPublicJsonBytes(options.authorityBytes);
@@ -724,7 +739,7 @@ export async function executeBootstrapSegment(options) {
     ({ own, context } = segmentInputs(options));
     authoritySha256 = sha256(own.authorityBytes);
     authority = segmentAuthority(context, own, own.authorityBytes, own.approvedAuthoritySha256);
-    const clock = own.clock ?? Date.now;
+    const clock = executionClock(own.clock);
     unexpired(authority, clock);
     const history = await ownedSegmentHistory(own.store), historySha256 = segmentHistorySha(history);
     const verifiedSignatures = new Set();
@@ -1290,7 +1305,7 @@ export async function executeFundingSegment(options) {
     // carry the owner's explicit raw-approved policy. Never supply defaults.
     check(authority.format !== 'dao-budget-sc10-funding-segment-authority-v3'
       || Object.hasOwn(authority, 'deadlineAdmission'), 'DEADLINE_ADMISSION_REQUIRED');
-    const clock = own.clock ?? Date.now; unexpired(authority, clock);
+    const clock = executionClock(own.clock); unexpired(authority, clock);
     const history = await ownedFundingHistory(own.store), historySha256 = segmentHistorySha(history), verifiedSignatures = new Set();
     check(authority.historySha256 === historySha256, 'HISTORY_SHA_MISMATCH');
     phase = 'PUBLIC_GATE'; flags.publicRpcAttempted = true;

@@ -413,3 +413,55 @@ for (const prefix of [0, 2, 4]) for (const delta of [-1, 0, 1])
     else await assert.rejects(executeFundingSegment(grant), { code: 'INSUFFICIENT_AUTHORITY_MARGIN' });
     assert.equal(c.saved.signs, baseline + 2); assert.equal(c.saved.sends, prefix + (delta > 0 ? 2 : 1));
   });
+
+for (const boundary of ['private', 'sign', 'signed', 'dispatch', 'next-sign']) {
+  test(`wall clock rollback at ${boundary} cannot renew remaining authority`, async () => {
+    const c = await fixture(), grant = await grantV4(c), origin = c.saved.now;
+    let changed = false;
+    const rollback = () => { changed = true; c.saved.now = origin + 999; };
+    // All samples remain inside createdAt/expiresAt. The old expiry comparison
+    // alone would admit every signature and dispatch despite the backwards step.
+    c.saved.now = origin + 1000;
+    if (boundary === 'private') c.saved.onLoad = rollback;
+    if (boundary === 'signed') c.saved.onSign = rollback;
+    c.saved.onAttempt = async value => {
+      if (boundary === 'sign' && value.phase === 'PRE_SIGN_PERSISTED_GATE') rollback();
+      if (boundary === 'dispatch' && value.phase === 'SUBMISSION_GATE') rollback();
+    };
+    if (boundary === 'next-sign') c.saved.onJournal = async value => {
+      if (value.records[0]?.status === 'CONFIRMED_K2') rollback();
+    };
+    await assert.rejects(executeFundingSegment(grant), { code: 'AUTHORITY_CLOCK_ROLLBACK' });
+    assert.equal(changed, true);
+    assert.equal(c.saved.signs, ['private', 'sign'].includes(boundary) ? 0 : 1);
+    assert.equal(c.saved.sends, boundary === 'next-sign' ? 1 : 0);
+    if (['signed', 'dispatch'].includes(boundary)) {
+      assert.match(JSON.parse(c.entries[0].journalBytes).records[0].transactionHash, /^0x[0-9a-f]{64}$/);
+      assert.equal((await reconcileFundingCampaign(c.options)).status, 'SIGNED_SUBMISSION_UNKNOWN_HOLD');
+    }
+    await assert.rejects(executeFundingSegment(grant));
+    assert.equal(c.saved.sends, boundary === 'next-sign' ? 1 : 0);
+  });
+}
+
+for (const elapsed of [480000, 480001]) for (const clock of [undefined, null]) {
+  test(`production ${clock === null ? 'null' : 'default'} clock: monotonic elapsed ${elapsed}ms expires with a stalled wall`, async t => {
+    const c = await fixture(), grant = await grantV4(c);
+    let monotonic = 0;
+    t.mock.method(Date, 'now', () => c.saved.now);
+    t.mock.method(performance, 'now', () => monotonic);
+    c.saved.onLoad = async () => { monotonic = elapsed; };
+    await assert.rejects(executeFundingSegment({ ...grant, clock }), { code: 'AUTHORITY_EXPIRED_OR_FUTURE' });
+    assert.equal(c.saved.loads, 1); assert.equal(c.saved.signs, 0); assert.equal(c.saved.sends, 0);
+  });
+}
+
+test('production monotonic elapsed consumes remaining-path reserve without extending TTL', async t => {
+  const c = await fixture(), grant = await grantV4(c);
+  let monotonic = 0;
+  t.mock.method(Date, 'now', () => c.saved.now);
+  t.mock.method(performance, 'now', () => monotonic);
+  c.saved.onLoad = async () => { monotonic = 480000 - 254475; };
+  await assert.rejects(executeFundingSegment({ ...grant, clock: undefined }), { code: 'INSUFFICIENT_FUNDING_REMAINING_PATH' });
+  assert.equal(c.saved.signs, 0); assert.equal(c.saved.sends, 0);
+});

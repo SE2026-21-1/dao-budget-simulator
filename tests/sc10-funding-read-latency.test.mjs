@@ -1,5 +1,6 @@
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { performance } from 'node:perf_hooks';
 import { executeFundingSegment, reconcileFundingCampaign } from '../scripts/sc10_case_execution.mjs';
 import { ROLES } from '../scripts/sc10_case_profile.mjs';
 import { fundingFixture, cap } from './helpers/sc10-funding-synthetic.mjs';
@@ -196,7 +197,12 @@ test('a failed post-persist group drains started RPCs before durable failure and
   assert.equal(active, 0); assert.equal(pending.length, 4); assert.equal(c.state.finishes, 1); zeroCapabilities(c);
 });
 
-test('successful synthetic funding retains fee, per-identity receipt and private/durable ordering around independent groups', async () => {
+test('successful synthetic funding retains fee, per-identity receipt and private/durable ordering around independent groups', async t => {
+  // This is a source-order/barrier test, not a real-time receipt watchdog test.
+  // Keep setImmediate completions real; isolate only the receipt watchdog as in
+  // the remaining-path structural cases. The authority clock is unchanged.
+  t.mock.method(performance, 'now', () => 0);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const c = fundingFixture(), grant = await c.grant(), original = grant.rpc, events = [];
   let active = 0, peak = 0, receiptActive = 0;
   grant.rpc = async (method, params = []) => {

@@ -10,8 +10,8 @@ import { fundingFixture, encode } from './helpers/sc10-funding-synthetic.mjs';
 
 const policy = () => ({ format: 'dao-budget-sc10-deadline-admission-v1', beforeClaimMs: 300000,
   beforePrivateMs: 240000, beforeSignMs: 120000, beforeDispatchMs: 30000 });
-const expected = new Map([[0, [112, 125, 122, 197369, 44448, 179861, 166352]],
-  [2, [156, 159, 156, 218387, 47638, 196750, 179112]], [4, [192, 205, 202, 242407, 51954, 217392, 196377]]]);
+const expected = new Map([[0, [112, 125, 122, 254475, 44448, 236966, 223458]],
+  [2, [156, 159, 156, 269112, 47638, 247475, 229838]], [4, [192, 205, 202, 284500, 51954, 259485, 238470]]]);
 const authorityOf = grant => JSON.parse(grant.authorityBytes);
 const expires = grant => Date.parse(authorityOf(grant).expiresAt);
 const approve = (grant, authority) => {
@@ -53,10 +53,6 @@ for (const [prefix, [first, between, last, firstMs, lastSignedMs, firstSignedMs,
     assert.equal(requiredFundingRemaining(authority, prefix + 1), 120000);
     assert.equal(requiredFundingRemaining(authority, prefix + 1, { phase: 'signed' }), lastSignedMs);
     assert.equal(requiredFundingRemaining(authority, prefix + 1, { phase: 'dispatch' }), 30000);
-    authority.deadlineAdmission.beforeSignMs = 250000;
-    authority.deadlineAdmission.beforeDispatchMs = 240000;
-    assert.equal(requiredFundingRemaining(authority, prefix), 250000);
-    assert.equal(requiredFundingRemaining(authority, prefix + 1, { phase: 'signed' }), 240000);
     assert.throws(() => requiredFundingRemaining(authority, prefix - 1), { code: 'INVALID_FUNDING_REMAINING_PATH_BUDGET' });
     assert.throws(() => requiredFundingRemaining(authority, prefix + 2), { code: 'INVALID_FUNDING_REMAINING_PATH_BUDGET' });
   });
@@ -130,6 +126,16 @@ for (const [prefix, [first, between, last, firstMs, lastSignedMs, firstSignedMs,
     assert.equal(c.saved.signs, baseline); assert.equal(c.saved.sends, prefix);
   });
 
+  test(`prefix ${prefix}: old completion-only budget refuses before the first signature`, async () => {
+    const c = await fixture(prefix), grant = await grantV4(c);
+    const oldCompletion = { 0: 197369, 2: 218387, 4: 242407 }[prefix];
+    c.saved.onAttempt = async value => {
+      if (value.phase === 'PRE_SIGN_PERSISTED_GATE') c.saved.now = expires(grant) - oldCompletion - 1;
+    };
+    await assert.rejects(executeFundingSegment(grant), { code: 'INSUFFICIENT_FUNDING_REMAINING_PATH' });
+    assert.equal(c.saved.signs, prefix); assert.equal(c.saved.sends, prefix);
+  });
+
   for (const delta of [0, 1]) test(`prefix ${prefix}: second signature uses only remaining stage,120s ${delta ? 'above' : 'equal'}`, async () => {
     const c = await fixture(prefix), grant = await grantV4(c), baseline = c.saved.signs;
     c.saved.onAttempt = async value => {
@@ -197,7 +203,7 @@ for (const delay of ['rpc', 'sign', 'signed-journal', 'signed-attempt', 'dispatc
   test(`awaited ${delay} cannot use a stale clock or a cached remaining-path admission`, async () => {
     const c = await fixture(), grant = await grantV4(c), end = expires(grant);
     let phase, changed = false;
-    const required = delay === 'rpc' ? 197369 : delay.startsWith('dispatch-') ? 166352 : 179861;
+    const required = delay === 'rpc' ? 254475 : delay.startsWith('dispatch-') ? 223458 : 236966;
     const advance = async () => { await Promise.resolve(); changed = true; c.saved.now = end - required; };
     c.saved.onAttempt = async value => {
       phase = value.phase;
@@ -218,7 +224,7 @@ for (const delay of ['rpc', 'sign', 'signed-journal', 'signed-attempt', 'dispatc
 
 test('post-sign budget refusal retains exact identity, reconciles HOLD and restart/new grant cannot resend', async () => {
   const c = await fixture(), grant = await grantV4(c), end = expires(grant);
-  c.saved.onSign = async () => { await Promise.resolve(); c.saved.now = end - 179861; };
+  c.saved.onSign = async () => { await Promise.resolve(); c.saved.now = end - 236966; };
   await assert.rejects(executeFundingSegment(grant), { code: 'INSUFFICIENT_FUNDING_REMAINING_PATH' });
   const journal = JSON.parse(c.entries[0].journalBytes), identity = journal.records[0].transactionHash;
   assert.match(identity, /^0x[0-9a-f]{64}$/); assert.equal(journal.records[0].status, 'SIGNED');
@@ -392,8 +398,9 @@ for (const [prefix, [, , , firstMs]] of expected)
         return original(method, params);
       } });
     assert.equal(result.confirmedPrefix, prefix + 2);
-    // Ceil to integer milliseconds once; reserve is retained, not spent twice.
-    assert.equal(Math.ceil(sends[1] - signs[0]) + 30000, firstMs);
+    // Propagate every future capability floor, not just the final30s reserve.
+    assert.equal(Math.max(Math.ceil(sends[1] - signs[0]) + 30000,
+      Math.ceil(signs[1] - signs[0]) + 120000), firstMs);
   });
 
 for (const prefix of [0, 2, 4]) for (const delta of [-1, 0, 1])

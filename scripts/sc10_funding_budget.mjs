@@ -45,24 +45,33 @@ export function requiredFundingRemaining(authority, index, { phase = 'sign' } = 
   const budget = validateFundingBudget(authority.remainingPathBudget, authority.fromPrefix, authority.toPrefix);
   if (!Number.isInteger(index) || index < authority.fromPrefix || index >= authority.toPrefix
     || !['sign', 'signed', 'dispatch'].includes(phase)) fail();
-  const remaining = authority.toPrefix - index;
-  let waves = 0;
+  const signFloor = authority.deadlineAdmission?.beforeSignMs;
+  const dispatchFloor = authority.deadlineAdmission?.beforeDispatchMs;
+  if (!Number.isSafeInteger(signFloor) || signFloor <= 0
+    || !Number.isSafeInteger(dispatchFloor) || dispatchFloor <= 0) fail();
+  let waves = 0, local = 0;
+  let required = phase === 'sign' ? signFloor : dispatchFloor;
   for (const stage of budget.stages) if (stage.operationIndex >= index) {
-    const pendingCurrent = phase === 'signed' ? stage.postSignRpcWaves / 2 : 0;
-    waves += (stage.operationIndex === index && phase !== 'sign' ? pendingCurrent : stage.postSignRpcWaves)
-      + stage.beforeNextSignRpcWaves;
+    const future = stage.operationIndex > index;
+    // Every downstream gate must still have its own strict reserve when reached.
+    // Completing the suffix with30s left is insufficient if its next sign needs120s.
+    if (future)
+      required = Math.max(required, Math.ceil(waves * budget.rpcWaveMicroseconds / 1000) + local + signFloor);
+    if (future || phase === 'sign') {
+      local += budget.signingMsPerTransaction + budget.persistenceMsPerTransaction * 2 / 3;
+      waves += stage.postSignRpcWaves / 2;
+      required = Math.max(required, Math.ceil(waves * budget.rpcWaveMicroseconds / 1000) + local + dispatchFloor);
+    }
+    if (future || phase !== 'dispatch') {
+      local += budget.persistenceMsPerTransaction / 3;
+      waves += stage.postSignRpcWaves / 2;
+      required = Math.max(required, Math.ceil(waves * budget.rpcWaveMicroseconds / 1000) + local + dispatchFloor);
+    }
+    if (stage.operationIndex + 1 < authority.toPrefix) {
+      waves += stage.beforeNextSignRpcWaves;
+      local += budget.interTransactionInclusionK2Ms + budget.interTransactionPollingMs
+        + budget.interTransactionPersistenceMs;
+    }
   }
-  // Per-row persistence is three reviewed 3s writes: signed journal, signed
-  // attempt, submission attempt. At each reached gate completed work is gone.
-  // Four additional writes between rows: SUBMITTED, CONFIRMED_K2,
-  // next AWAITING_SIGNER journal and next PRE_SIGN_PERSISTED_GATE attempt.
-  const local = phase === 'sign' ? remaining * (budget.signingMsPerTransaction + budget.persistenceMsPerTransaction)
-    : (remaining - 1) * (budget.signingMsPerTransaction + budget.persistenceMsPerTransaction)
-      + (phase === 'signed' ? budget.persistenceMsPerTransaction / 3 : 0);
-  const milliseconds = Math.ceil(waves * budget.rpcWaveMicroseconds / 1000) + local
-    + (remaining - 1) * (budget.interTransactionInclusionK2Ms + budget.interTransactionPollingMs
-      + budget.interTransactionPersistenceMs) + budget.dispatchReserveMs;
-  const floor = authority.deadlineAdmission?.[phase === 'sign' ? 'beforeSignMs' : 'beforeDispatchMs'];
-  if (!Number.isSafeInteger(floor) || floor <= 0) fail();
-  return Math.max(milliseconds, floor);
+  return Math.max(required, Math.ceil(waves * budget.rpcWaveMicroseconds / 1000) + local + budget.dispatchReserveMs);
 }

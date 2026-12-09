@@ -38,13 +38,13 @@ Let n be unsent rows including current, W the remaining scheduled proof waves, S
 
 `M = ceil(W*187657/1000) + n*(S+J) + (n-1)*(B+I+P) + R`
 
-`requiredRemaining = max(existing beforeSignMs=120000, M)`; require **strictly greater** remaining from the original expiry.
+`requiredRemaining = max(current floor, M, elapsed modeled cost to each future gate + that gate's floor)`; require **strictly greater** remaining from the original expiry. Completion-only admission in historical15dc4305 omitted the future second-sign120s floor. The corrected calculation propagates every future sign/signed/dispatch floor without changing any raw budget parameter, TTL or operation.
 
 | Prefix | First-sign required ms | Second/suffix-sign required ms |
 |---|---:|---:|
-|0→2|197369|120000|
-|2→4|218387|120000|
-|4→6|242407|120000|
+|0→2|254475|120000|
+|2→4|269112|120000|
+|4→6|284500|120000|
 
 A late first signature with130s remaining is now rejected before signing, rather than entering a path whose selected remaining budget exceeds130s. This deliberately raises admission; no existing floor is reduced.
 
@@ -56,7 +56,7 @@ Never count the same current proof twice just because another guard runs. A new 
 
 ## Feasibility versus safety
 
-Entry>400s, password>=300s, claim>300s/private>240s/sign>120s/dispatch>30s remain. The retained model has450s at entry and375.017/360.192/343.303s at first sign, above197.369/218.387/242.407s. Even moving HUMAN from30s to just under80s reduces each by almost50s, leaving a positive model window. Tests must execute the whole scenario, not assume these arithmetic comparisons pass.
+Entry>400s, password>=300s, claim>300s/private>240s/sign>120s/dispatch>30s remain. The retained model has450s at entry and375.017/360.192/343.303s at first sign, above254.475/269.112/284.500s. Arithmetic is conditional, not measured availability; focused virtual execution must also verify each future capability floor.
 
 Availability remains conditional: delays greater than an allowance after admission, signer exceptions, durability ambiguity, provider tails, inclusion/reorg/nonce drift or crash may still yield partial progress/HOLD. Guards reduce knowingly underbudgeted signatures; they cannot prevent every partial-HOLD or guarantee Sepolia completes. No threshold lowering, TTL increase, schedule/provider change or retry is an admissible way to make this green.
 

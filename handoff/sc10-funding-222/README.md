@@ -49,13 +49,13 @@ RPC, KDF, fsync and inclusion delays have a proven global bound.
 `public-core.mjs` embeds exact deadlines and `remainingPathBudget` in the raw
 V4/480 authority. PolicyV4 displays those assumptions before ACK. Producer,
 controller/offline verifier and engine reject missing/substituted budget,
-deadline, prefix or operation order. V4 fixes the selected numbers; changes require
-a new policy version/review, not an override flag. Existing V1/V2 TTL300 and V3
+deadline, prefix or operation order. V4 fixes the raw model parameters; changing
+those requires a new policy version/review, not an override flag. Existing V1/V2 TTL300 and V3
 TTL480 evidence remains readable with original raw bytes/hash/expiry.
 
-First-sign floors for prefix0/2/4 are197.369/218.387/242.407s; second-sign floor
-remains120s. The ledger includes remaining proof waves, signing, all ten pending
-durable calls across two rows, one between-row inclusion/K2+poll and one30s reserve.
+First-sign floors for prefix0/2/4 are254.475/269.112/284.500s; second-sign floor
+remains120s. The ledger propagates each future capability's floor in addition to
+remaining proof/signing/durability, inter-row inclusion/K2/poll and final30s reserve.
 After work is reached, later guards remove those completed stages, not count them
 again. Final K2 after the last dispatch is excluded because it grants no new send.
 See [the formula/source mapping](../../docs/evidence/pr88-remaining-path/DESIGN.md).

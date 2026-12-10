@@ -38,7 +38,7 @@ Giữ next-sign120s/dispatch30s/correction24s, eight durable API calls, entry400
 |2→4|467.666|545.250|252.334|174.750|
 |3→4|430.000|445.731|290.000|274.269|
 |4→6|513.649|610.657|206.351|109.343|
-|5→6|435.154|478.616|284.846|241.384|
+|5→6|435.154|471.970|284.846|248.030|
 
 Không có6→8 trong6fundingrows. Earlier3prefix là even untouched schedule; starts1/3/5 chỉ sau verified approved partial checkpoint, không tự tạo one-row execution schedule.
 

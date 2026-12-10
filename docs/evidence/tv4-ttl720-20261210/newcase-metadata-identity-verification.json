@@ -1,0 +1,33 @@
+{
+  "format": "sc10-authorized-newcase-metadata-identity-v1",
+  "status": "METADATA_MATCH_NOT_UNLOCK_VERIFICATION",
+  "filesRead": 4,
+  "keystoreFilesRead": 0,
+  "caseBindingMatches": true,
+  "expectedMapEqualsPublicMap": true,
+  "normalizedMapEqualsPublicMap": true,
+  "normalizedMapRawHashMatches": true,
+  "normalizationStatusMatches": true,
+  "normalizationRolesVerified9": true,
+  "normalizationExpectedMapRawHashMatches": true,
+  "recordSha256": {
+    "case-binding.json": "d158706dee85b916fc1b3b2f1a418b39446f886475e1094b10c701ee195527eb",
+    "expected-map.json": "a0f949db42de9efb804bfc0b570c56958169d84c7dffcb861ac41b0548bb2c21",
+    "normalization.json": "e5dc6e166e0d86b386eb8683c5960c166f8cd5ffebc6cec53e3d652b06f26e6b",
+    "normalized/accounts.json": "9a4fa2624c20d2ff8213428e59a93020dd3ef26e2a1bfb87ace3401d2f2f24ac"
+  },
+  "publicExpectedDeployer": "0xf5a9b7d880FF265F074377225e2Ba3457D599a63",
+  "walletExistenceOrAddressNotFreshlyVerified": true,
+  "kdfMeasured": false,
+  "unlockAuthorized": false,
+  "helperSha": "60bb8284a6b0fcf84b2360e8c1a80c222fa9dc06",
+  "exactAssociatedHeadCI": "PASS",
+  "latencyWorkflowRun": 48569882977,
+  "latencyJob": 149234682725,
+  "syntheticFinalCI": {
+    "allPrefixAnalyzer": 8,
+    "identityRehearsal": 7,
+    "brokerFd3Pty": 11
+  },
+  "metadataPermissionDoesNotAuthorizeUnlock": true
+}

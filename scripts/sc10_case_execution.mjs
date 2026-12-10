@@ -4,7 +4,7 @@ import { SOURCE, ROLES, CaseError, sha256, quantity, uint, validateCaseProfile }
 import { copyPublicJsonBytes, parsePublicJson } from './sepolia_public_json.mjs';
 import { SEPOLIA, submitSignedTransaction, waitConfirmed } from './governance_sepolia.mjs';
 import { readIndependent } from './sc10_independent_reads.mjs';
-import { authorityLifetimeSeconds, profileLifetimeSeconds, PROFILE_TTL300, PROFILE_TTL480 } from './sc10_authority_policy.mjs';
+import { authorityLifetimeSeconds, profileLifetimeSeconds, PROFILE_TTL300, PROFILE_TTL480, PROFILE_TTL720 } from './sc10_authority_policy.mjs';
 import { validateFundingBudget, requiredFundingRemaining } from './sc10_funding_budget.mjs';
 
 const check = (yes, code) => { if (!yes) throw new CaseError(code); };
@@ -78,7 +78,7 @@ function admit(authority, clock, boundary) {
     check(iso(authority.expiresAt) - now > authority.deadlineAdmission[boundary], 'INSUFFICIENT_AUTHORITY_MARGIN');
 }
 function admitFunding(authority, clock, index, phase = 'sign') {
-  if (authority.format !== 'dao-budget-sc10-funding-segment-authority-v4')
+  if (!['dao-budget-sc10-funding-segment-authority-v4', 'dao-budget-sc10-funding-segment-authority-v5'].includes(authority.format))
     return admit(authority, clock, phase === 'sign' ? 'beforeSignMs' : 'beforeDispatchMs');
   const now = clock();
   unexpired(authority, () => now);
@@ -908,9 +908,9 @@ function fundingAuthority(context, options, bytes, digest) {
   const authority = parsePublicJson(approved(bytes, digest, 'AUTHORITY_SHA_MISMATCH'));
   const version2 = authority.format === 'dao-budget-sc10-funding-segment-authority-v2';
   const version3 = authority.format === 'dao-budget-sc10-funding-segment-authority-v3';
-  const version4 = authority.format === 'dao-budget-sc10-funding-segment-authority-v4';
-  const hasDeadline = version2 || version4 || (version3 && Object.hasOwn(authority, 'deadlineAdmission'));
-  keys(authority, ['format', ...(hasDeadline ? ['deadlineAdmission'] : []), ...(version4 ? ['remainingPathBudget'] : []),
+  const remainingPath = ['dao-budget-sc10-funding-segment-authority-v4', 'dao-budget-sc10-funding-segment-authority-v5'].includes(authority.format);
+  const hasDeadline = version2 || remainingPath || (version3 && Object.hasOwn(authority, 'deadlineAdmission'));
+  keys(authority, ['format', ...(hasDeadline ? ['deadlineAdmission'] : []), ...(remainingPath ? ['remainingPathBudget'] : []),
     ...FUNDING_BINDING_KEYS.filter(key => !['deployer', 'chainId'].includes(key)),
     'owner', 'sessionId', 'createdAt', 'expiresAt', 'maxAgeSeconds', 'feeCapWei', 'fundingOutflowCapWei',
     'totalBudgetWei', 'anchor', 'custodyExclusiveUse', 'backup', ...FUNDING_RANGE_KEYS.filter(key => key !== 'authoritySha256')],
@@ -918,7 +918,7 @@ function fundingAuthority(context, options, bytes, digest) {
   const binding = fundingBinding(context, options);
   for (const key of FUNDING_BINDING_KEYS.filter(key => !['deployer', 'chainId'].includes(key)))
     check(authority[key] === binding[key], 'AUTHORITY_BINDING_MISMATCH');
-  check((version2 || version3 || version4 || authority.format === 'dao-budget-sc10-funding-segment-authority-v1') && authority.owner === context.profile.owner
+  check((version2 || version3 || remainingPath || authority.format === 'dao-budget-sc10-funding-segment-authority-v1') && authority.owner === context.profile.owner
     && typeof authority.sessionId === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(authority.sessionId)
     && authority.feeCapWei === context.profile.policy.feeCapWei
     && authority.fundingOutflowCapWei === context.profile.fundingOutflowCapWei
@@ -930,7 +930,7 @@ function fundingAuthority(context, options, bytes, digest) {
   keys(authority.anchor, ['number', 'hash'], 'INVALID_AUTHORITY_ANCHOR'); uint(authority.anchor.number);
   check(/^0x[0-9a-fA-F]{64}$/.test(authority.anchor.hash), 'INVALID_AUTHORITY_ANCHOR');
   fundingRange(authority.fromPrefix, authority.toPrefix, options.segmentSize);
-  if (version4) {
+  if (remainingPath) {
     check(options.segmentSize === 2, 'INVALID_FUNDING_SEGMENT_RANGE');
     check(authority.deadlineAdmission.beforeClaimMs === 300000 && authority.deadlineAdmission.beforePrivateMs === 240000
       && authority.deadlineAdmission.beforeSignMs === 120000 && authority.deadlineAdmission.beforeDispatchMs === 30000,
@@ -1207,7 +1207,7 @@ export function copyFundingCampaignEvidenceBytes(bytes) {
     if (journal.failure !== undefined) check(JSON.stringify(journal.failure) === JSON.stringify(attempt), 'FUNDING_FAILURE_ATTEMPT_MISMATCH');
     const authority = parsePublicJson(journal.authorityRaw);
     const age = authorityLifetimeSeconds(authority.format);
-    const context = { profile: { format: age === 480 ? PROFILE_TTL480 : PROFILE_TTL300,
+    const context = { profile: { format: age === 720 ? PROFILE_TTL720 : age === 480 ? PROFILE_TTL480 : age === 300 ? PROFILE_TTL300 : undefined,
       caseId: bundle.caseId, owner: authority.owner, policy: { feeCapWei: authority.feeCapWei, ttlSeconds: age },
       fundingOutflowCapWei: authority.fundingOutflowCapWei, totalBudgetWei: authority.totalBudgetWei },
       profileSha256: bundle.profileSha256, accountsSha256: bundle.accountsSha256, accounts: { deployer: bundle.deployer } };

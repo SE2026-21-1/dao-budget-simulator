@@ -5,6 +5,7 @@ import { SEPOLIA } from '../../scripts/governance_sepolia.mjs';
 import { SOURCE, ENDPOINT, ROLES, sha256, validateCaseProfile } from '../../scripts/sc10_case_profile.mjs';
 import { reconcileFundingCampaign } from '../../scripts/sc10_case_execution.mjs';
 import { profileLifetimeSeconds, PROFILE_TTL300 } from '../../scripts/sc10_authority_policy.mjs';
+import { selectedFundingBudget } from '../../scripts/sc10_funding_budget.mjs';
 export const encode = value => Buffer.from(JSON.stringify(value));
 export const cap = 500000000n;
 const anchorHash = '0x' + 'aa'.repeat(32), blockHash = '0x' + 'bb'.repeat(32), coder = AbiCoder.defaultAbiCoder();
@@ -148,16 +149,20 @@ export function fundingFixture(segmentSize = 2, profileFormat = PROFILE_TTL300) 
     confirmationOptions: { pollMs: 1, timeoutMs: 10 } };
   async function grant(update = {}) {
     const proof = await reconcileFundingCampaign(options); assert.equal(proof.status, 'PREFIX_K2_REVIEWABLE', proof.errorCode);
-    const authority = { format: ttlSeconds === 480 ? 'dao-budget-sc10-funding-segment-authority-v3' : 'dao-budget-sc10-funding-segment-authority-v1',
+    const fromPrefix = proof.confirmedPrefix, toPrefix = Math.min(6, (Math.floor(fromPrefix / segmentSize) + 1) * segmentSize);
+    const authority = { format: ttlSeconds === 720 ? 'dao-budget-sc10-funding-segment-authority-v5'
+      : ttlSeconds === 480 ? 'dao-budget-sc10-funding-segment-authority-v3' : 'dao-budget-sc10-funding-segment-authority-v1',
+      ...(ttlSeconds === 720 ? { deadlineAdmission: { format: 'dao-budget-sc10-deadline-admission-v1',
+        beforeClaimMs: 300000, beforePrivateMs: 240000, beforeSignMs: 120000, beforeDispatchMs: 30000 },
+      remainingPathBudget: selectedFundingBudget(fromPrefix, toPrefix) } :
       // Explicit fake-only admission for new synthetic V3 executions.
-      ...(ttlSeconds === 480 ? { deadlineAdmission: { format: 'dao-budget-sc10-deadline-admission-v1',
+      ttlSeconds === 480 ? { deadlineAdmission: { format: 'dao-budget-sc10-deadline-admission-v1',
         beforeClaimMs: 4000, beforePrivateMs: 3000, beforeSignMs: 2000, beforeDispatchMs: 1000 } } : {}),
       caseId, campaignId, profileSha256: approval.approvedProfileSha256, accountsSha256,
       deploymentSource: SOURCE, helperSha, owner: profile.owner, stage: 'FUNDING', segmentSize, sessionId: `grant-${state.claims}`,
       createdAt: new Date(saved.now).toISOString(), expiresAt: new Date(saved.now + ttlSeconds * 1000).toISOString(), maxAgeSeconds: ttlSeconds,
       feeCapWei: String(cap), fundingOutflowCapWei: String(outflow), totalBudgetWei: String(total), anchor: { number: '10', hash: anchorHash },
-      custodyExclusiveUse: 'CONFIRMED_BY_OWNER', backup: 'CONFIRMED_BY_OWNER', fromPrefix: proof.confirmedPrefix,
-      toPrefix: Math.min(6, (Math.floor(proof.confirmedPrefix / segmentSize) + 1) * segmentSize), historySha256: proof.historySha256,
+      custodyExclusiveUse: 'CONFIRMED_BY_OWNER', backup: 'CONFIRMED_BY_OWNER', fromPrefix, toPrefix, historySha256: proof.historySha256,
       prefixProofSha256: proof.prefixProofSha256, ...update };
     const authorityBytes = encode(authority); return { ...options, authorityBytes, approvedAuthoritySha256: sha256(authorityBytes) };
   }

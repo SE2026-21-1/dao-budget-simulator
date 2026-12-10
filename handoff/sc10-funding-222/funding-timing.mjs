@@ -10,10 +10,11 @@ export const FUNDING_DEADLINE_ADMISSION = Object.freeze({
 // Planning budgets are assumptions, not network/KDF upper bounds. Enforce the
 // selected minimum time at runtime instead of claiming that a model proves GO.
 export function fundingTiming(policy) {
-  assert.equal(policy.format, 'sc10-funding-222-timing-policy-v4');
+  const ttl = policy.format === 'sc10-funding-222-timing-policy-v5' ? 720 : 480;
+  assert(['sc10-funding-222-timing-policy-v4', 'sc10-funding-222-timing-policy-v5'].includes(policy.format));
   assert.equal(policy.status, 'OWNER_REVIEW_REQUIRED');
-  assert.equal(policy.targetAuthorityTtlSeconds, 480);
-  assert.equal(policy.boundProfileTtlSeconds, 480);
+  assert.equal(policy.targetAuthorityTtlSeconds, ttl);
+  assert.equal(policy.boundProfileTtlSeconds, ttl);
   assert.equal(policy.ownerScheduleSelected, '2/2/2');
   const d = policy.deadlineAdmission;
   assert.deepEqual(d, FUNDING_DEADLINE_ADMISSION,
@@ -32,8 +33,9 @@ export function fundingTiming(policy) {
 
 export function checkAuthorityTiming(authority, policy) {
   const timing = fundingTiming(policy);
-  assert.equal(authority.format, 'dao-budget-sc10-funding-segment-authority-v4');
-  assert.equal(authority.maxAgeSeconds, 480);
+  const candidate = policy.format === 'sc10-funding-222-timing-policy-v5';
+  assert.equal(authority.format, candidate ? 'dao-budget-sc10-funding-segment-authority-v5' : 'dao-budget-sc10-funding-segment-authority-v4');
+  assert.equal(authority.maxAgeSeconds, candidate ? 720 : 480);
   assert.deepEqual(authority.deadlineAdmission, timing.deadlineAdmission,
     'Authority must bind the exact displayed timing policy');
   validateFundingBudget(authority.remainingPathBudget,authority.fromPrefix,authority.toPrefix);

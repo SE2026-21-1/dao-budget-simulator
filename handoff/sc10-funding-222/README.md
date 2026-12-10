@@ -39,7 +39,7 @@ RPC, KDF, fsync and inclusion delays have a proven global bound.
 
 | Boundary | Remaining authority time |
 |---|---:|
-| After owner review/file selection, before engine | more than 400s (offline verify) |
+| After exact owner review/config persistence, before engine | more than 400s (offline verify) |
 | Actual password consumer before/during input | at least 300s |
 | Engine claim after initial fresh proof | more than 300s |
 | Engine private capability after persistence/fresh proof | more than 240s |
@@ -67,8 +67,10 @@ identity observation is followed by a fresh clock check before prompt/delivery;
 a slow observation cannot borrow a stale300s result. Pipe setup failure closes the
 owned log FD. F88 terminal restoration/flushing and borrowed-FD rules are unchanged.
 
-The 400-second entry floor limits time spent reviewing/selecting files to under
-80 seconds after creation. The 300-second password floor is deliberately stricter
+The 400-second entry floor limits exact grant review and configuration persistence
+to under80 seconds after creation. Static keystore-path selection now occurs
+before fresh reconciliation and READY, without opening the keystore or writing
+signer configuration. It has no authority TTL to extend. The 300-second password floor is deliberately stricter
 than the engine's240-second private boundary. The120-second floor alone was not
 enough to cover the modeled remaining two-row path; V4 now refuses before signing
 when the larger raw-bound budget does not fit. These are reviewable assumptions,
@@ -87,12 +89,15 @@ bootstrap authority or certify 5/5/5/2.
 2. Offline-check the original handoff, exact candidate and V4 timing/budget policy.
 3. `prepare` stops after displaying `TIMING_REVIEW_REQUIRED_NOT_AUTHORITY`.
 4. A human execution separately requires `ACK TIMING AND HOLD`.
+   Select the local keystore path before reconciliation/READY; no file is opened,
+   signer loaded or private config written by this selection. This candidate
+   preparation-order change requires independent review; it is not installed.
 5. Reconcile the actual fixed retained store. Complete/UNKNOWN/pending/missing/
    unsealed/reorg/binding-conflict states stop; no assumed-empty planning proof.
 6. `READY FOR ONE FUNDING SEGMENT` permits preparation of one fresh exact
    authority. The human must separately type its full SHA256 to authorize it.
 7. Persist the full owner-authorization record; verify exact authority, deadlines
-   and remaining time offline, including after local file selection.
+   and remaining time offline, then persist the selected path's private configuration.
 8. The engine persists attempt/journal and rechecks public state before the lazy
    FD3 consumer opens. The broker then prompts for the password with F88 cleanup.
 9. Deadline/state/fee failures stop at the current boundary. A post-sign failure
@@ -140,3 +145,11 @@ No recovery path signs or sends again. These changes require their own review.
 the new raw-bound admission contract, before/after regressions, measured/model/
 unknown separation and durable isolated candidate. Prior runtime reviews remain
 scoped to their original HEAD; this delta requires independent disposition.
+
+## Architecture candidate
+
+`scripts/sc10_timing_candidates.mjs --output <new-file>` traces all six supported
+starts0–5, including explicitly authorized clean odd suffixes, through the actual
+synthetic engine. Funding6→8 does not exist. It compares480/600/720/900s without
+changing the accepted V4/480 policy. Omitted post-grant costs and owner margin
+remain explicit unknowns; positive conditional slack never produces operational GO.

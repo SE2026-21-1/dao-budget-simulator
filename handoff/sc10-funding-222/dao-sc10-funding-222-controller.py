@@ -501,10 +501,10 @@ class Production:
                      log_prefix=output)
         return public_json(output)
 
-    def private_config(self):
+    def prepare_selection(self):
         self.approve()
-        # Path completion is local. Do not stat/read/decrypt the keystore here;
-        # only the fixed reviewed loadCaseSigner helper opens it after its gates.
+        # Static local path selection only: no keystore read, config, password,
+        # signer or grant. The engine still opens the file only after fresh gates.
         def complete(text, state):
             matches = sorted(glob.glob(text + '*'))
             return matches[state] if state < len(matches) else None
@@ -520,6 +520,11 @@ class Production:
             readline.set_completer_delims(delimiters)
         require(os.path.isabs(path) and os.path.normpath(path) == path and not path.startswith('//')
                 and not path.startswith('/mnt/'), 'Select a normalized absolute Linux-local keystore path')
+        self.selected_path = path
+
+    def private_config(self):
+        self.approve()
+        path = self.selected_path
         secure_directory(PRIVATE)
         directory = tempfile.mkdtemp(prefix='segment-', dir=PRIVATE)
         config = os.path.join(directory, 'funding-signers.json')
@@ -704,6 +709,7 @@ def run(mode, dependencies=None):
     require(d.ask('Type ACK TIMING AND HOLD to accept this full timing/HOLD proposal, or anything else to stop: ') == ACK, 'Timing policy not accepted')
     directory = d.new_run()
     d.show({'status': 'PUBLIC_RUN_CREATED', 'publicRunDirectory': directory, 'FUNDING_EXIT': 'NOT_STARTED'})
+    d.prepare_selection()                    # unbounded local interaction BEFORE grant; no private capability
     proof_path = os.path.join(directory, 'reconcile-before-grant.json')
     proof = d.reconcile(setup, proof_path)      # fixed production store; HUMAN only
     require_proof(proof)
@@ -730,8 +736,8 @@ def run(mode, dependencies=None):
     require(verified['authoritySha256'] == approved and verified['authorityPath'] == packet['authorityPath'], 'Verified grant drift')
     check_packet(verified, proof, minimum, setup=setup, timing_policy=policy)
     config = d.private_config()
-    # Local file selection consumes TTL; recheck exact hash/time immediately before
-    # entering engine. Engine performs another fresh proof before private loading.
+    # Exact review, authorization persistence and configuration writes consume
+    # original TTL. Only static path selection moved before the fresh grant.
     check_packet(verified, proof, minimum, setup=setup, timing_policy=policy)
     command = [d.node, setup['cli'], 'execute-segment', *setup['commonArgs'],
                '--authority', packet['authorityPath'], '--approve-authority-sha256', approved, '--signer-config', config]

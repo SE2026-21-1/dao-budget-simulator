@@ -12,6 +12,8 @@ on:
       - 'scripts/receipt.mjs'
       - 'scripts/sc10_authority_policy.mjs'
       - 'scripts/sc10_case_profile.mjs'
+      - 'scripts/sc10_case_signers.mjs'
+      - 'tests/sc10-case-signers.test.mjs'
       - 'scripts/sc10_unlock_only_worker.mjs'
       - 'scripts/sc10_unlock_only_benchmark.py'
       - 'tests/sc10-unlock-only-rehearsal.test.py'
@@ -76,5 +78,6 @@ jobs:
           node --check scripts/sc10_unlock_only_worker.mjs
           python3 -I -B tests/sc10-unlock-only-rehearsal.test.py
           python3 -I -B tests/sc10-unlock-only-worker.test.py
+          node --test --test-name-pattern='wrong password|wrong address|non-anonymous' tests/sc10-case-signers.test.mjs
           python3 -I -W error::ResourceWarning handoff/sc10-funding-222/dao-sc10-funding-222-human.test.py
           python3 -I -W error::ResourceWarning handoff/sc10-funding-222/installation.test.py

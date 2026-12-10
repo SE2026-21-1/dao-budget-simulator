@@ -13,21 +13,27 @@ import time
 
 BASE = pathlib.Path('/home/ptdung/.local/share/dao-pr88-preparation/remaining-path-20261208-uid1000')
 ROOT = BASE / 'helper-dd9fd14'
-WORKER = pathlib.Path(__file__).with_name('sc10_unlock_only_worker.mjs').resolve()
 STAGE = 'startup'
 
 CHILD_STAGES = {'sandbox_initialization', 'runtime_identity', 'public_context', 'loader_import',
                 'reviewed_loader_prepassword', 'kdf', 'capability_discard'}
+SIGNER_CODES = set('PRIVATE_PLATFORM PRIVATE_PATH PRIVATE_ANCESTOR_DIRECTORY PRIVATE_ANCESTOR_SYMLINK PRIVATE_ANCESTOR_OWNER PRIVATE_ANCESTOR_WRITABLE PRIVATE_INSIDE_CHECKOUT PRIVATE_PARENT_OWNER PRIVATE_PARENT_MODE PRIVATE_PARENT_REALPATH PRIVATE_FILESYSTEM PRIVATE_FILE_TYPE PRIVATE_FILE_LINKCOUNT PRIVATE_FILE_OWNER PRIVATE_FILE_MODE PRIVATE_FILE_SIZE PRIVATE_NOT_FOUND PRIVATE_NOT_DIRECTORY PRIVATE_ACCESS_DENIED PRIVATE_SYMLINK_LOOP PRIVATE_IO_FAILED CONFIG_JSON CONFIG_SCHEMA CONFIG_FORMAT CONFIG_CASE CONFIG_OWNER CONFIG_SOURCE CONFIG_ACCOUNTS CONFIG_ROLES CONFIG_ROLE_SCHEMA CONFIG_DUPLICATE_INODE CONFIG_STAGE KEYSTORE_JSON KEYSTORE_OBJECT KEYSTORE_DUPLICATE_CASE KEYSTORE_FORBIDDEN_METADATA KEYSTORE_VERSION KEYSTORE_ADDRESS_SHAPE KEYSTORE_ADDRESS_MISMATCH KEYSTORE_CIPHER KEYSTORE_CIPHERTEXT KEYSTORE_MAC KEYSTORE_IV KEYSTORE_SALT KEYSTORE_KDF PASSWORD_FD3_NOT_PIPE PASSWORD_FD3_IO PASSWORD_TIMEOUT PASSWORD_SIZE PASSWORD_FORMAT KDF_DECRYPT_FAILED KDF_ADDRESS_MISMATCH UNCLASSIFIED'.split())
+SIGNER_CODES.update({'SANDBOX_INITIALIZATION', 'RUNTIME_VERSION', 'DEPENDENCY_IMPORT',
+                     'PUBLIC_CONTEXT_IO', 'PUBLIC_CONTEXT_HASH', 'LOADER_IMPORT'})
+DIAGNOSTIC_DESCRIPTOR = BASE / 'approved-installation.unlock-diagnostic.candidate.json'
 
 class ChildFailure(Exception):
     def __init__(self, code, report, prompt_reached):
         self.diagnostic = {'childExitCode': code, 'childStage': 'unavailable',
                            'passwordPromptReached': prompt_reached}
-        if (isinstance(report, dict) and set(report) == {'format', 'status', 'stage'}
-                and report['format'] == 'sc10-unlock-only-failure-v1'
+        if (isinstance(report, dict) and set(report) == {'format', 'status', 'stage', 'reasonCode', 'loaderPhase'}
+                and report['format'] == 'sc10-unlock-only-failure-v2'
                 and report['status'] == 'UNLOCK_ONLY_FAIL_STOP_NO_SECRET_OUTPUT'
-                and isinstance(report['stage'], str) and report['stage'] in CHILD_STAGES):
-            self.diagnostic['childStage'] = report['stage']
+                and isinstance(report['stage'], str) and report['stage'] in CHILD_STAGES
+                and isinstance(report['reasonCode'], str) and report['reasonCode'] in SIGNER_CODES
+                and report['loaderPhase'] in ('NONE', 'CONFIG', 'KEYSTORE', 'PASSWORD', 'KDF')):
+            self.diagnostic.update({'childStage': report['stage'], 'reasonCode': report['reasonCode'],
+                                    'loaderPhase': report['loaderPhase']})
 
 def read_child_report(log, code, prompt_reached):
     # Never print raw child stderr/exception/path; only an allowlisted stage.
@@ -76,11 +82,12 @@ def rehearsal():
 
 def unlock_only():
     global STAGE
-    STAGE = 'reviewed_installation_validation'
-    c = load_controller()
-    installation = c.approved_installation(descriptor_path=str(BASE / 'approved-installation.dd9fd14.candidate.json'), root=str(ROOT))
-    if installation['helperSha'] != 'dd9fd14a23515a66446b67d84e70f1c97cc98b32':
-        raise ValueError('REVIEWED_HELPER_DRIFT')
+    STAGE = 'diagnostic_installation_validation'
+    c = load_controller()  # Original reviewed broker; diagnostic loader is a separate exact public pin.
+    external = c.public_json(str(DIAGNOSTIC_DESCRIPTOR))
+    installation = c.approved_installation(descriptor_path=str(DIAGNOSTIC_DESCRIPTOR), root=external['root'])
+    worker = pathlib.Path(installation['root']) / 'scripts/sc10_unlock_only_worker.mjs'
+    loader_sha = hashlib.sha256((pathlib.Path(installation['root']) / 'scripts/sc10_case_signers.mjs').read_bytes()).hexdigest()
     STAGE = 'real_local_selection_before_window'
     start = time.monotonic()
     path = input('LOCAL ONLY deployer keystore absolute path (never paste password here): ')
@@ -90,7 +97,7 @@ def unlock_only():
     print('UNLOCK ONLY: no signing/broadcast/network. One password attempt,20s prompt. Child max120s. Signer discarded by child exit.', flush=True)
     if input('Type UNLOCK ONLY to proceed: ') != 'UNLOCK ONLY':
         raise ValueError('DECLINED')
-    c.approved_installation(descriptor_path=str(BASE / 'approved-installation.dd9fd14.candidate.json'), root=str(ROOT))
+    c.approved_installation(descriptor_path=str(DIAGNOSTIC_DESCRIPTOR), root=external['root'])
     STAGE = 'unlock_only_child'
     with tempfile.TemporaryDirectory(prefix='sc10-unlock-only-', dir=BASE) as directory:
         config = pathlib.Path(directory) / 'config.json'
@@ -109,14 +116,19 @@ def unlock_only():
         signal.alarm(120)
         try:
             log = pathlib.Path(directory) / 'result.log'
-            code = c.broker([installation['nodeExecutable'], str(WORKER), str(config)], time.time() + 120,
+            code = c.broker([installation['nodeExecutable'], str(worker), str(config)], time.time() + 120,
                             str(log), executable=installation['nodeExecutable'], prompt=hidden)
             result = read_child_report(log, code, bool(prompt_ms))
-            allowed = {'format', 'status', 'loaderWallMs', 'kdfWallMs', 'decrypts', 'signCalls', 'rpcCalls', 'capabilityDiscarded', 'helperSha'}
-            if set(result) != allowed or result['signCalls'] != 0 or result['rpcCalls'] != 0 or not result['capabilityDiscarded']:
+            allowed = {'format', 'status', 'loaderWallMs', 'kdfWallMs', 'decrypts', 'signCalls', 'rpcCalls', 'capabilityDiscarded', 'prepasswordValidated', 'loaderSha256'}
+            if (not isinstance(result, dict) or set(result) != allowed or result['signCalls'] != 0
+                    or result['rpcCalls'] != 0 or not result['capabilityDiscarded']
+                    or result['format'] != 'sc10-deployer-unlock-only-v2'
+                    or result['status'] != 'UNLOCK_ONLY_PASS_NOT_AUTHORITY' or result['decrypts'] != 1
+                    or not result['prepasswordValidated'] or result['loaderSha256'] != loader_sha):
                 raise ValueError('UNLOCK_ONLY_OUTPUT_REJECTED')
             result.update({'staticSelectionSavingSSeconds': selection, 'hiddenPromptMs': prompt_ms,
-                           'loaderWallIncludesHumanPasswordWait': True, 'notAuthorityOrTimingBound': True})
+                           'loaderWallIncludesHumanPasswordWait': True, 'notAuthorityOrTimingBound': True,
+                           'helperSha': installation['helperSha']})
             print(json.dumps(result))
         finally:
             signal.alarm(0)

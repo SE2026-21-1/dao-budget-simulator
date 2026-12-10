@@ -15,6 +15,7 @@ on:
       - 'scripts/sc10_unlock_only_worker.mjs'
       - 'scripts/sc10_unlock_only_benchmark.py'
       - 'tests/sc10-unlock-only-rehearsal.test.py'
+      - 'tests/sc10-unlock-only-worker.test.py'
       - 'tests/sc10-*latency*.test.mjs'
       - 'tests/sc10-independent-reads.test.mjs'
       - 'tests/sc10-address-observation-order.test.mjs'
@@ -74,5 +75,6 @@ jobs:
           python3 -I -B -W error::ResourceWarning handoff/sc10-funding-222/ttl720-controller.test.py
           node --check scripts/sc10_unlock_only_worker.mjs
           python3 -I -B tests/sc10-unlock-only-rehearsal.test.py
+          python3 -I -B tests/sc10-unlock-only-worker.test.py
           python3 -I -W error::ResourceWarning handoff/sc10-funding-222/dao-sc10-funding-222-human.test.py
           python3 -I -W error::ResourceWarning handoff/sc10-funding-222/installation.test.py

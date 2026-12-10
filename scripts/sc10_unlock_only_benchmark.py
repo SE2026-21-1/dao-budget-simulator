@@ -16,6 +16,31 @@ ROOT = BASE / 'helper-dd9fd14'
 WORKER = pathlib.Path(__file__).with_name('sc10_unlock_only_worker.mjs').resolve()
 STAGE = 'startup'
 
+CHILD_STAGES = {'sandbox_initialization', 'runtime_identity', 'public_context', 'loader_import',
+                'reviewed_loader_prepassword', 'kdf', 'capability_discard'}
+
+class ChildFailure(Exception):
+    def __init__(self, code, report, prompt_reached):
+        self.diagnostic = {'childExitCode': code, 'childStage': 'unavailable',
+                           'passwordPromptReached': prompt_reached}
+        if (isinstance(report, dict) and set(report) == {'format', 'status', 'stage'}
+                and report['format'] == 'sc10-unlock-only-failure-v1'
+                and report['status'] == 'UNLOCK_ONLY_FAIL_STOP_NO_SECRET_OUTPUT'
+                and isinstance(report['stage'], str) and report['stage'] in CHILD_STAGES):
+            self.diagnostic['childStage'] = report['stage']
+
+def read_child_report(log, code, prompt_reached):
+    # Never print raw child stderr/exception/path; only an allowlisted stage.
+    report = None
+    try:
+        if log.stat().st_size <= 65536:
+            report = json.loads(log.read_text())
+    except (OSError, ValueError):
+        pass
+    if code != 0:
+        raise ChildFailure(code, report, prompt_reached)
+    return report
+
 def load_controller():
     spec = importlib.util.spec_from_file_location('reviewed', ROOT / 'handoff/sc10-funding-222/dao-sc10-funding-222-controller.py')
     controller = importlib.util.module_from_spec(spec)
@@ -86,10 +111,7 @@ def unlock_only():
             log = pathlib.Path(directory) / 'result.log'
             code = c.broker([installation['nodeExecutable'], str(WORKER), str(config)], time.time() + 120,
                             str(log), executable=installation['nodeExecutable'], prompt=hidden)
-            if code != 0:
-                raise ValueError('UNLOCK_ONLY_CHILD_REFUSED')
-            # Worker emits only explicitly allowlisted aggregate timing fields, never secret/path/raw payload.
-            result = json.loads(log.read_text())
+            result = read_child_report(log, code, bool(prompt_ms))
             allowed = {'format', 'status', 'loaderWallMs', 'kdfWallMs', 'decrypts', 'signCalls', 'rpcCalls', 'capabilityDiscarded', 'helperSha'}
             if set(result) != allowed or result['signCalls'] != 0 or result['rpcCalls'] != 0 or not result['capabilityDiscarded']:
                 raise ValueError('UNLOCK_ONLY_OUTPUT_REJECTED')
@@ -107,6 +129,9 @@ if __name__ == '__main__':
             raise ValueError('LOCAL_TTY_AND_EXACT_MODE_REQUIRED')
         rehearsal() if sys.argv[1] == 'rehearsal' else unlock_only()
     except (Exception, KeyboardInterrupt) as error:
-        print(json.dumps({'status': 'SCOPED_TIMING_FAIL_STOP_NO_RETRY_NO_SECRET_OUTPUT',
-                          'stage': STAGE, 'errorClass': type(error).__name__}), file=sys.stderr)
+        report = {'status': 'SCOPED_TIMING_FAIL_STOP_NO_RETRY_NO_SECRET_OUTPUT',
+                  'stage': STAGE, 'errorClass': type(error).__name__}
+        if isinstance(error, ChildFailure):
+            report.update(error.diagnostic)
+        print(json.dumps(report), file=sys.stderr)
         raise SystemExit(1)

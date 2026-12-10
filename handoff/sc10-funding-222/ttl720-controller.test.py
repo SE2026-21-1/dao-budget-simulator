@@ -30,6 +30,20 @@ class CandidateDependencies(fixtures.FakeDependencies):
         return value
 
 class TTL720ControllerTests(unittest.TestCase):
+
+    def test_real_production_prepare_reads_candidate_policy_not_captured_480_class_default(self):
+        with tempfile.TemporaryDirectory() as root:
+            fixture = CandidateDependencies(pathlib.Path(root))
+            production = c.Production()
+            production.installation = fixture.installation
+            shown = []
+            with mock.patch.object(production, 'approve'), \
+                 mock.patch.object(production, 'public', return_value=fixture.setup), \
+                 mock.patch.object(production, 'show', side_effect=shown.append), \
+                 mock.patch.object(c, 'public_bytes', side_effect=lambda path: pathlib.Path(path).read_bytes()):
+                self.assertEqual(c.run('prepare', production), 0)
+            self.assertEqual(shown[-1]['status'], 'TIMING_REVIEW_REQUIRED_NOT_AUTHORITY')
+            self.assertEqual(shown[-1]['fullTimingAndHoldPolicy']['targetAuthorityTtlSeconds'], 720)
     def test_starts_0_to_5_separate_exact_decision_original_range_and_preparation(self):
         for prefix in range(6):
             with self.subTest(prefix=prefix), tempfile.TemporaryDirectory() as root:

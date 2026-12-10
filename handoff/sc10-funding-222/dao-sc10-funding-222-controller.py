@@ -63,6 +63,8 @@ def select_ttl720_candidate():
     INSTALLATION_FORMAT = 'sc10-funding-222-approved-installation-v4'
     TIMING_FORMAT = 'sc10-funding-222-timing-policy-v5'
     AUTHORITY_FORMAT = 'dao-budget-sc10-funding-segment-authority-v5'
+    Production.helper = HELPER
+    Production.policy_path = POLICY
 AUTHORITY_LIFETIMES = {'dao-budget-sc10-funding-segment-authority-v1': 300,
                        'dao-budget-sc10-funding-segment-authority-v2': 300,
                        'dao-budget-sc10-funding-segment-authority-v3': 480,

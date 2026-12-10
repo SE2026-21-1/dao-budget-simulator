@@ -1,0 +1,39 @@
+{
+  "format": "sc10-identity-mismatch-disposition-v1",
+  "consumedGrantExactHelper": "99739f12243143210deefba18d0bbe0d8f554a1a",
+  "failure": {
+    "status": "SCOPED_TIMING_FAIL_STOP_NO_RETRY_NO_SECRET_OUTPUT",
+    "stage": "unlock_only_child",
+    "errorClass": "ChildFailure",
+    "childExitCode": 1,
+    "childStage": "reviewed_loader_prepassword",
+    "passwordPromptReached": false,
+    "reasonCode": "KEYSTORE_ADDRESS_MISMATCH",
+    "loaderPhase": "KEYSTORE"
+  },
+  "retries": 0,
+  "currentExpectedPublicIdentity": {
+    "caseId": "sc10-new-20261205t083534z",
+    "accountsSha256": "9a4fa2624c20d2ff8213428e59a93020dd3ef26e2a1bfb87ace3401d2f2f24ac",
+    "expectedDeployer": "0xf5a9b7d880FF265F074377225e2Ba3457D599a63",
+    "helperSha": "66c249c9a6af7cc1b2c907fd47419e7b4f9d1d2c"
+  },
+  "historicalDeployer": "0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569",
+  "historicalPublicMapSha256": "edfcd6e5de9d3368fd5e07190b4f47639829656e329da4e03fe604df19a9c87d",
+  "actorOverlap": 0,
+  "failedFileActualAddressCaptured": false,
+  "wrongHistoricalSetIsIncompatible": true,
+  "inactiveDiagnosticFinalValidation": "PASS",
+  "inactive720DescriptorValidation": "PASS",
+  "inactive720PublicCoreCheck": "PUBLIC_SETUP_VALID_NOT_AUTHORITY",
+  "actual720ActiveDescriptorPresent": false,
+  "newSourceFinalChecks": {
+    "publicIdentityAndRehearsal": 7,
+    "realParentBrokerFd3PtyWorker": 11,
+    "negativeVariantsWithinOneMethod": 17,
+    "failures": 0
+  },
+  "realKdfMeasured": false,
+  "actualContinuity": "OWNER_HISTORY_UNKNOWN_HOLD",
+  "fundingAuthority": "NOT_GRANTED"
+}

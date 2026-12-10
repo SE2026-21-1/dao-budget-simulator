@@ -205,13 +205,23 @@ test('partial, unsigned, signed unknown and pending bootstrap tails cannot expor
   }
 });
 
-test('receipt identity, canonical membership, runtime, final role state and mid-audit reorg all refuse export', async t => {
+test('chain, deployment, receipt, canonical, runtime, role and late complete-receipt drift all refuse export', async t => {
   const parent = await directory(t);
-  for (const kind of ['receipt', 'membership', 'runtime', 'roles', 'reorg']) {
+  for (const kind of ['chain', 'genesis', 'receipt', 'creation', 'below-k2', 'membership', 'runtime', 'roles', 'reorg', 'late-fee', 'late-sender', 'late-destination']) {
     const c = await campaignFixture(), output = join(parent, kind), rpc = c.options.rpc, first = c.f.activeReceipts[0];
-    let canonicalReads = 0;
+    let canonicalReads = 0, stateObserved = false;
     c.options.rpc = async (method, params = []) => {
       const result = await rpc(method, params);
+      if (method === 'eth_call') stateObserved = true;
+      if (kind === 'chain' && method === 'eth_chainId') return '0x1';
+      if (kind === 'genesis' && method === 'eth_getBlockByNumber' && params[0] === '0x0') return { ...result, hash: id('wrong-genesis') };
+      if (kind === 'below-k2' && method === 'eth_blockNumber') return c.f.activeReceipts.at(-1).blockNumber;
+      if (kind === 'creation' && method === 'eth_getTransactionReceipt' && params[0] === first.transactionHash) return { ...result, contractAddress: accounts.outsider };
+      if (stateObserved && method === 'eth_getTransactionReceipt' && params[0] === first.transactionHash) {
+        if (kind === 'late-fee') return { ...result, effectiveGasPrice: '0x1' };
+        if (kind === 'late-sender') return { ...result, from: accounts.outsider };
+        if (kind === 'late-destination') return { ...result, to: accounts.outsider };
+      }
       if (kind === 'receipt' && method === 'eth_getTransactionReceipt' && params[0] === first.transactionHash) return { ...result, gasUsed: '0x10001' };
       if (kind === 'membership' && method === 'eth_getBlockByNumber' && params[0] === first.blockNumber) return { ...result, transactions: [id('wrong-member')] };
       if (kind === 'runtime' && method === 'eth_getCode' && params[0].toLowerCase() === c.profile.creates[0].address.toLowerCase()) return '0x6000';

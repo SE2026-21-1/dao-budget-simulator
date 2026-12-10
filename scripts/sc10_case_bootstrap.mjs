@@ -71,7 +71,8 @@ async function signedReceipt(rpc, operation, record, height, feeCapWei) {
   assert.equal(decoded.hash, transactionHash, 'Signed identity is not cryptographically linked');
   assert.equal(lower(decoded.from), lower(operation.from), 'Recovered signer differs');
   const receipt = await rpc('eth_getTransactionReceipt', [transactionHash]);
-  assert.deepEqual(receiptIdentity(receipt), receiptIdentity(record.receipt), 'Persisted receipt drift');
+  receiptIdentity(receipt);
+  assert.deepEqual(receipt, record.receipt, 'Persisted receipt drift');
   assert.equal(hash(receipt.transactionHash), transactionHash, 'Receipt transaction differs');
   assert.equal(hash(tx.blockHash), hash(receipt.blockHash), 'Transaction/receipt block differs');
   assert.equal(q(tx.blockNumber), q(receipt.blockNumber), 'Transaction/receipt height differs');
@@ -435,7 +436,7 @@ async function auditBootstrapPrefix({ context, journal, rpc, root, confirmedPref
     }
     if (confirmedPrefix >= 12) sourceAudits.push(await checkSepoliaRoles(rpc, manifest, { root, stage: 'final' }));
     // Reobserve every receipt and every scanned header, not merely the end anchor.
-    for (const receipt of receipts) assert.deepEqual(receiptIdentity(await rpc('eth_getTransactionReceipt', [receipt.transactionHash])), receiptIdentity(receipt), 'Receipt changed during prefix audit');
+    for (const receipt of receipts) assert.deepEqual(await rpc('eth_getTransactionReceipt', [receipt.transactionHash]), receipt, 'Receipt changed during prefix audit');
     for (const header of history.headers) assert.equal(hash((await rpc('eth_getBlockByNumber', [toQuantity(BigInt(header.number)), false])).hash), header.hash, 'Canonical history changed during audit');
     assert.deepEqual(await observeActors(), actorNonces, 'Actors changed during audit');
     assert.equal(hash((await rpc('eth_getBlockByNumber', [H, false])).hash), hash(anchor.hash), 'Confirmed anchor reorganized');

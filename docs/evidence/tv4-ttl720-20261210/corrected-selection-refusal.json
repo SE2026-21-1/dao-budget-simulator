@@ -1,0 +1,12 @@
+{
+  "operatorSaidMistakenInput": true,
+  "result": {
+    "status": "SCOPED_TIMING_FAIL_STOP_NO_RETRY_NO_SECRET_OUTPUT",
+    "stage": "real_local_selection_before_window",
+    "errorClass": "ValueError"
+  },
+  "realKdfMeasured": false,
+  "childStarted": false,
+  "retryRequiresRenewedScope": true,
+  "renewedByUserExplicitReopenRequest": true
+}

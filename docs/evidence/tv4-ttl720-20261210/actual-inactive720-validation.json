@@ -1,0 +1,25 @@
+{
+  "format": "sc10-ttl720-actual-inactive-validation-v1",
+  "helperSha": "c1ba3d10eaddc08d748b838fd765cbd5abe72106",
+  "root": "/home/ptdung/.local/share/dao-pr88-preparation/remaining-path-20261208-uid1000/helper-ttl720-c1ba3d1",
+  "descriptor": "/home/ptdung/.local/share/dao-pr88-preparation/remaining-path-20261208-uid1000/approved-installation.ttl720-c1ba3d1.unreviewed.candidate.json",
+  "descriptorSha256": "d98948d95a79ffc79238c66e221c2ab73ebe6ff0501d9f6d6b78e5a6fa39374b",
+  "descriptorValidation": "PASS",
+  "publicCheckExit": 0,
+  "setupStatus": "PUBLIC_SETUP_VALID_NOT_AUTHORITY",
+  "timingPolicy": "sc10-funding-222-timing-policy-v5",
+  "ttl": 720,
+  "profileSha256": "3acb97c5c39431e8f8049970a132ab930f19c583daeaa0915b42d9bc3eb907df",
+  "reviewed": false,
+  "activeInstallationVerified": false,
+  "active720Present": false,
+  "production480ActivePresent": false,
+  "authorityGranted": false,
+  "limits": [
+    "Unreviewed source candidate prepared and checked offline only",
+    "Own newly-created checkout inherited writable modes and was rejected; only own new checkout permissions corrected; final actual validator/public check passed",
+    "No activation or fresh packet",
+    "Preserved earlier inactive dd9 and3a preparations",
+    "Same locked dependency copy, no package install/build"
+  ]
+}

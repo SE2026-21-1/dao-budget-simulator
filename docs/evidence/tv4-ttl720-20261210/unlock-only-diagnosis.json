@@ -1,0 +1,50 @@
+{
+  "format": "sc10-unlock-only-diagnosis-v1",
+  "observedAt": "2026-12-10T04:21:52.870743+00:00",
+  "originalOperatorSession": [
+    {
+      "status": "SCOPED_TIMING_FAIL_STOP_NO_RETRY_NO_SECRET_OUTPUT",
+      "stage": "unlock_only_child",
+      "errorClass": "ValueError"
+    },
+    {
+      "status": "SYNTHETIC_HUMAN_REHEARSAL_NOT_AUTHORITY",
+      "staticSelectionSavingSSeconds": 7.883825389000776,
+      "exactSyntheticReviewSeconds": 27.62140541899862,
+      "realWalletAccess": false,
+      "rpcCalls": 0,
+      "signCalls": 0
+    }
+  ],
+  "originalFailureCause": "UNDETERMINED_AFTER_OLD_RUNNER_DISCARDED_CHILD_LOG; no real keystore read or retry in diagnosis",
+  "provenRunnerDefects": [
+    "sandbox initialization outside outer failure guard",
+    "parent replaced nonzero child result with generic ValueError and removed temporary child log"
+  ],
+  "syntheticOriginalWorkerReproduction": {
+    "exitCode": 0,
+    "passwordCallbacks": 1,
+    "result": {
+      "format": "sc10-deployer-unlock-only-v1",
+      "status": "UNLOCK_ONLY_PASS_NOT_AUTHORITY",
+      "loaderWallMs": 174.87199800000002,
+      "kdfWallMs": 151.601199,
+      "decrypts": 1,
+      "signCalls": 0,
+      "rpcCalls": 0,
+      "capabilityDiscarded": true,
+      "helperSha": "dd9fd14a23515a66446b67d84e70f1c97cc98b32"
+    }
+  },
+  "finalRegressions": {
+    "workerBrokerFd3Pty": 7,
+    "rehearsalPrivacy": 3,
+    "failures": 0,
+    "command": "SC10_TEST_NODE=<Node24.15.0> python3 -I -B -W error::ResourceWarning tests/sc10-unlock-only-worker.test.py -v; python3 -I -B tests/sc10-unlock-only-rehearsal.test.py"
+  },
+  "realWalletReadDuringDiagnosis": false,
+  "realUnlockRetried": false,
+  "realSignCalls": 0,
+  "realRpcCalls": 0,
+  "scope": "SC10 TIMING_ONLY"
+}

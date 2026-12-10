@@ -246,6 +246,7 @@ async function createMetadata(pool: Pool, manifest: LoadedManifest, chain: Chain
   const deploymentName = manifest.deploymentName ?? `be06-${createHash('sha256')
     .update(JSON.stringify(deploymentScope(config))).digest('hex').slice(0, 24)}`;
   const client: PoolClient = await pool.connect();
+  let discardClient = false;
   try {
     await client.query('BEGIN');
     const inserted = await client.query<{ deployment_id: string }>(`
@@ -269,10 +270,15 @@ async function createMetadata(pool: Pool, manifest: LoadedManifest, chain: Chain
     await client.query('COMMIT');
     return { deploymentId, deploymentName };
   } catch (error) {
-    await client.query('ROLLBACK');
+    try {
+      await client.query('ROLLBACK');
+    } catch {
+      // Preserve the registration failure, but never reuse an uncertain session.
+      discardClient = true;
+    }
     throw error;
   } finally {
-    client.release();
+    client.release(discardClient);
   }
 }
 

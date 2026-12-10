@@ -128,6 +128,30 @@ async function seedReference() {
     VALUES ($1,$2,$3,$4,$5,0,'2000-01-01T00:00:00Z')`,
   [refDeploymentId, H.toString(), blockHash(H), scope, inserted.rows[0].snapshot_revision]);
 }
+// Observe/inject through real sessions; no SQL result or transaction is simulated.
+function observedTarget(beforeQuery, afterQuery = async () => {}) {
+  return {
+    query: targetPool.query.bind(targetPool),
+    async connect() {
+      const client = await targetPool.connect();
+      return {
+        async query(sql, values) {
+          await beforeQuery(client, sql, values);
+          const result = await client.query(sql, values);
+          await afterQuery(client, sql, values);
+          return result;
+        },
+        release: client.release.bind(client),
+      };
+    },
+  };
+}
+
+function gate() {
+  let resolve;
+  const promise = new Promise((done) => { resolve = done; });
+  return { promise, resolve };
+}
 
 before(async () => {
   assert.equal(process.env.BE06_TEST_ISOLATED, '1', 'Use two newly created BE06 test databases only.');
@@ -148,6 +172,44 @@ after(async () => {
   await Promise.all([referencePool?.end(), targetPool?.end()]);
 });
 
+test('BE06 PostgreSQL aborts partial registration and deferred COMMIT failures without changing existing metadata', async () => {
+  const existing = (await referencePool.query(`SELECT row_to_json(d) AS metadata FROM deployments d ORDER BY deployment_id`)).rows;
+  const existingContracts = (await referencePool.query(`SELECT * FROM deployment_contracts ORDER BY deployment_id,contract_role`)).rows;
+  for (const at of ['deployment', ...manifest.config.contracts.map((contract) => contract.role), 'governance_token', 'COMMIT']) {
+    const failing = observedTarget(async () => {}, async (client, sql) => {
+      if (sql !== 'BEGIN') return;
+      // Install the fault in the same transaction, so its DDL rolls back too.
+      const condition = at === 'deployment' || at === 'COMMIT' ? 'TRUE' : `NEW.contract_role = '${at}'`;
+      await client.query(`CREATE FUNCTION be06_reject_metadata() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+          IF ${condition} THEN RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='injected metadata failure'; END IF;
+          RETURN NEW;
+        END $$`);
+      const trigger = at === 'COMMIT'
+        ? 'CREATE CONSTRAINT TRIGGER be06_reject AFTER INSERT ON deployments DEFERRABLE INITIALLY DEFERRED'
+        : `CREATE TRIGGER be06_reject BEFORE INSERT ON ${at === 'deployment' ? 'deployments' : 'deployment_contracts'}`;
+      await client.query(`${trigger} FOR EACH ROW EXECUTE FUNCTION be06_reject_metadata()`);
+    });
+    try {
+      await assert.rejects(rebuildDatabase({ manifest, atBlock: H.toString(), rpc, referencePool, targetPool: failing }),
+        (error) => error.code === '23514' && error.message === 'injected metadata failure', at);
+      const rows = await targetPool.query(`SELECT
+        (SELECT count(*)::int FROM deployments) AS deployments,
+        (SELECT count(*)::int FROM deployment_contracts) AS contracts,
+        (SELECT count(*)::int FROM indexed_blocks) AS blocks,
+        (SELECT count(*)::int FROM checkpoints) AS checkpoints`);
+      assert.deepEqual(rows.rows[0], { deployments: 0, contracts: 0, blocks: 0, checkpoints: 0 }, at);
+      assert.deepEqual((await referencePool.query(`SELECT row_to_json(d) AS metadata FROM deployments d ORDER BY deployment_id`)).rows,
+        existing, at);
+      assert.deepEqual((await referencePool.query(`SELECT * FROM deployment_contracts ORDER BY deployment_id,contract_role`)).rows,
+        existingContracts, at);
+    } finally {
+      // This target is explicitly disposable and asserted empty by the suite hook.
+      await targetPool.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public');
+    }
+  }
+});
+
 test('BE06 rebuilds a fresh DB exactly at H, exports/compares read-only, and rejects unsafe scopes', async () => {
   // K=2 is enforced before the first target write; a failed confirmation check leaves it empty.
   rpc.head = 11n;
@@ -163,7 +225,57 @@ test('BE06 rebuilds a fresh DB exactly at H, exports/compares read-only, and rej
   rpc.governanceToken = addresses.gov;
 
   rpc.head = 12n;
-  const built = await rebuildDatabase({ manifest, atBlock: H.toString(), rpc, referencePool, targetPool });
+  const paused = gate();
+  const resume = gate();
+  let registration;
+  let metadataPid;
+  const observed = observedTarget(async (client, sql, values) => {
+    if (sql.includes('INSERT INTO deployments')) {
+      registration = { sql, values };
+      metadataPid = (await client.query('SELECT pg_backend_pid() AS pid')).rows[0].pid;
+    }
+    if (sql.includes('INSERT INTO deployment_contracts') && values[2] === 'governance_token') {
+      paused.resolve();
+      await resume.promise;
+    }
+  });
+  const building = rebuildDatabase({ manifest, atBlock: H.toString(), rpc, referencePool, targetPool: observed });
+  // A failed build must release the observer instead of hanging the test.
+  building.catch((error) => { paused.resolve(error); });
+  const earlyFailure = await paused.promise;
+  if (earlyFailure) throw earlyFailure;
+  const writer = await targetPool.connect();
+  let built;
+  try {
+    const visible = await targetPool.query(`SELECT
+      (SELECT count(*)::int FROM deployments) AS deployments,
+      (SELECT count(*)::int FROM deployment_contracts) AS contracts`);
+    assert.deepEqual(visible.rows[0], { deployments: 0, contracts: 0 }, 'readers cannot see the pending deployment or four raw roles');
+    const writerPid = (await writer.query('SELECT pg_backend_pid() AS pid')).rows[0].pid;
+    await writer.query('BEGIN');
+    await writer.query("SET LOCAL statement_timeout = '5s'");
+    const competing = writer.query(registration.sql, registration.values).then(
+      () => ({ code: 'unexpected-success' }),
+      (error) => error,
+    );
+    // Wait for an observed PostgreSQL row/transaction lock, not a timing guess.
+    const deadline = Date.now() + 3_000;
+    let blockers = [];
+    do {
+      blockers = (await targetPool.query('SELECT pg_blocking_pids($1) AS pids', [writerPid])).rows[0].pids;
+    } while (!blockers.includes(metadataPid) && Date.now() < deadline);
+    assert.ok(blockers.includes(metadataPid), 'a competing registration waits for the uncommitted identity');
+    resume.resolve();
+    const conflict = await competing;
+    await writer.query('ROLLBACK');
+    assert.equal(conflict.code, '23505', 'the losing writer cannot replace or duplicate the committed metadata');
+    built = await building;
+  } finally {
+    resume.resolve();
+    await writer.query('ROLLBACK');
+    writer.release();
+    await building;
+  }
   assert.equal(built.rawCheckpoint.block, H.toString());
   assert.equal(built.rawCheckpoint.hash, blockHash(H));
   assert.equal(built.projection.context.asOfBlock, H.toString());
@@ -180,6 +292,8 @@ test('BE06 rebuilds a fresh DB exactly at H, exports/compares read-only, and rej
       deployment_block: manifest.governanceToken.deploymentBlock.toString(), abi_version: manifest.governanceToken.abiVersion },
   ].sort((a, b) => a.contract_role.localeCompare(b.contract_role)));
   assert.equal(built.scope.contracts.length, 4, 'serving GOV metadata is not a raw ingestion source');
+  assert.equal((await referencePool.query(`SELECT count(*)::int AS n FROM deployment_contracts WHERE deployment_id=$1`,
+    [refDeploymentId])).rows[0].n, 4, 'the historical four-role reference is not backfilled or rewritten');
   assert.equal((await targetPool.query('SELECT count(*)::int AS n FROM indexed_blocks WHERE block_number>10')).rows[0].n, 0);
 
   const reference = await exportNormalizedDatabase(referencePool, manifest.config, H.toString());
@@ -228,7 +342,13 @@ test('BE06 rebuilds a fresh DB exactly at H, exports/compares read-only, and rej
   await assert.rejects(rebuildDatabase({ manifest, atBlock: H.toString(), rpc,
     referencePool: targetPool, targetPool }), (error) => error.code === 'BE06_DATABASE_COLLISION');
   await targetPool.query('CREATE TABLE be06_nonempty_guard(id integer)');
+  const preserved = (await targetPool.query(`SELECT row_to_json(d) AS metadata FROM deployments d ORDER BY deployment_id`)).rows;
+  const preservedContracts = (await targetPool.query(`SELECT * FROM deployment_contracts ORDER BY deployment_id,contract_role`)).rows;
   await assert.rejects(rebuildDatabase({ manifest, atBlock: H.toString(), rpc, referencePool, targetPool }),
     (error) => error.code === 'BE06_TARGET_NOT_EMPTY');
   assert.equal((await targetPool.query("SELECT to_regclass('public.be06_nonempty_guard') IS NOT NULL AS kept")).rows[0].kept, true);
+  assert.deepEqual((await targetPool.query(`SELECT row_to_json(d) AS metadata FROM deployments d ORDER BY deployment_id`)).rows,
+    preserved, 'refusing an existing target must preserve its deployment metadata');
+  assert.deepEqual((await targetPool.query(`SELECT * FROM deployment_contracts ORDER BY deployment_id,contract_role`)).rows,
+    preservedContracts, 'refusing an existing target must not backfill or replace any role');
 });

@@ -166,8 +166,9 @@ class MetadataPool {
   deployments: unknown[][] = [];
   contracts: unknown[][] = [];
   rollbacks = 0;
+  releases: boolean[] = [];
   private migrated = false;
-  constructor(readonly database: string, readonly conflict?: Error) {}
+  constructor(readonly database: string, readonly failure?: { at: string; error: Error }, readonly rollbackFailure?: Error) {}
 
   async query(sql: string) {
     if (sql.includes('current_database()')) return { rows: [{ database: this.database, address: '127.0.0.1', port: 5432 }] };
@@ -183,19 +184,23 @@ class MetadataPool {
     let pending: { deployments: unknown[][]; contracts: unknown[][] } | undefined;
     return {
       query: async (sql: string, values: unknown[] = []) => {
+        if (sql === 'BEGIN' && this.failure?.at === 'BEGIN') throw this.failure.error;
         if (sql === 'BEGIN') pending = { deployments: [], contracts: [] };
         else if (sql === 'COMMIT') {
+          if (this.failure?.at === 'COMMIT') throw this.failure.error;
           this.deployments = pending!.deployments;
           this.contracts = pending!.contracts;
           pending = undefined;
         } else if (sql === 'ROLLBACK') {
           pending = undefined;
           this.rollbacks++;
+          if (this.rollbackFailure) throw this.rollbackFailure;
         } else if (sql.includes('INSERT INTO deployments')) {
+          if (this.failure?.at === 'deployment') throw this.failure.error;
           pending!.deployments.push(values);
           return { rows: [{ deployment_id: '42' }] };
         } else if (sql.includes('INSERT INTO deployment_contracts')) {
-          if (values[2] === 'governance_token' && this.conflict) throw this.conflict;
+          if (values[2] === this.failure?.at) throw this.failure.error;
           if (pending!.contracts.some((row) => row[2] === values[2] || row[3] === values[3])) {
             throw new Error('Duplicate contract role/address');
           }
@@ -203,7 +208,7 @@ class MetadataPool {
         } else throw new Error(`Unexpected client query: ${sql}`);
         return { rows: [] };
       },
-      release() {},
+      release: (discard = false) => { this.releases.push(discard); },
     };
   }
 }
@@ -231,16 +236,31 @@ test('BE06 commits exact five-role serving metadata without changing raw scope o
   assert.equal(loaded.config.deploymentId, '999', 'the source numeric id is not the generated target id or API name');
 });
 
-test('BE06 rolls back the deployment and all four raw-role rows if GOV registration conflicts', async () => {
-  const conflict = Object.assign(new Error('Conflicting governance token registration'), { code: '23505' });
-  const target = new MetadataPool('target', conflict);
+test('BE06 rolls back registration failures at every transaction boundary and role', async () => {
+  for (const at of ['BEGIN', 'deployment', 'budget_token', 'treasury', 'timelock', 'governor', 'governance_token', 'COMMIT']) {
+    const failure = Object.assign(new Error(`Registration failure at ${at}`), { code: '23505' });
+    const target = new MetadataPool('target', { at, error: failure });
+    await assert.rejects(rebuildDatabase({
+      manifest: parseBe06Manifest(manifest(), 'http://127.0.0.1:8545', '80'), atBlock: '80', rpc: metadataRpc(),
+      referencePool: new MetadataPool('reference') as unknown as Pool, targetPool: target as unknown as Pool,
+    }), (error: unknown) => error === failure);
+    assert.deepEqual(target.deployments, [], at);
+    assert.deepEqual(target.contracts, [], at);
+    assert.equal(target.rollbacks, 1, at);
+    assert.deepEqual(target.releases, [false], at);
+  }
+});
+
+test('BE06 preserves the registration error and discards a client when rollback fails', async () => {
+  const failure = new Error('GOV registration failed');
+  const target = new MetadataPool('target', { at: 'governance_token', error: failure }, new Error('Connection lost during rollback'));
   await assert.rejects(rebuildDatabase({
     manifest: parseBe06Manifest(manifest(), 'http://127.0.0.1:8545', '80'), atBlock: '80', rpc: metadataRpc(),
     referencePool: new MetadataPool('reference') as unknown as Pool, targetPool: target as unknown as Pool,
-  }), (error: unknown) => error === conflict);
+  }), (error: unknown) => error === failure);
   assert.deepEqual(target.deployments, []);
   assert.deepEqual(target.contracts, []);
-  assert.equal(target.rollbacks, 1);
+  assert.deepEqual(target.releases, [true]);
 });
 
 test('BE06 refuses unverified GOV linkage before registering any target metadata', async () => {

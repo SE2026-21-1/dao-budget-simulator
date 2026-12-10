@@ -200,7 +200,7 @@ class MetadataPool {
           pending!.deployments.push(values);
           return { rows: [{ deployment_id: '42' }] };
         } else if (sql.includes('INSERT INTO deployment_contracts')) {
-          if (values[2] === this.failure?.at) throw this.failure.error;
+          if (this.failure && values[2] === this.failure.at) throw this.failure.error;
           if (pending!.contracts.some((row) => row[2] === values[2] || row[3] === values[3])) {
             throw new Error('Duplicate contract role/address');
           }

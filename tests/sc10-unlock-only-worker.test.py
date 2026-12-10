@@ -235,9 +235,25 @@ if(blocked!==3)throw Error('SANDBOX_DENIAL_FAILED');console.log(JSON.stringify(r
         program += "const options=" + json.dumps(options) + ";options.configPath=process.argv[2];"
         program += "try{console.log(JSON.stringify(await benchmarkUnlockOnly(options)));}catch(error){const f=error instanceof UnlockOnlyFailure?error:new UnlockOnlyFailure('runtime_identity');console.error(JSON.stringify({format:'sc10-unlock-only-failure-v2',status:'UNLOCK_ONLY_FAIL_STOP_NO_SECRET_OUTPUT',stage:f.stage,reasonCode:f.reasonCode,loaderPhase:f.loaderPhase}));process.exitCode=1;}"
         (scripts / 'sc10_unlock_only_worker.mjs').write_text(program)
+        profile_path = installed / 'docs/evidence/pr88-readiness-preparation/profile-candidate.json'
+        profile_path.parent.mkdir(parents=True, mode=0o700)
+        profile_path.write_bytes((self.directory / 'profile.json').read_bytes())
+        public = self.directory / 'public'; setup = public / 'funding-222-public-setup-20261206'
+        setup.mkdir(parents=True, mode=0o700)
+        accounts = json.loads((self.directory / 'accounts.json').read_text())
+        accounts.update({'signerOwner': 'dung0611', 'approvedSourceCommit': config['deploymentSource'], 'chainId': '11155111'})
+        # Keep the complete public map hash bound in every synthetic context.
+        import hashlib
+        accounts_raw = json.dumps(accounts).encode()
+        map_hash = hashlib.sha256(accounts_raw).hexdigest()
+        (self.directory / 'accounts.json').write_bytes(accounts_raw)
+        (setup / 'accounts.json').write_bytes(accounts_raw)
+        profile = json.loads(profile_path.read_text()); profile['accountsSha256'] = map_hash
+        profile_path.write_text(json.dumps(profile)); (self.directory / 'profile.json').write_bytes(profile_path.read_bytes())
+        config['accountsSha256'] = map_hash
         descriptor = self.directory / 'diagnostic.json'
         descriptor.write_text(json.dumps({'root': str(installed)})); descriptor.chmod(0o600)
-        installation = {'root': str(installed), 'helperSha': '9' * 40, 'nodeExecutable': self.node}
+        installation = {'root': str(installed), 'publicRoot': str(public), 'helperSha': '9' * 40, 'nodeExecutable': self.node}
         validations = []; pids = []
         def approved(**kwargs):
             validations.append(kwargs); return installation
@@ -254,7 +270,8 @@ if(blocked!==3)throw Error('SANDBOX_DENIAL_FAILED');console.log(JSON.stringify(r
                     if select.select([master], [], [], .05)[0]: observed.extend(os.read(master, 4096))
                 os.write(master, PASSWORD.encode() + b'\n')
             except BaseException as error: errors.append(type(error).__name__)
-        proxy = types.SimpleNamespace(public_json=c.public_json, approved_installation=approved,
+        proxy = types.SimpleNamespace(public_json=c.public_json, public_bytes=c.public_bytes, strict_json=c.strict_json,
+          approved_installation=approved, PROFILE=hashlib.sha256(profile_path.read_bytes()).hexdigest(),
           CASE=config['caseId'], SOURCE=config['deploymentSource'], MAP=config['accountsSha256'],
           durable_new=c.durable_new, encoded=c.encoded, broker=broker,
           hidden_prompt=lambda alive, timeout: c.hidden_prompt(alive, timeout=min(timeout, 2), tty_fd=slave))
@@ -263,7 +280,7 @@ if(blocked!==3)throw Error('SANDBOX_DENIAL_FAILED');console.log(JSON.stringify(r
             with mock.patch.object(parent, 'BASE', self.directory), \
                  mock.patch.object(parent, 'DIAGNOSTIC_DESCRIPTOR', descriptor), \
                  mock.patch.object(parent, 'load_controller', return_value=proxy), \
-                 mock.patch('builtins.input', side_effect=[str(self.directory / 'wallet.json'), 'UNLOCK ONLY']), \
+                 mock.patch('builtins.input', side_effect=['UNLOCK ONLY ' + accounts['accounts']['deployer'], str(self.directory / 'wallet.json')]), \
                  contextlib.redirect_stdout(output):
                 parent.unlock_only()
             thread.join(5); self.assertFalse(thread.is_alive()); self.assertEqual(errors, [])

@@ -1,10 +1,10 @@
 # Detailed prepassword diagnosis — no real-wallet retry before gates
 
-Latest preserved real failure: childexit1, childStagereviewed_loader_prepassword, passwordPromptReachedfalse. This rules out a successful password read/KDF attempt; it does NOT identify a particular file/schema guard. The original reviewed loader caught all preconditions and returned CASE_SIGNER_LOAD_FAILED without safe reason detail. No real keystore was read/stat'ed/unlocked during this diagnosis. Both real failure records remain failed; no reinterpretation as timeout or wrong password.
+Historical coarse failure: childexit1, childStagereviewed_loader_prepassword, passwordPromptReachedfalse. The original reviewed loader collapsed all preconditions into CASE_SIGNER_LOAD_FAILED. The subsequently separately authorized, single exact99739f1 diagnostic attempt failed with **KEYSTORE_ADDRESS_MISMATCH / phaseKEYSTORE**, before password/KDF; permission is consumed, no retry. Its sanitized failure is preserved, not reclassified as a successful KDF or password failure. No real keystore was inspected again during this public-provenance investigation.
 
 ## Actual execution path
 
-1. Local TTY benchmark parent validates external exact helper/Node/source pin; operator selects path before window and confirms UNLOCK ONLY.
+1. Local TTY benchmark parent validates external exact helper/Node/source pin; verifies public map/profile hashes and case/owner/source/chain bindings, displays exact NEW case/map/expected deployer, and requires `UNLOCK ONLY <expectedDeployer>` before collecting a local path. This replaces ambiguous UNLOCK ONLY; it adds no in-authority interaction.
 2. Parent creates only a new temporary owner-held0700directory/config0600 with one deployer binding; never passes password in argv/env/file.
 3. Reviewed Python broker opens O_EXCL0600log and anonymouspipe, forks, redirects stdin to/dev/null and stdout/stderr to bounded private log, duplicates ONLY readpipe toFD3, closes other inheritedFDs and execs pinnedNode with cleared environment. Child cwd is inherited but all private/source paths are absolute; no cwd-derived private search.
 4. Worker performs JS network/sign capability denial inside its outer error guard; checks Node24.15, imports exact installed dependencies and verifies public map SHA before touching signer inputs.
@@ -62,12 +62,28 @@ Retain candidate720/profileV3/authorityV5/timingpolicyV5,120s nextsign/30s dispa
 
 Incomingreceiptgap closed by twoSUCCESS/canonicalK2. Owner affirms exclusive-use but says historicalattemptsUNKNOWN; retained continuityHOLD remains, no prefix0/first-use inference. No active funding installation, packet, funding/sign/broadcast/deploy/bootstrap.
 
+## Address mismatch: public provenance and remediation
+
+| Binding | Historical normalized20261203 | Current NEW case20261205 |
+|---|---|---|
+|Deployer|0xaC2E20c1157d4b31DCDF368405A81Ae98B27F569|0xf5a9b7d880FF265F074377225e2Ba3457D599a63|
+|Public map rawSHA256|edfcd6e5de9d3368fd5e07190b4f47639829656e329da4e03fe604df19a9c87d|9a4fa2624c20d2ff8213428e59a93020dd3ef26e2a1bfb87ace3401d2f2f24ac|
+
+Public sources: `/home/ptdung/dao-sepolia-public-20261203/accounts.json`, `/home/ptdung/dao-sepolia-new-public-sc10-new-20261205t083534z/accounts.json`, new case `case-status.json`, and normalizerc2735ea `docs/examples/sepolia-normalization.expected.json`. The normalizer's historical example has exactly the historical9role addresses; normalized copies preserve private-key/address identity and cannot turn that set into NEW case actors. Sourcee17/owner/chain are equal but all9actors are disjoint. New case status explicitly binds both map hashes and disjointness, normalizerc2735ea/toolkit01fe9d0, offlinecompatibilityPASS and backup provenance; historical flags are snapshots, not fresh authority.
+
+Both current480and720profiles and all funding-row senders agree with NEWdeployer `0xf5a9b7d880FF265F074377225e2Ba3457D599a63`; actual worker reads the exact hash-bound NEW publicsetup map, not the old template or caller cwd. Thus selecting historical normalized20261203 is a wrong-set selection, correctly rejected before password. The failed file's actual metadata address is deliberately NOT captured; no claim is made to have independently opened/identified its contents. Evidence proves mismatch with expected NEWdeployer, and proves historical set is incompatible; the operator-selected file's membership is not inferred solely from its directory name.
+
+Workflow defect corrected: the runner previously asked only for “deployer keystore” without displaying its fixed case/map/address. It now presents hash-verified public identity and contextual exact confirmation BEFORE wallet selection, checks public bindings before any private path/prompt/child, and retains fresh child identity/KDF checks. Existing signer address validation and all safety guards are unchanged. A wrong historical confirmation fails before selection, durable privateconfig or broker; public-map/profile tamper and wrongcase/map/owner fail closed. No template/map/keystore rewrite, key regeneration, renormalization, recovery waiver or retargeting of the current case is performed. Correct action is locate/select the already-prepared NEWcase deployer through owner custody records; if unavailable, custody/recovery remainsHOLD under a separately scoped procedure.
+
+After remediation, any NEW realKDF attempt still needs a fresh exact-helper scoped grant; the consumed99739f1authorization is not reused. Historical failed attempts are not KDF measurements.
+
+
 ## New authorization only after implementation gates
 
 After exactHEADCI and synthetic gates, request at mostONE renewed unlock-only authorization on the named diagnostic loader/runner. Do not reuse earlier permissions. Newcommand remains:
 
 ```sh
-cd /home/ptdung/solidity-projects/dao-sc10-timing
+cd /home/ptdung/.local/share/dao-pr88-preparation/remaining-path-20261208-uid1000/helper-unlock-diagnostic-<exact-new-head-short>
 python3 -I -B scripts/sc10_unlock_only_benchmark.py unlock-only
 ```
 

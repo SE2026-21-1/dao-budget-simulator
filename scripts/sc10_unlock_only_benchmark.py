@@ -80,6 +80,25 @@ def rehearsal():
     print(json.dumps({'status': 'SYNTHETIC_HUMAN_REHEARSAL_NOT_AUTHORITY', 'staticSelectionSavingSSeconds': selection,
                       'exactSyntheticReviewSeconds': elapsed, 'realWalletAccess': False, 'rpcCalls': 0, 'signCalls': 0}))
 
+def public_identity(c, installation):
+    # Public bytes only, before any operator path or password. The worker still
+    # independently validates this exact map/profile and the selected keystore.
+    profile_raw = c.public_bytes(str(pathlib.Path(installation['root']) / 'docs/evidence/pr88-readiness-preparation/profile-candidate.json'))
+    accounts_raw = c.public_bytes(installation['publicRoot'] + '/funding-222-public-setup-20261206/accounts.json')
+    if hashlib.sha256(profile_raw).hexdigest() != c.PROFILE or hashlib.sha256(accounts_raw).hexdigest() != c.MAP:
+        raise ValueError('PUBLIC_IDENTITY_HASH')
+    profile, accounts = c.strict_json(profile_raw), c.strict_json(accounts_raw)
+    if (profile['caseId'] != c.CASE or profile['accountsSha256'] != c.MAP
+            or profile['owner'] != accounts['signerOwner']
+            or accounts['approvedSourceCommit'] != c.SOURCE or accounts['chainId'] != '11155111'):
+        raise ValueError('PUBLIC_IDENTITY_BINDING')
+    address = accounts['accounts']['deployer']
+    if not isinstance(address, str) or len(address) != 42 or not address.startswith('0x'):
+        raise ValueError('PUBLIC_IDENTITY_ADDRESS')
+    int(address[2:], 16)
+    return {'caseId': c.CASE, 'accountsSha256': c.MAP, 'expectedDeployer': address,
+            'helperSha': installation['helperSha']}
+
 def unlock_only():
     global STAGE
     STAGE = 'diagnostic_installation_validation'
@@ -88,15 +107,20 @@ def unlock_only():
     installation = c.approved_installation(descriptor_path=str(DIAGNOSTIC_DESCRIPTOR), root=external['root'])
     worker = pathlib.Path(installation['root']) / 'scripts/sc10_unlock_only_worker.mjs'
     loader_sha = hashlib.sha256((pathlib.Path(installation['root']) / 'scripts/sc10_case_signers.mjs').read_bytes()).hexdigest()
+    STAGE = 'public_case_identity_confirmation'
+    identity = public_identity(c, installation)
+    print('PUBLIC CASE IDENTITY (not wallet access or authority): ' + json.dumps(identity), flush=True)
+    print('Select only the existing keystore belonging to this exact NEW case/map/deployer. Historical normalized20261203 is a different wallet set; normalization preserves key identity. Do not recreate keys, edit addresses, or substitute a historical map.', flush=True)
+    confirmation = 'UNLOCK ONLY ' + identity['expectedDeployer']
+    if input('Type ' + confirmation + ' to confirm this public deployer identity: ') != confirmation:
+        raise ValueError('PUBLIC_IDENTITY_DECLINED')
     STAGE = 'real_local_selection_before_window'
     start = time.monotonic()
-    path = input('LOCAL ONLY deployer keystore absolute path (never paste password here): ')
+    path = input('LOCAL ONLY keystore for the confirmed NEW-case deployer (absolute path; never paste password here): ')
     selection = time.monotonic() - start
     if not os.path.isabs(path) or os.path.normpath(path) != path:
         raise ValueError('PATH_NOT_CANONICAL')
     print('UNLOCK ONLY: no signing/broadcast/network. One password attempt,20s prompt. Child max120s. Signer discarded by child exit.', flush=True)
-    if input('Type UNLOCK ONLY to proceed: ') != 'UNLOCK ONLY':
-        raise ValueError('DECLINED')
     c.approved_installation(descriptor_path=str(DIAGNOSTIC_DESCRIPTOR), root=external['root'])
     STAGE = 'unlock_only_child'
     with tempfile.TemporaryDirectory(prefix='sc10-unlock-only-', dir=BASE) as directory:
@@ -128,7 +152,7 @@ def unlock_only():
                 raise ValueError('UNLOCK_ONLY_OUTPUT_REJECTED')
             result.update({'staticSelectionSavingSSeconds': selection, 'hiddenPromptMs': prompt_ms,
                            'loaderWallIncludesHumanPasswordWait': True, 'notAuthorityOrTimingBound': True,
-                           'helperSha': installation['helperSha']})
+                           **identity})
             print(json.dumps(result))
         finally:
             signal.alarm(0)

@@ -42,7 +42,7 @@ Seconds, using the existing source-derived actual-engine fake traces. Includes40
 |2→4|467.666|545.250|12.334|−65.250|252.334|174.750|
 |3→4|430.000|445.731|50.000|34.269|290.000|274.269|
 |4→6|513.649|610.657|−33.649|−130.657|206.351|109.343|
-|5→6|435.154|478.616|44.846|1.384|284.846|241.384|
+|5→6|435.154|471.970|44.846|8.030|284.846|248.030|
 
 Mean267.3447759302325ms and p95wave380.276402ms are heterogeneous observations, not enforceable wave bounds. Operational slack additionally subtracts U and accounts for HUMAN/KDF/RPC/inclusion deviations from retained assumptions. Static selection savings are not double-counted against an aggregate30s assumption without component allocation. The raw selected187.657ms budget still enforces original first-sign254.475/269.112/284.500s for even starts; it is not repinned to a latency percentile. Longer720does not change those requirements.
 

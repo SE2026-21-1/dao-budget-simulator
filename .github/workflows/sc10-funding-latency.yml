@@ -7,6 +7,8 @@ on:
       - 'scripts/sc10_independent_reads.mjs'
       - 'scripts/sc10_measure_funding_latency.mjs'
       - 'scripts/sc10_measure_fake_overhead.mjs'
+      - 'scripts/sc10_timing_candidates.mjs'
+      - 'tests/sc10-timing-candidates.test.mjs'
       - 'scripts/sc10_case_execution.mjs'
       - 'scripts/sc10_funding_budget.mjs'
       - 'scripts/receipt.mjs'
@@ -74,6 +76,7 @@ jobs:
           node --test tests/sc10-readiness-profile.test.mjs tests/sc10-readiness-bindings.test.mjs
           node --test tests/indexer/be04-live-receipt.test.mjs
           node --test tests/sc10-authority-ttl720.test.mjs tests/sc10-ttl720-producer.test.mjs
+          node --test tests/sc10-timing-candidates.test.mjs
           python3 -I -B -W error::ResourceWarning handoff/sc10-funding-222/ttl720-controller.test.py
           node --check scripts/sc10_unlock_only_worker.mjs
           python3 -I -B tests/sc10-unlock-only-rehearsal.test.py

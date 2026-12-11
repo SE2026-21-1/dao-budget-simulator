@@ -1,0 +1,47 @@
+{
+  "format": "tv4-public-browser-readonly-observation-v1",
+  "observedAround": "2026-12-11T15:07:31.123Z",
+  "browser": "audit-owned shared headless Chromium; 1365x768 CSS viewport; no attached user tab",
+  "actions": ["navigate", "observe DOM", "read visible text", "full-page screenshot", "close audit tab"],
+  "notPerformed": ["wallet connection", "form input", "button activation", "signing", "broadcast", "deployment", "CD or DNS changes"],
+  "apex": {
+    "url": "https://dao-budget-simulator.xyz/",
+    "title": "DAO Budget Simulator",
+    "modeObserved": "API reader labeled DAO Anvil Demo, not fixture and not Sepolia live",
+    "api": "Degraded",
+    "database": "up",
+    "indexer": "lagging",
+    "publication": "ready",
+    "wallet": "not detected/disconnected",
+    "network": "not checked",
+    "snapshotHeight": "19",
+    "snapshotHash": "0x25aaef1a0a1f9811aeb0bef2a6f9fb211214b515d0c676545628a4cfd7d43585",
+    "revision": "f6a85b70-b30d-4b15-9432-f7a364b71915",
+    "treasuryBud": "10000",
+    "stalenessSecondsDisplayed": "968228",
+    "fundButtonObserved": "disabled with no wallet",
+    "screenshot": "public-apex-readonly.webp",
+    "screenshotSha256": "377d54eac485cefda041004878d813557a3fdb092a4eaf235342a06af3bc191c"
+  },
+  "openstackPreview": {
+    "url": "https://fe-preview.dao-budget-simulator.xyz/",
+    "title": "DAO Budget Simulator",
+    "modeObserved": "explicit fixture; UI states simulated-data transactions locked",
+    "chainId": "31337",
+    "deploymentId": "synthetic-local-v1",
+    "snapshotHeight": "9000",
+    "snapshotHash": "0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7",
+    "revision": "fixture-v2",
+    "api": "not configured",
+    "wallet": "not connected",
+    "screenshot": "public-openstack-preview-readonly.webp",
+    "screenshotSha256": "2408faebe59e7fc589675811b265a2c1b48c72cd7d614ecabd70b3d0f3816a6b"
+  },
+  "limitations": [
+    "Separate sequential page observations, not an atomic release attestation.",
+    "Apex API mode must not be mislabeled as the distinct OpenStack preview fixture.",
+    "No wallet/network/signing or connected-wallet transaction guards exercised.",
+    "Visual observation by assistant is not TV3/operator acceptance.",
+    "Neither page proves actual Sepolia deployment or live readiness."
+  ]
+}

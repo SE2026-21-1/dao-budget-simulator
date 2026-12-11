@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { common, commonFlags, flags, verifyHelper, readPublic, outputNew, readonlyRpc, executionRpc } from './sc10_case_cli.mjs';
+import { common, commonFlags, flags, verifyHelper, readPublic, outputNew, readonlyRpc, executionRpc, executionDeadlineRpc } from './sc10_case_cli.mjs';
 import { SOURCE, CaseError } from './sc10_case_profile.mjs';
 import { createFundingContinuationStore } from './sc10_case_journal.mjs';
 import { executeFundingSegment, executeFundingSharedDeadlineSegment, reconcileFundingCampaign, copyFundingCampaignEvidenceBytes } from './sc10_case_execution.mjs';
@@ -47,7 +47,8 @@ export async function main(argv) {
     }
     const execute = command === 'execute-deadline-segment' ? executeFundingSharedDeadlineSegment : executeFundingSegment;
     const result = await execute({ ...options, authorityBytes, approvedAuthoritySha256: a['--approve-authority-sha256'],
-      rpc: executionRpc(), loadSigner: context => loadCaseSigner({ context, stage: 'FUNDING', configPath: a['--signer-config'] }) });
+      rpc: command === 'execute-deadline-segment' ? executionDeadlineRpc() : executionRpc(),
+      loadSigner: context => loadCaseSigner({ context, stage: 'FUNDING', configPath: a['--signer-config'] }) });
     console.log(JSON.stringify({ status: result.status, confirmedPrefix: result.confirmedPrefix,
       recovery: 'Preserve all claims, attempts, journals and seals. Reconcile first; only an explicit NEW exact grant can claim a verified untouched suffix. No automatic successor or bootstrap authority.' }));
     return 0;

@@ -12,6 +12,7 @@ import {auditCaseBootstrapPrefix} from './sc10_case_bootstrap.mjs';
 import {loadCaseSigner,readCasePrivateFile} from './sc10_case_signers.mjs';
 import {parsePublicJson} from './sepolia_public_json.mjs';
 import {createRpc,loadProject} from './governance_local.mjs';
+import {createSharedDeadlineTransport} from './sc10_execution_transport.mjs';
 const helperRoot=fileURLToPath(new URL('../',import.meta.url));
 const reviewed=['governance_sepolia.mjs','governance_local.mjs','governance_operations.mjs','receipt.mjs','deploy_sepolia.mjs','check_roles_sepolia.mjs','preflight_sepolia.mjs','sepolia_cli.mjs','check_sepolia_readonly.mjs','smoke_lifecycle.mjs'];
 const readMethods=new Set(['eth_chainId','eth_blockNumber','eth_getBlockByNumber','eth_getBlockByHash','eth_getTransactionByHash','eth_getTransactionReceipt','eth_getBalance','eth_getTransactionCount','eth_getCode','eth_getStorageAt','eth_getLogs','eth_call']);
@@ -40,7 +41,8 @@ function flags(argv,required,optional=[]){const out={};assert.equal(argv.length%
 async function common(args){const profileBytes=await readPublic(args['--profile']),accountsBytes=await readPublic(args['--accounts']);const input={profileBytes,accountsBytes,approvedProfileSha256:args['--approve-profile-sha256'],approvedAccountsSha256:args['--approve-accounts-sha256']};const context=validateCaseProfile(input);await verifySource(context,args['--source-root']);return {input,context};}
 const commonFlags=['--profile','--accounts','--approve-profile-sha256','--approve-accounts-sha256','--source-root'];
 function readonlyRpc(){const transport=createRpc(ENDPOINT);return(method,params=[])=>{if(!readMethods.has(method))throw new CaseError('READ_ONLY_METHOD_DENIED');return transport(method,params);};}
-function executionRpc(){const transport=createRpc(ENDPOINT);return(method,params=[],options)=>{if(!readMethods.has(method)&&!['eth_gasPrice','eth_estimateGas','eth_sendRawTransaction'].includes(method))throw new CaseError('EXECUTION_METHOD_DENIED');return transport(method,params,options);};}
+function executionRpc(){const transport=createRpc(ENDPOINT);return(method,params=[])=>{if(!readMethods.has(method)&&!['eth_gasPrice','eth_estimateGas','eth_sendRawTransaction'].includes(method))throw new CaseError('EXECUTION_METHOD_DENIED');return transport(method,params);};}
+function executionDeadlineRpc(){const transport=createSharedDeadlineTransport(ENDPOINT);return(method,params=[],options)=>{if(!readMethods.has(method)&&!['eth_gasPrice','eth_estimateGas','eth_sendRawTransaction'].includes(method))throw new CaseError('EXECUTION_METHOD_DENIED');return transport(method,params,options);};}
 function publicJournal(bytes){
  const j=parsePublicJson(bytes);
  if(j.format==='dao-budget-sc10-funding-campaign-evidence-v1')return copyFundingCampaignEvidenceBytes(bytes);
@@ -84,5 +86,5 @@ export async function main(argv){
  }catch(error){console.error(JSON.stringify({status:'FAIL_STOP',error:error instanceof CaseError?error.code:'CASE_CLI_FAILED',failureEvidence:error instanceof CaseError?error.failureEvidence??null:null,recovery:'Preserve attempts, journals and identities. No resend, rerun, guard reset or automatic resume.'}));return 1;}
 }
 // Shared boundary helpers; continuation commands retain the same source/private/RPC gates.
-export { common, commonFlags, flags, verifyHelper, readPublic, outputNew, readonlyRpc, executionRpc };
+export { common, commonFlags, flags, verifyHelper, readPublic, outputNew, readonlyRpc, executionRpc, executionDeadlineRpc };
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))process.exitCode=await main(process.argv.slice(2));

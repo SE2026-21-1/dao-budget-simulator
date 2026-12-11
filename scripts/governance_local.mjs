@@ -38,13 +38,12 @@ export function createRpc(url) {
   assert.ok(['http:', 'https:'].includes(parsed.protocol), 'RPC must use HTTP(S)');
   assert.ok(!parsed.username && !parsed.password, 'RPC URL must not contain credentials');
   let nextId = 0;
-  return async (method, params = [], { signal } = {}) => {
+  return async (method, params = []) => {
     const requestId = ++nextId;
     const response = await fetch(parsed, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, redirect: 'error',
       body: JSON.stringify({ jsonrpc: '2.0', id: requestId, method, params }),
-      signal: signal === undefined ? AbortSignal.timeout(15000)
-        : AbortSignal.any([AbortSignal.timeout(15000), signal]),
+      signal: AbortSignal.timeout(15000),
     });
     assert.ok(response.ok, `${method}: HTTP ${response.status}`);
     const payload = await response.json();

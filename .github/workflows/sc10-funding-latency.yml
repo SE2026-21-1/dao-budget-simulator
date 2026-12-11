@@ -13,7 +13,7 @@ on:
       - 'scripts/sc10_execution_deadline.mjs'
       - 'scripts/sc10_funding_continuation_cli.mjs'
       - 'scripts/sc10_case_cli.mjs'
-      - 'scripts/governance_local.mjs'
+      - 'scripts/sc10_execution_transport.mjs'
       - 'tests/sc10-shared-deadline.test.mjs'
       - 'tests/sc10-deadline-transport.test.mjs'
       - 'scripts/sc10_funding_budget.mjs'

@@ -275,7 +275,7 @@ test('candidate standalone recovery and retained history revalidate raw policy a
     if (defect === 'budget') authority.remainingPathBudget.rpcWaveMicroseconds--;
     if (defect === 'stale-raw') authority.sessionId = 'changed-without-raw-approval';
     if (defect === 'unknown-format') {
-      authority.format = 'dao-budget-sc10-funding-segment-authority-v6';
+      authority.format = 'dao-budget-sc10-funding-segment-authority-v999';
       delete authority.deadlineAdmission; delete authority.remainingPathBudget;
     }
     journal.authorityRaw = encode(authority).toString();

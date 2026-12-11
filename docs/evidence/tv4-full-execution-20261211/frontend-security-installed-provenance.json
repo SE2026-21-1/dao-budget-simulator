@@ -1,0 +1,305 @@
+{
+  "format": "tv4-frontend-security-installed-provenance-v1",
+  "scope": "Main delegated current read-only code/unit/Nginx hashes, public policy/state tuple, token existence metadata only; no credential content",
+  "referenceProvenance": {
+    "reviewedPR": 91,
+    "reviewedHead": "c012aa91567ce818c7689bbfe6f5b958310517ea",
+    "reviewedHashes": "CDAndNormalizer independently supplied exact c012 hashes; agent hash also recorded in docs/evidence/tv4-continuation-20261209/current-readiness.md",
+    "documentedPaths": "dao-frontend-cd/deploy/frontend/README.md and CDAndNormalizer PR91 path evidence"
+  },
+  "sshRetrieval": {
+    "startedAt": "2026-12-11T14:41:04.003749+00:00",
+    "finishedAt": "2026-12-11T14:41:06.089397+00:00",
+    "exitCode": 0,
+    "stderr": "",
+    "route": "ubuntu@192.168.248.232",
+    "options": [
+      "BatchMode=yes",
+      "ConnectTimeout=5",
+      "StrictHostKeyChecking=yes"
+    ]
+  },
+  "observed": {
+    "observedAtGuest": "2026-12-11T14:41:07.154573+00:00",
+    "files": {
+      "/opt/dao-frontend-cd/agent.py": {
+        "exists": true,
+        "mode": "0o755",
+        "uid": 0,
+        "gid": 0,
+        "size": 34475,
+        "mtimeNs": 1796799866658257810,
+        "isRegular": true,
+        "isSymlink": false,
+        "sha256": "6efdecdbfed325b0718e0b1d51798dd8df91a106c7da064efc1a982406a4822b"
+      },
+      "/etc/systemd/system/dao-frontend-cd.service": {
+        "exists": true,
+        "mode": "0o644",
+        "uid": 0,
+        "gid": 0,
+        "size": 883,
+        "mtimeNs": 1796799866662256269,
+        "isRegular": true,
+        "isSymlink": false,
+        "sha256": "183973d63249c0efa924d6bb85f58b60b10a73ce718db55c0ec78a4889d316cc"
+      },
+      "/etc/systemd/system/dao-frontend-cd.timer": {
+        "exists": true,
+        "mode": "0o644",
+        "uid": 0,
+        "gid": 0,
+        "size": 300,
+        "mtimeNs": 1796799866662256269,
+        "isRegular": true,
+        "isSymlink": false,
+        "sha256": "ac42d071d5a7d8c328fcf589b96edae505f7aecb847cc9cfb3e5988d8597a2e9"
+      },
+      "/etc/nginx/conf.d/dao-frontend-preview.conf": {
+        "exists": true,
+        "mode": "0o644",
+        "uid": 0,
+        "gid": 0,
+        "size": 1895,
+        "mtimeNs": 1796799866586285529,
+        "isRegular": true,
+        "isSymlink": false,
+        "sha256": "570011da9dad68f2c262020c6f617276b6e51ed40f9dfb37a9743da68b40cbe9"
+      }
+    },
+    "policyMetadata": {
+      "exists": true,
+      "mode": "0o640",
+      "uid": 0,
+      "gid": 0,
+      "size": 648,
+      "mtimeNs": 1796799970415475888,
+      "isRegular": true,
+      "isSymlink": false
+    },
+    "policy": {
+      "keyNamesExcludingSensitiveNames": [
+        "allow_pinned_source",
+        "approved_artifact_id",
+        "approved_digest",
+        "approved_run_id",
+        "approved_sha",
+        "download_uid",
+        "repository",
+        "root",
+        "runtime_mode",
+        "smoke_url",
+        "trusted_workflow_blob",
+        "workflow_id",
+        "workflow_path"
+      ],
+      "approvedTuple": {
+        "approved_sha": "64477556074863d5122dfe76452fbc1b6ba17849",
+        "approved_run_id": 48207926863,
+        "approved_artifact_id": 16238857261,
+        "approved_digest": "sha256:ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64"
+      },
+      "missingApprovedTupleKeys": [
+        "approved_run_number",
+        "approved_size"
+      ]
+    },
+    "tokenExistenceMetadataOnly": {
+      "exists": false
+    },
+    "stateMetadata": {
+      "exists": true,
+      "mode": "0o600",
+      "uid": 0,
+      "gid": 0,
+      "size": 1150,
+      "mtimeNs": 1796800022002777753,
+      "isRegular": true,
+      "isSymlink": false
+    },
+    "state": {
+      "keyNamesExcludingSensitiveNames": [
+        "current",
+        "high_water",
+        "identities",
+        "last_pin",
+        "previous",
+        "schema"
+      ],
+      "current": "64477556074863d5122dfe76452fbc1b6ba17849-ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64",
+      "previous": "94100c333ca7f0c134ec8e1aff20c920e3f263b2-192fc13be4774eb0b2dbdf3c41a3aa31fa633e686acc998ee742717e80591be8",
+      "high_water": 463,
+      "releaseIdentities": {
+        "64477556074863d5122dfe76452fbc1b6ba17849-ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64": {
+          "sha": "64477556074863d5122dfe76452fbc1b6ba17849",
+          "run_id": 48207926863,
+          "artifact_id": 16238857261,
+          "digest": "sha256:ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64",
+          "run_number": 463,
+          "size": 638656
+        },
+        "94100c333ca7f0c134ec8e1aff20c920e3f263b2-192fc13be4774eb0b2dbdf3c41a3aa31fa633e686acc998ee742717e80591be8": {
+          "sha": "94100c333ca7f0c134ec8e1aff20c920e3f263b2",
+          "run_id": 48206769862,
+          "artifact_id": 16238181993,
+          "digest": "sha256:192fc13be4774eb0b2dbdf3c41a3aa31fa633e686acc998ee742717e80591be8",
+          "run_number": 460,
+          "size": 638646
+        }
+      }
+    },
+    "releaseLinks": {
+      "current": "releases/64477556074863d5122dfe76452fbc1b6ba17849-ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64",
+      "previous": "releases/94100c333ca7f0c134ec8e1aff20c920e3f263b2-192fc13be4774eb0b2dbdf3c41a3aa31fa633e686acc998ee742717e80591be8"
+    },
+    "aptUnits": {
+      "apt-daily.service": {
+        "effectiveDefinitionSha256": "1050804858baf4e94364a5855376d5ecc5c1d38a27d309b3ba01c18f734a5fff",
+        "catExitCode": 0,
+        "pathMetadata": [
+          "FragmentPath=/lib/systemd/system/apt-daily.service",
+          "DropInPaths=/etc/systemd/system/apt-daily.service.d/dao-frontend-lock.conf"
+        ],
+        "pathsExitCode": 0,
+        "lockPathLines": [
+          "ExecStart=/usr/bin/flock --exclusive /opt/dao-frontend/.lock /usr/lib/apt/apt.systemd.daily update"
+        ]
+      },
+      "apt-daily-upgrade.service": {
+        "effectiveDefinitionSha256": "9e3706345979fd4835000cd5d581fbe60e525d5dc613856e715e593b9aac6b20",
+        "catExitCode": 0,
+        "pathMetadata": [
+          "FragmentPath=/lib/systemd/system/apt-daily-upgrade.service",
+          "DropInPaths=/etc/systemd/system/apt-daily-upgrade.service.d/dao-frontend-lock.conf"
+        ],
+        "pathsExitCode": 0,
+        "lockPathLines": [
+          "ExecStart=/usr/bin/flock --exclusive /opt/dao-frontend/.lock /usr/lib/apt/apt.systemd.daily install"
+        ]
+      }
+    },
+    "cdUnitState": {
+      "exitCode": 0,
+      "selectedMetadata": [
+        "Id=dao-frontend-cd.timer",
+        "ActiveState=inactive",
+        "SubState=dead",
+        "UnitFileState=disabled",
+        "",
+        "Id=dao-frontend-cd.service",
+        "ActiveState=inactive",
+        "SubState=dead",
+        "UnitFileState=static"
+      ]
+    }
+  },
+  "followup": {
+    "startedAt": "2026-12-11T14:41:38.136402+00:00",
+    "finishedAt": "2026-12-11T14:41:39.364348+00:00",
+    "exitCode": 0,
+    "stderr": "",
+    "observed": {
+      "observedAtGuest": "2026-12-11T14:41:39.262974+00:00",
+      "aptFiles": {
+        "/etc/systemd/system/apt-daily.service.d/dao-frontend-lock.conf": {
+          "exists": true,
+          "mode": "0o644",
+          "uid": 0,
+          "gid": 0,
+          "size": 120,
+          "isRegular": true,
+          "isSymlink": false,
+          "sha256": "a0a8ce87bb046e55fd2e9dd0ea63dba4399d32eda4af729063adbb9c192b3383"
+        },
+        "/etc/systemd/system/apt-daily-upgrade.service.d/dao-frontend-lock.conf": {
+          "exists": true,
+          "mode": "0o644",
+          "uid": 0,
+          "gid": 0,
+          "size": 121,
+          "isRegular": true,
+          "isSymlink": false,
+          "sha256": "74578f7021836a26aa90ed2668eecf06348a280156ea799a75bdf1e4413b1002"
+        },
+        "/etc/systemd/system/apt-daily.timer.d/dao-frontend-schedule.conf": {
+          "exists": true,
+          "mode": "0o644",
+          "uid": 0,
+          "gid": 0,
+          "size": 87,
+          "isRegular": true,
+          "isSymlink": false,
+          "sha256": "7b1fe44fca092765de487b6694df98e453b94a218a1f10990953d19c31092781"
+        },
+        "/etc/systemd/system/apt-daily-upgrade.timer.d/dao-frontend-schedule.conf": {
+          "exists": true,
+          "mode": "0o644",
+          "uid": 0,
+          "gid": 0,
+          "size": 87,
+          "isRegular": true,
+          "isSymlink": false,
+          "sha256": "58ae65493bce7f3acb4c515f0af48d85062e1920cfba5fe1b8f6bb0da68d154c"
+        }
+      },
+      "stateLastPinPublicTuple": {
+        "approved_sha": "64477556074863d5122dfe76452fbc1b6ba17849",
+        "approved_run_id": 48207926863,
+        "approved_artifact_id": 16238857261,
+        "approved_digest": "sha256:ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64"
+      }
+    }
+  },
+  "comparisons": {
+    "/opt/dao-frontend-cd/agent.py": {
+      "installedSha256": "6efdecdbfed325b0718e0b1d51798dd8df91a106c7da064efc1a982406a4822b",
+      "reviewedSha256": "d6a0349d4aa325c4a9373402b65a66a7f1e1cd0d091c43f18489655575807295",
+      "matchesReviewedBytes": false
+    },
+    "/etc/systemd/system/dao-frontend-cd.service": {
+      "installedSha256": "183973d63249c0efa924d6bb85f58b60b10a73ce718db55c0ec78a4889d316cc",
+      "reviewedSha256": "183973d63249c0efa924d6bb85f58b60b10a73ce718db55c0ec78a4889d316cc",
+      "matchesReviewedBytes": true
+    },
+    "/etc/systemd/system/dao-frontend-cd.timer": {
+      "installedSha256": "ac42d071d5a7d8c328fcf589b96edae505f7aecb847cc9cfb3e5988d8597a2e9",
+      "reviewedSha256": "ac42d071d5a7d8c328fcf589b96edae505f7aecb847cc9cfb3e5988d8597a2e9",
+      "matchesReviewedBytes": true
+    },
+    "/etc/nginx/conf.d/dao-frontend-preview.conf": {
+      "installedSha256": "570011da9dad68f2c262020c6f617276b6e51ed40f9dfb37a9743da68b40cbe9",
+      "reviewedSha256": "570011da9dad68f2c262020c6f617276b6e51ed40f9dfb37a9743da68b40cbe9",
+      "matchesReviewedBytes": true
+    }
+  },
+  "disposition": {
+    "installedAgentMatchesReviewedC012": false,
+    "installedAgentMatchesHistoricalParent1c09Hash": true,
+    "installedPolicyReadyForReviewedC012": false,
+    "missingMandatoryPolicyFields": [
+      "approved_run_number",
+      "approved_size"
+    ],
+    "knownAcceptedTupleCompletionRequiresIndependentApproval": {
+      "approved_run_number": 463,
+      "approved_size": 638656
+    },
+    "newAgentInstalled": false,
+    "policyChanged": false,
+    "tokenContentRead": false,
+    "tokenPathExists": false,
+    "downloaderInstallerCheckApplyRun": false,
+    "cdTimer": "disabled/inactive",
+    "cdService": "inactive",
+    "stateHighWater": 463,
+    "currentPreviousLinkIdentitiesMatchRecordedState": true,
+    "aptLockPath": "/opt/dao-frontend/.lock",
+    "conclusion": "Prepared PR91 c012 security migration is NOT installed. Current old agent and policy must not be used to fetch/promote a new release. Reviewed agent+explicit policy tuple migration require separate install authority; leave current fixture/static release and disabled timer unchanged."
+  },
+  "limitations": [
+    "This does not execute code integrity tree verification, downloader or Agent.run/locked/recovery.",
+    "Public release identity/state comparison does not independently hash all deployed static assets.",
+    "Token absence at one documented path does not prove absence of every credential on the VM; no other credential discovery attempted.",
+    "No service/config mutation, wallet, activation, CD enrollment or DNS action performed."
+  ]
+}

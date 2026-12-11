@@ -1,0 +1,18 @@
+{
+  "format": "tv4-local-migration-fingerprints-v1",
+  "observedAt": "2026-12-11T14:34:45.154525+00:00",
+  "provenance": "Current operations worktree database/migrations bytes; reference only, not installed schema or deployment-source proof",
+  "releaseMigrationSetAlgorithm": "deploy/common.mjs migrationFiles: SHA256 of sorted basename:checksum LF lines",
+  "releaseMigrationSet": "610bfb5f26eee799dcc81347c4da84fc02515b6a9800880688511982e445a8d3",
+  "installedSchemaFingerprint": "NOT_READ_NOT_VERIFIED; distinct from releaseMigrationSet",
+  "algorithm": "SHA256(file bytes); set SHA256 of sorted relative-path sha256sum lines ending LF",
+  "files": {
+    "database/migrations/001_initial.sql": "6414d13b851f24da4cc219ef32d21a5848a9d0776e1316cc81aac36275e4a4e6",
+    "database/migrations/002_be03.sql": "8a45fe20cf3a38ec44523a43ef27db6662a86caa15d8fd2a4d0dc82172071659",
+    "database/migrations/003_be04.sql": "65fece15c327045793d06fca6efc0297290d97c0cd66cf1f7a3d24592ec9c5f8",
+    "database/migrations/004_be05_api.sql": "f643762e4719aee8c0d35bfc512db0f7cde511e4c50ceeb44d82b8794d076911",
+    "database/migrations/005_be07.sql": "490ee96446f4c4a8920f0f3af177a90772cbde50afd2df9de13da0c4f520e57e"
+  },
+  "setSha256": "f28f4032de14dd6599d6d4ba90bb2a0b710d8d23a3b2208efcfb2b16b9016a94",
+  "setInput": "6414d13b851f24da4cc219ef32d21a5848a9d0776e1316cc81aac36275e4a4e6  database/migrations/001_initial.sql\n8a45fe20cf3a38ec44523a43ef27db6662a86caa15d8fd2a4d0dc82172071659  database/migrations/002_be03.sql\n65fece15c327045793d06fca6efc0297290d97c0cd66cf1f7a3d24592ec9c5f8  database/migrations/003_be04.sql\nf643762e4719aee8c0d35bfc512db0f7cde511e4c50ceeb44d82b8794d076911  database/migrations/004_be05_api.sql\n490ee96446f4c4a8920f0f3af177a90772cbde50afd2df9de13da0c4f520e57e  database/migrations/005_be07.sql\n"
+}

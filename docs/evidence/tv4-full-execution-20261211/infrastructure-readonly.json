@@ -1,0 +1,374 @@
+{
+  "format": "tv4-phase-i-readonly-infrastructure-v1",
+  "scope": "2026-12-11 explicit current read-only VM/HTTPS/DNS/containment audit; no activation or mutation",
+  "provenance": [
+    "docs/openstack-anvil-demo.md",
+    "docs/evidence/tv4-architecture-20261210/backend-containment-applied.md",
+    "docs/evidence/tv4-architecture-20261210/operator-start-shutdown-diagnosis.md"
+  ],
+  "ssh": {
+    "backend": {
+      "startedAt": "2026-12-11T14:31:35.566516+00:00",
+      "finishedAt": "2026-12-11T14:31:38.474271+00:00",
+      "command": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "ConnectTimeout=5",
+        "-o",
+        "StrictHostKeyChecking=yes",
+        "ubuntu@192.168.248.217",
+        "date -u +%FT%TZ; uptime -s; id -un"
+      ],
+      "exitCode": 0,
+      "stdout": "2026-12-11T14:31:39Z\n2026-12-10 02:54:17\nubuntu\n",
+      "stderr": ""
+    },
+    "frontend": {
+      "startedAt": "2026-12-11T14:31:38.474327+00:00",
+      "finishedAt": "2026-12-11T14:31:41.312896+00:00",
+      "command": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "ConnectTimeout=5",
+        "-o",
+        "StrictHostKeyChecking=yes",
+        "ubuntu@192.168.248.232",
+        "date -u +%FT%TZ; uptime -s; id -un"
+      ],
+      "exitCode": 0,
+      "stdout": "2026-12-11T14:31:42Z\n2026-12-10 02:54:01\nubuntu\n",
+      "stderr": ""
+    }
+  },
+  "backendInitialQuery": {
+    "startedAt": "2026-12-11T14:32:15.729502+00:00",
+    "finishedAt": "2026-12-11T14:32:20.044507+00:00",
+    "command": [
+      "ssh",
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "ConnectTimeout=5",
+      "-o",
+      "StrictHostKeyChecking=yes",
+      "ubuntu@192.168.248.217",
+      "set +e\nprintf 'TIME\\n'; date -u +%FT%TZ\nprintf 'UNITS\\n'; sudo -n systemctl show docker.service docker.socket containerd.service dao-demo-cd.timer dao-demo-cd.service dao-demo-rpc.service -p Id -p ActiveState -p SubState -p UnitFileState -p FragmentPath -p NRestarts -p Result -p ExecMainCode -p ExecMainStatus -p InactiveEnterTimestamp -p ActiveEnterTimestamp; printf 'units_exit=%s\\n' \"$?\"\nprintf 'CONTAINERS\\n'; sudo -n docker ps -aq --filter name=dao-demo | xargs -r sudo -n docker inspect --format '{{.Name}} id={{.Id}} image={{.Config.Image}} imageID={{.Image}} state={{.State.Status}} running={{.State.Running}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} start={{.State.StartedAt}} finish={{.State.FinishedAt}} restart={{.HostConfig.RestartPolicy.Name}} maxretry={{.HostConfig.RestartPolicy.MaximumRetryCount}} count={{.RestartCount}}{{if .State.Health}} health={{.State.Health.Status}}{{end}}'; printf 'containers_exit=%s\\n' \"$?\"\nprintf 'PG_STORAGE\\n'; sudo -n docker inspect dao-demo-postgres --format '{{range .Mounts}}type={{.Type}} name={{.Name}} source={{.Source}} target={{.Destination}} rw={{.RW}}{{println}}{{end}}'; sudo -n docker volume inspect dao-demo-postgres-data --format 'name={{.Name}} driver={{.Driver}} mountpoint={{.Mountpoint}} created={{.CreatedAt}}'; printf 'pg_metadata_exit=%s\\n' \"$?\"\nprintf 'LISTENERS\\n'; sudo -n ss -ltnp | awk 'NR==1 || /:(22|3000|5432|8545|20241|20242)[[:space:]]/'\nprintf 'SOURCE\\n'; git -C /home/ubuntu/dao-budget-simulator rev-parse HEAD; sudo -n sha256sum /opt/dao-demo-cd/agent.py /opt/dao-demo-cd/compose.yml\nprintf 'SNAPSHOT_METADATA\\n'; sudo -n stat -c '%n type=%F mode=%a uid=%u gid=%g size=%s mtime=%y' /var/tmp/dao-tv4-containment.gMpQt9; sudo -n find /var/tmp/dao-tv4-containment.gMpQt9 -maxdepth 1 -type f -printf '%f %s bytes\\n'; printf 'snapshot_inventory_exit=%s\\n' \"$?\"\nprintf 'RESOURCE\\n'; free -b; df -B1 /; cat /proc/pressure/memory /proc/pressure/io; printf 'BOUNDED_CD_GUARD_LOG\\n'; sudo -n journalctl -u dao-demo-cd.service --since '2026-12-10 02:54:00 UTC' --no-pager -o cat -n 20 | grep -F 'CD_FAILED: CI workflow changed; operator review required' | tail -n 3\nprintf 'TIME_END\\n'; date -u +%FT%TZ\n"
+    ],
+    "exitCode": 0,
+    "stdout": "TIME\n2026-12-11T14:32:17Z\nUNITS\nResult=success\nNRestarts=0\nExecMainCode=0\nExecMainStatus=0\nId=docker.service\nActiveState=active\nSubState=running\nFragmentPath=/lib/systemd/system/docker.service\nUnitFileState=enabled\nActiveEnterTimestamp=Thu 2026-12-10 02:54:36 UTC\nInactiveEnterTimestamp=n/a\n\nResult=success\nId=docker.socket\nActiveState=active\nSubState=running\nFragmentPath=/lib/systemd/system/docker.socket\nUnitFileState=enabled\nActiveEnterTimestamp=Thu 2026-12-10 02:54:24 UTC\nInactiveEnterTimestamp=n/a\n\nResult=success\nNRestarts=0\nExecMainCode=0\nExecMainStatus=0\nId=containerd.service\nActiveState=active\nSubState=running\nFragmentPath=/lib/systemd/system/containerd.service\nUnitFileState=enabled\nActiveEnterTimestamp=Thu 2026-12-10 02:54:26 UTC\nInactiveEnterTimestamp=n/a\n\nResult=success\nId=dao-demo-cd.timer\nActiveState=inactive\nSubState=dead\nFragmentPath=/etc/systemd/system/dao-demo-cd.timer\nUnitFileState=disabled\nActiveEnterTimestamp=n/a\nInactiveEnterTimestamp=n/a\n\nResult=exit-code\nNRestarts=0\nExecMainCode=1\nExecMainStatus=1\nId=dao-demo-cd.service\nActiveState=failed\nSubState=failed\nFragmentPath=/etc/systemd/system/dao-demo-cd.service\nUnitFileState=static\nActiveEnterTimestamp=n/a\nInactiveEnterTimestamp=Thu 2026-12-10 03:06:59 UTC\n\nResult=success\nNRestarts=0\nExecMainCode=0\nExecMainStatus=0\nId=dao-demo-rpc.service\nActiveState=inactive\nSubState=dead\nFragmentPath=/etc/systemd/system/dao-demo-rpc.service\nUnitFileState=disabled\nActiveEnterTimestamp=n/a\nInactiveEnterTimestamp=n/a\nunits_exit=0\nCONTAINERS\n/dao-demo-api id=07addae56be63d1320da7f0882f32bbd74c2120c0b30f1ef251e779f38ffa0c6 image=ghcr.io/se2026-21-1/dao-budget-simulator/api@sha256:abb9286f0f284b12257423630621f0949a71248882c20a00df1b4f6fe8d10665 imageID=sha256:abb9286f0f284b12257423630621f0949a71248882c20a00df1b4f6fe8d10665 state=running running=true exit=0 oom=false start=2026-12-10T02:54:31.812103921Z finish=2026-12-10T02:35:21.451692082Z restart=unless-stopped maxretry=0 count=0 health=healthy\n/dao-demo-indexer id=4a11dee4ffb0aabad3cc113fe524e348d367d05e8bd9c2cbc00c7073c43c087e image=ghcr.io/se2026-21-1/dao-budget-simulator/indexer@sha256:976415b7cc14e6d0ed04f1e2c8862329c50503cc0b6e200aef5a69e2d35dc157 imageID=sha256:976415b7cc14e6d0ed04f1e2c8862329c50503cc0b6e200aef5a69e2d35dc157 state=exited running=false exit=0 oom=false start=2026-12-09T02:38:47.512423917Z finish=2026-12-09T02:49:11.718081403Z restart=no maxretry=0 count=0 health=unhealthy\n/dao-demo-api-before-compose id=675d97b4ddc9e05819cc71b357ae83c0f80a15c1d370cf56d6946b3069a20b68 image=dao-api:896f93e imageID=sha256:ba99d306ae98804957da57c0e56ed62d0903a1cb0a79e3ef05f31f5f54aebc9a state=exited running=false exit=0 oom=false start=2026-11-25T09:43:30.605160423Z finish=2026-11-26T07:02:40.10369961Z restart=unless-stopped maxretry=0 count=0 health=unhealthy\n/dao-demo-indexer-before-compose id=0b52ed8669330c308f3214589d62b4417f1081d29026f52bf61ca0976554deb7 image=dao-indexer:896f93e imageID=sha256:e925757cb11cf25779adfd4e9bdc763ee8687475b42e2dcf7b0b2ece23978e26 state=exited running=false exit=0 oom=false start=2026-11-25T09:41:50.297111088Z finish=2026-11-26T07:02:40.097503986Z restart=unless-stopped maxretry=0 count=0 health=unhealthy\n/dao-demo-postgres id=6f3ef262cb7a91b99ed3147382b179a034aad0e3a49670036b096cb3ee8e2cdd image=postgres:18.4-bookworm imageID=sha256:882236b897e39051d2368c5ccc6cda944904723506b2dfc97f2a8f5bc9afa382 state=running running=true exit=0 oom=false start=2026-12-10T02:54:31.821723466Z finish=2026-12-10T02:35:21.485353172Z restart=unless-stopped maxretry=0 count=0 health=healthy\ncontainers_exit=123\nPG_STORAGE\ntype=volume name=dao-demo-postgres-data source=/var/lib/docker/volumes/dao-demo-postgres-data/_data target=/var/lib/postgresql rw=true\n\nname=dao-demo-postgres-data driver=local mountpoint=/var/lib/docker/volumes/dao-demo-postgres-data/_data created=2026-11-25T09:36:55Z\npg_metadata_exit=0\nLISTENERS\nState  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                   \nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*    users:((\"sshd\",pid=642,fd=3))            \nLISTEN 0      4096       127.0.0.1:20242      0.0.0.0:*    users:((\"cloudflared\",pid=1230,fd=4))    \nLISTEN 0      4096       127.0.0.1:3000       0.0.0.0:*    users:((\"docker-proxy\",pid=1321,fd=8))   \nLISTEN 0      4096               *:20241            *:*    users:((\"cloudflared\",pid=1447,fd=8))    \nLISTEN 0      128             [::]:22            [::]:*    users:((\"sshd\",pid=642,fd=4))            \nSOURCE\nd63842ae50dc9a29a42529ce7cd08ca7c569759e\necc01fd3ac47cf9c193fda402d5f19d627812e2f44cd438cb4bdd23287c605a3  /opt/dao-demo-cd/agent.py\n75b4d91b58c76a19b3280b5a3918a945d0db23f2b0775618cf03d65eb68e48b7  /opt/dao-demo-cd/compose.yml\nSNAPSHOT_METADATA\n/var/tmp/dao-tv4-containment.gMpQt9 type=directory mode=700 uid=0 gid=0 size=4096 mtime=2026-12-10 03:07:40.861355767 +0000\nresult.txt 49 bytes\ndao-demo-cd.timer.before.txt 130 bytes\ncontainers.before.txt 263 bytes\ndao-demo-rpc.service.after.txt 82 bytes\ndao-demo-rpc.service.before.txt 148 bytes\ndao-demo-cd.timer.after.txt 79 bytes\ncontainers.after.txt 200 bytes\nmetadata.txt 58 bytes\nsnapshot_inventory_exit=0\nRESOURCE\n               total        used        free      shared  buff/cache   available\nMem:      2058944512   357326848    77197312    22876160  1624420352  1477120000\nSwap:              0           0           0\nFilesystem       1B-blocks       Used   Available Use% Mounted on\n/dev/vda1      20617822208 7774519296 12826525696  38% /\nsome avg10=0.00 avg60=0.00 avg300=0.00 total=1946047\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=1547191\nsome avg10=0.57 avg60=0.26 avg300=0.08 total=44375289\nfull avg10=0.39 avg60=0.21 avg300=0.06 total=27927512\nBOUNDED_CD_GUARD_LOG\nCD_FAILED: CI workflow changed; operator review required\nCD_FAILED: CI workflow changed; operator review required\nCD_FAILED: CI workflow changed; operator review required\nTIME_END\n2026-12-11T14:32:21Z\n",
+    "stderr": "template parsing error: template: :1:355: executing \"\" at <.State.Health>: map has no entry for key \"Health\"\ntemplate parsing error: template: :1:355: executing \"\" at <.State.Health>: map has no entry for key \"Health\"\ntemplate parsing error: template: :1:355: executing \"\" at <.State.Health>: map has no entry for key \"Health\"\n"
+  },
+  "backendSnapshotAndRetry": {
+    "startedAt": "2026-12-11T14:33:13.071446+00:00",
+    "finishedAt": "2026-12-11T14:33:19.135013+00:00",
+    "command": [
+      "ssh",
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "ConnectTimeout=5",
+      "-o",
+      "StrictHostKeyChecking=yes",
+      "ubuntu@192.168.248.217",
+      "set +e\nbase=/var/tmp/dao-tv4-containment.gMpQt9\nfor name in metadata.txt dao-demo-cd.timer.before.txt dao-demo-cd.timer.after.txt dao-demo-rpc.service.before.txt dao-demo-rpc.service.after.txt containers.before.txt containers.after.txt result.txt; do\n printf '\\nFILE=%s\\n' \"$name\"; sudo -n stat -c 'mode=%a uid=%u gid=%g size=%s mtime=%y' \"$base/$name\"; sudo -n sha256sum \"$base/$name\"; sudo -n cat \"$base/$name\"; printf '\\nread_exit=%s\\n' \"$?\"\ndone\nprintf '\\nCONTAINER_CORE_RETRY\\n'; sudo -n docker ps -aq --filter name=dao-demo | xargs -r sudo -n docker inspect --format '{{.Name}} id={{.Id}} image={{.Config.Image}} state={{.State.Status}} running={{.State.Running}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} restart={{.HostConfig.RestartPolicy.Name}} maxretry={{.HostConfig.RestartPolicy.MaximumRetryCount}} count={{.RestartCount}}'; printf 'containers_retry_exit=%s\\n' \"$?\"\nprintf 'SOURCE_IMAGE_LABELS\\n'; sudo -n docker inspect dao-demo-api dao-demo-indexer --format '{{.Name}} revision={{index .Config.Labels \"org.opencontainers.image.revision\"}}'\nprintf 'LOOPBACK_HEALTH\\n'; curl --connect-timeout 3 --max-time 6 -sS 'http://127.0.0.1:3000/api/health?chainId=31337&deploymentId=dao-demo-anvil'; printf '\\nhealth_exit=%s\\n' \"$?\"\nprintf 'LOOPBACK_SUMMARY\\n'; curl --connect-timeout 3 --max-time 6 -sS 'http://127.0.0.1:3000/api/summary?chainId=31337&deploymentId=dao-demo-anvil'; printf '\\nsummary_exit=%s\\n' \"$?\"\nprintf 'TUNNEL_SELECTED_LOGS\\n'; for c in dao-demo-named-tunnel dao-demo-tunnel; do printf '%s\\n' \"$c\"; sudo -n docker logs --since 10m --tail 8 \"$c\" 2>&1 | grep -E 'Registered tunnel connection|Updated to new configuration|ERR|WRN' | sed -E 's/(token|credential|secret)=[^ ]+/\\1=[REDACTED]/g'; done\n"
+    ],
+    "exitCode": 0,
+    "stdout": "\nFILE=metadata.txt\nmode=600 uid=0 gid=0 size=58 mtime=2026-12-10 03:07:38.513374223 +0000\nd301e4cce644fb33b030065d92fcb334f778f9cb4bbaf071c1b1f5a754ffdc05  /var/tmp/dao-tv4-containment.gMpQt9/metadata.txt\nsnapshot_utc=2026-12-10T03:07:38Z\ncd_service_state=failed\n\nread_exit=0\n\nFILE=dao-demo-cd.timer.before.txt\nmode=600 uid=0 gid=0 size=130 mtime=2026-12-10 03:07:38.529374077 +0000\nf84f40bf0b39e5e58be39dee933d8e6a0b11b9aafdfae07015d5b5496e5e451e  /var/tmp/dao-tv4-containment.gMpQt9/dao-demo-cd.timer.before.txt\nId=dao-demo-cd.timer\nActiveState=active\nSubState=waiting\nFragmentPath=/etc/systemd/system/dao-demo-cd.timer\nUnitFileState=enabled\n\nread_exit=0\n\nFILE=dao-demo-cd.timer.after.txt\nmode=600 uid=0 gid=0 size=79 mtime=2026-12-10 03:07:40.717356765 +0000\n16815c3f6de618fc1c9b0e16a2eebceabdf40f1468ca0c5cf1679f4d85fad329  /var/tmp/dao-tv4-containment.gMpQt9/dao-demo-cd.timer.after.txt\nId=dao-demo-cd.timer\nActiveState=inactive\nSubState=dead\nUnitFileState=disabled\n\nread_exit=0\n\nFILE=dao-demo-rpc.service.before.txt\nmode=600 uid=0 gid=0 size=148 mtime=2026-12-10 03:07:38.541373967 +0000\nd8d39a1be6bd03c539681a86c91ce5d360422d83d215ea416f228377a7f6b943  /var/tmp/dao-tv4-containment.gMpQt9/dao-demo-rpc.service.before.txt\nNRestarts=0\nId=dao-demo-rpc.service\nActiveState=active\nSubState=running\nFragmentPath=/etc/systemd/system/dao-demo-rpc.service\nUnitFileState=enabled\n\nread_exit=0\n\nFILE=dao-demo-rpc.service.after.txt\nmode=600 uid=0 gid=0 size=82 mtime=2026-12-10 03:07:40.749356543 +0000\n12375b9db33f38241e8b5ff4093bb478277c77436554091e77789edc6df38d85  /var/tmp/dao-tv4-containment.gMpQt9/dao-demo-rpc.service.after.txt\nId=dao-demo-rpc.service\nActiveState=inactive\nSubState=dead\nUnitFileState=disabled\n\nread_exit=0\n\nFILE=containers.before.txt\nmode=600 uid=0 gid=0 size=263 mtime=2026-12-10 03:07:38.617373272 +0000\n2d08af94d825286a1b9ffefd7d7cfbef6ef418e8a5bff502968de48c636f1676  /var/tmp/dao-tv4-containment.gMpQt9/containers.before.txt\n2933e6174d41b2663b2a9aea54b7421d48b3167c2fecf74d24f205dcae8531d1 /dao-demo-anvil exited restart=unless-stopped maxretry=0 count=14\n4a11dee4ffb0aabad3cc113fe524e348d367d05e8bd9c2cbc00c7073c43c087e /dao-demo-indexer exited restart=unless-stopped maxretry=0 count=0\n\nread_exit=0\n\nFILE=containers.after.txt\nmode=600 uid=0 gid=0 size=200 mtime=2026-12-10 03:07:40.853355822 +0000\ne67588021376121e2f9d1920d6720e244bc505701842ca8e7029d3830fbbee42  /var/tmp/dao-tv4-containment.gMpQt9/containers.after.txt\n2933e6174d41b2663b2a9aea54b7421d48b3167c2fecf74d24f205dcae8531d1 /dao-demo-anvil exited restart=no\n4a11dee4ffb0aabad3cc113fe524e348d367d05e8bd9c2cbc00c7073c43c087e /dao-demo-indexer exited restart=no\n\nread_exit=0\n\nFILE=result.txt\nmode=600 uid=0 gid=0 size=49 mtime=2026-12-10 03:07:40.861355767 +0000\nab475733fd724a6f13b5434459caafb548a2295c7bff33dfefeba30820eb2458  /var/tmp/dao-tv4-containment.gMpQt9/result.txt\nAPPLIED_SCOPED_CONTAINMENT_NOT_SEPOLIA_READINESS\n\nread_exit=0\n\nCONTAINER_CORE_RETRY\n/dao-demo-named-tunnel id=365cb837f05fa2cf23bb1c01f5e8087578266cb27a26b3f0bccfb87b8a4aa9c4 image=cloudflare/cloudflared@sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6 state=running running=true exit=0 oom=false restart=unless-stopped maxretry=0 count=0\n/dao-demo-api id=07addae56be63d1320da7f0882f32bbd74c2120c0b30f1ef251e779f38ffa0c6 image=ghcr.io/se2026-21-1/dao-budget-simulator/api@sha256:abb9286f0f284b12257423630621f0949a71248882c20a00df1b4f6fe8d10665 state=running running=true exit=0 oom=false restart=unless-stopped maxretry=0 count=0\n/dao-demo-indexer id=4a11dee4ffb0aabad3cc113fe524e348d367d05e8bd9c2cbc00c7073c43c087e image=ghcr.io/se2026-21-1/dao-budget-simulator/indexer@sha256:976415b7cc14e6d0ed04f1e2c8862329c50503cc0b6e200aef5a69e2d35dc157 state=exited running=false exit=0 oom=false restart=no maxretry=0 count=0\n/dao-demo-tunnel id=bf73428266bd8a8d56ddc057e15e210c26c7ff17bfa6a77e78062b2ac09f9a36 image=cloudflare/cloudflared@sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6 state=running running=true exit=0 oom=false restart=unless-stopped maxretry=0 count=1\n/dao-demo-api-before-compose id=675d97b4ddc9e05819cc71b357ae83c0f80a15c1d370cf56d6946b3069a20b68 image=dao-api:896f93e state=exited running=false exit=0 oom=false restart=unless-stopped maxretry=0 count=0\n/dao-demo-indexer-before-compose id=0b52ed8669330c308f3214589d62b4417f1081d29026f52bf61ca0976554deb7 image=dao-indexer:896f93e state=exited running=false exit=0 oom=false restart=unless-stopped maxretry=0 count=0\n/dao-demo-postgres id=6f3ef262cb7a91b99ed3147382b179a034aad0e3a49670036b096cb3ee8e2cdd image=postgres:18.4-bookworm state=running running=true exit=0 oom=false restart=unless-stopped maxretry=0 count=0\n/dao-demo-anvil id=2933e6174d41b2663b2a9aea54b7421d48b3167c2fecf74d24f205dcae8531d1 image=ghcr.io/foundry-rs/foundry@sha256:32c8ea9ef052a440cb1620175987a3f49eff8b068a0c6a3d09ebf7f5f9a0e043 state=exited running=false exit=2 oom=false restart=no maxretry=0 count=14\ncontainers_retry_exit=0\nSOURCE_IMAGE_LABELS\n/dao-demo-api revision=\n/dao-demo-indexer revision=\nLOOPBACK_HEALTH\n{\"context\":{\"chainId\":\"31337\",\"deploymentId\":\"dao-demo-anvil\",\"asOfBlock\":\"19\",\"asOfBlockHash\":\"0x25aaef1a0a1f9811aeb0bef2a6f9fb211214b515d0c676545628a4cfd7d43585\",\"asOfTimestamp\":\"1795599309\",\"snapshotRevision\":\"f6a85b70-b30d-4b15-9432-f7a364b71915\",\"dataKind\":\"chain\",\"sync\":{\"status\":\"lagging\",\"headBlock\":\"19\",\"confirmedBlock\":\"19\",\"indexedBlock\":\"19\",\"publicationBlock\":\"19\",\"lagBlocks\":\"0\",\"lagSeconds\":\"966299\",\"confirmations\":\"0\",\"lastIndexedAt\":\"2026-11-30T10:08:20.419Z\",\"lastRpcCheckAt\":\"2026-11-30T10:08:20.422+00:00\",\"recoveryStatus\":\"ready\"}},\"data\":{\"status\":\"degraded\",\"database\":\"up\",\"indexer\":\"lagging\",\"publication\":\"ready\",\"recoveryStatus\":\"ready\",\"projectionStatus\":\"current\",\"publicationBlock\":\"19\",\"projectionLagBlocks\":\"0\",\"rawDecodeComplete\":true,\"rawDecodeIssues\":{\"unknownTopics\":0,\"decodeErrors\":0},\"ignoredAncillaryEvents\":16}}\nhealth_exit=0\nLOOPBACK_SUMMARY\n{\"context\":{\"chainId\":\"31337\",\"deploymentId\":\"dao-demo-anvil\",\"asOfBlock\":\"19\",\"asOfBlockHash\":\"0x25aaef1a0a1f9811aeb0bef2a6f9fb211214b515d0c676545628a4cfd7d43585\",\"asOfTimestamp\":\"1795599309\",\"snapshotRevision\":\"f6a85b70-b30d-4b15-9432-f7a364b71915\",\"dataKind\":\"chain\",\"sync\":{\"status\":\"lagging\",\"headBlock\":\"19\",\"confirmedBlock\":\"19\",\"indexedBlock\":\"19\",\"publicationBlock\":\"19\",\"lagBlocks\":\"0\",\"lagSeconds\":\"966299\",\"confirmations\":\"0\",\"lastIndexedAt\":\"2026-11-30T10:08:20.419Z\",\"lastRpcCheckAt\":\"2026-11-30T10:08:20.422+00:00\",\"recoveryStatus\":\"ready\"}},\"data\":{\"treasury\":{\"address\":\"0x1eb835eb7beeee9e6bbfe08f16a2d2ef668204bd\",\"token\":{\"address\":\"0x9baab117304f7d6517048e371025db8f89a8dbe5\",\"symbol\":\"BUD\",\"decimals\":18},\"balance\":\"10000000000000000000000\",\"totalIn\":\"10000000000000000000000\",\"totalOut\":\"0\"},\"proposalCounts\":{\"total\":0,\"byState\":{\"Pending\":0,\"Active\":0,\"Succeeded\":0,\"Defeated\":0,\"Queued\":0,\"Executed\":0,\"Canceled\":0}},\"governance\":{\"governor\":\"0x2706a171ecb68e0038378d40dd1d136361d0cb7d\",\"timelock\":\"0x31a65c6d4eb07ad51e7afc890ac3b7be84df2ead\",\"govToken\":{\"address\":\"0x0116686e2291dbd5e317f47fadbfb43b599786ef\",\"symbol\":\"GOV\",\"decimals\":18},\"clockMode\":\"mode=timestamp\",\"proposalThreshold\":\"50000000000000000000\",\"votingDelay\":\"60\",\"votingPeriod\":\"300\",\"timelockDelay\":\"120\",\"quorumNumerator\":\"20\",\"quorumDenominator\":\"100\",\"totalSupply\":\"1000000000000000000000\"},\"recentActivity\":[{\"type\":\"Transfer\",\"to\":\"0x1eb835eb7beeee9e6bbfe08f16a2d2ef668204bd\",\"from\":\"0x15d34aaf54267db7d7c367839aaf71a00a2c6a65\",\"token\":\"0x9baab117304f7d6517048e371025db8f89a8dbe5\",\"amount\":\"10000000000000000000000\",\"logIndex\":\"0\",\"blockHash\":\"0x25aaef1a0a1f9811aeb0bef2a6f9fb211214b515d0c676545628a4cfd7d43585\",\"direction\":\"in\",\"requestId\":null,\"proposalId\":null,\"blockNumber\":\"19\",\"transactionHash\":\"0xa834d96905b91f4c40f1b85b4bf1e4199475fdfb294786e11593c23a9e5e4283\",\"transactionIndex\":\"0\"}]}}\nsummary_exit=0\nTUNNEL_SELECTED_LOGS\ndao-demo-named-tunnel\ndao-demo-tunnel\n2026-12-11T14:25:42Z ERR Register tunnel error from server side error=\"Unauthorized: Tunnel not found\" connIndex=0 event=0 ip=[EDGE_ADDRESS_REDACTED]\n2026-12-11T14:25:58Z ERR Connection terminated error=\"Unauthorized: Tunnel not found\" connIndex=0\n2026-12-11T14:30:46Z ERR failed to serve incoming request error=\"Unauthorized: Tunnel not found\"\n2026-12-11T14:30:46Z ERR Register tunnel error from server side error=\"Unauthorized: Tunnel not found\" connIndex=0 event=0 ip=[EDGE_ADDRESS_REDACTED]\n2026-12-11T14:30:59Z ERR Connection terminated error=\"Unauthorized: Tunnel not found\" connIndex=0\n",
+    "stderr": ""
+  },
+  "frontend": {
+    "startedAt": "2026-12-11T14:33:19.135478+00:00",
+    "finishedAt": "2026-12-11T14:33:21.919404+00:00",
+    "command": [
+      "ssh",
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "ConnectTimeout=5",
+      "-o",
+      "StrictHostKeyChecking=yes",
+      "ubuntu@192.168.248.232",
+      "set +e\nprintf 'TIME\\n'; date -u +%FT%TZ; uptime -s\nprintf 'UNITS\\n'; sudo -n systemctl show nginx.service cloudflared.service dao-frontend-cd.timer dao-frontend-cd.service -p Id -p ActiveState -p SubState -p UnitFileState -p Result -p NRestarts -p ExecMainStatus -p FragmentPath; printf 'units_exit=%s\\n' \"$?\"\nprintf 'LISTENERS\\n'; sudo -n ss -ltnp | awk 'NR==1 || /:(22|80|443|20241|20242)[[:space:]]/'\nprintf 'ORIGIN_RELEASE\\n'; curl -sS --connect-timeout 3 --max-time 6 -H 'Host: fe-preview.dao-budget-simulator.xyz' http://127.0.0.1/release.json; printf '\\nrelease_exit=%s\\n' \"$?\"\nprintf 'ORIGIN_RUNTIME\\n'; curl -sS --connect-timeout 3 --max-time 6 -H 'Host: fe-preview.dao-budget-simulator.xyz' http://127.0.0.1/runtime-config.js; printf '\\nruntime_exit=%s\\n' \"$?\"\nprintf 'INSTALL_PATHS\\n'; sudo -n find /opt/dao-frontend -maxdepth 2 -type f -name '*agent*' -printf '%p\\n'; sudo -n readlink /opt/dao-frontend/current\nprintf 'RESOURCES\\n'; free -b; df -B1 /; cat /proc/pressure/memory /proc/pressure/io\nprintf 'BOUNDED_TUNNEL_LOG_CLASSIFICATION\\n'; sudo -n journalctl -u cloudflared.service --since '10 minutes ago' -n 12 --no-pager -o cat | grep -E 'Registered tunnel connection|ERR|WRN' | sed -E 's/(token|credential|secret)=[^ ]+/\\1=[REDACTED]/g'\nprintf 'TIME_END\\n'; date -u +%FT%TZ\n"
+    ],
+    "exitCode": 0,
+    "stdout": "TIME\n2026-12-11T14:33:22Z\n2026-12-10 02:54:01\nUNITS\nResult=success\nNRestarts=0\nExecMainStatus=0\nId=nginx.service\nActiveState=active\nSubState=running\nFragmentPath=/lib/systemd/system/nginx.service\nUnitFileState=enabled\n\nResult=success\nNRestarts=0\nExecMainStatus=0\nId=cloudflared.service\nActiveState=active\nSubState=running\nFragmentPath=/etc/systemd/system/cloudflared.service\nUnitFileState=enabled\n\nResult=success\nId=dao-frontend-cd.timer\nActiveState=inactive\nSubState=dead\nFragmentPath=/etc/systemd/system/dao-frontend-cd.timer\nUnitFileState=disabled\n\nResult=success\nNRestarts=0\nExecMainStatus=0\nId=dao-frontend-cd.service\nActiveState=inactive\nSubState=dead\nFragmentPath=/etc/systemd/system/dao-frontend-cd.service\nUnitFileState=static\nunits_exit=0\nLISTENERS\nState  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                               \nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*    users:((\"sshd\",pid=2901,fd=3))                       \nLISTEN 0      511          0.0.0.0:80         0.0.0.0:*    users:((\"nginx\",pid=609,fd=6),(\"nginx\",pid=608,fd=6))\nLISTEN 0      4096       127.0.0.1:20241      0.0.0.0:*    users:((\"cloudflared\",pid=553,fd=7))                 \nLISTEN 0      128             [::]:22            [::]:*    users:((\"sshd\",pid=2901,fd=4))                       \nLISTEN 0      511             [::]:80            [::]:*    users:((\"nginx\",pid=609,fd=7),(\"nginx\",pid=608,fd=7))\nORIGIN_RELEASE\n{\"artifact_id\":16238857261,\"digest\":\"sha256:ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64\",\"mode\":\"fixture-preview\",\"run_id\":48207926863,\"run_number\":463,\"schema\":1,\"sha\":\"64477556074863d5122dfe76452fbc1b6ba17849\",\"size\":638656}\n\nrelease_exit=0\nORIGIN_RUNTIME\nglobalThis.__DAO_PUBLIC_CONFIG__=Object.freeze({\"VITE_DATA_SOURCE\":\"fixture\"});\n\nruntime_exit=0\nINSTALL_PATHS\nreleases/64477556074863d5122dfe76452fbc1b6ba17849-ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64\nRESOURCES\n               total        used        free      shared  buff/cache   available\nMem:       476123136   140681216    29626368     5050368   305815552   308830208\nSwap:      536866816    33644544   503222272\nFilesystem      1B-blocks       Used  Available Use% Mounted on\n/dev/vda1      5011288064 3087507456 1907003392  62% /\nsome avg10=0.00 avg60=0.01 avg300=0.00 total=60438041\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=47170055\nsome avg10=0.54 avg60=0.23 avg300=0.12 total=122757096\nfull avg10=0.36 avg60=0.15 avg300=0.07 total=95610270\nBOUNDED_TUNNEL_LOG_CLASSIFICATION\nTIME_END\n2026-12-11T14:33:23Z\n",
+    "stderr": ""
+  },
+  "publicHttps": [
+    {
+      "startedAt": "2026-12-11T14:33:49.812719+00:00",
+      "finishedAt": "2026-12-11T14:33:50.716541+00:00",
+      "command": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--connect-timeout",
+        "4",
+        "--max-time",
+        "10",
+        "--include",
+        "--header",
+        "Origin: https://dao-budget-simulator.xyz",
+        "https://dao-budget-simulator.xyz/"
+      ],
+      "exitCode": 0,
+      "stderr": "",
+      "headers": [
+        "HTTP/2 200 ",
+        "cache-control: public,max-age=0,must-revalidate",
+        "content-type: text/html; charset=UTF-8",
+        "date: Fri, 11 Dec 2026 14:33:52 GMT",
+        "server: Netlify"
+      ],
+      "bodySha256": "d2b1791bfb9b15019005b7a806feb1c83e5ff49804430ceb320e8ac0d988327f",
+      "bodyBytes": 776,
+      "htmlTitle": [
+        "DAO Budget Simulator"
+      ]
+    },
+    {
+      "startedAt": "2026-12-11T14:33:49.813235+00:00",
+      "finishedAt": "2026-12-11T14:33:50.609400+00:00",
+      "command": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--connect-timeout",
+        "4",
+        "--max-time",
+        "10",
+        "--include",
+        "--header",
+        "Origin: https://dao-budget-simulator.xyz",
+        "https://fe-preview.dao-budget-simulator.xyz/release.json"
+      ],
+      "exitCode": 0,
+      "stderr": "",
+      "headers": [
+        "HTTP/2 200 ",
+        "date: Fri, 11 Dec 2026 14:33:51 GMT",
+        "content-type: application/json",
+        "cache-control: no-store",
+        "server: cloudflare"
+      ],
+      "bodySha256": "1bdefb1c83779e1ba8c4edd19f1aeb833bebf4b91c321c6d96aac5ea0b80034d",
+      "bodyBytes": 248,
+      "publicBody": "{\"artifact_id\":16238857261,\"digest\":\"sha256:ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64\",\"mode\":\"fixture-preview\",\"run_id\":48207926863,\"run_number\":463,\"schema\":1,\"sha\":\"64477556074863d5122dfe76452fbc1b6ba17849\",\"size\":638656}\n"
+    },
+    {
+      "startedAt": "2026-12-11T14:33:49.814193+00:00",
+      "finishedAt": "2026-12-11T14:33:50.228714+00:00",
+      "command": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--connect-timeout",
+        "4",
+        "--max-time",
+        "10",
+        "--include",
+        "--header",
+        "Origin: https://dao-budget-simulator.xyz",
+        "https://fe-preview.dao-budget-simulator.xyz/runtime-config.js"
+      ],
+      "exitCode": 0,
+      "stderr": "",
+      "headers": [
+        "HTTP/2 200 ",
+        "date: Fri, 11 Dec 2026 14:33:51 GMT",
+        "content-type: application/javascript",
+        "cache-control: no-store",
+        "server: cloudflare"
+      ],
+      "bodySha256": "908fc1f06c3b7e286e7a316bacbf2ab46fe4c222a39e61981d523b0a554c44f7",
+      "bodyBytes": 80,
+      "publicBody": "globalThis.__DAO_PUBLIC_CONFIG__=Object.freeze({\"VITE_DATA_SOURCE\":\"fixture\"});\n"
+    },
+    {
+      "startedAt": "2026-12-11T14:33:50.228812+00:00",
+      "finishedAt": "2026-12-11T14:33:50.642056+00:00",
+      "command": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--connect-timeout",
+        "4",
+        "--max-time",
+        "10",
+        "--include",
+        "--header",
+        "Origin: https://dao-budget-simulator.xyz",
+        "https://api.dao-budget-simulator.xyz/api/health?chainId=31337&deploymentId=dao-demo-anvil"
+      ],
+      "exitCode": 0,
+      "stderr": "",
+      "headers": [
+        "HTTP/2 200 ",
+        "date: Fri, 11 Dec 2026 14:33:51 GMT",
+        "content-type: application/json; charset=utf-8",
+        "access-control-allow-origin: https://dao-budget-simulator.xyz",
+        "cache-control: no-store",
+        "server: cloudflare"
+      ],
+      "bodySha256": "93b0aa2f367babc644dc0ba05b6ce80a6f91f4fdf16b9048998aa85fe24bb550",
+      "bodyBytes": 856,
+      "publicBody": "{\"context\":{\"chainId\":\"31337\",\"deploymentId\":\"dao-demo-anvil\",\"asOfBlock\":\"19\",\"asOfBlockHash\":\"0x25aaef1a0a1f9811aeb0bef2a6f9fb211214b515d0c676545628a4cfd7d43585\",\"asOfTimestamp\":\"1795599309\",\"snapshotRevision\":\"f6a85b70-b30d-4b15-9432-f7a364b71915\",\"dataKind\":\"chain\",\"sync\":{\"status\":\"lagging\",\"headBlock\":\"19\",\"confirmedBlock\":\"19\",\"indexedBlock\":\"19\",\"publicationBlock\":\"19\",\"lagBlocks\":\"0\",\"lagSeconds\":\"966331\",\"confirmations\":\"0\",\"lastIndexedAt\":\"2026-11-30T10:08:20.419Z\",\"lastRpcCheckAt\":\"2026-11-30T10:08:20.422+00:00\",\"recoveryStatus\":\"ready\"}},\"data\":{\"status\":\"degraded\",\"database\":\"up\",\"indexer\":\"lagging\",\"publication\":\"ready\",\"recoveryStatus\":\"ready\",\"projectionStatus\":\"current\",\"publicationBlock\":\"19\",\"projectionLagBlocks\":\"0\",\"rawDecodeComplete\":true,\"rawDecodeIssues\":{\"unknownTopics\":0,\"decodeErrors\":0},\"ignoredAncillaryEvents\":16}}"
+    },
+    {
+      "startedAt": "2026-12-11T14:33:50.609523+00:00",
+      "finishedAt": "2026-12-11T14:33:50.948089+00:00",
+      "command": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--connect-timeout",
+        "4",
+        "--max-time",
+        "10",
+        "--include",
+        "--header",
+        "Origin: https://dao-budget-simulator.xyz",
+        "https://api.dao-budget-simulator.xyz/api/summary?chainId=31337&deploymentId=dao-demo-anvil"
+      ],
+      "exitCode": 0,
+      "stderr": "",
+      "headers": [
+        "HTTP/2 200 ",
+        "date: Fri, 11 Dec 2026 14:33:52 GMT",
+        "content-type: application/json; charset=utf-8",
+        "access-control-allow-origin: https://dao-budget-simulator.xyz",
+        "cache-control: no-store",
+        "server: cloudflare"
+      ],
+      "bodySha256": "dee7d170560d7993152e1d260a8e565174ebe93a0095742317389243a58ff220",
+      "bodyBytes": 1895,
+      "publicBody": "{\"context\":{\"chainId\":\"31337\",\"deploymentId\":\"dao-demo-anvil\",\"asOfBlock\":\"19\",\"asOfBlockHash\":\"0x25aaef1a0a1f9811aeb0bef2a6f9fb211214b515d0c676545628a4cfd7d43585\",\"asOfTimestamp\":\"1795599309\",\"snapshotRevision\":\"f6a85b70-b30d-4b15-9432-f7a364b71915\",\"dataKind\":\"chain\",\"sync\":{\"status\":\"lagging\",\"headBlock\":\"19\",\"confirmedBlock\":\"19\",\"indexedBlock\":\"19\",\"publicationBlock\":\"19\",\"lagBlocks\":\"0\",\"lagSeconds\":\"966331\",\"confirmations\":\"0\",\"lastIndexedAt\":\"2026-11-30T10:08:20.419Z\",\"lastRpcCheckAt\":\"2026-11-30T10:08:20.422+00:00\",\"recoveryStatus\":\"ready\"}},\"data\":{\"treasury\":{\"token\":{\"symbol\":\"BUD\",\"address\":\"0x9baab117304f7d6517048e371025db8f89a8dbe5\",\"decimals\":18},\"address\":\"0x1eb835eb7beeee9e6bbfe08f16a2d2ef668204bd\",\"balance\":\"10000000000000000000000\",\"totalIn\":\"10000000000000000000000\",\"totalOut\":\"0\"},\"governance\":{\"govToken\":{\"symbol\":\"GOV\",\"address\":\"0x0116686e2291dbd5e317f47fadbfb43b599786ef\",\"decimals\":18},\"governor\":\"0x2706a171ecb68e0038378d40dd1d136361d0cb7d\",\"timelock\":\"0x31a65c6d4eb07ad51e7afc890ac3b7be84df2ead\",\"clockMode\":\"mode=timestamp\",\"totalSupply\":\"1000000000000000000000\",\"votingDelay\":\"60\",\"votingPeriod\":\"300\",\"timelockDelay\":\"120\",\"quorumNumerator\":\"20\",\"proposalThreshold\":\"50000000000000000000\",\"quorumDenominator\":\"100\"},\"proposalCounts\":{\"total\":0,\"byState\":{\"Active\":0,\"Queued\":0,\"Pending\":0,\"Canceled\":0,\"Defeated\":0,\"Executed\":0,\"Succeeded\":0}},\"recentActivity\":[{\"to\":\"0x1eb835eb7beeee9e6bbfe08f16a2d2ef668204bd\",\"from\":\"0x15d34aaf54267db7d7c367839aaf71a00a2c6a65\",\"type\":\"Transfer\",\"token\":\"0x9baab117304f7d6517048e371025db8f89a8dbe5\",\"amount\":\"10000000000000000000000\",\"logIndex\":\"0\",\"blockHash\":\"0x25aaef1a0a1f9811aeb0bef2a6f9fb211214b515d0c676545628a4cfd7d43585\",\"direction\":\"in\",\"requestId\":null,\"proposalId\":null,\"blockNumber\":\"19\",\"transactionHash\":\"0xa834d96905b91f4c40f1b85b4bf1e4199475fdfb294786e11593c23a9e5e4283\",\"transactionIndex\":\"0\"}]}}"
+    }
+  ],
+  "publicRecursiveDns": [
+    {
+      "startedAt": "2026-12-11T14:33:50.955807+00:00",
+      "finishedAt": "2026-12-11T14:33:51.106186+00:00",
+      "command": [
+        "dig",
+        "+time=2",
+        "+tries=1",
+        "+noall",
+        "+answer",
+        "dao-budget-simulator.xyz",
+        "A"
+      ],
+      "exitCode": 0,
+      "stdout": "dao-budget-simulator.xyz. 298\tIN\tA\t75.2.60.5\n",
+      "stderr": ""
+    },
+    {
+      "startedAt": "2026-12-11T14:33:51.106236+00:00",
+      "finishedAt": "2026-12-11T14:33:51.212996+00:00",
+      "command": [
+        "dig",
+        "+time=2",
+        "+tries=1",
+        "+noall",
+        "+answer",
+        "www.dao-budget-simulator.xyz",
+        "CNAME"
+      ],
+      "exitCode": 0,
+      "stdout": "www.dao-budget-simulator.xyz. 300 IN\tCNAME\tdao-budget-simulator.netlify.app.\n",
+      "stderr": ""
+    },
+    {
+      "startedAt": "2026-12-11T14:33:51.213038+00:00",
+      "finishedAt": "2026-12-11T14:33:51.308681+00:00",
+      "command": [
+        "dig",
+        "+time=2",
+        "+tries=1",
+        "+noall",
+        "+answer",
+        "fe-preview.dao-budget-simulator.xyz",
+        "A"
+      ],
+      "exitCode": 0,
+      "stdout": "fe-preview.dao-budget-simulator.xyz. 298 IN A\t172.67.161.5\nfe-preview.dao-budget-simulator.xyz. 298 IN A\t104.21.15.17\n",
+      "stderr": ""
+    },
+    {
+      "startedAt": "2026-12-11T14:33:51.308717+00:00",
+      "finishedAt": "2026-12-11T14:33:51.406965+00:00",
+      "command": [
+        "dig",
+        "+time=2",
+        "+tries=1",
+        "+noall",
+        "+answer",
+        "api.dao-budget-simulator.xyz",
+        "A"
+      ],
+      "exitCode": 0,
+      "stdout": "api.dao-budget-simulator.xyz. 298 IN\tA\t172.67.161.5\napi.dao-budget-simulator.xyz. 298 IN\tA\t104.21.15.17\n",
+      "stderr": ""
+    },
+    {
+      "startedAt": "2026-12-11T14:33:51.407007+00:00",
+      "finishedAt": "2026-12-11T14:33:51.626087+00:00",
+      "command": [
+        "dig",
+        "+time=2",
+        "+tries=1",
+        "+noall",
+        "+answer",
+        "dao-budget-simulator.xyz",
+        "NS"
+      ],
+      "exitCode": 0,
+      "stdout": "dao-budget-simulator.xyz. 600\tIN\tNS\tdina.ns.cloudflare.com.\ndao-budget-simulator.xyz. 600\tIN\tNS\tdonovan.ns.cloudflare.com.\n",
+      "stderr": ""
+    }
+  ],
+  "hostCapacity": {
+    "startedAt": "2026-12-11T14:33:51.627289+00:00",
+    "finishedAt": "2026-12-11T14:33:53.846558+00:00",
+    "command": [
+      "sh",
+      "-c",
+      "date -u +%FT%TZ; free -b; df -B1 .; cat /proc/pressure/memory /proc/pressure/io /proc/pressure/cpu; vmstat 1 3; ps -C qemu-system-x86_64 -o pid=,rss=; sudo -n true"
+    ],
+    "exitCode": 1,
+    "stdout": "2026-12-11T14:33:51Z\n               total        used        free      shared  buff/cache   available\nMem:      8214233088  6656745472   262459392   480509952  2085146624  1557487616\nSwap:    17179860992  8353226752  8826634240\nFilesystem        1B-blocks        Used  Available Use% Mounted on\n/dev/sda6      105089261568 92708012032 6995763200  93% /\nsome avg10=0.00 avg60=0.10 avg300=0.17 total=126976882\nfull avg10=0.00 avg60=0.05 avg300=0.10 total=76511854\nsome avg10=4.33 avg60=4.62 avg300=3.45 total=1141535694\nfull avg10=3.00 avg60=2.91 avg300=2.04 total=752572104\nsome avg10=10.03 avg60=10.88 avg300=11.40 total=4302577650\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\nprocs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------\n r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu\n 3  0 8157448 256652  61072 1975564  186  243   509   442 1743   33 29  9 56  2  0  4\n 7  0 8157448 293648  61464 1976028    4    0   608  1064 7039 7642 25 13 58  4  0  0\n13  3 8165076 291056  58360 1891460   96 7648  1548 22520 11812 9135 52 27 10  1  0 10\n 141146 447596\n 142005 805856\n",
+    "stderr": "sudo: a password is required\n"
+  },
+  "tunnelCounters": {
+    "startedAt": "2026-12-11T14:34:21.707503+00:00",
+    "finishedAt": "2026-12-11T14:34:25.055485+00:00",
+    "command": [
+      "ssh",
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "ConnectTimeout=5",
+      "-o",
+      "StrictHostKeyChecking=yes",
+      "ubuntu@192.168.248.217",
+      "set +e\nprintf 'TIME\\n'; date -u +%FT%TZ\nprintf 'METRICS_EXPOSURE\\n'; sudo -n docker port dao-demo-tunnel; sudo -n docker port dao-demo-named-tunnel\nprintf 'NAMED_CONNECTIONS\\n'; curl -sS --connect-timeout 2 --max-time 4 http://127.0.0.1:20242/metrics | grep -E '^(cloudflared_tunnel_ha_connections |cloudflared_tunnel_request_errors |cloudflared_tunnel_total_requests )'; printf 'named_metrics_pipeline_exit=%s\\n' \"$?\"\nprintf 'QUICK_CONNECTIONS\\n'; curl -sS --connect-timeout 2 --max-time 4 http://127.0.0.1:20241/metrics | grep -E '^(cloudflared_tunnel_ha_connections |cloudflared_tunnel_request_errors |cloudflared_tunnel_total_requests )'; printf 'quick_metrics_pipeline_exit=%s\\n' \"$?\"\nprintf 'TIME_END\\n'; date -u +%FT%TZ\n"
+    ],
+    "exitCode": 0,
+    "stdout": "TIME\n2026-12-11T14:34:25Z\nMETRICS_EXPOSURE\nNAMED_CONNECTIONS\ncloudflared_tunnel_ha_connections 4\ncloudflared_tunnel_request_errors 45\ncloudflared_tunnel_total_requests 53\nnamed_metrics_pipeline_exit=0\nQUICK_CONNECTIONS\ncloudflared_tunnel_ha_connections 0\ncloudflared_tunnel_request_errors 0\ncloudflared_tunnel_total_requests 0\nquick_metrics_pipeline_exit=0\nTIME_END\n2026-12-11T14:34:26Z\n",
+    "stderr": ""
+  },
+  "limitations": [
+    "Non-atomic samples; guest clock approximately one second ahead of observer.",
+    "First formatted container query exited 123 because State.Health absent on tunnel/Anvil; complete core metadata retry exited 0.",
+    "Host sudo denied: sudo: a password is required; no credential discovery or privileged bypass attempted.",
+    "Public DNS answers are recursive observations, not control-plane inventory/record IDs or original configured TTL.",
+    "Original snapshot does not record historical mutation command exit codes. Retrieval exit codes are not historical mutation exits.",
+    "No direct database content, credentials, environment files, private config, wallets, or raw full inspect read.",
+    "No original unit-file byte snapshot present; selected systemd fields are the retained historical proof.",
+    "No heavy tests/builds, downloader, CD enrollment, VM/service/container mutation, DNS change, or cutover."
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "format": "tv4-original-containment-selected-artifact-v1",
+  "guest": "ubuntu@192.168.248.217",
+  "originalLocator": "/var/tmp/dao-tv4-containment.gMpQt9",
+  "retrievedAt": "2026-12-11T14:33:13.071446+00:00",
+  "retrievalProcessExitCode": 0,
+  "attribution": "Original root-owned nonsecret files read directly using existing SSH and sudo -n; not a recreated before-state. Current inventory is separate.",
+  "originalActionCommandExitCodes": "NOT_RECORDED_IN_ORIGINAL_FILES",
+  "originalContainerExitCodes": "NOT_RECORDED_IN_ORIGINAL_FILES; current sample separately records Anvil=2,indexer=0",
+  "directoryMetadata": "mode=700 uid=0 gid=0 mtime=2026-12-10 03:07:40.861355767 +0000",
+  "files": [
+    {
+      "name": "metadata.txt",
+      "metadataAtRetrieval": "mode=600 uid=0 gid=0 size=58 mtime=2026-12-10 03:07:38.513374223 +0000",
+      "sha256AtRetrieval": "d301e4cce644fb33b030065d92fcb334f778f9cb4bbaf071c1b1f5a754ffdc05",
+      "content": "snapshot_utc=2026-12-10T03:07:38Z\ncd_service_state=failed\n",
+      "retrievalReadExitCode": 0
+    },
+    {
+      "name": "dao-demo-cd.timer.before.txt",
+      "metadataAtRetrieval": "mode=600 uid=0 gid=0 size=130 mtime=2026-12-10 03:07:38.529374077 +0000",
+      "sha256AtRetrieval": "f84f40bf0b39e5e58be39dee933d8e6a0b11b9aafdfae07015d5b5496e5e451e",
+      "content": "Id=dao-demo-cd.timer\nActiveState=active\nSubState=waiting\nFragmentPath=/etc/systemd/system/dao-demo-cd.timer\nUnitFileState=enabled\n",
+      "retrievalReadExitCode": 0
+    },
+    {
+      "name": "dao-demo-cd.timer.after.txt",
+      "metadataAtRetrieval": "mode=600 uid=0 gid=0 size=79 mtime=2026-12-10 03:07:40.717356765 +0000",
+      "sha256AtRetrieval": "16815c3f6de618fc1c9b0e16a2eebceabdf40f1468ca0c5cf1679f4d85fad329",
+      "content": "Id=dao-demo-cd.timer\nActiveState=inactive\nSubState=dead\nUnitFileState=disabled\n",
+      "retrievalReadExitCode": 0
+    },
+    {
+      "name": "dao-demo-rpc.service.before.txt",
+      "metadataAtRetrieval": "mode=600 uid=0 gid=0 size=148 mtime=2026-12-10 03:07:38.541373967 +0000",
+      "sha256AtRetrieval": "d8d39a1be6bd03c539681a86c91ce5d360422d83d215ea416f228377a7f6b943",
+      "content": "NRestarts=0\nId=dao-demo-rpc.service\nActiveState=active\nSubState=running\nFragmentPath=/etc/systemd/system/dao-demo-rpc.service\nUnitFileState=enabled\n",
+      "retrievalReadExitCode": 0
+    },
+    {
+      "name": "dao-demo-rpc.service.after.txt",
+      "metadataAtRetrieval": "mode=600 uid=0 gid=0 size=82 mtime=2026-12-10 03:07:40.749356543 +0000",
+      "sha256AtRetrieval": "12375b9db33f38241e8b5ff4093bb478277c77436554091e77789edc6df38d85",
+      "content": "Id=dao-demo-rpc.service\nActiveState=inactive\nSubState=dead\nUnitFileState=disabled\n",
+      "retrievalReadExitCode": 0
+    },
+    {
+      "name": "containers.before.txt",
+      "metadataAtRetrieval": "mode=600 uid=0 gid=0 size=263 mtime=2026-12-10 03:07:38.617373272 +0000",
+      "sha256AtRetrieval": "2d08af94d825286a1b9ffefd7d7cfbef6ef418e8a5bff502968de48c636f1676",
+      "content": "2933e6174d41b2663b2a9aea54b7421d48b3167c2fecf74d24f205dcae8531d1 /dao-demo-anvil exited restart=unless-stopped maxretry=0 count=14\n4a11dee4ffb0aabad3cc113fe524e348d367d05e8bd9c2cbc00c7073c43c087e /dao-demo-indexer exited restart=unless-stopped maxretry=0 count=0\n",
+      "retrievalReadExitCode": 0
+    },
+    {
+      "name": "containers.after.txt",
+      "metadataAtRetrieval": "mode=600 uid=0 gid=0 size=200 mtime=2026-12-10 03:07:40.853355822 +0000",
+      "sha256AtRetrieval": "e67588021376121e2f9d1920d6720e244bc505701842ca8e7029d3830fbbee42",
+      "content": "2933e6174d41b2663b2a9aea54b7421d48b3167c2fecf74d24f205dcae8531d1 /dao-demo-anvil exited restart=no\n4a11dee4ffb0aabad3cc113fe524e348d367d05e8bd9c2cbc00c7073c43c087e /dao-demo-indexer exited restart=no\n",
+      "retrievalReadExitCode": 0
+    },
+    {
+      "name": "result.txt",
+      "metadataAtRetrieval": "mode=600 uid=0 gid=0 size=49 mtime=2026-12-10 03:07:40.861355767 +0000",
+      "sha256AtRetrieval": "ab475733fd724a6f13b5434459caafb548a2295c7bff33dfefeba30820eb2458",
+      "content": "APPLIED_SCOPED_CONTAINMENT_NOT_SEPOLIA_READINESS\n",
+      "retrievalReadExitCode": 0
+    }
+  ]
+}

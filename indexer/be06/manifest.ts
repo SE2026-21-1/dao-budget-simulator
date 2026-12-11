@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { parseConfig } from '../config.js';
 import { IndexerError } from '../errors.js';
 import type { ContractConfig, IndexerConfig } from '../types.js';
+import { readVerifiedManifestBundle } from './bundle.js';
 
 const ROLE_KEYS = new Map<string, ContractConfig['role']>([
   ['governor', 'governor'], ['Governor', 'governor'],
@@ -25,6 +26,32 @@ export interface LoadedManifest {
   deploymentName: string | null;
   governanceToken: { address: string; deploymentBlock: bigint; abiVersion: string };
   manifestSha256: string;
+}
+
+const verifiedBundles = new WeakSet<LoadedManifest>();
+
+/** Programmatic rebuilds must use the same immutable verified Sepolia intake
+ * as the CLI. Parsing a fixture or copying a loaded object does not carry trust. */
+export function assertBe06ManifestIntake(manifest: LoadedManifest): void {
+  if (manifest.format === SEPOLIA_FORMAT || manifest.config.chainId === 11155111n) {
+    if (!verifiedBundles.has(manifest)) {
+      throw new IndexerError('BE06_BUNDLE_REQUIRED', 'Sepolia requires an unchanged verified manifest bundle and independently approved provenance digest.');
+    }
+  }
+}
+
+export async function loadBe06ManifestBundle(path: string, approvedProvenanceSha256: string,
+  rpcUrl: string, atBlock: string, deploymentId = '1'): Promise<LoadedManifest> {
+  const bytes = await readVerifiedManifestBundle(path, approvedProvenanceSha256);
+  const loaded = parseBe06Manifest(JSON.parse(bytes.toString('utf8')), rpcUrl, atBlock, deploymentId);
+  loaded.manifestSha256 = createHash('sha256').update(bytes).digest('hex');
+  for (const contract of loaded.config.contracts) Object.freeze(contract);
+  Object.freeze(loaded.config.contracts);
+  Object.freeze(loaded.config);
+  Object.freeze(loaded.governanceToken);
+  Object.freeze(loaded);
+  verifiedBundles.add(loaded);
+  return loaded;
 }
 
 function record(value: unknown, field: string): Record<string, unknown> {
@@ -150,6 +177,10 @@ export async function loadBe06Manifest(path: string, rpcUrl: string, atBlock: st
     value = JSON.parse(bytes.toString('utf8'));
   } catch {
     throw new IndexerError('INVALID_CONFIG', 'Manifest cannot be read as UTF-8 JSON.');
+  }
+  const input = record(value, 'manifest');
+  if (input.format === SEPOLIA_FORMAT || input.chainId === '11155111' || input.exportProvenance !== undefined) {
+    throw new IndexerError('BE06_BUNDLE_REQUIRED', 'Standalone Sepolia/export manifests are refused. Use --manifest-bundle and --bundle-provenance-sha256.');
   }
   const loaded = parseBe06Manifest(value, rpcUrl, atBlock, deploymentId);
   loaded.manifestSha256 = createHash('sha256').update(bytes).digest('hex');

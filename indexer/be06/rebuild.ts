@@ -10,7 +10,7 @@ import { sync, type SyncReport } from '../syncer.js';
 import { PostgresStorage } from '../storage.js';
 import { canonical } from '../projection/chain.js';
 import { project, type ProjectionReport } from '../projection/projector.js';
-import { deploymentScope, type LoadedManifest } from './manifest.js';
+import { assertBe06ManifestIntake, deploymentScope, type LoadedManifest } from './manifest.js';
 
 const governorAbi = new Interface([
   'function CLOCK_MODE() view returns (string)',
@@ -291,6 +291,7 @@ export async function rebuildDatabase(options: {
   onBatch?: (batch: { fromBlock: string; toBlock: string }) => void;
 }): Promise<RebuildReport> {
   const { manifest, referencePool, targetPool } = options;
+  assertBe06ManifestIntake(manifest);
   const config = manifest.config;
   const at = BigInt(options.atBlock);
   if (config.toBlock === 'latest' || config.toBlock !== at) {

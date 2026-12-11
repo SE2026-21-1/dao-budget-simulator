@@ -22,6 +22,39 @@ SIGNER_CODES.update({'SANDBOX_INITIALIZATION', 'RUNTIME_VERSION', 'DEPENDENCY_IM
                      'PUBLIC_CONTEXT_IO', 'PUBLIC_CONTEXT_HASH', 'LOADER_IMPORT'})
 DIAGNOSTIC_DESCRIPTOR = BASE / 'approved-installation.unlock-diagnostic.candidate.json'
 
+BROKER_CODES = {
+    'Grant expired before engine': 'BROKER_EXPIRED_BEFORE_ENGINE',
+    'Insufficient remaining grant time immediately before engine entry': 'BROKER_ENTRY_RESERVE',
+    'Grant expired before password consumer opened': 'BROKER_CONSUMER_DEADLINE',
+    'Insufficient time at actual password consumer; no private input': 'BROKER_PRIVATE_RESERVE',
+    'Grant/engine/consumer changed before password prompt': 'BROKER_CONSUMER_CHANGED_BEFORE_PROMPT',
+    'Grant/engine/consumer changed before password delivery': 'BROKER_CONSUMER_CHANGED_BEFORE_DELIVERY',
+    'Invalid password callback': 'BROKER_PASSWORD_CALLBACK',
+    'Password prompt bound exceeds 20 seconds': 'PROMPT_TIMEOUT_CONFIGURATION',
+    'Engine exited, consumer closed or grant expired during password prompt': 'PROMPT_CONSUMER_LOST',
+    'Password prompt timeout; no automatic retry': 'PROMPT_TIMEOUT',
+    'Password prompt closed': 'PROMPT_CLOSED',
+    'Password too long': 'PROMPT_INPUT_TOO_LONG',
+    'Invalid password input': 'PROMPT_INPUT_INVALID',
+    'UNLOCK_ONLY_CHILD_TIMEOUT': 'CHILD_DEADLINE',
+}
+
+class BrokerFailure(Exception):
+    def __init__(self, error, prompt_ms):
+        # Exact fixed strings from the pinned broker only. Unknown exceptions
+        # never expose exception text, errno paths, input or child stderr.
+        code = BROKER_CODES.get(str(error), 'BROKER_UNCLASSIFIED')
+        self.diagnostic = {'brokerReasonCode': code,
+                           'hiddenPromptEntered': bool(prompt_ms),
+                           'hiddenPromptMs': list(prompt_ms),
+                           'passwordDeliveryOrKdfNotEstablished': True}
+
+def scoped_broker(c, command, expires_at, log_path, *, executable, prompt, prompt_ms):
+    try:
+        return c.broker(command, expires_at, log_path, executable=executable, prompt=prompt)
+    except (Exception, KeyboardInterrupt) as error:
+        raise BrokerFailure(error, prompt_ms) from None
+
 class ChildFailure(Exception):
     def __init__(self, code, report, prompt_reached):
         self.diagnostic = {'childExitCode': code, 'childStage': 'unavailable',
@@ -140,8 +173,8 @@ def unlock_only():
         signal.alarm(120)
         try:
             log = pathlib.Path(directory) / 'result.log'
-            code = c.broker([installation['nodeExecutable'], str(worker), str(config)], time.time() + 120,
-                            str(log), executable=installation['nodeExecutable'], prompt=hidden)
+            code = scoped_broker(c, [installation['nodeExecutable'], str(worker), str(config)], time.time() + 120,
+                                 str(log), executable=installation['nodeExecutable'], prompt=hidden, prompt_ms=prompt_ms)
             result = read_child_report(log, code, bool(prompt_ms))
             allowed = {'format', 'status', 'loaderWallMs', 'kdfWallMs', 'decrypts', 'signCalls', 'rpcCalls', 'capabilityDiscarded', 'prepasswordValidated', 'loaderSha256'}
             if (not isinstance(result, dict) or set(result) != allowed or result['signCalls'] != 0
@@ -167,7 +200,7 @@ if __name__ == '__main__':
     except (Exception, KeyboardInterrupt) as error:
         report = {'status': 'SCOPED_TIMING_FAIL_STOP_NO_RETRY_NO_SECRET_OUTPUT',
                   'stage': STAGE, 'errorClass': type(error).__name__}
-        if isinstance(error, ChildFailure):
+        if isinstance(error, (ChildFailure, BrokerFailure)):
             report.update(error.diagnostic)
         print(json.dumps(report), file=sys.stderr)
         raise SystemExit(1)

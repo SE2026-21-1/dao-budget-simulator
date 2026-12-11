@@ -77,6 +77,15 @@ Workflow defect corrected: the runner previously asked only for “deployer keys
 
 After remediation, any NEW realKDF attempt still needs a fresh exact-helper scoped grant; the consumed99739f1authorization is not reused. Historical failed attempts are not KDF measurements.
 
+### Subsequent NEW-case attempt: parent broker HOLD, not an identity/KDF PASS
+
+After separately authorized metadata-only reads of exactly four NEW-case records, case/owner/source/chain/expected-map/normalized-map/normalization9role/hash bindings all matched. No keystore/config/archive was read by that metadata scope. A NEW single-attempt exact60bb828 grant was then explicitly issued and consumed once in the local operator terminal. Its retained output was `SCOPED_TIMING_FAIL_STOP_NO_RETRY_NO_SECRET_OUTPUT`, stage`unlock_only_child`, errorClass`Halt`. No realKDF timing was returned; do not claim prompt reached, address passed, password failed, timeout, decrypt or successful key identity from that coarse output. No retry is authorized.
+
+The original parent discarded the fixed Halt cause and prompt timings when broker raised, collapsing prompt timeout/consumer loss/expiry/invalid input into identical output. This diagnostic defect is corrected by `scoped_broker` and a fixed allowlist of broker/prompt reason codes, plus `hiddenPromptEntered`/timings on failure. Unknown exception text, input/path and child stderr remain private; password delivery/KDF is explicitly not established. Actual reviewed broker and hidden prompt are unchanged:20s password limit,120s child deadline, exact FD3consumer/livePID/executable gate, cleanup/reaping and no retries.
+
+Synthetic regressions use real hiddenPTY/broker/loader: missing input reaches PROMPT_TIMEOUT and child is reaped once; consumer loss reaches PROMPT_CONSUMER_LOST; unknown private sentinel never reaches diagnostic output; full positive parent/FD3/decrypt/disposal path remains covered. These demonstrate distinct plausible Halt causes, not retrospective identification of the real Halt. Historical raw cause was not retained and cannot be reconstructed from the old JSON; operator's already-observed prompt/error context may clarify it without any new wallet access.
+
+
 
 ## New authorization only after implementation gates
 

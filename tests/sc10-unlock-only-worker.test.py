@@ -218,6 +218,50 @@ if(blocked!==3)throw Error('SANDBOX_DENIAL_FAILED');console.log(JSON.stringify(r
         self.assertEqual(report['loaderPhase'], 'PASSWORD')
         self.assertNotIn(PASSWORD, run.stdout + run.stderr)
 
+    def test_actual_broker_prompt_timeout_is_distinct_and_reaps_without_retry(self):
+        master, slave = pty.openpty(); prompt_ms = []; pids = []
+        def spawn(*args):
+            child = c.start_engine(*args); pids.append(child.pid); return child
+        import types
+        proxy = types.SimpleNamespace(broker=lambda *args, **kwargs: c.broker(*args, **kwargs, spawn=spawn))
+        def hidden(alive, timeout):
+            start = time.monotonic()
+            try:
+                return c.hidden_prompt(alive, timeout=0.1, tty_fd=slave)
+            finally:
+                prompt_ms.append((time.monotonic() - start) * 1000)
+        try:
+            with self.assertRaises(parent.BrokerFailure) as failure:
+                parent.scoped_broker(proxy, [self.node, str(self.launcher)], time.time() + 5,
+                                     str(self.directory / 'timeout.log'), executable=self.node,
+                                     prompt=hidden, prompt_ms=prompt_ms)
+            diagnostic = failure.exception.diagnostic
+            self.assertEqual(diagnostic['brokerReasonCode'], 'PROMPT_TIMEOUT')
+            self.assertTrue(diagnostic['hiddenPromptEntered'])
+            self.assertEqual(len(pids), 1)
+            self.assertFalse(pathlib.Path('/proc/' + str(pids[0])).exists())
+            self.assertNotIn(PASSWORD, json.dumps(diagnostic))
+        finally:
+            os.close(master); os.close(slave)
+
+    def test_actual_hidden_prompt_consumer_loss_is_not_keystore_or_password_error(self):
+        master, slave = pty.openpty()
+        try:
+            with self.assertRaises(c.Halt) as failure:
+                c.hidden_prompt(lambda: False, timeout=0.1, tty_fd=slave)
+            diagnostic = parent.BrokerFailure(failure.exception, [0.1]).diagnostic
+            self.assertEqual(diagnostic['brokerReasonCode'], 'PROMPT_CONSUMER_LOST')
+            self.assertTrue(diagnostic['passwordDeliveryOrKdfNotEstablished'])
+        finally:
+            os.close(master); os.close(slave)
+
+    def test_unknown_broker_failure_never_exports_exception_or_private_values(self):
+        diagnostic = parent.BrokerFailure(ValueError('PRIVATE_SENTINEL_PATH_PASSWORD'), []).diagnostic
+        self.assertEqual(diagnostic['brokerReasonCode'], 'BROKER_UNCLASSIFIED')
+        self.assertFalse(diagnostic['hiddenPromptEntered'])
+        self.assertNotIn('PRIVATE_SENTINEL', json.dumps(diagnostic))
+        self.assertEqual(parent.BrokerFailure(TimeoutError('UNLOCK_ONLY_CHILD_TIMEOUT'), []).diagnostic['brokerReasonCode'], 'CHILD_DEADLINE')
+
     def test_actual_parent_runner_hidden_pty_end_to_end_and_child_reaping(self):
         import contextlib
         import io

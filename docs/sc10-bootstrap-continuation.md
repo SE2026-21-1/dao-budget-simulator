@@ -55,6 +55,87 @@ The new CLI supplies production fixed-root store functions, the same reviewed so
 |Reorg, changed stored receipt, wrong code/role/nonce/balance/profile/authority|HOLD/BLOCKED|Investigate retained evidence; do not silently replace receipts or choose a new plan|
 |All17K2 and source final audit|COMPLETE_K2|Public manifest/receipt handoff preparation only, not demo/DB/API or release acceptance|
 
+### Read-only actual manifest export
+
+`sc10_bootstrap_continuation_cli.mjs export-manifest` uses the same immutable
+profile/accounts/source/funding/helper/campaign flags as `reconcile`, plus
+`--approve-history-sha256` (the explicitly approved retained history digest from
+reconciliation) and `--output` (an absolute **new directory**). It takes no fresh
+funding/spending authority, signer configuration or password. No signing, sending,
+history/journal mutation, migration or operational installation is performed.
+
+Only actual complete seventeen-operation receipt reconciliation can produce the
+Sepolia `DEPLOYED_K2` manifest. Export freshly repeats the complete campaign,
+funding/accounting, exact e17 compiler/source/runtime/roles and canonicalK2 gates,
+including final receipt/header rereads. Partial, signed/unknown/pending tails,
+unsealed history, mismatched approvals and reorgs refuse without a bundle.
+
+The bundle contains `manifest.json`, five full compiler `abi/<key>.json` files,
+`proof.json`, `provenance.json` and `complete.json`. Accept it **only** if the
+completion marker exists and every listed byte digest matches; the marker is an
+exclusive atomic link of a fully synced file, followed by directory fsync.
+Existing output paths/symlinks refuse. A failed write may leave partial output or
+an uncertain completion: preserve the new directory, inspect the marker/digests
+and never overwrite it or assume that an error removed an already linked marker.
+The manifest retains original source provenance, all seventeen labeled records,
+actual creation coordinates and the final source audit H/hash/tipCheck separately
+from the adapter anchor. This is not DB registration, serving/demo/release
+acceptance; synthetic fixtures are never evidence of a real deployment.
+
+#### Export implementation readiness and Draft exit
+
+PR94 is an **implementation review candidate**, not evidence that a live export
+exists. Synthetic protocol/owned-fork bundles prove only the tested exporter path;
+they do not establish the real case reached all17K2, grant execution authority or
+remove TIMING_NO_GO. No actual deployed bundle, live signing, wallet unlock,
+broadcast, DB registration or production activation is claimed by this change.
+
+Before asking to leave Draft, attach results at the exact candidate SHA for the
+focused manifest/source/retained-history tests and the owned-fork completion +
+post-reorg export refusal. The owned-fork job must run (not skip) with explicit
+read-only upstream permission, deterministic fake actors and an owned local
+Anvil; record actual checkout SHA separately from the PR head. Existing full
+continuation fork tests are CI evidence, not a request to run an expensive fork
+locally or weaken canonical/source gates to make timing fit.
+
+Independent review must accept this delta: TV1 checks no signer/authority path,
+fixed retained-history read boundary, new-output-only durability and fail-stop
+behavior; TV2 checks approved e17 source/five complete compiler ABI identities,
+chain/genesis/CREATE/receipt/canonicalK2 proofs, unchanged cumulative funding
+accounting and complete manifest coordinates/labels/final audit provenance.
+The author account `dung0611` cannot supply its own approval. Required independent
+approval/checks and the parent's integration decision remain pending; do not
+mark ready or merge on the strength of synthetic PASS alone.
+
+Suggested reviewer request:
+
+> Please review only PR94's read-only complete-bootstrap manifest export at the
+> exact candidate SHA and attached check SHAs. TV1: retained-history immutability,
+> no private/sign/send capability, exclusive synced bundle/commit-marker and
+> failure preservation. TV2: exact approved e17 source + all five full ABI
+> digests, signed receipt/canonicalK2/CREATE identity, funding reconciliation,
+> complete source manifest and separate adapter/source audit anchors. Please
+> state approval or remaining findings explicitly. This request is not live
+> execution/export acceptance, TTL/schedule approval, DB/demo/release acceptance
+> or permission to activate production.
+
+For a later authorized **read-only actual export**, independently reconcile the
+real retained campaign and approve its exact history digest alongside the
+unchanged profile/accounts/funding/helper bindings. Use the exporter only from
+the exact clean approved helper checkout against the approved clean e17 source
+with its original artifacts, with a canonical absolute new output directory.
+No authority, signer-config, password, ledger override or recovery flag belongs
+in this command. Preserve any refused/partial directory; never reset history.
+At handoff, verify `complete.json` has status `COMPLETE`, its provenance digest
+matches the exact `provenance.json` bytes, and its output table covers
+`manifest.json`, `proof.json`, `provenance.json` and exactly
+`abi/{GOV,BUD,Treasury,Timelock,Governor}.json`, with matching byte counts/digests.
+Check each ABI digest against the manifest's approved artifact provenance,
+manifest status `DEPLOYED_K2`, all17 labeled transactions/receipts, actual five
+creation coordinates, bindings and both final source-audit anchor rechecks.
+Acceptance is for that observed bundle only, never a future canonicality promise
+or an implicit downstream registration/serving approval.
+
 Attempt/intent exists before private/sign capability; exact signed identity persists before single broadcast. Journals and seals fsync actual bytes, not caller-provided replacements. Unsealed crash is intentionally HOLD; this candidate does not fabricate closure to claim all crash cases are recoverable. Persistence assumes honest Linux filesystem fsync/rename and trusted same-UID host; it is not anti-rollback storage, hardware-attested telemetry or power-cut proof. JS memory erasure is not guaranteed. Process-kill simulations and injected I/O failures must be labeled separately from actual power-loss testing.
 
 ## Original accounting remains cumulative

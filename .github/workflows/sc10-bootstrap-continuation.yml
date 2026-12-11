@@ -1,15 +1,23 @@
 name: SC10 bootstrap continuation
 on:
   push:
-    branches: ['feat/sc10-bootstrap-continuation-*']
+    branches: ['feat/sc10-bootstrap-continuation-*', 'feat/sc10-verified-manifest-export-*']
   pull_request:
     paths:
       - 'scripts/sc10_case_execution.mjs'
+      - 'scripts/sc10_case_bootstrap.mjs'
+      - 'scripts/sc10_manifest_export.mjs'
       - 'scripts/sc10_case_journal.mjs'
       - 'scripts/sc10_case_cli.mjs'
+      - 'scripts/sc10_case_profile.mjs'
+      - 'scripts/sepolia_public_json.mjs'
       - 'scripts/sc10_bootstrap_continuation_cli.mjs'
       - 'tests/sc10-bootstrap-continuation*.test.mjs'
       - 'tests/helpers/sc10-case-fork.mjs'
+      - 'tests/sc10-case-bootstrap.test.mjs'
+      - 'tests/sc10-manifest-export.test.mjs'
+      - 'tests/sc10-case-execution.test.mjs'
+      - 'tests/helpers/sc10-bootstrap-synthetic.mjs'
       - 'docs/sc10-bootstrap-continuation.md'
       - 'docs/evidence/sc10-bootstrap-continuation-20261205/**'
       - '.github/workflows/sc10-bootstrap-continuation.yml'
@@ -49,10 +57,12 @@ jobs:
           SC10_SOURCE_ROOT: ${{ github.workspace }}/deployment-source
         run: |
           node --check scripts/sc10_case_execution.mjs
+          node --check scripts/sc10_case_bootstrap.mjs
+          node --check scripts/sc10_manifest_export.mjs
           node --check scripts/sc10_case_journal.mjs
           node --check scripts/sc10_case_cli.mjs
           node --check scripts/sc10_bootstrap_continuation_cli.mjs
-          node --test tests/sc10-bootstrap-continuation.test.mjs tests/sc10-bootstrap-continuation-ledger.test.mjs tests/sc10-case-execution.test.mjs
+          node --test tests/sc10-bootstrap-continuation.test.mjs tests/sc10-bootstrap-continuation-ledger.test.mjs tests/sc10-case-execution.test.mjs tests/sc10-case-bootstrap.test.mjs tests/sc10-manifest-export.test.mjs
       - name: Operational segmented bootstrap with synthetic actors only
         env:
           SC10_CASE_FORK_ALLOW_RPC_READ_ONLY: '1'

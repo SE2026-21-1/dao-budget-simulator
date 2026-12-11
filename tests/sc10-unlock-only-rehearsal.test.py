@@ -120,4 +120,20 @@ class PublicCaseIdentity(unittest.TestCase):
         self.assertIn(self.address, output.getvalue()); self.assertIn(self.c.CASE, output.getvalue())
         self.c.broker.assert_not_called(); self.c.durable_new.assert_not_called()
 
+    def test_password_readiness_decline_never_starts_child_timer_or_private_config(self):
+        scripts = self.root / 'scripts'; scripts.mkdir()
+        (scripts / 'sc10_case_signers.mjs').write_text('PUBLIC_FIXTURE_NO_PRIVATE_MATERIAL')
+        self.c.public_json = lambda path: self.installation
+        self.c.approved_installation = mock.Mock(return_value=self.installation)
+        self.c.broker = mock.Mock(); self.c.durable_new = mock.Mock()
+        with mock.patch.object(self.parent, 'load_controller', return_value=self.c), \
+             mock.patch('builtins.input', side_effect=['UNLOCK ONLY ' + self.address, '/SYNTHETIC_NOT_OPENED', 'NOT READY']), \
+             mock.patch.object(self.parent.signal, 'alarm') as alarm, \
+             contextlib.redirect_stdout(io.StringIO()) as output:
+            with self.assertRaisesRegex(ValueError, 'OPERATOR_NOT_READY'):
+                self.parent.unlock_only()
+        self.assertIn('NO CHILD OR PASSWORD TIMER STARTED', output.getvalue())
+        self.c.broker.assert_not_called(); self.c.durable_new.assert_not_called()
+        alarm.assert_not_called()
+
 if __name__ == '__main__': unittest.main()

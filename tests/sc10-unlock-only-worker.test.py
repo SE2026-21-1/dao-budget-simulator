@@ -324,7 +324,7 @@ if(blocked!==3)throw Error('SANDBOX_DENIAL_FAILED');console.log(JSON.stringify(r
             with mock.patch.object(parent, 'BASE', self.directory), \
                  mock.patch.object(parent, 'DIAGNOSTIC_DESCRIPTOR', descriptor), \
                  mock.patch.object(parent, 'load_controller', return_value=proxy), \
-                 mock.patch('builtins.input', side_effect=['UNLOCK ONLY ' + accounts['accounts']['deployer'], str(self.directory / 'wallet.json')]), \
+                 mock.patch('builtins.input', side_effect=['UNLOCK ONLY ' + accounts['accounts']['deployer'], str(self.directory / 'wallet.json'), 'PASSWORD READY']), \
                  contextlib.redirect_stdout(output):
                 parent.unlock_only()
             thread.join(5); self.assertFalse(thread.is_alive()); self.assertEqual(errors, [])

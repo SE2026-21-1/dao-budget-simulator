@@ -154,6 +154,12 @@ def unlock_only():
     if not os.path.isabs(path) or os.path.normpath(path) != path:
         raise ValueError('PATH_NOT_CANONICAL')
     print('UNLOCK ONLY: no signing/broadcast/network. One password attempt,20s prompt. Child max120s. Signer discarded by child exit.', flush=True)
+    STAGE = 'operator_password_preparation_before_child'
+    print('NO CHILD OR PASSWORD TIMER STARTED. Prepare the NEW-case deployer password locally now. Do not type/paste it here. After PASSWORD READY, installation/private validation runs; enter the password ONLY at the hidden Deployer password prompt, then press Enter within20s. Missing the deadline stops this one attempt; no retry.', flush=True)
+    ready_start = time.monotonic()
+    if input('Type PASSWORD READY only when prepared to answer the hidden prompt: ') != 'PASSWORD READY':
+        raise ValueError('OPERATOR_NOT_READY')
+    ready_wait = time.monotonic() - ready_start
     c.approved_installation(descriptor_path=str(DIAGNOSTIC_DESCRIPTOR), root=external['root'])
     STAGE = 'unlock_only_child'
     with tempfile.TemporaryDirectory(prefix='sc10-unlock-only-', dir=BASE) as directory:
@@ -184,6 +190,7 @@ def unlock_only():
                     or not result['prepasswordValidated'] or result['loaderSha256'] != loader_sha):
                 raise ValueError('UNLOCK_ONLY_OUTPUT_REJECTED')
             result.update({'staticSelectionSavingSSeconds': selection, 'hiddenPromptMs': prompt_ms,
+                           'operatorReadyWaitBeforeChildSeconds': ready_wait,
                            'loaderWallIncludesHumanPasswordWait': True, 'notAuthorityOrTimingBound': True,
                            **identity})
             print(json.dumps(result))

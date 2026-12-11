@@ -85,6 +85,11 @@ The original parent discarded the fixed Halt cause and prompt timings when broke
 
 Synthetic regressions use real hiddenPTY/broker/loader: missing input reaches PROMPT_TIMEOUT and child is reaped once; consumer loss reaches PROMPT_CONSUMER_LOST; unknown private sentinel never reaches diagnostic output; full positive parent/FD3/decrypt/disposal path remains covered. These demonstrate distinct plausible Halt causes, not retrospective identification of the real Halt. Historical raw cause was not retained and cannot be reconstructed from the old JSON; operator's already-observed prompt/error context may clarify it without any new wallet access.
 
+Operator subsequently confirmed they did not submit the NEWdeployer password within20s. Classify **OPERATOR_REPORTED_HUMAN_PASSWORD_PROMPT_TIMEOUT** at `hidden_prompt` (`remaining<=0 → Halt`), distinct from the earlier loader-address failure. The original JSON still says only parentHalt; do not fabricate a retrospectively captured reasonCode. Targeted `/proc` inspection found no live exact60bb benchmark worker/parent; broker's finally always stops/reaps its one child. Before a submitted password, no decrypt/signing closure is returned; no claim of secure memory/swap zeroization is made.
+
+Requested workflow remediation now adds a local **PASSWORD READY** gate before any child/config/alarm. Instructions explicitly say prepare password locally without typing/pasting into that echoed gate; after readiness and revalidation, only the actual hidden prompt starts its unchanged20s limit. Readiness wait is outside child/KDF measurements, separately reported, not an execution-authority TTL reset or free production HUMAN budget. Declining readiness starts no child/timer/privateconfig. A new real attempt still requires a fresh one-shot explicit grant; neither earlier attempt is retried automatically.
+
+
 
 
 ## New authorization only after implementation gates

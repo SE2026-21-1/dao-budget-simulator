@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { traceFundingPrefix, compareTiming } from '../scripts/sc10_timing_candidates.mjs';
+import { selectedFundingBudget, requiredFundingRemaining } from '../scripts/sc10_funding_budget.mjs';
 
 for (let prefix = 0; prefix < 6; prefix++) {
   test(`prefix ${prefix}: independent checkpoint trace preserves original boundary and all capability reserves`, async () => {
@@ -12,6 +13,16 @@ for (let prefix = 0; prefix < 6; prefix++) {
     assert.equal(sends.length, signs.length);
     assert.equal(signs[0].durableCalls, 8);
     assert.equal(sends[0].interRowWaits, 0);
+    const authority = { fromPrefix: prefix, toPrefix: trace.toPrefix,
+      remainingPathBudget: selectedFundingBudget(prefix, trace.toPrefix),
+      deadlineAdmission: { beforeSignMs: 120000, beforeDispatchMs: 30000 } };
+    for (const [phase, events, minimum] of [['sign', signs, 120000], ['dispatch', sends, 30000]])
+      for (const [offset, event] of events.entries()) {
+        const required = requiredFundingRemaining(authority, prefix + offset, { phase });
+        assert.equal(event.remainingPathMs, required);
+        assert.equal(event.minimumFloorMs, minimum);
+        assert.equal(event.floorMs, Math.max(minimum, required));
+      }
     if (!(prefix % 2)) {
       assert.equal(signs[0].rpcWaves, [293, 372, 462][prefix / 2]);
       assert.equal(signs[1].durableCalls, 15);

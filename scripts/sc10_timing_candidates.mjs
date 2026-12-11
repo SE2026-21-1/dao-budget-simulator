@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { writeFile } from 'node:fs/promises';
 import { executeFundingSegment, reconcileFundingCampaign } from './sc10_case_execution.mjs';
 import { PROFILE_TTL480 } from './sc10_authority_policy.mjs';
-import { selectedFundingBudget } from './sc10_funding_budget.mjs';
+import { selectedFundingBudget, requiredFundingRemaining } from './sc10_funding_budget.mjs';
 import { sha256 } from './sc10_case_profile.mjs';
 import { createVirtualScheduler } from './sc10_measure_funding_latency.mjs';
 import { fundingFixture, encode } from '../tests/helpers/sc10-funding-synthetic.mjs';
@@ -42,11 +42,16 @@ export async function traceFundingPrefix(prefix) {
     assert.equal(proof.confirmedPrefix, prefix);
     c.saved.now = end + 1;
   }
-  const grant = approve(await c.grant()), epoch = c.saved.now, scheduler = createVirtualScheduler();
+  const grant = approve(await c.grant()), authority = JSON.parse(grant.authorityBytes);
+  const epoch = c.saved.now, scheduler = createVirtualScheduler();
   let writes = 0, signs = 0, sends = 0, interRowWaits = 0, receiptSeen = false;
   const events = [];
-  const event = (phase, floorMs) => events.push({ phase, floorMs, rpcWaves: scheduler.now,
-    durableCalls: writes, signatures: signs, interRowWaits });
+  const event = (phase, minimumFloorMs) => {
+    const index = prefix + (phase === 'sign' ? signs : sends);
+    const remainingPathMs = phase === 'private' ? 0 : requiredFundingRemaining(authority, index, { phase });
+    events.push({ phase, minimumFloorMs, remainingPathMs, floorMs: Math.max(minimumFloorMs, remainingPathMs),
+      rpcWaves: scheduler.now, durableCalls: writes, signatures: signs, interRowWaits });
+  };
   c.saved.onAttempt = c.saved.onJournal = async () => { writes++; };
   c.saved.onLoad = async () => event('private', 300000); // controller's stronger private-input floor
   c.saved.onSign = async () => { event('sign', 120000); signs++; };

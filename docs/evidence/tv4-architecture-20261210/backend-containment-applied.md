@@ -1,4 +1,6 @@
-# Backend narrow containment — authorized and applied
+# Historical backend narrow containment — operator-reported, 10 December 2026
+
+**Evidence attribution: selected original states retrieved; broader verification HUMAN_REPORTED / UNVERIFIED_BY_THIS_PACKET.** The actions and03:07–03:08UTC health results below preserve the operator's contemporaneous report. A separate11December14:33:13UTC read-only InfrastructureAudit collection retrieved [eight original root-owned selected files](original-containment-snapshot.json), retaining metadata timestamp03:07:38UTC, original file timestamps/modes/UIDs, before/after timer/proxy/container states, each content SHA256 and retrieval read exits0. This corroborates the recorded selected state transitions, not every action or health assertion. **Historical mutation command and container exit codes were not recorded**; retrieval exits must not be substituted for them. `runtime-readonly.json` remains the earlier02:04–02:08 pre-containment snapshot. No containment was rerun, no fresh/current health is asserted here, and broader PG/API/tunnel/VM/HTTP verification remains HUMAN_REPORTED/unverified. See the [time-scoped handoff](README.md).
 
 Operator selected `authorize_scoped_containment` in the explicit terminal form during this continuation. Scope: snapshot nonsecret enablement/restart identities; no CD in flight; stop/disable only dao-demo-cd.timer and dao-demo-rpc.service; set restart=no only exact exited Anvil/indexer; preserve PostgreSQL/data/API/tunnels/Docker/VMs. No installation activation, spending, source/workflow pin, DNS, frontend CD or Sepolia deployment permission.
 
@@ -21,7 +23,7 @@ Before mutation, root-owned restrictive snapshot `/var/tmp/dao-tv4-containment.g
 
 No stop/restart of PostgreSQL/API/tunnels/Docker, no container recreation/removal, no PG/Anvil state write, no workflow repin, no service reset-failed and no VM power action. Old dao-demo-cd.service remainsfailed from original trusted-workflow guard; deliberately not hidden/reset. No new Anvil/indexer run.
 
-## Actual verification after final mutation
+## Operator-reported verification after final mutation
 
 Approximately03:07–03:08UTC:
 
@@ -48,6 +50,6 @@ Actual JSON assertions checked chain31337/H19/databaseup/statusdegraded after mu
 
 Rollback requires separate explicit approval. Restore only exact recorded timer/proxy enablement and same-IDrestartunless-stopped metadata; restoration is not permission to start Anvil/indexer/CD or overwrite DB/source. Snapshot retained on guest. No rollback executed because scoped verification passed. Units/configuration files were not edited; only enablement/runtime state/restart metadata changed.
 
-**CONTAINMENT_APPLIED / VERIFIED in this narrow scope**, not full backend production acceptance or full Docker containment. StaleAPI remains explicitly Anvil-labelled and cannot serve as Sepolia. Old exited pre-Compose containers unchanged. Future compose/CD recreation could recreate restart policies; timer disabled but broad manual deployment/start remains separately gated.
+**HUMAN_REPORTED: CONTAINMENT_APPLIED / VERIFIED at approximately03:07–03:08UTC.** The newly attached original selected before/after states corroborate only the timer/proxy disablement and exact exited Anvil/indexer restart-policy changes. Historical mutation exits and broader operational verification remain **UNVERIFIED_BY_THIS_PACKET**. This is not full backend production acceptance or full Docker containment. Reported staleAPI remains explicitly Anvil-labelled and cannot serve as Sepolia. Old exited pre-Compose containers were reported unchanged. Future compose/CD recreation could recreate restart policies; the reported disabled timer does not authorize broad manual deployment/start.
 
-FundingTIMING_NO_GO/stateUNKNOWN/active installation absent still hold. Actual inactive helper validation, comparable timing observations and review gates remain separate. PR93/94/95 unchanged/no peer approvals. Backend workflow guard remains fail-closed, no DNS/CD enrollment/main promotion.
+At that historical window, fundingTIMING_NO_GO/stateUNKNOWN/active installation absent still held. Actual inactive helper validation and comparable timing observations were separate. The then-recorded PR93/94/95 review state is historical; the [handoff review refresh](README.md) records later exact-source approvals without granting installation/activation/spending authority. Backend workflow guard was reported fail-closed; no DNS/CD enrollment/main promotion was reported.

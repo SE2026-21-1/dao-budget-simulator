@@ -1,5 +1,7 @@
 # Runtime and inactive installation readiness — 10 December 2026
 
+**Historical window, not the current handoff:** this report preserves the initial10December02:04–02:08UTC snapshot and subsequent offline checks. Later inactive preparation/validation, reachable operator-started VMs, same-mount measurements and operator-reported authorized containment are routed in the [time-scoped summary](README.md). Its “current,” absent-helper and HOLD/NOT AUTHORIZED statements below apply to this earlier window, not later records.
+
 **RUNTIME_UNAVAILABLE / INSTALLATION_NOT_VERIFIED / ACTUAL_FUNDING_UNKNOWN_HOLD.** Runtime observations below are read-only, non-atomic, approximately 02:04–02:08 UTC. Subsequently authorized exact-reviewed-helper offline checks are recorded separately below. No VM/service/container/configuration change, authority/packet creation, wallet unlocking, broadcast, production activation, retained-state write or installation selection occurred. Tests used synthetic disposable identities only; no real signing, builds or package installation ran. Prior evidence and source were not edited.
 
 New public evidence:

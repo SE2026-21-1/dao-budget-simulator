@@ -1,5 +1,7 @@
 # Operator-started VMs: shutdown mechanism and current TV4 gates
 
+**Historical diagnosis window:** the HOLD/NOT EXECUTED containment disposition below is scoped to02:56–02:58UTC, before the later03:07–03:08 operator-reported authorized action. See the [chronological handoff](README.md) and [containment attribution](backend-containment-applied.md); no fresh/current runtime or independently verified original containment state is asserted.
+
 Later read-only snapshot10December2026 approximately02:56–02:58UTC, after the operator stated both VMs had been started. No start/stop/reboot, containment, guest configuration, installation activation or chain mutation was performed in this follow-up.
 
 ## Proven shutdown mechanism, unproven initiator

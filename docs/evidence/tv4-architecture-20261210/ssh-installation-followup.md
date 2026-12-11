@@ -1,5 +1,7 @@
 # SSH recheck and actual inactive installation follow-up
 
+**Historical follow-up before02:44UTC on10December:** the stopped-state and then-pending review statements below are not current readiness assertions. Later02:56–02:58 diagnosis,03:04 measurements,03:07–03:08 operator-reported containment and11December source-bound reviews are routed in the [chronological handoff](README.md). Inactive validation remains distinct from active installation.
+
 This later observation supersedes neither the historical successful libvirt starts nor the retained earlier stopped-state snapshot. The operator explicitly authorized starting dao-demo-01 and dao-demo-fe-01; both start commands succeeded and libvirt reported RUNNING. On the subsequent requested SSH recheck, both domains are SHUTOFF again. No repeated start, destroy, shutdown or guest mutation was issued in this follow-up.
 
 ## SSH and infrastructure

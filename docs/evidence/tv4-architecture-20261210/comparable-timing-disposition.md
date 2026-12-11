@@ -1,5 +1,7 @@
 # Comparable inactive installation/store observations
 
+**Historical measurement window:10December2026, observedAt03:04:13UTC in the linked JSON.** The “uncontained”/authorization-pending and review/timing summaries below precede the03:07–03:08 operator-reported containment and later PR95 revisions. See the [time-scoped handoff](README.md) for superseding dispositions; the raw samples and original arithmetic are preserved, not regenerated as current V6 evidence.
+
 Actual reviewed helperdd9fd14, isolated Node24.15.0/ethers6.17, approvede17artifacts and both operator-started VMs running. This closes specific measurement gaps only; **TIMING_NO_GO remains**. No production code/policy/TTL/allowance changed, no active installation, real wallet/HUMAN response or fresh authority. [Raw observations](comparable-inactive-measurements.json).
 
 ## Actual inactive installation path, not a stub

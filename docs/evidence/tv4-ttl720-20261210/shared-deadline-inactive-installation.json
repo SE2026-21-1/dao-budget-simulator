@@ -1,0 +1,67 @@
+{
+  "format": "sc10-shared-deadline-inactive-installation-compatibility-v1",
+  "helperSha": "6352c3f992e61968061d500ec6181c87dcc371e0",
+  "status": "PREPARED_INACTIVE_COMPATIBILITY_PASS_NOT_PRODUCTION_VERIFIED",
+  "existing720V5ControllerAndV4DescriptorValidation": "PASS",
+  "sharedPublicCoreCheck": "PUBLIC_SETUP_VALID_NOT_AUTHORITY",
+  "sourceArtifacts": "VERIFIED_BY_PINNED_COMMON",
+  "deploymentSource": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "profileSha256": "3acb97c5c39431e8f8049970a132ab930f19c583daeaa0915b42d9bc3eb907df",
+  "approvedSourceTenModuleByteEquality": "10_OF_10_PASS",
+  "dependencyLockMatchesExistingInstalled": true,
+  "nodeVersion": "v24.15.0",
+  "nodeSha256": "d1de76d8edf2fededf6f8b30d244e2c0529ac607923a018283b77e9c74bd932c",
+  "v6ExecutionContractVersion": "dao-budget-sc10-funding-segment-authority-v6",
+  "existingHumanControllerAcceptsV6": false,
+  "activeDescriptorPresent": false,
+  "reviewOrActivationAuthorized": false,
+  "v6PolicyRiskContinuityApprovalPending": true,
+  "noWalletOrAuthorityAccess": true,
+  "initial91CompatibilityFailurePreserved": true,
+  "approvedArtifactIdentities": {
+    "GOV": {
+      "sha256": "2f0eebd4583593eca0f9009030c871b28e0355d9c7e72f6f2dfdeef2c427e083",
+      "abiSha256": "c68b32dce2c0d1fb6c417f33a4321f4a75c353815d93e3d2c30f058a49a6956b",
+      "creationBytecodeSha256": "2d0a64b294a64de7032b27842011f6bcb1da9c0d5a0799f1710aa0009f0cd8bd",
+      "runtimeBytecodeSha256": "4288884dbcf273ec62803c388ca8de32c194a052fc164239ab128c82089fcd29"
+    },
+    "BUD": {
+      "sha256": "27fa532d74e721da2dc689af19cb103f46a416d4ec8f7dc4bc813e431307744f",
+      "abiSha256": "91fb9d8c3c8a8d2fe89a61a0180b43660470f624f7f6910e744de956a26f4dc8",
+      "creationBytecodeSha256": "107e4a45d21b2fff6f1047320ef818007c9463df38fb084ec70438cafad25eaa",
+      "runtimeBytecodeSha256": "1e6e091d233ad069b938ad71e87dbd1738e343625d37ba2fc116ae1e4df095cb"
+    },
+    "Treasury": {
+      "sha256": "53b123e412e98882ae5551a3b270af6a81cc745b4326ca06f8cddd4bd52b25a2",
+      "abiSha256": "e06071647de5758c4e3613643b58b013e3d60c30b1b94561ae4a32f7e99f774b",
+      "creationBytecodeSha256": "405a297700667b2b8ebf9c094b2097f610074d0a4117224ac49a28e383f0e985",
+      "runtimeBytecodeSha256": "5d54f627d935a4d2d963e1402f06eb3921dee859d7a5a18c975efc19e311e0b7"
+    },
+    "Timelock": {
+      "sha256": "02f014ea3f462fa81ac005a066cc7850ac8ec5b1781d3ab29537b99fd42681be",
+      "abiSha256": "c77a58372f17bc25ec5eae09676e5f5349b5cc429708cb6a9361f35e1ff494aa",
+      "creationBytecodeSha256": "2d7968b117f06dee277bc09016635119ccb3dae7b19cbb188eada385aabc2315",
+      "runtimeBytecodeSha256": "c4f345c1bb4a3b08056f2316fb50f4f7ee286cd12926ae335897ee0106d3aa91"
+    },
+    "Governor": {
+      "sha256": "c6cf4b707786f414dacd59ae63b46c30787fa317b529e2e3cb4ed5a6d0a87179",
+      "abiSha256": "40a0ad2f5a2eaa409e60888225b435565e85909131481e17364c641f92af3752",
+      "creationBytecodeSha256": "b368c86b1e1e79b7254e5546cf81537d6c7a5dbd948b5172a16dccd5a34a6291",
+      "runtimeBytecodeSha256": "fb39ae95eefc75df6af17dcfbd3e5559ebc64c8df5e71034c2cbb8bf55857805"
+    }
+  },
+  "approvedArtifactsCount": 5,
+  "descriptorSha256": "1ac3a17fb7cafb35ec35cb0344c5c9e409c7b8ec0c4886f847e2d83782f3f873",
+  "policyVersion": "sc10-funding-222-timing-policy-v5_EXISTING_CONTROLLER_NOT_V6_EXECUTION_APPROVAL",
+  "candidateV6RawContract": "sharedDeadline.format+expiresAt identical originalrawauthority; separateexplicitengineCLI",
+  "installedCliHelpExit": 0,
+  "finalSourceVerification": {
+    "sharedDeadlineEngine": 51,
+    "isolatedTransportAndCli": 14,
+    "allPrefixAnalyzer": 14,
+    "fullExistingTTL720Caller": 77,
+    "totalAfterLastCodeEdit": 156,
+    "failed": 0,
+    "skipped": 0
+  }
+}

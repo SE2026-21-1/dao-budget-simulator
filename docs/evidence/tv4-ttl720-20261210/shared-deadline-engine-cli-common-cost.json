@@ -1,0 +1,11 @@
+{
+  "format": "sc10-engine-cli-additional-common-cost-v1",
+  "helperSha": "6352c3f992e61968061d500ec6181c87dcc371e0",
+  "elapsedMsIncludingProcessStartupAndCleanup": 4273.084010997991,
+  "scope": "PUBLIC_COMMON_SOURCE_ARTIFACT_AND_HELPER_IDENTITY_ONLY",
+  "rationale": "This is a separate actual invocation in execute CLI beyond public verification child already in priorcomposite; no extraRPC/authorityread/store/engine/signer",
+  "notIncludedAgainInExistingPublicChildComposite": true,
+  "notEnforcedUpperBound": true,
+  "ciAssociatedHead": "6352c3f992e61968061d500ec6181c87dcc371e0",
+  "newLatencyAllowanceSelected": false
+}

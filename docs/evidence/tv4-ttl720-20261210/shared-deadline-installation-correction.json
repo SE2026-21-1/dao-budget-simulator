@@ -1,0 +1,19 @@
+{
+  "format": "sc10-shared-deadline-source-equivalence-correction-v1",
+  "failedHelperSha": "91b2b6f41c4abbc40095b345d4ecf65da193db66",
+  "initialInactiveDescriptorValidation": "PASS",
+  "initialSharedPublicCheck": "FAIL_APPROVED_SOURCE_TEN_MODULE_EQUIVALENCE",
+  "rootCause": "Direct change to reviewed e17 governance_local.mjs violated unchanged verifySource byte-equality guard",
+  "actualRemediation": "Restore exact approved e17 governance_local bytes; isolate shared abort RPC in new helper-only sc10_execution_transport.mjs and explicit executionDeadlineRpc route",
+  "sourceGuardRelaxed": false,
+  "tenApprovedModuleBytesAfterCorrection": "10_OF_10_EQUAL",
+  "initialExactCi": {
+    "job": 149783201257,
+    "conclusion": "FAIL",
+    "cause": "Existing unknown-format recovery test used v6, now a separately supported known candidate format",
+    "remediation": "Keep unknown-format rejection test purpose, use genuinely unsupported v999; V6 missing-contract rejection remains separately tested"
+  },
+  "originalFailedChecksPreserved": true,
+  "productionOrActiveInstallationChanged": false,
+  "walletOrAuthorityAccess": false
+}

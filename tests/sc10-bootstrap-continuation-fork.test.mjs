@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { toQuantity } from 'ethers';
 import { SOURCE, sha256 } from '../scripts/sc10_case_profile.mjs';
 import { executeCaseStage, executeBootstrapSegment, reconcileBootstrapCampaign } from '../scripts/sc10_case_execution.mjs';
 import { createSyntheticCaseReservations, createSyntheticBootstrapContinuationStore } from '../scripts/sc10_case_journal.mjs';
 import { auditCaseBootstrapPrefix } from '../scripts/sc10_case_bootstrap.mjs';
+import { exportBootstrapManifest } from '../scripts/sc10_manifest_export.mjs';
 import { ALLOW_RPC_ENV, SOURCE_ROOT, buildSyntheticCase, createOwnedCaseFork } from './helpers/sc10-case-fork.mjs';
 
 const encode = value => Buffer.from(JSON.stringify(value, null, 2) + '\n');
@@ -155,10 +156,42 @@ test('synthetic retained campaign: segmented completion, clean prefix expiry and
     const history = await run.store.readHistory(); assert.equal(history.length, 5, 'Expiry prefix2 is retained, not reset');
     assert.equal(fork.report.sends.filter(row => row.scenario.startsWith('segmented-complete')).length, 17);
     assert.equal(complete.status, 'COMPLETE_K2');
+    const retainedBefore = await run.store.readHistory(), sendsBefore = fork.report.sends.length;
+    const output = join(run.directory, 'manifest-bundle');
+    const exported = await exportBootstrapManifest({ ...run.base, root: SOURCE_ROOT,
+      approvedHistorySha256: complete.historySha256, output });
+    noAuthority(exported); assert.equal(exported.status, 'EXPORTED_DEPLOYED_K2');
+    const manifest = JSON.parse(await readFile(join(output, 'manifest.json')));
+    const marker = JSON.parse(await readFile(join(output, 'complete.json')));
+    assert.equal(manifest.status, 'DEPLOYED_K2'); assert.equal(manifest.sourceCommit, SOURCE);
+    for (const [index, operation] of fixture.profile.bootstrap.entries()) {
+      assert.equal(manifest.transactions[index].label, operation.label);
+      assert.deepEqual(manifest.receipts[index], { ...complete.records[index].receipt, label: operation.label });
+    }
+    for (const [index, creation] of fixture.profile.creates.entries()) {
+      const receipt = complete.records[index].receipt;
+      assert.equal(manifest.contracts[creation.role].address, creation.address);
+      assert.equal(manifest.contracts[creation.role].deploymentBlock, String(BigInt(receipt.blockNumber)));
+      assert.equal(manifest.contracts[creation.role].transactionHash, receipt.transactionHash);
+      const bytes = await readFile(join(output, `abi/${creation.role}.json`));
+      assert.equal(sha256(bytes), manifest.provenance.artifacts[creation.role].abiSha256);
+    }
+    for (const [name, expected] of Object.entries(marker.outputs)) {
+      const bytes = await readFile(join(output, name));
+      assert.equal(sha256(bytes), expected.sha256); assert.equal(bytes.length, expected.bytes);
+    }
+    assert.equal(sha256(await readFile(join(output, 'provenance.json'))), marker.provenanceSha256);
+    assert.deepEqual(await run.store.readHistory(), retainedBefore);
+    assert.equal(fork.report.sends.length, sendsBefore, 'Export has no send capability');
     // Real local rollback removes completed contracts/receipts; immutable retained journals cannot follow it.
     assert.equal(await fork.revert(fundedSnapshot), true);
     const reorg = await run.reconcile(); assert.ok(['BLOCKED', 'HOLD'].includes(reorg.status)); noAuthority(reorg);
     await fork.save('continuation-reorg-hold.json', reorg);
+    const reorgOutput = join(run.directory, 'reorg-manifest-bundle');
+    await assert.rejects(exportBootstrapManifest({ ...run.base, root: SOURCE_ROOT,
+      approvedHistorySha256: complete.historySha256, output: reorgOutput }), /refused/);
+    await assert.rejects(readdir(reorgOutput), { code: 'ENOENT' });
+    assert.equal(fork.report.sends.length, sendsBefore);
     assert.equal(fork.report.remoteMutations, 0);
     assert.equal(new Set(fork.report.sends.map(row => `${row.scenario}:${row.hash}`)).size, fork.report.sends.length);
     assert.equal(t.signal.aborted, false, 'A timed-out case cannot publish a PASS report');

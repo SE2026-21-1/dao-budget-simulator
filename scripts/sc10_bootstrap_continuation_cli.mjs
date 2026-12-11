@@ -9,6 +9,7 @@ import { createBootstrapContinuationStore } from './sc10_case_journal.mjs';
 import { executeBootstrapSegment, reconcileBootstrapCampaign } from './sc10_case_execution.mjs';
 import { auditCaseBootstrapPrefix } from './sc10_case_bootstrap.mjs';
 import { loadCaseSigner } from './sc10_case_signers.mjs';
+import { exportBootstrapManifest } from './sc10_manifest_export.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const encode = value => Buffer.from(JSON.stringify(value, null, 2) + '\n');
@@ -17,16 +18,19 @@ const encode = value => Buffer.from(JSON.stringify(value, null, 2) + '\n');
 export async function main(argv) {
   try {
     if (argv.length === 1 && argv[0] === '--help') {
-      console.log('SC10 bootstrap continuation REVIEW CANDIDATE. Commands: reconcile, execute-segment. All commands require --profile --accounts --approve-profile-sha256 --approve-accounts-sha256 --source-root --funding-journal --approve-funding-journal-sha256 --campaign-id --approve-helper-head. reconcile additionally requires --output and never unlocks/signs/sends. execute-segment additionally requires --authority --approve-authority-sha256 --signer-config and exact new segment authority; password only anonymous FD3 after durable attempt+journal. New profile-v2/bootstrap-authority-v2 binds TTL480; historical profile-v1/authority-v1 remains TTL300 without extension. No automatic binding or campaign migration. Fixed per-user retained campaign ledger, proposed schedule5/5/5/2, source e17 and K2 remain. Unknown/pending/unsealed/reorg states HOLD. Never auto-resume, retry, resend, replace or clear fences. TIMING_NO_GO; no installation or real execution authority.');
+      console.log('SC10 bootstrap continuation REVIEW CANDIDATE. Commands: reconcile, export-manifest, execute-segment. All commands require --profile --accounts --approve-profile-sha256 --approve-accounts-sha256 --source-root --funding-journal --approve-funding-journal-sha256 --campaign-id --approve-helper-head. reconcile additionally requires --output and never unlocks/signs/sends. export-manifest additionally requires --approve-history-sha256 and --output (new directory); it freshly proves all17 canonicalK2 receipts, retained history/funding and original e17 source/roles/runtime before exporting manifest+five full ABIs. It accepts no authority or signer configuration and never mutates retained history. Only complete.json commits the output bundle. execute-segment additionally requires --authority --approve-authority-sha256 --signer-config and exact new segment authority; password only anonymous FD3 after durable attempt+journal. Profile-v2/bootstrap-authority-v2 binds TTL480; historical profile-v1/authority-v1 remains TTL300 without extension. Separate candidate profile-v3/bootstrap-authority-v3 binds TTL720 with the same exact time fields and historical TTL admission semantics; it consumes actual funding-v5/v6 evidence under the identical approved profile hash, not a migrated profile. Funding-v6 shared deadlines do not apply to bootstrap. No bootstrap authority producer or active configuration is supplied. No automatic binding or campaign migration. Fixed per-user retained campaign ledger, proposed schedule5/5/5/2, source e17 and K2 remain. Unknown/pending/unsealed/reorg states HOLD. Never auto-resume, retry, resend, replace or clear fences. TIMING_NO_GO; no installation or real execution authority.');
       return 0;
     }
     const [command, ...rest] = argv;
-    assert(command === 'reconcile' || command === 'execute-segment');
+    assert(['reconcile', 'export-manifest', 'execute-segment'].includes(command));
     const a = flags(rest, [...commonFlags, '--funding-journal', '--approve-funding-journal-sha256', '--campaign-id', '--approve-helper-head',
-      ...(command === 'reconcile' ? ['--output'] : ['--authority', '--approve-authority-sha256', '--signer-config'])]);
+      ...(command === 'execute-segment' ? ['--authority', '--approve-authority-sha256', '--signer-config']
+        : ['--output', ...(command === 'export-manifest' ? ['--approve-history-sha256'] : [])])]);
     const { input, context } = await common(a);
     verifyHelper(a['--approve-helper-head']);
     execFileSync('git', ['ls-files', '--error-unmatch', 'scripts/sc10_bootstrap_continuation_cli.mjs'], { cwd: root, stdio: ['ignore', 'ignore', 'ignore'] });
+    if (command === 'export-manifest') execFileSync('git', ['ls-files', '--error-unmatch', 'scripts/sc10_manifest_export.mjs'],
+      { cwd: root, stdio: ['ignore', 'ignore', 'ignore'] });
     const fundingJournalBytes = await readPublic(a['--funding-journal']);
     const authorityBytes = command === 'execute-segment' ? await readPublic(a['--authority']) : undefined;
     const store = await createBootstrapContinuationStore({ caseId: context.profile.caseId, profileSha256: context.profileSha256,
@@ -36,6 +40,12 @@ export async function main(argv) {
     const options = { ...input, fundingJournalBytes, approvedFundingJournalSha256: a['--approve-funding-journal-sha256'],
       helperSha: a['--approve-helper-head'], campaignId: a['--campaign-id'], store,
       bootstrapAudit: value => auditCaseBootstrapPrefix({ ...value, root: a['--source-root'] }) };
+    if (command === 'export-manifest') {
+      const result = await exportBootstrapManifest({ ...options, root: a['--source-root'], rpc: readonlyRpc(),
+        approvedHistorySha256: a['--approve-history-sha256'], output: a['--output'] });
+      console.log(JSON.stringify(result));
+      return 0;
+    }
     if (command === 'reconcile') {
       const result = await reconcileBootstrapCampaign({ ...options, rpc: readonlyRpc() });
       await outputNew(a['--output'], encode(result));

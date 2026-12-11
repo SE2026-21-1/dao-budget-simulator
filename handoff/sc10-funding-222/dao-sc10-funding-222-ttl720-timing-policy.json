@@ -1,0 +1,175 @@
+{
+  "format": "sc10-funding-222-timing-policy-v5",
+  "status": "OWNER_REVIEW_REQUIRED",
+  "caseId": "sc10-new-20261205t083534z",
+  "campaignId": "sc10-new-20261205t083534z-funding-222",
+  "ownerScheduleSelected": "2/2/2",
+  "targetAuthorityTtlSeconds": 720,
+  "boundProfileTtlSeconds": 720,
+  "deploymentSource": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "accountsSha256": "9a4fa2624c20d2ff8213428e59a93020dd3ef26e2a1bfb87ace3401d2f2f24ac",
+  "profileSha256": "3acb97c5c39431e8f8049970a132ab930f19c583daeaa0915b42d9bc3eb907df",
+  "basisSha256": "a73c161636a4a2f277560e13fe60a8b6f78900f1982e1e1917c78deec4209c8e",
+  "minimumSecondsBeforeExecute": 400,
+  "minimumSecondsBeforePrivateInput": 300,
+  "deadlineAdmission": {
+    "format": "dao-budget-sc10-deadline-admission-v1",
+    "beforeClaimMs": 300000,
+    "beforePrivateMs": 240000,
+    "beforeSignMs": 120000,
+    "beforeDispatchMs": 30000
+  },
+  "remainingPathBudgets": [
+    {
+      "format": "dao-budget-sc10-funding-remaining-path-v1",
+      "fromPrefix": 0,
+      "toPrefix": 2,
+      "rpcWaveMicroseconds": 187657,
+      "signingMsPerTransaction": 1000,
+      "persistenceMsPerTransaction": 9000,
+      "interTransactionPersistenceMs": 12000,
+      "interTransactionInclusionK2Ms": 60000,
+      "interTransactionPollingMs": 8000,
+      "dispatchReserveMs": 30000,
+      "stages": [
+        {
+          "operationIndex": 0,
+          "postSignRpcWaves": 112,
+          "beforeNextSignRpcWaves": 125
+        },
+        {
+          "operationIndex": 1,
+          "postSignRpcWaves": 122,
+          "beforeNextSignRpcWaves": 0
+        }
+      ]
+    },
+    {
+      "format": "dao-budget-sc10-funding-remaining-path-v1",
+      "fromPrefix": 1,
+      "toPrefix": 2,
+      "rpcWaveMicroseconds": 187657,
+      "signingMsPerTransaction": 1000,
+      "persistenceMsPerTransaction": 9000,
+      "interTransactionPersistenceMs": 12000,
+      "interTransactionInclusionK2Ms": 60000,
+      "interTransactionPollingMs": 8000,
+      "dispatchReserveMs": 30000,
+      "stages": [
+        {
+          "operationIndex": 1,
+          "postSignRpcWaves": 146,
+          "beforeNextSignRpcWaves": 0
+        }
+      ]
+    },
+    {
+      "format": "dao-budget-sc10-funding-remaining-path-v1",
+      "fromPrefix": 2,
+      "toPrefix": 4,
+      "rpcWaveMicroseconds": 187657,
+      "signingMsPerTransaction": 1000,
+      "persistenceMsPerTransaction": 9000,
+      "interTransactionInclusionK2Ms": 60000,
+      "interTransactionPollingMs": 8000,
+      "interTransactionPersistenceMs": 12000,
+      "dispatchReserveMs": 30000,
+      "stages": [
+        {
+          "operationIndex": 2,
+          "postSignRpcWaves": 156,
+          "beforeNextSignRpcWaves": 159
+        },
+        {
+          "operationIndex": 3,
+          "postSignRpcWaves": 156,
+          "beforeNextSignRpcWaves": 0
+        }
+      ]
+    },
+    {
+      "format": "dao-budget-sc10-funding-remaining-path-v1",
+      "fromPrefix": 3,
+      "toPrefix": 4,
+      "rpcWaveMicroseconds": 187657,
+      "signingMsPerTransaction": 1000,
+      "persistenceMsPerTransaction": 9000,
+      "interTransactionInclusionK2Ms": 60000,
+      "interTransactionPollingMs": 8000,
+      "interTransactionPersistenceMs": 12000,
+      "dispatchReserveMs": 30000,
+      "stages": [
+        {
+          "operationIndex": 3,
+          "postSignRpcWaves": 182,
+          "beforeNextSignRpcWaves": 0
+        }
+      ]
+    },
+    {
+      "format": "dao-budget-sc10-funding-remaining-path-v1",
+      "fromPrefix": 4,
+      "toPrefix": 6,
+      "rpcWaveMicroseconds": 187657,
+      "signingMsPerTransaction": 1000,
+      "persistenceMsPerTransaction": 9000,
+      "interTransactionInclusionK2Ms": 60000,
+      "interTransactionPollingMs": 8000,
+      "interTransactionPersistenceMs": 12000,
+      "dispatchReserveMs": 30000,
+      "stages": [
+        {
+          "operationIndex": 4,
+          "postSignRpcWaves": 192,
+          "beforeNextSignRpcWaves": 205
+        },
+        {
+          "operationIndex": 5,
+          "postSignRpcWaves": 202,
+          "beforeNextSignRpcWaves": 0
+        }
+      ]
+    },
+    {
+      "format": "dao-budget-sc10-funding-remaining-path-v1",
+      "fromPrefix": 5,
+      "toPrefix": 6,
+      "rpcWaveMicroseconds": 187657,
+      "signingMsPerTransaction": 1000,
+      "persistenceMsPerTransaction": 9000,
+      "interTransactionInclusionK2Ms": 60000,
+      "interTransactionPollingMs": 8000,
+      "interTransactionPersistenceMs": 12000,
+      "dispatchReserveMs": 30000,
+      "stages": [
+        {
+          "operationIndex": 5,
+          "postSignRpcWaves": 228,
+          "beforeNextSignRpcWaves": 0
+        }
+      ]
+    }
+  ],
+  "reason": "UNACTIVATED TTL720 CANDIDATE: independent exact-head review, state continuity, real timing-risk acceptance and separate installation activation required. Original expiry and unchanged safety floors remain binding.",
+  "retainedAssumptionsNotBounds": {
+    "firstRowInclusionAndK2Seconds": 60,
+    "humanReviewSeconds": 30,
+    "privatePersistenceSeconds": 20,
+    "pollingSeconds": 8,
+    "safetySeconds": 30
+  },
+  "retainedFundingModelSeconds": [
+    270.352,
+    306.194,
+    347.103
+  ],
+  "limits": [
+    "No inclusion, KDF, filesystem or RPC latency guarantee.",
+    "A post-sign refusal preserves signed identity and HOLD; never resign or resend.",
+    "No automatic next grant or bootstrap. Bootstrap timing is a separate decision.",
+    "Existing installation pins are not modified. A newly reviewed explicit V2 installation is required.",
+    "Actual retained store reconciliation remains mandatory; old/mismatched/unsealed history cannot be migrated or reset."
+  ],
+  "executionAuthority": false,
+  "bootstrapAuthority": false
+}

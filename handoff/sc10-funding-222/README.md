@@ -39,7 +39,7 @@ RPC, KDF, fsync and inclusion delays have a proven global bound.
 
 | Boundary | Remaining authority time |
 |---|---:|
-| After owner review/file selection, before engine | more than 400s (offline verify) |
+| After exact owner review/config persistence, before engine | more than 400s (offline verify) |
 | Actual password consumer before/during input | at least 300s |
 | Engine claim after initial fresh proof | more than 300s |
 | Engine private capability after persistence/fresh proof | more than 240s |
@@ -67,8 +67,10 @@ identity observation is followed by a fresh clock check before prompt/delivery;
 a slow observation cannot borrow a stale300s result. Pipe setup failure closes the
 owned log FD. F88 terminal restoration/flushing and borrowed-FD rules are unchanged.
 
-The 400-second entry floor limits time spent reviewing/selecting files to under
-80 seconds after creation. The 300-second password floor is deliberately stricter
+The 400-second entry floor limits exact grant review and configuration persistence
+to under80 seconds after creation. Static keystore-path selection now occurs
+before fresh reconciliation and READY, without opening the keystore or writing
+signer configuration. It has no authority TTL to extend. The 300-second password floor is deliberately stricter
 than the engine's240-second private boundary. The120-second floor alone was not
 enough to cover the modeled remaining two-row path; V4 now refuses before signing
 when the larger raw-bound budget does not fit. These are reviewable assumptions,
@@ -87,12 +89,15 @@ bootstrap authority or certify 5/5/5/2.
 2. Offline-check the original handoff, exact candidate and V4 timing/budget policy.
 3. `prepare` stops after displaying `TIMING_REVIEW_REQUIRED_NOT_AUTHORITY`.
 4. A human execution separately requires `ACK TIMING AND HOLD`.
+   Select the local keystore path before reconciliation/READY; no file is opened,
+   signer loaded or private config written by this selection. This candidate
+   preparation-order change requires independent review; it is not installed.
 5. Reconcile the actual fixed retained store. Complete/UNKNOWN/pending/missing/
    unsealed/reorg/binding-conflict states stop; no assumed-empty planning proof.
 6. `READY FOR ONE FUNDING SEGMENT` permits preparation of one fresh exact
    authority. The human must separately type its full SHA256 to authorize it.
 7. Persist the full owner-authorization record; verify exact authority, deadlines
-   and remaining time offline, including after local file selection.
+   and remaining time offline, then persist the selected path's private configuration.
 8. The engine persists attempt/journal and rechecks public state before the lazy
    FD3 consumer opens. The broker then prompts for the password with F88 cleanup.
 9. Deadline/state/fee failures stop at the current boundary. A post-sign failure
@@ -140,3 +145,44 @@ No recovery path signs or sends again. These changes require their own review.
 the new raw-bound admission contract, before/after regressions, measured/model/
 unknown separation and durable isolated candidate. Prior runtime reviews remain
 scoped to their original HEAD; this delta requires independent disposition.
+
+## Architecture candidate
+
+`scripts/sc10_timing_candidates.mjs --output <new-file>` traces all six supported
+starts0–5, including explicitly authorized clean odd suffixes, through the actual
+synthetic engine. Funding6→8 does not exist. It compares480/600/720/900s without
+changing the accepted V4/480 policy. Omitted post-grant costs and owner margin
+remain explicit unknowns; positive conditional slack never produces operational GO.
+
+### Inactive V6 HUMAN/controller candidate
+
+The fixed `dao-sc10-funding-222-ttl720-v6-controller.py` and
+`dao-sc10-funding-222-ttl720-v6-public.mjs` entrypoints require their own external
+`sc10-funding-222-approved-installation-v5` descriptor at
+`funding-222-ttl720-v6-approved-installation.json`. None is published or activated
+by this change. The existing shell/480 defaults and TTL720/V5 entrypoints keep
+their original versions and execution command; there is no CLI/environment
+upgrade, downgrade or automatic fallback.
+
+Timing-policyV6 emits only raw funding-authorityV6 under the unchanged profileV3
+hash. Its exact `sharedDeadline` object binds the original `expiresAt`, never a
+new window. The controller invokes only `execute-deadline-segment`; V5 authority,
+V4 installation descriptors, extra deadline fields and reset expiries are refused
+on this route. V6 cannot enter the historical `execute-segment` route.
+
+The400s execution/300s password-consumer reserves, HUMAN30s/loader20s assumptions,
+120s next-sign/30s dispatch floors and FD3/20s hidden prompt remain. V6 adds
+monotonic controller checks, shared engine read/confirmation expiry and draining
+of noncancellable signer/durability work; expiry cannot guarantee immediate
+physical completion or justify a resend/successor. Every installed tracked
+policy/entrypoint is bound by the externally approved clean helper HEAD, trusted
+Node bytes and isolated original-source checks, not a runtime-selected hash.
+
+Raw remaining-pathV1 stages remain the exact engine contract. The additional V6
+canonical-confirmation RPC dependency wave is already included once in the actual
+engine horizon analysis (worst-prefix p95 horizon611.03770572s); do not invent a
+second wave allowance or call the raw stage model a full completion bound.
+Corrected identified omittedU is27.277786s+unknownR, not a certified allowance.
+Independent review, original-history continuity and timing-risk acceptance remain
+mandatory; no policy artifact, synthetic test or positive conditional slack is
+authority, bootstrap deadline support, operationalGO or activation.

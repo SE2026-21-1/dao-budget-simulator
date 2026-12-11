@@ -4,6 +4,8 @@ import { isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ContractFactory, Interface, Transaction, ZeroAddress, ZeroHash, getAddress, getCreateAddress, id, toQuantity } from 'ethers';
 import { CaseError, SOURCE, sha256, quantity } from './sc10_case_profile.mjs';
+import { reconcileBootstrapCampaign } from './sc10_case_execution.mjs';
+import { copyPublicJsonBytes } from './sepolia_public_json.mjs';
 
 const keys = ['GOV', 'BUD', 'Treasury', 'Timelock', 'Governor'];
 const voters = ['A', 'B', 'C', 'D'];
@@ -69,7 +71,8 @@ async function signedReceipt(rpc, operation, record, height, feeCapWei) {
   assert.equal(decoded.hash, transactionHash, 'Signed identity is not cryptographically linked');
   assert.equal(lower(decoded.from), lower(operation.from), 'Recovered signer differs');
   const receipt = await rpc('eth_getTransactionReceipt', [transactionHash]);
-  assert.deepEqual(receiptIdentity(receipt), receiptIdentity(record.receipt), 'Persisted receipt drift');
+  receiptIdentity(receipt);
+  assert.deepEqual(receipt, record.receipt, 'Persisted receipt drift');
   assert.equal(hash(receipt.transactionHash), transactionHash, 'Receipt transaction differs');
   assert.equal(hash(tx.blockHash), hash(receipt.blockHash), 'Transaction/receipt block differs');
   assert.equal(q(tx.blockNumber), q(receipt.blockNumber), 'Transaction/receipt height differs');
@@ -256,7 +259,11 @@ async function observeState({ rpc, profile, artifacts, config, prefix, block, re
 }
 
 /** Read-only proof, never an execution/replay or suffix authorization. All failures fail closed. */
-export async function auditCaseBootstrapPrefix({ context, journal, rpc, root, confirmedPrefix }) {
+export async function auditCaseBootstrapPrefix(options) {
+  return auditBootstrapPrefix(options);
+}
+
+async function auditBootstrapPrefix({ context, journal, rpc, root, confirmedPrefix }, collectDeployment = false) {
   try {
     assert.ok(Number.isInteger(confirmedPrefix) && confirmedPrefix >= 0 && confirmedPrefix <= 17, 'Invalid bootstrap prefix');
     assert.ok(isAbsolute(root), 'Exact pinned source root is required');
@@ -272,6 +279,12 @@ export async function auditCaseBootstrapPrefix({ context, journal, rpc, root, co
     assert.deepEqual(profile.manifestTemplate.accounts, accounts.accounts ?? accounts, 'Profile account map differs');
     assert.ok(Array.isArray(snapshot.records), 'Missing durable bootstrap records');
     assert.ok(snapshot.records.length >= confirmedPrefix && snapshot.records.length <= 17, 'Missing/extra journal records');
+    if (collectDeployment) {
+      assert.equal(confirmedPrefix, 17, 'Actual manifest requires all seventeen completed operations');
+      assert.equal(snapshot.records.length, 17, 'Actual manifest cannot include an unconfirmed tail');
+      assert.ok(snapshot.records.every(record => record.status === 'CONFIRMED_K2' && record.receipt && record.transactionHash),
+        'Actual manifest requires completed canonical receipts, not signed intent');
+    }
     const signedTail = snapshot.records.slice(confirmedPrefix).some(record => Boolean(record.transactionHash));
     for (const [index, record] of snapshot.records.entries()) {
       assert.equal(record.operationId, profile.bootstrap[index].id, 'Journal gap/reordering');
@@ -337,7 +350,8 @@ export async function auditCaseBootstrapPrefix({ context, journal, rpc, root, co
       const predicted = getCreateAddress({ from: manifest.accounts.deployer, nonce: BigInt(creation.nonce) });
       assert.equal(lower(creation.address), lower(predicted), 'Wrong predicted CREATE identity');
       // Constructors use earlier CREATE identities, even when those contracts do not exist yet.
-      manifest.contracts[creation.role] = { address: creation.address, abiVersion: SPECS[creation.role].abiVersion };
+      manifest.contracts[creation.role] = { address: index < confirmedPrefix ? getAddress(receipts[index].contractAddress) : creation.address,
+        abiVersion: SPECS[creation.role].abiVersion };
       const expected = await new ContractFactory(artifacts[creation.role].abi, artifacts[creation.role].bytecode.object)
         .getDeployTransaction(...constructorArgs(creation.role, manifest));
       assert.equal(operation.data, expected.data.toLowerCase(), 'Creation source/arguments differ');
@@ -422,12 +436,12 @@ export async function auditCaseBootstrapPrefix({ context, journal, rpc, root, co
     }
     if (confirmedPrefix >= 12) sourceAudits.push(await checkSepoliaRoles(rpc, manifest, { root, stage: 'final' }));
     // Reobserve every receipt and every scanned header, not merely the end anchor.
-    for (const receipt of receipts) assert.deepEqual(receiptIdentity(await rpc('eth_getTransactionReceipt', [receipt.transactionHash])), receiptIdentity(receipt), 'Receipt changed during prefix audit');
+    for (const receipt of receipts) assert.deepEqual(await rpc('eth_getTransactionReceipt', [receipt.transactionHash]), receipt, 'Receipt changed during prefix audit');
     for (const header of history.headers) assert.equal(hash((await rpc('eth_getBlockByNumber', [toQuantity(BigInt(header.number)), false])).hash), header.hash, 'Canonical history changed during audit');
     assert.deepEqual(await observeActors(), actorNonces, 'Actors changed during audit');
     assert.equal(hash((await rpc('eth_getBlockByNumber', [H, false])).hash), hash(anchor.hash), 'Confirmed anchor reorganized');
     assert.equal(hash((await rpc('eth_getBlockByNumber', [tip, false])).hash), hash(tipAnchor.hash), 'Tip anchor reorganized');
-    return freeze({ status: 'NOT_AUTHORIZED', canSign: false, canSend: false, canResume: false,
+    const proof = freeze({ status: 'NOT_AUTHORIZED', canSign: false, canSend: false, canResume: false,
       caseId: profile.caseId, profileSha256, accountsSha256, sourceCommit: SOURCE, confirmedPrefix,
       signedTail, remainingProposalBlocked: signedTail,
       anchor: { number: height.toString(), hash: hash(anchor.hash) }, tipAnchor: { number: tipHeight.toString(), hash: hash(tipAnchor.hash) },
@@ -440,6 +454,28 @@ export async function auditCaseBootstrapPrefix({ context, journal, rpc, root, co
         blockHash: hash(receipt.blockHash), transactionIndex: q(receipt.transactionIndex).toString(),
         contractAddress: receipt.contractAddress, k2: true })),
       remaining: signedTail ? [] : profile.bootstrap.slice(confirmedPrefix) });
+    if (!collectDeployment) return proof;
+    // These are the very objects just audited against D, not a second loader or
+    // a template relabeled as a deployment. Terminal status belongs to campaign
+    // reconciliation below, after the funding and retained-history gates pass.
+    assert.equal(manifest.mode, 'SEPOLIA', 'Wrong manifest mode');
+    manifest.preRenounceRoleCheck = sourceAudits[0];
+    manifest.roleCheck = sourceAudits.at(-1);
+    assert.equal(manifest.roleCheck.stage, 'final', 'Missing final source audit');
+    const finalHeight = toQuantity(BigInt(manifest.roleCheck.height));
+    const finalTip = toQuantity(BigInt(manifest.roleCheck.tipCheck.height));
+    const finalAnchor = await rpc('eth_getBlockByNumber', [finalHeight, false]);
+    const finalTipAnchor = await rpc('eth_getBlockByNumber', [finalTip, false]);
+    assert.equal(hash(finalAnchor.hash), hash(manifest.roleCheck.blockHash), 'Final source audit anchor reorganized');
+    assert.equal(hash(finalTipAnchor.hash), hash(manifest.roleCheck.tipCheck.blockHash), 'Final source tip anchor reorganized');
+    manifest.roleCheck = { ...manifest.roleCheck,
+      anchorRecheck: { height: manifest.roleCheck.height, blockHash: hash(finalAnchor.hash) },
+      tipAnchorRecheck: { height: manifest.roleCheck.tipCheck.height, blockHash: hash(finalTipAnchor.hash) } };
+    const abis = Object.fromEntries(keys.map(key => {
+      assert.equal(sha256(JSON.stringify(artifacts[key].abi)), provenance.artifacts[key].abiSha256, `${key}: compiler ABI digest differs`);
+      return [key, artifacts[key].abi];
+    }));
+    return freeze({ proof, manifest, abis });
   } catch (cause) {
     const error = new CaseError('BOOTSTRAP_AUDIT_BLOCKED');
     error.cause = cause;
@@ -447,4 +483,48 @@ export async function auditCaseBootstrapPrefix({ context, journal, rpc, root, co
       canSign: false, canSend: false, canResume: false });
     throw error;
   }
+}
+
+/** Fresh complete campaign proof and source assembly; no authority/sign/send input. */
+export async function exportCaseBootstrapManifest(options) {
+  const own = {
+    profileBytes: copyPublicJsonBytes(options.profileBytes), accountsBytes: copyPublicJsonBytes(options.accountsBytes),
+    fundingJournalBytes: copyPublicJsonBytes(options.fundingJournalBytes),
+    approvedProfileSha256: options.approvedProfileSha256, approvedAccountsSha256: options.approvedAccountsSha256,
+    approvedFundingJournalSha256: options.approvedFundingJournalSha256,
+    helperSha: options.helperSha, campaignId: options.campaignId,
+  };
+  const root = options.root, approvedHistorySha256 = options.approvedHistorySha256, transport = options.rpc;
+  assert.match(approvedHistorySha256, /^[0-9a-f]{64}$/, 'Exact approved retained history is required');
+  const readHistory = options.store.readHistory.bind(options.store);
+  const snapshotHistory = entries => entries.map(entry => ({ ...structuredClone(entry), journalBytes: Buffer.from(entry.journalBytes) }));
+  const history = snapshotHistory(await readHistory());
+  const historySha256 = sha256(JSON.stringify(history.map(({ claimSha256, journalSha256 }) => ({ claimSha256, journalSha256 }))));
+  assert.equal(historySha256, approvedHistorySha256, 'Retained history approval differs');
+  const readMethods = new Set(['eth_chainId', 'eth_blockNumber', 'eth_getBlockByNumber', 'eth_getBlockByHash',
+    'eth_getTransactionByHash', 'eth_getTransactionReceipt', 'eth_getBalance', 'eth_getTransactionCount',
+    'eth_getCode', 'eth_getStorageAt', 'eth_getLogs', 'eth_call']);
+  const rpc = (method, params = []) => {
+    assert.ok(readMethods.has(method), 'Manifest export is strictly read-only');
+    return transport(method, params);
+  };
+  let assembly;
+  const result = await reconcileBootstrapCampaign({ ...own, rpc,
+    store: { readHistory: async () => history,
+      claim: () => { throw new CaseError('MANIFEST_EXPORT_HAS_NO_AUTHORITY'); } },
+    bootstrapAudit: async value => {
+      assembly = await auditBootstrapPrefix({ ...value, root }, true);
+      return assembly.proof;
+    } });
+  assert.equal(result.status, 'COMPLETE_K2', `Bootstrap export refused: ${result.errorCode ?? result.status}`);
+  assert.equal(result.confirmedPrefix, 17, 'Incomplete bootstrap');
+  assert.equal(result.historySha256, approvedHistorySha256, 'Reconciled history differs');
+  assert.ok(assembly && !assembly.proof.signedTail && assembly.proof.remaining.length === 0, 'Unresolved bootstrap tail');
+  assert.deepEqual(snapshotHistory(await readHistory()), history, 'Retained history changed during export');
+  const bindings = { caseId: assembly.proof.caseId, campaignId: own.campaignId,
+    profileSha256: own.approvedProfileSha256, accountsSha256: own.approvedAccountsSha256,
+    fundingJournalSha256: own.approvedFundingJournalSha256, historySha256,
+    helperSha: own.helperSha, sourceCommit: SOURCE, prefixProofSha256: result.prefixProofSha256 };
+  const manifest = { ...assembly.manifest, status: 'DEPLOYED_K2', exportProvenance: bindings };
+  return freeze({ manifest, abis: assembly.abis, reconciliation: result, bindings });
 }

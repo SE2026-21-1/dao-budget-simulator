@@ -1,0 +1,1619 @@
+{
+  "format": "sc10-timing-architecture-proposal-v1",
+  "policyStatus": "UNAPPROVED_NON_EXECUTABLE",
+  "executionPolicy": "UNCHANGED_V4_480_222",
+  "classification": "CONDITIONAL_OFFLINE_MODEL_NOT_OPERATIONAL_GO",
+  "assumptions": {
+    "humanMs": 30000,
+    "loaderMs": 20000,
+    "durableMs": 3000,
+    "signingMs": 1000,
+    "inclusionK2PollingMs": 68000,
+    "omittedPostGrantMs": null,
+    "ownerMarginMs": null
+  },
+  "omittedCosts": [
+    "claim/history physical durability",
+    "authority/packet publication",
+    "controller authorization/verification/selection",
+    "local CPU/I/O not in dependency waves",
+    "RPC timeout/retry envelope beyond selected quantum"
+  ],
+  "traces": [
+    {
+      "prefix": 0,
+      "toPrefix": 2,
+      "events": [
+        {
+          "phase": "private",
+          "floorMs": 300000,
+          "rpcWaves": 183,
+          "durableCalls": 6,
+          "signatures": 0,
+          "interRowWaits": 0
+        },
+        {
+          "phase": "sign",
+          "floorMs": 120000,
+          "rpcWaves": 293,
+          "durableCalls": 8,
+          "signatures": 0,
+          "interRowWaits": 0
+        },
+        {
+          "phase": "dispatch",
+          "floorMs": 30000,
+          "rpcWaves": 405,
+          "durableCalls": 11,
+          "signatures": 1,
+          "interRowWaits": 0
+        },
+        {
+          "phase": "sign",
+          "floorMs": 120000,
+          "rpcWaves": 530,
+          "durableCalls": 15,
+          "signatures": 1,
+          "interRowWaits": 1
+        },
+        {
+          "phase": "dispatch",
+          "floorMs": 30000,
+          "rpcWaves": 652,
+          "durableCalls": 18,
+          "signatures": 2,
+          "interRowWaits": 1
+        }
+      ]
+    },
+    {
+      "prefix": 1,
+      "toPrefix": 2,
+      "events": [
+        {
+          "phase": "private",
+          "floorMs": 300000,
+          "rpcWaves": 203,
+          "durableCalls": 6,
+          "signatures": 0,
+          "interRowWaits": 0
+        },
+        {
+          "phase": "sign",
+          "floorMs": 120000,
+          "rpcWaves": 347,
+          "durableCalls": 8,
+          "signatures": 0,
+          "interRowWaits": 0
+        },
+        {
+          "phase": "dispatch",
+          "floorMs": 30000,
+          "rpcWaves": 493,
+          "durableCalls": 11,
+          "signatures": 1,
+          "interRowWaits": 0
+        }
+      ]
+    },
+    {
+      "prefix": 2,
+      "toPrefix": 4,
+      "events": [
+        {
+          "phase": "private",
+          "floorMs": 300000,
+          "rpcWaves": 218,
+          "durableCalls": 6,
+          "signatures": 0,
+          "interRowWaits": 0
+        },
+        {
+          "phase": "sign",
+          "floorMs": 120000,
+          "rpcWaves": 372,
+          "durableCalls": 8,
+          "signatures": 0,
+          "interRowWaits": 0
+        },
+        {
+          "phase": "dispatch",
+          "floorMs": 30000,
+          "rpcWaves": 528,
+          "durableCalls": 11,
+          "signatures": 1,
+          "interRowWaits": 0
+        },
+        {
+          "phase": "sign",
+          "floorMs": 120000,
+          "rpcWaves": 687,
+          "durableCalls": 15,
+          "signatures": 1,
+          "interRowWaits": 1
+        },
+        {
+          "phase": "dispatch",
+          "floorMs": 30000,
+          "rpcWaves": 843,
+          "durableCalls": 18,
+          "signatures": 2,
+          "interRowWaits": 1
+        }
+      ]
+    },
+    {
+      "prefix": 3,
+      "toPrefix": 4,
+      "events": [
+        {
+          "phase": "private",
+          "floorMs": 300000,
+          "rpcWaves": 257,
+          "durableCalls": 6,
+          "signatures": 0,
+          "interRowWaits": 0
+        },
+        {
+          "phase": "sign",
+          "floorMs": 120000,
+          "rpcWaves": 437,
+          "durableCalls": 8,
+          "signatures": 0,
+          "interRowWaits": 0
+        },
+        {
+          "phase": "dispatch",
+          "floorMs": 30000,
+          "rpcWaves": 619,
+          "durableCalls": 11,
+          "signatures": 1,
+          "interRowWaits": 0
+        }
+      ]
+    },
+    {
+      "prefix": 4,
+      "toPrefix": 6,
+      "events": [
+        {
+          "phase": "private",
+          "floorMs": 300000,
+          "rpcWaves": 272,
+          "durableCalls": 6,
+          "signatures": 0,
+          "interRowWaits": 0
+        },
+        {
+          "phase": "sign",
+          "floorMs": 120000,
+          "rpcWaves": 462,
+          "durableCalls": 8,
+          "signatures": 0,
+          "interRowWaits": 0
+        },
+        {
+          "phase": "dispatch",
+          "floorMs": 30000,
+          "rpcWaves": 654,
+          "durableCalls": 11,
+          "signatures": 1,
+          "interRowWaits": 0
+        },
+        {
+          "phase": "sign",
+          "floorMs": 120000,
+          "rpcWaves": 859,
+          "durableCalls": 15,
+          "signatures": 1,
+          "interRowWaits": 1
+        },
+        {
+          "phase": "dispatch",
+          "floorMs": 30000,
+          "rpcWaves": 1061,
+          "durableCalls": 18,
+          "signatures": 2,
+          "interRowWaits": 1
+        }
+      ]
+    },
+    {
+      "prefix": 5,
+      "toPrefix": 6,
+      "events": [
+        {
+          "phase": "private",
+          "floorMs": 300000,
+          "rpcWaves": 326,
+          "durableCalls": 6,
+          "signatures": 0,
+          "interRowWaits": 0
+        },
+        {
+          "phase": "sign",
+          "floorMs": 120000,
+          "rpcWaves": 552,
+          "durableCalls": 8,
+          "signatures": 0,
+          "interRowWaits": 0
+        },
+        {
+          "phase": "dispatch",
+          "floorMs": 30000,
+          "rpcWaves": 780,
+          "durableCalls": 11,
+          "signatures": 1,
+          "interRowWaits": 0
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "rpcMs": 187.657,
+      "rows": [
+        {
+          "prefix": 0,
+          "toPrefix": 2,
+          "constraints": [
+            {
+              "phase": "private",
+              "floorMs": 300000,
+              "rpcWaves": 183,
+              "durableCalls": 6,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 382341.231
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 293,
+              "durableCalls": 8,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 248983.501
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 405,
+              "durableCalls": 11,
+              "signatures": 1,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 190001.08500000002
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 530,
+              "durableCalls": 15,
+              "signatures": 1,
+              "interRowWaits": 1,
+              "requiredHorizonMs": 383458.21
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 652,
+              "durableCalls": 18,
+              "signatures": 2,
+              "interRowWaits": 1,
+              "requiredHorizonMs": 326352.364
+            }
+          ],
+          "enumeratedHorizonMs": 430000,
+          "omittedPostGrantMs": null,
+          "ownerMarginMs": null,
+          "candidates": [
+            {
+              "ttlSeconds": 480,
+              "availableHorizonMs": 480000,
+              "enumeratedSlackMs": 50000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 600,
+              "availableHorizonMs": 600000,
+              "enumeratedSlackMs": 170000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 720,
+              "availableHorizonMs": 720000,
+              "enumeratedSlackMs": 290000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 900,
+              "availableHorizonMs": 900000,
+              "enumeratedSlackMs": 470000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            }
+          ]
+        },
+        {
+          "prefix": 1,
+          "toPrefix": 2,
+          "constraints": [
+            {
+              "phase": "private",
+              "floorMs": 300000,
+              "rpcWaves": 203,
+              "durableCalls": 6,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 386094.371
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 347,
+              "durableCalls": 8,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 259116.979
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 493,
+              "durableCalls": 11,
+              "signatures": 1,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 206514.901
+            }
+          ],
+          "enumeratedHorizonMs": 430000,
+          "omittedPostGrantMs": null,
+          "ownerMarginMs": null,
+          "candidates": [
+            {
+              "ttlSeconds": 480,
+              "availableHorizonMs": 480000,
+              "enumeratedSlackMs": 50000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 600,
+              "availableHorizonMs": 600000,
+              "enumeratedSlackMs": 170000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 720,
+              "availableHorizonMs": 720000,
+              "enumeratedSlackMs": 290000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 900,
+              "availableHorizonMs": 900000,
+              "enumeratedSlackMs": 470000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            }
+          ]
+        },
+        {
+          "prefix": 2,
+          "toPrefix": 4,
+          "constraints": [
+            {
+              "phase": "private",
+              "floorMs": 300000,
+              "rpcWaves": 218,
+              "durableCalls": 6,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 388909.226
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 372,
+              "durableCalls": 8,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 263808.404
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 528,
+              "durableCalls": 11,
+              "signatures": 1,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 213082.896
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 687,
+              "durableCalls": 15,
+              "signatures": 1,
+              "interRowWaits": 1,
+              "requiredHorizonMs": 412920.359
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 843,
+              "durableCalls": 18,
+              "signatures": 2,
+              "interRowWaits": 1,
+              "requiredHorizonMs": 362194.851
+            }
+          ],
+          "enumeratedHorizonMs": 430000,
+          "omittedPostGrantMs": null,
+          "ownerMarginMs": null,
+          "candidates": [
+            {
+              "ttlSeconds": 480,
+              "availableHorizonMs": 480000,
+              "enumeratedSlackMs": 50000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 600,
+              "availableHorizonMs": 600000,
+              "enumeratedSlackMs": 170000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 720,
+              "availableHorizonMs": 720000,
+              "enumeratedSlackMs": 290000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 900,
+              "availableHorizonMs": 900000,
+              "enumeratedSlackMs": 470000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            }
+          ]
+        },
+        {
+          "prefix": 3,
+          "toPrefix": 4,
+          "constraints": [
+            {
+              "phase": "private",
+              "floorMs": 300000,
+              "rpcWaves": 257,
+              "durableCalls": 6,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 396227.849
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 437,
+              "durableCalls": 8,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 276006.109
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 619,
+              "durableCalls": 11,
+              "signatures": 1,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 230159.68300000002
+            }
+          ],
+          "enumeratedHorizonMs": 430000,
+          "omittedPostGrantMs": null,
+          "ownerMarginMs": null,
+          "candidates": [
+            {
+              "ttlSeconds": 480,
+              "availableHorizonMs": 480000,
+              "enumeratedSlackMs": 50000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 600,
+              "availableHorizonMs": 600000,
+              "enumeratedSlackMs": 170000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 720,
+              "availableHorizonMs": 720000,
+              "enumeratedSlackMs": 290000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 900,
+              "availableHorizonMs": 900000,
+              "enumeratedSlackMs": 470000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            }
+          ]
+        },
+        {
+          "prefix": 4,
+          "toPrefix": 6,
+          "constraints": [
+            {
+              "phase": "private",
+              "floorMs": 300000,
+              "rpcWaves": 272,
+              "durableCalls": 6,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 399042.704
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 462,
+              "durableCalls": 8,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 280697.534
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 654,
+              "durableCalls": 11,
+              "signatures": 1,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 236727.678
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 859,
+              "durableCalls": 15,
+              "signatures": 1,
+              "interRowWaits": 1,
+              "requiredHorizonMs": 445197.363
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 1061,
+              "durableCalls": 18,
+              "signatures": 2,
+              "interRowWaits": 1,
+              "requiredHorizonMs": 403104.07700000005
+            }
+          ],
+          "enumeratedHorizonMs": 445197.363,
+          "omittedPostGrantMs": null,
+          "ownerMarginMs": null,
+          "candidates": [
+            {
+              "ttlSeconds": 480,
+              "availableHorizonMs": 480000,
+              "enumeratedSlackMs": 34802.63699999999,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 600,
+              "availableHorizonMs": 600000,
+              "enumeratedSlackMs": 154802.637,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 720,
+              "availableHorizonMs": 720000,
+              "enumeratedSlackMs": 274802.637,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 900,
+              "availableHorizonMs": 900000,
+              "enumeratedSlackMs": 454802.637,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            }
+          ]
+        },
+        {
+          "prefix": 5,
+          "toPrefix": 6,
+          "constraints": [
+            {
+              "phase": "private",
+              "floorMs": 300000,
+              "rpcWaves": 326,
+              "durableCalls": 6,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 409176.18200000003
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 552,
+              "durableCalls": 8,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 297586.664
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 780,
+              "durableCalls": 11,
+              "signatures": 1,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 260372.46000000002
+            }
+          ],
+          "enumeratedHorizonMs": 430000,
+          "omittedPostGrantMs": null,
+          "ownerMarginMs": null,
+          "candidates": [
+            {
+              "ttlSeconds": 480,
+              "availableHorizonMs": 480000,
+              "enumeratedSlackMs": 50000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 600,
+              "availableHorizonMs": 600000,
+              "enumeratedSlackMs": 170000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 720,
+              "availableHorizonMs": 720000,
+              "enumeratedSlackMs": 290000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 900,
+              "availableHorizonMs": 900000,
+              "enumeratedSlackMs": 470000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rpcMs": 267.3447759302325,
+      "rows": [
+        {
+          "prefix": 0,
+          "toPrefix": 2,
+          "constraints": [
+            {
+              "phase": "private",
+              "floorMs": 300000,
+              "rpcWaves": 183,
+              "durableCalls": 6,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 396924.09399523254
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 293,
+              "durableCalls": 8,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 272332.01934755815
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 405,
+              "durableCalls": 11,
+              "signatures": 1,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 222274.63425174417
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 530,
+              "durableCalls": 15,
+              "signatures": 1,
+              "interRowWaits": 1,
+              "requiredHorizonMs": 425692.73124302324
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 652,
+              "durableCalls": 18,
+              "signatures": 2,
+              "interRowWaits": 1,
+              "requiredHorizonMs": 378308.7939065116
+            }
+          ],
+          "enumeratedHorizonMs": 430000,
+          "omittedPostGrantMs": null,
+          "ownerMarginMs": null,
+          "candidates": [
+            {
+              "ttlSeconds": 480,
+              "availableHorizonMs": 480000,
+              "enumeratedSlackMs": 50000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 600,
+              "availableHorizonMs": 600000,
+              "enumeratedSlackMs": 170000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 720,
+              "availableHorizonMs": 720000,
+              "enumeratedSlackMs": 290000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 900,
+              "availableHorizonMs": 900000,
+              "enumeratedSlackMs": 470000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            }
+          ]
+        },
+        {
+          "prefix": 1,
+          "toPrefix": 2,
+          "constraints": [
+            {
+              "phase": "private",
+              "floorMs": 300000,
+              "rpcWaves": 203,
+              "durableCalls": 6,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 402270.9895138372
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 347,
+              "durableCalls": 8,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 286768.6372477907
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 493,
+              "durableCalls": 11,
+              "signatures": 1,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 245800.97453360463
+            }
+          ],
+          "enumeratedHorizonMs": 430000,
+          "omittedPostGrantMs": null,
+          "ownerMarginMs": null,
+          "candidates": [
+            {
+              "ttlSeconds": 480,
+              "availableHorizonMs": 480000,
+              "enumeratedSlackMs": 50000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 600,
+              "availableHorizonMs": 600000,
+              "enumeratedSlackMs": 170000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 720,
+              "availableHorizonMs": 720000,
+              "enumeratedSlackMs": 290000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 900,
+              "availableHorizonMs": 900000,
+              "enumeratedSlackMs": 470000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            }
+          ]
+        },
+        {
+          "prefix": 2,
+          "toPrefix": 4,
+          "constraints": [
+            {
+              "phase": "private",
+              "floorMs": 300000,
+              "rpcWaves": 218,
+              "durableCalls": 6,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 406281.16115279065
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 372,
+              "durableCalls": 8,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 293452.25664604653
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 528,
+              "durableCalls": 11,
+              "signatures": 1,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 255158.04169116277
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 687,
+              "durableCalls": 15,
+              "signatures": 1,
+              "interRowWaits": 1,
+              "requiredHorizonMs": 467665.86106406973
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 843,
+              "durableCalls": 18,
+              "signatures": 2,
+              "interRowWaits": 1,
+              "requiredHorizonMs": 429371.646109186
+            }
+          ],
+          "enumeratedHorizonMs": 467665.86106406973,
+          "omittedPostGrantMs": null,
+          "ownerMarginMs": null,
+          "candidates": [
+            {
+              "ttlSeconds": 480,
+              "availableHorizonMs": 480000,
+              "enumeratedSlackMs": 12334.13893593027,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 600,
+              "availableHorizonMs": 600000,
+              "enumeratedSlackMs": 132334.13893593027,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 720,
+              "availableHorizonMs": 720000,
+              "enumeratedSlackMs": 252334.13893593027,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 900,
+              "availableHorizonMs": 900000,
+              "enumeratedSlackMs": 432334.13893593027,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            }
+          ]
+        },
+        {
+          "prefix": 3,
+          "toPrefix": 4,
+          "constraints": [
+            {
+              "phase": "private",
+              "floorMs": 300000,
+              "rpcWaves": 257,
+              "durableCalls": 6,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 416707.60741406976
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 437,
+              "durableCalls": 8,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 310829.6670815116
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 619,
+              "durableCalls": 11,
+              "signatures": 1,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 279486.4163008139
+            }
+          ],
+          "enumeratedHorizonMs": 430000,
+          "omittedPostGrantMs": null,
+          "ownerMarginMs": null,
+          "candidates": [
+            {
+              "ttlSeconds": 480,
+              "availableHorizonMs": 480000,
+              "enumeratedSlackMs": 50000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 600,
+              "availableHorizonMs": 600000,
+              "enumeratedSlackMs": 170000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 720,
+              "availableHorizonMs": 720000,
+              "enumeratedSlackMs": 290000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 900,
+              "availableHorizonMs": 900000,
+              "enumeratedSlackMs": 470000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            }
+          ]
+        },
+        {
+          "prefix": 4,
+          "toPrefix": 6,
+          "constraints": [
+            {
+              "phase": "private",
+              "floorMs": 300000,
+              "rpcWaves": 272,
+              "durableCalls": 6,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 420717.77905302326
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 462,
+              "durableCalls": 8,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 317513.2864797674
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 654,
+              "durableCalls": 11,
+              "signatures": 1,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 288843.48345837207
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 859,
+              "durableCalls": 15,
+              "signatures": 1,
+              "interRowWaits": 1,
+              "requiredHorizonMs": 513649.1625240697
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 1061,
+              "durableCalls": 18,
+              "signatures": 2,
+              "interRowWaits": 1,
+              "requiredHorizonMs": 487652.8072619767
+            }
+          ],
+          "enumeratedHorizonMs": 513649.1625240697,
+          "omittedPostGrantMs": null,
+          "ownerMarginMs": null,
+          "candidates": [
+            {
+              "ttlSeconds": 480,
+              "availableHorizonMs": 480000,
+              "enumeratedSlackMs": -33649.16252406972,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 600,
+              "availableHorizonMs": 600000,
+              "enumeratedSlackMs": 86350.83747593028,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 720,
+              "availableHorizonMs": 720000,
+              "enumeratedSlackMs": 206350.83747593028,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 900,
+              "availableHorizonMs": 900000,
+              "enumeratedSlackMs": 386350.8374759303,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            }
+          ]
+        },
+        {
+          "prefix": 5,
+          "toPrefix": 6,
+          "constraints": [
+            {
+              "phase": "private",
+              "floorMs": 300000,
+              "rpcWaves": 326,
+              "durableCalls": 6,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 435154.3969532558
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 552,
+              "durableCalls": 8,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 341574.31631348835
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 780,
+              "durableCalls": 11,
+              "signatures": 1,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 322528.9252255814
+            }
+          ],
+          "enumeratedHorizonMs": 435154.3969532558,
+          "omittedPostGrantMs": null,
+          "ownerMarginMs": null,
+          "candidates": [
+            {
+              "ttlSeconds": 480,
+              "availableHorizonMs": 480000,
+              "enumeratedSlackMs": 44845.60304674419,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 600,
+              "availableHorizonMs": 600000,
+              "enumeratedSlackMs": 164845.6030467442,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 720,
+              "availableHorizonMs": 720000,
+              "enumeratedSlackMs": 284845.6030467442,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 900,
+              "availableHorizonMs": 900000,
+              "enumeratedSlackMs": 464845.6030467442,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rpcMs": 380.276402,
+      "rows": [
+        {
+          "prefix": 0,
+          "toPrefix": 2,
+          "constraints": [
+            {
+              "phase": "private",
+              "floorMs": 300000,
+              "rpcWaves": 183,
+              "durableCalls": 6,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 417590.581566
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 293,
+              "durableCalls": 8,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 305420.98578600003
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 405,
+              "durableCalls": 11,
+              "signatures": 1,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 268011.94281000004
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 530,
+              "durableCalls": 15,
+              "signatures": 1,
+              "interRowWaits": 1,
+              "requiredHorizonMs": 485546.49306
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 652,
+              "durableCalls": 18,
+              "signatures": 2,
+              "interRowWaits": 1,
+              "requiredHorizonMs": 451940.214104
+            }
+          ],
+          "enumeratedHorizonMs": 485546.49306,
+          "omittedPostGrantMs": null,
+          "ownerMarginMs": null,
+          "candidates": [
+            {
+              "ttlSeconds": 480,
+              "availableHorizonMs": 480000,
+              "enumeratedSlackMs": -5546.493060000008,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 600,
+              "availableHorizonMs": 600000,
+              "enumeratedSlackMs": 114453.50693999999,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 720,
+              "availableHorizonMs": 720000,
+              "enumeratedSlackMs": 234453.50694,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 900,
+              "availableHorizonMs": 900000,
+              "enumeratedSlackMs": 414453.50694,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            }
+          ]
+        },
+        {
+          "prefix": 1,
+          "toPrefix": 2,
+          "constraints": [
+            {
+              "phase": "private",
+              "floorMs": 300000,
+              "rpcWaves": 203,
+              "durableCalls": 6,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 425196.109606
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 347,
+              "durableCalls": 8,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 325955.911494
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 493,
+              "durableCalls": 11,
+              "signatures": 1,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 301476.266186
+            }
+          ],
+          "enumeratedHorizonMs": 430000,
+          "omittedPostGrantMs": null,
+          "ownerMarginMs": null,
+          "candidates": [
+            {
+              "ttlSeconds": 480,
+              "availableHorizonMs": 480000,
+              "enumeratedSlackMs": 50000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 600,
+              "availableHorizonMs": 600000,
+              "enumeratedSlackMs": 170000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 720,
+              "availableHorizonMs": 720000,
+              "enumeratedSlackMs": 290000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 900,
+              "availableHorizonMs": 900000,
+              "enumeratedSlackMs": 470000,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            }
+          ]
+        },
+        {
+          "prefix": 2,
+          "toPrefix": 4,
+          "constraints": [
+            {
+              "phase": "private",
+              "floorMs": 300000,
+              "rpcWaves": 218,
+              "durableCalls": 6,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 430900.255636
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 372,
+              "durableCalls": 8,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 335462.821544
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 528,
+              "durableCalls": 11,
+              "signatures": 1,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 314785.94025600003
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 687,
+              "durableCalls": 15,
+              "signatures": 1,
+              "interRowWaits": 1,
+              "requiredHorizonMs": 545249.888174
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 843,
+              "durableCalls": 18,
+              "signatures": 2,
+              "interRowWaits": 1,
+              "requiredHorizonMs": 524573.006886
+            }
+          ],
+          "enumeratedHorizonMs": 545249.888174,
+          "omittedPostGrantMs": null,
+          "ownerMarginMs": null,
+          "candidates": [
+            {
+              "ttlSeconds": 480,
+              "availableHorizonMs": 480000,
+              "enumeratedSlackMs": -65249.88817399996,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 600,
+              "availableHorizonMs": 600000,
+              "enumeratedSlackMs": 54750.11182600004,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 720,
+              "availableHorizonMs": 720000,
+              "enumeratedSlackMs": 174750.11182600004,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 900,
+              "availableHorizonMs": 900000,
+              "enumeratedSlackMs": 354750.11182600004,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            }
+          ]
+        },
+        {
+          "prefix": 3,
+          "toPrefix": 4,
+          "constraints": [
+            {
+              "phase": "private",
+              "floorMs": 300000,
+              "rpcWaves": 257,
+              "durableCalls": 6,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 445731.035314
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 437,
+              "durableCalls": 8,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 360180.787674
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 619,
+              "durableCalls": 11,
+              "signatures": 1,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 349391.09283800004
+            }
+          ],
+          "enumeratedHorizonMs": 445731.035314,
+          "omittedPostGrantMs": null,
+          "ownerMarginMs": null,
+          "candidates": [
+            {
+              "ttlSeconds": 480,
+              "availableHorizonMs": 480000,
+              "enumeratedSlackMs": 34268.96468600002,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 600,
+              "availableHorizonMs": 600000,
+              "enumeratedSlackMs": 154268.96468600002,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 720,
+              "availableHorizonMs": 720000,
+              "enumeratedSlackMs": 274268.964686,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 900,
+              "availableHorizonMs": 900000,
+              "enumeratedSlackMs": 454268.964686,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            }
+          ]
+        },
+        {
+          "prefix": 4,
+          "toPrefix": 6,
+          "constraints": [
+            {
+              "phase": "private",
+              "floorMs": 300000,
+              "rpcWaves": 272,
+              "durableCalls": 6,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 451435.18134400004
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 462,
+              "durableCalls": 8,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 369687.69772399997
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 654,
+              "durableCalls": 11,
+              "signatures": 1,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 362700.766908
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 859,
+              "durableCalls": 15,
+              "signatures": 1,
+              "interRowWaits": 1,
+              "requiredHorizonMs": 610657.4293180001
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 1061,
+              "durableCalls": 18,
+              "signatures": 2,
+              "interRowWaits": 1,
+              "requiredHorizonMs": 607473.262522
+            }
+          ],
+          "enumeratedHorizonMs": 610657.4293180001,
+          "omittedPostGrantMs": null,
+          "ownerMarginMs": null,
+          "candidates": [
+            {
+              "ttlSeconds": 480,
+              "availableHorizonMs": 480000,
+              "enumeratedSlackMs": -130657.4293180001,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 600,
+              "availableHorizonMs": 600000,
+              "enumeratedSlackMs": -10657.429318000097,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 720,
+              "availableHorizonMs": 720000,
+              "enumeratedSlackMs": 109342.5706819999,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 900,
+              "availableHorizonMs": 900000,
+              "enumeratedSlackMs": 289342.5706819999,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            }
+          ]
+        },
+        {
+          "prefix": 5,
+          "toPrefix": 6,
+          "constraints": [
+            {
+              "phase": "private",
+              "floorMs": 300000,
+              "rpcWaves": 326,
+              "durableCalls": 6,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 471970.107052
+            },
+            {
+              "phase": "sign",
+              "floorMs": 120000,
+              "rpcWaves": 552,
+              "durableCalls": 8,
+              "signatures": 0,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 403912.573904
+            },
+            {
+              "phase": "dispatch",
+              "floorMs": 30000,
+              "rpcWaves": 780,
+              "durableCalls": 11,
+              "signatures": 1,
+              "interRowWaits": 0,
+              "requiredHorizonMs": 410615.59356
+            }
+          ],
+          "enumeratedHorizonMs": 471970.107052,
+          "omittedPostGrantMs": null,
+          "ownerMarginMs": null,
+          "candidates": [
+            {
+              "ttlSeconds": 480,
+              "availableHorizonMs": 480000,
+              "enumeratedSlackMs": 8029.892947999993,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 600,
+              "availableHorizonMs": 600000,
+              "enumeratedSlackMs": 128029.892948,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 720,
+              "availableHorizonMs": 720000,
+              "enumeratedSlackMs": 248029.892948,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            },
+            {
+              "ttlSeconds": 900,
+              "availableHorizonMs": 900000,
+              "enumeratedSlackMs": 428029.892948,
+              "qualifiedSlackMs": null,
+              "operationalDisposition": "NOT_ESTABLISHED_NOT_AUTHORITY"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

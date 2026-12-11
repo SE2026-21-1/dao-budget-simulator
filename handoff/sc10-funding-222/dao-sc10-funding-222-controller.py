@@ -45,10 +45,31 @@ ACK = 'ACK TIMING AND HOLD'
 READY = 'READY FOR ONE FUNDING SEGMENT'
 STOP = 'STOP: preserve every claim, attempt, journal, seal and transaction identity. No retry, refresh, resend, reset or automatic successor.'
 TARGET_AUTHORITY_TTL_SECONDS = 480
+INSTALLATION_FORMAT = 'sc10-funding-222-approved-installation-v3'
+TIMING_FORMAT = 'sc10-funding-222-timing-policy-v4'
+AUTHORITY_FORMAT = 'dao-budget-sc10-funding-segment-authority-v4'
+
+
+def select_ttl720_candidate():
+    """Fixed candidate entrypoint only; never a CLI/environment override."""
+    global HELPER, POLICY, DESCRIPTOR, PROFILE, CANDIDATE
+    global TARGET_AUTHORITY_TTL_SECONDS, INSTALLATION_FORMAT, TIMING_FORMAT, AUTHORITY_FORMAT
+    HELPER = PACKET + '/dao-sc10-funding-222-ttl720-public.mjs'
+    POLICY = PACKET + '/dao-sc10-funding-222-ttl720-timing-policy.json'
+    DESCRIPTOR = PUBLIC + '/funding-222-ttl720-approved-installation.json'
+    PROFILE = '3acb97c5c39431e8f8049970a132ab930f19c583daeaa0915b42d9bc3eb907df'
+    CANDIDATE = ROOT + '/docs/evidence/pr88-readiness-preparation/profile-ttl720-candidate.json'
+    TARGET_AUTHORITY_TTL_SECONDS = 720
+    INSTALLATION_FORMAT = 'sc10-funding-222-approved-installation-v4'
+    TIMING_FORMAT = 'sc10-funding-222-timing-policy-v5'
+    AUTHORITY_FORMAT = 'dao-budget-sc10-funding-segment-authority-v5'
+    Production.helper = HELPER
+    Production.policy_path = POLICY
 AUTHORITY_LIFETIMES = {'dao-budget-sc10-funding-segment-authority-v1': 300,
                        'dao-budget-sc10-funding-segment-authority-v2': 300,
                        'dao-budget-sc10-funding-segment-authority-v3': 480,
-                       'dao-budget-sc10-funding-segment-authority-v4': 480}
+                       'dao-budget-sc10-funding-segment-authority-v4': 480,
+                       'dao-budget-sc10-funding-segment-authority-v5': 720}
 
 
 class Halt(RuntimeError):
@@ -193,15 +214,17 @@ def public_json(path):
     return strict_json(public_bytes(path))
 
 
-def approved_installation(descriptor_path=DESCRIPTOR, root=ROOT, runner=subprocess.run):
+def approved_installation(descriptor_path=None, root=ROOT, runner=subprocess.run):
     """Public external pin only; injectable arguments are in-process test seams."""
+    if descriptor_path is None:
+        descriptor_path = DESCRIPTOR
     require(os.path.commonpath([descriptor_path, root]) != root,
             'Installation descriptor must be outside the helper checkout')
     info = canonical_path(descriptor_path)
     require(stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid(),
             'Installation descriptor must be an owner-held public regular file')
     installation = public_json(descriptor_path)
-    expected = {'format': 'sc10-funding-222-approved-installation-v3', 'root': root,
+    expected = {'format': INSTALLATION_FORMAT, 'root': root,
                 'publicRoot': PUBLIC, 'caseId': CASE,
                 'campaignId': CAMPAIGN, 'deploymentSource': SOURCE,
                 'accountsSha256': MAP, 'profileSha256': PROFILE, 'basisSha256': BASIS,
@@ -501,10 +524,10 @@ class Production:
                      log_prefix=output)
         return public_json(output)
 
-    def private_config(self):
+    def prepare_selection(self):
         self.approve()
-        # Path completion is local. Do not stat/read/decrypt the keystore here;
-        # only the fixed reviewed loadCaseSigner helper opens it after its gates.
+        # Static local path selection only: no keystore read, config, password,
+        # signer or grant. The engine still opens the file only after fresh gates.
         def complete(text, state):
             matches = sorted(glob.glob(text + '*'))
             return matches[state] if state < len(matches) else None
@@ -520,6 +543,11 @@ class Production:
             readline.set_completer_delims(delimiters)
         require(os.path.isabs(path) and os.path.normpath(path) == path and not path.startswith('//')
                 and not path.startswith('/mnt/'), 'Select a normalized absolute Linux-local keystore path')
+        self.selected_path = path
+
+    def private_config(self):
+        self.approve()
+        path = self.selected_path
         secure_directory(PRIVATE)
         directory = tempfile.mkdtemp(prefix='segment-', dir=PRIVATE)
         config = os.path.join(directory, 'funding-signers.json')
@@ -587,7 +615,7 @@ def check_packet(packet, proof, minimum, clock=time.time, setup=None, timing_pol
                     'profileSha256', 'segmentSize', 'stage'):
             require(authority.get(key) == setup['bindings'][key], 'Authority binding mismatch')
     if timing_policy is not None:
-        require(authority.get('format') == 'dao-budget-sc10-funding-segment-authority-v4'
+        require(authority.get('format') == AUTHORITY_FORMAT
                 and authority.get('deadlineAdmission') == timing_policy['deadlineAdmission'],
                 'Authority deadline policy differs from the displayed policy')
         budgets = timing_policy['remainingPathBudgets']
@@ -631,13 +659,13 @@ def selected_budgets():
 
 
 def validate_timing_policy(policy):
-    require(policy.get('format') == 'sc10-funding-222-timing-policy-v4'
+    require(policy.get('format') == TIMING_FORMAT
             and policy.get('status') == 'OWNER_REVIEW_REQUIRED'
             and type(policy.get('targetAuthorityTtlSeconds')) is int
-            and policy['targetAuthorityTtlSeconds'] == 480
+            and policy['targetAuthorityTtlSeconds'] == TARGET_AUTHORITY_TTL_SECONDS
             and type(policy.get('boundProfileTtlSeconds')) is int
-            and policy['boundProfileTtlSeconds'] == 480
-            and policy.get('ownerScheduleSelected') == '2/2/2', 'Invalid TTL480 timing policy')
+            and policy['boundProfileTtlSeconds'] == TARGET_AUTHORITY_TTL_SECONDS
+            and policy.get('ownerScheduleSelected') == '2/2/2', 'Invalid selected timing policy')
     d = policy.get('deadlineAdmission')
     require(isinstance(d, dict) and d == {
         'format': 'dao-budget-sc10-deadline-admission-v1',
@@ -669,7 +697,7 @@ def run(mode, dependencies=None):
         d.show({'status': 'TIMING_POLICY_UNAVAILABLE', 'executionAllowed': False})
         require(mode == 'prepare', 'No measured timing proposal: HOLD')
         return 0
-    require(policy.get('format') in ('sc10-funding-222-timing-policy-v1', 'sc10-funding-222-timing-policy-v2', 'sc10-funding-222-timing-policy-v3', 'sc10-funding-222-timing-policy-v4'),
+    require(policy.get('format') in ('sc10-funding-222-timing-policy-v1', 'sc10-funding-222-timing-policy-v2', 'sc10-funding-222-timing-policy-v3', 'sc10-funding-222-timing-policy-v4', 'sc10-funding-222-timing-policy-v5'),
             'Invalid timing proposal format: HOLD')
     if policy['format'] == 'sc10-funding-222-timing-policy-v2':
         require(type(policy.get('targetAuthorityTtlSeconds')) is int
@@ -684,8 +712,8 @@ def run(mode, dependencies=None):
                 'fullTimingAndHoldPolicy': policy})
         require(mode == 'prepare', 'TIMING_NO_GO: no ACK, grant or private input is permitted')
         return 0
-    require(policy['format'] == 'sc10-funding-222-timing-policy-v4',
-            'Runnable TTL480 requires the versioned timing policy, not a legacy policy')
+    require(policy['format'] == TIMING_FORMAT,
+            'Runnable authority requires the selected versioned timing policy, not a legacy or different policy')
     validate_timing_policy(policy)
     require(policy.get('status') == 'OWNER_REVIEW_REQUIRED', 'No runnable measured timing proposal: HOLD')
     if mode == 'prepare':
@@ -704,10 +732,11 @@ def run(mode, dependencies=None):
     require(d.ask('Type ACK TIMING AND HOLD to accept this full timing/HOLD proposal, or anything else to stop: ') == ACK, 'Timing policy not accepted')
     directory = d.new_run()
     d.show({'status': 'PUBLIC_RUN_CREATED', 'publicRunDirectory': directory, 'FUNDING_EXIT': 'NOT_STARTED'})
+    d.prepare_selection()                    # unbounded local interaction BEFORE grant; no private capability
     proof_path = os.path.join(directory, 'reconcile-before-grant.json')
     proof = d.reconcile(setup, proof_path)      # fixed production store; HUMAN only
     require_proof(proof)
-    require(d.ask('Review is prepared. Type READY FOR ONE FUNDING SEGMENT to start its 480s TTL: ') == READY, 'Owner not ready; no grant created')
+    require(d.ask(f'Review is prepared. Type READY FOR ONE FUNDING SEGMENT to start its {TARGET_AUTHORITY_TTL_SECONDS}s TTL: ') == READY, 'Owner not ready; no grant created')
     packet = d.public('authority', '--proof', proof_path, '--run-directory', directory)
     check_packet(packet, proof, minimum, setup=setup, timing_policy=policy)
     d.show({'fullExactGrantReview': packet, 'fullTimingAndHoldPolicy': policy,
@@ -730,8 +759,8 @@ def run(mode, dependencies=None):
     require(verified['authoritySha256'] == approved and verified['authorityPath'] == packet['authorityPath'], 'Verified grant drift')
     check_packet(verified, proof, minimum, setup=setup, timing_policy=policy)
     config = d.private_config()
-    # Local file selection consumes TTL; recheck exact hash/time immediately before
-    # entering engine. Engine performs another fresh proof before private loading.
+    # Exact review, authorization persistence and configuration writes consume
+    # original TTL. Only static path selection moved before the fresh grant.
     check_packet(verified, proof, minimum, setup=setup, timing_policy=policy)
     command = [d.node, setup['cli'], 'execute-segment', *setup['commonArgs'],
                '--authority', packet['authorityPath'], '--approve-authority-sha256', approved, '--signer-config', config]

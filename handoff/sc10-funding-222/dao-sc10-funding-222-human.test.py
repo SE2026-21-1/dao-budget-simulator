@@ -121,6 +121,11 @@ class FakeDependencies:
             return value
         raise AssertionError(args)
 
+    def prepare_selection(self):
+        self.events.append('selection')
+        assert self.packet is None
+        assert 'newrun' in self.events
+
     def private_config(self):
         self.events.append('private')
         authorization = c.public_json(str(self.directory / 'owner-authorization.json'))
@@ -275,9 +280,9 @@ class PipelineTests(unittest.TestCase):
         self.assertNotIn('private', self.d.events)
         self.assertNotIn('execute', self.d.events)
 
-    def test_file_selection_and_authorization_persistence_consume_original_window(self):
+    def test_exact_confirmation_and_authorization_persistence_consume_original_window(self):
         check = c.check_packet
-        for boundary in ('selection', 'authorization'):
+        for boundary in ('confirmation', 'authorization'):
             with self.subTest(boundary=boundary):
                 with tempfile.TemporaryDirectory(prefix='fake-expiry-boundary-') as directory:
                     d = FakeDependencies(pathlib.Path(directory))
@@ -286,18 +291,19 @@ class PipelineTests(unittest.TestCase):
                         if current[0] is None:
                             current[0] = c.epoch(packet['createdAt']) + 1
                         return check(packet, *args, clock=lambda: current[0], **kwargs)
-                    select_file = d.private_config
-                    def selected():
-                        config = select_file()
-                        current[0] = c.epoch(d.packet['expiresAt']) - 400
-                        return config
+                    ask = d.ask
+                    def delayed_confirmation(text):
+                        result = ask(text)
+                        if d.packet is not None:
+                            current[0] = c.epoch(d.packet['expiresAt']) - 400
+                        return result
                     persist = c.durable_new
                     def persisted(path, data):
                         persist(path, data)
                         if path.endswith('owner-authorization.json') and boundary == 'authorization':
                             current[0] = c.epoch(d.packet['expiresAt'])
-                    if boundary == 'selection':
-                        d.private_config = selected
+                    if boundary == 'confirmation':
+                        d.ask = delayed_confirmation
                     with mock.patch.object(c, 'check_packet', side_effect=checked), \
                          mock.patch.object(c, 'durable_new', side_effect=persisted):
                         with self.assertRaises(c.Halt):
@@ -377,6 +383,8 @@ class PipelineTests(unittest.TestCase):
              mock.patch.object(production, 'approve'), \
              mock.patch.object(production, 'ask', return_value=keystore), \
              mock.patch.object(c.os, 'open', side_effect=guarded_open):
+            production.prepare_selection()
+            self.assertFalse(os.path.exists(private_root))
             config_path = production.private_config()
         config = c.public_json(config_path)
         self.assertEqual(set(config), {'format', 'caseId', 'owner', 'deploymentSource', 'accountsSha256', 'signers'})
@@ -398,6 +406,8 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(c.run('human', self.d), 0)
         self.assertEqual(self.d.events.count('execute'), 1)
         self.assertLess(self.d.events.index('verify'), self.d.events.index('private'))
+        self.assertLess(self.d.events.index('selection'), self.d.events.index('reconcile'))
+        self.assertLess(self.d.events.index('selection'), self.d.events.index('authority'))
         self.assertNotIn('KNOWN-FAKE/config', json.dumps(self.d.shown))
 
     def test_clean_odd_prefixes_only_authorize_remaining_original_boundary(self):

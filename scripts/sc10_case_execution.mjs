@@ -4,8 +4,9 @@ import { SOURCE, ROLES, CaseError, sha256, quantity, uint, validateCaseProfile }
 import { copyPublicJsonBytes, parsePublicJson } from './sepolia_public_json.mjs';
 import { SEPOLIA, submitSignedTransaction, waitConfirmed } from './governance_sepolia.mjs';
 import { readIndependent } from './sc10_independent_reads.mjs';
-import { authorityLifetimeSeconds, profileLifetimeSeconds, PROFILE_TTL300, PROFILE_TTL480 } from './sc10_authority_policy.mjs';
+import { authorityLifetimeSeconds, profileLifetimeSeconds, PROFILE_TTL300, PROFILE_TTL480, PROFILE_TTL720 } from './sc10_authority_policy.mjs';
 import { validateFundingBudget, requiredFundingRemaining } from './sc10_funding_budget.mjs';
+import { createExecutionDeadline, SHARED_DEADLINE_FORMAT, SHARED_DEADLINE_AUTHORITY_FORMAT } from './sc10_execution_deadline.mjs';
 
 const check = (yes, code) => { if (!yes) throw new CaseError(code); };
 const hash = value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
@@ -78,7 +79,8 @@ function admit(authority, clock, boundary) {
     check(iso(authority.expiresAt) - now > authority.deadlineAdmission[boundary], 'INSUFFICIENT_AUTHORITY_MARGIN');
 }
 function admitFunding(authority, clock, index, phase = 'sign') {
-  if (authority.format !== 'dao-budget-sc10-funding-segment-authority-v4')
+  if (!['dao-budget-sc10-funding-segment-authority-v4', 'dao-budget-sc10-funding-segment-authority-v5',
+    SHARED_DEADLINE_AUTHORITY_FORMAT].includes(authority.format))
     return admit(authority, clock, phase === 'sign' ? 'beforeSignMs' : 'beforeDispatchMs');
   const now = clock();
   unexpired(authority, () => now);
@@ -91,8 +93,8 @@ function admitFunding(authority, clock, index, phase = 'sign') {
 // The historical receipt helpers consume BigInt themselves: validate their inputs first, too.
 function checkedRpc(rpc) {
   check(typeof rpc === 'function', 'RPC_REQUIRED');
-  return async (method, params = []) => {
-    const result = await rpc(method, params);
+  return async (method, params = [], options) => {
+    const result = await rpc(method, params, options);
     if (['eth_chainId', 'eth_blockNumber', 'eth_getBalance', 'eth_getTransactionCount', 'eth_gasPrice', 'eth_estimateGas'].includes(method)) quantity(result);
     if (result && ['eth_getBlockByNumber', 'eth_getTransactionReceipt', 'eth_getTransactionByHash'].includes(method)) {
       const fields = method === 'eth_getBlockByNumber' ? ['number', 'baseFeePerGas', 'gasLimit', 'timestamp']
@@ -908,9 +910,11 @@ function fundingAuthority(context, options, bytes, digest) {
   const authority = parsePublicJson(approved(bytes, digest, 'AUTHORITY_SHA_MISMATCH'));
   const version2 = authority.format === 'dao-budget-sc10-funding-segment-authority-v2';
   const version3 = authority.format === 'dao-budget-sc10-funding-segment-authority-v3';
-  const version4 = authority.format === 'dao-budget-sc10-funding-segment-authority-v4';
-  const hasDeadline = version2 || version4 || (version3 && Object.hasOwn(authority, 'deadlineAdmission'));
-  keys(authority, ['format', ...(hasDeadline ? ['deadlineAdmission'] : []), ...(version4 ? ['remainingPathBudget'] : []),
+  const sharedDeadline = authority.format === SHARED_DEADLINE_AUTHORITY_FORMAT;
+  const remainingPath = sharedDeadline || ['dao-budget-sc10-funding-segment-authority-v4', 'dao-budget-sc10-funding-segment-authority-v5'].includes(authority.format);
+  const hasDeadline = version2 || remainingPath || (version3 && Object.hasOwn(authority, 'deadlineAdmission'));
+  keys(authority, ['format', ...(hasDeadline ? ['deadlineAdmission'] : []), ...(remainingPath ? ['remainingPathBudget'] : []),
+    ...(sharedDeadline ? ['sharedDeadline'] : []),
     ...FUNDING_BINDING_KEYS.filter(key => !['deployer', 'chainId'].includes(key)),
     'owner', 'sessionId', 'createdAt', 'expiresAt', 'maxAgeSeconds', 'feeCapWei', 'fundingOutflowCapWei',
     'totalBudgetWei', 'anchor', 'custodyExclusiveUse', 'backup', ...FUNDING_RANGE_KEYS.filter(key => key !== 'authoritySha256')],
@@ -918,7 +922,7 @@ function fundingAuthority(context, options, bytes, digest) {
   const binding = fundingBinding(context, options);
   for (const key of FUNDING_BINDING_KEYS.filter(key => !['deployer', 'chainId'].includes(key)))
     check(authority[key] === binding[key], 'AUTHORITY_BINDING_MISMATCH');
-  check((version2 || version3 || version4 || authority.format === 'dao-budget-sc10-funding-segment-authority-v1') && authority.owner === context.profile.owner
+  check((version2 || version3 || remainingPath || authority.format === 'dao-budget-sc10-funding-segment-authority-v1') && authority.owner === context.profile.owner
     && typeof authority.sessionId === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(authority.sessionId)
     && authority.feeCapWei === context.profile.policy.feeCapWei
     && authority.fundingOutflowCapWei === context.profile.fundingOutflowCapWei
@@ -927,10 +931,15 @@ function fundingAuthority(context, options, bytes, digest) {
   'AUTHORITY_BINDING_MISMATCH');
   authorityTime(context, authority);
   if (hasDeadline) deadlinePolicy(authority.deadlineAdmission);
+  if (sharedDeadline) {
+    keys(authority.sharedDeadline, ['format', 'expiresAt'], 'INVALID_SHARED_EXECUTION_DEADLINE');
+    check(authority.sharedDeadline.format === SHARED_DEADLINE_FORMAT
+      && authority.sharedDeadline.expiresAt === authority.expiresAt, 'INVALID_SHARED_EXECUTION_DEADLINE');
+  }
   keys(authority.anchor, ['number', 'hash'], 'INVALID_AUTHORITY_ANCHOR'); uint(authority.anchor.number);
   check(/^0x[0-9a-fA-F]{64}$/.test(authority.anchor.hash), 'INVALID_AUTHORITY_ANCHOR');
   fundingRange(authority.fromPrefix, authority.toPrefix, options.segmentSize);
-  if (version4) {
+  if (remainingPath) {
     check(options.segmentSize === 2, 'INVALID_FUNDING_SEGMENT_RANGE');
     check(authority.deadlineAdmission.beforeClaimMs === 300000 && authority.deadlineAdmission.beforePrivateMs === 240000
       && authority.deadlineAdmission.beforeSignMs === 120000 && authority.deadlineAdmission.beforeDispatchMs === 30000,
@@ -1207,7 +1216,7 @@ export function copyFundingCampaignEvidenceBytes(bytes) {
     if (journal.failure !== undefined) check(JSON.stringify(journal.failure) === JSON.stringify(attempt), 'FUNDING_FAILURE_ATTEMPT_MISMATCH');
     const authority = parsePublicJson(journal.authorityRaw);
     const age = authorityLifetimeSeconds(authority.format);
-    const context = { profile: { format: age === 480 ? PROFILE_TTL480 : PROFILE_TTL300,
+    const context = { profile: { format: age === 720 ? PROFILE_TTL720 : age === 480 ? PROFILE_TTL480 : age === 300 ? PROFILE_TTL300 : undefined,
       caseId: bundle.caseId, owner: authority.owner, policy: { feeCapWei: authority.feeCapWei, ttlSeconds: age },
       fundingOutflowCapWei: authority.fundingOutflowCapWei, totalBudgetWei: authority.totalBudgetWei },
       profileSha256: bundle.profileSha256, accountsSha256: bundle.accountsSha256, accounts: { deployer: bundle.deployer } };
@@ -1293,20 +1302,42 @@ export async function reconcileFundingCampaign(options) {
     return freeze({ status: 'BLOCKED', confirmedPrefix: 0, errorCode: safe(error).code, canSign: false, canSend: false, canResume: false });
   }
 }
-/** Execute exactly one fresh funding boundary. No adoption, retry, resend or successor. */
+/** Execute exactly one fresh historical funding boundary. V6 is never adopted here. */
 export async function executeFundingSegment(options) {
-  let own, context, authority, lease, journal, attempt, authoritySha256 = null, phase = 'VALIDATING', sealingAttempted = false;
+  return executeFundingBoundary(options, false);
+}
+
+/** Separately raw-approved V6 candidate; every execution wait uses its original expiry. */
+export async function executeFundingSharedDeadlineSegment(options) {
+  return executeFundingBoundary(options, true);
+}
+
+async function executeFundingBoundary(options, sharedDeadline) {
+  let own, context, authority, lease, journal, attempt, deadline, authoritySha256 = null, phase = 'VALIDATING', sealingAttempted = false;
   const flags = Object.fromEntries(FUNDING_FLAGS.map(key => [key, false]));
+  const physical = async (operation, retain) => {
+    if (deadline) return deadline.physical(operation, retain);
+    const value = await operation(); retain?.(value); return value;
+  };
   try {
     ({ own, context } = fundingInputs(options));
     authoritySha256 = sha256(own.authorityBytes);
     authority = fundingAuthority(context, own, own.authorityBytes, own.approvedAuthoritySha256);
+    check(sharedDeadline ? authority.format === SHARED_DEADLINE_AUTHORITY_FORMAT
+      : authority.format !== SHARED_DEADLINE_AUTHORITY_FORMAT, 'SHARED_DEADLINE_ENTRYPOINT_REQUIRED');
     // Historical V3 evidence may omit admission, but a new execution must
     // carry the owner's explicit raw-approved policy. Never supply defaults.
     check(authority.format !== 'dao-budget-sc10-funding-segment-authority-v3'
       || Object.hasOwn(authority, 'deadlineAdmission'), 'DEADLINE_ADMISSION_REQUIRED');
     const clock = executionClock(own.clock); unexpired(authority, clock);
-    const history = await ownedFundingHistory(own.store), historySha256 = segmentHistorySha(history), verifiedSignatures = new Set();
+    if (sharedDeadline) {
+      deadline = createExecutionDeadline({ expiresAt: iso(authority.expiresAt), clock, timers: own.deadlineTimers });
+      const transport = own.rpc;
+      check(typeof transport === 'function', 'RPC_REQUIRED');
+      own.rpc = (method, params = [], options) => deadline.run(signal => transport(method, params, { ...options, signal }),
+        { mutation: method === 'eth_sendRawTransaction' });
+    }
+    const history = await physical(() => ownedFundingHistory(own.store)), historySha256 = segmentHistorySha(history), verifiedSignatures = new Set();
     check(authority.historySha256 === historySha256, 'HISTORY_SHA_MISMATCH');
     phase = 'PUBLIC_GATE'; flags.publicRpcAttempted = true;
     await chainGate(checkedRpc(own.rpc), authority.anchor);
@@ -1318,19 +1349,21 @@ export async function executeFundingSegment(options) {
     'ANCHORED_DEPLOYER_BALANCE_DRIFT');
     admit(authority, clock, 'beforeClaimMs');
     phase = 'RESERVING_ATTEMPT'; flags.attemptReservationAttempted = true;
-    lease = await own.store.claim({ fromPrefix: authority.fromPrefix, toPrefix: authority.toPrefix, historySha256,
-      authoritySha256, prefixProofSha256: authority.prefixProofSha256 });
+    await physical(() => own.store.claim({ fromPrefix: authority.fromPrefix, toPrefix: authority.toPrefix, historySha256,
+      authoritySha256, prefixProofSha256: authority.prefixProofSha256 }), value => { lease = value; });
     check(lease && lease.ordinal === history.length && hash(lease.claimSha256)
       && ['persistAttempt', 'persistJournal', 'finish'].every(key => typeof lease[key] === 'function'), 'INVALID_SEGMENT_LEASE');
     attempt = () => freeze({ format: 'dao-budget-sc10-case-attempt-v1', ...fundingBinding(context, own),
       authoritySha256, ordinal: lease.ordinal, claimSha256: lease.claimSha256, phase, ...flags });
-    await lease.persistAttempt(attempt()); flags.attemptPopulated = true; await lease.persistAttempt(attempt());
+    await physical(() => lease.persistAttempt(attempt()), () => { flags.attemptPopulated = true; });
+    await physical(() => lease.persistAttempt(attempt()));
     journal = { format: 'dao-budget-sc10-funding-segment-journal-v1', ...fundingBinding(context, own), confirmations: '2',
       ordinal: lease.ordinal, claimSha256: lease.claimSha256, authorityRaw: own.authorityBytes.toString('utf8'), authoritySha256,
       historySha256, prefixProofSha256: authority.prefixProofSha256, fromPrefix: authority.fromPrefix, toPrefix: authority.toPrefix,
       initialBalancesWei: predecessor.initialBalancesWei, records: [], status: 'RESERVED_BEFORE_SIGNER' };
-    phase = 'RESERVING_JOURNAL'; flags.journalReservationAttempted = true; await lease.persistAttempt(attempt());
-    await lease.persistJournal(freeze(clone(journal))); flags.journalPopulated = true; await lease.persistAttempt(attempt());
+    phase = 'RESERVING_JOURNAL'; flags.journalReservationAttempted = true; await physical(() => lease.persistAttempt(attempt()));
+    await physical(() => lease.persistJournal(freeze(clone(journal))), () => { flags.journalPopulated = true; });
+    await physical(() => lease.persistAttempt(attempt()));
     const rpc = checkedRpc(own.rpc);
     const gate = async () => {
       unexpired(authority, clock); await chainGate(rpc, authority.anchor);
@@ -1354,9 +1387,9 @@ export async function executeFundingSegment(options) {
       return proof;
     };
     phase = 'RESERVED_GATE'; await gate(); unexpired(authority, clock);
-    phase = 'LOADING_SIGNER'; flags.signerLoadAttempted = true; await lease.persistAttempt(attempt());
+    phase = 'LOADING_SIGNER'; flags.signerLoadAttempted = true; await physical(() => lease.persistAttempt(attempt()));
     await gate(); admit(authority, clock, 'beforePrivateMs'); check(typeof own.loadSigner === 'function', 'SIGNER_REQUIRED');
-    const signer = await own.loadSigner(freeze({ ...context, stage: 'FUNDING', authority, journal: clone(journal) }));
+    const signer = await physical(() => own.loadSigner(freeze({ ...context, stage: 'FUNDING', authority, journal: clone(journal) })));
     unexpired(authority, clock);
     check(typeof signer === 'function', 'SIGNER_REQUIRED');
     for (let index = authority.fromPrefix; index < authority.toPrefix; index++) {
@@ -1365,32 +1398,49 @@ export async function executeFundingSegment(options) {
       const price = await fee(rpc, context, 'FUNDING'); await estimate(rpc, context, operation, price); unexpired(authority, clock);
       const unsigned = unsignedRecord(operation, price), transaction = unsignedTransaction(unsigned);
       const record = { operationId: operation.id, status: 'AWAITING_SIGNER', unsigned, signAttempted: false };
-      journal.records.push(record); await lease.persistJournal(freeze(clone(journal)));
-      phase = 'PRE_SIGN_PERSISTED_GATE'; flags.signCapabilityEntered = true; await lease.persistAttempt(attempt());
+      journal.records.push(record); await physical(() => lease.persistJournal(freeze(clone(journal))));
+      phase = 'PRE_SIGN_PERSISTED_GATE'; flags.signCapabilityEntered = true; await physical(() => lease.persistAttempt(attempt()));
       await gate(); await estimate(rpc, context, operation, price); admitFunding(authority, clock, index);
       phase = 'SIGNING'; flags.signAttempted = true; record.signAttempted = true;
-      let raw = await signer(transaction); signedIdentity(raw, transaction);
+      let raw = await physical(() => signer(transaction), value => {
+        signedIdentity(value, transaction);
+        if (deadline) { record.transactionHash = Transaction.from(value).hash; record.status = 'SIGNED'; }
+      });
       const hashValue = await submitSignedTransaction(async (method, params) => {
         check(method === 'eth_sendRawTransaction', 'UNEXPECTED_SUBMISSION_METHOD');
-        phase = 'SUBMISSION_GATE'; flags.submitCapabilityEntered = true; await lease.persistAttempt(attempt());
+        phase = 'SUBMISSION_GATE'; flags.submitCapabilityEntered = true; await physical(() => lease.persistAttempt(attempt()));
         await gate(); await estimate(rpc, context, operation, price); admitFunding(authority, clock, index, 'dispatch');
         phase = 'SUBMITTING'; flags.submitAttempted = true; return rpc(method, params);
       }, raw, async expectedHash => {
-        record.transactionHash = expectedHash; record.status = 'SIGNED'; await lease.persistJournal(freeze(clone(journal)));
-        flags.signedIdentityPersisted = true; phase = 'SIGNED_PERSISTED_GATE'; await lease.persistAttempt(attempt());
+        record.transactionHash = expectedHash; record.status = 'SIGNED'; await physical(() => lease.persistJournal(freeze(clone(journal))));
+        flags.signedIdentityPersisted = true; phase = 'SIGNED_PERSISTED_GATE'; await physical(() => lease.persistAttempt(attempt()));
         await gate(); await estimate(rpc, context, operation, price); admitFunding(authority, clock, index, 'signed');
       });
       raw = undefined;
-      record.status = 'SUBMITTED'; await lease.persistJournal(freeze(clone(journal)));
-      phase = 'CONFIRMING'; record.receipt = await waitConfirmed(rpc, hashValue, own.confirmationOptions);
-      record.status = 'CONFIRMED_K2'; await lease.persistJournal(freeze(clone(journal)));
+      record.status = 'SUBMITTED'; await physical(() => lease.persistJournal(freeze(clone(journal))));
+      phase = 'CONFIRMING';
+      if (deadline) {
+        // Reuse the full raw-hash/signature/canonical/membership/reobservation
+        // proof. An observed receipt alone is never CONFIRMED_K2.
+        const pollMs = own.confirmationOptions?.pollMs ?? 4000;
+        check(Number.isSafeInteger(pollMs) && pollMs > 0, 'INVALID_EXECUTION_DEADLINE_POLL');
+        while (true) {
+          deadline.check();
+          const observed = await receiptProof(rpc, record, operation, verifiedSignatures);
+          deadline.check();
+          if (observed.receipt) { publicFundingReceipt(observed.receipt); record.receipt = observed.receipt; }
+          if (observed.state === 'K2') break;
+          await deadline.pause(pollMs);
+        }
+      } else record.receipt = await waitConfirmed(rpc, hashValue, own.confirmationOptions);
+      record.status = 'CONFIRMED_K2'; await physical(() => lease.persistJournal(freeze(clone(journal))));
     }
     phase = 'FINAL_RECONCILIATION';
     const final = await fundingCampaignProof(own, context, history, journal.records, verifiedSignatures, true, predecessor.initialBalancesWei);
     check(final.confirmedPrefix === authority.toPrefix && ['PREFIX_K2_REVIEWABLE', 'COMPLETE_K2'].includes(final.status), 'FINAL_RECONCILIATION_FAILED');
     await chainGate(rpc, authority.anchor);
-    journal.status = authority.toPrefix === 6 ? 'FUNDING_K2' : 'SEGMENT_K2'; await lease.persistJournal(freeze(clone(journal)));
-    phase = 'COMPLETE'; await lease.persistAttempt(attempt()); sealingAttempted = true; await lease.finish();
+    journal.status = authority.toPrefix === 6 ? 'FUNDING_K2' : 'SEGMENT_K2'; await physical(() => lease.persistJournal(freeze(clone(journal))));
+    phase = 'COMPLETE'; await physical(() => lease.persistAttempt(attempt())); sealingAttempted = true; await physical(() => lease.finish());
     return freeze({ ...clone(journal), confirmedPrefix: authority.toPrefix });
   } catch (error) {
     const failure = safe(error);
@@ -1399,6 +1449,8 @@ export async function executeFundingSegment(options) {
       phase, errorCode: failure.code, ...flags, canSign: false, canSend: false, canResume: false });
     failure.failureEvidence = evidence();
     if (lease && attempt && !sealingAttempted) {
+      // Recovery writes deliberately drain even after expiry. They preserve facts,
+      // never regain a signer/dispatch capability or retry a mutating RPC.
       try { await lease.persistAttempt(failure.failureEvidence); } catch { /* Retain the journal identity even if this attempt write fails. */ }
       if (journal && flags.journalPopulated) {
         journal.status = 'FAIL_STOP'; journal.failure = failure.failureEvidence;

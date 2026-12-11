@@ -40,7 +40,7 @@ function flags(argv,required,optional=[]){const out={};assert.equal(argv.length%
 async function common(args){const profileBytes=await readPublic(args['--profile']),accountsBytes=await readPublic(args['--accounts']);const input={profileBytes,accountsBytes,approvedProfileSha256:args['--approve-profile-sha256'],approvedAccountsSha256:args['--approve-accounts-sha256']};const context=validateCaseProfile(input);await verifySource(context,args['--source-root']);return {input,context};}
 const commonFlags=['--profile','--accounts','--approve-profile-sha256','--approve-accounts-sha256','--source-root'];
 function readonlyRpc(){const transport=createRpc(ENDPOINT);return(method,params=[])=>{if(!readMethods.has(method))throw new CaseError('READ_ONLY_METHOD_DENIED');return transport(method,params);};}
-function executionRpc(){const transport=createRpc(ENDPOINT);return(method,params=[])=>{if(!readMethods.has(method)&&!['eth_gasPrice','eth_estimateGas','eth_sendRawTransaction'].includes(method))throw new CaseError('EXECUTION_METHOD_DENIED');return transport(method,params);};}
+function executionRpc(){const transport=createRpc(ENDPOINT);return(method,params=[],options)=>{if(!readMethods.has(method)&&!['eth_gasPrice','eth_estimateGas','eth_sendRawTransaction'].includes(method))throw new CaseError('EXECUTION_METHOD_DENIED');return transport(method,params,options);};}
 function publicJournal(bytes){
  const j=parsePublicJson(bytes);
  if(j.format==='dao-budget-sc10-funding-campaign-evidence-v1')return copyFundingCampaignEvidenceBytes(bytes);

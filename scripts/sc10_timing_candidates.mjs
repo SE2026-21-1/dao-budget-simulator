@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeFile } from 'node:fs/promises';
-import { executeFundingSegment, reconcileFundingCampaign } from './sc10_case_execution.mjs';
-import { PROFILE_TTL480 } from './sc10_authority_policy.mjs';
+import { executeFundingSegment, executeFundingSharedDeadlineSegment, reconcileFundingCampaign } from './sc10_case_execution.mjs';
+import { PROFILE_TTL480, PROFILE_TTL720 } from './sc10_authority_policy.mjs';
 import { selectedFundingBudget, requiredFundingRemaining } from './sc10_funding_budget.mjs';
 import { sha256 } from './sc10_case_profile.mjs';
 import { createVirtualScheduler } from './sc10_measure_funding_latency.mjs';
@@ -13,9 +13,10 @@ import { fundingFixture, encode } from '../tests/helpers/sc10-funding-synthetic.
 
 const admission = { format: 'dao-budget-sc10-deadline-admission-v1', beforeClaimMs: 300000,
   beforePrivateMs: 240000, beforeSignMs: 120000, beforeDispatchMs: 30000 };
-const approve = grant => {
+const approve = (grant, sharedDeadline = false) => {
   const authority = JSON.parse(grant.authorityBytes);
-  authority.format = 'dao-budget-sc10-funding-segment-authority-v4';
+  authority.format = sharedDeadline ? 'dao-budget-sc10-funding-segment-authority-v6' : 'dao-budget-sc10-funding-segment-authority-v4';
+  if (sharedDeadline) authority.sharedDeadline = { format: 'dao-budget-sc10-shared-absolute-deadline-v1', expiresAt: authority.expiresAt };
   authority.deadlineAdmission = admission;
   authority.remainingPathBudget = selectedFundingBudget(authority.fromPrefix, authority.toPrefix);
   const authorityBytes = encode(authority);
@@ -26,23 +27,28 @@ const approve = grant => {
  * Odd suffixes are reached via an expired old grant AFTER a factual fake K2 receipt;
  * they are not permission to split a clean two-row grant into single transactions.
  */
-export async function traceFundingPrefix(prefix) {
+export async function traceFundingPrefix(prefix, { sharedDeadline = false } = {}) {
   assert(Number.isInteger(prefix) && prefix >= 0 && prefix < 6);
-  const c = fundingFixture(2, PROFILE_TTL480);
-  while (c.saved.sends < prefix - (prefix % 2)) await executeFundingSegment(approve(await c.grant()));
+  assert.equal(typeof sharedDeadline, 'boolean');
+  const c = fundingFixture(2, sharedDeadline ? PROFILE_TTL720 : PROFILE_TTL480);
+  const execute = sharedDeadline ? executeFundingSharedDeadlineSegment : executeFundingSegment;
+  const approveGrant = grant => approve(grant, sharedDeadline);
+  while (c.saved.sends < prefix - (prefix % 2)) await execute(approveGrant(await c.grant()));
   if (prefix % 2) {
-    const old = approve(await c.grant()), end = Date.parse(JSON.parse(old.authorityBytes).expiresAt);
+    const old = approveGrant(await c.grant()), end = Date.parse(JSON.parse(old.authorityBytes).expiresAt);
     c.saved.onJournal = async journal => {
       if (journal.records.length === 1 && journal.records[0].status === 'CONFIRMED_K2') c.saved.now = end;
     };
-    await assert.rejects(executeFundingSegment(old), { code: 'AUTHORITY_EXPIRED_OR_FUTURE' });
+    await assert.rejects(execute(old), sharedDeadline ? error =>
+      ['AUTHORITY_EXPIRED_OR_FUTURE', 'EXECUTION_DEADLINE_EXPIRED'].includes(error.code)
+      : { code: 'AUTHORITY_EXPIRED_OR_FUTURE' });
     c.saved.onJournal = undefined;
     const proof = await reconcileFundingCampaign(c.options);
     assert.equal(proof.status, 'PREFIX_K2_REVIEWABLE');
     assert.equal(proof.confirmedPrefix, prefix);
     c.saved.now = end + 1;
   }
-  const grant = approve(await c.grant()), authority = JSON.parse(grant.authorityBytes);
+  const grant = approveGrant(await c.grant()), authority = JSON.parse(grant.authorityBytes);
   const epoch = c.saved.now, scheduler = createVirtualScheduler();
   let writes = 0, signs = 0, sends = 0, interRowWaits = 0, receiptSeen = false;
   const events = [];
@@ -55,7 +61,7 @@ export async function traceFundingPrefix(prefix) {
   c.saved.onAttempt = c.saved.onJournal = async () => { writes++; };
   c.saved.onLoad = async () => event('private', 300000); // controller's stronger private-input floor
   c.saved.onSign = async () => { event('sign', 120000); signs++; };
-  const result = await executeFundingSegment({ ...grant, clock: () => epoch + scheduler.now,
+  const result = await execute({ ...grant, clock: () => epoch + scheduler.now,
     confirmationOptions: { pollMs: 1, timeoutMs: 1000 },
     rpc: async (method, params) => {
       if (method === 'eth_sendRawTransaction') { event('dispatch', 30000); sends++; }

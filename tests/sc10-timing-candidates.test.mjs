@@ -39,6 +39,21 @@ for (let prefix = 0; prefix < 6; prefix++) {
   });
 }
 
+for (let prefix = 0; prefix < 6; prefix++) {
+  test(`shared deadline prefix ${prefix}: actual candidate path retains margins30/60 without claiming GO`, async () => {
+    const trace = await traceFundingPrefix(prefix, { sharedDeadline: true });
+    assert.equal(trace.toPrefix, Math.floor(prefix / 2) * 2 + 2);
+    assert.equal(trace.events.filter(event => event.phase === 'sign')[0].durableCalls, 8);
+    for (const margin of [30000, 60000]) {
+      const row = compareTiming(trace, { rpcMs: 380.276402, omittedPostGrantMs: 23004.70239799688, ownerMarginMs: margin });
+      const candidate = row.candidates.find(candidate => candidate.ttlSeconds === 720);
+      assert.equal(candidate.qualifiedSlackMs, 720000 - row.enumeratedHorizonMs - 23004.70239799688 - margin);
+      assert.equal(candidate.operationalDisposition, 'NOT_ESTABLISHED_NOT_AUTHORITY');
+      assert(row.constraints.every(event => event.floorMs >= (event.phase === 'sign' ? 120000 : event.phase === 'dispatch' ? 30000 : 300000)));
+    }
+  });
+}
+
 test('unmeasured overhead and owner margin cannot silently become a production fit', () => {
   const trace = { prefix: 0, toPrefix: 2, events: [{ phase: 'sign', floorMs: 120000,
     rpcWaves: 0, durableCalls: 0, signatures: 0, interRowWaits: 0 }] };

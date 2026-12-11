@@ -1,0 +1,28 @@
+✔ production root is fixed; funding size and binding validation happen synchronously before writes (51.3097ms)
+✔ public profile and accounts suffice for readonly and execution store paths; bootstrap still requires three inputs (216.179933ms)
+✔ sealed funding histories expose only the retained actual attempt bytes and real inode/SHA seal (192.475964ms)
+✔ legacy FUNDING case and actor fences block continuation and are never adopted (183.515807ms)
+✔ BOOTSTRAP fences, descriptors, optional attempt behavior and schemas remain independent and unchanged (264.863382ms)
+✔ all funding schedules finish six unique original rows, retaining every predecessor across API instances (912.550313ms)
+✔ fresh processes retain history, actual claims and exclusive successor ordinals (1615.971018ms)
+✔ concurrent case/actor claims have exactly one durable winner, regardless of campaign, profile or authority (471.007377ms)
+✔ new campaigns, profile/map/helper/size/source identities and output changes cannot reset retained history (516.768969ms)
+✔ clean partial prefixes continue only to the same original next boundary for size two, three and six (1405.327331ms)
+✔ unknown, unsigned and no-hash tails cannot be dropped or used as a successor prefix (509.787884ms)
+✔ caller options, inputs, claims, attempts and journals snapshot synchronously; returned history owns its bytes (161.928872ms)
+✔ attempt capability flags are monotonic; every journal claim binding is exact; sealing is final (420.816324ms)
+✔ hard crashes and failed seals never fabricate attempt, journal or completion files (914.704859ms)
+✔ noncanonical paths, input aliases, unsafe owners/modes and checkout ledgers fail before any writes (88.799202ms)
+✔ observed parent and input inode drift is rejected before claiming (25.898331ms)
+✔ retained attempt/journal/claim/seal replacement, aliasing, deletion and corruption are never adopted (2698.62791ms)
+✔ active lease rejects predecessor corruption and external attempt/journal changes before sealing (805.728232ms)
+✔ incomplete descriptor or claim roots are permanently non-adoptable HOLD evidence (462.12488ms)
+✔ a failed funding seal permanently closes the lease instead of allowing missing-file repair into PASS (228.528482ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12757.591476

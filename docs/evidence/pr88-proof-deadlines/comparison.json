@@ -1,0 +1,827 @@
+{
+  "format": "sc10-proof-scheduling-comparison-v1",
+  "kind": "SYNTHETIC_MODEL_NOT_AUTHORITY",
+  "baselineRoot": "/tmp/pr88-timing-baseline",
+  "candidateRoot": "/tmp/dao-pr88-fix",
+  "latencyMs": 187.65634399999544,
+  "firstRowK2Ms": 60000,
+  "separateProposedUnmeasuredAllowances": {
+    "humanReviewMs": 30000,
+    "privateSignFsyncMs": 20000,
+    "safetyMs": 30000,
+    "pollingMs": 8000
+  },
+  "status": "TIMING_NO_GO",
+  "rows": [
+    {
+      "prefix": 0,
+      "toPrefix": 2,
+      "sameLogicalObservations": true,
+      "sameRetainedHistoryAndFinalRecords": true,
+      "baseline": {
+        "helperHead": "d2b3d3ae6802dc6c43fd9378ca78846d54217dc7",
+        "executionSha256": "438db9abb2ef259feaa09a5c38699e0fcde69b38a5d0d8f7fdfde3517ac20319",
+        "independentReadsSha256": "4aea6d9d8e1d4f7ad9c8cabd45982714da97b2739d8209e54e0893055a4f6842",
+        "lastDispatchMs": 182351.936,
+        "logicalRequestsThroughLastDispatch": 1499,
+        "logicalRequestsCompleteRun": 1633,
+        "maxOutstanding": 4,
+        "dependencyWavesBeforeLastDispatch": 652,
+        "virtualFinalObservationMs": 194174.286,
+        "cpuWallMs": 613.651,
+        "sealed": true,
+        "resultStatus": "SEGMENT_K2",
+        "requestMultisetSha256": "09e37b634d4e4989cfec4789b7e5a104bb34b93b7485f3168f8181b6df50dbcb",
+        "finalRecordsSha256": "1224671fd7d42a73a733671a91188e1057224b42a50a9d53942e01186b80b960",
+        "scenarios": [
+          {
+            "perCallAssumptionMs": 106.47999535544213,
+            "lastDispatchPlusSeparateAllowancesMs": 217424.957,
+            "note": "arithmetic projection, not an additional engine run, bound, percentile or TTL PASS"
+          },
+          {
+            "perCallAssumptionMs": 187.65634399999544,
+            "lastDispatchPlusSeparateAllowancesMs": 270351.936,
+            "note": "arithmetic projection, not an additional engine run, bound, percentile or TTL PASS"
+          },
+          {
+            "perCallAssumptionMs": 143.99,
+            "lastDispatchPlusSeparateAllowancesMs": 241881.48,
+            "note": "arithmetic projection, not an additional engine run, bound, percentile or TTL PASS"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "RESERVING_ATTEMPT",
+            "atMs": 14824.851,
+            "signAttempted": false,
+            "signedIdentityPersisted": false,
+            "submitAttempted": false
+          },
+          {
+            "phase": "RESERVING_JOURNAL",
+            "atMs": 14824.851,
+            "signAttempted": false,
+            "signedIdentityPersisted": false,
+            "submitAttempted": false
+          },
+          {
+            "phase": "LOADING_SIGNER",
+            "atMs": 24582.981,
+            "signAttempted": false,
+            "signedIdentityPersisted": false,
+            "submitAttempted": false
+          },
+          {
+            "phase": "PRE_SIGN_PERSISTED_GATE",
+            "atMs": 44849.866,
+            "signAttempted": false,
+            "signedIdentityPersisted": false,
+            "submitAttempted": false
+          },
+          {
+            "phase": "SIGNED_PERSISTED_GATE",
+            "atMs": 54983.309,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": false
+          },
+          {
+            "phase": "SUBMISSION_GATE",
+            "atMs": 65492.064,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": false
+          },
+          {
+            "phase": "PRE_SIGN_PERSISTED_GATE",
+            "atMs": 148386.138,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": true
+          },
+          {
+            "phase": "SIGNED_PERSISTED_GATE",
+            "atMs": 159457.862,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": true
+          },
+          {
+            "phase": "SUBMISSION_GATE",
+            "atMs": 170904.899,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": true
+          },
+          {
+            "phase": "COMPLETE",
+            "atMs": 194174.286,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": true
+          }
+        ],
+        "signs": [
+          {
+            "atMs": 54983.309,
+            "nonce": 3
+          },
+          {
+            "atMs": 159457.862,
+            "nonce": 4
+          }
+        ],
+        "sends": [
+          {
+            "atMs": 76000.819,
+            "requestCount": 964,
+            "persistedStatus": "SIGNED",
+            "persistedHash": "0x2847c73679f09281b7e65212c42c68f3e74ea5e5558e8d6fb48162167d9743eb"
+          },
+          {
+            "atMs": 182351.936,
+            "requestCount": 1499,
+            "persistedStatus": "SIGNED",
+            "persistedHash": "0x3c2a467edf45b4f963ad480f8782f492ae9a3c743cc25a7c1da1961745e635ae"
+          }
+        ]
+      },
+      "candidate": {
+        "helperHead": "d2b3d3ae6802dc6c43fd9378ca78846d54217dc7",
+        "executionSha256": "0768a6fbef1c7f7cdc778c957551840e097f7c844607d0adacd4a7fa2935277a",
+        "independentReadsSha256": "4aea6d9d8e1d4f7ad9c8cabd45982714da97b2739d8209e54e0893055a4f6842",
+        "lastDispatchMs": 182351.936,
+        "logicalRequestsThroughLastDispatch": 1499,
+        "logicalRequestsCompleteRun": 1633,
+        "maxOutstanding": 4,
+        "dependencyWavesBeforeLastDispatch": 652,
+        "virtualFinalObservationMs": 193236.004,
+        "cpuWallMs": 311.529,
+        "sealed": true,
+        "resultStatus": "SEGMENT_K2",
+        "requestMultisetSha256": "09e37b634d4e4989cfec4789b7e5a104bb34b93b7485f3168f8181b6df50dbcb",
+        "finalRecordsSha256": "1224671fd7d42a73a733671a91188e1057224b42a50a9d53942e01186b80b960",
+        "scenarios": [
+          {
+            "perCallAssumptionMs": 106.47999535544213,
+            "lastDispatchPlusSeparateAllowancesMs": 217424.957,
+            "note": "arithmetic projection, not an additional engine run, bound, percentile or TTL PASS"
+          },
+          {
+            "perCallAssumptionMs": 187.65634399999544,
+            "lastDispatchPlusSeparateAllowancesMs": 270351.936,
+            "note": "arithmetic projection, not an additional engine run, bound, percentile or TTL PASS"
+          },
+          {
+            "perCallAssumptionMs": 143.99,
+            "lastDispatchPlusSeparateAllowancesMs": 241881.48,
+            "note": "arithmetic projection, not an additional engine run, bound, percentile or TTL PASS"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "RESERVING_ATTEMPT",
+            "atMs": 14824.851,
+            "signAttempted": false,
+            "signedIdentityPersisted": false,
+            "submitAttempted": false
+          },
+          {
+            "phase": "RESERVING_JOURNAL",
+            "atMs": 14824.851,
+            "signAttempted": false,
+            "signedIdentityPersisted": false,
+            "submitAttempted": false
+          },
+          {
+            "phase": "LOADING_SIGNER",
+            "atMs": 24582.981,
+            "signAttempted": false,
+            "signedIdentityPersisted": false,
+            "submitAttempted": false
+          },
+          {
+            "phase": "PRE_SIGN_PERSISTED_GATE",
+            "atMs": 44849.866,
+            "signAttempted": false,
+            "signedIdentityPersisted": false,
+            "submitAttempted": false
+          },
+          {
+            "phase": "SIGNED_PERSISTED_GATE",
+            "atMs": 54983.309,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": false
+          },
+          {
+            "phase": "SUBMISSION_GATE",
+            "atMs": 65492.064,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": false
+          },
+          {
+            "phase": "PRE_SIGN_PERSISTED_GATE",
+            "atMs": 148386.138,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": true
+          },
+          {
+            "phase": "SIGNED_PERSISTED_GATE",
+            "atMs": 159457.862,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": true
+          },
+          {
+            "phase": "SUBMISSION_GATE",
+            "atMs": 170904.899,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": true
+          },
+          {
+            "phase": "COMPLETE",
+            "atMs": 193236.004,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": true
+          }
+        ],
+        "signs": [
+          {
+            "atMs": 54983.309,
+            "nonce": 3
+          },
+          {
+            "atMs": 159457.862,
+            "nonce": 4
+          }
+        ],
+        "sends": [
+          {
+            "atMs": 76000.819,
+            "requestCount": 964,
+            "persistedStatus": "SIGNED",
+            "persistedHash": "0x2847c73679f09281b7e65212c42c68f3e74ea5e5558e8d6fb48162167d9743eb"
+          },
+          {
+            "atMs": 182351.936,
+            "requestCount": 1499,
+            "persistedStatus": "SIGNED",
+            "persistedHash": "0x3c2a467edf45b4f963ad480f8782f492ae9a3c743cc25a7c1da1961745e635ae"
+          }
+        ]
+      }
+    },
+    {
+      "prefix": 2,
+      "toPrefix": 4,
+      "sameLogicalObservations": true,
+      "sameRetainedHistoryAndFinalRecords": true,
+      "baseline": {
+        "helperHead": "d2b3d3ae6802dc6c43fd9378ca78846d54217dc7",
+        "executionSha256": "438db9abb2ef259feaa09a5c38699e0fcde69b38a5d0d8f7fdfde3517ac20319",
+        "independentReadsSha256": "4aea6d9d8e1d4f7ad9c8cabd45982714da97b2739d8209e54e0893055a4f6842",
+        "lastDispatchMs": 232268.524,
+        "logicalRequestsThroughLastDispatch": 1711,
+        "logicalRequestsCompleteRun": 1872,
+        "maxOutstanding": 4,
+        "dependencyWavesBeforeLastDispatch": 918,
+        "virtualFinalObservationMs": 249157.595,
+        "cpuWallMs": 362.991,
+        "sealed": true,
+        "resultStatus": "SEGMENT_K2",
+        "requestMultisetSha256": "8dd255d9ab216d21122178d0c8c35d0cfa27841eaef81b7a0ef86de7b49664dc",
+        "finalRecordsSha256": "e43a489a0458cc9bcc3fa31e4603f57b9bebfbc5e045616408553098dfb702dd",
+        "scenarios": [
+          {
+            "perCallAssumptionMs": 106.47999535544213,
+            "lastDispatchPlusSeparateAllowancesMs": 245748.636,
+            "note": "arithmetic projection, not an additional engine run, bound, percentile or TTL PASS"
+          },
+          {
+            "perCallAssumptionMs": 187.65634399999544,
+            "lastDispatchPlusSeparateAllowancesMs": 320268.524,
+            "note": "arithmetic projection, not an additional engine run, bound, percentile or TTL PASS"
+          },
+          {
+            "perCallAssumptionMs": 143.99,
+            "lastDispatchPlusSeparateAllowancesMs": 280182.82,
+            "note": "arithmetic projection, not an additional engine run, bound, percentile or TTL PASS"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "RESERVING_ATTEMPT",
+            "atMs": 14074.226,
+            "signAttempted": false,
+            "signedIdentityPersisted": false,
+            "submitAttempted": false
+          },
+          {
+            "phase": "RESERVING_JOURNAL",
+            "atMs": 14074.226,
+            "signAttempted": false,
+            "signedIdentityPersisted": false,
+            "submitAttempted": false
+          },
+          {
+            "phase": "LOADING_SIGNER",
+            "atMs": 28899.077,
+            "signAttempted": false,
+            "signedIdentityPersisted": false,
+            "submitAttempted": false
+          },
+          {
+            "phase": "PRE_SIGN_PERSISTED_GATE",
+            "atMs": 59299.405,
+            "signAttempted": false,
+            "signedIdentityPersisted": false,
+            "submitAttempted": false
+          },
+          {
+            "phase": "SIGNED_PERSISTED_GATE",
+            "atMs": 74499.569,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": false
+          },
+          {
+            "phase": "SUBMISSION_GATE",
+            "atMs": 90075.045,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": false
+          },
+          {
+            "phase": "PRE_SIGN_PERSISTED_GATE",
+            "atMs": 183102.562,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": true
+          },
+          {
+            "phase": "SIGNED_PERSISTED_GATE",
+            "atMs": 199241.007,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": true
+          },
+          {
+            "phase": "SUBMISSION_GATE",
+            "atMs": 215754.766,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": true
+          },
+          {
+            "phase": "COMPLETE",
+            "atMs": 249157.595,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": true
+          }
+        ],
+        "signs": [
+          {
+            "atMs": 74499.569,
+            "nonce": 5
+          },
+          {
+            "atMs": 199241.007,
+            "nonce": 6
+          }
+        ],
+        "sends": [
+          {
+            "atMs": 105650.522,
+            "requestCount": 1068,
+            "persistedStatus": "SIGNED",
+            "persistedHash": "0x5d5654a409d1093834f29b861ebc76b43d617c4acedc825f581a4c02c3c124ad"
+          },
+          {
+            "atMs": 232268.524,
+            "requestCount": 1711,
+            "persistedStatus": "SIGNED",
+            "persistedHash": "0x027ff59b1fb2d8be4f867a28142adb8a85195e297a5949565d311b6cffd25aa6"
+          }
+        ]
+      },
+      "candidate": {
+        "helperHead": "d2b3d3ae6802dc6c43fd9378ca78846d54217dc7",
+        "executionSha256": "0768a6fbef1c7f7cdc778c957551840e097f7c844607d0adacd4a7fa2935277a",
+        "independentReadsSha256": "4aea6d9d8e1d4f7ad9c8cabd45982714da97b2739d8209e54e0893055a4f6842",
+        "lastDispatchMs": 218194.298,
+        "logicalRequestsThroughLastDispatch": 1711,
+        "logicalRequestsCompleteRun": 1872,
+        "maxOutstanding": 4,
+        "dependencyWavesBeforeLastDispatch": 843,
+        "virtualFinalObservationMs": 232268.524,
+        "cpuWallMs": 453.699,
+        "sealed": true,
+        "resultStatus": "SEGMENT_K2",
+        "requestMultisetSha256": "8dd255d9ab216d21122178d0c8c35d0cfa27841eaef81b7a0ef86de7b49664dc",
+        "finalRecordsSha256": "e43a489a0458cc9bcc3fa31e4603f57b9bebfbc5e045616408553098dfb702dd",
+        "scenarios": [
+          {
+            "perCallAssumptionMs": 106.47999535544213,
+            "lastDispatchPlusSeparateAllowancesMs": 237762.636,
+            "note": "arithmetic projection, not an additional engine run, bound, percentile or TTL PASS"
+          },
+          {
+            "perCallAssumptionMs": 187.65634399999544,
+            "lastDispatchPlusSeparateAllowancesMs": 306194.298,
+            "note": "arithmetic projection, not an additional engine run, bound, percentile or TTL PASS"
+          },
+          {
+            "perCallAssumptionMs": 143.99,
+            "lastDispatchPlusSeparateAllowancesMs": 269383.57,
+            "note": "arithmetic projection, not an additional engine run, bound, percentile or TTL PASS"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "RESERVING_ATTEMPT",
+            "atMs": 13135.944,
+            "signAttempted": false,
+            "signedIdentityPersisted": false,
+            "submitAttempted": false
+          },
+          {
+            "phase": "RESERVING_JOURNAL",
+            "atMs": 13135.944,
+            "signAttempted": false,
+            "signedIdentityPersisted": false,
+            "submitAttempted": false
+          },
+          {
+            "phase": "LOADING_SIGNER",
+            "atMs": 27022.514,
+            "signAttempted": false,
+            "signedIdentityPersisted": false,
+            "submitAttempted": false
+          },
+          {
+            "phase": "PRE_SIGN_PERSISTED_GATE",
+            "atMs": 55546.278,
+            "signAttempted": false,
+            "signedIdentityPersisted": false,
+            "submitAttempted": false
+          },
+          {
+            "phase": "SIGNED_PERSISTED_GATE",
+            "atMs": 69808.16,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": false
+          },
+          {
+            "phase": "SUBMISSION_GATE",
+            "atMs": 84445.355,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": false
+          },
+          {
+            "phase": "PRE_SIGN_PERSISTED_GATE",
+            "atMs": 174658.026,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": true
+          },
+          {
+            "phase": "SIGNED_PERSISTED_GATE",
+            "atMs": 188919.908,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": true
+          },
+          {
+            "phase": "SUBMISSION_GATE",
+            "atMs": 203557.103,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": true
+          },
+          {
+            "phase": "COMPLETE",
+            "atMs": 232268.524,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": true
+          }
+        ],
+        "signs": [
+          {
+            "atMs": 69808.16,
+            "nonce": 5
+          },
+          {
+            "atMs": 188919.908,
+            "nonce": 6
+          }
+        ],
+        "sends": [
+          {
+            "atMs": 99082.55,
+            "requestCount": 1068,
+            "persistedStatus": "SIGNED",
+            "persistedHash": "0x5d5654a409d1093834f29b861ebc76b43d617c4acedc825f581a4c02c3c124ad"
+          },
+          {
+            "atMs": 218194.298,
+            "requestCount": 1711,
+            "persistedStatus": "SIGNED",
+            "persistedHash": "0x027ff59b1fb2d8be4f867a28142adb8a85195e297a5949565d311b6cffd25aa6"
+          }
+        ]
+      }
+    },
+    {
+      "prefix": 4,
+      "toPrefix": 6,
+      "sameLogicalObservations": true,
+      "sameRetainedHistoryAndFinalRecords": true,
+      "baseline": {
+        "helperHead": "d2b3d3ae6802dc6c43fd9378ca78846d54217dc7",
+        "executionSha256": "438db9abb2ef259feaa09a5c38699e0fcde69b38a5d0d8f7fdfde3517ac20319",
+        "independentReadsSha256": "4aea6d9d8e1d4f7ad9c8cabd45982714da97b2739d8209e54e0893055a4f6842",
+        "lastDispatchMs": 290066.678,
+        "logicalRequestsThroughLastDispatch": 2019,
+        "logicalRequestsCompleteRun": 2208,
+        "maxOutstanding": 4,
+        "dependencyWavesBeforeLastDispatch": 1226,
+        "virtualFinalObservationMs": 312210.126,
+        "cpuWallMs": 443.2,
+        "sealed": true,
+        "resultStatus": "FUNDING_K2",
+        "requestMultisetSha256": "0596a7f6adac3e764bf721b6e9e5a5bef4afb2d536c9f4a79829830212c49f5f",
+        "finalRecordsSha256": "d31583fa48dce2d39b276c726fcd72e8599c74a6c855a891c0bc2688db1fbcd5",
+        "scenarios": [
+          {
+            "perCallAssumptionMs": 106.47999535544213,
+            "lastDispatchPlusSeparateAllowancesMs": 278544.474,
+            "note": "arithmetic projection, not an additional engine run, bound, percentile or TTL PASS"
+          },
+          {
+            "perCallAssumptionMs": 187.65634399999544,
+            "lastDispatchPlusSeparateAllowancesMs": 378066.678,
+            "note": "arithmetic projection, not an additional engine run, bound, percentile or TTL PASS"
+          },
+          {
+            "perCallAssumptionMs": 143.99,
+            "lastDispatchPlusSeparateAllowancesMs": 324531.74,
+            "note": "arithmetic projection, not an additional engine run, bound, percentile or TTL PASS"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "RESERVING_ATTEMPT",
+            "atMs": 19328.603,
+            "signAttempted": false,
+            "signedIdentityPersisted": false,
+            "submitAttempted": false
+          },
+          {
+            "phase": "RESERVING_JOURNAL",
+            "atMs": 19328.603,
+            "signAttempted": false,
+            "signedIdentityPersisted": false,
+            "submitAttempted": false
+          },
+          {
+            "phase": "LOADING_SIGNER",
+            "atMs": 39407.832,
+            "signAttempted": false,
+            "signedIdentityPersisted": false,
+            "submitAttempted": false
+          },
+          {
+            "phase": "PRE_SIGN_PERSISTED_GATE",
+            "atMs": 80316.915,
+            "signAttempted": false,
+            "signedIdentityPersisted": false,
+            "submitAttempted": false
+          },
+          {
+            "phase": "SIGNED_PERSISTED_GATE",
+            "atMs": 100771.457,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": false
+          },
+          {
+            "phase": "SUBMISSION_GATE",
+            "atMs": 121601.311,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": false
+          },
+          {
+            "phase": "PRE_SIGN_PERSISTED_GATE",
+            "atMs": 225137.583,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": true
+          },
+          {
+            "phase": "SIGNED_PERSISTED_GATE",
+            "atMs": 246530.406,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": true
+          },
+          {
+            "phase": "SUBMISSION_GATE",
+            "atMs": 268298.542,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": true
+          },
+          {
+            "phase": "COMPLETE",
+            "atMs": 312210.126,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": true
+          }
+        ],
+        "signs": [
+          {
+            "atMs": 100771.457,
+            "nonce": 7
+          },
+          {
+            "atMs": 246530.406,
+            "nonce": 8
+          }
+        ],
+        "sends": [
+          {
+            "atMs": 142431.165,
+            "requestCount": 1264,
+            "persistedStatus": "SIGNED",
+            "persistedHash": "0xee38f108615f867225bda60701a6ea9bb85c2653093168f83e56bfd70dd7c9c0"
+          },
+          {
+            "atMs": 290066.678,
+            "requestCount": 2019,
+            "persistedStatus": "SIGNED",
+            "persistedHash": "0xe1825a6e19e26bb76357bca23808ff02ebf3cbc737e69f8b4c97a594e83476c5"
+          }
+        ]
+      },
+      "candidate": {
+        "helperHead": "d2b3d3ae6802dc6c43fd9378ca78846d54217dc7",
+        "executionSha256": "0768a6fbef1c7f7cdc778c957551840e097f7c844607d0adacd4a7fa2935277a",
+        "independentReadsSha256": "4aea6d9d8e1d4f7ad9c8cabd45982714da97b2739d8209e54e0893055a4f6842",
+        "lastDispatchMs": 259103.381,
+        "logicalRequestsThroughLastDispatch": 2019,
+        "logicalRequestsCompleteRun": 2208,
+        "maxOutstanding": 4,
+        "dependencyWavesBeforeLastDispatch": 1061,
+        "virtualFinalObservationMs": 277493.703,
+        "cpuWallMs": 423.545,
+        "sealed": true,
+        "resultStatus": "FUNDING_K2",
+        "requestMultisetSha256": "0596a7f6adac3e764bf721b6e9e5a5bef4afb2d536c9f4a79829830212c49f5f",
+        "finalRecordsSha256": "d31583fa48dce2d39b276c726fcd72e8599c74a6c855a891c0bc2688db1fbcd5",
+        "scenarios": [
+          {
+            "perCallAssumptionMs": 106.47999535544213,
+            "lastDispatchPlusSeparateAllowancesMs": 260975.275,
+            "note": "arithmetic projection, not an additional engine run, bound, percentile or TTL PASS"
+          },
+          {
+            "perCallAssumptionMs": 187.65634399999544,
+            "lastDispatchPlusSeparateAllowancesMs": 347103.381,
+            "note": "arithmetic projection, not an additional engine run, bound, percentile or TTL PASS"
+          },
+          {
+            "perCallAssumptionMs": 143.99,
+            "lastDispatchPlusSeparateAllowancesMs": 300773.39,
+            "note": "arithmetic projection, not an additional engine run, bound, percentile or TTL PASS"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "RESERVING_ATTEMPT",
+            "atMs": 16513.758,
+            "signAttempted": false,
+            "signedIdentityPersisted": false,
+            "submitAttempted": false
+          },
+          {
+            "phase": "RESERVING_JOURNAL",
+            "atMs": 16513.758,
+            "signAttempted": false,
+            "signedIdentityPersisted": false,
+            "submitAttempted": false
+          },
+          {
+            "phase": "LOADING_SIGNER",
+            "atMs": 33778.142,
+            "signAttempted": false,
+            "signedIdentityPersisted": false,
+            "submitAttempted": false
+          },
+          {
+            "phase": "PRE_SIGN_PERSISTED_GATE",
+            "atMs": 69057.535,
+            "signAttempted": false,
+            "signedIdentityPersisted": false,
+            "submitAttempted": false
+          },
+          {
+            "phase": "SIGNED_PERSISTED_GATE",
+            "atMs": 86697.231,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": false
+          },
+          {
+            "phase": "SUBMISSION_GATE",
+            "atMs": 104712.24,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": false
+          },
+          {
+            "phase": "PRE_SIGN_PERSISTED_GATE",
+            "atMs": 202618.821,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": true
+          },
+          {
+            "phase": "SIGNED_PERSISTED_GATE",
+            "atMs": 221196.799,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": true
+          },
+          {
+            "phase": "SUBMISSION_GATE",
+            "atMs": 240150.09,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": true
+          },
+          {
+            "phase": "COMPLETE",
+            "atMs": 277493.703,
+            "signAttempted": true,
+            "signedIdentityPersisted": true,
+            "submitAttempted": true
+          }
+        ],
+        "signs": [
+          {
+            "atMs": 86697.231,
+            "nonce": 7
+          },
+          {
+            "atMs": 221196.799,
+            "nonce": 8
+          }
+        ],
+        "sends": [
+          {
+            "atMs": 122727.249,
+            "requestCount": 1264,
+            "persistedStatus": "SIGNED",
+            "persistedHash": "0xee38f108615f867225bda60701a6ea9bb85c2653093168f83e56bfd70dd7c9c0"
+          },
+          {
+            "atMs": 259103.381,
+            "requestCount": 2019,
+            "persistedStatus": "SIGNED",
+            "persistedHash": "0xe1825a6e19e26bb76357bca23808ff02ebf3cbc737e69f8b4c97a594e83476c5"
+          }
+        ]
+      }
+    }
+  ],
+  "sourceHashes": {
+    "scripts/sc10_case_execution.mjs": {
+      "baseline": "438db9abb2ef259feaa09a5c38699e0fcde69b38a5d0d8f7fdfde3517ac20319",
+      "candidate": "0768a6fbef1c7f7cdc778c957551840e097f7c844607d0adacd4a7fa2935277a"
+    },
+    "scripts/sc10_measure_funding_latency.mjs": {
+      "baseline": "f2c3917c19c59bc8628b54dae947ffc7325c4e79734c690ade5de7c76223800d",
+      "candidate": "f2c3917c19c59bc8628b54dae947ffc7325c4e79734c690ade5de7c76223800d"
+    },
+    "scripts/sc10_independent_reads.mjs": {
+      "baseline": "4aea6d9d8e1d4f7ad9c8cabd45982714da97b2739d8209e54e0893055a4f6842",
+      "candidate": "4aea6d9d8e1d4f7ad9c8cabd45982714da97b2739d8209e54e0893055a4f6842"
+    },
+    "tests/helpers/sc10-funding-synthetic.mjs": {
+      "baseline": "68d82db22db0cf57e12363a63e9068c5c4100480de16b678d511f57f99f02bd0",
+      "candidate": "68d82db22db0cf57e12363a63e9068c5c4100480de16b678d511f57f99f02bd0"
+    }
+  }
+}

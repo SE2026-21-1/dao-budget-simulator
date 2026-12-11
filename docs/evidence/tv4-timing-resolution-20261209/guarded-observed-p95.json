@@ -1,0 +1,101 @@
+{
+  "format": "sc10-guarded-funding-model-v1",
+  "status": "SYNTHETIC_ONLY_NOT_AUTHORITY",
+  "rows": [
+    {
+      "classification": "CURRENT_V4_VIRTUAL_MODEL_NOT_LIVE_TIMING_OR_BOUND",
+      "helperHead": "cca70ce59c83874a080185448410d8a6d2411aa8",
+      "executionSha256": "32de3a5c9d196a41ab12f607b97b363f5463ae315538b1fc0b7feb53f3fa6b2f",
+      "prefix": 0,
+      "latencyMs": 380.276402,
+      "ttlMs": 480000,
+      "assumptions": {
+        "humanMs": 30000,
+        "loaderMs": 20000,
+        "signingMs": 1000,
+        "durableCallMs": 3000,
+        "interRowInclusionK2Ms": 60000,
+        "interRowPollingMs": 8000
+      },
+      "requiredFirstSignMs": 254475,
+      "loaderEntryMs": 117590.58156600055,
+      "signs": [
+        {
+          "atMs": 185420.98578599928,
+          "remainingMs": 294579.0142140007,
+          "precedingWrites": 8
+        }
+      ],
+      "sends": [
+        238011.942809998
+      ],
+      "writes": 18,
+      "maxOutstanding": 4,
+      "virtualElapsedMs": 374546.4930599966,
+      "status": "SYNTHETIC_FAIL_STOP",
+      "failure": {
+        "code": "INSUFFICIENT_AUTHORITY_MARGIN",
+        "phase": "PRE_SIGN_PERSISTED_GATE",
+        "remainingMs": 114453.50694000343
+      }
+    },
+    {
+      "classification": "CURRENT_V4_VIRTUAL_MODEL_NOT_LIVE_TIMING_OR_BOUND",
+      "helperHead": "cca70ce59c83874a080185448410d8a6d2411aa8",
+      "executionSha256": "32de3a5c9d196a41ab12f607b97b363f5463ae315538b1fc0b7feb53f3fa6b2f",
+      "prefix": 2,
+      "latencyMs": 380.276402,
+      "ttlMs": 480000,
+      "assumptions": {
+        "humanMs": 30000,
+        "loaderMs": 20000,
+        "signingMs": 1000,
+        "durableCallMs": 3000,
+        "interRowInclusionK2Ms": 60000,
+        "interRowPollingMs": 8000
+      },
+      "requiredFirstSignMs": 269112,
+      "loaderEntryMs": 130900.25563600066,
+      "signs": [],
+      "sends": [],
+      "writes": 11,
+      "maxOutstanding": 4,
+      "virtualElapsedMs": 224462.8215439989,
+      "status": "SYNTHETIC_FAIL_STOP",
+      "failure": {
+        "code": "INSUFFICIENT_FUNDING_REMAINING_PATH",
+        "phase": "PRE_SIGN_PERSISTED_GATE",
+        "remainingMs": 264537.1784560011
+      }
+    },
+    {
+      "classification": "CURRENT_V4_VIRTUAL_MODEL_NOT_LIVE_TIMING_OR_BOUND",
+      "helperHead": "cca70ce59c83874a080185448410d8a6d2411aa8",
+      "executionSha256": "32de3a5c9d196a41ab12f607b97b363f5463ae315538b1fc0b7feb53f3fa6b2f",
+      "prefix": 4,
+      "latencyMs": 380.276402,
+      "ttlMs": 480000,
+      "assumptions": {
+        "humanMs": 30000,
+        "loaderMs": 20000,
+        "signingMs": 1000,
+        "durableCallMs": 3000,
+        "interRowInclusionK2Ms": 60000,
+        "interRowPollingMs": 8000
+      },
+      "requiredFirstSignMs": 284500,
+      "loaderEntryMs": 151435.18134400004,
+      "signs": [],
+      "sends": [],
+      "writes": 11,
+      "maxOutstanding": 4,
+      "virtualElapsedMs": 258687.69772399787,
+      "status": "SYNTHETIC_FAIL_STOP",
+      "failure": {
+        "code": "INSUFFICIENT_FUNDING_REMAINING_PATH",
+        "phase": "PRE_SIGN_PERSISTED_GATE",
+        "remainingMs": 230312.30227600213
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+✔ actual public candidate reproduces the reviewed builder with only the two owner-selected policy changes (246.587217ms)
+✔ candidate validation rejects even schema-valid plan metadata changes with recomputed approval hashes (363.019632ms)
+✔ public input byte drift and dependent provenance drift cannot be accepted as a new actual candidate (346.619707ms)
+✔ candidate cannot silently revert lifetime, add an authority or relabel simulation receipts as deployed (279.953998ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1762.787445

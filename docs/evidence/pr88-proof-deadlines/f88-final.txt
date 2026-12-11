@@ -1,0 +1,15 @@
+test_cleanup_failures_never_return_password_and_close_owned_fd (__main__.PromptCleanupTests.test_cleanup_failures_never_return_password_and_close_owned_fd) ... ok
+test_eof_invalid_and_overlong_restore_and_discard (__main__.PromptCleanupTests.test_eof_invalid_and_overlong_restore_and_discard) ... ok
+test_owned_fd_closed_after_success (__main__.PromptCleanupTests.test_owned_fd_closed_after_success) ... ok
+test_partial_exception (__main__.PromptCleanupTests.test_partial_exception) ... ok
+test_partial_injected_keyboard_interrupt (__main__.PromptCleanupTests.test_partial_injected_keyboard_interrupt) ... ok
+test_partial_keepalive_failure (__main__.PromptCleanupTests.test_partial_keepalive_failure) ... ok
+test_partial_timeout (__main__.PromptCleanupTests.test_partial_timeout) ... ok
+test_setup_failures_close_owned_not_borrowed (__main__.PromptCleanupTests.test_setup_failures_close_owned_not_borrowed) ... ok
+test_valid_input_and_queued_suffix (__main__.PromptCleanupTests.test_valid_input_and_queued_suffix) ... ok
+test_real_prompt_delivers_once_or_cleanup_failure_delivers_nothing (__main__.BrokerTests.test_real_prompt_delivers_once_or_cleanup_failure_delivers_nothing) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.804s
+
+OK

@@ -1,0 +1,93 @@
+{
+  "classification": "BOUNDED_PUBLIC_READONLY_TRANSPORT_PROBE_NOT_EXECUTION_OR_HISTORY_PROOF",
+  "endpoint": "https://ethereum-sepolia-rpc.publicnode.com",
+  "chainId": "11155111",
+  "actor": "0xf5a9b7d880FF265F074377225e2Ba3457D599a63",
+  "time": "2026-12-06T10:03:00.355Z",
+  "anchor": {
+    "number": "0xbb6715",
+    "hash": "0xd3e72c6626ecd91d2c5905f5b22df5cb0d03cb0e155851d16bd1e8312267099e"
+  },
+  "httpRequests": 22,
+  "logicalRequests": 28,
+  "remoteMutations": 0,
+  "results": [
+    {
+      "mode": "singleton-serial",
+      "sample": 0,
+      "milliseconds": 793.9415020000001,
+      "values": [
+        "0x",
+        "0x",
+        "0x11c37937e080000",
+        "0x0"
+      ],
+      "equalToFirst": true
+    },
+    {
+      "mode": "singleton-serial",
+      "sample": 1,
+      "milliseconds": 578.3086069999999,
+      "values": [
+        "0x",
+        "0x",
+        "0x11c37937e080000",
+        "0x0"
+      ],
+      "equalToFirst": true
+    },
+    {
+      "mode": "singleton-concurrency4",
+      "sample": 0,
+      "milliseconds": 269.7190260000002,
+      "values": [
+        "0x",
+        "0x",
+        "0x11c37937e080000",
+        "0x0"
+      ],
+      "equalToFirst": true
+    },
+    {
+      "mode": "singleton-concurrency4",
+      "sample": 1,
+      "milliseconds": 143.9891090000001,
+      "values": [
+        "0x",
+        "0x",
+        "0x11c37937e080000",
+        "0x0"
+      ],
+      "equalToFirst": true
+    },
+    {
+      "mode": "jsonrpc-batch4",
+      "sample": 0,
+      "milliseconds": 142.43544500000007,
+      "values": [
+        "0x",
+        "0x",
+        "0x11c37937e080000",
+        "0x0"
+      ],
+      "equalToFirst": true
+    },
+    {
+      "mode": "jsonrpc-batch4",
+      "sample": 1,
+      "milliseconds": 144.46232899999995,
+      "values": [
+        "0x",
+        "0x",
+        "0x11c37937e080000",
+        "0x0"
+      ],
+      "equalToFirst": true
+    }
+  ],
+  "limits": [
+    "two small samples per mode, order/warm-cache bias possible",
+    "same endpoint retained; no alternate provider or profile repin",
+    "not representative of future receipt-history, HUMAN or inclusion timings"
+  ]
+}

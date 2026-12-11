@@ -1,0 +1,3 @@
+(node:181269) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"status":"TIMING_NO_GO","cases":[{"subject":"model","mode":"observed","outcome":"OBSERVED_PASS"},{"subject":"model","mode":"delayed-response","outcome":"EXPECTED_CONTROLLED_TIMEOUT"},{"subject":"ordering","mode":"observed","outcome":"OBSERVED_PASS"},{"subject":"ordering","mode":"delayed-response","outcome":"EXPECTED_CONTROLLED_TIMEOUT"},{"subject":"prerequisite","mode":"observed","outcome":"OBSERVED_PASS"},{"subject":"prerequisite","mode":"delayed-response","outcome":"EXPECTED_CONTROLLED_TIMEOUT"}],"output":"/tmp/pr88-adjudication-first.json"}

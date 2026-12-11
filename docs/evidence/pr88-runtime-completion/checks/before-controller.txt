@@ -1,0 +1,37 @@
+FFFF
+======================================================================
+FAIL: test_entry_floor_is_strict_and_rechecked_after_authority_file_read (__main__.PipelineTests.test_entry_floor_is_strict_and_rechecked_after_authority_file_read) (remaining=400)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/pr88-runtime-before-pzyjSV/handoff/sc10-funding-222/runtime-regression-new.py", line 262, in test_entry_floor_is_strict_and_rechecked_after_authority_file_read
+    with self.assertRaises(c.Halt):
+AssertionError: Halt not raised
+
+======================================================================
+FAIL: test_entry_floor_is_strict_and_rechecked_after_authority_file_read (__main__.PipelineTests.test_entry_floor_is_strict_and_rechecked_after_authority_file_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/pr88-runtime-before-pzyjSV/handoff/sc10-funding-222/runtime-regression-new.py", line 272, in test_entry_floor_is_strict_and_rechecked_after_authority_file_read
+    with self.assertRaises(c.Halt):
+AssertionError: Halt not raised
+
+======================================================================
+FAIL: test_consumer_observation_cannot_consume_the_password_floor_before_delivery (__main__.BrokerTests.test_consumer_observation_cannot_consume_the_password_floor_before_delivery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/pr88-runtime-before-pzyjSV/handoff/sc10-funding-222/runtime-regression-new.py", line 744, in test_consumer_observation_cannot_consume_the_password_floor_before_delivery
+    with self.assertRaises(c.Halt):
+AssertionError: Halt not raised
+
+======================================================================
+FAIL: test_pipe_setup_failure_still_closes_owned_log_fd (__main__.BrokerTests.test_pipe_setup_failure_still_closes_owned_log_fd)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/pr88-runtime-before-pzyjSV/handoff/sc10-funding-222/runtime-regression-new.py", line 763, in test_pipe_setup_failure_still_closes_owned_log_fd
+    with self.assertRaises(OSError):
+AssertionError: OSError not raised
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.296s
+
+FAILED (failures=4)

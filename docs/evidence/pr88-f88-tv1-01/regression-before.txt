@@ -1,0 +1,53 @@
+FFFF
+======================================================================
+FAIL: test_partial_timeout (__main__.PromptCleanupTests.test_partial_timeout)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/pr88-before/dao-sc10-funding-222-human.test.py", line 689, in test_partial_timeout
+    self.cancellation('timeout')
+  File "/tmp/pr88-before/dao-sc10-funding-222-human.test.py", line 686, in cancellation
+    self.assert_restored_and_empty()
+  File "/tmp/pr88-before/dao-sc10-funding-222-human.test.py", line 664, in assert_restored_and_empty
+    self.assertTrue(os.read(self.slave, 8192) == sentinel, 'queued prompt input reached next reader')
+AssertionError: False is not true : queued prompt input reached next reader
+
+======================================================================
+FAIL: test_partial_keepalive_failure (__main__.PromptCleanupTests.test_partial_keepalive_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/pr88-before/dao-sc10-funding-222-human.test.py", line 692, in test_partial_keepalive_failure
+    self.cancellation('keepalive')
+  File "/tmp/pr88-before/dao-sc10-funding-222-human.test.py", line 686, in cancellation
+    self.assert_restored_and_empty()
+  File "/tmp/pr88-before/dao-sc10-funding-222-human.test.py", line 664, in assert_restored_and_empty
+    self.assertTrue(os.read(self.slave, 8192) == sentinel, 'queued prompt input reached next reader')
+AssertionError: False is not true : queued prompt input reached next reader
+
+======================================================================
+FAIL: test_partial_injected_keyboard_interrupt (__main__.PromptCleanupTests.test_partial_injected_keyboard_interrupt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/pr88-before/dao-sc10-funding-222-human.test.py", line 695, in test_partial_injected_keyboard_interrupt
+    self.cancellation('interrupt')
+  File "/tmp/pr88-before/dao-sc10-funding-222-human.test.py", line 686, in cancellation
+    self.assert_restored_and_empty()
+  File "/tmp/pr88-before/dao-sc10-funding-222-human.test.py", line 664, in assert_restored_and_empty
+    self.assertTrue(os.read(self.slave, 8192) == sentinel, 'queued prompt input reached next reader')
+AssertionError: False is not true : queued prompt input reached next reader
+
+======================================================================
+FAIL: test_partial_exception (__main__.PromptCleanupTests.test_partial_exception)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/pr88-before/dao-sc10-funding-222-human.test.py", line 698, in test_partial_exception
+    self.cancellation('exception')
+  File "/tmp/pr88-before/dao-sc10-funding-222-human.test.py", line 686, in cancellation
+    self.assert_restored_and_empty()
+  File "/tmp/pr88-before/dao-sc10-funding-222-human.test.py", line 664, in assert_restored_and_empty
+    self.assertTrue(os.read(self.slave, 8192) == sentinel, 'queued prompt input reached next reader')
+AssertionError: False is not true : queued prompt input reached next reader
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.315s
+
+FAILED (failures=4)

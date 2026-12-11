@@ -1,0 +1,11 @@
+✔ four fresh grants retain global operations, original budget and complete no-quote reconciliation (10172.936138ms)
+✔ expiry cleanly between operations needs a new exact grant to the same boundary (2362.774835ms)
+✔ expiry before/after durable intent, signature, and send gate never retries or hides ambiguity (6510.025348ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19690.809002

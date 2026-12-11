@@ -1,0 +1,131 @@
+{
+  "format": "sc10-local-failure-adjudication-v1",
+  "status": "TIMING_NO_GO",
+  "sourceHashes": {
+    "scripts/sc10_case_execution.mjs": "0768a6fbef1c7f7cdc778c957551840e097f7c844607d0adacd4a7fa2935277a",
+    "scripts/governance_sepolia.mjs": "8324abad84f0d2df35459f865a10049c65183fc01f93ccfd5bf12c71c3e64fe0",
+    "scripts/receipt.mjs": "7ab45e22efc30b5102f69bbf63f60edc931647eb210d0200258967707147c246",
+    "scripts/sc10_measure_funding_latency.mjs": "f2c3917c19c59bc8628b54dae947ffc7325c4e79734c690ade5de7c76223800d",
+    "tests/helpers/sc10-funding-synthetic.mjs": "68d82db22db0cf57e12363a63e9068c5c4100480de16b678d511f57f99f02bd0",
+    "tests/sc10-latency-measurement.test.mjs": "b0f2009d4f49fbe07f358ee3fde28f693d0473afd997ee3c0ae0b68672e4b77f",
+    "tests/sc10-funding-read-latency.test.mjs": "0d0da83e8bf8ccac0aa381c4e784eb817ee9877f82afe65fe632db2f009a3543",
+    "tests/sc10-bootstrap-continuation.test.mjs": "f1b75f3e1c6b05677f77fdaf439d5db04c772945db596d07762ef35665c3db00"
+  },
+  "cases": [
+    {
+      "subject": "model",
+      "testPath": "tests/sc10-latency-measurement.test.mjs",
+      "name": "prefix2 model retains engine-produced fake history and exact persisted identities before dispatch",
+      "mode": "observed",
+      "outcome": "OBSERVED_PASS",
+      "adjudicated": true,
+      "waiterCalls": 4,
+      "waiterErrors": [],
+      "failure": null,
+      "elapsedMs": 1196.431,
+      "startedFakeResponsesDrained": true,
+      "note": "Typed causes captured at unchanged waiter boundary; no secret, signed bytes, hash or RPC params retained."
+    },
+    {
+      "subject": "model",
+      "testPath": "tests/sc10-latency-measurement.test.mjs",
+      "name": "prefix2 model retains engine-produced fake history and exact persisted identities before dispatch",
+      "mode": "delayed-response",
+      "outcome": "EXPECTED_CONTROLLED_TIMEOUT",
+      "adjudicated": true,
+      "waiterCalls": 1,
+      "waiterErrors": [
+        {
+          "code": "RECEIPT_TIMEOUT",
+          "timeoutMs": 10,
+          "elapsedMs": 9.798
+        }
+      ],
+      "failure": {
+        "code": "CASE_OPERATION_FAILED",
+        "phase": "CONFIRMING"
+      },
+      "elapsedMs": 222.836,
+      "startedFakeResponsesDrained": true,
+      "note": "Typed causes captured at unchanged waiter boundary; no secret, signed bytes, hash or RPC params retained."
+    },
+    {
+      "subject": "ordering",
+      "testPath": "tests/sc10-funding-read-latency.test.mjs",
+      "name": "successful synthetic funding retains fee, per-identity receipt and private/durable ordering around independent groups",
+      "mode": "observed",
+      "outcome": "OBSERVED_PASS",
+      "adjudicated": true,
+      "waiterCalls": 2,
+      "waiterErrors": [],
+      "failure": null,
+      "elapsedMs": 265.686,
+      "startedFakeResponsesDrained": true,
+      "note": "Typed causes captured at unchanged waiter boundary; no secret, signed bytes, hash or RPC params retained."
+    },
+    {
+      "subject": "ordering",
+      "testPath": "tests/sc10-funding-read-latency.test.mjs",
+      "name": "successful synthetic funding retains fee, per-identity receipt and private/durable ordering around independent groups",
+      "mode": "delayed-response",
+      "outcome": "EXPECTED_CONTROLLED_TIMEOUT",
+      "adjudicated": true,
+      "waiterCalls": 1,
+      "waiterErrors": [
+        {
+          "code": "RECEIPT_TIMEOUT",
+          "timeoutMs": 10,
+          "elapsedMs": 8.955
+        }
+      ],
+      "failure": {
+        "code": "CASE_OPERATION_FAILED",
+        "phase": "CONFIRMING"
+      },
+      "elapsedMs": 213.917,
+      "startedFakeResponsesDrained": true,
+      "note": "Typed causes captured at unchanged waiter boundary; no secret, signed bytes, hash or RPC params retained."
+    },
+    {
+      "subject": "prerequisite",
+      "testPath": "tests/sc10-bootstrap-continuation.test.mjs",
+      "name": "F85 expired funding status cannot bypass partial, unknown, K2, identity or canonical receipt proof",
+      "mode": "observed",
+      "outcome": "OBSERVED_PASS",
+      "adjudicated": true,
+      "waiterCalls": 48,
+      "waiterErrors": [],
+      "failure": null,
+      "elapsedMs": 5959.348,
+      "startedFakeResponsesDrained": true,
+      "note": "Typed causes captured at unchanged waiter boundary; no secret, signed bytes, hash or RPC params retained."
+    },
+    {
+      "subject": "prerequisite",
+      "testPath": "tests/sc10-bootstrap-continuation.test.mjs",
+      "name": "F85 expired funding status cannot bypass partial, unknown, K2, identity or canonical receipt proof",
+      "mode": "delayed-response",
+      "outcome": "EXPECTED_CONTROLLED_TIMEOUT",
+      "adjudicated": true,
+      "waiterCalls": 1,
+      "waiterErrors": [
+        {
+          "code": "RECEIPT_TIMEOUT",
+          "timeoutMs": 10,
+          "elapsedMs": 9.513
+        }
+      ],
+      "failure": {
+        "code": "CASE_OPERATION_FAILED",
+        "phase": "CONFIRMING"
+      },
+      "elapsedMs": 166.156,
+      "startedFakeResponsesDrained": true,
+      "note": "Typed causes captured at unchanged waiter boundary; no secret, signed bytes, hash or RPC params retained."
+    }
+  ],
+  "historicalDisposition": "Original sanitized logs cannot retrospectively identify their precise cause. Controlled typed timeout reproduces the failure class; later passes do not erase originals or prove no flakiness.",
+  "authorityClockAndReceiptClockSeparate": true,
+  "productionSourceModified": false,
+  "timeoutOrAssertionChanged": false
+}

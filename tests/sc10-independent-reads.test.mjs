@@ -1,0 +1,110 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readIndependent } from '../scripts/sc10_independent_reads.mjs';
+import { createRpc } from '../scripts/governance_local.mjs';
+
+const turn = () => new Promise(resolve => setImmediate(resolve));
+const requests = count => Array.from({ length: count }, (_, index) =>
+  ['eth_getBalance', [`account-${index}`, 'latest']]);
+function deferred() {
+  let resolve, reject;
+  const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
+  return { promise, resolve, reject };
+}
+
+test('fixed four singleton workers preserve input order under reverse completions', async () => {
+  const pending = [], calls = [];
+  let active = 0, peak = 0;
+  const result = readIndependent(async (method, params) => {
+    const index = calls.length, done = deferred();
+    calls.push([method, params]); pending[index] = done;
+    peak = Math.max(peak, ++active);
+    try { return await done.promise; } finally { active--; }
+  }, requests(11));
+  assert.equal(calls.length, 4);
+  for (const batch of [[3, 2, 1, 0], [7, 6, 5, 4], [10, 9, 8]]) {
+    for (const index of batch) pending[index].resolve(`result-${index}`);
+    await turn();
+  }
+  assert.deepEqual(await result, Array.from({ length: 11 }, (_, index) => `result-${index}`));
+  assert.deepEqual(calls, requests(11));
+  assert.equal(peak, 4); assert.equal(active, 0);
+  assert.deepEqual(await readIndependent(() => { throw new Error('empty dispatch'); }, []), []);
+});
+
+test('all descriptors are owned before first dispatch and RPC receives immutable params', async () => {
+  const input = requests(9), original = structuredClone(input), observed = [];
+  const result = await readIndependent(async (method, params) => {
+    if (!observed.length) {
+      input[8][0] = 'eth_sendRawTransaction'; input[8][1][0] = 'changed';
+      input[7] = ['personal_unlockAccount', []]; input.length = 1;
+    }
+    assert.equal(Object.isFrozen(params), true);
+    assert.throws(() => { params[0] = 'mutated'; }, TypeError);
+    assert.throws(() => params.push('extra'), TypeError);
+    observed.push([method, [...params]]);
+    await turn(); return params[0];
+  }, input);
+  assert.deepEqual(observed, original);
+  assert.deepEqual(result, original.map(([, params]) => params[0]));
+});
+
+test('invalid or mutating descriptors anywhere reject before any RPC starts', async () => {
+  const invalid = [null, {}, [], ['eth_sendRawTransaction', ['raw', 'latest']],
+    ['eth_estimateGas', ['from', 'pending']], ['eth_chainId', []], ['personal_unlockAccount', []],
+    ['eth_getBalance', []], ['eth_getBalance', ['a', {}]], ['eth_getCode', ['a', 'latest'], 'extra']];
+  for (const descriptor of invalid) {
+    let calls = 0;
+    await assert.rejects(readIndependent(() => { calls++; }, [...requests(5), descriptor]), TypeError);
+    assert.equal(calls, 0);
+  }
+  await assert.rejects(readIndependent(null, []), TypeError);
+  await assert.rejects(readIndependent(() => {}, {}), TypeError);
+  await assert.rejects(readIndependent(() => {}, new Array(2)), TypeError);
+});
+
+for (const code of ['SYNTHETIC_RPC_FAILURE', 'ETIMEDOUT']) test(`${code} stops queued reads, drains all started reads and never retries`, async () => {
+  const pending = [], failure = Object.assign(new Error(code), { code });
+  let calls = 0, settled = false;
+  const result = readIndependent(() => { calls++; const done = deferred(); pending.push(done); return done.promise; }, requests(20));
+  const observed = result.then(() => { settled = true; }, error => { settled = true; assert.equal(error, failure); });
+  assert.equal(calls, 4);
+  pending[1].reject(failure); await turn();
+  assert.equal(settled, false); assert.equal(calls, 4);
+  pending[0].resolve('0x0'); pending[2].reject(new Error('secondary failure')); await turn();
+  assert.equal(settled, false); assert.equal(calls, 4);
+  pending[3].resolve('0x0'); await observed;
+  assert.equal(settled, true); assert.equal(calls, 4);
+});
+
+test('synchronous throws and even undefined rejection are failures, not missing successes', async () => {
+  let calls = 0;
+  await assert.rejects(readIndependent(() => { calls++; throw new Error('sync'); }, requests(10)), /sync/);
+  assert.equal(calls, 1);
+  const result = await readIndependent(() => Promise.reject(undefined), requests(10)).then(
+    () => ({ passed: true }), error => ({ passed: false, error }));
+  assert.deepEqual(result, { passed: false, error: undefined });
+});
+
+test('existing transport keeps singleton IDs and rejects batch-shaped, missing, duplicate and mismatched responses without fallback', async t => {
+  let shape, calls = [];
+  t.mock.method(globalThis, 'fetch', async (_url, options) => {
+    const body = JSON.parse(options.body); calls.push(body);
+    assert.equal(Array.isArray(body), false);
+    assert.ok(options.signal instanceof AbortSignal);
+    const payload = { jsonrpc: '2.0', id: body.id, result: body.params[0] };
+    return { ok: true, json: async () => shape(payload) };
+  });
+  const rpc = createRpc('http://127.0.0.1:1/');
+  shape = payload => payload;
+  assert.deepEqual(await readIndependent(rpc, requests(8)), requests(8).map(([, params]) => params[0]));
+  assert.deepEqual(calls.map(call => call.id), [1, 2, 3, 4, 5, 6, 7, 8]);
+  for (const invalid of [payload => [payload], payload => [payload, payload],
+    payload => [{ ...payload, id: payload.id + 1 }, payload], () => [],
+    ({ result, ...payload }) => payload, payload => ({ ...payload, id: payload.id + 1 }),
+    payload => ({ ...payload, error: { code: -32000, message: 'synthetic rejection' } })]) {
+    shape = invalid; calls = [];
+    await assert.rejects(readIndependent(rpc, requests(8)));
+    assert.equal(calls.length, 4);
+  }
+});

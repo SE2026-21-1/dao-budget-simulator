@@ -1,0 +1,155 @@
+{
+  "format": "dao-budget-pr88-downstream-requirements-v1",
+  "artifactKind": "PUBLIC_REQUIREMENTS_NOT_DEPLOYMENT_MANIFEST",
+  "authority": { "canSign": false, "canSend": false, "canResume": false, "canDeploy": false, "canRegisterDatabase": false, "canChangeRuntimeConfig": false },
+  "nullMeaning": "Not observed or not selected in this preparation; null never means zero, absent exposure, PASS or permission. Candidate field references are requirements inputs, not actual chain observations.",
+  "publicCandidate": {
+    "profileArtifact": "profile-candidate.json",
+    "profileSha256": "71fb2ae71ff4cb23e1ea1cd7cdacaec578c6ca8ef36792633d865a9587ef6a5a",
+    "provenanceArtifact": "profile-provenance.json",
+    "profileDigestBinding": "Use the exact-byte SHA256 recorded as candidateProfileSha256 in profile-provenance.json; never hash a parsed/reserialized replacement or treat this requirements file as a profile.",
+    "deploymentSource": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+    "network": { "chainId": "11155111", "genesisHash": "0x25a5cc106eea7138acab33231d7160d69cb777ee0c2c553fcddf5138993e6dd9", "rpcUrl": "https://ethereum-sepolia-rpc.publicnode.com", "confirmations": "2" },
+    "selectedPolicy": { "ttlSeconds": 480, "fundingSegments": [2, 2, 2], "timingDisposition": "TIMING_NO_GO", "bootstrapCandidateSegments": [5, 5, 5, 2], "bootstrapTimingAccepted": false },
+    "fieldsByReference": {
+      "caseId": { "artifact": "profile-candidate.json", "pointer": "/caseId" },
+      "publicAccounts": { "artifact": "profile-candidate.json", "pointer": "/manifestTemplate/accounts" },
+      "sourceProvenance": { "artifact": "profile-candidate.json", "pointer": "/manifestTemplate/provenance" },
+      "testnetScripts": { "artifact": "profile-candidate.json", "pointer": "/manifestTemplate/testnetScripts" },
+      "governanceConfig": { "artifact": "profile-candidate.json", "pointer": "/manifestTemplate/config" },
+      "predictedCreates": { "artifact": "profile-candidate.json", "pointer": "/creates", "meaning": "Predicted only; not actual address/creation block/transaction evidence." },
+      "fundingOperations": { "artifact": "profile-candidate.json", "pointer": "/funding" },
+      "bootstrapOperations": { "artifact": "profile-candidate.json", "pointer": "/bootstrap" },
+      "demoOperations": { "artifact": "profile-candidate.json", "pointer": "/demo", "meaning": "Planned calldata/budget; not production DEMO execution or acceptance." }
+    }
+  },
+  "observedActual": {
+    "fundingCampaignId": null,
+    "fundingCompleteEvidenceSha256": null,
+    "fundingReconciliationSha256": null,
+    "bootstrapCampaignId": null,
+    "bootstrapReconciliationSha256": null,
+    "executionHelperSha": null,
+    "deploymentManifestSha256": null,
+    "finalRoleAuditSha256": null,
+    "finalRoleAuditH": null,
+    "finalRoleAuditBlockHash": null,
+    "finalRoleAuditTimestamp": null,
+    "finalRoleAuditTipH": null,
+    "finalRoleAuditTipHash": null,
+    "numericSqlDeploymentId": null,
+    "deploymentName": null,
+    "registrationReadbackSha256": null,
+    "rawStartBlock": null,
+    "sameHBackendEvidenceSha256": null,
+    "runtimeConfigSha256": null,
+    "browserEvidenceSha256": null,
+    "appDevSha": null,
+    "appReleaseSha": null,
+    "appReleaseManifestSha256": null,
+    "appReleaseRunId": null,
+    "migrationSet": null,
+    "images": { "frontend": null, "api": null, "indexer": null }
+  },
+  "contractMapping": [
+    { "manifestKey": "GOV", "bootstrapIndex": 0, "databaseRole": "governance_token", "rawScannerSource": false, "abiVersion": "sc02-governance-token-v1", "source": "contracts/GovernanceToken.sol", "artifact": "out/GovernanceToken.sol/GovernanceToken.json", "frontendField": "VITE_GOV_TOKEN_ADDRESS", "actual": { "address": null, "deploymentBlock": null, "transactionHash": null, "blockHash": null, "transactionIndex": null, "runtimeCodeHash": null } },
+    { "manifestKey": "BUD", "bootstrapIndex": 1, "databaseRole": "budget_token", "rawScannerSource": true, "abiVersion": "oz-5.4.0-erc20", "source": "contracts/BudgetToken.sol", "artifact": "out/BudgetToken.sol/BudgetToken.json", "frontendField": "VITE_BUD_TOKEN_ADDRESS", "actual": { "address": null, "deploymentBlock": null, "transactionHash": null, "blockHash": null, "transactionIndex": null, "runtimeCodeHash": null } },
+    { "manifestKey": "Treasury", "bootstrapIndex": 2, "databaseRole": "treasury", "rawScannerSource": true, "abiVersion": "sc01-itreasury-v1", "source": "contracts/Treasury.sol", "artifact": "out/Treasury.sol/Treasury.json", "frontendField": "VITE_TREASURY_ADDRESS", "actual": { "address": null, "deploymentBlock": null, "transactionHash": null, "blockHash": null, "transactionIndex": null, "runtimeCodeHash": null } },
+    { "manifestKey": "Timelock", "bootstrapIndex": 3, "databaseRole": "timelock", "rawScannerSource": true, "abiVersion": "oz-5.4.0-timelock", "source": "lib/openzeppelin-contracts/contracts/governance/TimelockController.sol", "artifact": "out/TimelockController.sol/TimelockController.json", "frontendField": "VITE_TIMELOCK_ADDRESS", "actual": { "address": null, "deploymentBlock": null, "transactionHash": null, "blockHash": null, "transactionIndex": null, "runtimeCodeHash": null } },
+    { "manifestKey": "Governor", "bootstrapIndex": 4, "databaseRole": "governor", "rawScannerSource": true, "abiVersion": "oz-5.4.0-governor", "source": "contracts/BudgetGovernor.sol", "artifact": "out/BudgetGovernor.sol/BudgetGovernor.json", "frontendField": "VITE_GOVERNOR_ADDRESS", "actual": { "address": null, "deploymentBlock": null, "transactionHash": null, "blockHash": null, "transactionIndex": null, "runtimeCodeHash": null } }
+  ],
+  "requiredFutureManifest": {
+    "notProducedHere": true,
+    "format": "dao-budget-sepolia-governance-v1",
+    "mode": "SEPOLIA",
+    "statusAfterActualSemanticValidationOnly": "DEPLOYED_K2",
+    "chainId": "11155111",
+    "confirmations": "2",
+    "sourceCommit": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+    "requiredFields": ["format", "mode", "status", "chainId", "network", "sourceCommit", "provenance", "testnetScripts", "roleMap", "accounts", "confirmations", "config", "contracts", "scanFromBlock", "transactions", "receipts", "roleCheck"],
+    "contractFields": ["address", "deploymentBlock", "transactionHash", "abiVersion"],
+    "validation": [
+      "All five actual addresses nonzero, distinct and different from all public actors; actual creation receipt.contractAddress equals source-derived predicted CREATE address.",
+      "All seventeen bootstrap records ordered exactly as candidate operations; signed identity/calldata/value/nonce/gas/chain/sender match, receipt.status=1, canonical block membership and two descendants; reobserve retained receipts/anchors.",
+      "Bind original funding prerequisite, case/profile/accounts/helper/source and append-only claim/attempt/authority/journal/seal byte digests in companion provenance; do not invent extra legacy-manifest fields as an existing API contract.",
+      "Copy D source/compiler/artifact/ABI/config/roleMap provenance, never replace sourceCommit with helper or application SHA.",
+      "scanFromBlock equals minimum creation block of all five contracts, including GOV.",
+      "Attach genuine final-role confirmed-H/hash audit, tipCheck and canonical recheck; preserve pre-renounce and pre-seed audit evidence.",
+      "Hash actual output file bytes and export full five compiler ABIs; do not manufacture a DEPLOYED_K2 manifest by renaming COMPLETE_K2 proof or profile template.",
+      "BE06 parser/schema acceptance does not independently prove receipts, complete role history or deployment provenance."
+    ]
+  },
+  "compilerRequirements": {
+    "version": "0.8.37+commit.f401782d",
+    "optimizerEnabled": true,
+    "optimizerRuns": 200,
+    "evmVersion": "osaka",
+    "recursiveDependencyPins": "Exact D foundry.lock and recursive submodule revisions.",
+    "artifactProvenanceFields": ["path", "sha256", "abiSha256", "creationBytecodeSha256", "runtimeBytecodeSha256", "compiler", "settings", "compilerSourceNormalizations", "immutableReferences"],
+    "hashRules": ["Artifact SHA256 over exact artifact bytes.", "ABI SHA256 over JSON.stringify(artifact.abi), per loadProject.", "Creation/runtime bytecode SHA256 uses the existing loader representation; do not silently substitute decoded-byte hashing.", "On-chain runtime codeHash is keccak256; normalize only declared immutable references for compiler runtime comparison and verify immutable/link values independently.", "Preserve D sourceHashes and complete ABI semantics, not only selected decoder events."]
+  },
+  "finalRoleRequirements": {
+    "treasuryAdmin": "Timelock only",
+    "treasurySpender": "Timelock only",
+    "timelockAdmin": "Timelock only",
+    "timelockProposerExecutorCanceller": "Governor only",
+    "deployerAdminRenounced": true,
+    "openZeroExecutorAllowed": false,
+    "unexpectedHistoricalRoleOrAdminChangeAllowed": false,
+    "bootstrapOperationsAllowed": false,
+    "requiredAuditGates": ["original complete pre-renounce bootstrap gate", "fresh gate immediately before renounce", "final-role pre-funding gate", "before BUD seed", "after BUD seed confirmed H plus tip"],
+    "bootstrapState": { "selfDelegatedVotesGOV": { "A": "400", "B": "300", "C": "200", "D": "100" }, "treasuryBUD": "10000", "fundingBUD": "10000", "tokenDecimals": 18, "votingDelaySeconds": "60", "votingPeriodSeconds": "300", "timelockMinDelaySeconds": "120", "proposalThresholdGOV": "50", "quorumNumerator": "20", "quorumDenominator": "100", "clockMode": "mode=timestamp" }
+  },
+  "registrationRequirements": {
+    "owner": "TV2",
+    "noDatabaseWritesInThisPreparation": true,
+    "metadataRoleCount": 5,
+    "rawRoleCount": 4,
+    "numericSqlDeploymentId": "Actual INSERT RETURNING value, never fabricated or assumed 1.",
+    "publicDeploymentId": "TV2-selected deployments.deployment_name, not numeric SQL ID.",
+    "sqlDeploymentBlock": "Minimum deploymentBlock of Governor, Timelock, Treasury and BUD; not earlier GOV block.",
+    "scannerFromBlock": "Must not exceed raw-role minimum; complete canonical header prefix required.",
+    "scannerConfirmations": 2,
+    "sqlConfirmationDepth": 2,
+    "governanceConfig": "Verified source/settings/links/GOV/BUD at selected H, not template defaults without chain observation.",
+    "readbackRequirements": ["All five rows match manifest chain/address/ABI/creationBlock and actual SQL ID.", "Raw scanner remains four supported roles; governance_token registered separately.", "Store sanitized registration provenance and actual readback digest in acceptance packet; no secret DB URL.", "API five-role/ABI/H/governance checks and matching raw/projection scope/revision/header-prefix/recovery gates must pass; registration alone is insufficient."]
+  },
+  "sameHRequirements": {
+    "anchor": "Use H/hash actually emitted by final source checkSepoliaRoles; it chooses head-2 and separately audits tip. No arbitrary --at H in current wrapper. Preserve distinct adapter/source-audit anchors if head advanced.",
+    "reference": "Separately authorized publication exactly H/hash; latest SQL publication cannot be filtered or relabeled as old H, nor restored from API cache.",
+    "rebuild": "Reference read-only, distinct empty target, migrations001-005, historical EIP-1898 canonical calls, H<=head-2 before/after; target raw and publication exactly H/hash, no indexed/raw rows after H.",
+    "requiredEvidence": ["actual manifest byte digest", "source final-role H/hash/timestamp and tip audit", "registration readback and numeric SQL ID/name mapping", "reference and target raw/projection/header readback", "rebuild report", "two normalized exports", "compare equal with zero mismatches and both chain cross-checks", "sanitized raw API health/summary/proposals/votes/transfers pinned context", "browser-delivered runtime config bytes/digest and UI context"],
+    "apiContextFields": ["chainId", "deploymentId", "asOfBlock", "asOfBlockHash", "asOfTimestamp", "snapshotRevision", "dataKind", "sync"],
+    "apiDataKind": "chain",
+    "preserve": ["canonical recheck", "cursor/revision/TTL semantics", "409 invalidated/unavailable snapshots", "503 not-ready/recovery gates", "actual ancillary decode warnings", "BUD Transfer-only ledger without double counting BudgetDisbursed"]
+  },
+  "frontendRuntimeRequirements": {
+    "delivery": "Actual browser-loaded runtime-config.js assigning globalThis.__DAO_PUBLIC_CONFIG__ before container module load; retain exact delivered bytes/digest.",
+    "fullWalletFields": ["VITE_API_BASE_URL", "VITE_CHAIN_ID", "VITE_DEPLOYMENT_ID", "VITE_RPC_URL", "VITE_GOVERNOR_ADDRESS", "VITE_TIMELOCK_ADDRESS", "VITE_TREASURY_ADDRESS", "VITE_GOV_TOKEN_ADDRESS", "VITE_BUD_TOKEN_ADDRESS"],
+    "VITE_DATA_SOURCE": "live",
+    "VITE_CHAIN_ID": "11155111",
+    "VITE_DEPLOYMENT_ID": "Actual deployment_name, not numeric SQL ID.",
+    "urls": "Public credential-free HTTP(S), no RPC secrets; container public URL validator rejects query/fragment. /backend is supported for API proxy.",
+    "acceptance": ["All five browser/API addresses equal actual audited manifest.", "UI summary/details/history and API captures agree on chain/name/H/hash/revision.", "Read-only API scope without all wallet fields is not full wallet readiness.", "No fixture fallback; wrong-chain/not-ready/reorg states remain fail-closed.", "Frontend tip bytecode/linkage checks and UI receipt success do not replace complete source-role/history audit or K2 proof."]
+  },
+  "remainingSeparateGates": {
+    "actualDemo": "Separate authorized execution path and final-H packet: Executed A+B700For,1000BUD payout/Treasury9000; Defeated D100For/no payout; actual timestamp delays60/300/120 and complete ID/receipt links. Bootstrap H cannot contain future demo events. Seven planned rows do not establish all core requirements including insufficient funds/top-up/same-operation retry.",
+    "applicationRelease": "Independent appDev/appRelease selection/applicability; genuine repository/SHA/CI run/three image digests/migrationSet and runtime evidence. Not deployment/helper approval or automatic release acceptance."
+  },
+  "identifiedCompatibilityGaps": [
+    { "id": "CONTINUATION_MANIFEST_EXPORT", "evidence": ["scripts/sc10_case_bootstrap.mjs:292-442", "scripts/sc10_bootstrap_continuation_cli.mjs:16-48", "scripts/export_local_handoff.mjs:14-62"], "gap": "Continuation returns audited proof, not full deployment manifest/ABI bundle; local exporter is local-only. A separately reviewed actual-byte read-only assembly is required. No exporter is implemented or claimed by this requirements file." },
+    { "id": "RAW_FOUR_SERVING_FIVE", "evidence": ["indexer/be06/rebuild.ts:242-266", "indexer/storage.ts:99-134", "indexer/api/server.ts:294-324"], "gap": "BE06 inserts four raw metadata rows; serving requires a fifth governance_token row. Separate TV2 serving registration/readiness is required; local chain31337/K0 smoke is not a production Sepolia workflow." }
+  ],
+  "verification": {
+    "method": "Source/document inspection only; requirements are not runtime verification results.",
+    "inspectedHelperSnapshot": "b90853f3abdcd925846c36ef93dfb14b3f1a353d",
+    "independentResearch": "https://github.com/SE2026-21-1/dao-budget-simulator/blob/e3f539dfe74bacc6e8cb15a80c9752b8ad1cde7e/docs/evidence/tv1-architecture-evaluation-20261206/handoff-architecture.md",
+    "sources": ["scripts/sc10_case_execution.mjs:621-683,1096-1212", "scripts/governance_sepolia.mjs:81-104,143-228", "scripts/check_roles_sepolia.mjs:9-16", "scripts/sc10_case_bootstrap.mjs:259-442", "scripts/governance_local.mjs:12-23,95-169,318-475", "indexer/config.ts:9-83", "indexer/be06/manifest.ts:44-155", "indexer/be06/rebuild.ts:242-349", "indexer/storage.ts:99-134", "indexer/api/server.ts:187-237,294-324", "deploy/preflight.mjs:6-63", "scripts/cd/container-frontend.mjs:6-27", "scripts/cd/container-smoke-prepare.mjs:9-48", "frontend/src/chain/config.ts:3-48", "frontend/src/data/api.ts:51-102,239-257", "docs/be06.md:70-108", "docs/cicd.md:14-63", "docs/sepolia-deployment.md:184-197"],
+    "testsRun": false,
+    "buildRun": false,
+    "rpcRun": false,
+    "databaseAccess": false,
+    "operationalCommandsRun": false,
+    "parentChecks": ["Parse JSON.", "Resolve candidate/provenance artifact references and verify exact-byte bindings.", "Review source-to-consumer mappings without treating requirements as actual evidence.", "Include both downstream files in preparation checksum inventory."]
+  }
+}

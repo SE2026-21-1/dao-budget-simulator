@@ -1,0 +1,113 @@
+{
+  "format": "sc10-guarded-funding-model-v1",
+  "status": "SYNTHETIC_ONLY_NOT_AUTHORITY",
+  "rows": [
+    {
+      "classification": "CURRENT_V4_VIRTUAL_MODEL_NOT_LIVE_TIMING_OR_BOUND",
+      "helperHead": "cca70ce59c83874a080185448410d8a6d2411aa8",
+      "executionSha256": "32de3a5c9d196a41ab12f607b97b363f5463ae315538b1fc0b7feb53f3fa6b2f",
+      "prefix": 0,
+      "latencyMs": 267.3447759302325,
+      "ttlMs": 480000,
+      "assumptions": {
+        "humanMs": 30000,
+        "loaderMs": 20000,
+        "signingMs": 1000,
+        "durableCallMs": 3000,
+        "interRowInclusionK2Ms": 60000,
+        "interRowPollingMs": 8000
+      },
+      "requiredFirstSignMs": 254475,
+      "loaderEntryMs": 96924.09399523269,
+      "signs": [
+        {
+          "atMs": 152332.01934755783,
+          "remainingMs": 327667.9806524422,
+          "precedingWrites": 8
+        },
+        {
+          "atMs": 305692.7312430204,
+          "remainingMs": 174307.2687569796,
+          "precedingWrites": 15
+        }
+      ],
+      "sends": [
+        192274.63425174265,
+        348308.79390650743
+      ],
+      "writes": 22,
+      "maxOutstanding": 4,
+      "virtualElapsedMs": 375814.7909104603,
+      "status": "SEGMENT_K2",
+      "failure": null
+    },
+    {
+      "classification": "CURRENT_V4_VIRTUAL_MODEL_NOT_LIVE_TIMING_OR_BOUND",
+      "helperHead": "cca70ce59c83874a080185448410d8a6d2411aa8",
+      "executionSha256": "32de3a5c9d196a41ab12f607b97b363f5463ae315538b1fc0b7feb53f3fa6b2f",
+      "prefix": 2,
+      "latencyMs": 267.3447759302325,
+      "ttlMs": 480000,
+      "assumptions": {
+        "humanMs": 30000,
+        "loaderMs": 20000,
+        "signingMs": 1000,
+        "durableCallMs": 3000,
+        "interRowInclusionK2Ms": 60000,
+        "interRowPollingMs": 8000
+      },
+      "requiredFirstSignMs": 269112,
+      "loaderEntryMs": 106281.16115279097,
+      "signs": [
+        {
+          "atMs": 173452.25664604537,
+          "remainingMs": 306547.74335395463,
+          "precedingWrites": 8
+        },
+        {
+          "atMs": 347665.8610640652,
+          "remainingMs": 132334.1389359348,
+          "precedingWrites": 15
+        }
+      ],
+      "sends": [
+        225158.04169115995,
+        399371.64610917977
+      ],
+      "writes": 22,
+      "maxOutstanding": 4,
+      "virtualElapsedMs": 431422.5043039464,
+      "status": "SEGMENT_K2",
+      "failure": null
+    },
+    {
+      "classification": "CURRENT_V4_VIRTUAL_MODEL_NOT_LIVE_TIMING_OR_BOUND",
+      "helperHead": "cca70ce59c83874a080185448410d8a6d2411aa8",
+      "executionSha256": "32de3a5c9d196a41ab12f607b97b363f5463ae315538b1fc0b7feb53f3fa6b2f",
+      "prefix": 4,
+      "latencyMs": 267.3447759302325,
+      "ttlMs": 480000,
+      "assumptions": {
+        "humanMs": 30000,
+        "loaderMs": 20000,
+        "signingMs": 1000,
+        "durableCallMs": 3000,
+        "interRowInclusionK2Ms": 60000,
+        "interRowPollingMs": 8000
+      },
+      "requiredFirstSignMs": 284500,
+      "loaderEntryMs": 120717.77905302364,
+      "signs": [],
+      "sends": [],
+      "writes": 11,
+      "maxOutstanding": 4,
+      "virtualElapsedMs": 206513.28647976575,
+      "status": "SYNTHETIC_FAIL_STOP",
+      "failure": {
+        "code": "INSUFFICIENT_FUNDING_REMAINING_PATH",
+        "phase": "PRE_SIGN_PERSISTED_GATE",
+        "remainingMs": 282486.7135202342
+      }
+    }
+  ]
+}

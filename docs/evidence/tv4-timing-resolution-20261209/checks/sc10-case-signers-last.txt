@@ -1,0 +1,13 @@
+✔ SYNTHETIC funding decrypts only the bound deployer through anonymous FD3 (785.623688ms)
+✔ SYNTHETIC bootstrap loads all six bound encrypted signers and signs the selected role (692.685484ms)
+✔ SYNTHETIC wrong password fails closed with sanitized output (479.363748ms)
+✔ SYNTHETIC wrong address, unsafe modes and excessive KDF are rejected before decryption (1518.586401ms)
+✔ SYNTHETIC non-anonymous FD and mismatched case binding never yield a signer (916.908482ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4996.19071

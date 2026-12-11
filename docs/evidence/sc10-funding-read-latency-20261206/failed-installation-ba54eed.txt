@@ -1,0 +1,20 @@
+.........E.....
+======================================================================
+ERROR: test_original_policy_is_byte_exact_no_go_not_runtime_helper_approval (__main__.InstallationTests.test_original_policy_is_byte_exact_no_go_not_runtime_helper_approval)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dao-sc10-funding-latency-20261206/handoff/sc10-funding-222/installation.test.py", line 221, in test_original_policy_is_byte_exact_no_go_not_runtime_helper_approval
+    raw = c.public_bytes(policy_path)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/dao-sc10-funding-latency-20261206/handoff/sc10-funding-222/dao-sc10-funding-222-controller.py", line 172, in public_bytes
+    canonical_path(path)
+  File "/tmp/dao-sc10-funding-latency-20261206/handoff/sc10-funding-222/dao-sc10-funding-222-controller.py", line 155, in canonical_path
+    require(isinstance(path, str) and os.path.isabs(path) and not path.startswith('//')
+  File "/tmp/dao-sc10-funding-latency-20261206/handoff/sc10-funding-222/dao-sc10-funding-222-controller.py", line 54, in require
+    raise Halt(message)
+packet_controller.Halt: Path must be canonical and absolute
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.055s
+
+FAILED (errors=1)

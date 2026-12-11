@@ -1,0 +1,29 @@
+{
+  "format": "pr88-funding-runtime-check-outcomes-v1",
+  "parentSource": "0de97a06952441fd353451e5adb34d7b182b5039",
+  "candidateSource": "Containing commit and ../SOURCE.SHA256SUMS; no claim that the unchanged parent was tested as the candidate",
+  "runtime": "Node24.15.0, Python3 isolated/no bytecode",
+  "before": {
+    "controller": {"exitCode": 1, "tests": 3, "failuresIncludingSubtests": 4, "log": "before-controller.txt"},
+    "producer": {"exitCode": 1, "tests": 6, "passed": 0, "failed": 6, "log": "before-producer.txt"},
+    "signedRecovery": {"exitCode": 1, "tests": 2, "passed": 0, "failed": 2, "log": "before-signed-recovery.txt"},
+    "correctedConsumerFixture": {"exitCode": 1, "tests": 1, "failed": 1, "log": "before-controller-fixture-corrected.txt"}
+  },
+  "firstCandidateController": {
+    "exitCode": 1, "tests": 64, "failed": 1,
+    "log": "controller-first-failure.txt",
+    "disposition": "New fixture failed to establish post-prompt callback ownership before asserting wipe; deterministic pre-prompt refusal counterexample retained. Exact original scheduling not captured. Fixture now requires its own durable gate and callback reached, no weakened timeout/assertion/production gate."
+  },
+  "final": {
+    "affectedNode": {"exitCode": 0, "tests": 251, "passed": 251, "failed": 0, "skipped": 0, "log": "affected-node.txt"},
+    "controllerHumanPtyFd": {"exitCode": 0, "tests": 64, "passed": 64, "log": "controller-after-fixture.txt"},
+    "installation": {"exitCode": 0, "tests": 15, "passed": 15, "log": "installation.txt"},
+    "syntax": {"exitCode": 0, "javascript": "node --check changed modules/tests", "python": "ast.parse with -I -B, no pyc", "launcher": "bash -n"}
+  },
+  "countsAreNotSummedWithHistoricalOrCiPopulations": true,
+  "modelDiagnosticsAreNotOperatorWallMeasurements": true,
+  "realRpcOrWalletOrAuthorityOrFunding": false,
+  "installationOrCutover": false,
+  "historical298of299FailureUnchanged": true,
+  "operationalTimingCertified": false
+}

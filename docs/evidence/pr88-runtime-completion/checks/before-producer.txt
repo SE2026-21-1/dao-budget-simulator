@@ -1,0 +1,105 @@
+✖ new producer refuses absent or substituted selected deadline policy (39.51171ms)
+✖ producer accounts for both durable writes without refreshing original authority (980.940051ms)
+✖ producer stops after authority.json durability consumes 80000ms of the original window (446.972396ms)
+✖ producer stops after authority.json durability consumes 480000ms of the original window (517.729654ms)
+✖ producer stops after packet.json durability consumes 80000ms of the original window (315.008192ms)
+✖ producer stops after packet.json durability consumes 480000ms of the original window (429.505442ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4127.421844
+
+✖ failing tests:
+
+test at ../pr88-runtime-before-pzyjSV/handoff/sc10-funding-222/runtime-regression-new.test.mjs:283:1
+✖ new producer refuses absent or substituted selected deadline policy (39.51171ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///tmp/pr88-runtime-before-pzyjSV/handoff/sc10-funding-222/runtime-regression-new.test.mjs:285:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at ../pr88-runtime-before-pzyjSV/handoff/sc10-funding-222/runtime-regression-new.test.mjs:288:1
+✖ producer accounts for both durable writes without refreshing original authority (980.940051ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  480 !== 477
+  
+      at TestContext.<anonymous> (file:///tmp/pr88-runtime-before-pzyjSV/handoff/sc10-funding-222/runtime-regression-new.test.mjs:299:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 480,
+    expected: 477,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../pr88-runtime-before-pzyjSV/handoff/sc10-funding-222/runtime-regression-new.test.mjs:307:2
+✖ producer stops after authority.json durability consumes 80000ms of the original window (446.972396ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///tmp/pr88-runtime-before-pzyjSV/handoff/sc10-funding-222/runtime-regression-new.test.mjs:317:4)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at ../pr88-runtime-before-pzyjSV/handoff/sc10-funding-222/runtime-regression-new.test.mjs:307:2
+✖ producer stops after authority.json durability consumes 480000ms of the original window (517.729654ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///tmp/pr88-runtime-before-pzyjSV/handoff/sc10-funding-222/runtime-regression-new.test.mjs:317:4)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at ../pr88-runtime-before-pzyjSV/handoff/sc10-funding-222/runtime-regression-new.test.mjs:307:2
+✖ producer stops after packet.json durability consumes 80000ms of the original window (315.008192ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///tmp/pr88-runtime-before-pzyjSV/handoff/sc10-funding-222/runtime-regression-new.test.mjs:317:4)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at ../pr88-runtime-before-pzyjSV/handoff/sc10-funding-222/runtime-regression-new.test.mjs:307:2
+✖ producer stops after packet.json durability consumes 480000ms of the original window (429.505442ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///tmp/pr88-runtime-before-pzyjSV/handoff/sc10-funding-222/runtime-regression-new.test.mjs:317:4)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }

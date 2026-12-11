@@ -1,0 +1,484 @@
+{
+  "format": "pr88-retained-offline-cost-envelope-v1",
+  "status": "TIMING_NO_GO",
+  "localSourceSha256": {
+    "docs/evidence/pr88-proof-deadlines/comparison.json": "f920032ad57a671733d0b783df2181f0d8ea1a93fbf84802357422db3573453c",
+    "docs/evidence/pr88-proof-deadlines/BOOTSTRAP.md": "95ae7ab5799e440722abdb0ff0a5a935570f66bede1bcbc8783c7abf18daf3ba",
+    "docs/evidence/sc10-funding-read-latency-20261206/critical-path-summary.json": "21b526dd2d89d7f20179f5d672f3cc1b17d5054e04d72bcc7612bc9ffb8d779a",
+    "docs/evidence/sc10-funding-read-latency-20261206/candidate-synthetic-prefix4-trace.json": "f7e320fb3bba2402b123426877169b0ee94269cb7f205133ebfae73cf136c8dc",
+    "scripts/sc10_measure_funding_latency.mjs": "f2c3917c19c59bc8628b54dae947ffc7325c4e79734c690ade5de7c76223800d",
+    "scripts/sc10_case_execution.mjs": "0768a6fbef1c7f7cdc778c957551840e097f7c844607d0adacd4a7fa2935277a",
+    "scripts/sc10_case_bootstrap.mjs": "30125e66b9a0329b859038403593e7634dce926357571cf839a2021eb08e29ad"
+  },
+  "retainedEngineSources": {
+    "scripts/sc10_case_execution.mjs": {
+      "baseline": "438db9abb2ef259feaa09a5c38699e0fcde69b38a5d0d8f7fdfde3517ac20319",
+      "candidate": "0768a6fbef1c7f7cdc778c957551840e097f7c844607d0adacd4a7fa2935277a"
+    },
+    "scripts/sc10_measure_funding_latency.mjs": {
+      "baseline": "f2c3917c19c59bc8628b54dae947ffc7325c4e79734c690ade5de7c76223800d",
+      "candidate": "f2c3917c19c59bc8628b54dae947ffc7325c4e79734c690ade5de7c76223800d"
+    },
+    "scripts/sc10_independent_reads.mjs": {
+      "baseline": "4aea6d9d8e1d4f7ad9c8cabd45982714da97b2739d8209e54e0893055a4f6842",
+      "candidate": "4aea6d9d8e1d4f7ad9c8cabd45982714da97b2739d8209e54e0893055a4f6842"
+    },
+    "tests/helpers/sc10-funding-synthetic.mjs": {
+      "baseline": "68d82db22db0cf57e12363a63e9068c5c4100480de16b678d511f57f99f02bd0",
+      "candidate": "68d82db22db0cf57e12363a63e9068c5c4100480de16b678d511f57f99f02bd0"
+    }
+  },
+  "assumptions": {
+    "ttlSeconds": 300,
+    "blockSeconds": 12,
+    "descendants": 2,
+    "humanSeconds": 30,
+    "privateSignFsyncSeconds": 20,
+    "safetySeconds": 30,
+    "pollingSeconds": 8,
+    "meaning": "Proposed unmeasured allowances counted once; chain timing is not an inclusion guarantee."
+  },
+  "funding": [
+    {
+      "boundary": "0→2",
+      "classification": "RETAINED_VIRTUAL_ENGINE_MODEL_NOT_MEASURED_PRIVATE_COST",
+      "phaseSeconds": {
+        "preclaim": 14.825,
+        "claimToLoadMarker": 9.758,
+        "loadMarkerToFirstSign": 30.4,
+        "firstSignToFirstSend": 21.018,
+        "firstSendToSecondSignExcludingInjectedWait": 23.457,
+        "secondSignToLastSend": 22.894
+      },
+      "injectedWaitSeconds": 60,
+      "lastDispatchSeconds": 182.352,
+      "finalObservationSeconds": 193.236,
+      "baselineLastDispatchSeconds": 182.352,
+      "logicalThroughLastDispatch": 1499,
+      "readsThroughLastDispatch": 1497,
+      "logicalComplete": 1633,
+      "dependencyWaves": 652,
+      "privateKdfHumanFsyncSeconds": null,
+      "projections": [
+        {
+          "latencyMs": 106.47999535544213,
+          "lastDispatchPlusAllowancesSeconds": 217.425,
+          "classification": "ARITHMETIC_SCENARIO_NOT_END_TO_END_PERCENTILE_OR_TTL_PASS"
+        },
+        {
+          "latencyMs": 187.65634399999544,
+          "lastDispatchPlusAllowancesSeconds": 270.352,
+          "classification": "ARITHMETIC_SCENARIO_NOT_END_TO_END_PERCENTILE_OR_TTL_PASS"
+        },
+        {
+          "latencyMs": 143.99,
+          "lastDispatchPlusAllowancesSeconds": 241.881,
+          "classification": "ARITHMETIC_SCENARIO_NOT_END_TO_END_PERCENTILE_OR_TTL_PASS"
+        }
+      ],
+      "chainSensitivity": [
+        {
+          "inclusionBlocks": 1,
+          "lastDispatchSeconds": 158.352,
+          "proofHumanPrivateResidualSeconds": 103.648
+        },
+        {
+          "inclusionBlocks": 2,
+          "lastDispatchSeconds": 170.352,
+          "proofHumanPrivateResidualSeconds": 91.648
+        },
+        {
+          "inclusionBlocks": 3,
+          "lastDispatchSeconds": 182.352,
+          "proofHumanPrivateResidualSeconds": 79.648
+        }
+      ]
+    },
+    {
+      "boundary": "2→4",
+      "classification": "RETAINED_VIRTUAL_ENGINE_MODEL_NOT_MEASURED_PRIVATE_COST",
+      "phaseSeconds": {
+        "preclaim": 13.136,
+        "claimToLoadMarker": 13.887,
+        "loadMarkerToFirstSign": 42.786,
+        "firstSignToFirstSend": 29.274,
+        "firstSendToSecondSignExcludingInjectedWait": 29.837,
+        "secondSignToLastSend": 29.274
+      },
+      "injectedWaitSeconds": 60,
+      "lastDispatchSeconds": 218.194,
+      "finalObservationSeconds": 232.269,
+      "baselineLastDispatchSeconds": 232.269,
+      "logicalThroughLastDispatch": 1711,
+      "readsThroughLastDispatch": 1709,
+      "logicalComplete": 1872,
+      "dependencyWaves": 843,
+      "privateKdfHumanFsyncSeconds": null,
+      "projections": [
+        {
+          "latencyMs": 106.47999535544213,
+          "lastDispatchPlusAllowancesSeconds": 237.763,
+          "classification": "ARITHMETIC_SCENARIO_NOT_END_TO_END_PERCENTILE_OR_TTL_PASS"
+        },
+        {
+          "latencyMs": 187.65634399999544,
+          "lastDispatchPlusAllowancesSeconds": 306.194,
+          "classification": "ARITHMETIC_SCENARIO_NOT_END_TO_END_PERCENTILE_OR_TTL_PASS"
+        },
+        {
+          "latencyMs": 143.99,
+          "lastDispatchPlusAllowancesSeconds": 269.384,
+          "classification": "ARITHMETIC_SCENARIO_NOT_END_TO_END_PERCENTILE_OR_TTL_PASS"
+        }
+      ],
+      "chainSensitivity": [
+        {
+          "inclusionBlocks": 1,
+          "lastDispatchSeconds": 194.194,
+          "proofHumanPrivateResidualSeconds": 67.806
+        },
+        {
+          "inclusionBlocks": 2,
+          "lastDispatchSeconds": 206.194,
+          "proofHumanPrivateResidualSeconds": 55.806
+        },
+        {
+          "inclusionBlocks": 3,
+          "lastDispatchSeconds": 218.194,
+          "proofHumanPrivateResidualSeconds": 43.806
+        }
+      ]
+    },
+    {
+      "boundary": "4→6",
+      "classification": "RETAINED_VIRTUAL_ENGINE_MODEL_NOT_MEASURED_PRIVATE_COST",
+      "phaseSeconds": {
+        "preclaim": 16.514,
+        "claimToLoadMarker": 17.264,
+        "loadMarkerToFirstSign": 52.919,
+        "firstSignToFirstSend": 36.03,
+        "firstSendToSecondSignExcludingInjectedWait": 38.47,
+        "secondSignToLastSend": 37.907
+      },
+      "injectedWaitSeconds": 60,
+      "lastDispatchSeconds": 259.103,
+      "finalObservationSeconds": 277.494,
+      "baselineLastDispatchSeconds": 290.067,
+      "logicalThroughLastDispatch": 2019,
+      "readsThroughLastDispatch": 2017,
+      "logicalComplete": 2208,
+      "dependencyWaves": 1061,
+      "privateKdfHumanFsyncSeconds": null,
+      "projections": [
+        {
+          "latencyMs": 106.47999535544213,
+          "lastDispatchPlusAllowancesSeconds": 260.975,
+          "classification": "ARITHMETIC_SCENARIO_NOT_END_TO_END_PERCENTILE_OR_TTL_PASS"
+        },
+        {
+          "latencyMs": 187.65634399999544,
+          "lastDispatchPlusAllowancesSeconds": 347.103,
+          "classification": "ARITHMETIC_SCENARIO_NOT_END_TO_END_PERCENTILE_OR_TTL_PASS"
+        },
+        {
+          "latencyMs": 143.99,
+          "lastDispatchPlusAllowancesSeconds": 300.773,
+          "classification": "ARITHMETIC_SCENARIO_NOT_END_TO_END_PERCENTILE_OR_TTL_PASS"
+        }
+      ],
+      "chainSensitivity": [
+        {
+          "inclusionBlocks": 1,
+          "lastDispatchSeconds": 235.103,
+          "proofHumanPrivateResidualSeconds": 26.897
+        },
+        {
+          "inclusionBlocks": 2,
+          "lastDispatchSeconds": 247.103,
+          "proofHumanPrivateResidualSeconds": 14.897
+        },
+        {
+          "inclusionBlocks": 3,
+          "lastDispatchSeconds": 259.103,
+          "proofHumanPrivateResidualSeconds": 2.897
+        }
+      ]
+    }
+  ],
+  "bootstrap": [
+    {
+      "boundary": "0→5",
+      "actualBoundarySeconds": null,
+      "classification": "CHAIN_ONLY_ASSUMPTION_NOT_BOOTSTRAP_TRACE",
+      "adapterAtStart": {
+        "prefix": 0,
+        "pinnedStateOnePass": 5,
+        "pinnedStateTwoPasses": 10,
+        "historyCalls": 0,
+        "adapterCallsExcludingSourceGates": 135,
+        "sourceRolePasses": 0,
+        "actualBoundarySeconds": null,
+        "classification": "SOURCE_COUNT_FORMULA_NOT_WALL_MEASUREMENT"
+      },
+      "adapterAtEnd": {
+        "prefix": 5,
+        "pinnedStateOnePass": 197,
+        "pinnedStateTwoPasses": 394,
+        "historyCalls": 0,
+        "adapterCallsExcludingSourceGates": 539,
+        "sourceRolePasses": 0,
+        "actualBoundarySeconds": null,
+        "classification": "SOURCE_COUNT_FORMULA_NOT_WALL_MEASUREMENT"
+      },
+      "scenarios": [
+        {
+          "rows": 5,
+          "inclusionBlocks": 1,
+          "lastDispatchSeconds": 144,
+          "completionK2Seconds": 180,
+          "proofHumanPrivateSeconds": 118,
+          "proofResidualSeconds": 68,
+          "classification": "UNRESOLVED_NOT_A_PASS"
+        },
+        {
+          "rows": 5,
+          "inclusionBlocks": 2,
+          "lastDispatchSeconds": 192,
+          "completionK2Seconds": 240,
+          "proofHumanPrivateSeconds": 70,
+          "proofResidualSeconds": 20,
+          "classification": "UNRESOLVED_NOT_A_PASS"
+        },
+        {
+          "rows": 5,
+          "inclusionBlocks": 3,
+          "lastDispatchSeconds": 240,
+          "completionK2Seconds": 300,
+          "proofHumanPrivateSeconds": 22,
+          "proofResidualSeconds": -28,
+          "classification": "INFEASIBLE_UNDER_ASSUMPTIONS"
+        }
+      ]
+    },
+    {
+      "boundary": "5→10",
+      "actualBoundarySeconds": null,
+      "classification": "CHAIN_ONLY_ASSUMPTION_NOT_BOOTSTRAP_TRACE",
+      "adapterAtStart": {
+        "prefix": 5,
+        "pinnedStateOnePass": 197,
+        "pinnedStateTwoPasses": 394,
+        "historyCalls": 0,
+        "adapterCallsExcludingSourceGates": 539,
+        "sourceRolePasses": 0,
+        "actualBoundarySeconds": null,
+        "classification": "SOURCE_COUNT_FORMULA_NOT_WALL_MEASUREMENT"
+      },
+      "adapterAtEnd": {
+        "prefix": 10,
+        "pinnedStateOnePass": 197,
+        "pinnedStateTwoPasses": 394,
+        "historyCalls": 0,
+        "adapterCallsExcludingSourceGates": 559,
+        "sourceRolePasses": 2,
+        "actualBoundarySeconds": null,
+        "classification": "SOURCE_COUNT_FORMULA_NOT_WALL_MEASUREMENT"
+      },
+      "scenarios": [
+        {
+          "rows": 5,
+          "inclusionBlocks": 1,
+          "lastDispatchSeconds": 144,
+          "completionK2Seconds": 180,
+          "proofHumanPrivateSeconds": 118,
+          "proofResidualSeconds": 68,
+          "classification": "UNRESOLVED_NOT_A_PASS"
+        },
+        {
+          "rows": 5,
+          "inclusionBlocks": 2,
+          "lastDispatchSeconds": 192,
+          "completionK2Seconds": 240,
+          "proofHumanPrivateSeconds": 70,
+          "proofResidualSeconds": 20,
+          "classification": "UNRESOLVED_NOT_A_PASS"
+        },
+        {
+          "rows": 5,
+          "inclusionBlocks": 3,
+          "lastDispatchSeconds": 240,
+          "completionK2Seconds": 300,
+          "proofHumanPrivateSeconds": 22,
+          "proofResidualSeconds": -28,
+          "classification": "INFEASIBLE_UNDER_ASSUMPTIONS"
+        }
+      ]
+    },
+    {
+      "boundary": "10→15",
+      "actualBoundarySeconds": null,
+      "classification": "CHAIN_ONLY_ASSUMPTION_NOT_BOOTSTRAP_TRACE",
+      "adapterAtStart": {
+        "prefix": 10,
+        "pinnedStateOnePass": 197,
+        "pinnedStateTwoPasses": 394,
+        "historyCalls": 0,
+        "adapterCallsExcludingSourceGates": 559,
+        "sourceRolePasses": 2,
+        "actualBoundarySeconds": null,
+        "classification": "SOURCE_COUNT_FORMULA_NOT_WALL_MEASUREMENT"
+      },
+      "adapterAtEnd": {
+        "prefix": 15,
+        "pinnedStateOnePass": 197,
+        "pinnedStateTwoPasses": 394,
+        "historyCalls": 0,
+        "adapterCallsExcludingSourceGates": 579,
+        "sourceRolePasses": 4,
+        "actualBoundarySeconds": null,
+        "classification": "SOURCE_COUNT_FORMULA_NOT_WALL_MEASUREMENT"
+      },
+      "scenarios": [
+        {
+          "rows": 5,
+          "inclusionBlocks": 1,
+          "lastDispatchSeconds": 144,
+          "completionK2Seconds": 180,
+          "proofHumanPrivateSeconds": 118,
+          "proofResidualSeconds": 68,
+          "classification": "UNRESOLVED_NOT_A_PASS"
+        },
+        {
+          "rows": 5,
+          "inclusionBlocks": 2,
+          "lastDispatchSeconds": 192,
+          "completionK2Seconds": 240,
+          "proofHumanPrivateSeconds": 70,
+          "proofResidualSeconds": 20,
+          "classification": "UNRESOLVED_NOT_A_PASS"
+        },
+        {
+          "rows": 5,
+          "inclusionBlocks": 3,
+          "lastDispatchSeconds": 240,
+          "completionK2Seconds": 300,
+          "proofHumanPrivateSeconds": 22,
+          "proofResidualSeconds": -28,
+          "classification": "INFEASIBLE_UNDER_ASSUMPTIONS"
+        }
+      ]
+    },
+    {
+      "boundary": "15→17",
+      "actualBoundarySeconds": null,
+      "classification": "CHAIN_ONLY_ASSUMPTION_NOT_BOOTSTRAP_TRACE",
+      "adapterAtStart": {
+        "prefix": 15,
+        "pinnedStateOnePass": 197,
+        "pinnedStateTwoPasses": 394,
+        "historyCalls": 0,
+        "adapterCallsExcludingSourceGates": 579,
+        "sourceRolePasses": 4,
+        "actualBoundarySeconds": null,
+        "classification": "SOURCE_COUNT_FORMULA_NOT_WALL_MEASUREMENT"
+      },
+      "adapterAtEnd": {
+        "prefix": 17,
+        "pinnedStateOnePass": 197,
+        "pinnedStateTwoPasses": 394,
+        "historyCalls": 0,
+        "adapterCallsExcludingSourceGates": 587,
+        "sourceRolePasses": 4,
+        "actualBoundarySeconds": null,
+        "classification": "SOURCE_COUNT_FORMULA_NOT_WALL_MEASUREMENT"
+      },
+      "scenarios": [
+        {
+          "rows": 2,
+          "inclusionBlocks": 1,
+          "lastDispatchSeconds": 36,
+          "completionK2Seconds": 72,
+          "proofHumanPrivateSeconds": 226,
+          "proofResidualSeconds": 176,
+          "classification": "UNRESOLVED_NOT_A_PASS"
+        },
+        {
+          "rows": 2,
+          "inclusionBlocks": 2,
+          "lastDispatchSeconds": 48,
+          "completionK2Seconds": 96,
+          "proofHumanPrivateSeconds": 214,
+          "proofResidualSeconds": 164,
+          "classification": "UNRESOLVED_NOT_A_PASS"
+        },
+        {
+          "rows": 2,
+          "inclusionBlocks": 3,
+          "lastDispatchSeconds": 60,
+          "completionK2Seconds": 120,
+          "proofHumanPrivateSeconds": 202,
+          "proofResidualSeconds": 152,
+          "classification": "UNRESOLVED_NOT_A_PASS"
+        }
+      ]
+    }
+  ],
+  "priorTraceCounts": {
+    "throughLastDispatch": {
+      "logical": 2019,
+      "sends": 2,
+      "reads": 2017
+    },
+    "afterLastDispatch": {
+      "logical": 189,
+      "sends": 0,
+      "reads": 189
+    },
+    "complete": {
+      "logical": 2208,
+      "sends": 2,
+      "reads": 2206
+    }
+  },
+  "tv1": {
+    "revision": "e3f539dfe74bacc6e8cb15a80c9752b8ad1cde7e",
+    "candidate": "af404140284290a35d4bdcca6edc6fd64ad28107",
+    "classification": "RETAINED_TV1_FULL_STAGE_OWNED_ANVIL_NOT_SEGMENT_TIMINGS_NOT_RERUN",
+    "summarySha256": "1a87485b240fa804135e4e73ba0a9687c095c43411cfaa355d1321c9925f7872",
+    "resultsSha256": "9b2fc3a81e1965f51fbf26188ad5c49176e78328ae17f3a464d68f88cc7b0e4e",
+    "reportSha256": "e0ba3020c256805f5ff562515e6bc6f1dd2955e6f76ffd75d881c2ec01dbd232",
+    "phases": [
+      {
+        "name": "funding6",
+        "wallSeconds": 27.5873702,
+        "logicalCalls": 2761,
+        "persistenceSeconds": 15.9563535,
+        "fakeSigningSeconds": 0.0142021
+      },
+      {
+        "name": "bootstrap17",
+        "wallSeconds": 114.9923235,
+        "logicalCalls": 20876,
+        "persistenceSeconds": 43.8578204,
+        "fakeSigningSeconds": 0.0748377
+      }
+    ],
+    "history": [
+      {
+        "unrelatedTransactions": 0,
+        "calls": 1818,
+        "wallSeconds": 4.5877912
+      },
+      {
+        "unrelatedTransactions": 10,
+        "calls": 1968,
+        "wallSeconds": 5.3681377
+      },
+      {
+        "unrelatedTransactions": 50,
+        "calls": 2568,
+        "wallSeconds": 5.0886681
+      }
+    ]
+  }
+}

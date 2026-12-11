@@ -1,0 +1,266 @@
+{
+  "classification": "AUTHORIZED_PUBLIC_READONLY_SNAPSHOT_NOT_PACKET_OR_AUTHORITY",
+  "startedAt": "2026-12-09T14:58:02.156Z",
+  "endpoint": "https://ethereum-sepolia-rpc.publicnode.com",
+  "broadcasts": 0,
+  "requests": [
+    {
+      "method": "eth_chainId",
+      "elapsedMs": 527.786134
+    },
+    {
+      "method": "eth_getBlockByNumber",
+      "elapsedMs": 385.25732099999993
+    },
+    {
+      "method": "eth_blockNumber",
+      "elapsedMs": 226.49263900000005
+    },
+    {
+      "method": "eth_getBlockByNumber",
+      "elapsedMs": 294.46319900000003
+    },
+    {
+      "method": "eth_getBalance",
+      "elapsedMs": 242.10241700000006
+    },
+    {
+      "method": "eth_getBalance",
+      "elapsedMs": 260.03698499999996
+    },
+    {
+      "method": "eth_getTransactionCount",
+      "elapsedMs": 338.4230929999999
+    },
+    {
+      "method": "eth_getTransactionCount",
+      "elapsedMs": 365.96096999999986
+    },
+    {
+      "method": "eth_getBalance",
+      "elapsedMs": 236.4201189999999
+    },
+    {
+      "method": "eth_getBalance",
+      "elapsedMs": 247.77330100000017
+    },
+    {
+      "method": "eth_getTransactionCount",
+      "elapsedMs": 252.83750299999997
+    },
+    {
+      "method": "eth_getBalance",
+      "elapsedMs": 242.25211799999988
+    },
+    {
+      "method": "eth_getTransactionCount",
+      "elapsedMs": 380.27640199999996
+    },
+    {
+      "method": "eth_getBalance",
+      "elapsedMs": 244.26104299999997
+    },
+    {
+      "method": "eth_getTransactionCount",
+      "elapsedMs": 253.3775029999997
+    },
+    {
+      "method": "eth_getBalance",
+      "elapsedMs": 235.91532000000007
+    },
+    {
+      "method": "eth_getTransactionCount",
+      "elapsedMs": 242.69484399999965
+    },
+    {
+      "method": "eth_getBalance",
+      "elapsedMs": 256.62258900000006
+    },
+    {
+      "method": "eth_getTransactionCount",
+      "elapsedMs": 228.67213600000014
+    },
+    {
+      "method": "eth_getTransactionCount",
+      "elapsedMs": 283.325601
+    },
+    {
+      "method": "eth_getBalance",
+      "elapsedMs": 240.09899300000006
+    },
+    {
+      "method": "eth_getBalance",
+      "elapsedMs": 333.95890099999997
+    },
+    {
+      "method": "eth_getTransactionCount",
+      "elapsedMs": 230.05725800000027
+    },
+    {
+      "method": "eth_getTransactionCount",
+      "elapsedMs": 221.84434199999987
+    },
+    {
+      "method": "eth_getBalance",
+      "elapsedMs": 235.5926199999999
+    },
+    {
+      "method": "eth_getBalance",
+      "elapsedMs": 227.31769600000007
+    },
+    {
+      "method": "eth_getTransactionCount",
+      "elapsedMs": 244.90945499999998
+    },
+    {
+      "method": "eth_getTransactionCount",
+      "elapsedMs": 224.6274739999999
+    },
+    {
+      "method": "eth_getBalance",
+      "elapsedMs": 232.56442500000003
+    },
+    {
+      "method": "eth_getBalance",
+      "elapsedMs": 250.83519000000024
+    },
+    {
+      "method": "eth_getTransactionCount",
+      "elapsedMs": 235.4361899999999
+    },
+    {
+      "method": "eth_getBalance",
+      "elapsedMs": 229.72797599999967
+    },
+    {
+      "method": "eth_getTransactionCount",
+      "elapsedMs": 270.57141999999976
+    },
+    {
+      "method": "eth_getBalance",
+      "elapsedMs": 232.08007399999997
+    },
+    {
+      "method": "eth_getTransactionCount",
+      "elapsedMs": 246.96398
+    },
+    {
+      "method": "eth_getBalance",
+      "elapsedMs": 241.54264000000012
+    },
+    {
+      "method": "eth_getTransactionCount",
+      "elapsedMs": 306.0099720000003
+    },
+    {
+      "method": "eth_getBalance",
+      "elapsedMs": 274.57914600000004
+    },
+    {
+      "method": "eth_getTransactionCount",
+      "elapsedMs": 226.84439800000018
+    },
+    {
+      "method": "eth_getTransactionCount",
+      "elapsedMs": 236.51883199999975
+    },
+    {
+      "method": "eth_gasPrice",
+      "elapsedMs": 317.4006589999999
+    },
+    {
+      "method": "eth_getBlockByNumber",
+      "elapsedMs": 260.2646329999998
+    },
+    {
+      "method": "eth_chainId",
+      "elapsedMs": 231.1278539999994
+    }
+  ],
+  "actors": [
+    {
+      "role": "deployer",
+      "address": "0xf5a9b7d880FF265F074377225e2Ba3457D599a63",
+      "balanceAtAnchorWei": "80000000000000000",
+      "balanceLatestWei": "80000000000000000",
+      "pendingNonce": "0",
+      "latestNonce": "0"
+    },
+    {
+      "role": "funding",
+      "address": "0x8E90EDd1bC709fb0ea56Cf0Ef467bbCa932d16bB",
+      "balanceAtAnchorWei": "0",
+      "balanceLatestWei": "0",
+      "pendingNonce": "0",
+      "latestNonce": "0"
+    },
+    {
+      "role": "A",
+      "address": "0x22DCBec42C8a103Fe0FE8ee6d7Aa43fd6dC186a4",
+      "balanceAtAnchorWei": "0",
+      "balanceLatestWei": "0",
+      "latestNonce": "0",
+      "pendingNonce": "0"
+    },
+    {
+      "role": "B",
+      "address": "0xc2976998D70A1D5228d96092d5545f1055A7ABd3",
+      "balanceAtAnchorWei": "0",
+      "balanceLatestWei": "0",
+      "latestNonce": "0",
+      "pendingNonce": "0"
+    },
+    {
+      "role": "C",
+      "address": "0x2eFFE59033e2BCe57d2E1076767e6C19865DF4eC",
+      "balanceLatestWei": "0",
+      "balanceAtAnchorWei": "0",
+      "latestNonce": "0",
+      "pendingNonce": "0"
+    },
+    {
+      "role": "D",
+      "address": "0x99E8970878Dfc33311e20ceE2cDe31765DB12043",
+      "balanceAtAnchorWei": "0",
+      "balanceLatestWei": "0",
+      "latestNonce": "0",
+      "pendingNonce": "0"
+    },
+    {
+      "role": "caller",
+      "address": "0xe5A9C78Dba6429Ebc50058c936D2b4CA1262A8d9",
+      "balanceAtAnchorWei": "0",
+      "balanceLatestWei": "0",
+      "latestNonce": "0",
+      "pendingNonce": "0"
+    },
+    {
+      "role": "recipient",
+      "address": "0xeC8B552e56A9314cCa097B6A55E87B2117dc1773",
+      "balanceAtAnchorWei": "0",
+      "balanceLatestWei": "0",
+      "latestNonce": "0",
+      "pendingNonce": "0"
+    },
+    {
+      "role": "outsider",
+      "address": "0xFfF3D5B3C6E4Dfb8E4305DA067B3998cE7C1A63c",
+      "balanceAtAnchorWei": "0",
+      "balanceLatestWei": "0",
+      "latestNonce": "0",
+      "pendingNonce": "0"
+    }
+  ],
+  "anchor": {
+    "number": "12302897",
+    "hash": "0xcbbb9e9f855267b255e5ae05a574afae8769a34f8a9e65b66f6835f1e6e8e4ca",
+    "timestamp": "1796828280"
+  },
+  "gasPriceWei": "175240",
+  "pendingNonceDrift": [],
+  "profileNonceDrift": [],
+  "deployerSatisfiesProfileTotal": true,
+  "quoteWithinFeeCap": true,
+  "status": "READONLY_SNAPSHOT_VERIFIED_NOT_FUNDING_READINESS",
+  "completedAt": "2026-12-09T14:58:06.840Z"
+}

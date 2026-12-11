@@ -1,0 +1,68 @@
+{
+  "classification": "READONLY_SOURCE_ARTIFACT_VERIFICATION_AND_OBSERVED_LOCAL_COMPONENTS_NOT_INSTALLATION_OR_BOUND",
+  "sourceCommit": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "sourceLoadMs": 545.772615,
+  "artifacts": [
+    {
+      "role": "GOV",
+      "path": "out/GovernanceToken.sol/GovernanceToken.json",
+      "size": 119907,
+      "loadMs": 0.41733800000008614,
+      "sha256Ms": 1.0744290000000092,
+      "sha256": "2f0eebd4583593eca0f9009030c871b28e0355d9c7e72f6f2dfdeef2c427e083",
+      "matchesApproved": true
+    },
+    {
+      "role": "BUD",
+      "path": "out/BudgetToken.sol/BudgetToken.json",
+      "size": 40335,
+      "loadMs": 0.3971080000000029,
+      "sha256Ms": 0.39997200000004796,
+      "sha256": "27fa532d74e721da2dc689af19cb103f46a416d4ec8f7dc4bc813e431307744f",
+      "matchesApproved": true
+    },
+    {
+      "role": "Treasury",
+      "path": "out/Treasury.sol/Treasury.json",
+      "size": 46165,
+      "loadMs": 0.4932900000000018,
+      "sha256Ms": 0.5147260000001097,
+      "sha256": "53b123e412e98882ae5551a3b270af6a81cc745b4326ca06f8cddd4bd52b25a2",
+      "matchesApproved": true
+    },
+    {
+      "role": "Timelock",
+      "path": "out/TimelockController.sol/TimelockController.json",
+      "size": 111890,
+      "loadMs": 0.8912350000000515,
+      "sha256Ms": 0.6508079999999836,
+      "sha256": "02f014ea3f462fa81ac005a066cc7850ac8ec5b1781d3ab29537b99fd42681be",
+      "matchesApproved": true
+    },
+    {
+      "role": "Governor",
+      "path": "out/BudgetGovernor.sol/BudgetGovernor.json",
+      "size": 268609,
+      "loadMs": 1.474256999999966,
+      "sha256Ms": 1.3871000000000322,
+      "sha256": "c6cf4b707786f414dacd59ae63b46c30787fa317b529e2e3cb4ed5a6d0a87179",
+      "matchesApproved": true
+    }
+  ],
+  "startupMs": [
+    61.551021000000105,
+    81.13605700000016,
+    89.42274500000008
+  ],
+  "schedulingDelayMs": [
+    0.49806499999999687,
+    0.3445690000000923,
+    0.36352999999985514
+  ],
+  "node": "24.15.0",
+  "limits": [
+    "Warm-cache loading/hashing observations; not an upper bound",
+    "No build, signer, authority, private file or chain mutation",
+    "Source provenance verification does not certify active installation"
+  ]
+}

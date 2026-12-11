@@ -1,0 +1,6 @@
+First final-integrity command exit1 after all packet/source digest checks printed OK.
+Supplemental check applied authored-file trailing-whitespace rules to verbatim failed-test stdout and raised:
+AssertionError: docs/evidence/pr88-runtime-completion/checks/before-signed-recovery.txt
+Inspection observed: endsWithNewline=true, CRBytes=0, reporter trailing-whitespace lines17,19,38,40.
+Those are Node's native assertion-diff blank lines. Raw failed diagnostics are deliberately preserved byte-for-byte, not stripped to obtain PASS.
+Correction: check authored source/docs/JSON/manifest whitespace, while separately checking raw log digests, exits and result consistency. No production assertion, test assertion, threshold or timeout changed.

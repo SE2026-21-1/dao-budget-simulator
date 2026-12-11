@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import {selectedFundingBudget,validateFundingBudget} from '../../scripts/sc10_funding_budget.mjs';
+
+export const FUNDING_DEADLINE_ADMISSION = Object.freeze({
+  format: 'dao-budget-sc10-deadline-admission-v1',
+  beforeClaimMs: 300000, beforePrivateMs: 240000,
+  beforeSignMs: 120000, beforeDispatchMs: 30000,
+});
+
+// Planning budgets are assumptions, not network/KDF upper bounds. Enforce the
+// selected minimum time at runtime instead of claiming that a model proves GO.
+export function fundingTiming(policy) {
+  assert.equal(policy.format, 'sc10-funding-222-timing-policy-v4');
+  assert.equal(policy.status, 'OWNER_REVIEW_REQUIRED');
+  assert.equal(policy.targetAuthorityTtlSeconds, 480);
+  assert.equal(policy.boundProfileTtlSeconds, 480);
+  assert.equal(policy.ownerScheduleSelected, '2/2/2');
+  const d = policy.deadlineAdmission;
+  assert.deepEqual(d, FUNDING_DEADLINE_ADMISSION,
+    'The versioned funding policy must retain its exact selected deadlines');
+  const execute = policy.minimumSecondsBeforeExecute;
+  const privateInput = policy.minimumSecondsBeforePrivateInput;
+  assert.equal(execute, 400);
+  assert.equal(privateInput, 300);
+  assert.deepEqual(policy.remainingPathBudgets,[0,1,2,3,4,5].map(prefix=>selectedFundingBudget(prefix,Math.floor(prefix/2)*2+2)),
+    'The displayed remaining-path assumptions must match the versioned funding model');
+  return Object.freeze({ minimumSecondsBeforeExecute: execute,
+    minimumSecondsBeforePrivateInput: privateInput,
+    deadlineAdmission: Object.freeze({ ...d }),
+    remainingPathBudgets: structuredClone(policy.remainingPathBudgets) });
+}
+
+export function checkAuthorityTiming(authority, policy) {
+  const timing = fundingTiming(policy);
+  assert.equal(authority.format, 'dao-budget-sc10-funding-segment-authority-v4');
+  assert.equal(authority.maxAgeSeconds, 480);
+  assert.deepEqual(authority.deadlineAdmission, timing.deadlineAdmission,
+    'Authority must bind the exact displayed timing policy');
+  validateFundingBudget(authority.remainingPathBudget,authority.fromPrefix,authority.toPrefix);
+  assert.deepEqual(authority.remainingPathBudget,
+    timing.remainingPathBudgets.find(budget=>budget.fromPrefix===authority.fromPrefix),
+    'Authority must bind the displayed prefix-specific remaining-path budget');
+  return timing;
+}

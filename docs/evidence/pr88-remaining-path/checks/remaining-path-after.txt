@@ -1,0 +1,14 @@
+{"prefix":0,"signatureDelta":0,"sendDelta":0,"errorCode":"INSUFFICIENT_FUNDING_REMAINING_PATH","originalExpiryUnchanged":true}
+{"prefix":2,"signatureDelta":0,"sendDelta":0,"errorCode":"INSUFFICIENT_FUNDING_REMAINING_PATH","originalExpiryUnchanged":true}
+{"prefix":4,"signatureDelta":0,"sendDelta":0,"errorCode":"INSUFFICIENT_FUNDING_REMAINING_PATH","originalExpiryUnchanged":true}
+✔ actual producer/engine prefix0: 150s passes old120s but must refuse before first signature (515.723624ms)
+✔ actual producer/engine prefix2: 150s passes old120s but must refuse before first signature (835.996357ms)
+✔ actual producer/engine prefix4: 150s passes old120s but must refuse before first signature (1276.742981ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3477.014884

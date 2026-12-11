@@ -594,7 +594,8 @@ function segmentAuthority(context, options, bytes, digest) {
   for (const [key, expected] of Object.entries(campaignBinding(context, options))) {
     if (!['deployer', 'chainId'].includes(key)) check(authority[key] === expected, 'AUTHORITY_BINDING_MISMATCH');
   }
-  check(['dao-budget-sc10-bootstrap-segment-authority-v1', 'dao-budget-sc10-bootstrap-segment-authority-v2'].includes(authority.format)
+  check(['dao-budget-sc10-bootstrap-segment-authority-v1', 'dao-budget-sc10-bootstrap-segment-authority-v2',
+    'dao-budget-sc10-bootstrap-segment-authority-v3'].includes(authority.format)
     && authority.owner === context.profile.owner
     && typeof authority.sessionId === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(authority.sessionId)
     && authority.feeCapWei === context.profile.policy.feeCapWei

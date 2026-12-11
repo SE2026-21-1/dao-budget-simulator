@@ -10,6 +10,8 @@ const authorities = new Map([
   ['dao-budget-sc10-case-authority-v2', 480],
   ['dao-budget-sc10-bootstrap-segment-authority-v1', 300],
   ['dao-budget-sc10-bootstrap-segment-authority-v2', 480],
+  // Separate bootstrap candidate: historical TTL admission, not V6 shared-deadline execution.
+  ['dao-budget-sc10-bootstrap-segment-authority-v3', 720],
   ['dao-budget-sc10-funding-segment-authority-v1', 300],
   ['dao-budget-sc10-funding-segment-authority-v2', 300],
   ['dao-budget-sc10-funding-segment-authority-v3', 480],

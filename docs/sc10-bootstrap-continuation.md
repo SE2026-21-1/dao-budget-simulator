@@ -2,6 +2,52 @@
 
 **Current PR88 policy delta:** owner-selected target TTL480 is implemented through profile-v2/bootstrap-authority-v2 (whole-stage case-authority-v2). Legacy TTL300 formats and historical timing analysis below remain unchanged. No accepted profile/helper/campaign or funding prerequisite is migrated;5/5/5/2 remains separately unproven. See [authority policy](sc10-authority-policy.md) and [TTL480 evidence](evidence/pr88-ttl480/README.md). TIMING_NO_GO remains.
 
+## Inactive TTL720 compatibility candidate
+
+The separately reviewable bootstrap720 candidate adds one explicit wire version,
+not a new authority producer or active configuration:
+
+|Approved profile|Bootstrap segment authority|Maximum original lifetime|
+|---|---|---:|
+|`dao-budget-sc10-case-profile-v1`|`dao-budget-sc10-bootstrap-segment-authority-v1`|300s|
+|`dao-budget-sc10-case-profile-v2`|`dao-budget-sc10-bootstrap-segment-authority-v2`|480s|
+|`dao-budget-sc10-case-profile-v3`|`dao-budget-sc10-bootstrap-segment-authority-v3`|720s, inactive candidate|
+
+Each authority version accepts only its paired profile and exact policy lifetime.
+V3 retains the V2 field schema, including the original `createdAt`, `expiresAt`
+and `maxAgeSeconds`; it does not add deadline-policy fields or rewrite raw grants.
+Historical300/480 semantics and retained histories remain unchanged. Whole-stage
+case-authority-v3 is not introduced.
+
+This is **historical bootstrap TTL admission with a separately approved720s wire
+version**, not the funding V6 shared-deadline executor. Bootstrap does not inherit
+V6's shared absolute RPC/receipt/K2 deadline, cancellation or remaining-path
+budget. Existing before/after-await expiry and monotonic rollback gates still
+apply. A factual final K2 receipt may be reconciled after the grant expires; it
+does not renew authority or authorize another signature/send. Bootstrap timing
+and5/5/5/2 feasibility remain separate unproven risks.
+
+Actual complete funding V5 or V6 evidence can be consumed under the **same
+original profile-v3 bytes and approved hash** through bootstrap0→5→10→15→17 and
+read-only manifest export. There is no switch to profile-v2, funding fabrication,
+history migration, refreshed expiry or implicit successor. Retained raw funding
+and bootstrap grants keep their original lifetime and byte hashes.
+
+The focused `bootstrap720` cases in `tests/sc10-manifest-export.test.mjs` exercise
+both actual synthetic funding executors, all four bootstrap boundaries and the
+real manifest exporter with the original e17 source/runtime/role/five-ABI gates.
+They also reject incompatible profiles, policy/raw-hash drift, expiry, rollback
+and invalid retained authority histories. Synthetic RPC, fake keys and in-memory
+leases prove only this compatibility path, not real-chain execution, production
+ledger durability or operational timing. Existing retained-ledger/source/caller
+and historical TTL regressions remain required alongside these cases.
+
+No bootstrap authority producer, active configuration, wallet unlock, live
+funding/sign/send, installation, deployment or activation is supplied or
+authorized. Independent review and explicit fresh authority remain separate;
+**TIMING_NO_GO remains**. The case/account/nonces and timing tables below describe
+their original historical population, not a migrated profile or720s acceptance.
+
 Base PR85 HEAD `70e61db62ea616657dda5e55dddbabe5f9757ace`; deployment source remains `e17ef61a8a51518005c38b0808cdc06fe7a68bbf`. This follow-up is development/synthetic-test authority only. Owner has not selected a real execution schedule or granted signing/funding/bootstrap authority. TV1 review6203761035 was COMMENTED/CONDITIONAL for the unchanged review-only boundary, not operational approval; do not request review again for that unchanged scope. TV2 planning7432416538 remains conditional, not new-case accounting/execution acceptance.
 
 Case `sc10-new-20261205t083534z`, original immutable profile/map/basis/30operation population stay unchanged. Accounts digest `9a4fa2624c20d2ff8213428e59a93020dd3ef26e2a1bfb87ace3401d2f2f24ac`. Old historical case remains NOT_ELIGIBLE/HOLD; all its guards, artifacts, authority, cap and UNKNOWN exposure remain untouched. No old money/exposure credit.
@@ -36,7 +82,7 @@ At every entry and successful boundary: prove all six signed prefund receipts/K2
 
 ## Fresh authority and immutable campaign
 
-New format `dao-budget-sc10-bootstrap-segment-authority-v1` binds campaign ID, case/map/profile/source/helper, full original budget/caps, exact funding-journal digest, previous append-only history digest, fresh independently reconciled prefix-proof digest, from/to prefix, raw authority hash and canonical anchor. Every grant expires in at most300s; K2 remains two descendants. The next target is the first boundary among5/10/15/17 greater than the proven prefix. A clean handled expiry at prefix2 may be reviewed for a NEW explicit grant2→5, not replay0→5 or automatic resume.
+Historical format `dao-budget-sc10-bootstrap-segment-authority-v1` binds campaign ID, case/map/profile/source/helper, full original budget/caps, exact funding-journal digest, previous append-only history digest, fresh independently reconciled prefix-proof digest, from/to prefix, raw authority hash and canonical anchor. V1 grants expire in at most300s; V2/V3 have only the paired maximum lifetimes listed above, never extensions of an existing grant. K2 remains two descendants. The next target is the first boundary among5/10/15/17 greater than the proven prefix. A clean handled expiry at prefix2 may be reviewed for a NEW explicit grant2→5, not replay0→5 or automatic resume.
 
 The fixed per-user campaign root is indexed by chain+deployer. The first campaign claims the original BOOTSTRAP case+actor fences, so old whole-stage CLI and new segment CLI cannot run side by side. New campaign/profile/case/output choices do not remove those fences. Each ordinal is claimed exclusively against exact predecessor history; concurrent or duplicate claims cannot both proceed. Full immutable binding is checked again before private capability. Do not delete or reset locks, change output directories, recreate a campaign or restore ledger snapshots to bypass a HOLD.
 
@@ -144,7 +190,7 @@ The same immutable30rows cover6native prefunds+17bootstrap+7demo. Six principals
 
 N1 producer planning proposal remains0.040572133875ETH total, including independent5%reserve beyond20%gas padding, cap500000000wei/gas, below0.05planning ceiling. This is not accepted budget, available funds or authority. No new estimate/budget is asserted by segmented fake-actor tests. Fee selection for BOOTSTRAP follows e17 gasPrice/cap semantics, not funding12.5%floor. Signed price cannot change later.
 
-## Timing assessment, not inclusion guarantee
+## Historical TTL300 timing assessment, not inclusion guarantee
 
 |Segment|Rows|Inclusion+K2 at one12s block per inclusion|300s remaining before overhead|
 |---|---:|---:|---:|

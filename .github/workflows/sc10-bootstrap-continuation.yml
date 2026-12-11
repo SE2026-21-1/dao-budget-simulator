@@ -1,10 +1,13 @@
 name: SC10 bootstrap continuation
 on:
   push:
-    branches: ['feat/sc10-bootstrap-continuation-*', 'feat/sc10-verified-manifest-export-*']
+    branches: ['feat/sc10-bootstrap-continuation-*', 'feat/sc10-verified-manifest-export-*', 'candidate/tv4-bootstrap720-*']
   pull_request:
     paths:
       - 'scripts/sc10_case_execution.mjs'
+      - 'scripts/sc10_authority_policy.mjs'
+      - 'scripts/sc10_execution_deadline.mjs'
+      - 'scripts/sc10_funding_budget.mjs'
       - 'scripts/sc10_case_bootstrap.mjs'
       - 'scripts/sc10_manifest_export.mjs'
       - 'scripts/sc10_case_journal.mjs'
@@ -12,14 +15,23 @@ on:
       - 'scripts/sc10_case_profile.mjs'
       - 'scripts/sepolia_public_json.mjs'
       - 'scripts/sc10_bootstrap_continuation_cli.mjs'
+      - 'scripts/sc10_funding_continuation_cli.mjs'
+      - 'tests/sc10-authority-ttl480.test.mjs'
+      - 'tests/sc10-authority-ttl720.test.mjs'
+      - 'tests/sc10-shared-deadline.test.mjs'
+      - 'tests/sc10-funding-continuation.test.mjs'
+      - 'tests/sc10-case-profile.test.mjs'
       - 'tests/sc10-bootstrap-continuation*.test.mjs'
       - 'tests/helpers/sc10-case-fork.mjs'
       - 'tests/sc10-case-bootstrap.test.mjs'
       - 'tests/sc10-manifest-export.test.mjs'
       - 'tests/sc10-case-execution.test.mjs'
       - 'tests/helpers/sc10-bootstrap-synthetic.mjs'
+      - 'tests/helpers/sc10-funding-synthetic.mjs'
+      - 'tests/helpers/sc10-continuation-memory.mjs'
       - 'docs/sc10-bootstrap-continuation.md'
       - 'docs/evidence/sc10-bootstrap-continuation-20261205/**'
+      - 'docs/evidence/tv4-ttl720-20261210/shared-deadline-architecture-candidate.md'
       - '.github/workflows/sc10-bootstrap-continuation.yml'
 permissions:
   contents: read
@@ -62,7 +74,19 @@ jobs:
           node --check scripts/sc10_case_journal.mjs
           node --check scripts/sc10_case_cli.mjs
           node --check scripts/sc10_bootstrap_continuation_cli.mjs
+          node --check scripts/sc10_authority_policy.mjs
+          node --check scripts/sc10_funding_continuation_cli.mjs
+          node scripts/sc10_bootstrap_continuation_cli.mjs --help
+          node scripts/sc10_funding_continuation_cli.mjs --help
+          node scripts/sc10_case_cli.mjs --help
+          # Keep the full existing matrix; manifest tests include all three bootstrap720 cases.
           node --test tests/sc10-bootstrap-continuation.test.mjs tests/sc10-bootstrap-continuation-ledger.test.mjs tests/sc10-case-execution.test.mjs tests/sc10-case-bootstrap.test.mjs tests/sc10-manifest-export.test.mjs
+      - name: Historical TTL300/480, candidate TTL720 and funding caller regressions
+        env:
+          SC10_SOURCE_ROOT: ${{ github.workspace }}/deployment-source
+        run: |
+          # Includes the other four focused compatibility cases without skipping old TTL assertions.
+          node --test --test-concurrency=1 tests/sc10-authority-ttl480.test.mjs tests/sc10-authority-ttl720.test.mjs tests/sc10-shared-deadline.test.mjs tests/sc10-funding-continuation.test.mjs tests/sc10-case-profile.test.mjs
       - name: Operational segmented bootstrap with synthetic actors only
         env:
           SC10_CASE_FORK_ALLOW_RPC_READ_ONLY: '1'

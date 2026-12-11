@@ -48,12 +48,15 @@ TARGET_AUTHORITY_TTL_SECONDS = 480
 INSTALLATION_FORMAT = 'sc10-funding-222-approved-installation-v3'
 TIMING_FORMAT = 'sc10-funding-222-timing-policy-v4'
 AUTHORITY_FORMAT = 'dao-budget-sc10-funding-segment-authority-v4'
+EXECUTION_COMMAND = 'execute-segment'
+SHARED_DEADLINE_FORMAT = 'dao-budget-sc10-shared-absolute-deadline-v1'
 
 
 def select_ttl720_candidate():
     """Fixed candidate entrypoint only; never a CLI/environment override."""
     global HELPER, POLICY, DESCRIPTOR, PROFILE, CANDIDATE
     global TARGET_AUTHORITY_TTL_SECONDS, INSTALLATION_FORMAT, TIMING_FORMAT, AUTHORITY_FORMAT
+    global EXECUTION_COMMAND
     HELPER = PACKET + '/dao-sc10-funding-222-ttl720-public.mjs'
     POLICY = PACKET + '/dao-sc10-funding-222-ttl720-timing-policy.json'
     DESCRIPTOR = PUBLIC + '/funding-222-ttl720-approved-installation.json'
@@ -63,13 +66,31 @@ def select_ttl720_candidate():
     INSTALLATION_FORMAT = 'sc10-funding-222-approved-installation-v4'
     TIMING_FORMAT = 'sc10-funding-222-timing-policy-v5'
     AUTHORITY_FORMAT = 'dao-budget-sc10-funding-segment-authority-v5'
+    EXECUTION_COMMAND = 'execute-segment'
     Production.helper = HELPER
     Production.policy_path = POLICY
+
+
+def select_ttl720_v6_candidate():
+    """Separate fixed entrypoint and external pin; never adopt V5 raw authority."""
+    select_ttl720_candidate()
+    global HELPER, POLICY, DESCRIPTOR, INSTALLATION_FORMAT, TIMING_FORMAT, AUTHORITY_FORMAT, EXECUTION_COMMAND
+    HELPER = PACKET + '/dao-sc10-funding-222-ttl720-v6-public.mjs'
+    POLICY = PACKET + '/dao-sc10-funding-222-ttl720-v6-timing-policy.json'
+    DESCRIPTOR = PUBLIC + '/funding-222-ttl720-v6-approved-installation.json'
+    INSTALLATION_FORMAT = 'sc10-funding-222-approved-installation-v5'
+    TIMING_FORMAT = 'sc10-funding-222-timing-policy-v6'
+    AUTHORITY_FORMAT = 'dao-budget-sc10-funding-segment-authority-v6'
+    EXECUTION_COMMAND = 'execute-deadline-segment'
+    Production.helper = HELPER
+    Production.policy_path = POLICY
+
 AUTHORITY_LIFETIMES = {'dao-budget-sc10-funding-segment-authority-v1': 300,
                        'dao-budget-sc10-funding-segment-authority-v2': 300,
                        'dao-budget-sc10-funding-segment-authority-v3': 480,
                        'dao-budget-sc10-funding-segment-authority-v4': 480,
-                       'dao-budget-sc10-funding-segment-authority-v5': 720}
+                       'dao-budget-sc10-funding-segment-authority-v5': 720,
+                       'dao-budget-sc10-funding-segment-authority-v6': 720}
 
 
 class Halt(RuntimeError):
@@ -102,6 +123,19 @@ def environment():
     return {'HOME': pwd.getpwuid(os.getuid()).pw_dir, 'PATH': '/usr/bin:/bin',
             'LANG': 'C.UTF-8', 'GIT_CONFIG_NOSYSTEM': '1',
             'GIT_CONFIG_GLOBAL': '/dev/null', 'GIT_OPTIONAL_LOCKS': '0'}
+
+
+def execution_clock(wall=time.time, monotonic=time.monotonic):
+    """V6 controller checks share elapsed time; a wall correction cannot renew TTL."""
+    origin = previous = wall()
+    started = monotonic()
+    def clock():
+        nonlocal previous
+        now = wall()
+        require(now >= previous, 'Authority clock rollback; no refresh')
+        previous = now
+        return max(now, origin + monotonic() - started)
+    return clock
 
 
 def durable_new(path, data):
@@ -274,7 +308,7 @@ def approved_installation(descriptor_path=None, root=ROOT, runner=subprocess.run
             'Installed HEAD is not the external reviewed helper SHA')
     require(command(git + ['status', '--porcelain=v1', '--untracked-files=all']) == b'',
             'Installed helper checkout is not clean')
-    command(git + ['ls-files', '--error-unmatch', '--',
+    required_paths = [
                   'handoff/sc10-funding-222/dao-sc10-funding-222.sh',
                   'handoff/sc10-funding-222/dao-sc10-funding-222-controller.py',
                   'handoff/sc10-funding-222/dao-sc10-funding-222-public.mjs',
@@ -284,7 +318,14 @@ def approved_installation(descriptor_path=None, root=ROOT, runner=subprocess.run
                   'docs/evidence/pr88-readiness-preparation/profile-candidate.json',
                   'handoff/sc10-funding-222/dao-sc10-funding-222-timing-policy.json',
                   'scripts/sc10_case_cli.mjs', 'scripts/sc10_case_execution.mjs',
-                  'scripts/sc10_funding_continuation_cli.mjs'])
+                  'scripts/sc10_funding_continuation_cli.mjs']
+    if AUTHORITY_FORMAT == 'dao-budget-sc10-funding-segment-authority-v6':
+        required_paths += [
+            'handoff/sc10-funding-222/dao-sc10-funding-222-ttl720-v6-controller.py',
+            os.path.relpath(HELPER, ROOT), os.path.relpath(POLICY, ROOT), os.path.relpath(CANDIDATE, ROOT),
+            'scripts/sc10_execution_deadline.mjs', 'scripts/sc10_execution_transport.mjs',
+            'scripts/sc10_authority_policy.mjs']
+    command(git + ['ls-files', '--error-unmatch', '--', *required_paths])
     require(command([node, '--version']) == (NODE_VERSION + '\n').encode(),
             'Trusted executable is not Node 24.15.0')
     return installation
@@ -558,8 +599,9 @@ class Production:
 
     def execute(self, command, expires_at, log_path, minimum_private, minimum_execute):
         self.approve()
-        require(command[0] == self.node and command[1] == CLI, 'Engine executable/entrypoint drift')
-        return broker(command, expires_at, log_path, executable=self.node,
+        require(len(command) > 2 and command[:3] == [self.node, CLI, EXECUTION_COMMAND], 'Engine executable/entrypoint drift')
+        clock = self.execution_clock if AUTHORITY_FORMAT == 'dao-budget-sc10-funding-segment-authority-v6' else time.time
+        return broker(command, expires_at, log_path, executable=self.node, clock=clock,
                       minimum_private=minimum_private, minimum_execute=minimum_execute, report=self.show)
 
 
@@ -592,6 +634,14 @@ def require_proof(proof):
 
 def check_packet(packet, proof, minimum, clock=time.time, setup=None, timing_policy=None):
     authority = packet['authority']
+    shared = AUTHORITY_FORMAT == 'dao-budget-sc10-funding-segment-authority-v6'
+    require((authority.get('format') == AUTHORITY_FORMAT) if shared
+            else authority.get('format') != 'dao-budget-sc10-funding-segment-authority-v6',
+            'Authority requires its separately selected execution route')
+    if shared:
+        require(authority.get('sharedDeadline') == {
+            'format': SHARED_DEADLINE_FORMAT, 'expiresAt': authority.get('expiresAt')},
+            'Shared deadline must bind the exact original authority expiry')
     lifetime = AUTHORITY_LIFETIMES.get(authority.get('format'))
     require(lifetime is not None and type(authority.get('maxAgeSeconds')) is int
             and authority['maxAgeSeconds'] == lifetime, 'Authority version/max-age mismatch')
@@ -683,10 +733,19 @@ def validate_timing_policy(policy):
         'caseId': CASE, 'campaignId': CAMPAIGN, 'deploymentSource': SOURCE,
         'accountsSha256': MAP, 'profileSha256': PROFILE, 'basisSha256': BASIS}.items()),
         'Timing policy binding mismatch')
+    if TIMING_FORMAT == 'sc10-funding-222-timing-policy-v6':
+        require(all(policy.get(k) == v for k, v in {
+            'installationFormat': INSTALLATION_FORMAT, 'authorityFormat': AUTHORITY_FORMAT,
+            'executionCommand': EXECUTION_COMMAND, 'sharedDeadlineFormat': SHARED_DEADLINE_FORMAT}.items()),
+            'Shared-deadline policy route mismatch')
 
 
 def run(mode, dependencies=None):
     d = Production() if dependencies is None else dependencies
+    packet_clock = {}
+    if AUTHORITY_FORMAT == 'dao-budget-sc10-funding-segment-authority-v6':
+        d.execution_clock = execution_clock()
+        packet_clock['clock'] = d.execution_clock
     d.approve()                              # external pin/cleanliness before any helper import
     setup = d.public('check')                 # entirely offline, before any TTL
     validate_setup(setup, d.installation)
@@ -697,7 +756,7 @@ def run(mode, dependencies=None):
         d.show({'status': 'TIMING_POLICY_UNAVAILABLE', 'executionAllowed': False})
         require(mode == 'prepare', 'No measured timing proposal: HOLD')
         return 0
-    require(policy.get('format') in ('sc10-funding-222-timing-policy-v1', 'sc10-funding-222-timing-policy-v2', 'sc10-funding-222-timing-policy-v3', 'sc10-funding-222-timing-policy-v4', 'sc10-funding-222-timing-policy-v5'),
+    require(policy.get('format') in ('sc10-funding-222-timing-policy-v1', 'sc10-funding-222-timing-policy-v2', 'sc10-funding-222-timing-policy-v3', 'sc10-funding-222-timing-policy-v4', 'sc10-funding-222-timing-policy-v5', 'sc10-funding-222-timing-policy-v6'),
             'Invalid timing proposal format: HOLD')
     if policy['format'] == 'sc10-funding-222-timing-policy-v2':
         require(type(policy.get('targetAuthorityTtlSeconds')) is int
@@ -738,7 +797,7 @@ def run(mode, dependencies=None):
     require_proof(proof)
     require(d.ask(f'Review is prepared. Type READY FOR ONE FUNDING SEGMENT to start its {TARGET_AUTHORITY_TTL_SECONDS}s TTL: ') == READY, 'Owner not ready; no grant created')
     packet = d.public('authority', '--proof', proof_path, '--run-directory', directory)
-    check_packet(packet, proof, minimum, setup=setup, timing_policy=policy)
+    check_packet(packet, proof, minimum, setup=setup, timing_policy=policy, **packet_clock)
     d.show({'fullExactGrantReview': packet, 'fullTimingAndHoldPolicy': policy,
             'scope': 'ONE segment, only the displayed one or two untouched original recipients. No bootstrap, successor, retry, refresh, resend or reset authority.'})
     approved = d.ask('To authorize ONLY this exact segment, type its complete authoritySha256 exactly (anything else declines): ')
@@ -757,12 +816,12 @@ def run(mode, dependencies=None):
     verified = d.public('verify', '--authority', packet['authorityPath'], '--proof', proof_path,
                         '--minimum-seconds', str(minimum))
     require(verified['authoritySha256'] == approved and verified['authorityPath'] == packet['authorityPath'], 'Verified grant drift')
-    check_packet(verified, proof, minimum, setup=setup, timing_policy=policy)
+    check_packet(verified, proof, minimum, setup=setup, timing_policy=policy, **packet_clock)
     config = d.private_config()
     # Exact review, authorization persistence and configuration writes consume
     # original TTL. Only static path selection moved before the fresh grant.
-    check_packet(verified, proof, minimum, setup=setup, timing_policy=policy)
-    command = [d.node, setup['cli'], 'execute-segment', *setup['commonArgs'],
+    check_packet(verified, proof, minimum, setup=setup, timing_policy=policy, **packet_clock)
+    command = [d.node, setup['cli'], EXECUTION_COMMAND, *setup['commonArgs'],
                '--authority', packet['authorityPath'], '--approve-authority-sha256', approved, '--signer-config', config]
     result = d.execute(command, epoch(packet['expiresAt']), os.path.join(directory, 'engine.log'), minimum_private, minimum)
     d.show({'status': 'ONE_ENGINE_ATTEMPT_FINISHED', 'exitCode': result, 'publicRunDirectory': directory, 'recovery': STOP})

@@ -7,6 +7,12 @@ import { PROFILE_TTL720, PROFILE_TTL480, TARGET_AUTHORITY_TTL_SECONDS, authority
 import { requiredFundingRemaining, selectedFundingBudget } from '../scripts/sc10_funding_budget.mjs';
 import { sha256 } from '../scripts/sc10_case_profile.mjs';
 import { fundingFixture, encode } from './helpers/sc10-funding-synthetic.mjs';
+import {readFile} from 'node:fs/promises';
+import {createPublicHelper} from '../handoff/sc10-funding-222/public-core.mjs';
+import {checkAuthorityTiming} from '../handoff/sc10-funding-222/funding-timing.mjs';
+const producerPolicy = JSON.parse(await readFile(new URL('../handoff/sc10-funding-222/dao-sc10-funding-222-ttl720-v6-timing-policy.json', import.meta.url)));
+const producer = createPublicHelper({installation: {root: '/SYNTHETIC', publicRoot: '/SYNTHETIC', sourceRoot: '/SYNTHETIC',
+  format: 'sc10-funding-222-approved-installation-v5'}, cli: {}, engine: {}, createRpc: () => { throw Error('NO_NETWORK'); }});
 
 // Public deterministic synthetic signing only; no sockets, files, keystores or providers.
 beforeEach(t => { let now = Date.parse('2026-12-05T10:00:00Z'); t.mock.method(Date, 'now', () => now++); });
@@ -57,10 +63,11 @@ async function fixture(prefix = 0) {
   }
   c.timers = scheduler(c.saved);
   c.candidate = async () => {
-    const grant = await c.grant(), authority = authorityOf(grant);
-    authority.format = SHARED_DEADLINE_AUTHORITY_FORMAT;
-    authority.sharedDeadline = { format: SHARED_DEADLINE_FORMAT, expiresAt: authority.expiresAt };
-    return { ...approve(grant, authority), deadlineTimers: c.timers, confirmationOptions: { pollMs: 4000 } };
+    const proof = await reconcileFundingCampaign(c.options);
+    const authority = producer.buildAuthority(c.profile, c.binding, proof, {number: '10', hash: '0x' + 'aa'.repeat(32)},
+      c.saved.now, producerPolicy.deadlineAdmission);
+    checkAuthorityTiming(authority, producerPolicy);
+    return { ...approve(c.options, authority), deadlineTimers: c.timers, confirmationOptions: { pollMs: 4000 } };
   };
   return c;
 }

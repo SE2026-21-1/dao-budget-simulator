@@ -39,7 +39,7 @@ async function fixture(prefix = 0) {
   return c;
 }
 
-test('candidate lifetime is explicit, profile-bound and does not promote case/bootstrap or production defaults', () => {
+test('candidate lifetimes are explicit and profile-bound without promoting whole-case or production defaults', () => {
   assert.equal(TARGET_AUTHORITY_TTL_SECONDS, 480);
   assert.equal(PROFILE_TTL720, 'dao-budget-sc10-case-profile-v3');
   assert.equal(profileLifetimeSeconds(PROFILE_TTL720), 720);
@@ -51,10 +51,10 @@ test('candidate lifetime is explicit, profile-bound and does not promote case/bo
     const profileBytes = encode(profile);
     assert.throws(() => validateCaseProfile({ ...c.options, profileBytes, approvedProfileSha256: sha256(profileBytes) }));
   }
-  for (const kind of ['case', 'bootstrap-segment']) {
-    assert.equal(authorityLifetimeSeconds(`dao-budget-sc10-${kind}-authority-v2`), 480);
-    assert.equal(authorityLifetimeSeconds(`dao-budget-sc10-${kind}-authority-v3`), undefined);
-  }
+  assert.equal(authorityLifetimeSeconds('dao-budget-sc10-bootstrap-segment-authority-v2'), 480);
+  assert.equal(authorityLifetimeSeconds('dao-budget-sc10-bootstrap-segment-authority-v3'), 720);
+  assert.equal(authorityLifetimeSeconds('dao-budget-sc10-case-authority-v2'), 480);
+  assert.equal(authorityLifetimeSeconds('dao-budget-sc10-case-authority-v3'), undefined);
 });
 
 for (const prefix of [0, 1, 2, 3, 4, 5]) {

@@ -153,3 +153,36 @@ starts0–5, including explicitly authorized clean odd suffixes, through the act
 synthetic engine. Funding6→8 does not exist. It compares480/600/720/900s without
 changing the accepted V4/480 policy. Omitted post-grant costs and owner margin
 remain explicit unknowns; positive conditional slack never produces operational GO.
+
+### Inactive V6 HUMAN/controller candidate
+
+The fixed `dao-sc10-funding-222-ttl720-v6-controller.py` and
+`dao-sc10-funding-222-ttl720-v6-public.mjs` entrypoints require their own external
+`sc10-funding-222-approved-installation-v5` descriptor at
+`funding-222-ttl720-v6-approved-installation.json`. None is published or activated
+by this change. The existing shell/480 defaults and TTL720/V5 entrypoints keep
+their original versions and execution command; there is no CLI/environment
+upgrade, downgrade or automatic fallback.
+
+Timing-policyV6 emits only raw funding-authorityV6 under the unchanged profileV3
+hash. Its exact `sharedDeadline` object binds the original `expiresAt`, never a
+new window. The controller invokes only `execute-deadline-segment`; V5 authority,
+V4 installation descriptors, extra deadline fields and reset expiries are refused
+on this route. V6 cannot enter the historical `execute-segment` route.
+
+The400s execution/300s password-consumer reserves, HUMAN30s/loader20s assumptions,
+120s next-sign/30s dispatch floors and FD3/20s hidden prompt remain. V6 adds
+monotonic controller checks, shared engine read/confirmation expiry and draining
+of noncancellable signer/durability work; expiry cannot guarantee immediate
+physical completion or justify a resend/successor. Every installed tracked
+policy/entrypoint is bound by the externally approved clean helper HEAD, trusted
+Node bytes and isolated original-source checks, not a runtime-selected hash.
+
+Raw remaining-pathV1 stages remain the exact engine contract. The additional V6
+canonical-confirmation RPC dependency wave is already included once in the actual
+engine horizon analysis (worst-prefix p95 horizon611.03770572s); do not invent a
+second wave allowance or call the raw stage model a full completion bound.
+Corrected identified omittedU is27.277786s+unknownR, not a certified allowance.
+Independent review, original-history continuity and timing-risk acceptance remain
+mandatory; no policy artifact, synthetic test or positive conditional slack is
+authority, bootstrap deadline support, operationalGO or activation.

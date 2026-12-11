@@ -7,13 +7,19 @@ import { AbiCoder, Interface, Transaction, id, keccak256, toQuantity } from 'eth
 import { exportBootstrapManifest } from '../scripts/sc10_manifest_export.mjs';
 import { SOURCE, ENDPOINT, ROLES, sha256, validateCaseProfile } from '../scripts/sc10_case_profile.mjs';
 import { fixture, root, wallets, accounts, artifacts, CONFIG, SEPOLIA, keys } from './helpers/sc10-bootstrap-synthetic.mjs';
+import { executeFundingSegment, executeFundingSharedDeadlineSegment, reconcileFundingCampaign, copyFundingCampaignEvidenceBytes,
+  executeBootstrapSegment, reconcileBootstrapCampaign } from '../scripts/sc10_case_execution.mjs';
+import { PROFILE_TTL480, PROFILE_TTL720 } from '../scripts/sc10_authority_policy.mjs';
+import { selectedFundingBudget } from '../scripts/sc10_funding_budget.mjs';
+import { SHARED_DEADLINE_FORMAT } from '../scripts/sc10_execution_deadline.mjs';
+import { memoryContinuationStore } from './helpers/sc10-continuation-memory.mjs';
 
 // Public deterministic fake keys, source compiler artifacts already on disk and
 // an in-memory protocol/RPC model only. No real deployment/fork/chain authority.
 const encode = value => Buffer.from(JSON.stringify(value));
 const historyHash = history => sha256(JSON.stringify(history.map(({ claimSha256, journalSha256 }) => ({ claimSha256, journalSha256 }))));
 const coder = AbiCoder.defaultAbiCoder();
-async function campaignFixture(prefix = 17, alterProfile = () => {}) {
+async function campaignFixture(prefix = 17, alterProfile = () => {}, profileOnly = false) {
   const f = fixture(prefix), p = f.context.profile;
   p.manifestTemplate.roleMap.signerOwner = 'dung0611';
   const accountsBytes = encode(p.manifestTemplate.roleMap), accountsSha256 = sha256(accountsBytes);
@@ -57,6 +63,7 @@ async function campaignFixture(prefix = 17, alterProfile = () => {}) {
   const profileBytes = encode(profile), approvedProfileSha256 = sha256(profileBytes);
   const input = { profileBytes, accountsBytes, approvedProfileSha256, approvedAccountsSha256: accountsSha256 };
   validateCaseProfile(input);
+  if (profileOnly) return { input, profile };
   const helperSha = '7'.repeat(40), campaignId = 'SYNTHETIC-NOT-REAL';
   const anchor = { number: '0', hash: SEPOLIA.genesisHash };
   const authorityBase = { caseId: profile.caseId, profileSha256: approvedProfileSha256, accountsSha256, deploymentSource: SOURCE,
@@ -267,4 +274,232 @@ test('existing output directory/file/symlink and symlinked parent are never over
   for (const output of [existing, file, alias, join(parentAlias, 'new')]) await assert.rejects(exportBootstrapManifest({ ...c.options, output }));
   assert.equal(await readFile(file, 'utf8'), 'unchanged'); assert.equal(await readFile(join(existing, 'sentinel'), 'utf8'), 'unchanged');
   assert.deepEqual(await readdir(existing), ['sentinel']);
+});
+
+// Actual continuation engines produce every funding and bootstrap journal below.
+// Source state is modeled by the existing exact-e17 synthetic RPC; the terminal
+// exporter still performs its real source/runtime/role/ABI audit, without a stub.
+async function bootstrap720Campaign(fundingVersion) {
+  const { input, profile } = await campaignFixture(0, p => {
+    p.format = PROFILE_TTL720; p.policy.ttlSeconds = 720;
+  }, true);
+  const helperSha = '7'.repeat(40), anchor = { number: '0', hash: SEPOLIA.genesisHash };
+  const saved = { now: Date.parse('2026-12-05T10:00:00Z'), attempts: [], journals: [], loads: 0, signs: 0, sends: 0 };
+  const balances = { ...profile.initialBalancesWei }, nonces = { ...profile.initialNonces };
+  const transactions = new Map(), receipts = new Map();
+  let prefix = 0, view = fixture(0);
+  const roleOf = address => ROLES.find(role => accounts[role].toLowerCase() === address?.toLowerCase());
+  const rpc = async (method, params = []) => {
+    await saved.onRpc?.(method, params, prefix);
+    if (method === 'eth_gasPrice') return toQuantity(100000000n);
+    if (method === 'eth_getBalance') return toQuantity(BigInt((params[1] === '0x0' ? profile.initialBalancesWei : balances)[roleOf(params[0])] ?? '0'));
+    if (method === 'eth_getTransactionCount') {
+      const role = roleOf(params[0]);
+      if (!role) return '0x0';
+      if (['latest', 'pending'].includes(params[1])) return toQuantity(BigInt(nonces[role]));
+      if (BigInt(params[1]) < 8n) return toQuantity(BigInt(profile.initialNonces[role])
+        + (role === 'deployer' ? BigInt(Math.min(transactions.size, Number(BigInt(params[1])))) : 0n));
+    }
+    if (method === 'eth_estimateGas') {
+      const op = [...profile.funding, ...profile.bootstrap].find(op => op.from.toLowerCase() === params[0].from.toLowerCase()
+        && BigInt(op.nonce) === BigInt(params[0].nonce) && op.data === params[0].data);
+      assert.ok(op, 'Estimate must match an approved operation');
+      return toQuantity(BigInt(op.gasEstimate));
+    }
+    if (method === 'eth_getTransactionByHash' && transactions.has(params[0])) return structuredClone(transactions.get(params[0]));
+    if (method === 'eth_getTransactionReceipt' && receipts.has(params[0])) return structuredClone(receipts.get(params[0]));
+    if (method === 'eth_getBlockByNumber') {
+      const block = await view.rpc(method, params);
+      if (params[0] === 'pending') return { ...block, baseFeePerGas: toQuantity(50000000n), gasLimit: toQuantity(30000000n) };
+      const height = BigInt(block.number);
+      if (height >= 1n && height <= 6n) block.transactions = [...receipts.values()]
+        .filter(receipt => BigInt(receipt.blockNumber) === height).map(receipt => receipt.transactionHash);
+      return block;
+    }
+    if (method === 'eth_sendRawTransaction') {
+      const tx = Transaction.from(params[0]), sender = roleOf(tx.from);
+      const durable = saved.journals.at(-1).records.at(-1);
+      assert.equal(durable.status, 'SIGNED'); assert.equal(durable.transactionHash, tx.hash);
+      saved.sends++;
+      let receipt;
+      if (tx.data === '0x') {
+        const index = transactions.size, blockNumber = toQuantity(index + 1), blockHash = id(`block-${index + 1}`);
+        receipt = { transactionHash: tx.hash, from: tx.from, to: tx.to, status: '0x1', blockNumber, blockHash,
+          transactionIndex: '0x0', gasUsed: '0x5208', effectiveGasPrice: toQuantity(tx.gasPrice), contractAddress: null, logs: [] };
+        transactions.set(tx.hash, { hash: tx.hash, from: tx.from, to: tx.to, input: tx.data, nonce: toQuantity(tx.nonce),
+          value: toQuantity(tx.value), gas: toQuantity(tx.gasLimit), gasPrice: toQuantity(tx.gasPrice), chainId: toQuantity(tx.chainId),
+          type: '0x0', r: tx.signature.r, s: tx.signature.s, v: toQuantity(tx.signature.networkV),
+          blockNumber, blockHash, transactionIndex: '0x0' });
+        receipts.set(tx.hash, receipt);
+        balances[roleOf(tx.to)] = String(BigInt(balances[roleOf(tx.to)]) + tx.value);
+      } else {
+        view = fixture(++prefix);
+        for (const [index, item] of view.activeReceipts.entries())
+          Object.assign(item, { from: profile.bootstrap[index].from, to: profile.bootstrap[index].to, effectiveGasPrice: toQuantity(tx.gasPrice) });
+        receipt = view.activeReceipts.at(-1);
+        assert.equal(tx.hash, receipt.transactionHash, 'The actual engine must sign the exact source-bound bootstrap transaction');
+      }
+      balances[sender] = String(BigInt(balances[sender]) - tx.value - BigInt(receipt.gasUsed) * tx.gasPrice);
+      nonces[sender] = String(BigInt(nonces[sender]) + 1n);
+      return tx.hash;
+    }
+    return view.rpc(method, params);
+  };
+  const binding = { caseId: profile.caseId, profileSha256: input.approvedProfileSha256, accountsSha256: input.approvedAccountsSha256,
+    deploymentSource: SOURCE, helperSha, deployer: accounts.deployer, chainId: '11155111' };
+  const fundingBinding = { ...binding, campaignId: 'SYNTHETIC-FUNDING720', segmentSize: 2, stage: 'FUNDING' };
+  const fundingStore = memoryContinuationStore(fundingBinding, saved);
+  const loadSigner = async () => {
+    saved.loads++; await saved.onLoad?.();
+    return async unsigned => {
+      saved.signs++; await saved.onSign?.();
+      const { from, ...request } = unsigned; return wallets[roleOf(from)].signTransaction(request);
+    };
+  };
+  const baseOptions = { ...input, helperSha, rpc, clock: () => saved.now, loadSigner, confirmationOptions: { pollMs: 1, timeoutMs: 20 } };
+  const baseAuthority = () => ({ caseId: profile.caseId, profileSha256: input.approvedProfileSha256,
+    accountsSha256: input.approvedAccountsSha256, deploymentSource: SOURCE, helperSha, owner: profile.owner,
+    createdAt: new Date(saved.now).toISOString(), expiresAt: new Date(saved.now + 720000).toISOString(), maxAgeSeconds: 720,
+    feeCapWei: profile.policy.feeCapWei, fundingOutflowCapWei: profile.fundingOutflowCapWei, totalBudgetWei: profile.totalBudgetWei,
+    anchor, custodyExclusiveUse: 'CONFIRMED_BY_OWNER', backup: 'CONFIRMED_BY_OWNER' });
+  const approve = (options, authority) => {
+    const authorityBytes = Buffer.concat([encode(authority), Buffer.from('\n ')]);
+    return { ...options, authorityBytes, approvedAuthoritySha256: sha256(authorityBytes) };
+  };
+  const fundingOptions = { ...baseOptions, campaignId: fundingBinding.campaignId, segmentSize: 2, store: fundingStore.store };
+  const fundingGrants = [];
+  for (const fromPrefix of [0, 2, 4]) {
+    const proof = await reconcileFundingCampaign(fundingOptions);
+    assert.equal(proof.status, 'PREFIX_K2_REVIEWABLE', proof.errorCode); assert.equal(proof.confirmedPrefix, fromPrefix);
+    const authority = { ...baseAuthority(), format: `dao-budget-sc10-funding-segment-authority-v${fundingVersion}`,
+      stage: 'FUNDING', campaignId: fundingBinding.campaignId, segmentSize: 2, sessionId: `funding-${fromPrefix}`,
+      fromPrefix, toPrefix: fromPrefix + 2, historySha256: proof.historySha256, prefixProofSha256: proof.prefixProofSha256,
+      deadlineAdmission: { format: 'dao-budget-sc10-deadline-admission-v1', beforeClaimMs: 300000,
+        beforePrivateMs: 240000, beforeSignMs: 120000, beforeDispatchMs: 30000 },
+      remainingPathBudget: selectedFundingBudget(fromPrefix, fromPrefix + 2) };
+    if (fundingVersion === 6) authority.sharedDeadline = { format: SHARED_DEADLINE_FORMAT, expiresAt: authority.expiresAt };
+    const grant = approve(fundingOptions, authority); fundingGrants.push(grant);
+    const result = await (fundingVersion === 6 ? executeFundingSharedDeadlineSegment : executeFundingSegment)(grant);
+    assert.equal(result.authorityRaw, grant.authorityBytes.toString()); assert.equal(result.confirmedPrefix, fromPrefix + 2);
+  }
+  const fundingProof = await reconcileFundingCampaign(fundingOptions);
+  assert.equal(fundingProof.status, 'COMPLETE_K2', fundingProof.errorCode);
+  const fundingJournalBytes = encode(fundingProof.fundingEvidence);
+  assert.deepEqual(copyFundingCampaignEvidenceBytes(fundingJournalBytes), fundingJournalBytes);
+  for (const [index, entry] of fundingProof.fundingEvidence.history.entries()) {
+    const journal = JSON.parse(entry.journalRaw);
+    assert.equal(journal.authorityRaw, fundingGrants[index].authorityBytes.toString());
+    assert.equal(journal.profileSha256, input.approvedProfileSha256);
+    assert.equal(JSON.parse(journal.authorityRaw).maxAgeSeconds, 720);
+  }
+  saved.now += 720001; // Expired complete funding is factual evidence, never a bootstrap grant.
+  const fundingJournalSha256 = sha256(fundingJournalBytes);
+  const bootstrapBinding = { ...binding, campaignId: 'SYNTHETIC-BOOTSTRAP720', fundingJournalSha256, stage: 'BOOTSTRAP' };
+  const bootstrapStore = memoryContinuationStore(bootstrapBinding, saved);
+  const options = { ...baseOptions, campaignId: bootstrapBinding.campaignId, fundingJournalBytes,
+    approvedFundingJournalSha256: fundingJournalSha256, store: bootstrapStore.store,
+    bootstrapAudit: async ({ journal, confirmedPrefix }) => {
+      assert.equal(journal.records.length, confirmedPrefix); assert.equal(confirmedPrefix, prefix);
+      return { synthetic: true, confirmedPrefix };
+    } };
+  async function grant() {
+    const proof = await reconcileBootstrapCampaign(options);
+    assert.equal(proof.status, 'PREFIX_K2_REVIEWABLE', proof.errorCode);
+    return approve(options, { ...baseAuthority(), format: 'dao-budget-sc10-bootstrap-segment-authority-v3',
+      stage: 'BOOTSTRAP', campaignId: bootstrapBinding.campaignId, sessionId: `bootstrap-${proof.confirmedPrefix}`,
+      sixSignerTrust: 'CONFIRMED_BY_OWNER', fundingJournalSha256, fromPrefix: proof.confirmedPrefix,
+      toPrefix: [5, 10, 15, 17].find(end => end > proof.confirmedPrefix), historySha256: proof.historySha256,
+      prefixProofSha256: proof.prefixProofSha256 });
+  }
+  return { options, profile, input, saved, grant, approve, entries: bootstrapStore.entries, state: bootstrapStore.state };
+}
+
+for (const fundingVersion of [5, 6]) test(`bootstrap720 funding-v${fundingVersion} actual engines retain one profile through all boundaries and manifest export`, async t => {
+  const c = await bootstrap720Campaign(fundingVersion), profileBefore = Buffer.from(c.input.profileBytes);
+  const fundingBefore = Buffer.from(c.options.fundingJournalBytes), rawAuthorities = [];
+  const first = await c.grant(), firstAuthority = JSON.parse(first.authorityBytes);
+  const baseline = { loads: c.saved.loads, signs: c.saved.signs, sends: c.saved.sends };
+  const failures = [
+    [{ ...firstAuthority, format: 'dao-budget-sc10-bootstrap-segment-authority-v2', maxAgeSeconds: 480,
+      expiresAt: new Date(c.saved.now + 480000).toISOString() }, 'AUTHORITY_BINDING_MISMATCH'],
+    [{ ...firstAuthority, maxAgeSeconds: 480 }, 'INVALID_AUTHORITY_TIME'],
+    [{ ...firstAuthority, expiresAt: new Date(c.saved.now + 720001).toISOString() }, 'INVALID_AUTHORITY_TIME'],
+    [{ ...firstAuthority, feeCapWei: '1' }, 'AUTHORITY_BINDING_MISMATCH'],
+    [{ ...firstAuthority, profileSha256: '0'.repeat(64) }, 'AUTHORITY_BINDING_MISMATCH'],
+    [{ ...firstAuthority, fundingJournalSha256: '0'.repeat(64) }, 'AUTHORITY_BINDING_MISMATCH'],
+    [{ ...firstAuthority, sharedDeadline: { format: SHARED_DEADLINE_FORMAT, expiresAt: firstAuthority.expiresAt } }, 'INVALID_SEGMENT_AUTHORITY_SCHEMA'],
+    [{ ...firstAuthority, deadlineAdmission: { beforeSignMs: 120000 } }, 'INVALID_SEGMENT_AUTHORITY_SCHEMA']
+  ];
+  for (const [authority, code] of failures) await assert.rejects(executeBootstrapSegment(c.approve(c.options, authority)), { code });
+  await assert.rejects(executeBootstrapSegment({ ...first, authorityBytes: Buffer.concat([first.authorityBytes, Buffer.from(' ')]) }),
+    { code: 'AUTHORITY_SHA_MISMATCH' });
+  const historical = structuredClone(c.profile); historical.format = PROFILE_TTL480; historical.policy.ttlSeconds = 480;
+  const profileBytes = encode(historical), digest = sha256(profileBytes);
+  await assert.rejects(executeBootstrapSegment(c.approve({ ...c.options, profileBytes, approvedProfileSha256: digest },
+    { ...firstAuthority, profileSha256: digest })), { code: 'AUTHORITY_BINDING_MISMATCH' });
+  for (const delta of [-1, 720000, 720001]) {
+    c.saved.now = Date.parse(firstAuthority.createdAt) + delta;
+    await assert.rejects(executeBootstrapSegment(first), { code: 'AUTHORITY_EXPIRED_OR_FUTURE' });
+  }
+  c.saved.now = Date.parse(firstAuthority.createdAt);
+  assert.equal(c.state.claims, 0);
+  for (const key of Object.keys(baseline)) assert.equal(c.saved[key], baseline[key]);
+  for (const end of [5, 10, 15, 17]) {
+    const grant = await c.grant(), authority = JSON.parse(grant.authorityBytes);
+    assert.equal(authority.fromPrefix, rawAuthorities.length ? [5, 10, 15][rawAuthorities.length - 1] : 0);
+    assert.equal(authority.toPrefix, end); assert.equal(authority.profileSha256, c.input.approvedProfileSha256);
+    c.saved.now += 480001; // Actually use the longer bootstrap lifetime, not a relabeled TTL480 grant.
+    c.saved.onRpc = (method, params, prefix) => {
+      if (method === 'eth_getTransactionReceipt' && prefix === end) c.saved.now = Date.parse(authority.expiresAt) + 1;
+    };
+    const result = await executeBootstrapSegment(grant);
+    c.saved.onRpc = undefined;
+    assert.equal(result.confirmedPrefix, end); assert.equal(result.authorityRaw, grant.authorityBytes.toString());
+    assert.equal(result.authoritySha256, grant.approvedAuthoritySha256); rawAuthorities.push(result.authorityRaw);
+    const proof = await reconcileBootstrapCampaign(c.options);
+    assert.equal(proof.status, end === 17 ? 'COMPLETE_K2' : 'PREFIX_K2_REVIEWABLE', proof.errorCode);
+    assert.equal(proof.confirmedPrefix, end); assert.equal(proof.canSign || proof.canSend || proof.canResume, false);
+  }
+  const before = c.entries.map(entry => Buffer.from(entry.journalBytes)), parent = await directory(t), output = join(parent, 'bootstrap720');
+  const summary = await exportBootstrapManifest({ ...c.options, root, approvedHistorySha256: historyHash(c.entries), output });
+  assert.equal(summary.status, 'EXPORTED_DEPLOYED_K2');
+  const manifest = JSON.parse(await readFile(join(output, 'manifest.json')));
+  assert.equal(manifest.sourceCommit, SOURCE); assert.equal(manifest.exportProvenance.profileSha256, c.input.approvedProfileSha256);
+  for (const key of keys) assert.deepEqual(JSON.parse(await readFile(join(output, `abi/${key}.json`))), artifacts[key].abi);
+  assert.deepEqual(c.input.profileBytes, profileBefore); assert.deepEqual(c.options.fundingJournalBytes, fundingBefore);
+  assert.deepEqual(c.entries.map(entry => Buffer.from(entry.journalBytes)), before);
+  assert.equal(c.saved.signs, 23); assert.equal(c.saved.sends, 23); assert.equal(c.state.claims, 4);
+  for (const [index, entry] of c.entries.entries()) {
+    const journal = JSON.parse(entry.journalBytes), authority = JSON.parse(journal.authorityRaw);
+    assert.equal(journal.authorityRaw, rawAuthorities[index]); assert.equal(authority.maxAgeSeconds, 720);
+    assert.equal(authority.format, 'dao-budget-sc10-bootstrap-segment-authority-v3');
+    assert.equal(sha256(journal.authorityRaw), journal.authoritySha256);
+  }
+  // Repaired outer hashes must not launder an invalid original authority.
+  const retained = structuredClone(c.entries.at(-1)), entry = c.entries.at(-1);
+  for (const defect of ['lifetime', 'policy', 'raw-hash']) {
+    Object.assign(entry, structuredClone(retained));
+    const journal = JSON.parse(Buffer.from(entry.journalBytes)), authority = JSON.parse(journal.authorityRaw);
+    if (defect === 'lifetime') authority.maxAgeSeconds = 480;
+    if (defect === 'policy') authority.feeCapWei = '1';
+    journal.authorityRaw = defect === 'raw-hash' ? journal.authorityRaw + ' ' : encode(authority).toString();
+    if (defect !== 'raw-hash') journal.authoritySha256 = sha256(journal.authorityRaw);
+    entry.claim.authoritySha256 = journal.authoritySha256; entry.claimSha256 = sha256(JSON.stringify(entry.claim) + '\n');
+    journal.claimSha256 = entry.claimSha256; entry.journalBytes = encode(journal); entry.journalSha256 = sha256(entry.journalBytes);
+    Object.assign(entry.seal, { claimSha256: entry.claimSha256, journalSha256: entry.journalSha256 });
+    const proof = await reconcileBootstrapCampaign(c.options);
+    assert.equal(proof.status, 'BLOCKED');
+    assert.equal(proof.errorCode, { lifetime: 'INVALID_AUTHORITY_TIME', policy: 'AUTHORITY_BINDING_MISMATCH', 'raw-hash': 'AUTHORITY_SHA_MISMATCH' }[defect]);
+    assert.equal(proof.canSign || proof.canSend || proof.canResume, false);
+  }
+  Object.assign(entry, retained);
+});
+
+test('bootstrap720 monotonic rollback after private entry retains failure and never signs or sends a bootstrap transaction', async () => {
+  const c = await bootstrap720Campaign(6), grant = await c.grant();
+  c.saved.onLoad = () => { c.saved.now--; };
+  await assert.rejects(executeBootstrapSegment(grant), { code: 'AUTHORITY_CLOCK_ROLLBACK' });
+  assert.equal(c.saved.signs, 6); assert.equal(c.saved.sends, 6);
+  assert.equal(c.state.claims, 1); assert.equal(JSON.parse(c.entries[0].journalBytes).status, 'FAIL_STOP');
+  assert.equal((await reconcileBootstrapCampaign(c.options)).confirmedPrefix, 0);
 });

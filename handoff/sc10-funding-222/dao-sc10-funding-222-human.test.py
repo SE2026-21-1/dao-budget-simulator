@@ -29,6 +29,7 @@ def iso(seconds):
 
 class FakeDependencies:
     node = '/FAKE/never-executed-node'
+    execution_command = 'execute-segment'
 
     def __init__(self, root):
         self.root = root
@@ -136,7 +137,7 @@ class FakeDependencies:
 
     def execute(self, command, expires, log_path, minimum_private, minimum_execute):
         self.events.append('execute')
-        assert command[:3] == [self.node, c.CLI, 'execute-segment']
+        assert command[:3] == [self.node, c.CLI, self.execution_command]
         assert command[3:19] == self.setup['commonArgs']
         assert command[19:] == ['--authority', self.packet['authorityPath'], '--approve-authority-sha256',
                                self.packet['authoritySha256'], '--signer-config', '/PRIVATE/KNOWN-FAKE/config.json']

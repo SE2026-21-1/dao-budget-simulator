@@ -7,16 +7,18 @@ import {randomUUID,createHash} from 'node:crypto';
 import {performance} from 'node:perf_hooks';
 import {authorityLifetimeSeconds,profileLifetimeSeconds,PROFILE_TTL480,PROFILE_TTL720,TARGET_AUTHORITY_TTL_SECONDS} from '../../scripts/sc10_authority_policy.mjs';
 import {selectedFundingBudget,validateFundingBudget} from '../../scripts/sc10_funding_budget.mjs';
+import {SHARED_DEADLINE_FORMAT,SHARED_DEADLINE_AUTHORITY_FORMAT} from '../../scripts/sc10_execution_deadline.mjs';
 // Only the guarded public entrypoint constructs this factory in production.
 // Tests inject owned public fixtures and known-fake transports, never production overrides.
 export function createPublicHelper({installation,cli,engine,createRpc,ENDPOINT,quantity,uint,parsePublicJson,checkSetup}){
 const ROOT=installation.root;
 const PUBLIC=installation.publicRoot;
-const ttl720=installation.format==='sc10-funding-222-approved-installation-v4';
+const sharedDeadline=installation.format==='sc10-funding-222-approved-installation-v5';
+const ttl720=sharedDeadline||installation.format==='sc10-funding-222-approved-installation-v4';
 const targetTtl=ttl720?720:TARGET_AUTHORITY_TTL_SECONDS;
 const targetProfile=ttl720?PROFILE_TTL720:PROFILE_TTL480;
-const targetAuthority=ttl720?'dao-budget-sc10-funding-segment-authority-v5':'dao-budget-sc10-funding-segment-authority-v4';
-const policyPath=ttl720?'dao-sc10-funding-222-ttl720-timing-policy.json':'dao-sc10-funding-222-timing-policy.json';
+const targetAuthority=sharedDeadline?SHARED_DEADLINE_AUTHORITY_FORMAT:ttl720?'dao-budget-sc10-funding-segment-authority-v5':'dao-budget-sc10-funding-segment-authority-v4';
+const policyPath=sharedDeadline?'dao-sc10-funding-222-ttl720-v6-timing-policy.json':ttl720?'dao-sc10-funding-222-ttl720-timing-policy.json':'dao-sc10-funding-222-timing-policy.json';
 const OLD=PUBLIC+'/operational-decisions-20261205T174920Z';
 const SETUP=PUBLIC+'/funding-222-public-setup-20261206';
 const HEAD=installation.helperSha;
@@ -41,6 +43,7 @@ async function check(){
  const {input,context}=await cli.common(args);
  const timingPolicy=parsePublicJson(await cli.readPublic(ROOT+'/handoff/sc10-funding-222/'+policyPath));
  fundingTiming(timingPolicy);
+ assert.equal(timingPolicy.format,sharedDeadline?'sc10-funding-222-timing-policy-v6':ttl720?'sc10-funding-222-timing-policy-v5':'sc10-funding-222-timing-policy-v4');
  for(const [key,value]of Object.entries({caseId:context.profile.caseId,campaignId:CAMPAIGN,profileSha256:PROFILE,accountsSha256:MAP,basisSha256:BASIS,deploymentSource:context.profile.deploymentSource}))assert.equal(timingPolicy[key],value);
  requireTargetProfile(context.profile);
  assert.equal(context.profileSha256,PROFILE); assert.equal(context.accountsSha256,MAP);
@@ -68,6 +71,7 @@ function buildAuthority(profile,bindings,proof,anchor,now=Date.now(),deadlineAdm
  const a=authorityFields(profile,bindings,proof,anchor,now,targetAuthority,targetTtl,'human-'+randomUUID());
  a.deadlineAdmission=structuredClone(deadlineAdmission);
  a.remainingPathBudget=selectedFundingBudget(a.fromPrefix,a.toPrefix);
+ if(sharedDeadline)a.sharedDeadline={format:SHARED_DEADLINE_FORMAT,expiresAt:a.expiresAt};
  return a;
 }
 function validateDeadline(value){
@@ -77,18 +81,24 @@ function validateDeadline(value){
  assert(fields.every((field,index)=>Number.isSafeInteger(value[field])&&value[field]>0&&value[field]<=300000&&(!index||value[field]<=value[fields[index-1]])));
 }
 function validateAuthority(a,profile,bindings,proof,minimum=0,now=Date.now()){
- assert(['dao-budget-sc10-funding-segment-authority-v1','dao-budget-sc10-funding-segment-authority-v2','dao-budget-sc10-funding-segment-authority-v3','dao-budget-sc10-funding-segment-authority-v4','dao-budget-sc10-funding-segment-authority-v5'].includes(a.format));
+ if(sharedDeadline)assert.equal(a.format,SHARED_DEADLINE_AUTHORITY_FORMAT);
+ else assert.notEqual(a.format,SHARED_DEADLINE_AUTHORITY_FORMAT);
+ assert(['dao-budget-sc10-funding-segment-authority-v1','dao-budget-sc10-funding-segment-authority-v2','dao-budget-sc10-funding-segment-authority-v3','dao-budget-sc10-funding-segment-authority-v4','dao-budget-sc10-funding-segment-authority-v5',SHARED_DEADLINE_AUTHORITY_FORMAT].includes(a.format));
  const ttl=authorityLifetimeSeconds(a.format);
  assert.equal(profileLifetimeSeconds(profile.format),ttl);assert.equal(profile.policy.ttlSeconds,ttl);
  assert.equal(typeof a.createdAt,'string');assert.equal(typeof a.expiresAt,'string');
  assert.match(a.sessionId,/^[A-Za-z0-9_-]{1,128}$/);
  const expected=authorityFields(profile,bindings,proof,a.anchor,Date.parse(a.createdAt),a.format,ttl,a.sessionId);
- if(['dao-budget-sc10-funding-segment-authority-v2','dao-budget-sc10-funding-segment-authority-v4','dao-budget-sc10-funding-segment-authority-v5'].includes(a.format)||(a.format==='dao-budget-sc10-funding-segment-authority-v3'&&Object.hasOwn(a,'deadlineAdmission'))){
+ if(sharedDeadline||['dao-budget-sc10-funding-segment-authority-v2','dao-budget-sc10-funding-segment-authority-v4','dao-budget-sc10-funding-segment-authority-v5'].includes(a.format)||(a.format==='dao-budget-sc10-funding-segment-authority-v3'&&Object.hasOwn(a,'deadlineAdmission'))){
   validateDeadline(a.deadlineAdmission);expected.deadlineAdmission=a.deadlineAdmission;
  }
- if(['dao-budget-sc10-funding-segment-authority-v4','dao-budget-sc10-funding-segment-authority-v5'].includes(a.format)){
+ if(sharedDeadline||['dao-budget-sc10-funding-segment-authority-v4','dao-budget-sc10-funding-segment-authority-v5'].includes(a.format)){
   validateFundingBudget(a.remainingPathBudget,a.fromPrefix,a.toPrefix);
   expected.remainingPathBudget=a.remainingPathBudget;
+ }
+ if(sharedDeadline){
+  assert.deepEqual(a.deadlineAdmission,FUNDING_DEADLINE_ADMISSION);
+  expected.sharedDeadline={format:SHARED_DEADLINE_FORMAT,expiresAt:expected.expiresAt};
  }
  assert.deepEqual(a,expected);assert(/^\d+$/.test(a.anchor.number));assert.match(a.anchor.hash,/^0x[0-9a-fA-F]{64}$/);
  const remaining=(Date.parse(a.expiresAt)-now)/1000;assert(Number.isFinite(minimum)&&minimum>=0&&minimum<ttl);assert(Number.isFinite(now)&&now>=Date.parse(a.createdAt)&&remaining>minimum);return remaining;
@@ -135,7 +145,7 @@ async function main(argv){
  const bytes=await cli.readPublic(path);const a=parsePublicJson(bytes);const retained=parsePublicJson(await cli.readPublic(join(resolve(path,'..'),'packet.json')));assert.equal(retained.authoritySha256,sha(bytes));assert.equal(retained.authorityPath,path);assert.deepEqual(retained.authority,a);
  assert.equal(retained.proofSha256,sha(proofBytes));assert.deepEqual(retained.bindings,result.bindings);
  checkAuthorityTiming(a,result.timingPolicy);
- const remaining=validateAuthority(a,context.profile,result.bindings,proof,Number(flags['--minimum-seconds']));return packet(a,path,sha(bytes),proofBytes,result,remaining,{status:'OFFLINE_ONLY_NOT_FRESH_PUBLIC_STATE',executionGate:'Reviewed executeFundingSegment must revalidate history/public proof and post-persistence gates before private input'});
+ const remaining=validateAuthority(a,context.profile,result.bindings,proof,Number(flags['--minimum-seconds']));return packet(a,path,sha(bytes),proofBytes,result,remaining,{status:'OFFLINE_ONLY_NOT_FRESH_PUBLIC_STATE',executionGate:sharedDeadline?'Reviewed executeFundingSharedDeadlineSegment must revalidate retained history/public proof and physical durability under the same original shared deadline':'Reviewed executeFundingSegment must revalidate history/public proof and post-persistence gates before private input'});
 }
 async function measure(input,context,result){
  const log=[],rpc=readonlyTransport(log),samples=[];

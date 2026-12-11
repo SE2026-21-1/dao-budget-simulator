@@ -1,0 +1,19 @@
+✔ missing-address source fails original exporter; normalized copy derives all9 and original exporter/validator accept it (8385.000079ms)
+✔ wrong bootstrap or demo password creates no destination and never reveals exceptions/secrets (1805.069114ms)
+✔ wrong expected address, swapped roles, missing/extra role, duplicate address and wrong binding fail closed (9371.313268ms)
+✔ existing wrong address or metadata matching expected but encrypted key different is refused (2246.241494ms)
+✔ correct existing address retains entire bytes; uppercase Crypto container remains compatible (5860.132888ms)
+✔ all9 crypto/KDF bounds are checked before any unlock; unsafe KDF cannot hide behind wrong password (10691.268657ms)
+✔ source role set, binding and existing export outputs must be reconciled, never copied over (2983.289034ms)
+✔ unsafe file/directory modes, symlinks, hardlinks, FIFO and Git paths are refused (5338.80872ms)
+✔ same/nested paths and any existing destination including symlink are refused without modifying them (2553.500179ms)
+✔ FD3/4 must be anonymous pipes, not files; invalid options and descriptors are refused (1473.945436ms)
+✔ write failure after verification retains partial destination and unchanged source; retry refuses it (2433.402031ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53905.343874

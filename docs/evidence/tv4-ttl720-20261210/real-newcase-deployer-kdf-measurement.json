@@ -1,0 +1,37 @@
+{
+  "format": "sc10-real-newcase-deployer-kdf-measurement-v1",
+  "observedAtUtc": "2026-12-11T05:16:16.882588+00:00",
+  "scope": "ONE_FRESH_EXACT_F3C80_NEWCASE_UNLOCK_ONLY_GRANT_CONSUMED",
+  "result": {
+    "format": "sc10-deployer-unlock-only-v2",
+    "status": "UNLOCK_ONLY_PASS_NOT_AUTHORITY",
+    "loaderWallMs": 5492.3769649999995,
+    "kdfWallMs": 190.0208219999995,
+    "decrypts": 1,
+    "signCalls": 0,
+    "rpcCalls": 0,
+    "capabilityDiscarded": true,
+    "prepasswordValidated": true,
+    "loaderSha256": "60427f2262f4495997494b27a61d2bb5489ed7d337524e69494e7ed08cbcb402",
+    "staticSelectionSavingSSeconds": 6.5728139790007845,
+    "hiddenPromptMs": [
+      5277.102457999717
+    ],
+    "operatorReadyWaitBeforeChildSeconds": 14.389539656000125,
+    "loaderWallIncludesHumanPasswordWait": true,
+    "notAuthorityOrTimingBound": true,
+    "caseId": "sc10-new-20261205t083534z",
+    "accountsSha256": "9a4fa2624c20d2ff8213428e59a93020dd3ef26e2a1bfb87ace3401d2f2f24ac",
+    "expectedDeployer": "0xf5a9b7d880FF265F074377225e2Ba3457D599a63",
+    "helperSha": "f3c80b0ec617ae4829b9f000a80a3f3933c28fd0"
+  },
+  "realWalletDecryption": true,
+  "measurementNotHardBound": true,
+  "otherWalletsOpened": 0,
+  "retries": 0,
+  "exactWorkerProcessesLiveAfterAttempt": [],
+  "loaderOverheadExcludingMeasuredPromptAndKdfMs": 25.25368500028253,
+  "productionAuthorityCreated": false,
+  "productionActivation": false,
+  "signBroadcastFundingDeployAuthorized": false
+}

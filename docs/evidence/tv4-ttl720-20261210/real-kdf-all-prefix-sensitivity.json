@@ -1,0 +1,108 @@
+{
+  "format": "sc10-real-kdf-all-prefix-sensitivity-v1",
+  "policyStatus": "UNCHANGED_CANDIDATE720_NOT_ACTIVATED",
+  "codeSha": "f3c80b0ec617ae4829b9f000a80a3f3933c28fd0",
+  "realLoaderObservedMs": 5492.3769649999995,
+  "baselineLoaderAllowanceMsPreserved": 20000,
+  "staticSelectionObservedSeconds": 6.5728139790007845,
+  "selectionNotCreditedAgainstAggregateHuman": true,
+  "readinessBeforeDiagnosticChildSeconds": 14.389539656000125,
+  "baselineHumanScenarioMsUnchanged": 30000,
+  "postgrantComponentSensitivitySeconds": [
+    7.872,
+    13.057
+  ],
+  "postgrantComponentNotCompositeBound": true,
+  "omittedPostGrantNonoverlapCosts": null,
+  "ownerSafetyMarginMs": null,
+  "UStatus": "NOT_FULLY_MEASURED_OR_APPROVED",
+  "observedLoaderRowsAreSensitivityNotAllowanceReduction": true,
+  "rows": [
+    {
+      "fromPrefix": 0,
+      "toPrefix": 2,
+      "baselineMeanRequiredSeconds": 430.0,
+      "baselineP95RequiredSeconds": 485.54649306,
+      "observedLoaderP95SensitivityRequiredSeconds": 471.038870025,
+      "preservedBaselineP95SlackSeconds": {
+        "480": -5.546493060000008,
+        "600": 114.45350694,
+        "720": 234.45350693999998,
+        "900": 414.45350694
+      },
+      "qualifiedSlack": null
+    },
+    {
+      "fromPrefix": 1,
+      "toPrefix": 2,
+      "baselineMeanRequiredSeconds": 430.0,
+      "baselineP95RequiredSeconds": 430.0,
+      "observedLoaderP95SensitivityRequiredSeconds": 430.0,
+      "preservedBaselineP95SlackSeconds": {
+        "480": 50.0,
+        "600": 170.0,
+        "720": 290.0,
+        "900": 470.0
+      },
+      "qualifiedSlack": null
+    },
+    {
+      "fromPrefix": 2,
+      "toPrefix": 4,
+      "baselineMeanRequiredSeconds": 467.6658610640697,
+      "baselineP95RequiredSeconds": 545.2498881739999,
+      "observedLoaderP95SensitivityRequiredSeconds": 530.742265139,
+      "preservedBaselineP95SlackSeconds": {
+        "480": -65.24988817399996,
+        "600": 54.75011182600004,
+        "720": 174.75011182600002,
+        "900": 354.750111826
+      },
+      "qualifiedSlack": null
+    },
+    {
+      "fromPrefix": 3,
+      "toPrefix": 4,
+      "baselineMeanRequiredSeconds": 430.0,
+      "baselineP95RequiredSeconds": 445.731035314,
+      "observedLoaderP95SensitivityRequiredSeconds": 445.731035314,
+      "preservedBaselineP95SlackSeconds": {
+        "480": 34.26896468600002,
+        "600": 154.26896468600003,
+        "720": 274.268964686,
+        "900": 454.268964686
+      },
+      "qualifiedSlack": null
+    },
+    {
+      "fromPrefix": 4,
+      "toPrefix": 6,
+      "baselineMeanRequiredSeconds": 513.6491625240698,
+      "baselineP95RequiredSeconds": 610.6574293180001,
+      "observedLoaderP95SensitivityRequiredSeconds": 596.1498062830001,
+      "preservedBaselineP95SlackSeconds": {
+        "480": -130.65742931800008,
+        "600": -10.657429318000096,
+        "720": 109.3425706819999,
+        "900": 289.3425706819999
+      },
+      "qualifiedSlack": null
+    },
+    {
+      "fromPrefix": 5,
+      "toPrefix": 6,
+      "baselineMeanRequiredSeconds": 435.1543969532558,
+      "baselineP95RequiredSeconds": 471.970107052,
+      "observedLoaderP95SensitivityRequiredSeconds": 471.970107052,
+      "preservedBaselineP95SlackSeconds": {
+        "480": 8.029892947999993,
+        "600": 128.029892948,
+        "720": 248.029892948,
+        "900": 428.029892948
+      },
+      "qualifiedSlack": null
+    }
+  ],
+  "operationalDisposition": "TIMING_NO_GO_CONTINUITY_UNKNOWN_POLICY_REVIEW_ACTIVE_INSTALLATION_ABSENT",
+  "traceSource": "docs/evidence/tv4-architecture-20261210/timing-candidates.json; exact compareTiming source unchanged"
+}

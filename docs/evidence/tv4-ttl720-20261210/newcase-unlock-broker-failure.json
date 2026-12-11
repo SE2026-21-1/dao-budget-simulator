@@ -1,0 +1,17 @@
+{
+  "format": "sc10-consumed-newcase-unlock-failure-v1",
+  "helperSha": "60bb8284a6b0fcf84b2360e8c1a80c222fa9dc06",
+  "failure": {
+    "status": "SCOPED_TIMING_FAIL_STOP_NO_RETRY_NO_SECRET_OUTPUT",
+    "stage": "unlock_only_child",
+    "errorClass": "Halt"
+  },
+  "scope": "ONE_NEWCASE_UNLOCK_ONLY_AUTHORIZATION_CONSUMED",
+  "retries": 0,
+  "cause": "UNCLASSIFIED_PARENT_HALT_NO_RETAINED_REASON",
+  "passwordOrKdfNotEstablished": true,
+  "newSourceSha": "2be01f6b4bb7b3247c40becbe4dbcde1a09c80f8",
+  "syntheticWorkerMethodsPass": 14,
+  "identityRehearsalMethodsPass": 7,
+  "newRealUnlockAuthorized": false
+}

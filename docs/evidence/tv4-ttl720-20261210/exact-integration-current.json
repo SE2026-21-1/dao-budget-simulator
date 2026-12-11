@@ -1,0 +1,888 @@
+{
+  "schema": "sc10-exact-integration-public-audit-v1",
+  "preMergeObservedAt": "2026-12-11T05:30:51Z",
+  "scope": "Public GitHub read-only integration/review audit; no code review of unchanged accepted scopes, tests, builds, wallet access, GitHub writes, merge, retarget, self-approval or thread resolution.",
+  "postMergeCurrent": {
+    "observedAt": "2026-12-11T05:36:57Z",
+    "authoritativeCurrentState": true,
+    "supersedes": "preMergePullRequests and preMergeIntegrationDisposition below retain the original audit snapshot, not current eligibility.",
+    "pr88": {
+      "state": "MERGED",
+      "mergedAt": "2026-12-11T05:35:34Z",
+      "reviewedHead": "dd9fd14a23515a66446b67d84e70f1c97cc98b32",
+      "existingBase": "feat/sc10-funding-continuation-20261206",
+      "mergeCommit": "b052797190524e1ca864fe3e18cce695a5438766",
+      "parents": [
+        "58c179d369c1981b042305ba4b2742408510586f",
+        "dd9fd14a23515a66446b67d84e70f1c97cc98b32"
+      ],
+      "tree": "f6f256dea02e23cc1426ff564b988034b0e132d5",
+      "mutationAttribution": "Merge performed by parent Main, not this read-only auditor."
+    },
+    "pr87": {
+      "state": "OPEN",
+      "draft": true,
+      "head": "b052797190524e1ca864fe3e18cce695a5438766",
+      "base": "feat/sc10-bootstrap-continuation-20261205",
+      "baseHead": "1f504d613c30d3f20fe96364a74251538328354e",
+      "aggregateReviewDecision": "APPROVED",
+      "mergeStateStatus": "UNSTABLE",
+      "mergeable": "MERGEABLE",
+      "latestReviews": [
+        {
+          "reviewer": "nvdungmim",
+          "state": "APPROVED",
+          "reviewedHead": "58c179d369c1981b042305ba4b2742408510586f",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/87#pullrequestreview-6209353282",
+          "exactCurrentHead": false
+        },
+        {
+          "reviewer": "daongocuong",
+          "state": "APPROVED",
+          "reviewedHead": "58c179d369c1981b042305ba4b2742408510586f",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/87#pullrequestreview-6209602900",
+          "exactCurrentHead": false
+        }
+      ],
+      "exactTV1TV2Gate": false,
+      "unresolvedThreads": 0,
+      "currentHeadCi": {
+        "state": "PENDING",
+        "checkCounts": {
+          "IN_PROGRESS": 14,
+          "SUCCESS": 2
+        },
+        "runs": [
+          48721837683,
+          48721837743,
+          48721833630,
+          48721837697,
+          48721837681,
+          48721837688,
+          48721837684
+        ],
+        "qualification": "In flight at this observation. Parent Main owns the existing actual-merge watcher; no duplicate watcher or result claim here."
+      },
+      "requiredDisposition": "No transfer of PR87 approvals from 58c179 to b052797. Request only exact merge-head integration/continuity disposition using retained PR87 58c179 and PR88 dd9 exact approvals; do not reopen accepted implementations. Draft and pending actual-head CI remain separate."
+    },
+    "pr95": {
+      "state": "OPEN",
+      "draft": false,
+      "head": "f3c80b0ec617ae4829b9f000a80a3f3933c28fd0",
+      "base": "feat/sc10-funding-latency-20261206",
+      "baseHead": "dd9fd14a23515a66446b67d84e70f1c97cc98b32",
+      "automaticRetargetObserved": false,
+      "aggregateReviewDecision": "APPROVED",
+      "mergeStateStatus": "CLEAN",
+      "latestApprovals": [
+        {
+          "reviewer": "nvdungmim",
+          "reviewedHead": "60bb8284a6b0fcf84b2360e8c1a80c222fa9dc06",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/95#pullrequestreview-6282741159",
+          "exactCurrentHead": false
+        },
+        {
+          "reviewer": "daongocuong",
+          "reviewedHead": "60bb8284a6b0fcf84b2360e8c1a80c222fa9dc06",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/95#pullrequestreview-6291334533",
+          "exactCurrentHead": false
+        }
+      ],
+      "exactTV1TV2Gate": false,
+      "unresolvedThreads": 0,
+      "ciForCurrentPublicHead": "SUCCESS; remains associated with unchanged f3c80 on existing dd9 base, not future analyzer edits or b052 integration.",
+      "requiredDisposition": "PR95 still targets original retained PR88 head branch dd9, not PR87 b052. No automatic GitHub retarget occurred. Current f3 diagnostic delta lacks exact approvals; a subsequent analyzer commit needs its own exact-SHA CI and delta review, without transferring f3/60bb results."
+    },
+    "dev": {
+      "head": "64477556074863d5122dfe76452fbc1b6ba17849",
+      "unchanged": true,
+      "noStackIntegration": true
+    },
+    "currentRoute": "PR88 integration into existing PR87 is complete. No further audited OPEN PR is presently exact-gate/non-Draft-cleared: PR87 b052 now lacks exact-head approvals and is Draft; PR95 f3 lacks exact approvals and retains original dd9 base. Keep existing bases; do not silently retarget or fold unreviewed ancestry into Dev. Parent analyzer changes are not public-head evidence until committed/pushed and read back.",
+    "operationalBoundary": "TIMING_NO_GO, LIVE_EXECUTION_NOT_VERIFIED, continuity UNKNOWN/HOLD/prefix null and separate policy/activation/spending gates remain unchanged."
+  },
+  "policy": {
+    "branchProtectionRules": [],
+    "branchProtectionPaginationComplete": true,
+    "repositoryAndInheritedRulesets": [],
+    "bases": [
+      {
+        "name": "Dev",
+        "sha": "64477556074863d5122dfe76452fbc1b6ba17849",
+        "protected": false,
+        "protection": {
+          "enabled": false,
+          "required_status_checks": {
+            "enforcement_level": "off",
+            "contexts": [],
+            "checks": []
+          }
+        },
+        "effectiveRules": []
+      },
+      {
+        "name": "feat/sc10-native-funding-review-20261204",
+        "sha": "732d335f1a5b0eb8bd0fffb482dd8ce8f28d67db",
+        "protected": false,
+        "protection": {
+          "enabled": false,
+          "required_status_checks": {
+            "enforcement_level": "off",
+            "contexts": [],
+            "checks": []
+          }
+        },
+        "effectiveRules": []
+      },
+      {
+        "name": "feat/sc10-new-case-adapter-20261205",
+        "sha": "ba411afc834f6528a5e927bce3c278b6ef758ea1",
+        "protected": false,
+        "protection": {
+          "enabled": false,
+          "required_status_checks": {
+            "enforcement_level": "off",
+            "contexts": [],
+            "checks": []
+          }
+        },
+        "effectiveRules": []
+      },
+      {
+        "name": "feat/sc10-bootstrap-continuation-20261205",
+        "sha": "1f504d613c30d3f20fe96364a74251538328354e",
+        "protected": false,
+        "protection": {
+          "enabled": false,
+          "required_status_checks": {
+            "enforcement_level": "off",
+            "contexts": [],
+            "checks": []
+          }
+        },
+        "effectiveRules": []
+      },
+      {
+        "name": "feat/sc10-funding-continuation-20261206",
+        "sha": "58c179d369c1981b042305ba4b2742408510586f",
+        "protected": false,
+        "protection": {
+          "enabled": false,
+          "required_status_checks": {
+            "enforcement_level": "off",
+            "contexts": [],
+            "checks": []
+          }
+        },
+        "effectiveRules": []
+      },
+      {
+        "name": "feat/sc10-funding-latency-20261206",
+        "sha": "dd9fd14a23515a66446b67d84e70f1c97cc98b32",
+        "protected": false,
+        "protection": {
+          "enabled": false,
+          "required_status_checks": {
+            "enforcement_level": "off",
+            "contexts": [],
+            "checks": []
+          }
+        },
+        "effectiveRules": []
+      }
+    ],
+    "actualRequiredApprovingReviews": 0,
+    "actualRequiredStatusChecks": [],
+    "interpretation": "The audited existing bases are unprotected with no effective rules. GitHub aggregate APPROVED/CLEAN is not the user exact-current-HEAD TV1+TV2 gate. Draft state is a separate platform merge restriction. No merge authorization was exercised."
+  },
+  "preMergePullRequests": [
+    {
+      "number": 80,
+      "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/80",
+      "head": "732d335f1a5b0eb8bd0fffb482dd8ce8f28d67db",
+      "headBranch": "feat/sc10-native-funding-review-20261204",
+      "base": "Dev",
+      "reportedBaseOid": "89a3f790c7d4995e51ca459bd3cc5f6c2e555a10",
+      "draft": true,
+      "reviewDecision": "APPROVED",
+      "mergeStateStatus": "CLEAN",
+      "latestReviews": [
+        {
+          "reviewer": "nvdungmim",
+          "state": "APPROVED",
+          "reviewedHead": "e844f8a644019f6182d7a3b3fca3382aa8155272",
+          "exactCurrentHead": false,
+          "submittedAt": "2026-12-04T04:15:21Z",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/80#pullrequestreview-6183115711"
+        },
+        {
+          "reviewer": "daongocuong",
+          "state": "APPROVED",
+          "reviewedHead": "e844f8a644019f6182d7a3b3fca3382aa8155272",
+          "exactCurrentHead": false,
+          "submittedAt": "2026-12-04T02:14:24Z",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/80#pullrequestreview-6182018568"
+        }
+      ],
+      "exactTV1TV2Gate": false,
+      "reviewThreadCount": 2,
+      "unresolvedThreadCount": 0,
+      "threadPaginationComplete": true,
+      "reviewPaginationComplete": true,
+      "ci": {
+        "rollup": "SUCCESS",
+        "checkConclusions": {
+          "SUCCESS": 13,
+          "SKIPPED": 1,
+          "NEUTRAL": 3
+        },
+        "workflowCount": 3,
+        "allWorkflowRunsCompletedSuccess": true,
+        "pushRunCount": 0,
+        "runs": [
+          {
+            "id": 47473203730,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47473203730"
+          },
+          {
+            "id": 47473203597,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47473203597"
+          },
+          {
+            "id": 47473203607,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47473203607"
+          }
+        ]
+      }
+    },
+    {
+      "number": 85,
+      "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/85",
+      "head": "ba411afc834f6528a5e927bce3c278b6ef758ea1",
+      "headBranch": "feat/sc10-new-case-adapter-20261205",
+      "base": "feat/sc10-native-funding-review-20261204",
+      "reportedBaseOid": "732d335f1a5b0eb8bd0fffb482dd8ce8f28d67db",
+      "draft": true,
+      "reviewDecision": "APPROVED",
+      "mergeStateStatus": "CLEAN",
+      "latestReviews": [
+        {
+          "reviewer": "nvdungmim",
+          "state": "COMMENTED",
+          "reviewedHead": "ba411afc834f6528a5e927bce3c278b6ef758ea1",
+          "exactCurrentHead": true,
+          "submittedAt": "2026-12-05T18:08:45Z",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/85#pullrequestreview-6205018492"
+        },
+        {
+          "reviewer": "daongocuong",
+          "state": "APPROVED",
+          "reviewedHead": "ba411afc834f6528a5e927bce3c278b6ef758ea1",
+          "exactCurrentHead": true,
+          "submittedAt": "2026-12-05T23:27:58Z",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/85#pullrequestreview-6206814702"
+        }
+      ],
+      "exactTV1TV2Gate": false,
+      "reviewThreadCount": 2,
+      "unresolvedThreadCount": 0,
+      "threadPaginationComplete": true,
+      "reviewPaginationComplete": true,
+      "ci": {
+        "rollup": "SUCCESS",
+        "checkConclusions": {
+          "SUCCESS": 13,
+          "SKIPPED": 1
+        },
+        "workflowCount": 4,
+        "allWorkflowRunsCompletedSuccess": true,
+        "pushRunCount": 1,
+        "runs": [
+          {
+            "id": 47547585345,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47547585345"
+          },
+          {
+            "id": 47547585429,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47547585429"
+          },
+          {
+            "id": 47547585361,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47547585361"
+          },
+          {
+            "id": 47547583392,
+            "event": "push",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47547583392"
+          }
+        ]
+      }
+    },
+    {
+      "number": 86,
+      "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/86",
+      "head": "1f504d613c30d3f20fe96364a74251538328354e",
+      "headBranch": "feat/sc10-bootstrap-continuation-20261205",
+      "base": "feat/sc10-new-case-adapter-20261205",
+      "reportedBaseOid": "ba411afc834f6528a5e927bce3c278b6ef758ea1",
+      "draft": true,
+      "reviewDecision": "APPROVED",
+      "mergeStateStatus": "CLEAN",
+      "latestReviews": [
+        {
+          "reviewer": "nvdungmim",
+          "state": "COMMENTED",
+          "reviewedHead": "5a86fd9f2aefbfa36c59e54a0451e2b27a32303e",
+          "exactCurrentHead": false,
+          "submittedAt": "2026-12-05T16:33:09Z",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/86#pullrequestreview-6204389968"
+        },
+        {
+          "reviewer": "daongocuong",
+          "state": "APPROVED",
+          "reviewedHead": "1f504d613c30d3f20fe96364a74251538328354e",
+          "exactCurrentHead": true,
+          "submittedAt": "2026-12-05T23:38:12Z",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/86#pullrequestreview-6206879480"
+        }
+      ],
+      "exactTV1TV2Gate": false,
+      "reviewThreadCount": 0,
+      "unresolvedThreadCount": 0,
+      "threadPaginationComplete": true,
+      "reviewPaginationComplete": true,
+      "ci": {
+        "rollup": "SUCCESS",
+        "checkConclusions": {
+          "SUCCESS": 14,
+          "SKIPPED": 1
+        },
+        "workflowCount": 5,
+        "allWorkflowRunsCompletedSuccess": true,
+        "pushRunCount": 1,
+        "runs": [
+          {
+            "id": 47548074738,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47548074738"
+          },
+          {
+            "id": 47548074698,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47548074698"
+          },
+          {
+            "id": 47548074736,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47548074736"
+          },
+          {
+            "id": 47548074628,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47548074628"
+          },
+          {
+            "id": 47548069611,
+            "event": "push",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47548069611"
+          }
+        ]
+      }
+    },
+    {
+      "number": 87,
+      "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/87",
+      "head": "58c179d369c1981b042305ba4b2742408510586f",
+      "headBranch": "feat/sc10-funding-continuation-20261206",
+      "base": "feat/sc10-bootstrap-continuation-20261205",
+      "reportedBaseOid": "1f504d613c30d3f20fe96364a74251538328354e",
+      "draft": true,
+      "reviewDecision": "APPROVED",
+      "mergeStateStatus": "CLEAN",
+      "latestReviews": [
+        {
+          "reviewer": "nvdungmim",
+          "state": "APPROVED",
+          "reviewedHead": "58c179d369c1981b042305ba4b2742408510586f",
+          "exactCurrentHead": true,
+          "submittedAt": "2026-12-06T07:47:50Z",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/87#pullrequestreview-6209353282"
+        },
+        {
+          "reviewer": "daongocuong",
+          "state": "APPROVED",
+          "reviewedHead": "58c179d369c1981b042305ba4b2742408510586f",
+          "exactCurrentHead": true,
+          "submittedAt": "2026-12-06T08:51:57Z",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/87#pullrequestreview-6209602900"
+        }
+      ],
+      "exactTV1TV2Gate": true,
+      "reviewThreadCount": 0,
+      "unresolvedThreadCount": 0,
+      "threadPaginationComplete": true,
+      "reviewPaginationComplete": true,
+      "ci": {
+        "rollup": "SUCCESS",
+        "checkConclusions": {
+          "SUCCESS": 15,
+          "SKIPPED": 1
+        },
+        "workflowCount": 6,
+        "allWorkflowRunsCompletedSuccess": true,
+        "pushRunCount": 1,
+        "runs": [
+          {
+            "id": 47622950686,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47622950686"
+          },
+          {
+            "id": 47622950710,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47622950710"
+          },
+          {
+            "id": 47622950812,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47622950812"
+          },
+          {
+            "id": 47622950700,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47622950700"
+          },
+          {
+            "id": 47622950769,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47622950769"
+          },
+          {
+            "id": 47622857855,
+            "event": "push",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47622857855"
+          }
+        ]
+      }
+    },
+    {
+      "number": 88,
+      "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/88",
+      "head": "dd9fd14a23515a66446b67d84e70f1c97cc98b32",
+      "headBranch": "feat/sc10-funding-latency-20261206",
+      "base": "feat/sc10-funding-continuation-20261206",
+      "reportedBaseOid": "58c179d369c1981b042305ba4b2742408510586f",
+      "draft": false,
+      "reviewDecision": "APPROVED",
+      "mergeStateStatus": "CLEAN",
+      "latestReviews": [
+        {
+          "reviewer": "nvdungmim",
+          "state": "APPROVED",
+          "reviewedHead": "dd9fd14a23515a66446b67d84e70f1c97cc98b32",
+          "exactCurrentHead": true,
+          "submittedAt": "2026-12-10T04:37:48Z",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/88#pullrequestreview-6273857620"
+        },
+        {
+          "reviewer": "daongocuong",
+          "state": "APPROVED",
+          "reviewedHead": "dd9fd14a23515a66446b67d84e70f1c97cc98b32",
+          "exactCurrentHead": true,
+          "submittedAt": "2026-12-09T15:47:55Z",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/88#pullrequestreview-6263827560"
+        }
+      ],
+      "exactTV1TV2Gate": true,
+      "reviewThreadCount": 1,
+      "unresolvedThreadCount": 0,
+      "threadPaginationComplete": true,
+      "reviewPaginationComplete": true,
+      "ci": {
+        "rollup": "SUCCESS",
+        "checkConclusions": {
+          "SUCCESS": 16,
+          "SKIPPED": 1
+        },
+        "workflowCount": 7,
+        "allWorkflowRunsCompletedSuccess": true,
+        "pushRunCount": 1,
+        "runs": [
+          {
+            "id": 48339591012,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/48339591012"
+          },
+          {
+            "id": 48339590857,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/48339590857"
+          },
+          {
+            "id": 48339591691,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/48339591691"
+          },
+          {
+            "id": 48339591584,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/48339591584"
+          },
+          {
+            "id": 48339590792,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/48339590792"
+          },
+          {
+            "id": 48339590969,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/48339590969"
+          },
+          {
+            "id": 48339567636,
+            "event": "push",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/48339567636"
+          }
+        ]
+      }
+    },
+    {
+      "number": 95,
+      "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/95",
+      "head": "f3c80b0ec617ae4829b9f000a80a3f3933c28fd0",
+      "headBranch": "candidate/sc10-timing-policy-20261210",
+      "base": "feat/sc10-funding-latency-20261206",
+      "reportedBaseOid": "dd9fd14a23515a66446b67d84e70f1c97cc98b32",
+      "draft": false,
+      "reviewDecision": "APPROVED",
+      "mergeStateStatus": "CLEAN",
+      "latestReviews": [
+        {
+          "reviewer": "nvdungmim",
+          "state": "APPROVED",
+          "reviewedHead": "60bb8284a6b0fcf84b2360e8c1a80c222fa9dc06",
+          "exactCurrentHead": false,
+          "submittedAt": "2026-12-10T15:20:21Z",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/95#pullrequestreview-6282741159"
+        },
+        {
+          "reviewer": "daongocuong",
+          "state": "APPROVED",
+          "reviewedHead": "60bb8284a6b0fcf84b2360e8c1a80c222fa9dc06",
+          "exactCurrentHead": false,
+          "submittedAt": "2026-12-11T01:25:41Z",
+          "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/95#pullrequestreview-6291334533"
+        }
+      ],
+      "exactTV1TV2Gate": false,
+      "reviewThreadCount": 0,
+      "unresolvedThreadCount": 0,
+      "threadPaginationComplete": true,
+      "reviewPaginationComplete": true,
+      "ci": {
+        "rollup": "SUCCESS",
+        "checkConclusions": {
+          "SUCCESS": 15,
+          "SKIPPED": 1
+        },
+        "workflowCount": 6,
+        "allWorkflowRunsCompletedSuccess": true,
+        "pushRunCount": 0,
+        "runs": [
+          {
+            "id": 48717583079,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/48717583079"
+          },
+          {
+            "id": 48717583054,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/48717583054"
+          },
+          {
+            "id": 48717583049,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/48717583049"
+          },
+          {
+            "id": 48717583110,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/48717583110"
+          },
+          {
+            "id": 48717582969,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/48717582969"
+          },
+          {
+            "id": 48717583059,
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/48717583059"
+          }
+        ]
+      }
+    }
+  ],
+  "baseFreshness": {
+    "currentDev": "64477556074863d5122dfe76452fbc1b6ba17849",
+    "pr80ReportedBaseOid": "89a3f790c7d4995e51ca459bd3cc5f6c2e555a10",
+    "pr80LiveBaseRefOid": "64477556074863d5122dfe76452fbc1b6ba17849",
+    "currentDevVsPR80": {
+      "status": "diverged",
+      "headAhead": 8,
+      "headBehind": 67,
+      "mergeBase": "89a3f790c7d4995e51ca459bd3cc5f6c2e555a10"
+    },
+    "qualification": "PR80 baseRefOid is the PR-reported historical base; live baseRef.target.oid and branches/Dev agree on a newer Dev. Do not label retained PR80 CI current-Dev integration evidence."
+  },
+  "preMergeIntegrationDisposition": {
+    "eligibleScopedNonDraftExactReviewedPR": 88,
+    "existingBase": "feat/sc10-funding-continuation-20261206",
+    "existingBaseHead": "58c179d369c1981b042305ba4b2742408510586f",
+    "scope": "PR88 dd9fd14 into existing PR87 branch only; this does not merge or approve PR80/85/86 ancestry into Dev. Existing operational TIMING_NO_GO is not a technical integration blocker; execution permission stays absent.",
+    "pr87": "Both exact-head reviews pass, but PR87 remains Draft; no Ready conversion or merge authorized/performed.",
+    "pr95": "Not eligible under user exact-head gate: latest TV1/TV2 approvals bind 60bb828, not f3c80. GitHub APPROVED/CLEAN does not override that.",
+    "devIntegration": "Not cleared under user exact-head gate: PR80 current merge HEAD lacks exact reviews, PR85 lacks TV1 formal APPROVE, PR86 lacks TV1 formal current-head APPROVE. Do not retarget PR88/95 to Dev to bypass these gates."
+  },
+  "requiredScopedReviewActions": [
+    {
+      "pr": 95,
+      "reviewers": [
+        "nvdungmim",
+        "daongocuong"
+      ],
+      "from": "60bb8284a6b0fcf84b2360e8c1a80c222fa9dc06",
+      "to": "f3c80b0ec617ae4829b9f000a80a3f3933c28fd0",
+      "commits": [
+        "2be01f6b4bb7b3247c40becbe4dbcde1a09c80f8",
+        "f3c80b0ec617ae4829b9f000a80a3f3933c28fd0"
+      ],
+      "files": [
+        "docs/evidence/tv4-ttl720-20261210/prepassword-diagnostic-gates.md",
+        "scripts/sc10_unlock_only_benchmark.py",
+        "tests/sc10-unlock-only-rehearsal.test.py",
+        "tests/sc10-unlock-only-worker.test.py"
+      ],
+      "request": "Review only two diagnostic commits: closed allowlisted broker failure/prompt timing; PASSWORD READY before private configuration/child/alarm; associated regressions and docs. Preserve 20s prompt/120s child, identity/FD3/no-network/no-signing boundaries; do not repeat accepted TTL720 architecture."
+    },
+    {
+      "pr": 80,
+      "reviewers": [
+        "nvdungmim",
+        "daongocuong"
+      ],
+      "from": "e844f8a644019f6182d7a3b3fca3382aa8155272",
+      "to": "732d335f1a5b0eb8bd0fffb482dd8ce8f28d67db",
+      "request": "Exact merge-head disposition/continuity only, using retained PR83 acceptance for added fee/pre-journal changes. Do not rerun unchanged funding campaigns.",
+      "retainedPR83": {
+        "state": "MERGED",
+        "head": "a0ec963e0fbbdbd76bd2a611a730312aad822814",
+        "mergeCommit": "732d335f1a5b0eb8bd0fffb482dd8ce8f28d67db",
+        "approvals": [
+          {
+            "reviewer": "nvdungmim",
+            "head": "a0ec963e0fbbdbd76bd2a611a730312aad822814",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/83#pullrequestreview-6200096513"
+          },
+          {
+            "reviewer": "daongocuong",
+            "head": "a0ec963e0fbbdbd76bd2a611a730312aad822814",
+            "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/83#pullrequestreview-6200139114"
+          }
+        ]
+      }
+    },
+    {
+      "pr": 85,
+      "reviewers": [
+        "nvdungmim"
+      ],
+      "head": "ba411afc834f6528a5e927bce3c278b6ef758ea1",
+      "request": "Clarify/formalize intended exact-head technical disposition if owner requests integration; current-head scoped COMMENT explicitly is not whole-PR APPROVE. F85 findings already resolved; no invented defect or repeat campaign."
+    },
+    {
+      "pr": 86,
+      "reviewers": [
+        "nvdungmim"
+      ],
+      "from": "5a86fd9f2aefbfa36c59e54a0451e2b27a32303e",
+      "to": "1f504d613c30d3f20fe96364a74251538328354e",
+      "request": "Exact-head scoped formal disposition using prior unchanged continuation review plus PR85 current-head inherited-fix/consumer proof; do not reopen unchanged continuation implementation."
+    }
+  ],
+  "actionableReviewFindings": [
+    {
+      "id": "PR88-current-state-prose",
+      "status": "OPEN_DOCUMENTATION",
+      "severity": "nonblocking",
+      "source": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/88#pullrequestreview-6273857620",
+      "finding": "Latest TV1 explicitly requests correction of stale Draft prose: PR88 API is non-Draft. Preserve immutable historical comments/reviews; correct only current handoff/status text where it still asserts Draft.",
+      "parentAction": "Check current editable scope summaries; do not change PR readiness or rewrite historical review evidence."
+    },
+    {
+      "id": "F95-TV1-01",
+      "status": "REVIEWER_RESOLVED",
+      "finding": "Prefix5 p95 README horizon corrected to 471.970s, TTL480/720 slack 8.030/248.030s.",
+      "source": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/95#pullrequestreview-6282741159",
+      "parentAction": "No repeated fix/review request."
+    },
+    {
+      "id": "F95-TV2-P3",
+      "status": "REVIEWER_RESOLVED",
+      "finding": "Focused workflow selects and executes analyzer regression; TV2 formally resolved.",
+      "source": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/95#pullrequestreview-6291334533",
+      "parentAction": "No repeated fix/review request."
+    },
+    {
+      "id": "Q95-TV1-01",
+      "status": "OPEN_FUTURE_ACTIVATION_PREREQUISITE_NOT_INACTIVE_CANDIDATE_BLOCKER",
+      "finding": "TTL720 funding history binds profileV3; bootstrap supports TTL300/480. No compatible TTL720 bootstrap path/migration established; profileV2 substitution violates retained profile hashes.",
+      "source": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/95#pullrequestreview-6282741159",
+      "parentAction": "Ask reviewers/owner for separate compatible end-to-end design/disposition before any future production activation/deployment; do not rewrite/reset/adopt history or silently expand present diagnostic scope."
+    },
+    {
+      "id": "Other-retained-findings",
+      "status": "RESOLVED_NO_NEW_CODE_ACTION",
+      "finding": "PR80 actor-zero-nonce and final receipt/K2 reobservation; PR85 F85-TV2-01/02; PR88 F88-TV1-01 queued TTY cleanup are resolved in retained reviews/threads. Latest PR85/86/87/88/95 dispositions establish no new material implementation defect in their reviewed deltas."
+    }
+  ],
+  "operationalQuestionsRemaining": [
+    {
+      "owner": "TV1/TV2 exact delta reviewers",
+      "question": "Do you accept exact PR95 f3c80 diagnostic delta technically, without transferring historical 60bb approvals or granting operational authority?"
+    },
+    {
+      "owner": "Independent timing/policy reviewer and human risk owner",
+      "question": "What explicit nonoverlapping U allocations/margin and partial-HOLD risk are accepted for inactive TTL720 policy, including 15s no-retry RPC, 300s receipt plus separate 300s K2 failure envelopes? Empirical 109.343s worst p95 modeled slack is before U, not a production bound."
+    },
+    {
+      "owner": "Retained-continuity proof/disposition reviewer and custodian",
+      "question": "What admissible complete retained signed-attempt/history/claim/journal/fence proof route can establish actual prefix and cumulative exposure, or must HOLD remain? Current exclusive-use attestation, nonce0/empty code/incoming receipts are not proof of no historical/offline signing; prefix remains null, never 0."
+    },
+    {
+      "owner": "Activation/installation and authority owner",
+      "question": "Only after separate policy and continuity acceptance, what exact inactive-to-active installation and fresh stage/segment authority are approved? None is currently inferred; funding never authorizes bootstrap."
+    }
+  ],
+  "realMeasurementQualification": {
+    "status": "Already observed public evidence; not remeasured",
+    "realKdfMs": 190.020822,
+    "loaderWallMs": 5492.376965,
+    "promptWallMsWithinLoader": 5277.102458,
+    "notUpperBound": true,
+    "noFurtherUnlockRequested": true,
+    "source": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/95#issuecomment-7610864116",
+    "preservedGates": [
+      "TIMING_NO_GO",
+      "LIVE_EXECUTION_NOT_VERIFIED",
+      "continuity HOLD/UNKNOWN",
+      "prefix null",
+      "inactive TTL720",
+      "no signing/send/funding/activation authority"
+    ]
+  },
+  "ci95Provenance": {
+    "run": 48717583079,
+    "job": 149755793589,
+    "url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/48717583079/job/149755793589",
+    "associatedHead": "f3c80b0ec617ae4829b9f000a80a3f3933c28fd0",
+    "event": "pull_request",
+    "actualCheckout": "75748325f8e5d2197309577d1a8d0624e9e4aec9",
+    "parents": [
+      "dd9fd14a23515a66446b67d84e70f1c97cc98b32",
+      "f3c80b0ec617ae4829b9f000a80a3f3933c28fd0"
+    ],
+    "tree": "290f9e30510d9be8a7d4100e3ccb33e561fbcb4c",
+    "headTree": "290f9e30510d9be8a7d4100e3ccb33e561fbcb4c",
+    "sameTree": true,
+    "noPushRunReturned": true,
+    "rawLogsInspected": true,
+    "pythonRehearsalReadiness": "Ran 8 tests; OK",
+    "pythonBrokerWorker": "Ran 14 tests; OK",
+    "analyzer": "Actual node --test tests/sc10-timing-candidates.test.mjs invocation present; job success",
+    "notExactHeadPushOrDevIntegration": true
+  },
+  "coverage": {
+    "latestReviewBodiesReadFully": true,
+    "pr95AllReviewBodiesReadFully": true,
+    "allAuditedInlineThreadBodiesRetrieved": true,
+    "noUnresolvedGraphqlThreads": true,
+    "noLocalTestsOrBuildsRun": true,
+    "noPrivateAccess": true,
+    "noGithubMutation": true,
+    "publicAPISources": [
+      "https://api.github.com/graphql",
+      "https://api.github.com/repos/SE2026-21-1/dao-budget-simulator/rulesets?includes_parents=true",
+      "https://api.github.com/repos/SE2026-21-1/dao-budget-simulator/branches/Dev",
+      "https://api.github.com/repos/SE2026-21-1/dao-budget-simulator/rules/branches/Dev"
+    ]
+  }
+}

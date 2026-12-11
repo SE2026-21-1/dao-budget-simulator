@@ -1,0 +1,160 @@
+{
+  "format": "sc10-ttl720-nonoverlap-envelope-v2",
+  "classification": "CONDITIONAL_SCENARIO_WITH_EXPLICIT_UNKNOWN_RESIDUAL_NOT_GO",
+  "productionTTLSeconds": 480,
+  "candidateTTLSeconds": 720,
+  "unchangedRawRemainingPathReserves": true,
+  "correctedTraceIncludesRawRemainingPathAdmission": true,
+  "baselineAssumptions": {
+    "humanMs": 30000,
+    "loaderMs": 20000,
+    "durableMs": 3000,
+    "signingMs": 1000,
+    "inclusionK2PollingMs": 68000,
+    "omittedPostGrantMs": null,
+    "ownerMarginMs": null
+  },
+  "realKdfEvidence": "real-newcase-deployer-kdf-measurement.json",
+  "postgrantCompositeMeasurement": {
+    "format": "sc10-postgrant-composite-cost-observation-v1",
+    "helperSha": "f3c80b0ec617ae4829b9f000a80a3f3933c28fd0",
+    "scope": "READONLY_INACTIVE_VALIDATION_PLUS_DISPOSABLE_NON_AUTHORITY_IO",
+    "newMeasurementRationale": "First sequential current-helper composite, unlike prior min/max sum of separately timed validators; no KDF/RPC/store benchmark repeated",
+    "components": [
+      {
+        "component": "public_verify_parent_descriptor",
+        "elapsedMs": 4933.652481999161
+      },
+      {
+        "component": "whole_public_check_with_nested_descriptor_and_artifacts",
+        "elapsedMs": 7414.125964998675
+      },
+      {
+        "component": "private_config_parent_descriptor",
+        "elapsedMs": 2328.709807999985
+      },
+      {
+        "component": "execute_parent_descriptor",
+        "elapsedMs": 2311.8437720004295
+      }
+    ],
+    "compositeMs": 16988.485646998015,
+    "componentSumMs": 16988.33202699825,
+    "nestedValidatorCountedOnlyWithinWholeChild": true,
+    "disposablePublicationBytesPerFile": 65633,
+    "disposablePublicationObservedMs": [
+      6.829825000750134,
+      3.24748200000613,
+      4.083736999746179,
+      2.0557069983624388
+    ],
+    "disposablePublicationDevice": 2054,
+    "productionStoreAncestorDevice": 2054,
+    "productionPacketOrAuthorityCreated": false,
+    "privateSignerConfigCreated": false,
+    "actualProductionVerifyPacketParsingNotExercised": true,
+    "positiveCompositeNotAnEnforcedBound": true,
+    "unknownTails": [
+      "offline packet/proof parsing and controller presentation/check_packet local CPU",
+      "physical history read/claim and variable packet publication sizes",
+      "OS scheduling/GC/fsync/RPC/inclusion/reorg outside scenarios"
+    ]
+  },
+  "identifiedUAllocationMs": {
+    "sequentialPostgrantValidatorAndPublicCoreObserved": 16988.485646998015,
+    "fourDisposablePublicationObservedSum": 16.21675099886488,
+    "onePhysicalHistoryReadPlanningAllowanceNotBound": 3000,
+    "claimPlanningAllowanceNotBound": 3000
+  },
+  "unallocatedResidualR": [
+    "actualauthority packet/proof offline parsing plus check_packet/presentation/controller CPU beyond check-only substitute",
+    "mkdir/chmod/private directory and variable publication bytes beyond disposable sample",
+    "physical history/claim costs beyond selected3000ms allowances",
+    "OS scheduling/GC/fsync/KDF/HUMAN and RPC deviations beyond baseline scenarios",
+    "receipt/inclusion/K2/reorg tail beyond68s scenario"
+  ],
+  "finiteEnforcedCompletionBound": null,
+  "rpcTimeoutPerRequestMs": 15000,
+  "automaticRetries": 0,
+  "receiptThenK2ConfiguredTimeoutMs": [
+    300000,
+    300000
+  ],
+  "hiddenPromptLimitMs": 20000,
+  "newKdfBenchmarkPerformed": false,
+  "rows": [
+    {
+      "fromPrefix": 0,
+      "toPrefix": 2,
+      "meanScenarioRequiredMs": 430000,
+      "p95ScenarioRequiredMs": 485546.49306,
+      "identifiedUScenarioMs": 23004.70239799688,
+      "unallocatedResidualRMs": null,
+      "meanSlackWith30sMarginBeforeRMs": 236995.2976020031,
+      "p95SlackWith30sMarginBeforeRMs": 181448.8045420031,
+      "p95SlackWith60sMarginBeforeRMs": 151448.8045420031,
+      "operationalQualifiedSlackMs": null
+    },
+    {
+      "fromPrefix": 1,
+      "toPrefix": 2,
+      "meanScenarioRequiredMs": 430000,
+      "p95ScenarioRequiredMs": 430000,
+      "identifiedUScenarioMs": 23004.70239799688,
+      "unallocatedResidualRMs": null,
+      "meanSlackWith30sMarginBeforeRMs": 236995.2976020031,
+      "p95SlackWith30sMarginBeforeRMs": 236995.2976020031,
+      "p95SlackWith60sMarginBeforeRMs": 206995.2976020031,
+      "operationalQualifiedSlackMs": null
+    },
+    {
+      "fromPrefix": 2,
+      "toPrefix": 4,
+      "meanScenarioRequiredMs": 467665.86106406973,
+      "p95ScenarioRequiredMs": 545249.888174,
+      "identifiedUScenarioMs": 23004.70239799688,
+      "unallocatedResidualRMs": null,
+      "meanSlackWith30sMarginBeforeRMs": 199329.4365379334,
+      "p95SlackWith30sMarginBeforeRMs": 121745.40942800316,
+      "p95SlackWith60sMarginBeforeRMs": 91745.40942800316,
+      "operationalQualifiedSlackMs": null
+    },
+    {
+      "fromPrefix": 3,
+      "toPrefix": 4,
+      "meanScenarioRequiredMs": 430000,
+      "p95ScenarioRequiredMs": 445731.035314,
+      "identifiedUScenarioMs": 23004.70239799688,
+      "unallocatedResidualRMs": null,
+      "meanSlackWith30sMarginBeforeRMs": 236995.2976020031,
+      "p95SlackWith30sMarginBeforeRMs": 221264.26228800314,
+      "p95SlackWith60sMarginBeforeRMs": 191264.26228800314,
+      "operationalQualifiedSlackMs": null
+    },
+    {
+      "fromPrefix": 4,
+      "toPrefix": 6,
+      "meanScenarioRequiredMs": 513649.1625240697,
+      "p95ScenarioRequiredMs": 610657.4293180001,
+      "identifiedUScenarioMs": 23004.70239799688,
+      "unallocatedResidualRMs": null,
+      "meanSlackWith30sMarginBeforeRMs": 153346.1350779334,
+      "p95SlackWith30sMarginBeforeRMs": 56337.86828400302,
+      "p95SlackWith60sMarginBeforeRMs": 26337.868284003023,
+      "operationalQualifiedSlackMs": null
+    },
+    {
+      "fromPrefix": 5,
+      "toPrefix": 6,
+      "meanScenarioRequiredMs": 435154.3969532558,
+      "p95ScenarioRequiredMs": 471970.107052,
+      "identifiedUScenarioMs": 23004.70239799688,
+      "unallocatedResidualRMs": null,
+      "meanSlackWith30sMarginBeforeRMs": 231840.9006487473,
+      "p95SlackWith30sMarginBeforeRMs": 195025.1905500031,
+      "p95SlackWith60sMarginBeforeRMs": 165025.1905500031,
+      "operationalQualifiedSlackMs": null
+    }
+  ],
+  "operationalDisposition": "TIMING_NO_GO_UNBOUNDED_RESIDUAL_CONTINUITY_UNKNOWN_REVIEWS_AND_ACTIVATION_PENDING"
+}

@@ -1,0 +1,99 @@
+{
+  "format": "sc10-pr88-scoped-merge-current-v1",
+  "mergedPr": 88,
+  "approvedExactHead": "dd9fd14a23515a66446b67d84e70f1c97cc98b32",
+  "actualMergeSha": "b052797190524e1ca864fe3e18cce695a5438766",
+  "baseBranch": "feat/sc10-funding-continuation-20261206",
+  "basePr": 87,
+  "DevShaUnchanged": "64477556074863d5122dfe76452fbc1b6ba17849",
+  "mergeChecks": [
+    {
+      "name": "Publish tested release image set",
+      "conclusion": "skipped",
+      "headSha": "b052797190524e1ca864fe3e18cce695a5438766"
+    },
+    {
+      "name": "BE01 fixtures and PostgreSQL constraints",
+      "conclusion": "success",
+      "headSha": "b052797190524e1ca864fe3e18cce695a5438766"
+    },
+    {
+      "name": "BE07 recovery, RPC failures and native database regressions",
+      "conclusion": "success",
+      "headSha": "b052797190524e1ca864fe3e18cce695a5438766"
+    },
+    {
+      "name": "BE04 projection semantics and atomic PostgreSQL publication",
+      "conclusion": "success",
+      "headSha": "b052797190524e1ca864fe3e18cce695a5438766"
+    },
+    {
+      "name": "BE02 TypeScript and isolated PostgreSQL storage",
+      "conclusion": "success",
+      "headSha": "b052797190524e1ca864fe3e18cce695a5438766"
+    },
+    {
+      "name": "Frontend lint and production build",
+      "conclusion": "success",
+      "headSha": "b052797190524e1ca864fe3e18cce695a5438766"
+    },
+    {
+      "name": "be08-release-gate / be08",
+      "conclusion": "success",
+      "headSha": "b052797190524e1ca864fe3e18cce695a5438766"
+    },
+    {
+      "name": "BE05 HTTP API and immutable PostgreSQL snapshots",
+      "conclusion": "success",
+      "headSha": "b052797190524e1ca864fe3e18cce695a5438766"
+    },
+    {
+      "name": "Foundry, governance invariants and live PostgreSQL acceptance",
+      "conclusion": "success",
+      "headSha": "b052797190524e1ca864fe3e18cce695a5438766"
+    },
+    {
+      "name": "Container build, release validation and Compose smoke",
+      "conclusion": "success",
+      "headSha": "b052797190524e1ca864fe3e18cce695a5438766"
+    },
+    {
+      "name": "funding-continuation",
+      "conclusion": "success",
+      "headSha": "b052797190524e1ca864fe3e18cce695a5438766"
+    },
+    {
+      "name": "BE06 pinned-H rebuild and normalized compare",
+      "conclusion": "success",
+      "headSha": "b052797190524e1ca864fe3e18cce695a5438766"
+    },
+    {
+      "name": "continuation",
+      "conclusion": "success",
+      "headSha": "b052797190524e1ca864fe3e18cce695a5438766"
+    },
+    {
+      "name": "synthetic-adapter",
+      "conclusion": "success",
+      "headSha": "b052797190524e1ca864fe3e18cce695a5438766"
+    },
+    {
+      "name": "Anonymous attestation, extraction and contract gates",
+      "conclusion": "success",
+      "headSha": "b052797190524e1ca864fe3e18cce695a5438766"
+    },
+    {
+      "name": "latency-and-wiring",
+      "conclusion": "success",
+      "headSha": "b052797190524e1ca864fe3e18cce695a5438766"
+    },
+    {
+      "name": "funding-continuation",
+      "conclusion": "success",
+      "headSha": "b052797190524e1ca864fe3e18cce695a5438766"
+    }
+  ],
+  "newPr87ExactHeadNeedsOwnApproval": true,
+  "oldPr87ApprovalsNotTransferred": true,
+  "retargetedToDev": false
+}

@@ -1,0 +1,2487 @@
+{
+  "schema": 1,
+  "startedAt": "2026-12-12T09:07:17.593524+00:00",
+  "scope": "INDEPENDENT_ENVIRONMENT_ONLY",
+  "endpoint": "https://ethereum-sepolia-rpc.publicnode.com",
+  "runtime": "3.12.3",
+  "kernel": "7.0.0-44-generic",
+  "logicalCPUs": 4,
+  "before": {
+    "utc": "2026-12-12T09:07:17.596568+00:00",
+    "monotonicNs": 68266526239691,
+    "memory": {
+      "MemTotalKiB": 8021712,
+      "MemAvailableKiB": 1551164,
+      "SwapTotalKiB": 16777208,
+      "SwapFreeKiB": 8126436,
+      "DirtyKiB": 1016,
+      "WritebackKiB": 0
+    },
+    "vmCounters": {
+      "pgpgin": 81900809,
+      "pgpgout": 74116254,
+      "pswpin": 7479621,
+      "pswpout": 9442554,
+      "pgmajfault": 4542602,
+      "oom_kill": 0
+    },
+    "pressure": {
+      "cpu": [
+        "some avg10=7.18 avg60=6.42 avg300=7.35 total=6801551905",
+        "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+      ],
+      "memory": [
+        "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+        "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+      ],
+      "io": [
+        "some avg10=3.84 avg60=4.21 avg300=3.58 total=1998263028",
+        "full avg10=2.48 avg60=2.88 avg300=2.39 total=1339661407"
+      ]
+    },
+    "loadAvg": [
+      1.8955078125,
+      2.41357421875,
+      2.70166015625
+    ],
+    "cpuCounters": "cpu  8032689 4698 2387618 15483287 498411 0 68824 0 948358 0"
+  },
+  "cpu": [
+    {
+      "sample": 0,
+      "workload": "SHA256 fixed 1MiB zeros",
+      "elapsedMs": 8.582077
+    },
+    {
+      "sample": 1,
+      "workload": "SHA256 fixed 1MiB zeros",
+      "elapsedMs": 8.462451
+    },
+    {
+      "sample": 2,
+      "workload": "SHA256 fixed 1MiB zeros",
+      "elapsedMs": 8.494543
+    },
+    {
+      "sample": 3,
+      "workload": "SHA256 fixed 1MiB zeros",
+      "elapsedMs": 6.734472
+    },
+    {
+      "sample": 4,
+      "workload": "SHA256 fixed 1MiB zeros",
+      "elapsedMs": 7.43567
+    },
+    {
+      "sample": 5,
+      "workload": "SHA256 fixed 1MiB zeros",
+      "elapsedMs": 6.238503
+    },
+    {
+      "sample": 6,
+      "workload": "SHA256 fixed 1MiB zeros",
+      "elapsedMs": 5.556291
+    },
+    {
+      "sample": 7,
+      "workload": "SHA256 fixed 1MiB zeros",
+      "elapsedMs": 7.660004
+    },
+    {
+      "sample": 8,
+      "workload": "SHA256 fixed 1MiB zeros",
+      "elapsedMs": 7.70383
+    },
+    {
+      "sample": 9,
+      "workload": "SHA256 fixed 1MiB zeros",
+      "elapsedMs": 7.897837
+    },
+    {
+      "sample": 10,
+      "workload": "SHA256 fixed 1MiB zeros",
+      "elapsedMs": 8.662876
+    },
+    {
+      "sample": 11,
+      "workload": "SHA256 fixed 1MiB zeros",
+      "elapsedMs": 8.461391
+    },
+    {
+      "sample": 12,
+      "workload": "SHA256 fixed 1MiB zeros",
+      "elapsedMs": 4.993812
+    },
+    {
+      "sample": 13,
+      "workload": "SHA256 fixed 1MiB zeros",
+      "elapsedMs": 7.252293
+    },
+    {
+      "sample": 14,
+      "workload": "SHA256 fixed 1MiB zeros",
+      "elapsedMs": 8.308792
+    },
+    {
+      "sample": 15,
+      "workload": "SHA256 fixed 1MiB zeros",
+      "elapsedMs": 8.220424
+    }
+  ],
+  "scheduling": [
+    {
+      "sample": 0,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.108777,
+      "overshootMs": 0.1087769999999999
+    },
+    {
+      "sample": 1,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.08198,
+      "overshootMs": 0.08197999999999972
+    },
+    {
+      "sample": 2,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.08146,
+      "overshootMs": 0.08145999999999987
+    },
+    {
+      "sample": 3,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.083949,
+      "overshootMs": 0.08394899999999961
+    },
+    {
+      "sample": 4,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.09751,
+      "overshootMs": 0.09750999999999976
+    },
+    {
+      "sample": 5,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.080489,
+      "overshootMs": 0.08048900000000003
+    },
+    {
+      "sample": 6,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.069714,
+      "overshootMs": 0.06971400000000028
+    },
+    {
+      "sample": 7,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.086353,
+      "overshootMs": 0.0863529999999999
+    },
+    {
+      "sample": 8,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.075279,
+      "overshootMs": 0.0752790000000001
+    },
+    {
+      "sample": 9,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.226154,
+      "overshootMs": 0.2261540000000002
+    },
+    {
+      "sample": 10,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.087888,
+      "overshootMs": 0.08788800000000041
+    },
+    {
+      "sample": 11,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.081008,
+      "overshootMs": 0.08100799999999975
+    },
+    {
+      "sample": 12,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.083703,
+      "overshootMs": 0.08370299999999986
+    },
+    {
+      "sample": 13,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.084005,
+      "overshootMs": 0.08400500000000033
+    },
+    {
+      "sample": 14,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.11322,
+      "overshootMs": 0.1132200000000001
+    },
+    {
+      "sample": 15,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.091362,
+      "overshootMs": 0.09136200000000017
+    },
+    {
+      "sample": 16,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.933986,
+      "overshootMs": 0.933986
+    },
+    {
+      "sample": 17,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.133283,
+      "overshootMs": 0.1332829999999996
+    },
+    {
+      "sample": 18,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.114837,
+      "overshootMs": 0.11483699999999963
+    },
+    {
+      "sample": 19,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.102492,
+      "overshootMs": 0.1024919999999998
+    },
+    {
+      "sample": 20,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.082167,
+      "overshootMs": 0.0821670000000001
+    },
+    {
+      "sample": 21,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.084255,
+      "overshootMs": 0.08425499999999975
+    },
+    {
+      "sample": 22,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.082112,
+      "overshootMs": 0.0821120000000004
+    },
+    {
+      "sample": 23,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.099229,
+      "overshootMs": 0.09922900000000023
+    },
+    {
+      "sample": 24,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.126257,
+      "overshootMs": 0.12625699999999984
+    },
+    {
+      "sample": 25,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.088329,
+      "overshootMs": 0.08832899999999988
+    },
+    {
+      "sample": 26,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.089636,
+      "overshootMs": 0.0896359999999996
+    },
+    {
+      "sample": 27,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.091237,
+      "overshootMs": 0.09123699999999957
+    },
+    {
+      "sample": 28,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.083571,
+      "overshootMs": 0.08357100000000006
+    },
+    {
+      "sample": 29,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.086361,
+      "overshootMs": 0.08636100000000013
+    },
+    {
+      "sample": 30,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.091366,
+      "overshootMs": 0.09136599999999984
+    },
+    {
+      "sample": 31,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.094571,
+      "overshootMs": 0.09457100000000018
+    },
+    {
+      "sample": 32,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.075335,
+      "overshootMs": 0.07533499999999993
+    },
+    {
+      "sample": 33,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.102732,
+      "overshootMs": 0.1027319999999996
+    },
+    {
+      "sample": 34,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.146272,
+      "overshootMs": 0.14627199999999974
+    },
+    {
+      "sample": 35,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.087742,
+      "overshootMs": 0.08774200000000043
+    },
+    {
+      "sample": 36,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.099952,
+      "overshootMs": 0.09995200000000004
+    },
+    {
+      "sample": 37,
+      "requestedSleepMs": 5,
+      "elapsedMs": 6.40368,
+      "overshootMs": 1.4036799999999996
+    },
+    {
+      "sample": 38,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.099894,
+      "overshootMs": 0.09989399999999993
+    },
+    {
+      "sample": 39,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.087375,
+      "overshootMs": 0.08737499999999976
+    },
+    {
+      "sample": 40,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.088453,
+      "overshootMs": 0.08845300000000034
+    },
+    {
+      "sample": 41,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.081864,
+      "overshootMs": 0.08186400000000038
+    },
+    {
+      "sample": 42,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.091226,
+      "overshootMs": 0.09122599999999981
+    },
+    {
+      "sample": 43,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.128067,
+      "overshootMs": 0.1280669999999997
+    },
+    {
+      "sample": 44,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.107579,
+      "overshootMs": 0.10757900000000031
+    },
+    {
+      "sample": 45,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.11192,
+      "overshootMs": 0.11191999999999958
+    },
+    {
+      "sample": 46,
+      "requestedSleepMs": 5,
+      "elapsedMs": 6.86873,
+      "overshootMs": 1.8687300000000002
+    },
+    {
+      "sample": 47,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.046821,
+      "overshootMs": 0.04682099999999956
+    },
+    {
+      "sample": 48,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.081359,
+      "overshootMs": 0.08135899999999996
+    },
+    {
+      "sample": 49,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.081527,
+      "overshootMs": 0.08152700000000035
+    },
+    {
+      "sample": 50,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.085579,
+      "overshootMs": 0.08557900000000007
+    },
+    {
+      "sample": 51,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.09912,
+      "overshootMs": 0.0991200000000001
+    },
+    {
+      "sample": 52,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.110104,
+      "overshootMs": 0.11010399999999976
+    },
+    {
+      "sample": 53,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.100357,
+      "overshootMs": 0.10035699999999981
+    },
+    {
+      "sample": 54,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.086297,
+      "overshootMs": 0.08629700000000007
+    },
+    {
+      "sample": 55,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.087523,
+      "overshootMs": 0.08752300000000002
+    },
+    {
+      "sample": 56,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.149909,
+      "overshootMs": 0.14990900000000007
+    },
+    {
+      "sample": 57,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.090308,
+      "overshootMs": 0.09030800000000028
+    },
+    {
+      "sample": 58,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.089385,
+      "overshootMs": 0.08938500000000005
+    },
+    {
+      "sample": 59,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.08848,
+      "overshootMs": 0.08847999999999967
+    },
+    {
+      "sample": 60,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.082011,
+      "overshootMs": 0.08201099999999961
+    },
+    {
+      "sample": 61,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.085293,
+      "overshootMs": 0.08529300000000006
+    },
+    {
+      "sample": 62,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.084026,
+      "overshootMs": 0.08402599999999971
+    },
+    {
+      "sample": 63,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.201007,
+      "overshootMs": 0.2010069999999997
+    },
+    {
+      "sample": 64,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.08833,
+      "overshootMs": 0.08833000000000002
+    },
+    {
+      "sample": 65,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.083831,
+      "overshootMs": 0.08383099999999999
+    },
+    {
+      "sample": 66,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.113649,
+      "overshootMs": 0.11364899999999967
+    },
+    {
+      "sample": 67,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.093989,
+      "overshootMs": 0.09398899999999966
+    },
+    {
+      "sample": 68,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.07691,
+      "overshootMs": 0.07690999999999981
+    },
+    {
+      "sample": 69,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.089884,
+      "overshootMs": 0.08988399999999963
+    },
+    {
+      "sample": 70,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.079006,
+      "overshootMs": 0.07900599999999969
+    },
+    {
+      "sample": 71,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.10963,
+      "overshootMs": 0.10963000000000012
+    },
+    {
+      "sample": 72,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.132401,
+      "overshootMs": 0.13240099999999977
+    },
+    {
+      "sample": 73,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.086262,
+      "overshootMs": 0.08626199999999962
+    },
+    {
+      "sample": 74,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.08534,
+      "overshootMs": 0.08534000000000042
+    },
+    {
+      "sample": 75,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.103515,
+      "overshootMs": 0.1035149999999998
+    },
+    {
+      "sample": 76,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.109984,
+      "overshootMs": 0.10998399999999986
+    },
+    {
+      "sample": 77,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.104639,
+      "overshootMs": 0.1046389999999997
+    },
+    {
+      "sample": 78,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.148029,
+      "overshootMs": 0.1480290000000002
+    },
+    {
+      "sample": 79,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.105174,
+      "overshootMs": 0.10517399999999988
+    },
+    {
+      "sample": 80,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.08639,
+      "overshootMs": 0.08638999999999974
+    },
+    {
+      "sample": 81,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.092167,
+      "overshootMs": 0.09216699999999989
+    },
+    {
+      "sample": 82,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.157905,
+      "overshootMs": 0.1579050000000004
+    },
+    {
+      "sample": 83,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.090828,
+      "overshootMs": 0.09082800000000013
+    },
+    {
+      "sample": 84,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.128355,
+      "overshootMs": 0.128355
+    },
+    {
+      "sample": 85,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.127098,
+      "overshootMs": 0.12709800000000016
+    },
+    {
+      "sample": 86,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.082329,
+      "overshootMs": 0.08232899999999965
+    },
+    {
+      "sample": 87,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.083844,
+      "overshootMs": 0.08384400000000003
+    },
+    {
+      "sample": 88,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.084373,
+      "overshootMs": 0.08437300000000025
+    },
+    {
+      "sample": 89,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.089674,
+      "overshootMs": 0.08967399999999959
+    },
+    {
+      "sample": 90,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.099265,
+      "overshootMs": 0.09926499999999994
+    },
+    {
+      "sample": 91,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.090718,
+      "overshootMs": 0.09071799999999985
+    },
+    {
+      "sample": 92,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.120971,
+      "overshootMs": 0.12097099999999994
+    },
+    {
+      "sample": 93,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.081224,
+      "overshootMs": 0.08122399999999974
+    },
+    {
+      "sample": 94,
+      "requestedSleepMs": 5,
+      "elapsedMs": 8.123371,
+      "overshootMs": 3.1233710000000006
+    },
+    {
+      "sample": 95,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.097423,
+      "overshootMs": 0.09742300000000004
+    },
+    {
+      "sample": 96,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.088599,
+      "overshootMs": 0.08859900000000032
+    },
+    {
+      "sample": 97,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.097311,
+      "overshootMs": 0.09731100000000037
+    },
+    {
+      "sample": 98,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.083438,
+      "overshootMs": 0.08343800000000012
+    },
+    {
+      "sample": 99,
+      "requestedSleepMs": 5,
+      "elapsedMs": 5.076802,
+      "overshootMs": 0.07680199999999981
+    }
+  ],
+  "persistence": [
+    {
+      "sample": 0,
+      "bytes": 4096,
+      "elapsedMs": 4.809417,
+      "interval": "exclusive create/chmod/write/file-fsync/close/rename/directory-fsync"
+    },
+    {
+      "sample": 1,
+      "bytes": 65536,
+      "elapsedMs": 3.5167,
+      "interval": "exclusive create/chmod/write/file-fsync/close/rename/directory-fsync"
+    },
+    {
+      "sample": 2,
+      "bytes": 4096,
+      "elapsedMs": 3.441074,
+      "interval": "exclusive create/chmod/write/file-fsync/close/rename/directory-fsync"
+    },
+    {
+      "sample": 3,
+      "bytes": 65536,
+      "elapsedMs": 3.795661,
+      "interval": "exclusive create/chmod/write/file-fsync/close/rename/directory-fsync"
+    },
+    {
+      "sample": 4,
+      "bytes": 4096,
+      "elapsedMs": 2.459164,
+      "interval": "exclusive create/chmod/write/file-fsync/close/rename/directory-fsync"
+    },
+    {
+      "sample": 5,
+      "bytes": 65536,
+      "elapsedMs": 3.039852,
+      "interval": "exclusive create/chmod/write/file-fsync/close/rename/directory-fsync"
+    },
+    {
+      "sample": 6,
+      "bytes": 4096,
+      "elapsedMs": 3.268698,
+      "interval": "exclusive create/chmod/write/file-fsync/close/rename/directory-fsync"
+    },
+    {
+      "sample": 7,
+      "bytes": 65536,
+      "elapsedMs": 3.390886,
+      "interval": "exclusive create/chmod/write/file-fsync/close/rename/directory-fsync"
+    },
+    {
+      "sample": 8,
+      "bytes": 4096,
+      "elapsedMs": 2.55296,
+      "interval": "exclusive create/chmod/write/file-fsync/close/rename/directory-fsync"
+    },
+    {
+      "sample": 9,
+      "bytes": 65536,
+      "elapsedMs": 2.90815,
+      "interval": "exclusive create/chmod/write/file-fsync/close/rename/directory-fsync"
+    },
+    {
+      "sample": 10,
+      "bytes": 4096,
+      "elapsedMs": 3.006433,
+      "interval": "exclusive create/chmod/write/file-fsync/close/rename/directory-fsync"
+    },
+    {
+      "sample": 11,
+      "bytes": 65536,
+      "elapsedMs": 3.102705,
+      "interval": "exclusive create/chmod/write/file-fsync/close/rename/directory-fsync"
+    },
+    {
+      "sample": 12,
+      "bytes": 4096,
+      "elapsedMs": 2.795838,
+      "interval": "exclusive create/chmod/write/file-fsync/close/rename/directory-fsync"
+    },
+    {
+      "sample": 13,
+      "bytes": 65536,
+      "elapsedMs": 3.064088,
+      "interval": "exclusive create/chmod/write/file-fsync/close/rename/directory-fsync"
+    },
+    {
+      "sample": 14,
+      "bytes": 4096,
+      "elapsedMs": 2.911139,
+      "interval": "exclusive create/chmod/write/file-fsync/close/rename/directory-fsync"
+    },
+    {
+      "sample": 15,
+      "bytes": 65536,
+      "elapsedMs": 7.889464,
+      "interval": "exclusive create/chmod/write/file-fsync/close/rename/directory-fsync"
+    }
+  ],
+  "rpc": [
+    {
+      "sample": 0,
+      "connection": "cold",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:18.390161+00:00",
+      "dnsTcpTlsMs": 124.098418,
+      "requestOffsetMs": 124.124848,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 252.990358
+    },
+    {
+      "sample": 1,
+      "connection": "cold",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:18.644441+00:00",
+      "dnsTcpTlsMs": 100.051044,
+      "requestOffsetMs": 100.067241,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc0259",
+      "elapsedMs": 243.885509
+    },
+    {
+      "sample": 2,
+      "connection": "cold",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:18.889293+00:00",
+      "dnsTcpTlsMs": 56.599382,
+      "requestOffsetMs": 56.62287,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 171.113781
+    },
+    {
+      "sample": 3,
+      "connection": "cold",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:19.062412+00:00",
+      "dnsTcpTlsMs": 61.70419,
+      "requestOffsetMs": 61.727795,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc0259",
+      "elapsedMs": 241.734208
+    },
+    {
+      "sample": 4,
+      "connection": "cold",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:19.306532+00:00",
+      "dnsTcpTlsMs": 65.197192,
+      "requestOffsetMs": 65.233427,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 180.694758
+    },
+    {
+      "sample": 5,
+      "connection": "cold",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:19.488284+00:00",
+      "dnsTcpTlsMs": 84.567201,
+      "requestOffsetMs": 84.59087,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc0259",
+      "elapsedMs": 180.267297
+    },
+    {
+      "sample": 6,
+      "connection": "reused",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:19.670063+00:00",
+      "requestOffsetMs": 0.013066,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 131.209338
+    },
+    {
+      "sample": 7,
+      "connection": "reused",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:19.802177+00:00",
+      "requestOffsetMs": 0.008924,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc0259",
+      "elapsedMs": 97.26993
+    },
+    {
+      "sample": 8,
+      "connection": "reused",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:19.900261+00:00",
+      "requestOffsetMs": 0.008336,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 94.399483
+    },
+    {
+      "sample": 9,
+      "connection": "reused",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:19.995968+00:00",
+      "requestOffsetMs": 0.012616,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc025a",
+      "elapsedMs": 116.909436
+    },
+    {
+      "sample": 10,
+      "connection": "reused",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:20.114540+00:00",
+      "requestOffsetMs": 0.018266,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 94.998953
+    },
+    {
+      "sample": 11,
+      "connection": "reused",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:20.210473+00:00",
+      "requestOffsetMs": 0.008749,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc025a",
+      "elapsedMs": 95.698247
+    },
+    {
+      "sample": 12,
+      "connection": "reused",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:20.307242+00:00",
+      "requestOffsetMs": 0.008289,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 97.327543
+    },
+    {
+      "sample": 13,
+      "connection": "reused",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:20.405381+00:00",
+      "requestOffsetMs": 0.020415,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc025a",
+      "elapsedMs": 95.38073
+    },
+    {
+      "sample": 14,
+      "connection": "reused",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:20.501643+00:00",
+      "requestOffsetMs": 0.008303,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 100.366214
+    },
+    {
+      "sample": 15,
+      "connection": "reused",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:20.602957+00:00",
+      "requestOffsetMs": 0.016478,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc025a",
+      "elapsedMs": 94.91898
+    },
+    {
+      "sample": 16,
+      "connection": "reused",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:20.698736+00:00",
+      "requestOffsetMs": 0.008482,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 95.055852
+    },
+    {
+      "sample": 17,
+      "connection": "reused",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:20.796442+00:00",
+      "requestOffsetMs": 0.022518,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc025a",
+      "elapsedMs": 96.808432
+    },
+    {
+      "sample": 18,
+      "connection": "reused",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:20.895505+00:00",
+      "requestOffsetMs": 0.024824,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 94.230193
+    },
+    {
+      "sample": 19,
+      "connection": "reused",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:20.990902+00:00",
+      "requestOffsetMs": 0.009563,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc025a",
+      "elapsedMs": 94.971908
+    },
+    {
+      "sample": 20,
+      "connection": "reused",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:21.086839+00:00",
+      "requestOffsetMs": 0.012295,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 100.000568
+    },
+    {
+      "sample": 21,
+      "connection": "reused",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:21.188147+00:00",
+      "requestOffsetMs": 0.022777,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc025a",
+      "elapsedMs": 94.813496
+    },
+    {
+      "sample": 22,
+      "connection": "reused",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:21.284461+00:00",
+      "requestOffsetMs": 0.012054,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 93.987676
+    },
+    {
+      "sample": 23,
+      "connection": "reused",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:21.379529+00:00",
+      "requestOffsetMs": 0.012373,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc025a",
+      "elapsedMs": 99.713227
+    },
+    {
+      "sample": 24,
+      "connection": "reused",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:21.482111+00:00",
+      "requestOffsetMs": 0.052013,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 98.764881
+    },
+    {
+      "sample": 25,
+      "connection": "reused",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:21.582234+00:00",
+      "requestOffsetMs": 0.016703,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc025a",
+      "elapsedMs": 96.000581
+    },
+    {
+      "sample": 26,
+      "connection": "reused",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:21.679463+00:00",
+      "requestOffsetMs": 0.012663,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 96.96932
+    },
+    {
+      "sample": 27,
+      "connection": "reused",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:21.777884+00:00",
+      "requestOffsetMs": 0.012687,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc025a",
+      "elapsedMs": 96.838986
+    },
+    {
+      "sample": 28,
+      "connection": "reused",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:21.876059+00:00",
+      "requestOffsetMs": 0.012509,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 94.722118
+    },
+    {
+      "sample": 29,
+      "connection": "reused",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:21.971811+00:00",
+      "requestOffsetMs": 0.013975,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc025a",
+      "elapsedMs": 96.204649
+    }
+  ],
+  "resourceSamples": [
+    {
+      "utc": "2026-12-12T09:07:18.644228+00:00",
+      "monotonicNs": 68267573902075,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1576888,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126440,
+        "DirtyKiB": 1056,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900861,
+        "pgpgout": 74117830,
+        "pswpin": 7479622,
+        "pswpout": 9442554,
+        "pgmajfault": 4542604,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=7.18 avg60=6.42 avg300=7.35 total=6801719145",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=3.84 avg60=4.21 avg300=3.58 total=1998313800",
+          "full avg10=2.48 avg60=2.88 avg300=2.39 total=1339689819"
+        ]
+      },
+      "loadAvg": [
+        1.8955078125,
+        2.41357421875,
+        2.70166015625
+      ],
+      "cpuCounters": "cpu  8032896 4698 2387677 15483414 498422 0 68826 0 948360 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:18.889156+00:00",
+      "monotonicNs": 68267818824579,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1562400,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126452,
+        "DirtyKiB": 1056,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900885,
+        "pgpgout": 74117926,
+        "pswpin": 7479628,
+        "pswpout": 9442554,
+        "pgmajfault": 4542607,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=9.14 avg60=6.80 avg300=7.42 total=6801751612",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.05 avg60=4.24 avg300=3.59 total=1998327503",
+          "full avg10=2.39 avg60=2.85 avg300=2.38 total=1339699849"
+        ]
+      },
+      "loadAvg": [
+        1.8955078125,
+        2.41357421875,
+        2.70166015625
+      ],
+      "cpuCounters": "cpu  8032944 4698 2387690 15483444 498426 0 68826 0 948360 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:19.062178+00:00",
+      "monotonicNs": 68267991851930,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1553312,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126452,
+        "DirtyKiB": 1056,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900885,
+        "pgpgout": 74117926,
+        "pswpin": 7479628,
+        "pswpout": 9442554,
+        "pgmajfault": 4542607,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=9.14 avg60=6.80 avg300=7.42 total=6801790182",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.05 avg60=4.24 avg300=3.59 total=1998333897",
+          "full avg10=2.39 avg60=2.85 avg300=2.38 total=1339703862"
+        ]
+      },
+      "loadAvg": [
+        1.8955078125,
+        2.41357421875,
+        2.70166015625
+      ],
+      "cpuCounters": "cpu  8032978 4698 2387701 15483462 498427 0 68827 0 948361 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:19.306262+00:00",
+      "monotonicNs": 68268235943616,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1546652,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126452,
+        "DirtyKiB": 1052,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900885,
+        "pgpgout": 74117926,
+        "pswpin": 7479628,
+        "pswpout": 9442554,
+        "pgmajfault": 4542607,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=9.14 avg60=6.80 avg300=7.42 total=6801853648",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.05 avg60=4.24 avg300=3.59 total=1998344918",
+          "full avg10=2.39 avg60=2.85 avg300=2.38 total=1339708913"
+        ]
+      },
+      "loadAvg": [
+        1.8955078125,
+        2.41357421875,
+        2.70166015625
+      ],
+      "cpuCounters": "cpu  8033030 4698 2387717 15483486 498429 0 68827 0 948361 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:19.488100+00:00",
+      "monotonicNs": 68268417774675,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1546056,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126452,
+        "DirtyKiB": 1052,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900885,
+        "pgpgout": 74117926,
+        "pswpin": 7479628,
+        "pswpout": 9442554,
+        "pgmajfault": 4542607,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=9.14 avg60=6.80 avg300=7.42 total=6801878929",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.05 avg60=4.24 avg300=3.59 total=1998352542",
+          "full avg10=2.39 avg60=2.85 avg300=2.38 total=1339713179"
+        ]
+      },
+      "loadAvg": [
+        1.8955078125,
+        2.41357421875,
+        2.70166015625
+      ],
+      "cpuCounters": "cpu  8033063 4698 2387728 15483510 498431 0 68827 0 948361 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:19.669853+00:00",
+      "monotonicNs": 68268599528619,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1540272,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126452,
+        "DirtyKiB": 1052,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900885,
+        "pgpgout": 74117926,
+        "pswpin": 7479628,
+        "pswpout": 9442554,
+        "pgmajfault": 4542607,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=9.14 avg60=6.80 avg300=7.42 total=6801927600",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.05 avg60=4.24 avg300=3.59 total=1998359364",
+          "full avg10=2.39 avg60=2.85 avg300=2.38 total=1339713842"
+        ]
+      },
+      "loadAvg": [
+        1.8955078125,
+        2.41357421875,
+        2.70166015625
+      ],
+      "cpuCounters": "cpu  8033099 4698 2387742 15483529 498431 0 68827 0 948361 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:19.801980+00:00",
+      "monotonicNs": 68268731646298,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1539660,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126452,
+        "DirtyKiB": 1052,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900885,
+        "pgpgout": 74117930,
+        "pswpin": 7479628,
+        "pswpout": 9442554,
+        "pgmajfault": 4542607,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=9.14 avg60=6.80 avg300=7.42 total=6801941523",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.05 avg60=4.24 avg300=3.59 total=1998365726",
+          "full avg10=2.39 avg60=2.85 avg300=2.38 total=1339717545"
+        ]
+      },
+      "loadAvg": [
+        1.8955078125,
+        2.41357421875,
+        2.70166015625
+      ],
+      "cpuCounters": "cpu  8033122 4698 2387750 15483548 498433 0 68828 0 948361 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:19.900131+00:00",
+      "monotonicNs": 68268829797809,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1595684,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126452,
+        "DirtyKiB": 1052,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900885,
+        "pgpgout": 74117930,
+        "pswpin": 7479628,
+        "pswpout": 9442554,
+        "pgmajfault": 4542607,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=9.14 avg60=6.80 avg300=7.42 total=6801953152",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.05 avg60=4.24 avg300=3.59 total=1998370578",
+          "full avg10=2.39 avg60=2.85 avg300=2.38 total=1339721813"
+        ]
+      },
+      "loadAvg": [
+        1.82373046875,
+        2.3896484375,
+        2.6923828125
+      ],
+      "cpuCounters": "cpu  8033131 4698 2387756 15483568 498434 0 68828 0 948362 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:19.995754+00:00",
+      "monotonicNs": 68268925430259,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1595260,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126456,
+        "DirtyKiB": 1060,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900917,
+        "pgpgout": 74117930,
+        "pswpin": 7479636,
+        "pswpout": 9442554,
+        "pgmajfault": 4542608,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=9.14 avg60=6.80 avg300=7.42 total=6801959671",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.05 avg60=4.24 avg300=3.59 total=1998376289",
+          "full avg10=2.39 avg60=2.85 avg300=2.38 total=1339726145"
+        ]
+      },
+      "loadAvg": [
+        1.82373046875,
+        2.3896484375,
+        2.6923828125
+      ],
+      "cpuCounters": "cpu  8033139 4698 2387759 15483591 498436 0 68828 0 948362 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:20.114206+00:00",
+      "monotonicNs": 68269043905972,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1593704,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126460,
+        "DirtyKiB": 1064,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900921,
+        "pgpgout": 74118038,
+        "pswpin": 7479637,
+        "pswpout": 9442554,
+        "pgmajfault": 4542609,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=9.14 avg60=6.80 avg300=7.42 total=6801987258",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.05 avg60=4.24 avg300=3.59 total=1998380162",
+          "full avg10=2.39 avg60=2.85 avg300=2.38 total=1339729169"
+        ]
+      },
+      "loadAvg": [
+        1.82373046875,
+        2.3896484375,
+        2.6923828125
+      ],
+      "cpuCounters": "cpu  8033158 4698 2387766 15483609 498437 0 68828 0 948362 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:20.210317+00:00",
+      "monotonicNs": 68269139982744,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1593704,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126468,
+        "DirtyKiB": 1072,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900933,
+        "pgpgout": 74118038,
+        "pswpin": 7479640,
+        "pswpout": 9442554,
+        "pgmajfault": 4542611,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=9.14 avg60=6.80 avg300=7.42 total=6801990325",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.05 avg60=4.24 avg300=3.59 total=1998385310",
+          "full avg10=2.39 avg60=2.85 avg300=2.38 total=1339733427"
+        ]
+      },
+      "loadAvg": [
+        1.82373046875,
+        2.3896484375,
+        2.6923828125
+      ],
+      "cpuCounters": "cpu  8033165 4698 2387768 15483635 498439 0 68828 0 948362 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:20.307103+00:00",
+      "monotonicNs": 68269236772499,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1593704,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126468,
+        "DirtyKiB": 1072,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900933,
+        "pgpgout": 74118038,
+        "pswpin": 7479640,
+        "pswpout": 9442554,
+        "pgmajfault": 4542611,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=9.14 avg60=6.80 avg300=7.42 total=6801991540",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.05 avg60=4.24 avg300=3.59 total=1998389223",
+          "full avg10=2.39 avg60=2.85 avg300=2.38 total=1339736946"
+        ]
+      },
+      "loadAvg": [
+        1.82373046875,
+        2.3896484375,
+        2.6923828125
+      ],
+      "cpuCounters": "cpu  8033172 4698 2387770 15483663 498440 0 68828 0 948362 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:20.405240+00:00",
+      "monotonicNs": 68269334906824,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1593212,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126468,
+        "DirtyKiB": 1072,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900933,
+        "pgpgout": 74118038,
+        "pswpin": 7479640,
+        "pswpout": 9442554,
+        "pgmajfault": 4542611,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=9.14 avg60=6.80 avg300=7.42 total=6801993182",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.05 avg60=4.24 avg300=3.59 total=1998393664",
+          "full avg10=2.39 avg60=2.85 avg300=2.38 total=1339740693"
+        ]
+      },
+      "loadAvg": [
+        1.82373046875,
+        2.3896484375,
+        2.6923828125
+      ],
+      "cpuCounters": "cpu  8033178 4698 2387774 15483690 498442 0 68829 0 948363 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:20.501503+00:00",
+      "monotonicNs": 68269431169072,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1592960,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126468,
+        "DirtyKiB": 1072,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900933,
+        "pgpgout": 74118038,
+        "pswpin": 7479640,
+        "pswpout": 9442554,
+        "pgmajfault": 4542611,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=9.14 avg60=6.80 avg300=7.42 total=6801998176",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.05 avg60=4.24 avg300=3.59 total=1998400690",
+          "full avg10=2.39 avg60=2.85 avg300=2.38 total=1339744744"
+        ]
+      },
+      "loadAvg": [
+        1.82373046875,
+        2.3896484375,
+        2.6923828125
+      ],
+      "cpuCounters": "cpu  8033186 4698 2387778 15483714 498443 0 68829 0 948363 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:20.602711+00:00",
+      "monotonicNs": 68269532381782,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1591964,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126468,
+        "DirtyKiB": 1072,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900933,
+        "pgpgout": 74118038,
+        "pswpin": 7479640,
+        "pswpout": 9442554,
+        "pgmajfault": 4542611,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=9.14 avg60=6.80 avg300=7.42 total=6802005096",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.05 avg60=4.24 avg300=3.59 total=1998404901",
+          "full avg10=2.39 avg60=2.85 avg300=2.38 total=1339748375"
+        ]
+      },
+      "loadAvg": [
+        1.82373046875,
+        2.3896484375,
+        2.6923828125
+      ],
+      "cpuCounters": "cpu  8033194 4698 2387784 15483737 498444 0 68829 0 948363 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:20.698608+00:00",
+      "monotonicNs": 68269628274241,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1591964,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126468,
+        "DirtyKiB": 1072,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900933,
+        "pgpgout": 74118042,
+        "pswpin": 7479640,
+        "pswpout": 9442554,
+        "pgmajfault": 4542611,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=10.02 avg60=7.03 avg300=7.46 total=6802006314",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.04 avg60=4.23 avg300=3.59 total=1998410370",
+          "full avg10=2.32 avg60=2.82 avg300=2.38 total=1339752748"
+        ]
+      },
+      "loadAvg": [
+        1.82373046875,
+        2.3896484375,
+        2.6923828125
+      ],
+      "cpuCounters": "cpu  8033201 4698 2387787 15483762 498445 0 68829 0 948363 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:20.796099+00:00",
+      "monotonicNs": 68269725794363,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1589716,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126476,
+        "DirtyKiB": 1072,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900941,
+        "pgpgout": 74118074,
+        "pswpin": 7479642,
+        "pswpout": 9442554,
+        "pgmajfault": 4542613,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=10.02 avg60=7.03 avg300=7.46 total=6802015841",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.04 avg60=4.23 avg300=3.59 total=1998413946",
+          "full avg10=2.32 avg60=2.82 avg300=2.38 total=1339754663"
+        ]
+      },
+      "loadAvg": [
+        1.82373046875,
+        2.3896484375,
+        2.6923828125
+      ],
+      "cpuCounters": "cpu  8033212 4698 2387794 15483781 498446 0 68829 0 948364 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:20.895155+00:00",
+      "monotonicNs": 68269824850062,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1589488,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126480,
+        "DirtyKiB": 1076,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900945,
+        "pgpgout": 74118074,
+        "pswpin": 7479643,
+        "pswpout": 9442554,
+        "pgmajfault": 4542614,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=10.02 avg60=7.03 avg300=7.46 total=6802021714",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.04 avg60=4.23 avg300=3.59 total=1998418752",
+          "full avg10=2.32 avg60=2.82 avg300=2.38 total=1339758660"
+        ]
+      },
+      "loadAvg": [
+        1.82373046875,
+        2.3896484375,
+        2.6923828125
+      ],
+      "cpuCounters": "cpu  8033228 4698 2387798 15483797 498447 0 68829 0 948374 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:20.990711+00:00",
+      "monotonicNs": 68269920384748,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1589196,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126488,
+        "DirtyKiB": 1072,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900953,
+        "pgpgout": 74118074,
+        "pswpin": 7479645,
+        "pswpout": 9442554,
+        "pgmajfault": 4542616,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=10.02 avg60=7.03 avg300=7.46 total=6802025320",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.04 avg60=4.23 avg300=3.59 total=1998421734",
+          "full avg10=2.32 avg60=2.82 avg300=2.38 total=1339760143"
+        ]
+      },
+      "loadAvg": [
+        1.82373046875,
+        2.3896484375,
+        2.6923828125
+      ],
+      "cpuCounters": "cpu  8033245 4698 2387800 15483814 498448 0 68829 0 948384 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:21.086696+00:00",
+      "monotonicNs": 68270016363917,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1589196,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126488,
+        "DirtyKiB": 1072,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900953,
+        "pgpgout": 74118074,
+        "pswpin": 7479645,
+        "pswpout": 9442554,
+        "pgmajfault": 4542616,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=10.02 avg60=7.03 avg300=7.46 total=6802027790",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.04 avg60=4.23 avg300=3.59 total=1998427359",
+          "full avg10=2.32 avg60=2.82 avg300=2.38 total=1339765522"
+        ]
+      },
+      "loadAvg": [
+        1.82373046875,
+        2.3896484375,
+        2.6923828125
+      ],
+      "cpuCounters": "cpu  8033253 4698 2387803 15483838 498450 0 68829 0 948387 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:21.187895+00:00",
+      "monotonicNs": 68270117575117,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1589196,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126488,
+        "DirtyKiB": 1076,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900953,
+        "pgpgout": 74118074,
+        "pswpin": 7479645,
+        "pswpout": 9442554,
+        "pgmajfault": 4542616,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=10.02 avg60=7.03 avg300=7.46 total=6802028658",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.04 avg60=4.23 avg300=3.59 total=1998433267",
+          "full avg10=2.32 avg60=2.82 avg300=2.38 total=1339771101"
+        ]
+      },
+      "loadAvg": [
+        1.82373046875,
+        2.3896484375,
+        2.6923828125
+      ],
+      "cpuCounters": "cpu  8033259 4698 2387805 15483867 498452 0 68829 0 948387 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:21.284221+00:00",
+      "monotonicNs": 68270213892827,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1589900,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126488,
+        "DirtyKiB": 960,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900953,
+        "pgpgout": 74118190,
+        "pswpin": 7479645,
+        "pswpout": 9442554,
+        "pgmajfault": 4542616,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=10.02 avg60=7.03 avg300=7.46 total=6802031374",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.04 avg60=4.23 avg300=3.59 total=1998439083",
+          "full avg10=2.32 avg60=2.82 avg300=2.38 total=1339776674"
+        ]
+      },
+      "loadAvg": [
+        1.82373046875,
+        2.3896484375,
+        2.6923828125
+      ],
+      "cpuCounters": "cpu  8033264 4698 2387807 15483895 498454 0 68830 0 948387 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:21.379330+00:00",
+      "monotonicNs": 68270309023796,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1589900,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126488,
+        "DirtyKiB": 960,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900953,
+        "pgpgout": 74118190,
+        "pswpin": 7479645,
+        "pswpout": 9442554,
+        "pgmajfault": 4542616,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=10.02 avg60=7.03 avg300=7.46 total=6802032587",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.04 avg60=4.23 avg300=3.59 total=1998443215",
+          "full avg10=2.32 avg60=2.82 avg300=2.38 total=1339780615"
+        ]
+      },
+      "loadAvg": [
+        1.82373046875,
+        2.3896484375,
+        2.6923828125
+      ],
+      "cpuCounters": "cpu  8033270 4698 2387809 15483922 498455 0 68830 0 948387 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:21.481616+00:00",
+      "monotonicNs": 68270411311539,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1589900,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126488,
+        "DirtyKiB": 960,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900953,
+        "pgpgout": 74118190,
+        "pswpin": 7479645,
+        "pswpout": 9442554,
+        "pgmajfault": 4542616,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=10.02 avg60=7.03 avg300=7.46 total=6802040396",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.04 avg60=4.23 avg300=3.59 total=1998449427",
+          "full avg10=2.32 avg60=2.82 avg300=2.38 total=1339785764"
+        ]
+      },
+      "loadAvg": [
+        1.82373046875,
+        2.3896484375,
+        2.6923828125
+      ],
+      "cpuCounters": "cpu  8033279 4698 2387812 15483947 498457 0 68830 0 948387 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:21.581996+00:00",
+      "monotonicNs": 68270511686567,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1589900,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126492,
+        "DirtyKiB": 964,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900957,
+        "pgpgout": 74118190,
+        "pswpin": 7479646,
+        "pswpout": 9442554,
+        "pgmajfault": 4542617,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=10.02 avg60=7.03 avg300=7.46 total=6802047283",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.04 avg60=4.23 avg300=3.59 total=1998454002",
+          "full avg10=2.32 avg60=2.82 avg300=2.38 total=1339789659"
+        ]
+      },
+      "loadAvg": [
+        1.82373046875,
+        2.3896484375,
+        2.6923828125
+      ],
+      "cpuCounters": "cpu  8033293 4698 2387816 15483966 498459 0 68830 0 948394 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:21.679247+00:00",
+      "monotonicNs": 68270608920399,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1589900,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126496,
+        "DirtyKiB": 964,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900961,
+        "pgpgout": 74118190,
+        "pswpin": 7479647,
+        "pswpout": 9442554,
+        "pgmajfault": 4542618,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=10.02 avg60=7.03 avg300=7.46 total=6802054660",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.04 avg60=4.23 avg300=3.59 total=1998458871",
+          "full avg10=2.32 avg60=2.82 avg300=2.38 total=1339793941"
+        ]
+      },
+      "loadAvg": [
+        1.82373046875,
+        2.3896484375,
+        2.6923828125
+      ],
+      "cpuCounters": "cpu  8033311 4698 2387818 15483982 498460 0 68830 0 948405 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:21.777503+00:00",
+      "monotonicNs": 68270707176863,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1589900,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126552,
+        "DirtyKiB": 964,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900965,
+        "pgpgout": 74118198,
+        "pswpin": 7479648,
+        "pswpout": 9442554,
+        "pgmajfault": 4542623,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=10.02 avg60=7.03 avg300=7.46 total=6802076749",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.04 avg60=4.23 avg300=3.59 total=1998462724",
+          "full avg10=2.32 avg60=2.82 avg300=2.38 total=1339796612"
+        ]
+      },
+      "loadAvg": [
+        1.82373046875,
+        2.3896484375,
+        2.6923828125
+      ],
+      "cpuCounters": "cpu  8033336 4698 2387822 15483990 498461 0 68830 0 948416 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:21.875859+00:00",
+      "monotonicNs": 68270805534377,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1589728,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126552,
+        "DirtyKiB": 968,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900965,
+        "pgpgout": 74118198,
+        "pswpin": 7479648,
+        "pswpout": 9442554,
+        "pgmajfault": 4542623,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=10.02 avg60=7.03 avg300=7.46 total=6802098187",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.04 avg60=4.23 avg300=3.59 total=1998467849",
+          "full avg10=2.32 avg60=2.82 avg300=2.38 total=1339798855"
+        ]
+      },
+      "loadAvg": [
+        1.82373046875,
+        2.3896484375,
+        2.6923828125
+      ],
+      "cpuCounters": "cpu  8033362 4698 2387827 15483996 498462 0 68830 0 948430 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:21.971610+00:00",
+      "monotonicNs": 68270901289680,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1589660,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126556,
+        "DirtyKiB": 964,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900969,
+        "pgpgout": 74118198,
+        "pswpin": 7479649,
+        "pswpout": 9442554,
+        "pgmajfault": 4542624,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=10.02 avg60=7.03 avg300=7.46 total=6802122950",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.04 avg60=4.23 avg300=3.59 total=1998473274",
+          "full avg10=2.32 avg60=2.82 avg300=2.38 total=1339801512"
+        ]
+      },
+      "loadAvg": [
+        1.82373046875,
+        2.3896484375,
+        2.6923828125
+      ],
+      "cpuCounters": "cpu  8033384 4698 2387834 15484004 498463 0 68830 0 948439 0"
+    },
+    {
+      "utc": "2026-12-12T09:07:22.068889+00:00",
+      "monotonicNs": 68270998568466,
+      "memory": {
+        "MemTotalKiB": 8021712,
+        "MemAvailableKiB": 1589488,
+        "SwapTotalKiB": 16777208,
+        "SwapFreeKiB": 8126564,
+        "DirtyKiB": 968,
+        "WritebackKiB": 0
+      },
+      "vmCounters": {
+        "pgpgin": 81900977,
+        "pgpgout": 74118198,
+        "pswpin": 7479651,
+        "pswpout": 9442554,
+        "pgmajfault": 4542626,
+        "oom_kill": 0
+      },
+      "pressure": {
+        "cpu": [
+          "some avg10=10.02 avg60=7.03 avg300=7.46 total=6802135633",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+        ],
+        "memory": [
+          "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+          "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+        ],
+        "io": [
+          "some avg10=4.04 avg60=4.23 avg300=3.59 total=1998476283",
+          "full avg10=2.32 avg60=2.82 avg300=2.38 total=1339803781"
+        ]
+      },
+      "loadAvg": [
+        1.82373046875,
+        2.3896484375,
+        2.6923828125
+      ],
+      "cpuCounters": "cpu  8033397 4698 2387840 15484020 498464 0 68830 0 948441 0"
+    }
+  ],
+  "errors": [],
+  "filesystem": {
+    "tempDevice": 2054,
+    "outputDevice": 2054,
+    "directoryMode": "0o700",
+    "fileMode": "0o600",
+    "productionEquivalence": false
+  },
+  "after": {
+    "utc": "2026-12-12T09:07:22.069994+00:00",
+    "monotonicNs": 68270999662316,
+    "memory": {
+      "MemTotalKiB": 8021712,
+      "MemAvailableKiB": 1589488,
+      "SwapTotalKiB": 16777208,
+      "SwapFreeKiB": 8126564,
+      "DirtyKiB": 968,
+      "WritebackKiB": 0
+    },
+    "vmCounters": {
+      "pgpgin": 81900977,
+      "pgpgout": 74118198,
+      "pswpin": 7479651,
+      "pswpout": 9442554,
+      "pgmajfault": 4542626,
+      "oom_kill": 0
+    },
+    "pressure": {
+      "cpu": [
+        "some avg10=10.02 avg60=7.03 avg300=7.46 total=6802135633",
+        "full avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+      ],
+      "memory": [
+        "some avg10=0.00 avg60=0.00 avg300=0.00 total=153837832",
+        "full avg10=0.00 avg60=0.00 avg300=0.00 total=93770795"
+      ],
+      "io": [
+        "some avg10=4.04 avg60=4.23 avg300=3.59 total=1998476283",
+        "full avg10=2.32 avg60=2.82 avg300=2.38 total=1339803781"
+      ]
+    },
+    "loadAvg": [
+      1.82373046875,
+      2.3896484375,
+      2.6923828125
+    ],
+    "cpuCounters": "cpu  8033397 4698 2387840 15484020 498464 0 68830 0 948441 0"
+  },
+  "elapsedSeconds": 4.47662052900705,
+  "completedAt": "2026-12-12T09:07:22.070128+00:00",
+  "statistics": {
+    "cpu": {
+      "n": 16,
+      "meanMs": 7.541579125,
+      "medianMs": 7.8008334999999995,
+      "p95Ms": 8.662876,
+      "p99Ms": 8.662876,
+      "maxMs": 8.662876,
+      "quantile": "nearest-rank; small-sample descriptive only"
+    },
+    "schedulerOvershoot": {
+      "n": 100,
+      "meanMs": 0.16739124999999996,
+      "medianMs": 0.09009599999999995,
+      "p95Ms": 0.2010069999999997,
+      "p99Ms": 1.8687300000000002,
+      "maxMs": 3.1233710000000006,
+      "quantile": "nearest-rank; small-sample descriptive only"
+    },
+    "persistence4KiB": {
+      "n": 8,
+      "meanMs": 3.155590375,
+      "medianMs": 2.958786,
+      "p95Ms": 4.809417,
+      "p99Ms": 4.809417,
+      "maxMs": 4.809417,
+      "quantile": "nearest-rank; small-sample descriptive only"
+    },
+    "persistence64KiB": {
+      "n": 8,
+      "meanMs": 3.8384382500000003,
+      "medianMs": 3.2467955,
+      "p95Ms": 7.889464,
+      "p99Ms": 7.889464,
+      "maxMs": 7.889464,
+      "quantile": "nearest-rank; small-sample descriptive only"
+    },
+    "rpcCold": {
+      "n": 6,
+      "meanMs": 211.78098516666665,
+      "medianMs": 211.214483,
+      "p95Ms": 252.990358,
+      "p99Ms": 252.990358,
+      "maxMs": 252.990358,
+      "quantile": "nearest-rank; small-sample descriptive only"
+    },
+    "rpcReused": {
+      "n": 24,
+      "meanMs": 98.64836420833333,
+      "medianMs": 96.102615,
+      "p95Ms": 116.909436,
+      "p99Ms": 131.209338,
+      "maxMs": 131.209338,
+      "quantile": "nearest-rank; small-sample descriptive only"
+    }
+  },
+  "limitations": [
+    "No SC10 imports, controller, authority, wallet, signing, payload or retained-state access.",
+    "Sequential low-load host observations; no production installation equivalence or application R estimate.",
+    "RPC elapsed includes connection when cold; dnsTcpTls/requestOffset are nested, never add twice.",
+    "2s socket timeout is not a total-call/DNS/physical-termination bound;25s deadline checked between attempts.",
+    "Read-only methods only; no automatic retry; errors remain in raw records and not successful-latency quantiles.",
+    "Small samples/short window: descriptive quantiles, no tail/correlation/finality/long-term stability qualification.",
+    "Persistence includes file and directory fsync, excludes unlink cleanup; generic disposable files only.",
+    "CPU work-unit and scheduler overshoot cannot be mapped to controller/startup/abort costs or summed into R."
+  ]
+}

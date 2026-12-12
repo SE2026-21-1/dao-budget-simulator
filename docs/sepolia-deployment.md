@@ -1,5 +1,22 @@
 # Sepolia — chuẩn bị chung và điều kiện triển khai
 
+## SC10 native funding — historical PR80 technical baseline
+
+This section records the implementation reviewed at PR80 `732d335f`, not
+current operational readiness or execution authority. TIMING_NO_GO and
+continuity UNKNOWN/HOLD remain; integration grants no new operational action.
+
+[Reviewed human runbook](sc10-native-funding-human.md) separates new helper review/CI
+from immutable deployment preparatione17ef61. Cap0.5gwei, original gross native
+outflow2785363000000000wei and6nonce0–5 scenario remain proposals, not authority.
+TTL300s may stop a batch between canonicalK2 receipts; use the explicit
+[reconciliation/remainder workflow](sc10-native-funding-reconciliation.md), never
+blind rerun, automatic resume or resend. Public packet refresh is on demand
+immediately before a separately approved human run; old snapshots are expired.
+Off-machine backup/exclusive-use remainPENDING. Historical snapshots below do
+not supersede this source/authority distinction or establish actual funding.
+
+
 ## TV4 — chuẩn bị hiện hành 29/11/2026
 
 PR67 đã được peer review TV4 và merge commit vào Dev tại

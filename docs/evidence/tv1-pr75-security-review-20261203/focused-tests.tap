@@ -1,0 +1,41 @@
+✔ nine distinct nonzero test accounts, exact public schema and six bootstrap paths (7012.4302ms)
+✔ actual reviewed six-keystore loader unlocks and verifies all addresses without network or signing (6310.235ms)
+✔ wrong password fails closed with sanitized stderr and no secret output (849.0272ms)
+✔ decrypted keystore/address mismatch is rejected by the existing loader, not only metadata checks (1244.4524ms)
+✔ existing parser and CLI reject missing role (349.1083ms)
+✔ existing parser and CLI reject extra role (329.2624ms)
+✔ existing parser and CLI reject duplicate address (357.5794ms)
+✔ existing parser and CLI reject zero address (344.5937ms)
+✔ existing parser and CLI reject malformed address (316.7272ms)
+✔ existing parser and CLI reject wrong chain type (532.0111ms)
+✔ existing parser and CLI reject wrong chain value (303.6245ms)
+✔ existing parser and CLI reject wrong source (309.764ms)
+✔ existing parser and CLI reject invalid signer owner (315.4489ms)
+✔ existing parser and CLI reject private field in map (770.2605ms)
+✔ missing/extra keystores and caller added to bootstrap fail before unlocking (1335.0965ms)
+✔ no-overwrite preserves existing encrypted files and exported map bytes (514.0917ms)
+✔ private paths, symlinks, hard links, Git checkout, Windows mount and permissive files fail closed (1857.506ms)
+✔ interrupted or partial wallet generation cannot be exported or certified complete (1393.4442ms)
+✔ truncated encrypted file and interrupted metadata export fail without overwriting existing data (1313.1247ms)
+✔ unwritable parent and invalid owner/source are rejected without generating files (232.8398ms)
+✔ keystore KDF/cipher structure, private file permissions, and FD boundaries are checked (876.9173ms)
+✔ CLI help describes offline metadata, inherited FDs and no generation/export/signing (400.6028ms)
+✔ missing-address source fails original exporter; normalized copy derives all9 and original exporter/validator accept it (7730.8156ms)
+✔ wrong bootstrap or demo password creates no destination and never reveals exceptions/secrets (872.1ms)
+✔ wrong expected address, swapped roles, missing/extra role, duplicate address and wrong binding fail closed (2060.7328ms)
+✔ existing wrong address or metadata matching expected but encrypted key different is refused (623.0815ms)
+✔ correct existing address retains entire bytes; uppercase Crypto container remains compatible (3228.5791ms)
+✔ all9 crypto/KDF bounds are checked before any unlock; unsafe KDF cannot hide behind wrong password (3142.6023ms)
+✔ source role set, binding and existing export outputs must be reconciled, never copied over (1693.4158ms)
+✔ unsafe file/directory modes, symlinks, hardlinks, FIFO and Git paths are refused (3265.0444ms)
+✔ same/nested paths and any existing destination including symlink are refused without modifying them (1020.1096ms)
+✔ FD3/4 must be anonymous pipes, not files; invalid options and descriptors are refused (719.4956ms)
+✔ write failure after verification retains partial destination and unchanged source; retry refuses it (1294.0614ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27551.2995

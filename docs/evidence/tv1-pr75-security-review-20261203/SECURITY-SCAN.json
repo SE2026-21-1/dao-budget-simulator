@@ -1,0 +1,128 @@
+{
+  "scope": "All selected public UTF8 files present before this generated scan summary and SHA256SUMS; summary/inventory contain only public filenames, counts and hashes.",
+  "method": "Manual whole-selected-content inspection plus pattern scans and recursive structured CLI-output secret-field inspection; see SECURITY-INSPECTION.md. No tests/audit rerun.",
+  "result": "PASS for selected publication; not a universal secret-detector guarantee",
+  "synthetic_password_exception": "Only explicitly identified synthetic-only test literals in independent-adversarial.mjs and SECURITY-INSPECTION.md",
+  "files": [
+    {
+      "file": ".gitignore",
+      "bytes": 82,
+      "sensitive_pattern_hits": {}
+    },
+    {
+      "file": "CI-LOG-EXCERPTS.txt",
+      "bytes": 2376,
+      "sensitive_pattern_hits": {}
+    },
+    {
+      "file": "CI-VERIFICATION.json",
+      "bytes": 37544,
+      "sensitive_pattern_hits": {}
+    },
+    {
+      "file": "FINDINGS.md",
+      "bytes": 11201,
+      "sensitive_pattern_hits": {}
+    },
+    {
+      "file": "GITHUB-REVIEW.md",
+      "bytes": 5606,
+      "sensitive_pattern_hits": {}
+    },
+    {
+      "file": "INDEPENDENT-TESTS.md",
+      "bytes": 7939,
+      "sensitive_pattern_hits": {}
+    },
+    {
+      "file": "MINIMAL-REPRODUCTIONS.md",
+      "bytes": 5083,
+      "sensitive_pattern_hits": {}
+    },
+    {
+      "file": "PUBLIC-SELECTION.json",
+      "bytes": 6307,
+      "sensitive_pattern_hits": {}
+    },
+    {
+      "file": "README.md",
+      "bytes": 6865,
+      "sensitive_pattern_hits": {}
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 16250,
+      "sensitive_pattern_hits": {}
+    },
+    {
+      "file": "SECURITY-INSPECTION.md",
+      "bytes": 6009,
+      "sensitive_pattern_hits": {}
+    },
+    {
+      "file": "SOURCE-PROVENANCE.md",
+      "bytes": 3450,
+      "sensitive_pattern_hits": {}
+    },
+    {
+      "file": "changed-files.sha256",
+      "bytes": 944,
+      "sensitive_pattern_hits": {}
+    },
+    {
+      "file": "ci-compatibility.md",
+      "bytes": 20354,
+      "sensitive_pattern_hits": {}
+    },
+    {
+      "file": "focused-tests.tap",
+      "bytes": 3243,
+      "sensitive_pattern_hits": {}
+    },
+    {
+      "file": "independent-adversarial.mjs",
+      "bytes": 14671,
+      "sensitive_pattern_hits": {}
+    },
+    {
+      "file": "independent-guard.mjs",
+      "bytes": 1219,
+      "sensitive_pattern_hits": {}
+    },
+    {
+      "file": "independent-tests.log",
+      "bytes": 21760,
+      "sensitive_pattern_hits": {}
+    },
+    {
+      "file": "locked-install-node24.log",
+      "bytes": 42,
+      "sensitive_pattern_hits": {}
+    },
+    {
+      "file": "minimal-reproductions.log",
+      "bytes": 5711,
+      "sensitive_pattern_hits": {}
+    },
+    {
+      "file": "pinned-compatibility.log",
+      "bytes": 869,
+      "sensitive_pattern_hits": {}
+    },
+    {
+      "file": "source-security.md",
+      "bytes": 22750,
+      "sensitive_pattern_hits": {}
+    },
+    {
+      "file": "syntax-public-map.log",
+      "bytes": 73,
+      "sensitive_pattern_hits": {}
+    },
+    {
+      "file": "test-exit-codes.txt",
+      "bytes": 65,
+      "sensitive_pattern_hits": {}
+    }
+  ]
+}

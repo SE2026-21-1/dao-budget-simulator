@@ -1,4 +1,101 @@
-# SC10 NEWcase — current retained-continuity proof
+# SC10 NEWcase — D4 continuity evidence and final-disposition packet
+
+## D4 decision — 12/12/2026
+
+**HOLD_REQUIRED.** Case `sc10-new-20261205t083534z`, public map SHA256 `9a4fa2624c20d2ff8213428e59a93020dd3ef26e2a1bfb87ace3401d2f2f24ac`, continuity `UNKNOWN/HOLD`, prefix **null**. Public evidence does not qualify the current wallet set for continuity acceptance. No affirmative production signature is established either: **insufficient coverage is not proof that signing occurred**.
+
+This single packet updates the existing continuity document; it does not add another history investigation. Only published documents/JSON and recorded reviewer conclusions were read. No original local records, transcripts, backups, private paths, wallets, runtime source or infrastructure were inspected. Historical locators below are citations, not evidence of present availability or permission to open them.
+
+### 1. Exact public sources and standing review
+
+- **I — identity:** [280706b9 metadata identity verification](https://github.com/SE2026-21-1/dao-budget-simulator/blob/280706b9e23259a920cdf9988f68d5847545bd3b/docs/evidence/tv4-ttl720-20261210/newcase-metadata-identity-verification.json).
+- **C — chain snapshot:** [280706b9 retained public actors](https://github.com/SE2026-21-1/dao-budget-simulator/blob/280706b9e23259a920cdf9988f68d5847545bd3b/docs/evidence/tv4-ttl720-20261210/fresh-public-actor-state-20261211.json).
+- **O — owner disposition:** [280706b9 owner-continuity-disposition.json](https://github.com/SE2026-21-1/dao-budget-simulator/blob/280706b9e23259a920cdf9988f68d5847545bd3b/docs/evidence/tv4-ttl720-20261210/owner-continuity-disposition.json).
+- **F — followup knowledge boundary:** [280706b9 owner-continuity-followup-current.json](https://github.com/SE2026-21-1/dao-budget-simulator/blob/280706b9e23259a920cdf9988f68d5847545bd3b/docs/evidence/tv4-ttl720-20261210/owner-continuity-followup-current.json).
+- **H — published reconstruction, not reopened archives:** [45256a30 continuity-history-reconstruction.md](https://github.com/SE2026-21-1/dao-budget-simulator/blob/45256a30b30477ca9be798ba20fd25c0668f41d0/docs/evidence/tv4-ttl720-20261210/continuity-history-reconstruction.md).
+- **P — historical metadata/proof assessment:** [280706b9 original continuity document](https://github.com/SE2026-21-1/dao-budget-simulator/blob/280706b9e23259a920cdf9988f68d5847545bd3b/docs/evidence/tv4-ttl720-20261210/continuity-proof-current.md).
+- **R1/R2 — independent dispositions:** [TV1 review6294068970](https://github.com/SE2026-21-1/dao-budget-simulator/pull/95#pullrequestreview-6294068970), [TV2 review6298207150](https://github.com/SE2026-21-1/dao-budget-simulator/pull/95#pullrequestreview-6298207150).
+
+R1/R2 already retain NEW continuity UNKNOWN/HOLD/prefix=null. They accept scoped corroboration, **not exhaustive original-record authenticity or lifetime completeness**. D4 does not request that unchanged source/history campaign again. Old-case C0/NOT_ELIGIBLE dispositions are separate and must not be substituted for a finding that NEW actors actually signed.
+
+### 2. Evidence sufficiency matrix
+
+“PASS scoped” means the stated public observation/attribution is supported; it does not mean continuity PASS.
+
+|Evidence/class|Exact attribution|What it proves|What it does not prove|Standing disposition|
+|---|---|---|---|---|
+|Nine-role identity/map|I: metadata match;9 roles verified, maps equal, keystoreFilesRead=0; C binds exact case/map and chain0xaa36a7|Public identity association and metadata consistency|Fresh key possession, complete signing history, first-use or current wallet inspection|PASS scoped; no new wallet verification|
+|Creation/custody/exclusive use|H/P record December5 HUMAN reports and public preparation provenance|Meaningful NEW-case creation-time custody/scope claims|Continuous later telemetry, absence of outside-tool or offline signing|Retain accepted owner attribution; stale earlier pending-custody flag is not a new blocker|
+|Balances/latest-pending nonce/code|C: nine actors, recorded latest/pending nonce0x0, canonical reobservation; packetCreated=false|Chain state at the retained observation, not now|Off-chain signed-but-unsent bytes, removed/alternate records, all earlier attempts|PASS observation; continuity remains HOLD|
+|Incoming faucet receipt|O: CLOSED_AT_OBSERVATION_TWO_EQUAL_SUCCESS_CANONICAL_K2; H classifies faucet sender→NEW deployer|Known incoming credit's recorded receipt/canonical/K2 result|Outgoing actor signing history or whole-session continuity|CLOSED in its accepted scope; no new query/request|
+|Published prepare/read-only history|H: actual public prepare was check-only/not authority; December8 readHistory retainedEntries=0; P records selected-path ENOENT at December11 05:27:17Z|Those scoped events/absence observations occurred as reported|Never-executed, never-signed, never-removed or full lifetime capture|Corroboration, not first-use proof|
+|Synthetic execution evidence|H explicitly separates owned-fork/local test sends and fake identities|Tests really exercised their local scope|NEW-wallet Sepolia signing or a production history substitute|Do not reclassify as production exposure or clearance|
+|Known no-sign diagnostics|Published unlock-only/prepassword/timeout observations, summarized in P/H|Only each documented attempt's no-sign scope|Every other terminal/tool/time interval; complete custodian history|Accepted bounded evidence; no benchmark repeated|
+|Operator knowledge|O retains history=unknown and exclusive/no-other-writer assertion; F separately records NEW attempt and record continuity UNKNOWN|The declared knowledge boundary and existing quiescence assertion|A truthful no-attempt attestation not supplied by the owner|Preserve both answers; do not silently reinterpret OLD versus NEW|
+|Original records/lifetime coverage|H/P: no admissible complete original execution/attempt/signature history or comprehensive signing boundary supplied|Coverage deficiency in this published dataset|Global destruction, impossibility of every future recovery, or proof that signing happened|UNKNOWN; no known admissible recovery object established|
+|Independent review|R1/R2 explicitly distinguish no affirmative event from proof of none|Existing evidence is insufficient for clearance under stated requirements|New ownership, operational authority or a waiver of completeness|Continuity UNKNOWN/HOLD; prefix=null|
+
+### 3. Missing evidence, recoverability and root causes
+
+|Root / missing requirement|Existing support and exact gap|Recoverability from current public sources|Owner / acceptance condition|
+|---|---|---|---|
+|C1 Lifetime signing-boundary coverage|Creation report and selected events exist; intervals between them, other terminals/tools/hosts/custodians, imported/offline signatures and later uncovered intervals remain unaccounted|Cannot reconstruct an unrecorded absence from nonce/balance/permission snapshots; no complete contemporaneous coverage identified|Named evidence custodian supplies admissible interval/trust coverage if it actually exists; TV1 assesses completeness|
+|C2 Original retained-state continuity|Point-in-time empty/absent fixed history does not exclude deleted/moved/restored/replaced/alternate state; no intact original case-bound evidence chain supplied|No public known-locator admissible missing original is confirmed; generic transcript path formats and hypothetical backups are not recovery leads|Custodian may identify a specific existing nonsecret artifact/provenance under separate scope; TV2 assesses case/map/actor/history/attempt linkage and classification|
+|C3 Provenance/completeness of summaries|Published hashes, command/result summaries and archive scope are useful; originating authenticity/exhaustive capture not independently established|Copies/summaries cannot manufacture missing originals or coverage; a hash establishes identity only when the original and provenance can be assessed|Evidence provider documents provenance, interval and custody; TV1/TV2 issue explicit scoped acceptance|
+|C4 Owner cannot recall history|F reports NEW attemptHistory=unknown, recordContinuity=unknown and instruction not to seek unsupported memory attestation|Repeated questions do not create knowledge or evidence|DONE: stop the historical question loop; preserve UNKNOWN without treating it as admission of an event|
+|C5 Governance/ownership disposition|Reviewers already require HOLD; no new final group continuity decision found in refreshed public records|Review cannot supply facts by itself; future architecture review does not clear the current case|Group appoints accountable decision/evidence owners; reviewers accept new evidence only if it changes the deficiency|
+
+**Recoverability classification: UNCONFIRMED, not confirmed recoverable and not proven irretrievably lost.** Some selected paths were absent at historical observations; that does not prove all originals/backups are destroyed. Conversely, a path cited in an old report, a hash, an existing OMP scope or a possible export format does not establish a surviving original capable of filling the gaps. There is no positive public recovery lead sufficient to promise success.
+
+Required evidence, if it genuinely exists: original-attributable case/map/actor/source/history/attempt identities and a reviewer-acceptable signing-boundary/record-custody interval account, preserving any signed/ambiguous exposure. These are admissibility properties, not instructions to recreate a journal, infer prefix0 or upload secrets/raw signed transactions. Existence alone would not establish completeness. No private collection/access grant is requested in D4.
+
+**Evidence sufficient now? NO. Can this current wallet set be accepted from this dataset? NO.** This is a present evidence disposition, not proof of permanent wallet unsafety or a proof that production signatures exist. If no admissible original/coverage evidence can be supplied, current-protocol HOLD must continue. Never-signed and signed-but-unsent histories can yield the same public observations; an off-chain SC10 expiry does not invalidate an Ethereum signature.
+
+### 4. Options — governance assessment only
+
+|Option|Feasibility/evidence requirement|Residual risk and schedule cost|Group/independent decision|Current disposition|
+|---|---|---|---|---|
+|A — Supply admissible original evidence|Conditional only: a named custodian can identify a specific surviving original or contemporaneous coverage; exact attribution and completeness must be independently reviewable|May close only part of the lifetime; no verified survival/locator or recovery-time estimate; further generic searching has no established value|TV1 trust/coverage and TV2 retained/chain classification; any later collection permission separate|NOT ESTABLISHED feasible; no new search/inspection authorized|
+|B — Maintain HOLD|Immediately compatible with current requirements; preserve actors/case, ledgers/archives/evidence and UNKNOWN exposure without mutation|Real SC10 funding/deployment remains blocked; uncertainty remains but is not misrepresented or acted upon|Carry forward existing review disposition; group records owner and reopening condition|RECOMMENDED NOW / HOLD_REQUIRED|
+|C — Open formal architecture decision review|Group may charter a review if A has no established evidence lead and project objectives require a decision beyond waiting|Review cannot retroactively prove first use or waive old obligations; review effort/time and outcome remain unknown|Named accountable group decision-maker, independent reviewers, explicit scope/criteria and separate later authorization for any future proposal|GOVERNANCE DECISION ONLY; not an implementation or continuity clearance|
+
+C's charter must address old-state responsibility and possible late signed exposure, unchanged preservation obligations, evidence/privacy scope, required independent trust review, mandatory no-fabrication/no-resend/ambiguity protections, approval authority and explicit completion criteria. It must distinguish a design review from permission to act. **No replacement mechanism, wallet/identity creation or migration, ledger reset, nonce strategy, campaign activation or bypass protocol is designed here.** An ADR meeting alone never releases this case's HOLD.
+
+Recommendation is **B now; conditional A only on a real identified admissible artifact; C only by explicit group charter if a strategic disposition is required**. Not the fastest route to Sepolia, but the route supported by existing evidence and unchanged requirements.
+
+### 5. D1–D4 dependency separation
+
+|Gate|D1 relationship|D2 relationship|D3 relationship|D4 requirement/status|
+|---|---|---|---|---|
+|Repository current-base integration|PR80d889 conflict resolved, final review/Draft gates remain|Does not fix F97|Does not calibrate R/margin|No continuity proof follows|
+|Original-lifetime correctness|Integration is not behavior acceptance|F97 OPEN/ACTIVATION_BLOCKER; restricted work stopped|Needed on intended timing/activation path|Does not prove past no-sign/no-removed-state|
+|Operational timing|Clean tree is not operational timing|Correctness necessary, not sufficient|Conditional accounting verified; R/margin/risk decisions open|Continuity cannot be replaced by favorable timing|
+|Historical continuity|Neither merge nor old approval fills capture gaps|A fixed controller cannot change missing past facts|Expiry/slack do not invalidate an existing signature|UNKNOWN/HOLD, prefix=null; independent admissible evidence required|
+|Installation/activation/execution|Source integration alone insufficient|Exact final route acceptance separate|Timing risk disposition separate|Even eventual continuity acceptance grants none of these authorities|
+
+No D1/D2/D3 implementation, test or integration work is performed in D4.
+
+### 6. Single group decision packet and ownership
+
+|Decision|Recommendation / acceptance output|Proposed accountable role — confirmation required|
+|---|---|---|
+|A — Evidence sufficiency|Carry forward R1/R2's existing insufficiency disposition; accept/reject this exact attribution matrix only if it misstates evidence. No repeat whole historical review. New clearance requires affirmative admissible coverage, not another absence observation|TV1: trust/completeness. TV2: retained/chain/case classification. Their standing review roles do not imply a new D4 assignment|
+|B — Evidence recoverability|Record whether a specific admissible original/coverage object is positively identified. On current publication: unconfirmed, no positive recovery lead. Do not mark globally lost or promise recovery; do not repeat unknown-memory questions or broad searches|Group names an evidence custodian who can honestly report existing artifact availability/provenance, not recalled transaction history|
+|C — Architecture disposition|Ratify continued HOLD, or explicitly charter C with old-state obligations, scope, independent reviewers and decision criteria. A charter is not an approved replacement or an execution grant|Group names a decision-maker; no person is assumed to have accepted this responsibility|
+|D — Ownership/done conditions|Name evidence provider/custodian, architecture decision owner and independent reviewers. Provider done=admissible identified evidence or bounded unavailable/unknown disposition; reviewers done=written scope/completeness classification; group done=recorded B/C decision and preservation/reopening obligations|TV4 has completed this public-only packet; any further assignment must be explicit and within permitted scope|
+
+PR97 TV1/TV2 review-intake acknowledgements are not D4 evidence-custodian or architecture-owner acceptance. Issue assignees are not substituted for an explicit decision mandate. No new group grant or final continuity acceptance was found during public refresh.
+
+### 7. Final disposition / reopening condition
+
+**HOLD_REQUIRED.** Current evidence is insufficient; recoverability is unconfirmed, not established impossible. D4 independently corrects the stale “current proof / ask owner again” handoff: [published followup F](https://github.com/SE2026-21-1/dao-budget-simulator/blob/280706b9e23259a920cdf9988f68d5847545bd3b/docs/evidence/tv4-ttl720-20261210/owner-continuity-followup-current.json) and H already supersede those questions. They are retained below only as historical proposals and **must not be sent again**.
+
+Re-evaluate only on genuinely new attributable admissible evidence that addresses identified coverage/retained-state gaps and receives independent acceptance under applicable protocol. A later formally approved governance proposal would need its own scoped review/authorization; no automatic reopening, policy waiver or first-use inference follows. No repeated KDF/RPC/history campaign, memory attestation, new wallet or fabricated records can close this dataset's gap.
+
+TV4 has no further factual continuity recovery task in this session's public-only scope. The next action is a recorded group A–D disposition and confirmed owners, not more iterations over the same history. Timing NO_GO, continuity UNKNOWN/HOLD and all operational limits remain. No source, JSON measurements or retained state changed; original case/actor identity and historical evidence are preserved.
+
+<details><summary>Historical published assessment body — retained verbatim below; not a D4 re-investigation or active question list</summary>
+
 
 **Disposition: `UNKNOWN_HOLD_NOT_FIRST_USE_PROVEN`; confirmed prefix remains `null`, not `0`. No new admissible complete historical no-attempt/no-offline-sign disposition was found in the public records reviewed below.** Incoming receipt gap stays **CLOSED at its recorded observation**; no receipt/RPC calls were made for this investigation. Real KDF/loader measurements remain accepted and were not repeated. This report grants no recovery, activation, authority, signing, sending or funding permission.
 
@@ -79,3 +176,5 @@ Fresh SHA256 observations:
 | Historical December8 operational decision | `86b4dc5c87c608a299aef33b46f236be24c576fd0c30633645a703f3cf5adeea` |
 
 Only public source/records, scoped archived public owner statements and the six fixed-path metadata observations were inspected. LSP lookup was attempted; no `.mjs` language server was available, so source was inspected directly. No tests/builds/linters/benchmarks, new unlock, RPC/receipt calls, Git/GitHub mutation, operator request, retained-state change, authority creation or activation occurred. Only this new evidence file was written.
+
+</details>

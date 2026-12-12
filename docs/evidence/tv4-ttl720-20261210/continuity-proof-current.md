@@ -18,24 +18,26 @@ This single packet updates the existing continuity document; it does not add ano
 - **P — historical metadata/proof assessment:** [280706b9 original continuity document](https://github.com/SE2026-21-1/dao-budget-simulator/blob/280706b9e23259a920cdf9988f68d5847545bd3b/docs/evidence/tv4-ttl720-20261210/continuity-proof-current.md).
 - **R1/R2 — independent dispositions:** [TV1 review6294068970](https://github.com/SE2026-21-1/dao-budget-simulator/pull/95#pullrequestreview-6294068970), [TV2 review6298207150](https://github.com/SE2026-21-1/dao-budget-simulator/pull/95#pullrequestreview-6298207150).
 
+- **R3/R4 — accepted charter criteria and scope acknowledgements:** [TV1 APPROVE6312319555](https://github.com/SE2026-21-1/dao-budget-simulator/pull/98#pullrequestreview-6312319555), [TV2 APPROVE6312729131](https://github.com/SE2026-21-1/dao-budget-simulator/pull/98#pullrequestreview-6312729131), exact27f993b4c345dcf9d742c4854f2a78a344bde4d9; [PR98 documentation-parent merge a4ae1bd](https://github.com/SE2026-21-1/dao-budget-simulator/commit/a4ae1bd26681efa6e4cd21ddf264dcc09bf3c0a9). Charter acceptance and independent criteria ownership are established; implementation/custody/risk/group ownership, final outputs acceptance, continuity and operational authority are not.
+
 R1/R2 already retain NEW continuity UNKNOWN/HOLD/prefix=null. They accept scoped corroboration, **not exhaustive original-record authenticity or lifetime completeness**. D4 does not request that unchanged source/history campaign again. Old-case C0/NOT_ELIGIBLE dispositions are separate and must not be substituted for a finding that NEW actors actually signed.
 
 ### 2. Evidence sufficiency matrix
 
-“PASS scoped” means the stated public observation/attribution is supported; it does not mean continuity PASS.
+**Output 1 — claim-by-claim feasibility:** consolidated from R3/R4 and existing I/C/O/F/H/P, not another history reconstruction. “Demonstrable” is confined to the stated claim/interval; none means current continuity PASS.
 
-|Evidence/class|Exact attribution|What it proves|What it does not prove|Standing disposition|
-|---|---|---|---|---|
-|Nine-role identity/map|I: metadata match;9 roles verified, maps equal, keystoreFilesRead=0; C binds exact case/map and chain0xaa36a7|Public identity association and metadata consistency|Fresh key possession, complete signing history, first-use or current wallet inspection|PASS scoped; no new wallet verification|
-|Creation/custody/exclusive use|H/P record December5 HUMAN reports and public preparation provenance|Meaningful NEW-case creation-time custody/scope claims|Continuous later telemetry, absence of outside-tool or offline signing|Retain accepted owner attribution; stale earlier pending-custody flag is not a new blocker|
-|Balances/latest-pending nonce/code|C: nine actors, recorded latest/pending nonce0x0, canonical reobservation; packetCreated=false|Chain state at the retained observation, not now|Off-chain signed-but-unsent bytes, removed/alternate records, all earlier attempts|PASS observation; continuity remains HOLD|
-|Incoming faucet receipt|O: CLOSED_AT_OBSERVATION_TWO_EQUAL_SUCCESS_CANONICAL_K2; H classifies faucet sender→NEW deployer|Known incoming credit's recorded receipt/canonical/K2 result|Outgoing actor signing history or whole-session continuity|CLOSED in its accepted scope; no new query/request|
-|Published prepare/read-only history|H: actual public prepare was check-only/not authority; December8 readHistory retainedEntries=0; P records selected-path ENOENT at December11 05:27:17Z|Those scoped events/absence observations occurred as reported|Never-executed, never-signed, never-removed or full lifetime capture|Corroboration, not first-use proof|
-|Synthetic execution evidence|H explicitly separates owned-fork/local test sends and fake identities|Tests really exercised their local scope|NEW-wallet Sepolia signing or a production history substitute|Do not reclassify as production exposure or clearance|
-|Known no-sign diagnostics|Published unlock-only/prepassword/timeout observations, summarized in P/H|Only each documented attempt's no-sign scope|Every other terminal/tool/time interval; complete custodian history|Accepted bounded evidence; no benchmark repeated|
-|Operator knowledge|O retains history=unknown and exclusive/no-other-writer assertion; F separately records NEW attempt and record continuity UNKNOWN|The declared knowledge boundary and existing quiescence assertion|A truthful no-attempt attestation not supplied by the owner|Preserve both answers; do not silently reinterpret OLD versus NEW|
-|Original records/lifetime coverage|H/P: no admissible complete original execution/attempt/signature history or comprehensive signing boundary supplied|Coverage deficiency in this published dataset|Global destruction, impossibility of every future recovery, or proof that signing happened|UNKNOWN; no known admissible recovery object established|
-|Independent review|R1/R2 explicitly distinguish no affirmative event from proof of none|Existing evidence is insufficient for clearance under stated requirements|New ownership, operational authority or a waiver of completeness|Continuity UNKNOWN/HOLD; prefix=null|
+|Claim|Existing evidence and independent disposition|Coverage/root cause of limit|Product consequence|
+|---|---|---|---|
+|NEW case and nine-role public map identity|I/C; R4: demonstrable within metadata scope|Original association and9role/map consistency, not fresh key possession or lifetime use|Use the accepted public identity association; no renewed wallet inspection or first-use inference|
+|Balances/nonces/code and canonical anchor|C; R4: demonstrable only at recorded observation|Point-in-time chain state cannot reveal offline signatures, removed/restored/alternate records or uncovered intervals|Historical chain facts retained; not fresh readiness or historical clearance|
+|Creation/custody/exclusive-use statements|H/P/O/F; R4: statement attribution demonstrable, completeness not demonstrable|HUMAN_REPORTED scope is bounded; continuous later custody/signing telemetry absent; UNKNOWN history cannot be rewritten|Retain exact attribution and quiescence assertion; no unsupported memory attestation or assumption of exhaustive custody|
+|Check-only prepare, empty readHistory and selected path absence|H/P; R4: bounded observations demonstrable, lifetime absence not demonstrable|Each command/path sample excludes neither earlier activity nor moved/deleted/alternate state|Not first-use, no prefix0 or reset/adoption; current case remains HOLD|
+|Known no-sign diagnostics|P/H; prior bounded diagnostic evidence retained|Only each documented attempt was scoped no-sign; not every tool/host/custodian/time interval|Keep no-sign result within that attempt; no repeated KDF benchmark or extrapolation|
+|No prior NEW production signing/submission|R4: not demonstrable; no affirmative NEW production signature identified either|Incomplete capture makes never-signed and offline/unretained activity indistinguishable in current dataset|Current funding/activation cannot be cleared; unknown is neither proof of signing nor proof of none|
+|Incoming faucet receipt|O/R4: accepted canonical K2 incoming observation; gap CLOSED|Incoming credit does not prove outgoing signing history or full exposure accounting|Do not reopen incoming gap, re-claim funds or use it to satisfy continuity|
+|Owned-fork/fake-identity activity|H/R4: synthetic scope demonstrable|Different actors/network/trust context, not NEW Sepolia attempts|Preserve synthetic evidence; never relabel as production history or actual Sepolia acceptance|
+|Original provenance and full retained-history coverage|P/H/R3/R4: complete original/authenticity/coverage not established; recoverability UNCONFIRMED|Hash/summary/identity alone cannot establish original completeness; no admissible recovery object identified|No factual clearance from current dataset; no global-loss assertion or repeated generic search|
+|Whole current-case continuity and product acceptance|R3/R4: not demonstrable; UNKNOWN/HOLD/prefix=null remains|Missing coverage plus absent actual deployment/application acceptance; D1/D2/D3 do not fill past facts|Actual Sepolia remains mandatory but this case is not cleared; final manifest/roles/receipts/same-H/human acceptance remain separate|
 
 ### 3. Single missing-evidence availability table — no repeated search
 
@@ -95,8 +97,8 @@ No D1/D2/D3 implementation, test or integration work is performed in D4.
 |Proposed owner|Proposed responsibility|Acknowledgement boundary|
 |---|---|---|
 |TV4 `dung0611`|Decision coordination, evidence maintenance and integration|TV4_DECISION_RECORDED for its own permitted role; no restricted implementation/operations mandate|
-|TV1 `nvdungmim`|Independent security/provenance acceptance|Standing independent security triage acknowledged in public intake; this proposed D4 responsibility is not a newly acknowledged assignment|
-|TV2 `daongocuong`|Independent timing/continuity/release acceptance|Published D3/D4 assessments acknowledged as completed within their scopes; no inferred acceptance of future tasks or operational risk|
+|TV1 `nvdungmim`|Independent security/provenance/old-exposure criteria review|**ACKNOWLEDGED in R3**, charter scope only; no implementation, evidence custody, financial risk or final-output acceptance inferred|
+|TV2 `daongocuong`|Independent continuity/data/timing/release criteria review|**ACKNOWLEDGED in R4**, including concrete claim/stewardship/admissibility outputs; not custody/risk/group or final-output acceptance|
 |TV3|Frontend/product impact assessment|PROPOSED; no acknowledgement claimed|
 |Group|Product requirement changes and release decisions|GROUP_APPROVAL_PENDING; no named decision-maker or group approval inferred|
 
@@ -121,8 +123,8 @@ TV1/TV2 need respond only if these recorded dispositions require a change or gro
 |Owner|Exact responsibility in this review|Current acknowledgement|
 |---|---|---|
 |TV4 `dung0611`|Accountable proposal/integration coordinator; maintain this decision/evidence links, preservation obligations and acceptance matrix; publish exact revision and route specific blockers|**ACCEPTED_BY_TV4** by current instruction; not wallet custody, implementation or operational ownership on behalf of others|
-|TV1 `nvdungmim`|Independent security/provenance review: distinguish required safety facts from unsupported assumptions; assess retention/authenticity/old-exposure acceptance criteria|**REVIEW_REQUESTED / ACK_PENDING** for SC10-D4-AR-01; existing security triage acknowledgement is not acceptance of this new task|
-|TV2 `daongocuong`|Independent continuity/data/timing/release review: coverage and admissibility, old-state classification, observable acceptance and product dependencies|**REVIEW_REQUESTED / ACK_PENDING** for this exact charter; prior D3/D4 evidence reviews are not repeated|
+|TV1 `nvdungmim`|Independent security/provenance review: distinguish required safety facts from unsupported assumptions; assess retention/authenticity/old-exposure acceptance criteria|**ACKNOWLEDGED / CHARTER_APPROVED**, R3exact27f993b4; new consolidated outputs still require scoped acceptance, not a repeat charter review|
+|TV2 `daongocuong`|Independent continuity/data/timing/release review: coverage and admissibility, old-state classification, observable acceptance and product dependencies|**ACKNOWLEDGED / CHARTER_APPROVED**, R4exact27f993b4; claim-by-claim and criteria contributions consolidated below, no custody/risk assumed|
 |Group authorized decision-maker|Approve/reject the concrete architecture requirements and nominate/obtain acknowledgement of actual evidence custodians and residual-risk owners; own product/release decision|**NAMING_AND_GROUP_APPROVAL_PENDING**; TV4 coordination and individual peer agreement are not group consensus|
 |TV3|Assess frontend/product meaning of success/incomplete/HOLD when a group product requirement is submitted|**PROPOSED / NOT_ACKNOWLEDGED**; no UI implementation/runtime acceptance claimed|
 
@@ -131,6 +133,65 @@ TV1/TV2 need respond only if these recorded dispositions require a change or gro
 **Safe Sepolia deployment remains gated separately:** accepted applicable correctness/F97 resolution under permitted scope (D2/V7 remains STOPPED); admissible continuity clearance under the applicable independently accepted requirements; accepted timing/incomplete-outcome/risk disposition without reducing floors; exact reviewed source/helper/artifacts/toolchain and actual installation verification; fresh authorized public reconciliation and wallet/capital/fee/outflow/deployer-reserve/exclusive-use readiness; repository/dependency/review/CI gates; and separate exact operational authority. Actual manifest, receipts/canonical/K2/final roles, real-time Executed+Defeated and same-H application evidence are required for deployment/product acceptance. **This charter satisfies none of those operational gates and issues no commands to cross them.**
 
 Architecture review may proceed at the requirements/retention/governance level only. It cannot resume D2/V7, implement an equivalent route, override a safety refusal, erase old exposure, manufacture a clearance object or authorize signing/funding/broadcast/deployment/activation. If a proposed next step requires any such action, it is outside this charter and remains stopped. Actual Sepolia is still mandatory; no Anvil/fixture substitution.
+
+### 6.2 Output 2 — evidence stewardship acceptance contract
+
+These requirement records consolidate R3/R4 and make each missing acknowledgement explicit. They are not a storage/logger/validator design or a request to collect private evidence.
+
+|Requirement|Falsifiable acceptance criterion|Responsible role and acknowledgement still needed|
+|---|---|---|
+|ES1 Source and claim identity|Every submitted item identifies producer/source, case/map/relevant actors, evidence class and the exact claim supported; synthetic/OLD/NEW are separately labeled|TV4 maintains public linkage; actual producer must acknowledge the item; TV1/TV2 independently accept its scope|
+|ES2 Custodian|A named actual custodian acknowledges responsibility, covered material and limits; reviewer/issue assignment is not substituted|Group must nominate/obtain acknowledgement from actual holders; no custodian accepted by this document|
+|ES3 Integrity|Original bytes or an assessable admissible reference bind a reproducible digest/version; alterations and gaps are disclosed|Producer/custodian supplies admissible provenance within permitted scope; TV4 preserves public versions; checksum alone is insufficient|
+|ES4 Authenticity|Origin/acquisition/custody is independently assessable and not inferred from a matching hash or an author's assertion alone|TV1 security/provenance criteria acknowledged in R3; actual provider acknowledgement and claim-specific independent disposition remain required|
+|ES5 Timestamp and coverage|Record timestamp/time basis, interval, chain anchor where relevant, actors/tools/hosts/custodians covered and all omitted intervals; completeness must match the claim|Provider/custodian must supply honest coverage, never unknown-memory attestation; TV2 verifies allocation and limits, TV1 provenance|
+|ES6 Retention and backup duties|Named custodian records permitted retention/access/backup responsibilities, duration and preservation/incident conditions; no unsupported recovery or power-loss guarantee|Group and actual holder must acknowledge a concrete policy before treating it as fulfilled; no private backup inspection, copying, deletion or retention change authorized|
+|ES7 Access responsibility|Access/exports have a named authorized scope and preserve privacy; no secrets, keystore contents or raw signed payloads are uploaded|Actual holder controls access; TV4 accepts public evidence maintenance only; operational/private access requires separate authority|
+|ES8 Failure reporting|Missing/conflicting/unbound/incomplete material is reported against the affected claim with consequence and responsible next decision; no absent→no-activity or expired→cleared conversion|Provider reports what is actually known; TV4 records gaps; TV1/TV2 give attributable independent criteria dispositions|
+|ES9 Independent acceptance|Exact evidence/document revision and claim/interval receive written accept/reject/conditions with scope, qualifications and reviewer-owned findings disposition|TV1/TV2 criteria roles acknowledged; new final-output/evidence acceptance and group decision remain pending; no self-resolution by TV4|
+
+### 6.3 Output 3 — old-state responsibility record
+
+|Role/material|Confirmed responsibility|Not accepted / remaining decision|
+|---|---|---|
+|TV4 `dung0611`, public repository evidence and coordination under its control|**TV4_ACKNOWLEDGED:** preserve original case/map/public evidence/history and existing uncommitted work; no reset, deletion, actor/campaign change or unsupported clearance; maintain attributable links and limitations|Not custody of all nine wallets/assets or private archives; no factual claim about unobserved material|
+|TV1 `nvdungmim`|R3 acknowledges independent security/provenance/old-exposure criteria review|No wallet/archive custody, implementation, financial risk or authority for others|
+|TV2 `daongocuong`|R4 acknowledges independent continuity/data/admissibility/timing/release criteria review and preservation requirements|No wallet/archive custody, group decision or financial risk acceptance|
+|Actual wallet/asset/retained-record holders|Historical attributed custody/exclusive-use statements remain only within their original scope; they are not asked to reconstruct unknown history|Group must name/obtain truthful forward preservation-duty acknowledgements from actual holders; none newly accepted here; no private inventory or access requested|
+|Group decision/risk authority and TV3 product role|Only proposed responsibilities are recorded|Named authorized group decision-maker, actual custodian/risk acknowledgements and TV3 product-impact acknowledgement remain absent; do not treat PR approval as those commitments|
+
+All nine actors, assets, case, original records/fences/journals/archives and known/unknown exposure remain preserved; prefix=null. This is an obligations/acknowledgement record, not a new wallet/state inventory or a guarantee that missing originals exist.
+
+### 6.4 Output 4 — independent acceptance criteria and finding reconciliation
+
+|Criterion|Independent source and concrete acceptance test|Current disposition|
+|---|---|---|
+|IA1 Identity/claim binding|R3/R4: exact case/map/relevant actor/source/history linkage; unrelated OLD/synthetic/incoming evidence excluded from NEW outgoing-history claim|Criteria established; bounded existing identities accepted only in §2scope; full continuity not established|
+|IA2 Original integrity versus authenticity|R3/R4: checksum binds assessable bytes; originating provenance/custody/time coverage must be independently assessable|Neither a hash nor matching identity closes completeness/recoverability; ES3/ES4 provider evidence remains unmet|
+|IA3 Interval completeness|R4: explicit time/trust-boundary coverage, omissions, assumptions and contradictions must match the accepted claim|Lifetime claim unmet; nonce0/empty paths/expiry/UNKNOWN label cannot close it|
+|IA4 Preservation/privacy|R3/R4: keep old actors/assets/state/evidence and ambiguous exposure; no secrets/raw signed payload collection/upload or unauthorized access|Requirements accepted in charter scope; actual holder/group duties still require acknowledgement|
+|IA5 Truthful failure classification|R3/R4: unbound/missing/incomplete evidence leaves the affected claim unresolved, never proof of no activity or of signing|Current NOT_SUFFICIENT/UNCONFIRMED/CONTINUE_HOLD retained|
+|IA6 Review/decision boundary|R3/R4: charter approval ≠ completed architecture ≠ continuity clearance ≠ operational grant; exact scope/revision and attributable group acceptance required|Charter merged only into docs parent; new consolidated output/group acceptance pending|
+|IA7 Findings and qualifications|R3/R4 raised no material blocking charter defect or new finding to self-resolve; all published qualifications remain requirements|No reviewer-owned finding marked resolved by TV4. F97 remains OPEN/ACTIVATION_BLOCKER and Q95 separate; only genuinely new output objections need focused review|
+
+### 6.5 Output 5 — single formal group decision proposal SC10-D4-AR-01/Decision-v1
+
+**DECISION_PREPARED_BY_TV4 / INDEPENDENT_OUTPUT_REVIEW_PENDING / GROUP_APPROVAL_PENDING.** This is the one decision to accept or reject at its exact published Git revision, not a menu of alternatives or an already adopted architecture.
+
+**Proposed decision text:** adopt ES1–ES9 and IA1–IA7 as the explicit continuity stewardship/acceptance requirements; accept §2's claim-by-claim feasibility limits and §6.3's actual acknowledgements without inventing custody/risk ownership. Preserve the current nine-actor case, assets and all evidence; stop repeated unchanged history investigation. Because full original signing/retained-state coverage is not demonstrable from the available dataset, current-case continuity remains NOT_SUFFICIENT/UNKNOWN-HOLD/prefix=null and cannot clear funding/activation. A group requirement decision cannot create missing facts or override F97/STOP. Actual Sepolia deployment remains a mandatory product deliverable, not replaced by Anvil/fixture.
+
+|Decision field|Completed by TV4 / concrete outstanding acceptance|
+|---|---|
+|Proposal owner|TV4 `dung0611` accepts evidence/decision/integration coordination and publication of the exact accepted/rejected revision|
+|Independent contributors|TV1/R3 and TV2/R4 criteria scopes acknowledged; R4 concrete outputs consolidated, not requested again. Only new consolidated requirement/output changes require scoped review, not another history/accounting campaign|
+|Authorized decision-maker|**GROUP_NAMING_REQUIRED**: group must explicitly name the authorized decision-maker; no identity/quorum or consent inferred from individual approvals|
+|Custodian/provider and residual-risk ownership|**ACKNOWLEDGEMENTS_REQUIRED** from actual holders/risk owner for specific duties/material/scope; TV4 and reviewers cannot accept these for others|
+|Written decision artifact|Group records ACCEPT or REJECT/required changes, exact document/commit revision, authority, accepted criteria/limits, named acknowledgements, unmet claims and product consequences in the existing PR/Issue44 handoff|
+|If requirements remain unmet|Current case stays blocked for actual funding/activation/deployment; no invented original, reset, new actor/campaign or alternate execution path. State the specific missing claim/owner obligation, not merely UNKNOWN; rejected proposals require explicit reasons and a scoped next group decision, not unauthorized implementation|
+|Architecture closeout|Only after named group authority, independent output disposition, required duty/risk acknowledgements and exact-revision written accept/reject are published. Document preparation and charter merge are not architecture completion|
+|Product/operation closeout|All separate §6.1correctness, timing, continuity, installation, fresh-readiness and exact-authority gates plus actual Sepolia manifest/receipts/K2/roles/Executed+Defeated/same-H acceptance still apply; no operation is authorized by this proposal|
+
+Outputs1–4 are **consolidated/documented for scoped acceptance**, including actual independent contributions; output5 is **prepared, awaiting the genuinely external group/naming/acknowledgement decisions**. No source/execution/validator/storage implementation, benchmark or repeated history inspection accompanies them.
 
 ### 7. Final disposition / reopening condition
 

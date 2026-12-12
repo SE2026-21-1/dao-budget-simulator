@@ -243,7 +243,7 @@ test('BE06 PostgreSQL rebuilds an immutable verified bundle through five-role me
       .map(call => call.params[0].address))].sort();
     assert.deepEqual(logAddresses, verified.config.contracts.map(contract => contract.address).sort());
     assert.equal(logAddresses.includes(verified.governanceToken.address), false, 'GOV serving registration must not extend raw ingestion');
-    const headers = await targetPool.query('SELECT block_number::text,block_hash FROM indexed_blocks WHERE deployment_id=$1 ORDER BY block_number', [targetId]);
+    const headers = await targetPool.query('SELECT block_number::text,block_hash FROM indexed_blocks WHERE deployment_id=$1 ORDER BY indexed_blocks.block_number', [targetId]);
     assert.deepEqual(headers.rows, Array.from({ length: 19 }, (_, index) => ({
       block_number: String(index + 2), block_hash: blockHash(index + 2),
     })), 'the canonical raw prefix starts at raw deployment minimum2, not GOV1');

@@ -1,0 +1,240 @@
+
+JOB 144475596275 | Frontend lint and production build | success
+57: 2026-12-03T17:59:28.3389428Z ##[group]Run actions/checkout@v7.0.1
+133: 2026-12-03T17:59:33.7265534Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/80/merge
+151: 2026-12-03T17:59:33.9121227Z HEAD is now at c0d08ce Merge 624d652c9c88d2e9d1079ae354c93d60d14b9ba7 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+183: 2026-12-03T17:59:34.0096088Z ##[group]Run actions/setup-node@v7.1.0
+200: 2026-12-03T17:59:38.0471036Z ##[group]Run mkdir -p reports
+220: 2026-12-03T17:59:42.3390650Z ##[group]Run npm run lint --prefix frontend 2>&1 | tee reports/frontend-lint.log
+225: 2026-12-03T17:59:42.4115529Z > frontend@0.0.0 lint
+226: 2026-12-03T17:59:42.4115870Z > oxlint
+239: 2026-12-03T17:59:42.4951858Z ##[group]Run npm run build --prefix frontend 2>&1 | tee reports/frontend-build.log
+244: 2026-12-03T17:59:42.5700249Z > frontend@0.0.0 build
+245: 2026-12-03T17:59:42.5700677Z > tsc -b && vite build
+270: 2026-12-03T17:59:46.7412896Z ##[group]Run mkdir -p reports
+280: 2026-12-03T17:59:47.0157910Z ##[group]Run actions/upload-artifact@v7.0.2
+
+JOB 144475596567 | BE05 HTTP API and immutable PostgreSQL snapshots | success
+57: 2026-12-03T17:59:28.0853336Z ##[group]Run actions/checkout@v7.0.1
+135: 2026-12-03T17:59:33.5308981Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/80/merge
+153: 2026-12-03T17:59:33.7237748Z HEAD is now at c0d08ce Merge 624d652c9c88d2e9d1079ae354c93d60d14b9ba7 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+252: 2026-12-03T17:59:37.7841842Z ##[group]Run actions/setup-node@v7.1.0
+280: 2026-12-03T17:59:42.1931696Z ##[group]Run npm ci
+298: 2026-12-03T17:59:44.2356781Z ##[group]Run npm run typecheck && npm run build
+305: 2026-12-03T17:59:44.3091409Z > dao-budget-simulator@0.0.0 typecheck
+306: 2026-12-03T17:59:44.3091957Z > tsc --noEmit
+309: 2026-12-03T17:59:45.9672187Z > dao-budget-simulator@0.0.0 build
+310: 2026-12-03T17:59:45.9672785Z > tsc -p tsconfig.build.json
+312: 2026-12-03T17:59:47.2892711Z ##[group]Run npm run test:api:db
+319: 2026-12-03T17:59:47.3683608Z > dao-budget-simulator@0.0.0 test:api:db
+320: 2026-12-03T17:59:47.3684171Z > bash scripts/check_be05_database.sh
+393: 2026-12-03T17:59:58.9655677Z ℹ tests 7
+395: 2026-12-03T17:59:58.9656673Z ℹ pass 7
+396: 2026-12-03T17:59:58.9656992Z ℹ fail 0
+401: 2026-12-03T17:59:59.1044475Z ##[group]Run npm run test:api:docs
+408: 2026-12-03T17:59:59.1810746Z > dao-budget-simulator@0.0.0 test:api:docs
+409: 2026-12-03T17:59:59.1811480Z > node --import tsx --test tests/api/documentation.test.mjs
+412: 2026-12-03T17:59:59.8514303Z ℹ tests 1
+414: 2026-12-03T17:59:59.8514921Z ℹ pass 1
+415: 2026-12-03T17:59:59.8515175Z ℹ fail 0
+423: 2026-12-03T18:00:00.2594450Z ##[group]Run ./.github/actions/install-foundry
+430: 2026-12-03T18:00:00.2703032Z ##[group]Run foundry-rs/foundry-toolchain@v1
+478: 2026-12-03T18:00:03.3291914Z ##[group]Run bash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"
+497: 2026-12-03T18:00:03.3572751Z ##[group]Run forge build
+630: 2026-12-03T18:00:08.4344913Z ##[group]Run forge test --match-path tests/unit/OperationAbiCompatibility.t.sol
+644: 2026-12-03T18:00:09.0321897Z ##[group]Run npm run test:be05:live
+651: 2026-12-03T18:00:09.1059280Z > dao-budget-simulator@0.0.0 test:be05:live
+652: 2026-12-03T18:00:09.1060005Z > bash scripts/check_be05_live_database.sh --output reports/be05-live.json
+664: 2026-12-03T18:00:19.0383346Z ##[group]Run actions/upload-artifact@v7.0.2
+
+JOB 144475596755 | BE02 TypeScript and isolated PostgreSQL storage | success
+57: 2026-12-03T17:59:29.3987184Z ##[group]Run actions/checkout@v7.0.1
+133: 2026-12-03T17:59:36.4026548Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/80/merge
+151: 2026-12-03T17:59:36.5986295Z HEAD is now at c0d08ce Merge 624d652c9c88d2e9d1079ae354c93d60d14b9ba7 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+183: 2026-12-03T17:59:36.7018953Z ##[group]Run actions/setup-node@v7.1.0
+200: 2026-12-03T17:59:41.1471988Z ##[group]Run mkdir -p reports
+217: 2026-12-03T17:59:43.5334582Z ##[group]Run npm run typecheck 2>&1 | tee reports/be02-typecheck.log
+222: 2026-12-03T17:59:43.6131115Z > dao-budget-simulator@0.0.0 typecheck
+223: 2026-12-03T17:59:43.6131686Z > tsc --noEmit
+225: 2026-12-03T17:59:45.2544794Z ##[group]Run npm run build 2>&1 | tee reports/be02-build.log
+230: 2026-12-03T17:59:45.3328395Z > dao-budget-simulator@0.0.0 build
+231: 2026-12-03T17:59:45.3328839Z > tsc -p tsconfig.build.json
+233: 2026-12-03T17:59:46.6934062Z ##[group]Run npm run test:be02 2>&1 | tee reports/be02-tests.log
+238: 2026-12-03T17:59:46.7695061Z > dao-budget-simulator@0.0.0 test:be02
+239: 2026-12-03T17:59:46.7696007Z > node --import tsx --test tests/indexer/config.test.ts tests/indexer/decoder.test.ts tests/indexer/reader.test.ts tests/indexer/cli.test.ts
+344: 2026-12-03T17:59:56.1270748Z ℹ tests 103
+346: 2026-12-03T17:59:56.1271370Z ℹ pass 103
+347: 2026-12-03T17:59:56.1271646Z ℹ fail 0
+352: 2026-12-03T17:59:56.1332342Z ##[group]Run npm run test:be02:db:linux 2>&1 | tee reports/be02-database.log
+357: 2026-12-03T17:59:56.2123662Z > dao-budget-simulator@0.0.0 test:be02:db:linux
+358: 2026-12-03T17:59:56.2124221Z > bash scripts/check_be02_database.sh
+454: 2026-12-03T18:00:09.8027659Z ℹ tests 21
+456: 2026-12-03T18:00:09.8028952Z ℹ pass 21
+457: 2026-12-03T18:00:09.8029252Z ℹ fail 0
+464: 2026-12-03T18:00:09.9502879Z ##[group]Run mkdir -p reports
+480: 2026-12-03T18:00:10.1375088Z ##[group]Run actions/upload-artifact@v7.0.2
+
+JOB 144475596770 | Foundry, governance invariants and live PostgreSQL acceptance | success
+58: 2026-12-03T17:59:29.0088632Z ##[group]Run actions/checkout@v7.0.1
+210: 2026-12-03T17:59:35.4703917Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/80/merge
+228: 2026-12-03T17:59:35.6795810Z HEAD is now at c0d08ce Merge 624d652c9c88d2e9d1079ae354c93d60d14b9ba7 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+317: 2026-12-03T17:59:41.4420814Z ##[group]Run actions/setup-python@v7.0.0
+335: 2026-12-03T17:59:42.3226019Z ##[group]Run ./.github/actions/install-foundry
+349: 2026-12-03T17:59:42.3350639Z ##[group]Run foundry-rs/foundry-toolchain@v1
+404: 2026-12-03T17:59:45.6234315Z ##[group]Run bash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"
+430: 2026-12-03T17:59:46.1369796Z ##[group]Run actions/setup-node@v7.1.0
+456: 2026-12-03T17:59:50.0278829Z ##[group]Run npm ci
+481: 2026-12-03T17:59:51.7012268Z ##[group]Run mkdir -p reports
+930: 2026-12-03T18:00:15.6731677Z Ran 9 test suites in 18.51s (24.22s CPU time): 182 tests passed, 0 failed, 0 skipped (182 total tests)
+932: 2026-12-03T18:00:16.6782338Z ##[group]Run node --test tests/smoke/bootstrap.test.mjs tests/smoke/dependency-provenance.test.mjs tests/smoke/sepolia.test.mjs tests/smoke/qa07-snapshot.test.mjs
+1012: 2026-12-03T18:00:44.3710734Z ℹ tests 67
+1014: 2026-12-03T18:00:44.3711304Z ℹ pass 67
+1015: 2026-12-03T18:00:44.3711542Z ℹ fail 0
+1020: 2026-12-03T18:00:44.3773803Z ##[group]Run node --import tsx scripts/check_sc06_chain.mjs 2>&1 | tee reports/sc06-versions.log
+1049: 2026-12-03T18:00:44.9008256Z HEAD is now at 5ba9371 merge(sc06): integrate canonical ABI and chain fixtures
+1360: 2026-12-03T18:01:11.6386097Z ℹ tests 32
+1362: 2026-12-03T18:01:11.6386532Z ℹ pass 32
+1363: 2026-12-03T18:01:11.6386695Z ℹ fail 0
+1369: 2026-12-03T18:01:11.7179044Z ##[group]Run node --import tsx --test tests/smoke/interruption.test.mjs
+1390: 2026-12-03T18:01:33.7950933Z ℹ tests 8
+1392: 2026-12-03T18:01:33.7951380Z ℹ pass 8
+1393: 2026-12-03T18:01:33.7951542Z ℹ fail 0
+1398: 2026-12-03T18:01:33.8011214Z ##[group]Run node --import tsx scripts/smoke_treasury.mjs --output reports/sc03-local-smoke.json 2>&1 | tee reports/sc03-smoke.log
+1412: 2026-12-03T18:01:35.3595119Z ##[group]Run bash scripts/check_governance_database.sh --output reports/sc04-local-smoke.json 2>&1 | tee reports/sc04-smoke.log
+1499: 2026-12-03T18:01:55.5378451Z ##[group]Run bash scripts/check_be04_database.sh --live --output reports/be04-live.json 2>&1 | tee reports/be04-live.log
+1522: 2026-12-03T18:02:04.5773886Z ##[group]Run mkdir -p reports
+1538: 2026-12-03T18:02:04.6247842Z ##[group]Run actions/upload-artifact@v7.0.2
+
+JOB 144475596817 | Container build, release validation and Compose smoke | success
+57: 2026-12-03T17:59:27.3194754Z ##[group]Run actions/checkout@v7.0.1
+133: 2026-12-03T17:59:30.5282206Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/80/merge
+151: 2026-12-03T17:59:30.7214541Z HEAD is now at c0d08ce Merge 624d652c9c88d2e9d1079ae354c93d60d14b9ba7 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+250: 2026-12-03T17:59:35.3220419Z ##[group]Run actions/setup-node@v7.1.0
+270: 2026-12-03T17:59:39.4187226Z ##[group]Run ./.github/actions/install-foundry
+275: 2026-12-03T17:59:39.4298283Z ##[group]Run foundry-rs/foundry-toolchain@v1
+321: 2026-12-03T17:59:42.2600769Z ##[group]Run bash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"
+338: 2026-12-03T17:59:42.6205348Z ##[group]Run npm ci && forge build
+481: 2026-12-03T17:59:49.1975030Z ##[group]Run node --test scripts/cd/release.test.mjs deploy/operations.test.mjs
+492: 2026-12-03T17:59:49.2907952Z ℹ tests 7
+494: 2026-12-03T17:59:49.2908331Z ℹ pass 7
+495: 2026-12-03T17:59:49.2908528Z ℹ fail 0
+500: 2026-12-03T17:59:49.2958273Z ##[group]Run docker build --file deploy/Dockerfile.frontend --tag dao-frontend:${GITHUB_SHA} .
+831: 2026-12-03T18:00:13.3164302Z ##[group]Run bash scripts/cd/container-smoke.sh
+
+JOB 144475596820 | BE06 pinned-H rebuild and normalized compare | success
+160: 2026-12-03T17:59:42.9348349Z ##[group]Run actions/checkout@v7.0.1
+247: 2026-12-03T17:59:48.2232005Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/80/merge
+265: 2026-12-03T17:59:48.4129745Z HEAD is now at c0d08ce Merge 624d652c9c88d2e9d1079ae354c93d60d14b9ba7 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+364: 2026-12-03T17:59:56.4135280Z ##[group]Run actions/setup-node@v7.1.0
+402: 2026-12-03T18:00:02.6114605Z ##[group]Run npm ci
+432: 2026-12-03T18:00:04.5869941Z ##[group]Run ./.github/actions/install-foundry
+448: 2026-12-03T18:00:04.5980670Z ##[group]Run foundry-rs/foundry-toolchain@v1
+505: 2026-12-03T18:00:07.8975469Z ##[group]Run bash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"
+533: 2026-12-03T18:00:07.9240125Z ##[group]Run mkdir -p reports
+553: 2026-12-03T18:00:07.9982343Z > dao-budget-simulator@0.0.0 typecheck
+554: 2026-12-03T18:00:07.9983053Z > tsc --noEmit
+557: 2026-12-03T18:00:09.6467242Z > dao-budget-simulator@0.0.0 build
+558: 2026-12-03T18:00:09.6467810Z > tsc -p tsconfig.build.json
+688: 2026-12-03T18:00:16.1574473Z > dao-budget-simulator@0.0.0 test:be06
+689: 2026-12-03T18:00:16.1574948Z > node --import tsx --test tests/indexer/be06.test.ts
+697: 2026-12-03T18:00:16.4902118Z ℹ tests 6
+699: 2026-12-03T18:00:16.4911822Z ℹ pass 6
+700: 2026-12-03T18:00:16.4912525Z ℹ fail 0
+705: 2026-12-03T18:00:16.5027933Z ##[group]Run node --input-type=module <<'NODE'
+727: 2026-12-03T18:00:16.6614403Z ##[group]Run npm run test:be06:db
+743: 2026-12-03T18:00:16.7606651Z > dao-budget-simulator@0.0.0 test:be06:db
+744: 2026-12-03T18:00:16.7607035Z > node --import tsx --test tests/indexer/be06-db.test.mjs
+747: 2026-12-03T18:00:17.3185692Z ℹ tests 1
+749: 2026-12-03T18:00:17.3186399Z ℹ pass 1
+750: 2026-12-03T18:00:17.3186625Z ℹ fail 0
+755: 2026-12-03T18:00:17.3279319Z ##[group]Run npm run test:be06:live -- --output reports/be06-live.json --be06
+771: 2026-12-03T18:00:17.4007352Z > dao-budget-simulator@0.0.0 test:be06:live
+772: 2026-12-03T18:00:17.4008029Z > node --import tsx scripts/check_be04_live.mjs --output reports/be06-live.json --be06
+784: 2026-12-03T18:00:27.7649745Z ##[group]Run actions/upload-artifact@v7.0.2
+
+JOB 144475596864 | BE01 fixtures and PostgreSQL constraints | success
+57: 2026-12-03T17:59:27.8064341Z ##[group]Run actions/checkout@v7.0.1
+133: 2026-12-03T17:59:33.1121112Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/80/merge
+151: 2026-12-03T17:59:33.3021705Z HEAD is now at c0d08ce Merge 624d652c9c88d2e9d1079ae354c93d60d14b9ba7 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+183: 2026-12-03T17:59:33.4040368Z ##[group]Run actions/setup-node@v7.1.0
+200: 2026-12-03T17:59:37.6027986Z ##[group]Run mkdir -p reports
+209: 2026-12-03T17:59:38.3244911Z ##[group]Run bash scripts/check_be01_database.sh 2>&1 | tee reports/be01-database.log
+324: 2026-12-03T17:59:47.9362011Z ##[group]Run mkdir -p reports
+331: 2026-12-03T17:59:47.9566893Z ##[group]Run actions/upload-artifact@v7.0.2
+
+JOB 144475596919 | BE04 projection semantics and atomic PostgreSQL publication | success
+56: 2026-12-03T17:59:27.2925485Z ##[group]Run actions/checkout@v7.0.1
+132: 2026-12-03T17:59:32.7603389Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/80/merge
+150: 2026-12-03T17:59:32.9437154Z HEAD is now at c0d08ce Merge 624d652c9c88d2e9d1079ae354c93d60d14b9ba7 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+182: 2026-12-03T17:59:33.0417542Z ##[group]Run actions/setup-node@v7.1.0
+199: 2026-12-03T17:59:37.0480705Z ##[group]Run npm ci
+215: 2026-12-03T17:59:39.2008692Z ##[group]Run npm run typecheck && npm run build
+220: 2026-12-03T17:59:39.2721043Z > dao-budget-simulator@0.0.0 typecheck
+221: 2026-12-03T17:59:39.2721407Z > tsc --noEmit
+224: 2026-12-03T17:59:40.8794038Z > dao-budget-simulator@0.0.0 build
+225: 2026-12-03T17:59:40.8794508Z > tsc -p tsconfig.build.json
+227: 2026-12-03T17:59:42.1182697Z ##[group]Run npm run test:be04
+232: 2026-12-03T17:59:42.1891050Z > dao-budget-simulator@0.0.0 test:be04
+233: 2026-12-03T17:59:42.1892028Z > node --import tsx --test tests/indexer/projection.test.ts tests/indexer/be04-live-receipt.test.mjs
+269: 2026-12-03T17:59:43.3950536Z ℹ tests 32
+271: 2026-12-03T17:59:43.3951227Z ℹ pass 32
+272: 2026-12-03T17:59:43.3951463Z ℹ fail 0
+277: 2026-12-03T17:59:43.4048765Z ##[group]Run npm run test:be04:db
+282: 2026-12-03T17:59:43.4762724Z > dao-budget-simulator@0.0.0 test:be04:db
+283: 2026-12-03T17:59:43.4763226Z > bash scripts/check_be04_database.sh
+364: 2026-12-03T17:59:55.7353885Z ℹ tests 11
+366: 2026-12-03T17:59:55.7354661Z ℹ pass 11
+367: 2026-12-03T17:59:55.7354958Z ℹ fail 0
+
+JOB 144475597090 | BE07 recovery, RPC failures and native database regressions | success
+158: 2026-12-03T17:59:39.7237821Z ##[group]Run actions/checkout@v7.0.1
+238: 2026-12-03T17:59:40.9757336Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/80/merge
+256: 2026-12-03T17:59:41.1724186Z HEAD is now at c0d08ce Merge 624d652c9c88d2e9d1079ae354c93d60d14b9ba7 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+355: 2026-12-03T17:59:46.0625998Z ##[group]Run actions/setup-node@v7.1.0
+385: 2026-12-03T17:59:50.5019214Z ##[group]Run npm ci
+408: 2026-12-03T17:59:52.5368938Z ##[group]Run ./.github/actions/install-foundry
+417: 2026-12-03T17:59:52.5469662Z ##[group]Run foundry-rs/foundry-toolchain@v1
+467: 2026-12-03T17:59:55.0346634Z ##[group]Run bash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"
+488: 2026-12-03T17:59:55.0679949Z ##[group]Run forge build
+623: 2026-12-03T18:00:00.3290135Z ##[group]Run node scripts/check_be07_local.mjs
+641: 2026-12-03T18:01:07.6342904Z ##[group]Run actions/upload-artifact@v7.0.2
+
+JOB 144475597229 | be08-release-gate / be08 | success
+163: 2026-12-03T17:59:41.4515628Z ##[group]Run actions/checkout@v7.0.1
+242: 2026-12-03T17:59:46.5075534Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/80/merge
+260: 2026-12-03T17:59:46.6990763Z HEAD is now at c0d08ce Merge 624d652c9c88d2e9d1079ae354c93d60d14b9ba7 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+359: 2026-12-03T17:59:50.6364582Z ##[group]Run actions/setup-node@v7.1.0
+391: 2026-12-03T17:59:55.3522800Z ##[group]Run ./.github/actions/install-foundry
+399: 2026-12-03T17:59:55.3633275Z ##[group]Run foundry-rs/foundry-toolchain@v1
+448: 2026-12-03T17:59:58.7137645Z ##[group]Run bash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"
+468: 2026-12-03T17:59:58.7509193Z ##[group]Run actions/setup-python@v7.0.0
+483: 2026-12-03T17:59:58.9985459Z ##[group]Run npm ci
+508: 2026-12-03T18:00:00.4025282Z ##[group]Run mkdir -p reports && forge build
+648: 2026-12-03T18:00:05.7584190Z ##[group]Run npm run test:be08:native -- --admin-env BE08_ADMIN_URL --output reports/be08 --benchmark
+662: 2026-12-03T18:00:05.8336593Z > dao-budget-simulator@0.0.0 test:be08:native
+663: 2026-12-03T18:00:05.8337210Z > node scripts/check_be08_native.mjs --admin-env BE08_ADMIN_URL --output reports/be08 --benchmark
+871: 2026-12-03T18:00:08.6499613Z # tests 21
+873: 2026-12-03T18:00:08.6500752Z # pass 21
+874: 2026-12-03T18:00:08.6501138Z # fail 0
+1005: 2026-12-03T18:00:11.0319529Z # tests 19
+1007: 2026-12-03T18:00:11.0320371Z # pass 19
+1008: 2026-12-03T18:00:11.0320669Z # fail 0
+1088: 2026-12-03T18:00:13.5131295Z # tests 11
+1090: 2026-12-03T18:00:13.5131707Z # pass 11
+1091: 2026-12-03T18:00:13.5131884Z # fail 0
+1140: 2026-12-03T18:00:15.0045892Z # tests 7
+1142: 2026-12-03T18:00:15.0046327Z # pass 7
+1143: 2026-12-03T18:00:15.0046518Z # fail 0
+1156: 2026-12-03T18:00:15.5691136Z # tests 1
+1158: 2026-12-03T18:00:15.5691471Z # pass 1
+1159: 2026-12-03T18:00:15.5701593Z # fail 0
+2373: 2026-12-03T18:00:28.8252693Z # tests 200
+2375: 2026-12-03T18:00:28.8252981Z # pass 200
+2376: 2026-12-03T18:00:28.8253157Z # fail 0
+2497: 2026-12-03T18:00:30.8800707Z # tests 19
+2499: 2026-12-03T18:00:30.8802183Z # pass 19
+2500: 2026-12-03T18:00:30.8802679Z # fail 0
+2890: 2026-12-03T18:00:49.8627893Z Ran 9 test suites in 18.55s (22.48s CPU time): 182 tests passed, 0 failed, 0 skipped (182 total tests)
+2904: 2026-12-03T18:05:31.5095298Z ##[group]Run actions/upload-artifact@v7.0.2
+
+JOB 144479839773 | Publish tested release image set | skipped

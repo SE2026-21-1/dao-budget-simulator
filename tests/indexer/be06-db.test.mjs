@@ -7,6 +7,7 @@ import { assertDifferentDatabases, assertEmptyDatabase, rebuildDatabase } from '
 import { readFile } from 'node:fs/promises';
 import { scopeHash } from '../../indexer/scope.ts';
 import { fixture as bundleFixture, SOURCE, hash, ChainRpc, addresses, BASE_TIME } from '../helpers/be06-bundle-synthetic.ts';
+import { createApiServer } from '../../indexer/api/server.ts';
 
 const { Pool } = pg;
 const H = 10n;
@@ -101,6 +102,35 @@ function gate() {
   return { promise, resolve };
 }
 
+async function assertApiReadiness(chainId, deploymentName, ready) {
+  // Independent pools and HTTP servers reobserve durable DB state on restart;
+  // no cached CLI result or in-memory acceptance flag is shared.
+  for (let restart = 0; restart < 2; restart++) {
+    const apiPool = new Pool({ connectionString: databaseUrl('BE06_TEST_TARGET_DATABASE_URL').href, max: 2 });
+    const api = createApiServer({ pool: apiPool, cursorSecret: 'synthetic-be06-api-test-only-01234567890123456789' });
+    try {
+      await new Promise((resolve, reject) => {
+        api.once('error', reject);
+        api.listen(0, '127.0.0.1', resolve);
+      });
+      const base = `http://127.0.0.1:${api.address().port}/api`;
+      const params = new URLSearchParams({ chainId, deploymentId: deploymentName });
+      const health = await fetch(`${base}/health?${params}`);
+      const healthBody = await health.json();
+      assert.equal(health.status, ready ? 200 : 503, JSON.stringify(healthBody));
+      assert.equal(healthBody.data.database, 'up');
+      assert.equal(healthBody.data.publication, ready ? 'ready' : 'not_ready');
+      const summary = await fetch(`${base}/summary?${params}`);
+      const summaryBody = await summary.json();
+      assert.equal(summary.status, ready ? 200 : 503, JSON.stringify(summaryBody));
+      if (!ready) assert.equal(summaryBody.error.code, 'DATA_NOT_READY');
+    } finally {
+      if (api.listening) await new Promise(resolve => api.close(resolve));
+      await apiPool.end();
+    }
+  }
+}
+
 before(async () => {
   assert.equal(process.env.BE06_TEST_ISOLATED, '1', 'Use two newly created BE06 test databases only.');
   referencePool = new Pool({ connectionString: databaseUrl('BE06_TEST_REFERENCE_DATABASE_URL').href, max: 5 });
@@ -179,7 +209,10 @@ test('BE06 PostgreSQL rebuilds an immutable verified bundle through five-role me
       const result = await lateChain.call(method, params);
       // First17 approved receipts pass before writes; receipt1 disappears at
       // the final acceptance pass, after sync/projection have committed.
-      if (method === 'eth_getTransactionReceipt' && ++receiptReads > 17) return null;
+      if (method === 'eth_getTransactionReceipt' && ++receiptReads > 17) {
+        await assertApiReadiness('11155111', f.manifest.deploymentName, false);
+        return null;
+      }
       return result;
     } };
     await assert.rejects(rebuildDatabase({ manifest: verified, atBlock: at.toString(), rpc: lateDrift, referencePool, targetPool }),
@@ -189,12 +222,23 @@ test('BE06 PostgreSQL rebuilds an immutable verified bundle through five-role me
       (SELECT block_number::text FROM projection_checkpoints) AS publication_block`);
     assert.deepEqual(diagnostic.rows, [{ contracts: 5, publication_block: '20' }],
       'late chain drift must fail acceptance without silently resetting committed diagnostic state');
+    assert.equal((await targetPool.query("SELECT governance_config->>'be06Verification' AS status FROM deployments")).rows[0].status, 'pending');
+    await assertApiReadiness('11155111', f.manifest.deploymentName, false);
     await targetPool.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public');
     const built = await rebuildDatabase({ manifest: verified, atBlock: at.toString(), rpc: chain, referencePool, targetPool });
     const targetId = built.target.deploymentId;
     assert.match(targetId, /^[1-9][0-9]*$/);
     assert.notEqual(targetId, verified.config.deploymentId, 'the new SQL id must replace the immutable source id for sync/publication');
     assert.equal(built.target.deploymentName, f.manifest.deploymentName);
+    assert.equal((await targetPool.query("SELECT governance_config->>'be06Verification' AS status FROM deployments WHERE deployment_id=$1", [targetId])).rows[0].status, 'verified');
+    await assertApiReadiness('11155111', built.target.deploymentName, true);
+    // Pre-remediation BE06 diagnostic metadata must not become ready merely
+    // because the acceptance marker is absent or replaced with an unknown value.
+    await targetPool.query("UPDATE deployments SET governance_config=governance_config-'be06Verification' WHERE deployment_id=$1", [targetId]);
+    await assertApiReadiness('11155111', built.target.deploymentName, false);
+    await targetPool.query(`UPDATE deployments SET governance_config=jsonb_set(governance_config,'{be06Verification}','"failed"'::jsonb) WHERE deployment_id=$1`, [targetId]);
+    await assertApiReadiness('11155111', built.target.deploymentName, false);
+    await targetPool.query(`UPDATE deployments SET governance_config=jsonb_set(governance_config,'{be06Verification}','"verified"'::jsonb) WHERE deployment_id=$1`, [targetId]);
     const deployment = await targetPool.query(`SELECT chain_id::text,deployment_name,deployment_block::text,
       governance_config->>'sourceCommit' AS source_commit, governance_config->>'governanceToken' AS gov_address
       FROM deployments WHERE deployment_id=$1`, [targetId]);
@@ -324,6 +368,7 @@ test('BE06 rebuilds a fresh DB exactly at H, exports/compares read-only, and rej
     writer.release();
     await building;
   }
+  await assertApiReadiness('31337', built.target.deploymentName, true);
   assert.equal(built.rawCheckpoint.block, H.toString());
   assert.equal(built.rawCheckpoint.hash, blockHash(H));
   assert.equal(built.projection.context.asOfBlock, H.toString());

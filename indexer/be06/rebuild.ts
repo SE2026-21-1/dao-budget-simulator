@@ -254,7 +254,8 @@ async function createMetadata(pool: Pool, manifest: LoadedManifest, chain: Chain
       VALUES ($1,$2,$3,$4,$5::jsonb,$6) RETURNING deployment_id::text`, [
       config.chainId.toString(), deploymentName, firstBlock(config).toString(), `be06:${manifest.format}`,
       JSON.stringify({ ...chain.governanceConfig, sourceCommit: manifest.sourceCommit, manifestFormat: manifest.format,
-        governanceToken: chain.governanceToken, budAddress: chain.links.budgetToken }), confirmationDepth(config),
+        governanceToken: chain.governanceToken, budAddress: chain.links.budgetToken,
+        be06Verification: 'pending' }), confirmationDepth(config),
     ]);
     const deploymentId = inserted.rows[0]!.deployment_id;
     const insertContract = `INSERT INTO deployment_contracts
@@ -346,6 +347,20 @@ export async function rebuildDatabase(options: {
   if (eventsAhead.rows[0]!.count !== '0') fail('BE06_EVENT_AFTER_H', 'Target contains raw events after H.');
   await verifyBe06ManifestChain(manifest, rpc);
   await canonical(config, rpc, at, header.hash);
+  // Publication can commit before final proof. Keep its diagnostic rows fenced
+  // across crashes/restarts until every final check and this durable write pass.
+  const accepted = await targetPool.query(`UPDATE deployments d
+    SET governance_config=jsonb_set(d.governance_config,'{be06Verification}','"verified"'::jsonb)
+    WHERE d.deployment_id=$1 AND d.governance_config->>'be06Verification'='pending'
+      AND EXISTS (SELECT 1 FROM projection_checkpoints p JOIN checkpoints c USING(deployment_id)
+        WHERE p.deployment_id=d.deployment_id AND p.block_number=$2 AND p.block_hash=$3
+          AND p.snapshot_revision=d.snapshot_revision AND p.source_scope=$4
+          AND c.block_number=$2 AND c.block_hash=$3 AND c.source_scope=$4
+          AND c.sync_status<>'rebuild_required')`,
+  [identity.deploymentId, at.toString(), header.hash, scopeHash(targetConfig)]);
+  if (accepted.rowCount !== 1) {
+    fail('BE06_ACCEPTANCE_NOT_PUBLISHED', 'Final BE06 acceptance no longer matches the persisted publication; preserve the fenced diagnostic target.');
+  }
   return {
     result: 'rebuilt',
     manifest: { format: manifest.format, sha256: manifest.manifestSha256, sourceCommit: manifest.sourceCommit },

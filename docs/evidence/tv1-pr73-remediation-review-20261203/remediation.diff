@@ -1,0 +1,110 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 11d0e8d..7328ebe 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -352,6 +352,11 @@ jobs:
+         uses: actions/setup-node@v7.1.0
+         with:
+           node-version: '24.15.0'
++      - name: Install locked root SDK dependencies
++        shell: bash
++        run: |
++          mkdir -p reports
++          npm ci 2>&1 | tee reports/frontend-root-install.log
+       - name: Install locked frontend dependencies
+         shell: bash
+         run: |
+diff --git a/frontend/src/pages/WhatIfPage.test.tsx b/frontend/src/pages/WhatIfPage.test.tsx
+index f2fd60f..9fcba07 100644
+--- a/frontend/src/pages/WhatIfPage.test.tsx
++++ b/frontend/src/pages/WhatIfPage.test.tsx
+@@ -97,6 +97,60 @@ it("reorders steps and explicitly selects a new baseline without inserting retri
+   expect(kpi(2, "totalDisbursed")).toBe("0 BUD"); expect(kpi(2, "finalBalance")).toBe("1000 BUD");
+   expect(container.querySelectorAll(".what-if-variant")[2].querySelectorAll(".what-if-trace tbody tr")).toHaveLength(0);
+ });
++it("adds after deletion without colliding with surviving names or changing their identity", async () => {
++  await render(); await click("1. Đảo thứ tự");
++  await click("+ Thêm kế hoạch");
++  expect(container.querySelector(".what-if-results")).toBeNull();
++  const survivor = container.querySelectorAll(".what-if-plan")[2];
++  const survivorInput = survivor.querySelector<HTMLInputElement>("input")!;
++  await click("Xóa kế hoạch 1"); await click("+ Thêm kế hoạch");
++  expect([...container.querySelectorAll<HTMLInputElement>('.what-if-plan > .what-if-field input')].map(element => element.value)).toEqual(["B trước", "Kế hoạch 3", "Kế hoạch 4"]);
++  expect(container.querySelectorAll(".what-if-plan")[1]).toBe(survivor);
++  expect(survivor.querySelector("input")).toBe(survivorInput);
++  await click("Chạy mô phỏng");
++  expect(container.querySelector('[role="alert"]')).toBeNull();
++  expect(container.querySelectorAll(".what-if-variant")).toHaveLength(3);
++});
++it("skips manually occupied generated names and still rejects manual duplicates", async () => {
++  await render();
++  await input('.what-if-plan:first-child input', "Kế hoạch 3");
++  await click("+ Thêm kế hoạch");
++  expect(container.querySelectorAll<HTMLInputElement>('.what-if-plan > .what-if-field input')[2].value).toBe("Kế hoạch 4");
++  await input('.what-if-plan:last-child input', "Kế hoạch 3");
++  await click("Chạy mô phỏng");
++  expect(container.querySelector('[role="alert"]')?.textContent).toContain("INVALID_SHAPE");
++  expect(container.querySelector(".what-if-results")).toBeNull();
++});
++it("uses current state for rapid repeated adds and keeps every internal identity distinct", async () => {
++  await render(); await click("Chạy mô phỏng");
++  await act(async () => {
++    const add = button("+ Thêm kế hoạch");
++    add.click(); add.click(); add.click();
++  });
++  const inputs = [...container.querySelectorAll<HTMLInputElement>('.what-if-plan > .what-if-field input')];
++  expect(inputs.map(element => element.value)).toEqual(["A trước", "B trước", "Kế hoạch 3", "Kế hoạch 4", "Kế hoạch 5"]);
++  expect(new Set(inputs.map(element => element.id)).size).toBe(5);
++  expect(container.querySelector(".what-if-results")).toBeNull();
++  await click("Chạy mô phỏng");
++  expect(container.querySelectorAll(".what-if-variant")).toHaveLength(5);
++});
++it("reuses a renamed-away default name without retargeting the renamed plan or steps", async () => {
++  await render(); await click("+ Thêm kế hoạch");
++  const plan = container.querySelectorAll(".what-if-plan")[2];
++  const name = plan.querySelector<HTMLInputElement>("input")!;
++  await click("+ Bước thực thi", plan);
++  const step = plan.querySelector("select");
++  await input(`[id="${name.id}"]`, "Renamed");
++  await click("Chạy mô phỏng");
++  await click("Xóa kế hoạch 1"); await click("+ Thêm kế hoạch");
++  expect(container.querySelectorAll<HTMLInputElement>('.what-if-plan > .what-if-field input')[2].value).toBe("Kế hoạch 3");
++  expect(container.querySelectorAll(".what-if-plan")[1]).toBe(plan);
++  expect(plan.querySelector("select")).toBe(step);
++  expect(name.value).toBe("Renamed");
++  expect(container.querySelector(".what-if-results")).toBeNull();
++  await click("Chạy mô phỏng");
++  expect(kpi(1, "totalDisbursed")).toBe("800 BUD");
++});
+ it("supports explicit execute/top-up controls and rejects an unselected execute", async () => {
+   await render(); const plan = container.querySelector(".what-if-plan")!;
+   await click("+ Bước thực thi", plan); await click("+ Bước nạp thêm", plan);
+diff --git a/frontend/src/pages/WhatIfPage.tsx b/frontend/src/pages/WhatIfPage.tsx
+index 3d46cb9..e5ab15b 100644
+--- a/frontend/src/pages/WhatIfPage.tsx
++++ b/frontend/src/pages/WhatIfPage.tsx
+@@ -22,6 +22,15 @@ export default function WhatIfPage() {
+   function planChange(planKey: string, change: (plan: PlanDraft) => PlanDraft) {
+     update(current => ({ ...current, plans: current.plans.map(plan => plan.key === planKey ? change(plan) : plan) }));
+   }
++  function addPlan() {
++    const planKey = key();
++    update(current => {
++      const names = new Set(current.plans.map(plan => plan.name));
++      let number = current.plans.length + 1;
++      while (names.has(`Kế hoạch ${number}`)) number++;
++      return { ...current, plans: [...current.plans, { key: planKey, name: `Kế hoạch ${number}`, steps: [] }] };
++    });
++  }
+   function stepChange(plan: PlanDraft, stepKey: string, change: (step: StepDraft) => StepDraft) {
+     planChange(plan.key, current => ({ ...current, steps: current.steps.map(step => step.key === stepKey ? change(step) : step) }));
+   }
+@@ -78,7 +87,7 @@ export default function WhatIfPage() {
+       </article>)}</div><small className="what-if-muted">Đổi tên cập nhật tham chiếu bằng khóa nội bộ. Xóa đề xuất không tự xóa step: bạn phải sửa hoặc xóa tham chiếu đó. Giới hạn {LIMITS.proposals} đề xuất.</small>
+     </section>
+ 
+-    <section className="card what-if-card" aria-labelledby="what-if-plans-heading"><div className="what-if-section-heading"><h2 id="what-if-plans-heading"><span className="what-if-section-number" aria-hidden="true">3</span>Kế hoạch thực thi</h2><button type="button" disabled={draft.plans.length >= LIMITS.comparisons} onClick={() => update(current => ({ ...current, plans: [...current.plans, { key: key(), name: `Kế hoạch ${current.plans.length + 1}`, steps: [] }] }))}>+ Thêm kế hoạch</button></div>
++    <section className="card what-if-card" aria-labelledby="what-if-plans-heading"><div className="what-if-section-heading"><h2 id="what-if-plans-heading"><span className="what-if-section-number" aria-hidden="true">3</span>Kế hoạch thực thi</h2><button type="button" disabled={draft.plans.length >= LIMITS.comparisons} onClick={addPlan}>+ Thêm kế hoạch</button></div>
+       <p className="what-if-muted">Kế hoạch đầu tiên là baseline. So sánh chỉ các bước bạn nhập; không tìm kế hoạch tối ưu, không tự sinh hoán vị hoặc retry.</p>
+       {draft.plans.length === 0 && <p>Thêm ít nhất một kế hoạch để chạy mô phỏng.</p>}
+       <div className="what-if-plans">{draft.plans.map((plan, planIndex) => <article className="what-if-plan" key={plan.key} aria-label={`Kế hoạch ${planIndex + 1}`}>

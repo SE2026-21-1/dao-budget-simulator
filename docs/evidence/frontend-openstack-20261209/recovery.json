@@ -1,0 +1,56 @@
+{
+  "authorizedSoftRebootRequests": 1,
+  "softRebootHttpStatus": 202,
+  "hardRebootRequested": false,
+  "recoveredBootId": "25b08aec-4abc-4b6b-918f-98ee3cbedf27",
+  "kernelEvidenceBeforeReboot": "[13544.477193] Out of memory: Killed process 22256 (unattended-upgr) total-vm:495568kB, anon-rss:228396kB, file-rss:1804kB, shmem-rss:0kB, UID:0 pgtables:592kB oom_score_adj:0",
+  "initialEnrollment": "Authenticated --check passed; initial activation unit failed with generic safe error while VM had concurrent OOM/pressure. SSH command timed out120s; no first activation PASS was claimed.",
+  "credential": "Ephemeral root0600 token absence confirmed after SSH recovery and after all deployments. Later attempts used transient4minute cleanup fallback plus EXIT cleanup. No token stored in repository/evidence.",
+  "swap": {
+    "freeBeforeBytes": 2438516736,
+    "requiredFreeBytes": 2147483648,
+    "fileBytes": 536870912,
+    "owner": "root:root",
+    "permissions": "0600",
+    "active": true,
+    "usedBytesAfter": 0,
+    "fstabEntries": 1,
+    "swappiness": 20,
+    "persistence": "fstab + sysctl validated; no second reboot authorized/performed"
+  },
+  "securityUpdates": {
+    "enabled": true,
+    "aptPeriodicUpdatePackageLists": 1,
+    "aptPeriodicUnattendedUpgrade": 1,
+    "updateScheduleUTC": "02:47 daily",
+    "upgradeScheduleUTC": "03:07 daily",
+    "sharedLock": "/opt/dao-frontend/.lock",
+    "permanentlyDisabled": false
+  },
+  "finalVM": {
+    "ramTotalMiB": 454,
+    "ramAvailableMiB": 277,
+    "diskFreeBytes": 1898651648,
+    "swapMiB": 512,
+    "swapUsedBytes": 0,
+    "currentBootOomEntries": 0,
+    "failedServices": 0,
+    "memoryPressureAvg10": {
+      "some": 0.18,
+      "full": 0.18
+    }
+  },
+  "physicalHostAfter": {
+    "ramAvailable": "1.6GiB",
+    "swapUsed": "7.1GiB",
+    "diskFree": "9.1G",
+    "swapConfigurationChanged": false
+  },
+  "warnings": [
+    "Initial swap label was truncated by mkswap; final script uses shorter dao-fe-swap for new files. Existing active swap was not reformatted.",
+    "findmnt reports regular-file swap source warning, with0parse/errors.",
+    "Existing VM snapd unit has unsupported RestartMode warning; unrelated, not modified.",
+    "One final resource SSH command returned1 because journalctl grep found no current-boot OOM entries, after rollback/resource assertions had passed. Subsequent final boundary/resource checks passed.",
+    "Initial public byte-identical HTML check rejected existing Cloudflare analytics injection. Exact beacon source/SRI was identified; canonical HTML, all JS/CSS bytes and identity then passed without changing Cloudflare configuration."
+  ]
+}

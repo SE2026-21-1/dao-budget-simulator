@@ -1,0 +1,25 @@
+{
+  "scope": "Offline documentation/inventory/evidence consistency only; not product tests or a new runtime case",
+  "command": "python3 docs/evidence/tv4-followup-20261129/qa/verify_docs.py",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux",
+    "machine": "x86_64",
+    "dependencies": "standard library only"
+  },
+  "checkedAtUtc": "2026-11-29T12:37:01.602006+00:00",
+  "status": "FAIL",
+  "exitCode": 1,
+  "limits": [
+    "no external URLs fetched",
+    "no Markdown/browser render",
+    "no secret/history audit",
+    "no build/lint/product tests",
+    "no RPC/API/DB/services/wallet/receiver/testnet",
+    "parent-provided later GitHub facts recorded, not revalidated by this checker",
+    "no whole-release acceptance"
+  ],
+  "error": "AssertionError: Scoped reviewed bytes unchanged: package.json",
+  "assertionsPassed": 13,
+  "durationSeconds": 0.002367
+}

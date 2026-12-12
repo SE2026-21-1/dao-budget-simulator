@@ -1,0 +1,47 @@
+{
+  "format": "dao-budget-public-readiness-observation-v1",
+  "observationRecordedAt": "2026-12-09T01:40:12.305Z",
+  "scope": "Public read-only website and API transport, not wallet, deployment or whole-system acceptance",
+  "website": "https://dao-budget-simulator.xyz/",
+  "apiHealth": "https://api.dao-budget-simulator.xyz/api/health",
+  "deployedApplicationSourceSha": null,
+  "selectedReleaseSha": null,
+  "deploymentManifest": null,
+  "browser": {
+    "mode": "isolated headless Chromium; no borrowed user session",
+    "reportedUserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+    "viewportWidth": 1365,
+    "viewportHeight": 768,
+    "walletProviderPresent": false,
+    "walletConnected": false
+  },
+  "observations": {
+    "websiteShell": "PASS — actual rendered page and screenshot observed",
+    "apiDataAvailability": "FAIL — rendered System status reports API Unavailable and proposals cannot load",
+    "browserResourceStatus": "health/proposals resources report status0; this alone does not identify DNS, CORS or origin cause",
+    "directPublicHealthFetch": "FAIL — read tool returned HTTP530; no origin logs available",
+    "database": "UNKNOWN — rendered status Chưa xác định",
+    "indexer": "UNKNOWN — rendered status Chưa xác định",
+    "publication": "UNKNOWN — rendered status Chưa xác định",
+    "network": "NOT_CHECKED — no wallet/provider interaction",
+    "runtimeConfiguration": "runtime-config.js delivered comments only and __DAO_PUBLIC_CONFIG__ has no keys; compiled build-time settings may still exist, so no missing-configuration root cause inferred",
+    "deploymentLabel": "DAO Anvil Demo, as rendered; not proof of actual chain or instance"
+  },
+  "screenshot": "tv4-public-readiness-20261209.webp",
+  "classification": {
+    "currentPublicReadiness": "PARTIAL — shell accessible, API-backed route unavailable",
+    "historicalAcceptedCampaigns": "UNCHANGED — this observation does not reopen or relabel Issues19/40/41/42/43",
+    "productionRootCause": "UNKNOWN",
+    "actualSepolia": "NOT_OBSERVED",
+    "release": "NOT_ACCEPTED"
+  },
+  "nextAuthorityBoundary": "TV2 and designated infrastructure owner must identify the intended public API/runtime and read-only origin/tunnel/HTTPS/CORS health; actual configuration, restart or rollout requires separate authority. TV3 consumes a valid selected runtime only after source/deployment identity is established.",
+  "safety": {
+    "walletClicks": 0,
+    "signatures": 0,
+    "broadcasts": 0,
+    "privateStoreAccess": false,
+    "configurationOrOperationalChanges": false,
+    "manualRetryClicked": false
+  }
+}

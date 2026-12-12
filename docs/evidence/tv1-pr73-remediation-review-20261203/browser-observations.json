@@ -1,0 +1,329 @@
+{
+  "source": "293eedeb2fda1e3bbc09ba6219332a9564c9ee01",
+  "url": "http://127.0.0.1:4176/what-if",
+  "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+  "cases": [
+    {
+      "case": "A-original",
+      "names": [
+        "B trước",
+        "Kế hoạch 3",
+        "Kế hoạch 4"
+      ],
+      "variants": 3,
+      "alerts": [],
+      "width": 1366,
+      "client": 1366
+    },
+    {
+      "case": "G-manual-duplicate",
+      "alert": "Cấu trúc không hợp lệ hoặc tên kế hoạch bị trùng · alternatives[2].name · INVALID_SHAPE",
+      "results": false
+    },
+    {
+      "case": "C-rename-add",
+      "names": [
+        "Kế hoạch 3",
+        "B trước",
+        "Kế hoạch 4"
+      ],
+      "invalidated": true
+    },
+    {
+      "case": "D-rapid-native-sequential",
+      "names": [
+        "Kế hoạch 3",
+        "B trước",
+        "Kế hoạch 4",
+        "Kế hoạch 5",
+        "Kế hoạch 6",
+        "Kế hoạch 7"
+      ],
+      "ids": [
+        "plan-a-first-name",
+        "plan-b-first-name",
+        "plan-new-3-name",
+        "plan-new-4-name",
+        "plan-new-5-name",
+        "plan-new-6-name"
+      ]
+    },
+    {
+      "case": "desktop-fractional-results",
+      "width": 1366,
+      "client": 1366,
+      "scroll": 1366,
+      "variants": 2
+    },
+    {
+      "case": "mobile-fractional-results",
+      "width": 390,
+      "client": 390,
+      "scroll": 390,
+      "variants": 2
+    },
+    {
+      "case": "J-result-invalidation",
+      "hasResults": false,
+      "status": "Chưa có kết quả cho bản nháp hiện tại. Chọn kịch bản mẫu hoặc nhấn Chạy mô phỏng sau khi kiểm tra đầu vào."
+    },
+    {
+      "case": "L-baseline-promotion",
+      "names": [
+        "B trước",
+        "A trước"
+      ],
+      "baseline": "B trước",
+      "delta": "+400 BUD"
+    },
+    {
+      "case": "K-native-maximum",
+      "count": 16,
+      "disabled": true,
+      "variants": 16,
+      "names": [
+        "A trước",
+        "B trước",
+        "Kế hoạch 3",
+        "Kế hoạch 4",
+        "Kế hoạch 5",
+        "Kế hoạch 6",
+        "Kế hoạch 7",
+        "Kế hoạch 8",
+        "Kế hoạch 9",
+        "Kế hoạch 10",
+        "Kế hoạch 11",
+        "Kế hoạch 12",
+        "Kế hoạch 13",
+        "Kế hoạch 14",
+        "Kế hoạch 15",
+        "Kế hoạch 16"
+      ]
+    },
+    {
+      "case": "mobile-original",
+      "names": [
+        "B trước",
+        "Kế hoạch 3",
+        "Kế hoạch 4"
+      ],
+      "variants": 3,
+      "overflow": false
+    }
+  ],
+  "errors": {
+    "entries": [],
+    "nextSeq": 0,
+    "dropped": 0
+  },
+  "requests": [
+    {
+      "id": "request-1",
+      "seq": 1,
+      "ts": 1796313878305,
+      "method": "GET",
+      "url": "http://127.0.0.1:4176/what-if",
+      "resourceType": "document",
+      "status": 200,
+      "ok": true,
+      "durationMs": 217,
+      "requestHeaders": {
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "upgrade-insecure-requests": "1",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+        "sec-fetch-dest": "document",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-site": "none"
+      },
+      "responseHeaders": {
+        "vary": "Origin",
+        "content-type": "text/html",
+        "cache-control": "no-cache",
+        "etag": "W/\"241-8YIrquYtIbNirDv4xdgmWQKC7jU\"",
+        "date": "Thu, 03 Dec 2026 16:04:38 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "sizes": {}
+    },
+    {
+      "id": "request-2",
+      "seq": 2,
+      "ts": 1796313878522,
+      "method": "GET",
+      "url": "http://127.0.0.1:4176/assets/index-BhrCjm3V.js",
+      "resourceType": "script",
+      "status": 200,
+      "ok": true,
+      "durationMs": 635,
+      "requestHeaders": {
+        "origin": "http://127.0.0.1:4176",
+        "accept": "*/*",
+        "referer": "http://127.0.0.1:4176/what-if",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+        "sec-fetch-dest": "script",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin"
+      },
+      "responseHeaders": {
+        "access-control-allow-origin": "http://127.0.0.1:4176",
+        "vary": "Origin",
+        "content-type": "text/javascript",
+        "last-modified": "Thu, 03 Dec 2026 16:00:38 GMT",
+        "etag": "W/\"924764-1796313638219\"",
+        "cache-control": "no-cache",
+        "content-encoding": "gzip",
+        "date": "Thu, 03 Dec 2026 16:04:38 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "sizes": {}
+    },
+    {
+      "id": "request-3",
+      "seq": 3,
+      "ts": 1796313878522,
+      "method": "GET",
+      "url": "http://127.0.0.1:4176/assets/index-CQ8tlxs0.css",
+      "resourceType": "stylesheet",
+      "status": 200,
+      "ok": true,
+      "durationMs": 631,
+      "requestHeaders": {
+        "origin": "http://127.0.0.1:4176",
+        "accept": "text/css,*/*;q=0.1",
+        "referer": "http://127.0.0.1:4176/what-if",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+        "sec-fetch-dest": "style",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin"
+      },
+      "responseHeaders": {
+        "access-control-allow-origin": "http://127.0.0.1:4176",
+        "vary": "Origin",
+        "content-type": "text/css",
+        "last-modified": "Thu, 03 Dec 2026 16:00:38 GMT",
+        "etag": "W/\"102891-1796313638219\"",
+        "cache-control": "no-cache",
+        "content-encoding": "gzip",
+        "date": "Thu, 03 Dec 2026 16:04:38 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "sizes": {}
+    },
+    {
+      "id": "request-4",
+      "seq": 4,
+      "ts": 1796313878522,
+      "method": "GET",
+      "url": "http://127.0.0.1:4176/runtime-config.js",
+      "resourceType": "script",
+      "status": 200,
+      "ok": true,
+      "durationMs": 161,
+      "requestHeaders": {
+        "accept": "*/*",
+        "referer": "http://127.0.0.1:4176/what-if",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+        "sec-fetch-dest": "script",
+        "sec-fetch-mode": "no-cors",
+        "sec-fetch-site": "same-origin"
+      },
+      "responseHeaders": {
+        "vary": "Origin",
+        "content-length": "144",
+        "content-type": "text/javascript",
+        "last-modified": "Thu, 03 Dec 2026 16:00:27 GMT",
+        "etag": "W/\"144-1796313627049\"",
+        "cache-control": "no-cache",
+        "date": "Thu, 03 Dec 2026 16:04:38 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5"
+      },
+      "sizes": {
+        "responseBody": 144
+      }
+    },
+    {
+      "id": "request-5",
+      "seq": 5,
+      "ts": 1796313882368,
+      "method": "GET",
+      "url": "http://127.0.0.1:4176/assets/InterVariable-DiVDrmQJ.woff2",
+      "resourceType": "font",
+      "status": 200,
+      "ok": true,
+      "durationMs": 61,
+      "requestHeaders": {
+        "accept": "*/*",
+        "referer": "http://127.0.0.1:4176/what-if",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+        "sec-fetch-dest": "font",
+        "sec-fetch-mode": "no-cors",
+        "sec-fetch-site": "same-origin"
+      },
+      "responseHeaders": {
+        "vary": "Origin",
+        "content-length": "352240",
+        "content-type": "font/woff2",
+        "last-modified": "Thu, 03 Dec 2026 16:00:38 GMT",
+        "etag": "W/\"352240-1796313638219\"",
+        "cache-control": "no-cache",
+        "date": "Thu, 03 Dec 2026 16:04:42 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5"
+      },
+      "sizes": {
+        "responseBody": 352240
+      }
+    },
+    {
+      "id": "request-6",
+      "seq": 6,
+      "ts": 1796313882458,
+      "method": "GET",
+      "url": "http://127.0.0.1:4176/assets/dao-logo-Cjv5_78l.png",
+      "resourceType": "image",
+      "status": 200,
+      "ok": true,
+      "durationMs": 117,
+      "requestHeaders": {
+        "accept": "image/webp,image/avif,image/jxl,video/*;q=0.8,image/png,image/svg+xml,image/*;q=0.8,*/*;q=0.5",
+        "referer": "http://127.0.0.1:4176/what-if",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+        "sec-fetch-dest": "image",
+        "sec-fetch-mode": "no-cors",
+        "sec-fetch-site": "same-origin"
+      },
+      "responseHeaders": {
+        "vary": "Origin",
+        "content-length": "7599",
+        "content-type": "image/png",
+        "last-modified": "Thu, 03 Dec 2026 16:00:38 GMT",
+        "etag": "W/\"7599-1796313638219\"",
+        "cache-control": "no-cache",
+        "date": "Thu, 03 Dec 2026 16:04:42 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5"
+      },
+      "sizes": {
+        "responseBody": 7599
+      }
+    }
+  ],
+  "download": {
+    "path": "/tmp/omp-downloads-tern-1/what-if-comparison.json",
+    "suggestedFilename": "what-if-comparison.json",
+    "url": "blob:http://127.0.0.1:4176/929af348-c255-4f5e-872e-ec9bef915a9f",
+    "bytes": 4727
+  },
+  "limits": [
+    "Chromium two launch failures; actual browser WebKit",
+    "native rapid clicks sequential, same-act batch separately tested in happy-dom",
+    "no real wallet or configured live RPC"
+  ]
+}

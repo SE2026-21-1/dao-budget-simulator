@@ -1,0 +1,21 @@
+vm.swappiness = 20
+/lib/systemd/system/snapd.service:23: Unknown key name 'RestartMode' in section 'Service', ignoring.
+VM swap and serialized daily security maintenance configured. Backup: /var/backups/dao-frontend-cd/memory.qd00TrEm
+               total        used        free      shared  buff/cache   available
+Mem:             454         154          56           4         242         271
+Swap:            511           0         511
+NAME      TYPE SIZE USED PRIO
+/swapfile file 512M   0B   -2
+Filesystem      1B-blocks       Used  Available Use% Mounted on
+/dev/vda1      5011288064 3092955136 1901555712  62% /
+
+mkswap: /tmp/tmp.ApSrk8Czmg contains holes or other unsupported extents.
+        This swap file can be rejected by kernel on swap activation!
+        Use --verbose for more details.
+
+Setting up swapspace version 1, size = 1020 KiB (1044480 bytes)
+LABEL=dao-fe-swap, UUID=67381b66-e879-4951-b471-0b902b8337fd
+SWAP_IDEMPOTENCE_LABEL_PASS
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+ORIGINAL_PREVIEW_RESTORED_PASS

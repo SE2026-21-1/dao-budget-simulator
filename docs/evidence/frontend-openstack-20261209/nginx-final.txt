@@ -1,0 +1,13 @@
+test_hashed_assets_are_immutable (__main__.PreviewNginx) ... ok
+test_invalid_configuration_is_rejected_before_reload (__main__.PreviewNginx) ... ok
+test_missing_assets_and_private_paths_are_not_spa (__main__.PreviewNginx) ... ok
+test_runtime_no_store_and_security_headers (__main__.PreviewNginx) ... ok
+test_spa_route_and_no_store (__main__.PreviewNginx) ... ok
+test_write_methods_are_rejected (__main__.PreviewNginx) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.091s
+
+OK
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful

@@ -1,0 +1,141 @@
+Owned cleanup observation after completed final-measured runner; no new case executed.
+
+RUN=attempt01
+{
+  "status": "FAIL",
+  "anvil": null,
+  "chrome": null,
+  "processes": [],
+  "ownedDirectory": "/tmp/dao-qa05-zero-owned-WyaaSN"
+}
+OWNED_DIRECTORY_ABSENT_EXIT=0
+
+RUN=attempt02
+{
+  "status": "PASS",
+  "anvil": {
+    "ownedAnvilPid": 1240497,
+    "exitCode": 0,
+    "signalCode": null
+  },
+  "chrome": null,
+  "processes": [
+    {
+      "label": "postgres",
+      "pid": 1241077,
+      "exitCode": 0,
+      "signalCode": null
+    },
+    {
+      "label": "worker",
+      "pid": 1241122,
+      "exitCode": 0,
+      "signalCode": null
+    },
+    {
+      "label": "vite",
+      "pid": 1241317,
+      "exitCode": 143,
+      "signalCode": null
+    }
+  ],
+  "ownedDirectory": "/tmp/dao-qa05-zero-owned-636nrt"
+}
+OWNED_DIRECTORY_ABSENT_EXIT=0
+
+RUN=final
+{
+  "status": "PASS",
+  "anvil": {
+    "ownedAnvilPid": 1244919,
+    "exitCode": 0,
+    "signalCode": null
+  },
+  "chrome": {
+    "pid": 1245696,
+    "launch": {
+      "executablePath": "/usr/bin/google-chrome",
+      "headless": true,
+      "args": [
+        "--no-sandbox"
+      ]
+    },
+    "cleanup": {
+      "exitCode": 0,
+      "signalCode": null
+    }
+  },
+  "processes": [
+    {
+      "label": "postgres",
+      "pid": 1245467,
+      "exitCode": 0,
+      "signalCode": null
+    },
+    {
+      "label": "worker",
+      "pid": 1245487,
+      "exitCode": 0,
+      "signalCode": null
+    },
+    {
+      "label": "vite",
+      "pid": 1245604,
+      "exitCode": 143,
+      "signalCode": null
+    }
+  ],
+  "ownedDirectory": "/tmp/dao-qa05-zero-owned-77LO8n"
+}
+OWNED_DIRECTORY_ABSENT_EXIT=0
+
+RUN=final-measured
+{
+  "status": "PASS",
+  "anvil": {
+    "ownedAnvilPid": 1248844,
+    "exitCode": 0,
+    "signalCode": null
+  },
+  "chrome": {
+    "pid": 1249538,
+    "launch": {
+      "executablePath": "/usr/bin/google-chrome",
+      "headless": true,
+      "args": [
+        "--no-sandbox"
+      ]
+    },
+    "cleanup": {
+      "exitCode": 0,
+      "signalCode": null
+    }
+  },
+  "processes": [
+    {
+      "label": "postgres",
+      "pid": 1249308,
+      "exitCode": 0,
+      "signalCode": null
+    },
+    {
+      "label": "worker",
+      "pid": 1249316,
+      "exitCode": 0,
+      "signalCode": null
+    },
+    {
+      "label": "vite",
+      "pid": 1249430,
+      "exitCode": 143,
+      "signalCode": null
+    }
+  ],
+  "ownedDirectory": "/tmp/dao-qa05-zero-owned-qNF8zn"
+}
+OWNED_DIRECTORY_ABSENT_EXIT=0
+
+RECORDED_OWNED_PIDS=1240497,1241077,1241122,1241317,1244919,1245467,1245487,1245604,1245696,1248844,1249308,1249316,1249430,1249538
+PID PPID COMMAND
+PS_EXIT=1 (1 means none of these recorded owned PIDs remain)
+Attempt01 Anvil PID and attempt02 Chrome PID were not instrumented in those earlier harness revisions; no invented PID claims. All lifecycle stops/browser closes were awaited; final-measured records every long-lived owned process.

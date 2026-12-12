@@ -1,0 +1,62 @@
+# TV4 GitHub decision summary
+
+Snapshot: authenticated read-only API audit2026-12-09 trước timing push và TV4 documentation reviews mới; immutable source spot-review PR75/91. Các GitHub mutations/verification sau audit được ghi riêng trong [current-readiness.md](current-readiness.md). TV1=nvdungmim; TV2=daongocuong; TV3=LangXiTrum2005; TV4=dung0611. PR91/92 COMMENT metadata được đối chiếu lại với authenticated API; không suy COMMENT thành APPROVE.
+
+**PR88 caveat:** Main reports a newly discovered clock-rollback defect and candidate fix based on9939d52a. This summary records published9939d52a only; existing approvals do not cover the candidate or any subsequent pushed HEAD.
+
+## Exact PR table
+API base OID is the PR-reported base snapshot, not necessarily the present tip of its target branch. Current Dev=`64477556074863d5122dfe76452fbc1b6ba17849`; main=`ad8c6cf17cced35c8ced5d6fcc5178b3f65892e4`.
+
+| PR | HEAD | API base branch @ OID | Draft | Review / exact-HEAD applicability | CI | Unresolved | Eligibility |
+|---|---|---|---|---|---|---|---|---|
+| [#88](https://github.com/SE2026-21-1/dao-budget-simulator/pull/88) | `9939d52a769cbd912557655a1676e1c8dfe18573` | feat/sc10-funding-continuation-20261206 @ `58c179d369c1981b042305ba4b2742408510586f` | Yes | TV1+TV2 APPROVED exact HEAD (6252738770/6256870275); requests none | SUCCESS | 0 | Draft/TIMING_NO_GO; new candidate needs delta review |
+| [#80](https://github.com/SE2026-21-1/dao-budget-simulator/pull/80) | `732d335f1a5b0eb8bd0fffb482dd8ce8f28d67db` | Dev @ `89a3f790c7d4995e51ca459bd3cc5f6c2e555a10` | Yes | TV1+TV2 APPROVED e844f8a644019f6182d7a3b3fca3382aa8155272, NOT exact current HEAD; PR83 reviewed-tree continuity only | SUCCESS | 0 | Draft/operational HOLD |
+| [#91](https://github.com/SE2026-21-1/dao-budget-simulator/pull/91) | `c012aa91567ce818c7689bbfe6f5b958310517ea` | Dev @ `64477556074863d5122dfe76452fbc1b6ba17849` | No | TV1 REQUEST_CHANGES at1c09; TV1/TV2 COMMENTED exactc012, source fixes present but independent hostile regressions not complete; TV3 requested | SUCCESS | 2 | HOLD: reviewer-owned independent-verification gate; no installation authority |
+| [#92](https://github.com/SE2026-21-1/dao-budget-simulator/pull/92) | `6bb690512fb7d8250d3ccc59b0605d4c5fc2db4c` | Dev @ `64477556074863d5122dfe76452fbc1b6ba17849` | No | TV2 COMMENTED exact HEAD: scoped documentation acceptance, not APPROVE; TV1+TV3 requested | SUCCESS | 0 | Whole-PR review pending; no operational authority |
+| [#75](https://github.com/SE2026-21-1/dao-budget-simulator/pull/75) | `a54c712923f089883faa3cff8a5de4bca377959c` | Dev @ `ad92d11dab8c137830a6d78a47d94e4c8db861f1` | Yes | TV2 APPROVED exact HEAD6256975061; TV1 requested and three threads unresolved | SUCCESS | 3 | Draft; TV1 remediation confirmation pending |
+| [#90](https://github.com/SE2026-21-1/dao-budget-simulator/pull/90) | `e21284ed7b2940f73a67c05f72f4506b9af7c9bb` | Dev @ `939de2d01a3b01482bed81d322764c69a5727774` | No | TV2 APPROVED exact HEAD6257043926; TV3 requested | SUCCESS | 0 | TV3 docs/consumer review pending; whole release remains partial |
+| [#76](https://github.com/SE2026-21-1/dao-budget-simulator/pull/76) | `990353cc8a5160b45c7f48dc39f7e4badbcf717e` | Dev @ `ad92d11dab8c137830a6d78a47d94e4c8db861f1` | No | TV2+TV4 APPROVED exact HEAD6171672248/6252549240 | FAILURE | 0 | Merge HOLD: Netlify ref/access preparation failure |
+| [#81](https://github.com/SE2026-21-1/dao-budget-simulator/pull/81) | `3619fa7f57567745158045880f2bdc7f38dae359` | Dev @ `89a3f790c7d4995e51ca459bd3cc5f6c2e555a10` | Yes | TV4 COMMENT reviews exact HEAD; no formal APPROVE or requests | SUCCESS | 0 | Independent docs review possible; owner Draft/no-merge retained |
+| [#52](https://github.com/SE2026-21-1/dao-budget-simulator/pull/52) | `64477556074863d5122dfe76452fbc1b6ba17849` | main @ `ad8c6cf17cced35c8ced5d6fcc5178b3f65892e4` | Yes | No reviews/requests | SUCCESS | 0 | Draft; group selected-source/risk/acceptance release gates absent |
+| [#89](https://github.com/SE2026-21-1/dao-budget-simulator/pull/89) | `e2cf882d44103714af13c4c65b3892f1d2749b4d` | Dev @ `970ef0e845c711487c26a76ced88f8f3eaa8c52b` | Yes | TV4 APPROVED8d0b54be36e6a31ce49ba966d1ecf08212664d8e, NOT exact current HEAD; TV4 requested | SUCCESS | 0 | Draft; current delta applicability review plus group release decisions |
+| [#87](https://github.com/SE2026-21-1/dao-budget-simulator/pull/87) | `58c179d369c1981b042305ba4b2742408510586f` | feat/sc10-bootstrap-continuation-20261205 @ `1f504d613c30d3f20fe96364a74251538328354e` | Yes | TV1+TV2 APPROVED exact HEAD | SUCCESS | 0 | Draft stack; no operation authority |
+| [#86](https://github.com/SE2026-21-1/dao-budget-simulator/pull/86) | `1f504d613c30d3f20fe96364a74251538328354e` | feat/sc10-new-case-adapter-20261205 @ `ba411afc834f6528a5e927bce3c278b6ef758ea1` | Yes | TV2 APPROVED exact HEAD; no TV1 formal approval returned | SUCCESS | 0 | Draft stack; no operation authority |
+| [#85](https://github.com/SE2026-21-1/dao-budget-simulator/pull/85) | `ba411afc834f6528a5e927bce3c278b6ef758ea1` | feat/sc10-native-funding-review-20261204 @ `732d335f1a5b0eb8bd0fffb482dd8ce8f28d67db` | Yes | TV2 APPROVED exact HEAD; no TV1 formal approval returned | SUCCESS | 0 | Draft stack; no operation authority |
+| [#73](https://github.com/SE2026-21-1/dao-budget-simulator/pull/73) | `293eedeb2fda1e3bbc09ba6219332a9564c9ee01` | Dev @ `ad92d11dab8c137830a6d78a47d94e4c8db861f1` | Yes | No formal reviews; no requests | SUCCESS | 0 | Dependent Draft; What-if inclusion/PR62/group gates |
+| [#62](https://github.com/SE2026-21-1/dao-budget-simulator/pull/62) | `0dde7d3935fb761854de9a5d6df98ebc7a8fba17` | Dev @ `cdc4a313392e3694f67bec87d051c46772a733ea` | Yes | No formal reviews; TV3 requested | SUCCESS | 0 | Draft; What-if/group inclusion and consumer gates |
+| [#53](https://github.com/SE2026-21-1/dao-budget-simulator/pull/53) | `4ce7a736aac40bd1b7a3b93426c71793f8b62525` | main @ `ad8c6cf17cced35c8ced5d6fcc5178b3f65892e4` | Yes | No formal reviews or requests | SUCCESS | 0 | Personal harness Draft; not common-app/release authority |
+
+All16 queried PRs MERGEABLE; mergeStateStatus CLEAN except PR76 UNSTABLE. This does not override Draft, review threads or human authority. PR76 has four failing Netlify contexts; other recorded check rollups SUCCESS.
+
+## PR75: implementation vs review resolution
+- F02/P2: original 53-byte insertion could produce >1MiB output. At a54c7129, immutable source lines173–192 validates all output candidates before passwords; line186 checks projected bytes and189 checks actual bytes. No remaining instance of the reported size flaw established.
+- F03/low: original malformed supported x-ethers mnemonic metadata could normalize successfully then fail original Wallet consumer. Current lines81–102 reject alias ambiguity, unsupported structure and malformed supported ciphertext/counter/path before private input. TV2 exact-head re-review explicitly accepts the reported incompatibility fix. No remaining instance of the reported malformed-one-byte-mnemonic flaw established. Not a proof every encrypted metadata semantic is validated before decrypt.
+- F01/low: current immutable workflow explicitly selects normalizer/test/helper/example paths, syntax checks normalizer and invokes both account-preparation + normalization test files (line46). Reported missing-CI-wiring flaw is addressed.
+- Three threads still owned/unresolved by TV1. Latest author replies + TV2 exact-head independent approval support remediation; the outstanding blocker is TV1 confirmation/owned resolution and Draft, **not an established still-unfixed instance of those three flaws**. Do not invent new implementation work merely to clear metadata.
+
+## PR91: implementation vs review resolution
+- TV1-91-01/P1: original root trusted worker-selected artifact identity/digest/high-water. At c012aa91, approved_identity lines121–129 compares exact six-key schema, exact types and values to protected policy and returns reconstructed trusted identity. Agent.run646 calls it before identity-derived name/path650 and build_release655; archive hashing uses that trusted identity. Thus reported pin-substitution path is addressed in source.
+- TV1-91-02/P2: original fork inherited root lock descriptor. Current close_worker_descriptors132–140 allows only0/1/2 plus archive/result channels; child invokes it309 before UID/GID drop311–313 and any worker client code315. Reported inherited-lock path is addressed in source.
+- No concrete remaining instance of either reported implementation flaw established by this bounded immutable-source inspection. TV1 has not accepted/resolved remediation, so CHANGES_REQUESTED +2threads remain real gates. This is **review pending**, not a new technical APPROVE from this auditor.
+- Source fix NOT installed. Installed old policy/agent not silently migrated; new mandatory approved_run_number/approved_size policy must be independently authorized/applied with exact final source. Timerdisabled/tokenabsent retained; no worker apply authorized. This operational applicability gap is distinct from reviewer resolution.
+
+## PR81: exact-head independent-review eligibility
+- Exact publication HEAD `3619fa7f57567745158045880f2bdc7f38dae359`; author TV1/nvdungmim; documentation-only packet freezes PR80 source624d652c/base89a3f790 and historical F80 P2 REQUEST_CHANGES. Publication is not current PR80/88 source approval.
+- TV4/dung0611 is independent of publication author and already posted two scoped COMMENT reviews at exact3619fa7. They found no blocking publication defect; second records59/59 public SHA256 entries and bounded screening. No formal APPROVE exists. No unresolved threads; rollup SUCCESS; platform MERGEABLE/CLEAN.
+- Technically eligible for an independent **publication-only** review by a non-author reviewer; TV4 has already completed that limited inspection. Draft/no-merge is expressly owner-maintained, so no automatic Ready/merge or need to fabricate further verification. Omitted executable fault probes were not rerun. PR82/83 later remediation must not rewrite historical packet.
+
+## Issues and release disposition
+| Issue | State | Bounded disposition / remaining gates |
+|---|---|---|
+| [#20](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20) | OPEN | OPEN/BLOCKED; TIMING_NO_GO, actual state UNKNOWN_NOT_READ_HOLD. Current9939 technical TV1/TV2 accepted; pending-TV2 body stale. Model/HOLD-risk, state disposition, exact installation and separate live funding/bootstrap authority; real five-contract manifest/roles/H and downstream serving/browser facts absent. |
+| [#44](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44) | OPEN | OPEN/PARTIAL; group OptionC/What-if +D1/D2 risk +selected SHA/tree/manifest not finalized; other-machine applicable clone/E2E, actual Sepolia, report/demo/rehearsal/human release gates pending. |
+| [#6](https://github.com/SE2026-21-1/dao-budget-simulator/issues/6) | OPEN | OPEN/PARTIAL; actual Dev consumer CI evidence integrated, not whole selected-release acceptance; no need rerun accepted campaigns. |
+| [#7](https://github.com/SE2026-21-1/dao-budget-simulator/issues/7) | OPEN | OPEN/PARTIAL; matrix/reset-plan scoped accepted; actor/reset/receipt/API/UI and selected-source/full acceptance remain bounded, historical80groups not80new cases. |
+| [#16](https://github.com/SE2026-21-1/dao-budget-simulator/issues/16) | OPEN | OPEN/PARTIAL; contract/Ready(single) historical peer scope accepted;188PASS/10N/A from separate source campaigns, not198PASS or current clean-source full campaign. |
+| [#56](https://github.com/SE2026-21-1/dao-budget-simulator/issues/56) | CLOSED | CLOSED/retired; old OpenStack staging scope withdrawn. New frontend preview PR91 is separate bounded scope, not backend/server reactivation. |
+
+## Authority / project scope
+- Viewer WRITE; no protection rules or rulesets returned. Only returned admin is TV2/daongocuong. Technical write ability does not confer reviewer-owned resolution, human signer/install or group release authority.
+- Projects query denied: read:project absent. No scope expansion, board writes or inferred board statuses.
+- main…Dev diverged234ahead/6behind, merge-base357cd3ee1a04b7e13f5f8ce14b96e4e91405af26; no promotion. PublicAPI530 is historical current-readiness observation, not a newly diagnosed origin/DNS/CORS fault.
+- No tests/builds or infrastructure/GitHub changes executed in this audit.

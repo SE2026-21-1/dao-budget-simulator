@@ -1,0 +1,19 @@
+{
+  "project1": "https://github.com/orgs/SE2026-21-1/projects/1",
+  "project2": "https://github.com/users/dung0611/projects/2",
+  "actualUpdate": "NOT PERFORMED",
+  "reason": "Authenticated API token lacks read:project/project scopes; managed browser unauthenticated (404/sign-in), no user relay/CDP session; no OAuth/settings change",
+  "proposedStatus": {
+    "8": "Done",
+    "9": "Done",
+    "43": "In review \u2014 technical accepted, Project sync blocked",
+    "6": "In review/PARTIAL",
+    "7": "In review/PARTIAL",
+    "16": "In review/PARTIAL",
+    "20": "Blocked",
+    "40": "Blocked/runtime SKIP",
+    "41": "Blocked/lifecycle only",
+    "44": "Blocked/not release-ready"
+  },
+  "issueBodiesAndComments": "Persisted through REST; issue-updates.json records old-body preservation and new states. Project save/reload not claimed."
+}

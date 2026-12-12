@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "utc": "2026-11-29T02:41:29.477292+00:00",
+  "environment": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "source": "7526e045753707599e98d08d69f1b64380027291",
+  "packet": "8494d721eef7625292214ef38ca800dd2083beff",
+  "inventory_sha256": "a6269f3a47e04fe8928011e356dbc980d1d6b892edf5710c1eb013240c8582bf",
+  "payload_checksums": 9,
+  "json_files": 6,
+  "configuration_sha256": "c06c8f97e9b7105a992b895f537f71bc13140d36b7250a981e7a99d839533a83",
+  "environment_sha256": "c934d30191c4b7c9c4b829189f00f1564a2dfe1da9ff6962d0529efa4e538d5b",
+  "lf_crlf_source_pairs": 6,
+  "helper_hashes": 11,
+  "preserved_historical_evidence_blob_modes": 823,
+  "preserved_previous_tree_entries": 1205,
+  "raw_records": 12,
+  "historical_npm_native_exits": 4,
+  "vite_registry_integrity_and_entrypoint": "MATCH",
+  "limits": [
+    "receiver bytes/tools/ACLs not revalidated here",
+    "four npm exits historical TV3 evidence, not fresh installs",
+    "no receiver transport configured",
+    "owner final digest acknowledgment/fresh preflight/preregistration/explicit execution grant pending",
+    "no runtime lifecycle, HTTP, RPC, deploy, seed or source regression rerun"
+  ]
+}

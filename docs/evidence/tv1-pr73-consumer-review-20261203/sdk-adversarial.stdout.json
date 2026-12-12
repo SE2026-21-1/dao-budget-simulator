@@ -1,0 +1,750 @@
+{
+  "checkout": "/tmp/tv1-pr73-review",
+  "expectedCommit": "614b09550a4057ff16f562df89ed5f7dd641777f",
+  "mode": "independent deterministic offline consumer review",
+  "caseCount": 8,
+  "rejectionCount": 71,
+  "prefixChecks": 34,
+  "results": [
+    {
+      "case": "A: 1000 BUD; A800/B400, both orders and signed differences",
+      "status": "PASS",
+      "variants": [
+        {
+          "outcomes": [
+            "executed",
+            "insufficient-budget"
+          ],
+          "finalBalance": "200000000000000000000",
+          "totalDisbursed": "800000000000000000000",
+          "totalTopUps": "0",
+          "executed": [
+            "A"
+          ],
+          "failed": [
+            "B"
+          ],
+          "unattempted": [],
+          "paid": [
+            "0x0000000000000000000000000000000000000000000000000000000000000001"
+          ]
+        },
+        {
+          "outcomes": [
+            "executed",
+            "insufficient-budget"
+          ],
+          "finalBalance": "600000000000000000000",
+          "totalDisbursed": "400000000000000000000",
+          "totalTopUps": "0",
+          "executed": [
+            "B"
+          ],
+          "failed": [
+            "A"
+          ],
+          "unattempted": [],
+          "paid": [
+            "0x0000000000000000000000000000000000000000000000000000000000000002"
+          ]
+        }
+      ],
+      "delta": {
+        "name": "B first",
+        "newlyExecutedProposalIds": [
+          "B"
+        ],
+        "noLongerExecutedProposalIds": [
+          "A"
+        ],
+        "totalDisbursedDelta": "-400000000000000000000",
+        "totalTopUpsDelta": "0",
+        "finalBalanceDelta": "400000000000000000000"
+      }
+    },
+    {
+      "case": "B: 100 BUD/P1000; execute/topup900/execute/execute",
+      "status": "PASS",
+      "result": {
+        "outcomes": [
+          "insufficient-budget",
+          "applied",
+          "executed",
+          "proposal-already-executed"
+        ],
+        "finalBalance": "0",
+        "totalDisbursed": "1000000000000000000000",
+        "totalTopUps": "900000000000000000000",
+        "executed": [
+          "P"
+        ],
+        "failed": [],
+        "unattempted": [],
+        "paid": [
+          "0x0000000000000000000000000000000000000000000000000000000000000001"
+        ]
+      },
+      "summary": {
+        "proposalId": "P",
+        "requestId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+        "attempts": 3,
+        "executed": true,
+        "lastOutcome": "proposal-already-executed"
+      }
+    },
+    {
+      "case": "C: shared request, both orders with sufficient budget",
+      "status": "PASS",
+      "variants": [
+        {
+          "outcomes": [
+            "executed",
+            "request-already-paid"
+          ],
+          "finalBalance": "1200000000000000000000",
+          "totalDisbursed": "800000000000000000000",
+          "totalTopUps": "0",
+          "executed": [
+            "A"
+          ],
+          "failed": [
+            "B"
+          ],
+          "unattempted": [],
+          "paid": [
+            "0x0000000000000000000000000000000000000000000000000000000000000001"
+          ]
+        },
+        {
+          "outcomes": [
+            "executed",
+            "request-already-paid"
+          ],
+          "finalBalance": "1600000000000000000000",
+          "totalDisbursed": "400000000000000000000",
+          "totalTopUps": "0",
+          "executed": [
+            "B"
+          ],
+          "failed": [
+            "A"
+          ],
+          "unattempted": [],
+          "paid": [
+            "0x0000000000000000000000000000000000000000000000000000000000000001"
+          ]
+        }
+      ],
+      "failedFirstDoesNotConsumeId": {
+        "outcomes": [
+          "insufficient-budget",
+          "executed",
+          "request-already-paid"
+        ],
+        "finalBalance": "0",
+        "totalDisbursed": "1",
+        "totalTopUps": "0",
+        "executed": [
+          "Small"
+        ],
+        "failed": [
+          "Big"
+        ],
+        "unattempted": [],
+        "paid": [
+          "0x0000000000000000000000000000000000000000000000000000000000000001"
+        ]
+      }
+    },
+    {
+      "case": "D: prepaid request remains paid and cannot disburse",
+      "status": "PASS",
+      "result": {
+        "outcomes": [
+          "request-already-paid",
+          "applied",
+          "request-already-paid"
+        ],
+        "finalBalance": "2000000000000000000001",
+        "totalDisbursed": "0",
+        "totalTopUps": "1",
+        "executed": [],
+        "failed": [
+          "A"
+        ],
+        "unattempted": [],
+        "paid": [
+          "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "0x0000000000000000000000000000000000000000000000000000000000000063"
+        ]
+      }
+    },
+    {
+      "case": "E: topup does not change false eligibility; unattempted distinct",
+      "status": "PASS",
+      "result": {
+        "outcomes": [
+          "not-eligible",
+          "applied",
+          "not-eligible"
+        ],
+        "finalBalance": "2",
+        "totalDisbursed": "0",
+        "totalTopUps": "2",
+        "executed": [],
+        "failed": [
+          "Blocked"
+        ],
+        "unattempted": [
+          "Untouched"
+        ],
+        "paid": []
+      },
+      "summaries": [
+        {
+          "proposalId": "Blocked",
+          "requestId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "attempts": 2,
+          "executed": false,
+          "lastOutcome": "not-eligible"
+        },
+        {
+          "proposalId": "Untouched",
+          "requestId": "0x0000000000000000000000000000000000000000000000000000000000000002",
+          "attempts": 0,
+          "executed": false,
+          "lastOutcome": null
+        }
+      ]
+    },
+    {
+      "case": "F: uint256 overflow is atomic and excluded from applied topups",
+      "status": "PASS",
+      "result": {
+        "outcomes": [
+          "balance-overflow",
+          "executed",
+          "applied",
+          "balance-overflow"
+        ],
+        "finalBalance": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+        "totalDisbursed": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+        "totalTopUps": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+        "executed": [
+          "P"
+        ],
+        "failed": [],
+        "unattempted": [],
+        "paid": [
+          "0x0000000000000000000000000000000000000000000000000000000000000001"
+        ]
+      }
+    },
+    {
+      "case": "G: precision, uint256 bounds, cumulative flows, canonical JSON",
+      "status": "PASS",
+      "oneWei": {
+        "outcomes": [
+          "executed"
+        ],
+        "finalBalance": "0",
+        "totalDisbursed": "1",
+        "totalTopUps": "0",
+        "executed": [
+          "Wei"
+        ],
+        "failed": [],
+        "unattempted": [],
+        "paid": [
+          "0x0000000000000000000000000000000000000000000000000000000000000001"
+        ]
+      },
+      "zeroBalance": {
+        "outcomes": [
+          "insufficient-budget"
+        ],
+        "finalBalance": "0",
+        "totalDisbursed": "0",
+        "totalTopUps": "0",
+        "executed": [],
+        "failed": [
+          "Wei"
+        ],
+        "unattempted": [],
+        "paid": []
+      },
+      "cumulative": {
+        "outcomes": [
+          "executed",
+          "applied",
+          "executed",
+          "applied",
+          "executed",
+          "applied"
+        ],
+        "finalBalance": "1",
+        "totalDisbursed": "347376267711948586270712955026063723559809953996921692118372752023739388919805",
+        "totalTopUps": "231584178474632390847141970017375815706539969331281128078915168015826259279871",
+        "executed": [
+          "P1",
+          "P2",
+          "P3"
+        ],
+        "failed": [],
+        "unattempted": [],
+        "paid": [
+          "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "0x0000000000000000000000000000000000000000000000000000000000000002",
+          "0x0000000000000000000000000000000000000000000000000000000000000003"
+        ]
+      },
+      "signedDeltas": [
+        {
+          "name": "Funded",
+          "newlyExecutedProposalIds": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "noLongerExecutedProposalIds": [],
+          "totalDisbursedDelta": "347376267711948586270712955026063723559809953996921692118372752023739388919805",
+          "totalTopUpsDelta": "231584178474632390847141970017375815706539969331281128078915168015826259279871",
+          "finalBalanceDelta": "-115792089237316195423570985008687907853269984665640564039457584007913129639934"
+        },
+        {
+          "name": "Empty",
+          "newlyExecutedProposalIds": [],
+          "noLongerExecutedProposalIds": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "totalDisbursedDelta": "-347376267711948586270712955026063723559809953996921692118372752023739388919805",
+          "totalTopUpsDelta": "-231584178474632390847141970017375815706539969331281128078915168015826259279871",
+          "finalBalanceDelta": "115792089237316195423570985008687907853269984665640564039457584007913129639934"
+        }
+      ],
+      "canonicalScenario": {
+        "treasuryAddress": "0x1111111111111111111111111111111111111111",
+        "initialBalance": "1",
+        "proposals": [
+          {
+            "proposalId": "P",
+            "executionAllowed": true,
+            "request": {
+              "requestId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "recipient": "0x2222222222222222222222222222222222222222",
+              "amount": "1"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "kind": "top-up",
+            "amount": "1"
+          },
+          {
+            "kind": "execute",
+            "proposalId": "P"
+          }
+        ]
+      }
+    },
+    {
+      "case": "H: validation, normalization, plan shape and exact SDK limits",
+      "status": "PASS",
+      "emptyPlan": {
+        "outcomes": [],
+        "finalBalance": "1",
+        "totalDisbursed": "0",
+        "totalTopUps": "0",
+        "executed": [],
+        "failed": [],
+        "unattempted": [
+          "P"
+        ],
+        "paid": []
+      },
+      "zeroRequestId": {
+        "outcomes": [
+          "executed"
+        ],
+        "finalBalance": "0",
+        "totalDisbursed": "1",
+        "totalTopUps": "0",
+        "executed": [
+          "P"
+        ],
+        "failed": [],
+        "unattempted": [],
+        "paid": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "exactLimits": {
+        "proposals": 1000,
+        "steps": 10000,
+        "paidRequests": 10000,
+        "comparisons": 16
+      },
+      "maxJSONLength": 2000000
+    }
+  ],
+  "rejections": [
+    {
+      "label": "parseBUD \"+1\"",
+      "code": "INVALID_UINT256",
+      "path": "BUD"
+    },
+    {
+      "label": "parseBUD \"-1\"",
+      "code": "INVALID_UINT256",
+      "path": "BUD"
+    },
+    {
+      "label": "parseBUD \"01\"",
+      "code": "INVALID_UINT256",
+      "path": "BUD"
+    },
+    {
+      "label": "parseBUD \"1e18\"",
+      "code": "INVALID_UINT256",
+      "path": "BUD"
+    },
+    {
+      "label": "parseBUD \"1E18\"",
+      "code": "INVALID_UINT256",
+      "path": "BUD"
+    },
+    {
+      "label": "parseBUD \" 1\"",
+      "code": "INVALID_UINT256",
+      "path": "BUD"
+    },
+    {
+      "label": "parseBUD \"1 \"",
+      "code": "INVALID_UINT256",
+      "path": "BUD"
+    },
+    {
+      "label": "parseBUD \"1,000\"",
+      "code": "INVALID_UINT256",
+      "path": "BUD"
+    },
+    {
+      "label": "parseBUD \".1\"",
+      "code": "INVALID_UINT256",
+      "path": "BUD"
+    },
+    {
+      "label": "parseBUD \"1.\"",
+      "code": "INVALID_UINT256",
+      "path": "BUD"
+    },
+    {
+      "label": "parseBUD \"0.0000000000000000001\"",
+      "code": "INVALID_UINT256",
+      "path": "BUD"
+    },
+    {
+      "label": "parseBaseUnits +1",
+      "code": "INVALID_UINT256",
+      "path": "amount"
+    },
+    {
+      "label": "parseBaseUnits -1",
+      "code": "INVALID_UINT256",
+      "path": "amount"
+    },
+    {
+      "label": "parseBaseUnits 01",
+      "code": "INVALID_UINT256",
+      "path": "amount"
+    },
+    {
+      "label": "parseBaseUnits 1e18",
+      "code": "INVALID_UINT256",
+      "path": "amount"
+    },
+    {
+      "label": "parseBaseUnits 1.0",
+      "code": "INVALID_UINT256",
+      "path": "amount"
+    },
+    {
+      "label": "parseBaseUnits ",
+      "code": "INVALID_UINT256",
+      "path": "amount"
+    },
+    {
+      "label": "parseBaseUnits 1",
+      "code": "INVALID_UINT256",
+      "path": "amount"
+    },
+    {
+      "label": "parseBaseUnits 1",
+      "code": "INVALID_UINT256",
+      "path": "amount"
+    },
+    {
+      "label": "parseBaseUnits null",
+      "code": "INVALID_UINT256",
+      "path": "amount"
+    },
+    {
+      "label": "uint256 max+1 integer",
+      "code": "INVALID_UINT256",
+      "path": "amount"
+    },
+    {
+      "label": "uint256 max+1 human BUD",
+      "code": "INVALID_UINT256",
+      "path": "BUD"
+    },
+    {
+      "label": "signed formatBUD",
+      "code": "INVALID_UINT256",
+      "path": "BUD"
+    },
+    {
+      "label": "cumulative formatBUD",
+      "code": "INVALID_UINT256",
+      "path": "BUD"
+    },
+    {
+      "label": "zero request amount",
+      "code": "INVALID_UINT256",
+      "path": "proposals[0].request.amount"
+    },
+    {
+      "label": "zero topup",
+      "code": "INVALID_UINT256",
+      "path": "steps[0].amount"
+    },
+    {
+      "label": "invalid raw initialBalance -1 (bigint)",
+      "code": "INVALID_UINT256",
+      "path": "initialBalance"
+    },
+    {
+      "label": "invalid raw initialBalance 115792089237316195423570985008687907853269984665640564039457584007913129639936 (bigint)",
+      "code": "INVALID_UINT256",
+      "path": "initialBalance"
+    },
+    {
+      "label": "invalid raw initialBalance 1 (number)",
+      "code": "INVALID_UINT256",
+      "path": "initialBalance"
+    },
+    {
+      "label": "invalid raw initialBalance 1 (string)",
+      "code": "INVALID_UINT256",
+      "path": "initialBalance"
+    },
+    {
+      "label": "JSON monetary number initialBalance",
+      "code": "INVALID_UINT256",
+      "path": "initialBalance"
+    },
+    {
+      "label": "JSON monetary number request.amount",
+      "code": "INVALID_UINT256",
+      "path": "amount"
+    },
+    {
+      "label": "JSON monetary number topup.amount",
+      "code": "INVALID_UINT256",
+      "path": "amount"
+    },
+    {
+      "label": "JSON noncanonical 01",
+      "code": "INVALID_UINT256",
+      "path": "initialBalance"
+    },
+    {
+      "label": "JSON noncanonical +1",
+      "code": "INVALID_UINT256",
+      "path": "initialBalance"
+    },
+    {
+      "label": "JSON noncanonical -1",
+      "code": "INVALID_UINT256",
+      "path": "initialBalance"
+    },
+    {
+      "label": "JSON noncanonical 1e18",
+      "code": "INVALID_UINT256",
+      "path": "initialBalance"
+    },
+    {
+      "label": "JSON noncanonical 1.0",
+      "code": "INVALID_UINT256",
+      "path": "initialBalance"
+    },
+    {
+      "label": "JSON noncanonical 115792089237316195423570985008687907853269984665640564039457584007913129639936",
+      "code": "INVALID_UINT256",
+      "path": "initialBalance"
+    },
+    {
+      "label": "invalid treasury invalid",
+      "code": "INVALID_ADDRESS",
+      "path": "treasuryAddress"
+    },
+    {
+      "label": "invalid treasury 0x1234",
+      "code": "INVALID_ADDRESS",
+      "path": "treasuryAddress"
+    },
+    {
+      "label": "invalid treasury 0x0000000000000000000000000000000000000000",
+      "code": "INVALID_ADDRESS",
+      "path": "treasuryAddress"
+    },
+    {
+      "label": "invalid recipient invalid",
+      "code": "INVALID_ADDRESS",
+      "path": "proposals[0].request.recipient"
+    },
+    {
+      "label": "invalid recipient 0x0000000000000000000000000000000000000000",
+      "code": "INVALID_ADDRESS",
+      "path": "proposals[0].request.recipient"
+    },
+    {
+      "label": "invalid recipient 0x1111111111111111111111111111111111111111",
+      "code": "INVALID_ADDRESS",
+      "path": "proposals[0].request.recipient"
+    },
+    {
+      "label": "invalid recipient 0x52908400098527886e0F7030069857D2E4169EE7",
+      "code": "INVALID_ADDRESS",
+      "path": "proposals[0].request.recipient"
+    },
+    {
+      "label": "invalid bytes32 0x",
+      "code": "INVALID_REQUEST_ID",
+      "path": "proposals[0].request.requestId"
+    },
+    {
+      "label": "invalid bytes32 0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "code": "INVALID_REQUEST_ID",
+      "path": "proposals[0].request.requestId"
+    },
+    {
+      "label": "invalid bytes32 0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "code": "INVALID_REQUEST_ID",
+      "path": "proposals[0].request.requestId"
+    },
+    {
+      "label": "invalid bytes32 0xgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+      "code": "INVALID_REQUEST_ID",
+      "path": "proposals[0].request.requestId"
+    },
+    {
+      "label": "duplicate proposal",
+      "code": "DUPLICATE_PROPOSAL_ID",
+      "path": "proposals[1].proposalId"
+    },
+    {
+      "label": "duplicate paid ID normalized",
+      "code": "DUPLICATE_PAID_REQUEST_ID",
+      "path": "initialPaidRequestIds[1]"
+    },
+    {
+      "label": "unknown reference invalidates entire timeline",
+      "code": "UNKNOWN_PROPOSAL",
+      "path": "steps[1].proposalId"
+    },
+    {
+      "label": "duplicate plans",
+      "code": "INVALID_SHAPE",
+      "path": "alternatives[1].name"
+    },
+    {
+      "label": "empty plan list",
+      "code": "INVALID_SHAPE",
+      "path": "alternatives"
+    },
+    {
+      "label": "invalid label \"\"",
+      "code": "INVALID_PROPOSAL_ID",
+      "path": "proposals[0].proposalId"
+    },
+    {
+      "label": "invalid label \" P\"",
+      "code": "INVALID_PROPOSAL_ID",
+      "path": "proposals[0].proposalId"
+    },
+    {
+      "label": "invalid label \"P \"",
+      "code": "INVALID_PROPOSAL_ID",
+      "path": "proposals[0].proposalId"
+    },
+    {
+      "label": "invalid label \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"",
+      "code": "INVALID_PROPOSAL_ID",
+      "path": "proposals[0].proposalId"
+    },
+    {
+      "label": "invalid permutation",
+      "code": "INVALID_EXECUTION_ORDER",
+      "path": "order"
+    },
+    {
+      "label": "invalid permutation",
+      "code": "INVALID_EXECUTION_ORDER",
+      "path": "order"
+    },
+    {
+      "label": "invalid permutation",
+      "code": "INVALID_EXECUTION_ORDER",
+      "path": "order"
+    },
+    {
+      "label": "invalid permutation",
+      "code": "INVALID_EXECUTION_ORDER",
+      "path": "order"
+    },
+    {
+      "label": "unknown object field",
+      "code": "INVALID_SHAPE",
+      "path": "scenario"
+    },
+    {
+      "label": "explicit null paid list",
+      "code": "INVALID_SHAPE",
+      "path": "initialPaidRequestIds"
+    },
+    {
+      "label": "proposal limit +1",
+      "code": "LIMIT_EXCEEDED",
+      "path": "proposals"
+    },
+    {
+      "label": "step limit +1",
+      "code": "LIMIT_EXCEEDED",
+      "path": "steps"
+    },
+    {
+      "label": "paid limit +1",
+      "code": "LIMIT_EXCEEDED",
+      "path": "initialPaidRequestIds"
+    },
+    {
+      "label": "comparison limit +1",
+      "code": "LIMIT_EXCEEDED",
+      "path": "alternatives"
+    },
+    {
+      "label": "JSON length limit +1",
+      "code": "LIMIT_EXCEEDED",
+      "path": "scenarioJSON"
+    },
+    {
+      "label": "invalid JSON",
+      "code": "INVALID_JSON",
+      "path": "scenario"
+    }
+  ]
+}

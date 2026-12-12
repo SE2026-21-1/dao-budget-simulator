@@ -1,0 +1,45 @@
+{
+  "head": "ca7109fb1853eb3df7eee128e6f20b9d58f48326",
+  "base": "498fcf5f15fadf38194612d89916ac519e88b59d",
+  "approved_feature": "a9f9053926f121bacaf7979e2735ab1bcb47308e",
+  "unchanged_approved_feature_blobs": true,
+  "limited_scan_classifications": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "line": 249,
+      "classification": "existing public isolated CI fixture; not user/production credentials"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "line": 251,
+      "classification": "existing public isolated CI fixture; not user/production credentials"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "line": 252,
+      "classification": "existing public isolated CI fixture; not user/production credentials"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "line": 254,
+      "classification": "existing public isolated CI fixture; not user/production credentials"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "line": 256,
+      "classification": "existing public isolated CI fixture; not user/production credentials"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "line": 257,
+      "classification": "existing public isolated CI fixture; not user/production credentials"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "line": 318,
+      "classification": "existing public isolated CI fixture; not user/production credentials"
+    }
+  ],
+  "initial_scan_exit": 1,
+  "initial_scan_limit": "unclassified known public CI fixture matched credential-shaped regex; no product assertions changed"
+}

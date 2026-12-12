@@ -1,0 +1,167 @@
+# DAO Budget Simulator — frontend
+
+Giao diện React/TypeScript/Vite đọc fixture BE01 hoặc API live theo deployment,
+kèm giao dịch ví EVM và kiểm tra receipt. Fixture không phải bằng chứng E2E on-chain.
+
+## Chạy local
+
+Dùng Node.js **24.15.0** và npm đi kèm. Từ thư mục gốc repository:
+
+```sh
+npm --prefix frontend ci
+npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+Mặc định không cần PostgreSQL/RPC/ví: `VITE_API_BASE_URL` trống chọn fixture
+ở `../fixtures/api/`. `VITE_DATA_SOURCE=fixture` bỏ qua cả cấu hình deployment cũ.
+Chỉ trong Vite dev, `?fixture=error` mô phỏng lỗi tải fixture để kiểm tra nút thử lại.
+
+Để đọc API thật, tạo `frontend/.env.local` theo `.env.example`, điền
+`VITE_API_BASE_URL`, `VITE_CHAIN_ID`, `VITE_DEPLOYMENT_ID` từ deployment đã đăng ký
+trong PostgreSQL. API base không chứa hậu tố `/api`; server phải cho phép origin
+Vite chính xác qua `API_CORS_ORIGINS`. Khởi động lại Vite sau khi đổi cấu hình.
+
+Muốn gửi giao dịch, thêm RPC và đủ năm địa chỉ Governor, Timelock, Treasury,
+GOV, BUD từ **cùng manifest**. Trang không hỏi quyền ví khi mount; người dùng
+chọn/kết nối ví, chuyển mạng và ký trong tiện ích ví. Không đưa khóa riêng vào
+cấu hình frontend. Với chain local mới do người chạy sở hữu, helper
+`node scripts/deploy_local.mjs --rpc http://127.0.0.1:8545 --output <manifest.json>`
+ở gốc repo kiểm tra bootstrap/role trước khi bỏ quyền admin và cấp vốn Treasury;
+cần artifacts `forge build`, dependency submodule recursive đúng revision và Anvil
+unforked chain 31337 còn rỗng. Manifest này chưa tự đăng ký metadata API/indexer.
+
+## Route và tính nhất quán
+
+| Route | Hành vi |
+| --- | --- |
+| `/` | Tổng quan và hoạt động ở snapshot đang đọc. |
+| `/proposals` | Danh sách, lọc state, tìm Proposal ID thập phân canonical. |
+| `/proposals/:id` | Chi tiết, phiếu và vote/queue/execute/cancel khi đủ điều kiện. |
+| `/proposals/new` | Tạo đề xuất Treasury với kiểm tra deployment và receipt. |
+| `/treasury` | Số dư/dòng tiền cùng snapshot và chuyển BUD khi có ví hợp lệ. |
+| `/governance` | GOV balance, quyền biểu quyết và ủy quyền. |
+| `/api-docs` | Tài liệu API chỉ đọc từ đặc tả OpenAPI đi kèm frontend. |
+
+Tổng quan giữ KPI, đề xuất gần đây và phân bố đủ bảy trạng thái Governor tại cùng
+snapshot. Phân bố dùng toàn bộ danh sách đã xác thực, không chỉ năm đề xuất gần
+đây; Ready thuộc Queued. Lịch sử ngân quỹ vẫn được đối chiếu để kiểm tra số dư.
+Biểu đồ biến động ngân sách, nạp BUD, địa chỉ Treasury và lịch sử dòng tiền có
+phân trang nằm tại `/treasury`.
+
+API Docs dùng duy nhất `indexer/api/openapi.json`, có thể xem ngoại tuyến sau
+khi tải frontend và tải xuống đặc tả OpenAPI JSON. Trang không gọi endpoint
+API, không chạy thử request và không yêu cầu kết nối ví; trạng thái sẵn sàng
+của backend chưa được xác minh. Backend vẫn phục vụ Swagger tại `/docs/`
+(`/docs` chuyển hướng đến đó) và đặc tả tại `/openapi.json` khi có kết nối.
+
+Chỉ Tổng quan có sidebar Trạng thái hệ thống. Các route khác dùng toàn bộ chiều
+rộng shell; form tạo đề xuất được căn giữa, giới hạn 960px. Snapshot có hai kiểu
+hiển thị rõ ràng: `sidebar` trên Tổng quan, `wide` với bốn nhóm nhãn/giá trị trên
+danh sách, chi tiết và ngân quỹ (hai cột trên màn hình hẹp). Hash canonical,
+revision, block và chain/deployment vẫn đầy đủ trong DOM cho consumer QA07.
+
+Danh sách có sáu cột; ID nằm dưới tiêu đề và nút sao chép dùng chuỗi ID đầy đủ.
+Hạn bỏ phiếu dùng UTC+7 như trang chi tiết. Timestamp ngoài miền ngày của trình
+duyệt hiển thị “Chưa xác định”, giữ Unix seconds đầy đủ trong thuộc tính title.
+Trên điện thoại, mỗi hàng chuyển thành thẻ có đủ trường; tìm kiếm, lọc và phân
+trang vẫn dùng toàn bộ tập dữ liệu đã xác thực, 20 đề xuất mỗi trang.
+
+Chi tiết đề xuất hiển thị tiêu đề đầy đủ, ID/địa chỉ/hash rút gọn có sao chép
+giá trị canonical. Timeline năm bước dùng trạng thái Governor; giờ xếp hàng
+lấy từ operation.queuedAt, thời gian hiển thị UTC+7. Ready chỉ là trạng thái
+Timelock. Quorum tại snapshot dùng Tán thành + Phiếu trắng, không phải kết quả
+thông qua; phần trăm có thể vượt 100%. Lịch sử dùng phiếu đã đối chiếu cùng
+snapshot, 10 dòng/trang, chuyển thành thẻ trên điện thoại. Fixture không có
+lịch sử từng người bỏ phiếu và không tạo liên kết explorer.
+
+Tạo đề xuất gồm nhập liệu và xem lại trước khi ký. Ngưỡng/votes dùng để kết
+luận quyền được đọc trực tiếp từ Governor tại `clock() - 1`; ngưỡng Summary chỉ
+là thông số tham khảo khi chưa có kết quả RPC. Refresh giữ bản nháp và Request ID,
+nhưng thu hồi xác nhận cũ. Số tiền vượt ngân quỹ chỉ cảnh báo, không chặn tạo
+đề xuất. Ký luôn kiểm tra lại quyền và chỉ báo thành công sau ProposalCreated
+khớp Governor/payload; lịch sử giao dịch không được cam kết tồn tại qua reload.
+
+Ngân quỹ dùng các card độc lập: snapshot ngang, địa chỉ/các chỉ số tài chính,
+biểu đồ bậc thang theo block, nạp BUD và lịch sử sáu cột. Có thể sao chép đầy đủ
+địa chỉ Treasury/hash; liên kết explorer chỉ xuất hiện với dữ liệu chain.
+Lọc hướng và phân trang 10 Transfer chỉ tác động lịch sử, không đổi KPI/biểu đồ.
+Biểu đồ dựng bằng BigInt từ toàn bộ lịch sử đã đối chiếu, hỗ trợ chọn mốc bằng
+chuột, chạm hoặc bàn phím; các mốc số dư không được gán hash giao dịch giả.
+
+Loader kiểm tra chain/deployment, H/hash/revision, tính đầy đủ của phân trang và
+không trùng ID. Số tiền và ID giữ dạng chuỗi/BigInt, không làm mất wei.
+Fixture không cho phép ký. Phản hồi API 409/503 thu hồi phiên ghi ngay cả khi body
+là HTML/rỗng, kể cả giao dịch đang chờ kiểm tra RPC; chỉ một lần tải canonical
+thành công mới cấp lại phiên.
+Đổi ví/tài khoản/mạng thu hồi phiên ký cũ; sự kiện lặp cùng tài khoản/mạng không
+xóa GOV reads hợp lệ. Receipt phải khớp contract, calldata/event và kết quả on-chain.
+Nạp BUD và self-delegate chỉ báo thành công khi receipt khớp token/tài khoản đã
+gửi và có Transfer đúng người nhận/số tiền hoặc DelegateChanged đúng delegatee;
+hash đã mined nhưng thiếu/sai sự kiện vẫn được giữ và hiển thị lỗi.
+
+Popup số tiền mở bằng chuyển động chuột/bút trên giá trị, focus bàn phím hoặc
+nhấn/chạm có chủ đích. Escape đóng popup và trả focus từ nút sao chép về giá trị;
+portal biến mất dưới con trỏ đứng yên không tự mở giá trị bên cạnh.
+
+### Menu tài khoản và ngắt kết nối
+
+Nút địa chỉ trên thanh điều hướng mở menu tài khoản: sao chép địa chỉ đầy đủ,
+đến Quản trị để quản lý ví, hướng dẫn đổi tài khoản trong tiện ích, hoặc ngắt
+kết nối. Menu không tự hỏi quyền ví. Bảng ví chỉ nằm trong phần Quản trị, không
+lặp lại GOV balance hoặc quyền biểu quyết. Lỗi và thông báo ví nằm cạnh nút tài
+khoản trên mọi route.
+
+Controller self-delegate (`useTransaction`) nằm ở App, phía trên Routes, và được
+truyền xuống Quản trị/bảng ví. Chuyển route chỉ tháo giao diện bảng ví, không tạo
+lại phiên ví hay controller: yêu cầu ký, hash, receipt và chặn gửi trùng vẫn được
+giữ; quay lại Quản trị thấy trạng thái mới nhất.
+
+Ngắt kết nối thu hồi ngay phiên ký của ứng dụng và xóa dữ liệu tài khoản.
+Một tùy chọn cục bộ không chứa địa chỉ ghi nhớ lựa chọn này qua lần tải lại;
+chỉ kết nối chủ động thành công mới cho phép tự cập nhật tài khoản trở lại.
+Nếu trình duyệt chặn lưu trữ, giao diện báo không bảo đảm ghi nhớ qua lần tải lại.
+Với provider MetaMask, ứng dụng thử thu hồi quyền `eth_accounts` của chính website
+bằng `wallet_revokePermissions`, rồi kiểm tra `wallet_getPermissions`.
+Provider không hỗ trợ, từ chối hoặc không xác minh được kết quả vẫn giữ phiên
+ứng dụng đã ngắt; người dùng cần kiểm tra/xóa quyền website trong tiện ích ví.
+Không khóa ví hoặc ngắt quyền của website khác.
+
+Ngắt phiên ứng dụng không hủy yêu cầu ký đã chuyển tới ví và không hủy giao dịch
+đã broadcast. Bảng ví vẫn giữ hash và tiếp tục chờ/xác minh receipt; hãy kiểm tra
+yêu cầu ký còn chờ trong tiện ích ví.
+
+## Container và kiểm tra
+
+Container build đặt `VITE_CONTAINER_RUNTIME=1`. `index.html` nạp
+`/runtime-config.js` trước bundle; script do server container sinh đặt
+`globalThis.__DAO_PUBLIC_CONFIG__` với cấu hình public live và proxy API `/backend`.
+Thiếu script runtime thì frontend dừng, không quay về fixture. File trong
+`public/runtime-config.js` chỉ là route rỗng cho Vite local, không phải cấu hình
+triển khai. Host production phải phục vụ asset thật và rewrite các route UI
+khác về `index.html`.
+
+```sh
+npm --prefix frontend test
+npm --prefix frontend run lint
+npm --prefix frontend run build
+```
+
+Regression số tiền chạy Chromium thật trên fixture, không cần ví/RPC/DB:
+
+```sh
+# Dùng cùng browser driver ngoài repository như QA07, không đổi lockfile.
+QA07_PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs \
+  node scripts/check_token_amount_browser.mjs --output /tmp/amount-browser-new
+```
+
+Chạy từ root với Node 24.15.0 sau `npm --prefix frontend ci`; thư mục output phải
+chưa tồn tại. `QA07_CHROME_BIN` chọn Chrome nếu không ở `/usr/bin/google-chrome`.
+Bao phủ Copy → Escape dưới con trỏ cùng tọa độ tại 390/1366px, hover mở lại,
+focus/Tab, click ngoài, chạm và clipboard. Clipboard thành công được đọc lại từ
+trình duyệt; nhánh từ chối được mock rõ ràng, không phải kiểm quyền clipboard OS.
+
+Các regression bao phủ API/snapshot, phiên ví, repeated/stale wallet events,
+preflight/receipt và runtime config. Test live trong `src/data/api.live.test.ts`
+chỉ chạy khi có đủ biến `BE05_LIVE_*` trỏ đến môi trường thật. Unit test và build
+không chứng minh browser/extension-wallet hoặc deployment E2E; báo kết quả smoke
+thật riêng, không coi dữ liệu fixture là receipt chain.

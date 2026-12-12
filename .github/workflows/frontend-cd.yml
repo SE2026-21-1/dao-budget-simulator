@@ -1,0 +1,42 @@
+name: Frontend pull CD security checks
+
+on:
+  pull_request:
+    paths:
+      - 'deploy/frontend/**'
+      - '.github/workflows/frontend-cd.yml'
+  push:
+    branches: [Dev]
+    paths:
+      - 'deploy/frontend/**'
+      - '.github/workflows/frontend-cd.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-cd-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend-cd:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.0.0
+        with:
+          python-version: '3.12'
+      - name: Install distro Nginx for isolated HTTP tests
+        run: sudo apt-get update -qq && sudo apt-get install --no-install-recommends -y nginx
+      - name: Exercise artifact rejection, atomic activation and rollback
+        run: python3 -B -m unittest discover -s deploy/frontend/cd -p 'test_*.py' -v
+      - name: Exercise real Nginx routing and cache policy
+        run: python3 -B deploy/frontend/test_nginx.py --nginx /usr/sbin/nginx --mime-types /etc/nginx/mime.types
+      - name: Validate installer and sandbox units
+        run: |
+          for script in deploy/frontend/cd/*.sh; do bash -n "$script"; done
+          systemd-analyze verify deploy/frontend/cd/dao-frontend-cd.service deploy/frontend/cd/dao-frontend-cd.timer

@@ -1,0 +1,15 @@
+{
+  "viewport": "390x844",
+  "elapsedMs": 1507,
+  "scenario": "provider eth_chainId deferred; navigate away after Governance unmount; release preflight",
+  "walletChainCallsBeforeUnmount": 2,
+  "sendCallsBeforeUnmount": 0,
+  "walletPanelGoneAfterNavigation": true,
+  "ethSendTransactionCallsAfterRelease": 0,
+  "syntheticRpcMethodCounts": {
+    "eth_call": 3,
+    "eth_getCode": 1,
+    "eth_chainId": 1
+  },
+  "consoleErrors": []
+}

@@ -1,0 +1,12 @@
+commit e844f8a644019f6182d7a3b3fca3382aa8155272
+Author:     Phan Thanh Dũng <dungphan061105@gmail.com>
+AuthorDate: Fri Dec 4 08:36:33 2026 +0700
+Commit:     Phan Thanh Dũng <dungphan061105@gmail.com>
+CommitDate: Fri Dec 4 08:36:33 2026 +0700
+
+    fix(sc10): enforce initial nonces and reobserve session receipts
+    
+    - Address TV2: require zero latest/pending nonce for all original actors, while preserving explicit remainder deployer k.
+    - Address F80-TV1-01: reobserve signed identity, receipt status/block/index, membership and K2 for every new session before FUNDED_K2.
+    - Fail-stop on visible reinclusion/change without replacing retained receipts or resending; cover full and suffix batches.
+    - Verify188synthetic tests after last edit; preserve TTL300s, caps, historical modules and pending human authority.

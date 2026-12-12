@@ -1,0 +1,178 @@
+{
+  "command": "git diff --name-status OLD CDC -- contracts foundry.toml .gitmodules lib scripts/governance_local.mjs scripts/receipt.mjs scripts/deploy_local.mjs scripts/check_roles.mjs",
+  "checkedAtUtc": "2026-11-29T13:11:23.938083+00:00",
+  "reviewedCommonSource": "cdc4a313392e3694f67bec87d051c46772a733ea",
+  "comparisons": [
+    {
+      "historicalSource": "3d539f141c5deca3ba3c3b2369fe8c891fcb64d7",
+      "diff": "",
+      "exit": 0,
+      "identicalObjects": [
+        {
+          "path": ".gitmodules",
+          "mode": "100644",
+          "type": "blob",
+          "gitObject": "690924b6ac719b05a808820b80a49be3329f199e"
+        },
+        {
+          "path": "contracts/BudgetGovernor.sol",
+          "mode": "100644",
+          "type": "blob",
+          "gitObject": "e201dc2b3b2acca66bb833455336e48417dac0a5"
+        },
+        {
+          "path": "contracts/BudgetToken.sol",
+          "mode": "100644",
+          "type": "blob",
+          "gitObject": "c0e093d2103538dd59442ba7fa85a313cece2326"
+        },
+        {
+          "path": "contracts/GovernanceToken.sol",
+          "mode": "100644",
+          "type": "blob",
+          "gitObject": "29c960ff551294e520c694a2659b21e5672ed161"
+        },
+        {
+          "path": "contracts/Treasury.sol",
+          "mode": "100644",
+          "type": "blob",
+          "gitObject": "d4b4eaddbf0af236e461557ab61868b5627e1a7f"
+        },
+        {
+          "path": "contracts/interfaces/ITreasury.sol",
+          "mode": "100644",
+          "type": "blob",
+          "gitObject": "e7796e8d0133374b08af20e7fa7dd88d98d495e3"
+        },
+        {
+          "path": "foundry.toml",
+          "mode": "100644",
+          "type": "blob",
+          "gitObject": "ba1d093d464fc090a0a203995c59aadffcd7ec1a"
+        },
+        {
+          "path": "lib/forge-std",
+          "mode": "160000",
+          "type": "commit",
+          "gitObject": "f3dae6e6ee381f25eb6a246f7da9b85c91a68219"
+        },
+        {
+          "path": "lib/openzeppelin-contracts",
+          "mode": "160000",
+          "type": "commit",
+          "gitObject": "c64a1edb67b6e3f4a15cca8909c9482ad33a02b0"
+        },
+        {
+          "path": "scripts/check_roles.mjs",
+          "mode": "100755",
+          "type": "blob",
+          "gitObject": "904ca439047c3c9d5ea7c29d987f22560016039e"
+        },
+        {
+          "path": "scripts/deploy_local.mjs",
+          "mode": "100755",
+          "type": "blob",
+          "gitObject": "104d1b9c323a3e5b27c11c760e09f2610b89810f"
+        },
+        {
+          "path": "scripts/governance_local.mjs",
+          "mode": "100644",
+          "type": "blob",
+          "gitObject": "9c677a374f14da3f5863e7601ea82c3ad0692c80"
+        },
+        {
+          "path": "scripts/receipt.mjs",
+          "mode": "100644",
+          "type": "blob",
+          "gitObject": "712443f07715f8d14b2bebd50143bddca0615908"
+        }
+      ]
+    },
+    {
+      "historicalSource": "03b86960e692ccbb87f265ca07ba84fe90864ff1",
+      "diff": "",
+      "exit": 0,
+      "identicalObjects": [
+        {
+          "path": ".gitmodules",
+          "mode": "100644",
+          "type": "blob",
+          "gitObject": "690924b6ac719b05a808820b80a49be3329f199e"
+        },
+        {
+          "path": "contracts/BudgetGovernor.sol",
+          "mode": "100644",
+          "type": "blob",
+          "gitObject": "e201dc2b3b2acca66bb833455336e48417dac0a5"
+        },
+        {
+          "path": "contracts/BudgetToken.sol",
+          "mode": "100644",
+          "type": "blob",
+          "gitObject": "c0e093d2103538dd59442ba7fa85a313cece2326"
+        },
+        {
+          "path": "contracts/GovernanceToken.sol",
+          "mode": "100644",
+          "type": "blob",
+          "gitObject": "29c960ff551294e520c694a2659b21e5672ed161"
+        },
+        {
+          "path": "contracts/Treasury.sol",
+          "mode": "100644",
+          "type": "blob",
+          "gitObject": "d4b4eaddbf0af236e461557ab61868b5627e1a7f"
+        },
+        {
+          "path": "contracts/interfaces/ITreasury.sol",
+          "mode": "100644",
+          "type": "blob",
+          "gitObject": "e7796e8d0133374b08af20e7fa7dd88d98d495e3"
+        },
+        {
+          "path": "foundry.toml",
+          "mode": "100644",
+          "type": "blob",
+          "gitObject": "ba1d093d464fc090a0a203995c59aadffcd7ec1a"
+        },
+        {
+          "path": "lib/forge-std",
+          "mode": "160000",
+          "type": "commit",
+          "gitObject": "f3dae6e6ee381f25eb6a246f7da9b85c91a68219"
+        },
+        {
+          "path": "lib/openzeppelin-contracts",
+          "mode": "160000",
+          "type": "commit",
+          "gitObject": "c64a1edb67b6e3f4a15cca8909c9482ad33a02b0"
+        },
+        {
+          "path": "scripts/check_roles.mjs",
+          "mode": "100755",
+          "type": "blob",
+          "gitObject": "904ca439047c3c9d5ea7c29d987f22560016039e"
+        },
+        {
+          "path": "scripts/deploy_local.mjs",
+          "mode": "100755",
+          "type": "blob",
+          "gitObject": "104d1b9c323a3e5b27c11c760e09f2610b89810f"
+        },
+        {
+          "path": "scripts/governance_local.mjs",
+          "mode": "100644",
+          "type": "blob",
+          "gitObject": "9c677a374f14da3f5863e7601ea82c3ad0692c80"
+        },
+        {
+          "path": "scripts/receipt.mjs",
+          "mode": "100644",
+          "type": "blob",
+          "gitObject": "712443f07715f8d14b2bebd50143bddca0615908"
+        }
+      ]
+    }
+  ],
+  "scope": "Read-only Git objects only: source/config/gitlinks/helper identity, not runtime/compiler artifact/API/UI/environment equivalence or a campaign rerun. No personal payload, commits or ancestry imported."
+}

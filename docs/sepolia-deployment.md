@@ -1,8 +1,12 @@
 # Sepolia — chuẩn bị chung và điều kiện triển khai
 
-## SC10 native funding — current technical review candidate
+## SC10 native funding — historical PR80 technical baseline
 
-[Current human runbook](sc10-native-funding-human.md) separates new helper review/CI
+This section records the implementation reviewed at PR80 `732d335f`, not
+current operational readiness or execution authority. TIMING_NO_GO and
+continuity UNKNOWN/HOLD remain; integration grants no new operational action.
+
+[Reviewed human runbook](sc10-native-funding-human.md) separates new helper review/CI
 from immutable deployment preparatione17ef61. Cap0.5gwei, original gross native
 outflow2785363000000000wei and6nonce0–5 scenario remain proposals, not authority.
 TTL300s may stop a batch between canonicalK2 receipts; use the explicit

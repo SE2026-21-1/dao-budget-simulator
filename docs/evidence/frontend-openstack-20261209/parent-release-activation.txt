@@ -1,0 +1,21 @@
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+Installed; timer NOT enabled or started. Review policy/token before use. Nginx backup: /var/backups/dao-frontend-cd/nginx.6zu0iT43
+Dec 09 06:51:20 dao-demo-fe-01 systemd[1]: Starting Pull one approved DAO frontend preview artifact...
+Dec 09 06:52:21 dao-demo-fe-01 python3[22450]: Frontend CD operation rejected. Inspect root-owned policy, transaction journal and state.
+Dec 09 06:52:22 dao-demo-fe-01 systemd[1]: dao-frontend-cd.service: Main process exited, code=exited, status=1/FAILURE
+Dec 09 06:52:22 dao-demo-fe-01 systemd[1]: dao-frontend-cd.service: Failed with result 'exit-code'.
+Dec 09 06:52:22 dao-demo-fe-01 systemd[1]: Failed to start Pull one approved DAO frontend preview artifact.
+Dec 09 06:52:22 dao-demo-fe-01 systemd[1]: dao-frontend-cd.service: Consumed 6.784s CPU time.
+-- Boot 25b08aec4abc4b6b918f98ee3cbedf27 --
+Dec 09 07:04:27 dao-demo-fe-01 systemd[1]: Starting Pull one approved DAO frontend preview artifact...
+Dec 09 07:04:40 dao-demo-fe-01 python3[1651]: approved fixture-preview release activated
+Dec 09 07:04:40 dao-demo-fe-01 systemd[1]: dao-frontend-cd.service: Deactivated successfully.
+Dec 09 07:04:40 dao-demo-fe-01 systemd[1]: Finished Pull one approved DAO frontend preview artifact.
+{"artifact_id":16238181993,"digest":"sha256:192fc13be4774eb0b2dbdf3c41a3aa31fa633e686acc998ee742717e80591be8","mode":"fixture-preview","run_id":48206769862,"run_number":460,"schema":1,"sha":"94100c333ca7f0c134ec8e1aff20c920e3f263b2","size":638646}
+               total        used        free      shared  buff/cache   available
+Mem:             454         152          56           4         245         276
+Swap:            511           0         511
+PARENT_PREVIEW_ACTIVATED_PASS

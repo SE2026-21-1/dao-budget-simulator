@@ -1,0 +1,31 @@
+{
+  "branch": "feature/tv4-frontend-pull-cd-20261209",
+  "base": "Dev",
+  "implementationCommit": "3f397fcb05ff55fa07cf81c917f645e3ae97c2db",
+  "maintenanceCommit": "84ccf8f86c2f908e2be2306c27cb046f3a7b058c",
+  "evidenceCommit": "See PR commit history; no self-referential SHA in committed bytes",
+  "reviewState": "NOT REVIEWED; no merge",
+  "pushStateAtEvidenceCreation": "Awaiting normal push and PR creation; actual delivery status reported in PR/final response",
+  "previewURL": "https://fe-preview.dao-budget-simulator.xyz",
+  "sourceSHA": "64477556074863d5122dfe76452fbc1b6ba17849",
+  "runID": 48207926863,
+  "artifactID": 16238857261,
+  "artifactDigest": "sha256:ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64",
+  "mode": "fixture-preview",
+  "timer": "disabled/inactive",
+  "credential": "absent confirmed",
+  "installedAgentSha256": "6efdecdbfed325b0718e0b1d51798dd8df91a106c7da064efc1a982406a4822b",
+  "sourceFilesSha256": {
+    ".github/workflows/frontend-cd.yml": "14bad2eb94d3ed83b34dd1b9b2205ab57067642987fda821257f5cd00a0753a9",
+    "deploy/frontend/README.md": "8aca1f945be75327cfb59fc3ecf5f769ac035f0df0a95d2c92e476cda155084d",
+    "deploy/frontend/nginx.conf": "570011da9dad68f2c262020c6f617276b6e51ed40f9dfb37a9743da68b40cbe9",
+    "deploy/frontend/test_nginx.py": "2472767f1ca5979e1199f1e82320a7cf3c5331a93d9faf518c7d9ec267636803",
+    "deploy/frontend/cd/agent.py": "6efdecdbfed325b0718e0b1d51798dd8df91a106c7da064efc1a982406a4822b",
+    "deploy/frontend/cd/test_agent.py": "a4beba0b97291f14031ff26da13983c811800a4908115a5ff4eb0e35d4e60b25",
+    "deploy/frontend/cd/install.sh": "03861dcb5926579a3c8974c15235c4621cdf34c98657bd2dbe0f862e62be4502",
+    "deploy/frontend/cd/prepare-vm.sh": "a3cd2ce756ab4cf54d013bbf0d35d79e98bb517568ab647f0e3177d62bfb6a73",
+    "deploy/frontend/cd/policy.example.json": "bfc5511683fd1959a5288db9786c51e7941b83fa4aabff425cf8518cc952cead",
+    "deploy/frontend/cd/dao-frontend-cd.service": "183973d63249c0efa924d6bb85f58b60b10a73ce718db55c0ec78a4889d316cc",
+    "deploy/frontend/cd/dao-frontend-cd.timer": "ac42d071d5a7d8c328fcf589b96edae505f7aecb847cc9cfb3e5988d8597a2e9"
+  }
+}

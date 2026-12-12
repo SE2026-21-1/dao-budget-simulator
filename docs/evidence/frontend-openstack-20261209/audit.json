@@ -1,0 +1,241 @@
+{
+  "observedAt": "2026-12-09T06:37:20Z",
+  "repository": "SE2026-21-1/dao-budget-simulator",
+  "dev": "64477556074863d5122dfe76452fbc1b6ba17849",
+  "main": "ad8c6cf17cced35c8ced5d6fcc5178b3f65892e4",
+  "workflow": {
+    "id": 390525997,
+    "path": ".github/workflows/ci.yml",
+    "blob": "211ec772c2cec6410bdfebeb89196b228ebef4ae",
+    "backendTrustedBlob": "e97ca24b6d91a8898cc7c949a201ea73ca26b237",
+    "backendGuard": "left unchanged; mismatch correctly requires operator review"
+  },
+  "run": {
+    "id": 48207926863,
+    "event": "push",
+    "branch": "Dev",
+    "conclusion": "success",
+    "all11JobsSuccessful": true
+  },
+  "artifact": {
+    "id": 16238857261,
+    "sizeInBytes": 638656,
+    "digest": "sha256:ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64",
+    "expiresAt": "2026-12-23T01:49:11Z",
+    "downloadDigestMatched": true,
+    "archiveCommitMatched": true
+  },
+  "releaseArtifact": {
+    "id": 16238069007,
+    "expiresAt": "2027-03-09T01:48:35Z",
+    "digest": "sha256:0a6a3274db5f1d89fc6cef0bca8fb589a853776e729163bde5d04bd0b9916a8b"
+  },
+  "pullRequests": [
+    {
+      "number": 88,
+      "head": "9939d52a769cbd912557655a1676e1c8dfe18573",
+      "draft": true,
+      "mergeStateStatus": "CLEAN",
+      "exactHeadApprovals": [
+        "nvdungmim"
+      ],
+      "nonSuccessChecks": []
+    },
+    {
+      "number": 75,
+      "head": "a54c712923f089883faa3cff8a5de4bca377959c",
+      "draft": true,
+      "mergeStateStatus": "CLEAN",
+      "exactHeadApprovals": [],
+      "nonSuccessChecks": []
+    },
+    {
+      "number": 90,
+      "head": "e21284ed7b2940f73a67c05f72f4506b9af7c9bb",
+      "draft": false,
+      "mergeStateStatus": "CLEAN",
+      "exactHeadApprovals": [],
+      "nonSuccessChecks": []
+    },
+    {
+      "number": 76,
+      "head": "990353cc8a5160b45c7f48dc39f7e4badbcf717e",
+      "draft": false,
+      "mergeStateStatus": "UNSTABLE",
+      "exactHeadApprovals": [
+        "daongocuong",
+        "dung0611"
+      ],
+      "nonSuccessChecks": [
+        {
+          "name": "Header rules - dao-budget-simulator",
+          "conclusion": "FAILURE"
+        },
+        {
+          "name": "Pages changed - dao-budget-simulator",
+          "conclusion": "FAILURE"
+        },
+        {
+          "name": "Redirect rules - dao-budget-simulator",
+          "conclusion": "FAILURE"
+        }
+      ]
+    },
+    {
+      "number": 89,
+      "head": "8d0b54be36e6a31ce49ba966d1ecf08212664d8e",
+      "draft": true,
+      "mergeStateStatus": "CLEAN",
+      "exactHeadApprovals": [
+        "dung0611"
+      ],
+      "nonSuccessChecks": []
+    }
+  ],
+  "projectAccess": "BLOCKED missing read:project; no OAuth scope changed",
+  "branchProtectionQuery": "404; rulesets returned empty, no policy bypass assumed",
+  "githubReleases": 0,
+  "issues": [
+    {
+      "number": 56,
+      "title": "TV4 staging \u2014 retired: project OpenStack \u0111\u00e3 x\u00f3a, scope server r\u00fat b\u1ecf",
+      "state": "CLOSED"
+    },
+    {
+      "number": 47,
+      "title": "QA01/TV4 \u2014 test CLI fails before assertions when Unix IPC is restricted",
+      "state": "CLOSED"
+    },
+    {
+      "number": 45,
+      "title": "QA11/TV4 \u2014 \u0111\u1ed3ng b\u1ed9 evidence v\u00e0 tr\u1ea1ng th\u00e1i hai GitHub Projects theo head PR #21",
+      "state": "CLOSED"
+    },
+    {
+      "number": 44,
+      "title": "Release/nh\u00f3m \u2014 t\u1ed5ng h\u1ee3p b\u00e1o c\u00e1o v\u00e0 k\u1ecbch b\u1ea3n demo BC-03",
+      "state": "OPEN"
+    },
+    {
+      "number": 41,
+      "title": "BE09/TV3\u2013TV4 \u2014 nghi\u1ec7m thu receipt \u2192 worker \u2192 API \u2192 UI tr\u00ean d\u1eef li\u1ec7u th\u1eadt",
+      "state": "CLOSED"
+    },
+    {
+      "number": 40,
+      "title": "BE09/TV2\u2013TV3 \u2014 b\u00e0n giao m\u00f4i tr\u01b0\u1eddng API/RPC v\u00e0 manifest \u0111ang ch\u1ea1y",
+      "state": "CLOSED"
+    },
+    {
+      "number": 37,
+      "title": "[TV4][BE05] Ki\u1ec3m th\u1eed h\u1ed3i quy freshness cho schema 001\u2013004 v\u00e0 001\u2013005",
+      "state": "CLOSED"
+    },
+    {
+      "number": 36,
+      "title": "TV3/QA07 \u2014 x\u00e1c nh\u1eadn FE\u2194API live tr\u00ean nh\u00e1nh v\u00e0 m\u00f4i tr\u01b0\u1eddng nh\u1eadn b\u00e0n giao",
+      "state": "CLOSED"
+    },
+    {
+      "number": 35,
+      "title": "[CI][BE05] Live freshness test crashes when lagSeconds is null",
+      "state": "CLOSED"
+    },
+    {
+      "number": 20,
+      "title": "QA08/QA10 \u2014 ch\u1ed1t testnet signer/c\u1ea5u h\u00ecnh, peer review v\u00e0 ki\u1ec3m ch\u1ee9ng m\u00e1y kh\u00e1c",
+      "state": "OPEN"
+    },
+    {
+      "number": 19,
+      "title": "QA07/TV3 \u2014 b\u00e0n giao wallet, form v\u00e0 governance giao d\u1ecbch th\u1eadt",
+      "state": "CLOSED"
+    },
+    {
+      "number": 18,
+      "title": "QA07/TV2 \u2014 b\u00e0n giao checkpoint, reorg, projection/API v\u00e0 same-H rebuild",
+      "state": "CLOSED"
+    },
+    {
+      "number": 17,
+      "title": "QA06 \u2014 invariant governance stateful v\u1edbi oracle \u0111\u1ed9c l\u1eadp",
+      "state": "CLOSED"
+    },
+    {
+      "number": 16,
+      "title": "QA05 \u2014 attack governance local v\u1edbi quy\u1ec1n cu\u1ed1i v\u00e0 receipt th\u1eadt",
+      "state": "OPEN"
+    },
+    {
+      "number": 15,
+      "title": "QA03 \u2014 audit role holders v\u00e0 review SC04 \u0111\u1ed9c l\u1eadp",
+      "state": "CLOSED"
+    },
+    {
+      "number": 14,
+      "title": "QA02 \u2014 deploy/seed/manifest local v\u00e0 demo Governor 1000 BUD",
+      "state": "CLOSED"
+    },
+    {
+      "number": 9,
+      "title": "TV3/QA04 \u2014 d\u00f9ng fixture BE01 chung thay mock proposal ri\u00eang",
+      "state": "CLOSED"
+    },
+    {
+      "number": 8,
+      "title": "SC02 \u2014 b\u00e0n giao token cho TV4 review/deploy v\u00e0 m\u1edf PR v\u00e0o Dev",
+      "state": "CLOSED"
+    },
+    {
+      "number": 7,
+      "title": "QA04 \u2014 test matrix FR/BR/NFR \u2192 TC/INV \u2192 evidence",
+      "state": "OPEN"
+    },
+    {
+      "number": 6,
+      "title": "QA01 \u2014 t\u00edch h\u1ee3p TV4 CI v\u00e0 ki\u1ec3m tra BE01/PostgreSQL",
+      "state": "OPEN"
+    }
+  ],
+  "infrastructureBefore": {
+    "frontend": {
+      "serverId": "f2a0d14a-f508-4f41-9f4f-c99b50473d0e",
+      "hostname": "dao-demo-fe-01",
+      "status": "ACTIVE",
+      "privateIP": "10.20.30.62",
+      "floatingIP": "192.168.248.232",
+      "ramTotalMiB": 454,
+      "ramAvailableMiB": 222,
+      "diskFree": "2.7G",
+      "nginx": "1.18.0 active enabled",
+      "cloudflared": "2026.12.0 active enabled",
+      "python": "3.10.12",
+      "nodeDockerInstalled": false,
+      "failedServices": 0,
+      "nginxValidation": "PASS"
+    },
+    "backend": {
+      "status": "SHUTOFF",
+      "powerState": 4,
+      "started": false
+    },
+    "host": {
+      "ramTotal": "7.7GiB",
+      "ramAvailable": "1.8GiB",
+      "swapUsed": "7.0GiB",
+      "diskFree": "12G"
+    },
+    "publicPreview": {
+      "status": 200,
+      "title": "Welcome to nginx!"
+    },
+    "publicAPI": {
+      "status": 530
+    },
+    "mainDomain": {
+      "status": 200,
+      "server": "Netlify",
+      "changed": false
+    }
+  }
+}

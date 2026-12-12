@@ -1,0 +1,46 @@
+[
+  {
+    "version": "before",
+    "width": 1366,
+    "calls": [
+      "eth_accounts",
+      "eth_chainId"
+    ],
+    "buttonText": "0xaaaa…aaaa",
+    "fullAddress": "Xem ví 0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pageOverflow": false
+  },
+  {
+    "version": "before",
+    "width": 390,
+    "calls": [
+      "eth_accounts",
+      "eth_chainId"
+    ],
+    "buttonText": "0xaaaa…aaaa",
+    "fullAddress": "Xem ví 0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pageOverflow": false
+  },
+  {
+    "version": "after",
+    "width": 1366,
+    "calls": [
+      "eth_accounts",
+      "eth_chainId"
+    ],
+    "buttonText": "0xaaaa…aaaa",
+    "fullAddress": "Xem ví 0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pageOverflow": false
+  },
+  {
+    "version": "after",
+    "width": 390,
+    "calls": [
+      "eth_accounts",
+      "eth_chainId"
+    ],
+    "buttonText": "0xaaaa…aaaa",
+    "fullAddress": "Xem ví 0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pageOverflow": true
+  }
+]

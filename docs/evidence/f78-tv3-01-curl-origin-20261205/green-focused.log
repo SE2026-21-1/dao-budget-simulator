@@ -1,0 +1,15 @@
+
+> frontend@0.0.0 test
+> vitest run src/data/apiDocumentation.test.ts src/pages/ApiDocsPage.test.tsx
+
+
+ RUN  v4.1.12 /home/cuongdz/projects/pr78-f78-curl-fix/frontend
+
+
+ Test Files  2 passed (2)
+      Tests  52 passed (52)
+   Start at  04:39:12
+   Duration  827ms (transform 123ms, setup 0ms, import 189ms, tests 240ms, environment 374ms)
+
+
+EXIT_CODE=0

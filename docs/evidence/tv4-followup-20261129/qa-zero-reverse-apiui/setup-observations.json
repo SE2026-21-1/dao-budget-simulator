@@ -1,0 +1,25 @@
+{
+  "format": "qa05-zero-reverse-setup-observations-v1",
+  "kind": "Observed preparation facts, not a reconstructed raw terminal transcript",
+  "productRoot": "/tmp/dao-tv4-zero-reverse-product-20261129",
+  "sourceCommit": "cdc4a313392e3694f67bec87d051c46772a733ea",
+  "isolation": "New detached product worktree; original checkout and other worktrees unchanged. Source runner is in parent final worktree; its optional mode dynamically imports product helpers/API from the detached checkout.",
+  "commands": [
+    {"command": "git worktree add --detach /tmp/dao-tv4-zero-reverse-product-20261129 cdc4a313392e3694f67bec87d051c46772a733ea", "exit": 0, "observation": "Detached HEAD created. CoW unsupported warning caused plain checkout fallback."},
+    {"command": "git submodule update --init --recursive", "initialOutcome": "First command deadline of 30 seconds expired while cloning pinned nested OpenZeppelin dependencies, before build or case execution.", "resumedExit": 0, "observation": "Completed pinned revisions; no dependency revision changed."},
+    {"command": "forge build contracts/GovernanceToken.sol contracts/BudgetToken.sol contracts/Treasury.sol contracts/BudgetGovernor.sol", "exit": 0, "observation": "56 compiler input files, Solc0.8.37, 3.01 seconds; compiler run successful with dependency future-keyword and project block-timestamp/unsafe-typecast warnings. No full test suite or frontend build."},
+    {"command": "npm install --prefix /tmp/dao-qa05-zero-browser-tools-20261129 --ignore-scripts --no-audit --no-fund playwright@1.56.1", "exit": 0, "observation": "Two packages installed to owned tools directory; product/shared manifests and dependencies unchanged."},
+    {"command": "lsp status", "observation": "No language servers configured for this project."}
+  ],
+  "dependencies": {
+    "node": "/home/ptdung/.nvm/versions/node/v24.15.0/bin/node",
+    "productNodeModulesSymlink": "/tmp/dao-tv4-review65-20261129/node_modules",
+    "frontendNodeModulesSymlink": "/tmp/dao-tv4-frontend-boundary-20261129/frontend/node_modules",
+    "postgresBin": "/tmp/tv4-pg-private-20261129/root/usr/lib/postgresql/16/bin",
+    "LD_LIBRARY_PATH_prefix": "/tmp/tv4-pg-private-20261129/root/usr/lib/x86_64-linux-gnu",
+    "QA07_PLAYWRIGHT_MODULE": "/tmp/dao-qa05-zero-browser-tools-20261129/node_modules/playwright/index.mjs",
+    "QA07_CHROME_BIN": "/usr/bin/google-chrome",
+    "browserLock": "browser-package-lock.json"
+  },
+  "scope": "Only bounded zero-request/P2-first channel completion; not QA07 PG18.4 wrapper, broad QA05 campaign or historical case total. No receiver/system PostgreSQL/real-wallet/main operations."
+}

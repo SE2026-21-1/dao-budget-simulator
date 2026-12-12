@@ -1,0 +1,16 @@
+CURRENT_POLICY_EQUALS_ALREADY_APPLIED_PIN
+Dec 09 07:54:40 dao-demo-fe-01 systemd[1]: Starting Pull one approved DAO frontend preview artifact...
+Dec 09 07:54:40 dao-demo-fe-01 python3[1018]: approved pin already applied; unchanged (including explicit rollback)
+Dec 09 07:54:40 dao-demo-fe-01 systemd[1]: dao-frontend-cd.service: Deactivated successfully.
+Dec 09 07:54:40 dao-demo-fe-01 systemd[1]: Finished Pull one approved DAO frontend preview artifact.
+enabled
+enabled
+ExecStart={ path=/usr/bin/flock ; argv[]=/usr/bin/flock --exclusive /opt/dao-frontend/.lock /usr/lib/apt/apt.systemd.daily update ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+ActiveState=inactive
+
+ExecStart={ path=/usr/bin/flock ; argv[]=/usr/bin/flock --exclusive /opt/dao-frontend/.lock /usr/lib/apt/apt.systemd.daily install ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+ActiveState=inactive
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+0 loaded units listed.
+-- No entries --
+POST_REBOOT_INTEGRITY_MAINTENANCE_PASS

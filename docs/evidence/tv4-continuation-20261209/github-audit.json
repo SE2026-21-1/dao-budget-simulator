@@ -1,0 +1,263 @@
+{
+  "dev": "64477556074863d5122dfe76452fbc1b6ba17849",
+  "main": "ad8c6cf17cced35c8ced5d6fcc5178b3f65892e4",
+  "prs": [
+    {
+      "number": 91,
+      "head": "1c09d7989bc46656473076e5959eb52afd0fe17e",
+      "base": "Dev",
+      "author": "dung0611",
+      "draft": false,
+      "aggregateReview": null,
+      "exactHeadApprovals": [],
+      "historicalApprovedSHAs": [],
+      "unresolvedThreads": [],
+      "nonPassingChecks": [],
+      "allThreadPagesInspected": true
+    },
+    {
+      "number": 90,
+      "head": "e21284ed7b2940f73a67c05f72f4506b9af7c9bb",
+      "base": "Dev",
+      "author": "dung0611",
+      "draft": false,
+      "aggregateReview": null,
+      "exactHeadApprovals": [],
+      "historicalApprovedSHAs": [],
+      "unresolvedThreads": [],
+      "nonPassingChecks": [],
+      "allThreadPagesInspected": true
+    },
+    {
+      "number": 89,
+      "head": "8d0b54be36e6a31ce49ba966d1ecf08212664d8e",
+      "base": "Dev",
+      "author": "daongocuong",
+      "draft": true,
+      "aggregateReview": "APPROVED",
+      "exactHeadApprovals": [
+        "dung0611"
+      ],
+      "historicalApprovedSHAs": [],
+      "unresolvedThreads": [],
+      "nonPassingChecks": [],
+      "allThreadPagesInspected": true
+    },
+    {
+      "number": 88,
+      "head": "9939d52a769cbd912557655a1676e1c8dfe18573",
+      "base": "feat/sc10-funding-continuation-20261206",
+      "author": "dung0611",
+      "draft": true,
+      "aggregateReview": "APPROVED",
+      "exactHeadApprovals": [
+        "nvdungmim"
+      ],
+      "historicalApprovedSHAs": [
+        "7b1e04394afe59a8ae5145e27ef3fe46522493b2",
+        "b90853f3abdcd925846c36ef93dfb14b3f1a353d",
+        "d2b3d3ae6802dc6c43fd9378ca78846d54217dc7"
+      ],
+      "unresolvedThreads": [],
+      "nonPassingChecks": [],
+      "allThreadPagesInspected": true
+    },
+    {
+      "number": 87,
+      "head": "58c179d369c1981b042305ba4b2742408510586f",
+      "base": "feat/sc10-bootstrap-continuation-20261205",
+      "author": "dung0611",
+      "draft": true,
+      "aggregateReview": "APPROVED",
+      "exactHeadApprovals": [
+        "nvdungmim",
+        "daongocuong"
+      ],
+      "historicalApprovedSHAs": [],
+      "unresolvedThreads": [],
+      "nonPassingChecks": [],
+      "allThreadPagesInspected": true
+    },
+    {
+      "number": 86,
+      "head": "1f504d613c30d3f20fe96364a74251538328354e",
+      "base": "feat/sc10-new-case-adapter-20261205",
+      "author": "dung0611",
+      "draft": true,
+      "aggregateReview": "APPROVED",
+      "exactHeadApprovals": [
+        "daongocuong"
+      ],
+      "historicalApprovedSHAs": [],
+      "unresolvedThreads": [],
+      "nonPassingChecks": [],
+      "allThreadPagesInspected": true
+    },
+    {
+      "number": 85,
+      "head": "ba411afc834f6528a5e927bce3c278b6ef758ea1",
+      "base": "feat/sc10-native-funding-review-20261204",
+      "author": "dung0611",
+      "draft": true,
+      "aggregateReview": "APPROVED",
+      "exactHeadApprovals": [
+        "daongocuong"
+      ],
+      "historicalApprovedSHAs": [],
+      "unresolvedThreads": [],
+      "nonPassingChecks": [],
+      "allThreadPagesInspected": true
+    },
+    {
+      "number": 81,
+      "head": "3619fa7f57567745158045880f2bdc7f38dae359",
+      "base": "Dev",
+      "author": "nvdungmim",
+      "draft": true,
+      "aggregateReview": null,
+      "exactHeadApprovals": [],
+      "historicalApprovedSHAs": [],
+      "unresolvedThreads": [],
+      "nonPassingChecks": [],
+      "allThreadPagesInspected": true
+    },
+    {
+      "number": 80,
+      "head": "732d335f1a5b0eb8bd0fffb482dd8ce8f28d67db",
+      "base": "Dev",
+      "author": "dung0611",
+      "draft": true,
+      "aggregateReview": "APPROVED",
+      "exactHeadApprovals": [],
+      "historicalApprovedSHAs": [
+        "e844f8a644019f6182d7a3b3fca3382aa8155272"
+      ],
+      "unresolvedThreads": [],
+      "nonPassingChecks": [],
+      "allThreadPagesInspected": true
+    },
+    {
+      "number": 76,
+      "head": "990353cc8a5160b45c7f48dc39f7e4badbcf717e",
+      "base": "Dev",
+      "author": "nvdungmim",
+      "draft": false,
+      "aggregateReview": "APPROVED",
+      "exactHeadApprovals": [
+        "daongocuong",
+        "dung0611"
+      ],
+      "historicalApprovedSHAs": [],
+      "unresolvedThreads": [],
+      "nonPassingChecks": [
+        {
+          "name": "Header rules - dao-budget-simulator",
+          "conclusion": "FAILURE",
+          "url": "https://app.netlify.com/projects/dao-budget-simulator/deploys/6b116d0f194856d840d1fd72"
+        },
+        {
+          "name": "Pages changed - dao-budget-simulator",
+          "conclusion": "FAILURE",
+          "url": "https://app.netlify.com/projects/dao-budget-simulator/deploys/6b116d0f194856d840d1fd72"
+        },
+        {
+          "name": "Redirect rules - dao-budget-simulator",
+          "conclusion": "FAILURE",
+          "url": "https://app.netlify.com/projects/dao-budget-simulator/deploys/6b116d0f194856d840d1fd72"
+        },
+        {
+          "name": "netlify/dao-budget-simulator/deploy-preview",
+          "conclusion": "FAILURE",
+          "url": "https://app.netlify.com/projects/dao-budget-simulator/deploys/6b116d0f194856d840d1fd72"
+        }
+      ],
+      "allThreadPagesInspected": true
+    },
+    {
+      "number": 75,
+      "head": "a54c712923f089883faa3cff8a5de4bca377959c",
+      "base": "Dev",
+      "author": "dung0611",
+      "draft": true,
+      "aggregateReview": null,
+      "exactHeadApprovals": [],
+      "historicalApprovedSHAs": [],
+      "unresolvedThreads": [
+        {
+          "id": "PRRT_kwDOU8BATM6_K7tE",
+          "path": "scripts/normalize_sepolia_keystores.mjs",
+          "line": null,
+          "outdated": true
+        },
+        {
+          "id": "PRRT_kwDOU8BATM6_K7tL",
+          "path": "scripts/normalize_sepolia_keystores.mjs",
+          "line": null,
+          "outdated": true
+        },
+        {
+          "id": "PRRT_kwDOU8BATM6_K7tQ",
+          "path": "tests/sepolia-keystore-normalization.test.mjs",
+          "line": 1,
+          "outdated": false
+        }
+      ],
+      "nonPassingChecks": [],
+      "allThreadPagesInspected": true
+    },
+    {
+      "number": 73,
+      "head": "293eedeb2fda1e3bbc09ba6219332a9564c9ee01",
+      "base": "Dev",
+      "author": "LangXiTrum2005",
+      "draft": true,
+      "aggregateReview": null,
+      "exactHeadApprovals": [],
+      "historicalApprovedSHAs": [],
+      "unresolvedThreads": [],
+      "nonPassingChecks": [],
+      "allThreadPagesInspected": true
+    },
+    {
+      "number": 62,
+      "head": "0dde7d3935fb761854de9a5d6df98ebc7a8fba17",
+      "base": "Dev",
+      "author": "nvdungmim",
+      "draft": true,
+      "aggregateReview": null,
+      "exactHeadApprovals": [],
+      "historicalApprovedSHAs": [],
+      "unresolvedThreads": [],
+      "nonPassingChecks": [],
+      "allThreadPagesInspected": true
+    }
+  ],
+  "pr75ThreadResponses": {
+    "f02": {
+      "comment": {
+        "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/75#discussion_r4853238176"
+      }
+    },
+    "f03": {
+      "comment": {
+        "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/75#discussion_r4853238381"
+      }
+    },
+    "f01": {
+      "comment": {
+        "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/75#discussion_r4853238470"
+      }
+    }
+  },
+  "pr81IndependentReview": {
+    "id": 6256153305,
+    "head": "3619fa7f57567745158045880f2bdc7f38dae359",
+    "state": "COMMENTED",
+    "url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/81#pullrequestreview-6256153305",
+    "scope": "Historical publication only;59inventory entries verified; no new funding/product approval or original probe rerun"
+  },
+  "mergedPRs": [],
+  "mergeDecision": "No eligible reviewed/nonDraft/allCI-green authorized PR. Preserve all Draft/review/authority gates.",
+  "projectScope": "read:project missing; no scope refresh/mutation performed",
+  "protectionVisibility": "404; rulesets[]; not interpreted as permission to bypass team review"
+}

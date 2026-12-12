@@ -1,0 +1,19 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /PostgreSQL\) 16\.15$/. Input:
+
+'postgres (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)'
+
+    at reconcileZeroReversePipeline (/tmp/dao-tv4-final-acceptance-20261129/scripts/qa05_zero_reverse_pipeline.mjs:71:12)
+    at async <anonymous> (/tmp/dao-tv4-final-acceptance-20261129/scripts/check_qa05_zero_reverse.mjs:128:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'postgres (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)',
+  expected: /PostgreSQL\) 16\.15$/,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v24.15.0

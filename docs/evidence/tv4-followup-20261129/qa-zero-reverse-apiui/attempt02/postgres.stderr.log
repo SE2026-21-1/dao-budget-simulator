@@ -1,0 +1,11 @@
+2026-11-29 20:07:23.726 +07 [1241077] LOG:  starting PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+2026-11-29 20:07:23.727 +07 [1241077] LOG:  listening on IPv4 address "127.0.0.1", port 35193
+2026-11-29 20:07:23.730 +07 [1241077] LOG:  listening on Unix socket "/tmp/dao-qa05-zero-owned-636nrt/.s.PGSQL.35193"
+2026-11-29 20:07:23.741 +07 [1241080] LOG:  database system was shut down at 2026-11-29 20:07:23 +07
+2026-11-29 20:07:23.753 +07 [1241077] LOG:  database system is ready to accept connections
+2026-11-29 20:07:44.453 +07 [1241077] LOG:  received smart shutdown request
+2026-11-29 20:07:44.544 +07 [1241077] LOG:  background worker "logical replication launcher" (PID 1241083) exited with exit code 1
+2026-11-29 20:07:44.545 +07 [1241078] LOG:  shutting down
+2026-11-29 20:07:44.549 +07 [1241078] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 20:07:44.606 +07 [1241078] LOG:  checkpoint complete: wrote 308 buffers (1.9%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.028 s, sync=0.016 s, total=0.062 s; sync files=174, longest=0.004 s, average=0.001 s; distance=1629 kB, estimate=1629 kB; lsn=0/168ABD0, redo lsn=0/168ABD0
+2026-11-29 20:07:44.617 +07 [1241077] LOG:  database system is shut down

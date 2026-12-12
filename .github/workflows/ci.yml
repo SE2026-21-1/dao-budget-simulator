@@ -357,6 +357,10 @@ jobs:
         run: |
           mkdir -p reports
           npm ci --prefix frontend 2>&1 | tee reports/frontend-install.log
+      - name: Run frontend unit and component tests
+        shell: bash
+        run: |
+          npm run test --prefix frontend 2>&1 | tee reports/frontend-test.log
       - name: Lint frontend
         shell: bash
         run: |
@@ -375,7 +379,7 @@ jobs:
           node --version > reports/node-version.txt
           npm --version > reports/npm-version.txt
           npm ls --prefix frontend --depth=0 > reports/frontend-packages.txt 2>&1
-          echo 'Frontend lint/typecheck/build only. Browser evidence is recorded separately; no wallet/API/chain E2E is claimed.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Frontend unit/component tests, lint/typecheck/build. Browser evidence is recorded separately; no wallet/API/chain E2E is claimed.' >> "$GITHUB_STEP_SUMMARY"
       - name: Upload frontend build and evidence
         if: always()
         uses: actions/upload-artifact@v7.0.2

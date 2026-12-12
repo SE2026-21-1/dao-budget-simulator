@@ -1,0 +1,46 @@
+[
+  {
+    "version": "before",
+    "width": 1366,
+    "calls": [
+      "eth_accounts",
+      "eth_chainId"
+    ],
+    "fullAddress": "Xem ví 0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "scrollWidth": 1366,
+    "viewport": 1366
+  },
+  {
+    "version": "before",
+    "width": 390,
+    "calls": [
+      "eth_accounts",
+      "eth_chainId"
+    ],
+    "fullAddress": "Xem ví 0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "scrollWidth": 390,
+    "viewport": 390
+  },
+  {
+    "version": "after",
+    "width": 1366,
+    "calls": [
+      "eth_accounts",
+      "eth_chainId"
+    ],
+    "fullAddress": "Xem ví 0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "scrollWidth": 1366,
+    "viewport": 1366
+  },
+  {
+    "version": "after",
+    "width": 390,
+    "calls": [
+      "eth_accounts",
+      "eth_chainId"
+    ],
+    "fullAddress": "Xem ví 0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "scrollWidth": 390,
+    "viewport": 390
+  }
+]

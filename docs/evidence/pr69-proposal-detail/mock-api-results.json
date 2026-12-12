@@ -1,0 +1,79 @@
+{
+  "disclaimer": "Mock API, no wallet, no chain broadcast",
+  "mockVisual": [
+    {
+      "width": 1366,
+      "height": 768,
+      "scroll": 1366,
+      "client": 1366,
+      "titleHeight": 108,
+      "titleScroll": 108,
+      "titleClient": 108,
+      "overflow": "clip"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "scroll": 1440,
+      "client": 1440,
+      "titleHeight": 108,
+      "titleScroll": 108,
+      "titleClient": 108,
+      "overflow": "clip"
+    },
+    {
+      "width": 1650,
+      "height": 928,
+      "scroll": 1650,
+      "client": 1650,
+      "titleHeight": 108,
+      "titleScroll": 108,
+      "titleClient": 108,
+      "overflow": "clip"
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "scroll": 1920,
+      "client": 1920,
+      "titleHeight": 108,
+      "titleScroll": 108,
+      "titleClient": 108,
+      "overflow": "clip"
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "scroll": 1024,
+      "client": 1024,
+      "titleHeight": 144,
+      "titleScroll": 144,
+      "titleClient": 144,
+      "overflow": "clip"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scroll": 390,
+      "client": 390,
+      "titleHeight": 150,
+      "titleScroll": 150,
+      "titleClient": 150,
+      "overflow": "clip"
+    }
+  ],
+  "operationChecks": [
+    "Waiting",
+    "Ready",
+    "Done",
+    "Canceled"
+  ],
+  "pagination": "10+1",
+  "recovery": [
+    "409 retained",
+    "503 retained",
+    "canonical success"
+  ],
+  "empty": "verified",
+  "apiErrors": []
+}

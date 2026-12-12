@@ -246,6 +246,7 @@ async function createMetadata(pool: Pool, manifest: LoadedManifest, chain: Chain
   const deploymentName = manifest.deploymentName ?? `be06-${createHash('sha256')
     .update(JSON.stringify(deploymentScope(config))).digest('hex').slice(0, 24)}`;
   const client: PoolClient = await pool.connect();
+  let discardClient = false;
   try {
     await client.query('BEGIN');
     const inserted = await client.query<{ deployment_id: string }>(`
@@ -256,19 +257,28 @@ async function createMetadata(pool: Pool, manifest: LoadedManifest, chain: Chain
         governanceToken: chain.governanceToken, budAddress: chain.links.budgetToken }), confirmationDepth(config),
     ]);
     const deploymentId = inserted.rows[0]!.deployment_id;
+    const insertContract = `INSERT INTO deployment_contracts
+      (deployment_id,chain_id,contract_role,contract_address,deployment_block,abi_version)
+      VALUES ($1,$2,$3,$4,$5,$6)`;
     for (const contract of config.contracts) {
-      await client.query(`INSERT INTO deployment_contracts
-        (deployment_id,chain_id,contract_role,contract_address,deployment_block,abi_version)
-        VALUES ($1,$2,$3,$4,$5,$6)`, [deploymentId, config.chainId.toString(), contract.role, contract.address,
+      await client.query(insertContract, [deploymentId, config.chainId.toString(), contract.role, contract.address,
         contract.deploymentBlock.toString(), contract.abiVersion]);
     }
+    const gov = manifest.governanceToken;
+    await client.query(insertContract, [deploymentId, config.chainId.toString(), 'governance_token', gov.address,
+      gov.deploymentBlock.toString(), gov.abiVersion]);
     await client.query('COMMIT');
     return { deploymentId, deploymentName };
   } catch (error) {
-    await client.query('ROLLBACK');
+    try {
+      await client.query('ROLLBACK');
+    } catch {
+      // Preserve the registration failure, but never reuse an uncertain session.
+      discardClient = true;
+    }
     throw error;
   } finally {
-    client.release();
+    client.release(discardClient);
   }
 }
 

@@ -56,10 +56,10 @@ const proposalId = BigInt(keccak256(encodeAbiParameters(
 // Creator ownership, positive past votes, no prior vote and a passed ETA make every
 // listed action genuinely usable before invalidation; none is a disabled fixture control.
 const actions = [
-  { proposalState: "Active", label: "Bỏ phiếu", rpcState: 1, functionName: "castVote" },
+  { proposalState: "Active", label: "Xác nhận bỏ phiếu", rpcState: 1, functionName: "castVote" },
   { proposalState: "Pending", label: "Hủy đề xuất", rpcState: 0, functionName: "cancel" },
-  { proposalState: "Succeeded", label: "Queue", rpcState: 4, functionName: "queue" },
-  { proposalState: "Queued", label: "Execute", rpcState: 5, functionName: "execute" },
+  { proposalState: "Succeeded", label: "Xếp hàng", rpcState: 4, functionName: "queue" },
+  { proposalState: "Queued", label: "Thực thi", rpcState: 5, functionName: "execute" },
 ] as const;
 const invalidations = [
   { status: 409, code: "SNAPSHOT_INVALIDATED" },
@@ -106,7 +106,7 @@ function collection(proposalState: ProposalStatus, canonical = false): ProposalC
     proposalId, requestId, title: "Canonical governance payment", body: "Pay the approved recipient", description,
     descriptionHash, targets: [state.deployment.treasury], values: ["0"], calldatas: [calldata],
     amount: "1000000000000000000", state: proposalState, proposer: account, recipient,
-    snapshot: "100", deadline: "140", operation: proposalState === "Queued" ? { eta: "150", status: "Ready" } : null,
+    snapshot: "100", deadline: "140", operation: proposalState === "Queued" ? { operationId: hash, queuedAt: "120", eta: "150", status: "Ready", predecessor: hash, salt: hash } : null,
     votes: { against: "0", for: "2000000000000000000", abstain: "0", quorum: "1000000000000000000" },
   };
   return {
@@ -260,7 +260,7 @@ describe.each(invalidations)("proposal detail $status $code recovery", ({ status
     await mount(old);
     const receipt = deferred<ReturnType<typeof confirmedReceipt>>();
     state.rpc.waitForTransactionReceipt.mockReturnValueOnce(receipt.promise);
-    await click("Bỏ phiếu");
+    await click("Xác nhận bỏ phiếu");
     expect(sends()).toHaveLength(1);
     expect(container.textContent).toContain("Đang chờ xác nhận trên chain");
     const statusNode = container.querySelector(".transaction-status")!;
@@ -270,7 +270,7 @@ describe.each(invalidations)("proposal detail $status $code recovery", ({ status
     await refresh();
     expectSnapshot(old);
     expect(container.textContent).toContain(code);
-    expect(button("Bỏ phiếu").disabled).toBe(true);
+    expect(button("Xác nhận bỏ phiếu").disabled).toBe(true);
     expect(container.querySelector(".transaction-status")).toBe(statusNode);
     expect(statusNode.textContent).toContain(hash);
 
@@ -282,19 +282,19 @@ describe.each(invalidations)("proposal detail $status $code recovery", ({ status
     expect(container.querySelector(".transaction-status")).toBe(statusNode);
     expect(statusNode.textContent).toContain("Giao dịch đã được xác nhận.");
     expect(statusNode.textContent).toContain(hash);
-    expect(button("Bỏ phiếu").disabled).toBe(true);
-    await click("Bỏ phiếu");
+    expect(button("Xác nhận bỏ phiếu").disabled).toBe(true);
+    await click("Xác nhận bỏ phiếu");
     expect(sends()).toHaveLength(1);
 
     const recovery = deferred<ProposalCollection>();
     state.loadProposals.mockReturnValueOnce(recovery.promise);
     await refresh();
     expectSnapshot(old);
-    expect(button("Bỏ phiếu").disabled).toBe(true);
+    expect(button("Xác nhận bỏ phiếu").disabled).toBe(true);
     expect(container.querySelector(".transaction-status")).toBe(statusNode);
     await act(async () => { recovery.resolve(canonical); });
     expectSnapshot(canonical);
-    expect(button("Queue").disabled).toBe(false);
+    expect(button("Xếp hàng").disabled).toBe(false);
     expect(container.querySelector(".transaction-status")).toBe(statusNode);
     expect(statusNode.textContent).toContain("Giao dịch đã được xác nhận.");
     expect(statusNode.textContent).toContain(hash);
@@ -306,30 +306,30 @@ describe.each(invalidations)("proposal detail $status $code recovery", ({ status
     const old = collection("Active");
     const canonical = collection("Active", true);
     await mount(old);
-    expect(button("Bỏ phiếu").disabled).toBe(false);
+    expect(button("Xác nhận bỏ phiếu").disabled).toBe(false);
     const preflight = deferred<bigint>();
     state.pendingState = preflight.promise;
-    await click("Bỏ phiếu");
+    await click("Xác nhận bỏ phiếu");
     expect(container.textContent).toContain("Đang chờ ký trong ví");
     expect(sends()).toHaveLength(0);
 
     state.loadProposals.mockRejectedValueOnce(new ApiError(status, code, "Publication withdrawn"));
     await refresh();
     expectSnapshot(old);
-    expect(button("Bỏ phiếu").disabled).toBe(true);
+    expect(button("Xác nhận bỏ phiếu").disabled).toBe(true);
     state.loadProposals.mockResolvedValueOnce(canonical);
     await refresh();
     expectSnapshot(canonical);
-    expect(button("Bỏ phiếu").disabled).toBe(true);
+    expect(button("Xác nhận bỏ phiếu").disabled).toBe(true);
 
     // This continues the old page action, not a fresh click. Even a successful
     // replacement publication cannot authorize a session captured at the old H.
     state.pendingState = undefined;
     await act(async () => { preflight.resolve(1n); });
     expect(sends()).toHaveLength(0);
-    expect(button("Bỏ phiếu").disabled).toBe(false);
+    expect(button("Xác nhận bỏ phiếu").disabled).toBe(false);
     state.loadProposals.mockResolvedValue(canonical);
-    await click("Bỏ phiếu");
+    await click("Xác nhận bỏ phiếu");
     expect(sends()).toHaveLength(1);
     expect(container.textContent).toContain("Giao dịch đã được xác nhận.");
   });
@@ -341,7 +341,7 @@ describe("canonical detail verification lifecycle", () => {
     const canonical = collection("Succeeded", true);
     await mount(old);
     state.loadProposals.mockResolvedValue(old);
-    await click("Bỏ phiếu");
+    await click("Xác nhận bỏ phiếu");
     const receiptNode = container.querySelector(".transaction-status")!;
     expect(receiptNode.textContent).toContain(hash);
 
@@ -350,19 +350,19 @@ describe("canonical detail verification lifecycle", () => {
     await refresh();
     expectSnapshot(old);
     expect(container.textContent).toContain("Pinned detail unavailable");
-    expect(button("Bỏ phiếu").disabled).toBe(true);
+    expect(button("Xác nhận bỏ phiếu").disabled).toBe(true);
     expect(container.querySelector(".transaction-status")).toBe(receiptNode);
 
     const child = deferred<{ proposal: Proposal; votes: []; transfers: [] }>();
     state.loadProposalSnapshot.mockReturnValueOnce(child.promise);
     await refresh();
     expectSnapshot(old);
-    expect(button("Bỏ phiếu").disabled).toBe(true);
+    expect(button("Xác nhận bỏ phiếu").disabled).toBe(true);
     expect(container.querySelector(".transaction-status")).toBe(receiptNode);
     expect(receiptNode.textContent).toContain(hash);
     await act(async () => { child.resolve({ proposal: canonical.proposals[0], votes: [], transfers: [] }); });
     expectSnapshot(canonical);
-    expect(button("Queue").disabled).toBe(false);
+    expect(button("Xếp hàng").disabled).toBe(false);
     expect(container.textContent).not.toContain("Pinned detail unavailable");
     expect(container.querySelector(".transaction-status")).toBe(receiptNode);
     expect(receiptNode.textContent).toContain(hash);
@@ -375,15 +375,15 @@ describe("canonical detail verification lifecycle", () => {
     state.loadProposals.mockResolvedValue(old);
     state.loadProposalSnapshot.mockRejectedValueOnce(new ApiError(409, "SNAPSHOT_INVALIDATED", "Pinned detail invalidated"));
     await refresh();
-    expect(button("Bỏ phiếu").disabled).toBe(true);
+    expect(button("Xác nhận bỏ phiếu").disabled).toBe(true);
     const child = deferred<{ proposal: Proposal; votes: []; transfers: [] }>();
     state.loadProposalSnapshot.mockReturnValueOnce(child.promise);
     await refresh();
-    expect(button("Bỏ phiếu").disabled).toBe(true);
-    await click("Bỏ phiếu");
+    expect(button("Xác nhận bỏ phiếu").disabled).toBe(true);
+    await click("Xác nhận bỏ phiếu");
     expect(sends()).toHaveLength(0);
     await act(async () => { child.resolve({ proposal: old.proposals[0], votes: [], transfers: [] }); });
-    expect(button("Bỏ phiếu").disabled).toBe(false);
+    expect(button("Xác nhận bỏ phiếu").disabled).toBe(false);
   });
 
   it("shows initial detail API errors with snapshot identity and no fixture fallback", async () => {
@@ -425,14 +425,14 @@ describe("receipt confirmation is not merely status=success", () => {
     if (failure === "wrong receipt-block state") state.confirmationMatches = false;
     state.rpc.waitForTransactionReceipt.mockResolvedValueOnce(receipt);
     state.loadProposals.mockResolvedValue(snapshot);
-    await click("Bỏ phiếu");
+    await click("Xác nhận bỏ phiếu");
     expect(sends()).toHaveLength(1);
     const status = container.querySelector(".transaction-status")!;
     expect(status.textContent).toContain(hash);
     expect(status.textContent).not.toContain("Giao dịch đã được xác nhận.");
     expect(status.textContent).toMatch(failure === "wrong receipt-block state" ? /Governor chưa ghi nhận phiếu/ : /Receipt thiếu VoteCast/);
     state.confirmationMatches = true;
-    await click("Bỏ phiếu");
+    await click("Xác nhận bỏ phiếu");
     expect(sends()).toHaveLength(2);
     expect(status.textContent).toContain("Giao dịch đã được xác nhận.");
     expect(status.textContent).toContain(hash);

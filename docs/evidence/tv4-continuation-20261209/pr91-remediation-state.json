@@ -1,0 +1,28 @@
+{
+  "parent": "1c09d7989bc46656473076e5959eb52afd0fe17e",
+  "head": "c012aa91567ce818c7689bbfe6f5b958310517ea",
+  "tv1Review": "CHANGES_REQUESTED_AT_PARENT",
+  "findings": [
+    "TV1-91-01",
+    "TV1-91-02"
+  ],
+  "sourceState": "IMPLEMENTED_TESTED_PUSHED",
+  "threadsResolvedByAuthor": false,
+  "freshReviewRequested": true,
+  "agentTests": {
+    "pass": 30,
+    "fail": 0,
+    "seconds": 11.669
+  },
+  "bashSyntax": "PASS",
+  "systemdVerify": "PASS",
+  "oldPolicyMissingMetadata": "FAIL_CLOSED_PASS",
+  "sourceRemediationInstalledOnVm": false,
+  "freshCdRun": 48260281849,
+  "freshCdConclusion": "success",
+  "freshFullCi": "TRACK_EXACT_HEAD_ON_PR91",
+  "replyUrls": [
+    "https://github.com/SE2026-21-1/dao-budget-simulator/pull/91#discussion_r4853563883",
+    "https://github.com/SE2026-21-1/dao-budget-simulator/pull/91#discussion_r4853564115"
+  ]
+}

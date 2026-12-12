@@ -27,7 +27,7 @@
     "test:be04": "node --import tsx --test tests/indexer/projection.test.ts tests/indexer/be04-live-receipt.test.mjs",
     "test:be04:db": "bash scripts/check_be04_database.sh",
     "test:be04:live": "bash scripts/check_be04_database.sh --live --output reports/be04-live.json",
-    "test:be06": "node --import tsx --test tests/indexer/be06.test.ts",
+    "test:be06": "node --import tsx --test tests/indexer/be06.test.ts tests/indexer/be06-bundle.test.ts",
     "test:be06:db": "node --import tsx --test tests/indexer/be06-db.test.mjs",
     "test:be06:live": "node --import tsx scripts/check_be04_live.mjs",
     "test:be07": "node --import tsx --test tests/indexer/be07.test.ts",

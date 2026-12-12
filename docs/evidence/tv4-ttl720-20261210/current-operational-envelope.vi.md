@@ -1,5 +1,7 @@
 # SC10 current operational envelope — 11/12/2026
 
+> **Historical snapshot — superseded for current accounting on 12/12/2026.** Preserve the dated measurements/table below; do not use its U23.004702s or older horizons/slacks as the current model. The [canonical D3 disposition at ffec36fc](https://github.com/SE2026-21-1/dao-budget-simulator/blob/ffec36fc88a572a8ebc261fc4bae1d0383e2b0e2/docs/evidence/tv4-ttl720-20261210/d3-timing-acceptance-decision.vi.md) identifies conditional admission horizon611.037705720s and U27.27778640899487s (separate common execute-CLI cost charged once). Total638.31549212899487s; TTL720 leaves81.68450787100513s before R/margin, or51.68450787100513s−R with30s margin and21.68450787100513s−R with60s margin. R remains UNKNOWN. These are conditional sensitivities, not completion percentiles/bounds or operational clearance. [TV2 independent disposition7647257176](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7647257176): A/C CONDITIONAL ACCEPT, B/D DEFER. **TIMING_NO_GO unchanged.** No new measurement, execution/source review or V7 acceptance is claimed.
+
 **TIMING_NO_GO còn hiệu lực.** Không coi positivep95slack hoặc syntheticPASS là operationalGO. Đã thực hiện thêm remediation/analyzercoverage, phép đo composite mới cần thiết, lịch sửOMPcross-project và Codexinventory; không lặp KDF/RPC/storebenchmark, không sửa retainedstate/wallet, không tạo freshpacket.
 
 ## Timing: các thành phần không cộng trùng

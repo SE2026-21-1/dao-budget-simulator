@@ -2,6 +2,8 @@
 
 Date: 12 December 2026. **PREPARED_NOT_SUBMITTED / BLOCKED_BY_OFFICIAL_CONTINUATION.** This document prepares one support request; it is not a support ticket, reply, policy exception, implementation assignment or permission to resume. No request/case ID or written official continuation disposition was supplied in the reviewed public record. A private ticket may exist elsewhere; this assessment did not access accounts or private records and does not claim global absence.
 
+> **Subsequent user-reported Support guidance, 12 December 2026:** the operator reports having contacted OpenAI Support and received general guidance that `cyber_policy` may be an automated safety check, that the label alone does not establish a policy violation, and that appropriately authorized defensive work may be allowed. Support does not override refusals; **no V7-specific continuation authorization was provided**. This is attributed to the user's report, not an independently inspected ticket or verbatim Support publication. Do not publish account details or seek private transcripts. The prepared request below remains a historical prepared artifact, not proof it was sent; do not submit a duplicate case or ask the operator to contact Support again merely to repeat general guidance. If clarification is still needed, use the existing official case/channel. Implementation ownership and applicable V7-specific scope remain unestablished; STOP remains binding.
+
 ## 1. Exact state and accountable roles
 
 |Role|Established public disposition|Not established|

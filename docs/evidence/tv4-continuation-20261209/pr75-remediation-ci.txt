@@ -1,0 +1,11 @@
+Existing GitHub-hosted CI evidence, not a new local test run.
+Run48206392889, associatedHEAD a54c712923f089883faa3cff8a5de4bca377959c, job147971250640.
+Authenticated job-log SHA256=7aca3b70aac03816c45d9cd368d588f778ee0cca206f5a8361c88b9956f3bebc
+2026-12-09T01:37:34.0303555Z HEAD is now at b983dcf Merge a54c712923f089883faa3cff8a5de4bca377959c into 939de2d01a3b01482bed81d322764c69a5727774
+2026-12-09T01:37:34.6207852Z   node-version: 24.15.0
+2026-12-09T01:37:41.6574275Z ##[group]Run node --test tests/sepolia-account-preparation.test.mjs tests/sepolia-keystore-normalization.test.mjs
+2026-12-09T01:38:03.5137006Z ✔ exact 1MiB output is consumable, but first-over and 1MiB missing-address sources fail before password input (2536.075872ms)
+2026-12-09T01:38:03.5138522Z ✔ malformed optional ethers mnemonic metadata fails before password input without output (2034.293107ms)
+2026-12-09T01:38:03.5159894Z ℹ tests 35
+2026-12-09T01:38:03.5160690Z ℹ pass 35
+2026-12-09T01:38:03.5161159Z ℹ fail 0

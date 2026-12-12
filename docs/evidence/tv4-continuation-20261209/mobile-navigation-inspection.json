@@ -1,0 +1,71 @@
+{
+  "menuButtons": [
+    {
+      "display": "block",
+      "visibility": "visible",
+      "rect": {
+        "x": 14,
+        "y": 50.46875,
+        "width": 1,
+        "height": 1
+      },
+      "expanded": "false"
+    }
+  ],
+  "navLinks": [
+    {
+      "text": "Tổng quan",
+      "href": "/",
+      "display": "flex",
+      "rect": {
+        "width": 96.4375,
+        "height": 35.390625
+      }
+    },
+    {
+      "text": "Đề xuất",
+      "href": "/proposals",
+      "display": "flex",
+      "rect": {
+        "width": 79.640625,
+        "height": 35.390625
+      }
+    },
+    {
+      "text": "Tạo đề xuất",
+      "href": "/proposals/new",
+      "display": "none",
+      "rect": {
+        "width": 0,
+        "height": 0
+      }
+    },
+    {
+      "text": "Ngân quỹ",
+      "href": "/treasury",
+      "display": "flex",
+      "rect": {
+        "width": 90.96875,
+        "height": 35.390625
+      }
+    },
+    {
+      "text": "Quản trị",
+      "href": "/governance",
+      "display": "flex",
+      "rect": {
+        "width": 81.296875,
+        "height": 35.390625
+      }
+    },
+    {
+      "text": "API Docs",
+      "href": "/api-docs",
+      "display": "flex",
+      "rect": {
+        "width": 87.578125,
+        "height": 35.390625
+      }
+    }
+  ]
+}

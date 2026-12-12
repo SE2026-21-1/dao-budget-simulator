@@ -10,7 +10,7 @@ import { sync, type SyncReport } from '../syncer.js';
 import { PostgresStorage } from '../storage.js';
 import { canonical } from '../projection/chain.js';
 import { project, type ProjectionReport } from '../projection/projector.js';
-import { assertBe06ManifestIntake, deploymentScope, type LoadedManifest } from './manifest.js';
+import { assertBe06ManifestIntake, deploymentScope, verifyBe06ManifestChain, type LoadedManifest } from './manifest.js';
 
 const governorAbi = new Interface([
   'function CLOCK_MODE() view returns (string)',
@@ -310,6 +310,8 @@ export async function rebuildDatabase(options: {
   const header = await readHeader(rpc, at);
   const chain = await readChainMetadata(config, rpc, at, header.hash, header.timestamp, manifest.governanceToken);
   await canonical(config, rpc, at, header.hash);
+  await verifyBe06ManifestChain(manifest, rpc);
+  await canonical(config, rpc, at, header.hash);
 
   await applyMigrations(targetPool);
   const identity = await createMetadata(targetPool, manifest, chain);
@@ -342,6 +344,8 @@ export async function rebuildDatabase(options: {
   const eventsAhead = await targetPool.query<{ count: string }>(`SELECT count(*)::text AS count FROM raw_events
     WHERE deployment_id=$1 AND block_number>$2`, [identity.deploymentId, at.toString()]);
   if (eventsAhead.rows[0]!.count !== '0') fail('BE06_EVENT_AFTER_H', 'Target contains raw events after H.');
+  await verifyBe06ManifestChain(manifest, rpc);
+  await canonical(config, rpc, at, header.hash);
   return {
     result: 'rebuilt',
     manifest: { format: manifest.format, sha256: manifest.manifestSha256, sourceCommit: manifest.sourceCommit },

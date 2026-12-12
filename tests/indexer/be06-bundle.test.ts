@@ -1,97 +1,14 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { mkdtemp, mkdir, open, readFile, rename, rm, symlink, writeFile, type FileHandle } from 'node:fs/promises';
+import { mkdir, open, readFile, rename, rm, symlink, writeFile, type FileHandle } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { test, type TestContext } from 'node:test';
+import { test } from 'node:test';
 import type { Pool } from 'pg';
-import { assertBe06ManifestIntake, loadBe06Manifest, loadBe06ManifestBundle, parseBe06Manifest } from '../../indexer/be06/manifest.js';
+import { assertBe06ManifestIntake, loadBe06Manifest, loadBe06ManifestBundle, parseBe06Manifest, verifyBe06ManifestChain } from '../../indexer/be06/manifest.js';
 import { main } from '../../indexer/be06/cli.js';
 import { rebuildDatabase } from '../../indexer/be06/rebuild.js';
+import { fixture, SOURCE, hash, encode, blockHash } from '../helpers/be06-bundle-synthetic.js';
 
-// SYNTHETIC public JSON only. These internally consistent records are NOT a
-// source audit, signature, actual receipt/manifest or deployment acceptance.
-const SOURCE = 'e17ef61a8a51518005c38b0808cdc06fe7a68bbf';
-const specs = {
-  GOV: ['GovernanceToken', 'sc02-governance-token-v1'], BUD: ['BudgetToken', 'oz-5.4.0-erc20'],
-  Treasury: ['Treasury', 'sc01-itreasury-v1'], Timelock: ['TimelockController', 'oz-5.4.0-timelock'],
-  Governor: ['BudgetGovernor', 'oz-5.4.0-governor'],
-} as const;
-const hash = (value: Buffer) => createHash('sha256').update(value).digest('hex');
-const encode = (value: unknown) => Buffer.from(JSON.stringify(value));
-const blockHash = (n: number) => `0x${n.toString(16).padStart(64, '0')}`;
-const flags = { canSign: false, canSend: false, canResume: false };
-type SyntheticContract = { address: string; abiVersion: string; deploymentBlock: string; transactionHash: string };
-
-async function fixture(t: TestContext) {
-  const directory = await mkdtemp(join(tmpdir(), 'be06-public-SYNTHETIC-'));
-  t.after(() => rm(directory, { recursive: true, force: true }));
-  await mkdir(join(directory, 'abi'));
-  const files = new Map<string, Buffer>();
-  const bindings = { caseId: 'SYNTHETIC-NOT-DEPLOYED', campaignId: 'PUBLIC-IO-TEST', profileSha256: '1'.repeat(64),
-    accountsSha256: '2'.repeat(64), fundingJournalSha256: '3'.repeat(64), historySha256: '4'.repeat(64),
-    helperSha: '5'.repeat(40), sourceCommit: SOURCE, prefixProofSha256: '6'.repeat(64) };
-  const contracts: Record<string, SyntheticContract> = {};
-  const artifacts: Record<string, { abiSha256: string }> = {};
-  const identities: Record<string, SyntheticContract & { abiSha256: string }> = {};
-  const records = Array.from({ length: 17 }, (_, index) => {
-    const receipt = { transactionHash: blockHash(100 + index), status: '0x1', blockNumber: `0x${(index + 1).toString(16)}`,
-      blockHash: blockHash(index + 1), transactionIndex: '0x0',
-      contractAddress: index < 5 ? `0x${(index + 10).toString(16).padStart(40, '0')}` : null, logs: [] };
-    return { operationId: `synthetic.${index}`, status: 'CONFIRMED_K2', transactionHash: receipt.transactionHash, receipt };
-  });
-  for (const [index, [key, [name, abiVersion]]] of Object.entries(specs).entries()) {
-    const abi = JSON.parse(await readFile(new URL(`../../shared/abi/${name}.json`, import.meta.url), 'utf8'));
-    const abiBytes = encode(abi);
-    files.set(`abi/${key}.json`, abiBytes);
-    const receipt = records[index]!.receipt;
-    contracts[key] = { address: receipt.contractAddress!, abiVersion, deploymentBlock: String(index + 1), transactionHash: receipt.transactionHash };
-    artifacts[key] = { abiSha256: hash(abiBytes) };
-    identities[key] = { ...contracts[key]!, abiSha256: hash(abiBytes) };
-  }
-  const originalAudit = { stage: 'final', chainId: '11155111', sourceCommit: SOURCE, height: '20', blockHash: blockHash(20),
-    timestamp: '1800000020', tipCheck: { height: '22', blockHash: blockHash(22) }, identities };
-  const bootstrapAudit = { stage: 'bootstrap', sourceCommit: SOURCE, height: '10', blockHash: blockHash(10) };
-  const roleCheck = { ...originalAudit, anchorRecheck: { height: '20', blockHash: blockHash(20) },
-    tipAnchorRecheck: { height: '22', blockHash: blockHash(22) } };
-  const bootstrapProof = { ...flags, status: 'NOT_AUTHORIZED', confirmedPrefix: 17, signedTail: false,
-    remainingProposalBlocked: false, remaining: [], caseId: bindings.caseId, profileSha256: bindings.profileSha256,
-    accountsSha256: bindings.accountsSha256, sourceCommit: SOURCE,
-    sourceAuditApplicability: 'ORIGINAL_SOURCE_GATE_REQUIRED_AND_PASSED',
-    anchor: { number: '20', hash: blockHash(20) }, tipAnchor: { number: '22', hash: blockHash(22) },
-    sourceAudits: [bootstrapAudit, originalAudit], confirmedOperationIds: records.map(row => row.operationId),
-    receiptLinks: records.map(row => ({ operationId: row.operationId, transactionHash: row.transactionHash,
-      blockNumber: String(BigInt(row.receipt.blockNumber)), blockHash: row.receipt.blockHash, transactionIndex: '0',
-      contractAddress: row.receipt.contractAddress, k2: true })) };
-  const manifest = { format: 'dao-budget-sepolia-governance-v1', mode: 'SEPOLIA', status: 'DEPLOYED_K2',
-    sourceCommit: SOURCE, chainId: '11155111', confirmations: '2', scanFromBlock: '1',
-    network: { chainId: '11155111', confirmations: '2', rpc: 'https://ethereum-sepolia-rpc.publicnode.com',
-      genesisHash: '0x25a5cc106eea7138acab33231d7160d69cb777ee0c2c553fcddf5138993e6dd9', format: 'dao-budget-sepolia-governance-v1' },
-    contracts, provenance: { sourceCommit: SOURCE, artifacts }, exportProvenance: bindings,
-    roleCheck, preRenounceRoleCheck: bootstrapAudit, transactions: records.map(row => ({ transactionHash: row.transactionHash })),
-    receipts: records.map(row => ({ ...row.receipt, label: 'SYNTHETIC IO ONLY' })) };
-  const proof = { ...flags, status: 'COMPLETE_K2', confirmedPrefix: 17, records,
-    historySha256: bindings.historySha256, prefixProofSha256: bindings.prefixProofSha256, proof: { bootstrapProof } };
-  const provenance = { format: 'dao-budget-sc10-manifest-export-v1', ...bindings, ...flags, outputs: {},
-    sourceAudit: { height: roleCheck.height, blockHash: roleCheck.blockHash, timestamp: roleCheck.timestamp, tipCheck: roleCheck.tipCheck },
-    adapterAnchor: bootstrapProof.anchor, completion: 'Accept this bundle only with complete.json and matching byte digests. No DB, serving, demo or release acceptance.' };
-  let approved = '';
-  async function publish() {
-    files.set('manifest.json', encode(manifest)); files.set('proof.json', encode(proof));
-    const descriptors = Object.fromEntries([...files].filter(([name]) => name !== 'provenance.json')
-      .map(([name, bytes]) => [name, { sha256: hash(bytes), bytes: bytes.length }]));
-    provenance.outputs = descriptors;
-    const provenanceBytes = encode(provenance);
-    files.set('provenance.json', provenanceBytes); approved = hash(provenanceBytes);
-    for (const [name, bytes] of files) await writeFile(join(directory, name), bytes);
-    await writeFile(join(directory, 'complete.json'), encode({ format: 'dao-budget-sc10-manifest-export-complete-v1',
-      status: 'COMPLETE', provenanceSha256: approved,
-      outputs: { ...descriptors, 'provenance.json': { sha256: approved, bytes: provenanceBytes.length } } }));
-    return approved;
-  }
-  await publish();
-  return { directory, manifest, proof, provenance, files, publish, approved };
-}
 const rpc = 'http://127.0.0.1:1'; // config string only; no transport is created by intake.
 
 test('complete public bundle binds five serving identities and full ABIs, without turning evidence into authority', async t => {
@@ -110,6 +27,81 @@ test('complete public bundle binds five serving identities and full ABIs, withou
   await assert.rejects(rebuildDatabase({ manifest: structuredClone(loaded), atBlock: '20', referencePool: pool, targetPool: pool }), { code: 'BE06_BUNDLE_REQUIRED' });
   assert.throws(() => { loaded.governanceToken.address = f.manifest.contracts.BUD!.address; }, TypeError);
   assert.equal(loaded.governanceToken.address, f.manifest.contracts.GOV!.address);
+});
+
+test('verified bundle rejects requested H before its final source audit without RPC or database setup', async t => {
+  const f = await fixture(t);
+  // Regression for the reproduced H5 admission against the approved H20 audit.
+  await assert.rejects(loadBe06ManifestBundle(f.directory, f.approved, rpc, '5'), { code: 'BE06_BUNDLE_BEFORE_AUDIT' });
+});
+
+test('approved receipt and anchor checks are fresh on every acceptance pass, including current K2 loss', async t => {
+  const f = await fixture(t);
+  const loaded = await loadBe06ManifestBundle(f.directory, f.approved, rpc, '20');
+  const chain = f.chainRpc();
+  await verifyBe06ManifestChain(loaded, chain);
+  chain.receipts[0]!.from = f.manifest.contracts.BUD!.address;
+  await assert.rejects(verifyBe06ManifestChain(loaded, chain), { code: 'BE06_BUNDLE_CHAIN_MISMATCH' });
+  const unconfirmed = f.chainRpc();
+  unconfirmed.head = 21n;
+  await assert.rejects(verifyBe06ManifestChain(loaded, unconfirmed), { code: 'BE06_BUNDLE_CHAIN_MISMATCH' });
+});
+
+test('current receipt ambiguity, reorg, identity and canonical membership drift refuse before migrations', async t => {
+  const f = await fixture(t);
+  const loaded = await loadBe06ManifestBundle(f.directory, f.approved, rpc, '20');
+  const firstHash = f.proof.records[0]!.transactionHash;
+  for (const kind of ['null', 'status', 'relocated', 'receipt-reorg', 'index', 'sender', 'destination', 'creation',
+    'anchor', 'genesis', 'by-hash', 'membership', 'late-anchor']) {
+    const chain = f.chainRpc();
+    let observedReceipt = false, migrationAttempts = 0;
+    const drift = { async call(method: string, params: unknown[]): Promise<unknown> {
+      const result = await chain.call(method, params);
+      if (method === 'eth_getTransactionReceipt') {
+        observedReceipt = true;
+        if (params[0] === firstHash) {
+          if (kind === 'null') return null;
+          assert.ok(result && typeof result === 'object');
+          if (kind === 'status') return { ...result, status: '0x0' };
+          if (kind === 'relocated') return { ...result, blockNumber: '0x2' };
+          if (kind === 'receipt-reorg') return { ...result, blockHash: blockHash(999) };
+          if (kind === 'index') return { ...result, transactionIndex: '0x1' };
+          if (kind === 'sender') return { ...result, from: f.manifest.contracts.BUD!.address };
+          if (kind === 'destination') return { ...result, to: f.manifest.contracts.BUD!.address };
+          if (kind === 'creation') return { ...result, contractAddress: f.manifest.contracts.BUD!.address };
+        }
+      }
+      if (method === 'eth_getBlockByNumber') {
+        assert.ok(result && typeof result === 'object');
+        if (params[0] === '0x0' && kind === 'genesis') return { ...result, hash: blockHash(0) };
+        if (params[0] === '0xa' && (kind === 'anchor' || (kind === 'late-anchor' && observedReceipt)))
+          return { ...result, hash: blockHash(999) };
+      }
+      if (method === 'eth_getBlockByHash' && params[0] === blockHash(10) && kind === 'by-hash') {
+        assert.ok(result && typeof result === 'object');
+        return { ...result, number: '0xb' };
+      }
+      if (kind === 'membership' && ['eth_getBlockByNumber', 'eth_getBlockByHash'].includes(method)
+          && result && typeof result === 'object' && 'number' in result && result.number === '0x1') {
+        return { ...result, transactions: [blockHash(999)] };
+      }
+      return result;
+    } };
+    const reference = { async query() {
+      return { rows: [{ database: 'reference', address: '127.0.0.1', port: 5432 }] };
+    } } as unknown as Pool;
+    const target = { async query(sql: string) {
+      if (sql.includes('current_database()')) return { rows: [{ database: 'target', address: '127.0.0.1', port: 5432 }] };
+      assert.ok(sql.includes('AS objects'));
+      return { rows: [{ objects: '0' }] };
+    }, async connect() {
+      migrationAttempts++;
+      throw new Error('No migration/registration permitted after proof drift');
+    } } as unknown as Pool;
+    await assert.rejects(rebuildDatabase({ manifest: loaded, atBlock: '20', rpc: drift, referencePool: reference, targetPool: target }),
+      { code: 'BE06_BUNDLE_CHAIN_MISMATCH' }, kind);
+    assert.equal(migrationAttempts, 0, `${kind}: rejected before any migration or registration`);
+  }
 });
 
 test('unapproved provenance refuses before malformed payload children are read', async t => {

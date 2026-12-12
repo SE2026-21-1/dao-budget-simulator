@@ -21,6 +21,25 @@ const CAPABILITIES = ['canSign', 'canSend', 'canResume'];
 type Json = Record<string, unknown>;
 const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
+export interface BundleChainProof {
+  readonly chainId: bigint;
+  readonly genesisHash: string;
+  readonly confirmations: number;
+  readonly auditHeight: bigint;
+  readonly anchors: readonly Readonly<{ number: bigint; hash: string; timestamp?: bigint }>[];
+  readonly receipts: readonly Readonly<{
+    transactionHash: string; blockHash: string; blockNumber: bigint; transactionIndex: bigint;
+    contractAddress: string | null; from: string; to: string | null;
+  }>[];
+}
+
+function receiptAddress(value: unknown, nullable = false): string | null {
+  if (nullable && value === null) return null;
+  requireValue(typeof value === 'string' && /^0x[0-9a-fA-F]{40}$/.test(value) && !/^0x0{40}$/i.test(value),
+    'Missing receipt address binding.');
+  return value.toLowerCase();
+}
+
 function requireValue(ok: unknown, message: string): asserts ok {
   if (!ok) throw new IndexerError('BE06_BUNDLE_INVALID', message);
 }
@@ -127,7 +146,7 @@ function canonicalAbi(value: unknown): string[] {
   return fragments;
 }
 
-function verifyProof(manifest: Json, provenance: Json, result: Json): void {
+function verifyProof(manifest: Json, provenance: Json, result: Json): BundleChainProof {
   const proof = evidence(object(result.proof).bootstrapProof);
   const bindings = keys(manifest.exportProvenance, BINDINGS);
   for (const key of BINDINGS) same(bindings[key], provenance[key], key);
@@ -172,6 +191,28 @@ function verifyProof(manifest: Json, provenance: Json, result: Json): void {
     && manifest.transactions.length === 17 && Array.isArray(result.records) && result.records.length === 17
     && Array.isArray(proof.receiptLinks) && proof.receiptLinks.length === 17
     && Array.isArray(proof.confirmedOperationIds) && proof.confirmedOperationIds.length === 17, 'Incomplete deployment evidence.');
+  const anchors = new Map<bigint, { number: bigint; hash: string; timestamp?: bigint }>();
+  const addAnchor = (number: bigint, hash: unknown, timestamp?: bigint) => {
+    requireValue(blockHash(hash), 'Missing canonical proof anchor.');
+    const previous = anchors.get(number);
+    requireValue(!previous || (previous.hash === hash && (timestamp === undefined || previous.timestamp === undefined
+      || timestamp === previous.timestamp)), 'Conflicting proof anchors at one height.');
+    anchors.set(number, { number, hash, ...(timestamp === undefined && previous?.timestamp === undefined ? {}
+      : { timestamp: timestamp ?? previous?.timestamp }) });
+  };
+  addAnchor(0n, GENESIS);
+  addAnchor(decimal(proofAnchor.number), proofAnchor.hash);
+  addAnchor(decimal(proofTip.number), proofTip.hash);
+  for (const value of proof.sourceAudits) {
+    const sourceAudit = anchor(value), sourceTip = anchor(sourceAudit.tipCheck);
+    same(sourceAudit.chainId, '11155111', 'source audit network');
+    same(sourceAudit.sourceCommit, SOURCE, 'source audit source');
+    requireValue(decimal(sourceTip.height) >= decimal(sourceAudit.height) + 2n, 'Source audit confirmation gap.');
+    addAnchor(decimal(sourceAudit.height), sourceAudit.blockHash, decimal(sourceAudit.timestamp));
+    addAnchor(decimal(sourceTip.height), sourceTip.blockHash);
+  }
+  same(object(manifest.preRenounceRoleCheck).stage, 'bootstrap', 'pre-renounce source audit stage');
+  const receipts: BundleChainProof['receipts'][number][] = [];
   const transactions = new Set<string>();
   for (let i = 0; i < 17; i++) {
     const row = object(result.records[i]), receipt = object(row.receipt), link = object(proof.receiptLinks[i]);
@@ -193,8 +234,23 @@ function verifyProof(manifest: Json, provenance: Json, result: Json): void {
     same(link.transactionIndex, rpcQuantity(receipt.transactionIndex).toString(), 'receipt index');
     same(link.contractAddress, receipt.contractAddress, 'created address');
     same(link.k2, true, 'receipt confirmation');
+    const from = receiptAddress(receipt.from), to = receiptAddress(receipt.to, true);
+    requireValue(from !== null, 'Missing receipt sender.');
+    const unsigned = object(row.unsigned);
+    same(receiptAddress(unsigned.from), from, 'receipt signer');
+    same(receiptAddress(unsigned.to, true), to, 'receipt destination');
+    same(receiptAddress(link.signer), from, 'receipt signer link');
+    same(decimal(link.nonce), decimal(unsigned.nonce), 'receipt nonce link');
+    const blockNumber = decimal(link.blockNumber);
+    addAnchor(blockNumber, receipt.blockHash);
+    receipts.push(Object.freeze({ transactionHash: row.transactionHash, blockHash: receipt.blockHash,
+      blockNumber, transactionIndex: decimal(link.transactionIndex),
+      contractAddress: receiptAddress(receipt.contractAddress, true), from, to }));
     requireValue(decimal(link.blockNumber) <= decimal(audit.height), 'Receipt is after the final audit.');
   }
+  return Object.freeze({ chainId: 11155111n, genesisHash: GENESIS, confirmations: 2,
+    auditHeight: decimal(audit.height), anchors: Object.freeze([...anchors.values()].map(value => Object.freeze(value))),
+    receipts: Object.freeze(receipts) });
 }
 
 async function readOutput(handle: FileHandle, name: string, expected: { bytes: number; sha256: string }): Promise<Buffer> {
@@ -206,7 +262,9 @@ async function readOutput(handle: FileHandle, name: string, expected: { bytes: n
 /** Offline v1 public export intake. The approved digest is an independent trust
  * input, not a value copied from this bundle. This does not rerun the source or
  * chain audit, certify compiler provenance, or grant any execution capability. */
-export async function readVerifiedManifestBundle(path: string, approvedProvenanceSha256: string): Promise<Buffer> {
+export async function readVerifiedManifestBundle(path: string, approvedProvenanceSha256: string): Promise<{
+  manifestBytes: Buffer; chainProof: BundleChainProof;
+}> {
   requireValue(process.platform === 'linux', 'Safe manifest bundle intake requires Linux procfs directory descriptors.');
   requireValue(isAbsolute(path) && resolve(path) === path && hash(approvedProvenanceSha256), 'Canonical bundle directory and independently approved provenance SHA256 required.');
   let root: FileHandle | undefined, abiDirectory: FileHandle | undefined;
@@ -249,7 +307,7 @@ export async function readVerifiedManifestBundle(path: string, approvedProvenanc
     const artifacts = keys(object(manifest.provenance).artifacts, ABI_NAMES);
     same(object(manifest.provenance).sourceCommit, SOURCE, 'artifact source');
     const result = evidence(parse(await readOutput(root, 'proof.json', outputs['proof.json']!)));
-    verifyProof(manifest, provenance, result);
+    const chainProof = verifyProof(manifest, provenance, result);
     for (const [i, key] of ABI_NAMES.entries()) {
       const [name, version] = SPECS[key], contract = object(contracts[key]), artifact = object(artifacts[key]);
       same(contract.abiVersion, version, 'ABI version');
@@ -282,7 +340,7 @@ export async function readVerifiedManifestBundle(path: string, approvedProvenanc
       && markerBefore.mtimeNs === markerAfter.mtimeNs && markerBefore.ctimeNs === markerAfter.ctimeNs, 'Completion marker replaced during intake.');
     const currentRoot = await lstat(path), heldRoot = await root.stat();
     requireValue(currentRoot.dev === heldRoot.dev && currentRoot.ino === heldRoot.ino && !currentRoot.isSymbolicLink(), 'Bundle root changed.');
-    return manifestBytes;
+    return { manifestBytes, chainProof };
   } catch (error) {
     if (error instanceof IndexerError) throw error;
     throw new IndexerError('BE06_BUNDLE_INVALID', 'Manifest bundle is incomplete, unsafe or inconsistent.');

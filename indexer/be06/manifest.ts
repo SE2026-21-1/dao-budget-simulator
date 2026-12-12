@@ -3,7 +3,10 @@ import { readFile } from 'node:fs/promises';
 import { parseConfig } from '../config.js';
 import { IndexerError } from '../errors.js';
 import type { ContractConfig, IndexerConfig } from '../types.js';
-import { readVerifiedManifestBundle } from './bundle.js';
+import { readVerifiedManifestBundle, type BundleChainProof } from './bundle.js';
+import { hex, quantity, rpcObject, type RpcTransport } from '../rpc.js';
+import { readHeader } from '../reader.js';
+import type { BlockHeader } from '../types.js';
 
 const ROLE_KEYS = new Map<string, ContractConfig['role']>([
   ['governor', 'governor'], ['Governor', 'governor'],
@@ -28,7 +31,7 @@ export interface LoadedManifest {
   manifestSha256: string;
 }
 
-const verifiedBundles = new WeakSet<LoadedManifest>();
+const verifiedBundles = new WeakMap<LoadedManifest, BundleChainProof>();
 
 /** Programmatic rebuilds must use the same immutable verified Sepolia intake
  * as the CLI. Parsing a fixture or copying a loaded object does not carry trust. */
@@ -40,17 +43,84 @@ export function assertBe06ManifestIntake(manifest: LoadedManifest): void {
   }
 }
 
+function requireChain(ok: unknown, message: string): asserts ok {
+  if (!ok) throw new IndexerError('BE06_BUNDLE_CHAIN_MISMATCH', message);
+}
+
+/** Reobserve original approved evidence on the current chain, not just code at
+ * a newly selected H. Called before writes and again before rebuild acceptance. */
+export async function verifyBe06ManifestChain(manifest: LoadedManifest, rpc: RpcTransport): Promise<void> {
+  assertBe06ManifestIntake(manifest);
+  const proof = verifiedBundles.get(manifest);
+  if (!proof) return; // Legacy local handoffs retain their existing guards.
+  const requested = manifest.config.toBlock;
+  requireChain(requested !== 'latest' && requested >= proof.auditHeight, 'Requested H precedes the approved final audit.');
+  requireChain(quantity(await rpc.call('eth_chainId', []), 'bundle chainId') === proof.chainId, 'Approved bundle chain changed.');
+  const head = quantity(await rpc.call('eth_blockNumber', []), 'bundle current head');
+  requireChain(head >= requested + BigInt(proof.confirmations), 'Approved bundle/current H no longer has K2.');
+  const blocks = new Map<bigint, BlockHeader>();
+  for (const expected of proof.anchors) {
+    requireChain(expected.number <= head, 'Approved proof anchor is beyond the current head.');
+    const block = await readHeader(rpc, expected.number);
+    requireChain(block.hash === expected.hash && (expected.timestamp === undefined || block.timestamp === expected.timestamp),
+      'Approved bundle anchor is no longer canonical.');
+    if (expected.number === 0n) requireChain(block.hash === proof.genesisHash, 'Approved Sepolia genesis differs.');
+    const response = await rpc.call('eth_getBlockByHash', [expected.hash, false]);
+    requireChain(response !== null, 'Approved block hash is unavailable; preserve the bundle as unresolved.');
+    const byHash = rpcObject(response, 'approved block by hash');
+    requireChain(quantity(byHash.number, 'approved block number') === block.number
+      && hex(byHash.hash, 'approved block hash', 32) === block.hash
+      && hex(byHash.parentHash, 'approved parent hash', 32) === block.parentHash
+      && quantity(byHash.timestamp, 'approved block timestamp') === block.timestamp
+      && Array.isArray(byHash.transactions) && byHash.transactions.length === block.transactions.length
+      && byHash.transactions.every((value, index) => hex(value, 'approved block transaction', 32) === block.transactions[index]),
+    'Approved block-by-hash/number identity or membership differs.');
+    blocks.set(expected.number, block);
+  }
+  for (const expected of proof.receipts) {
+    const response = await rpc.call('eth_getTransactionReceipt', [expected.transactionHash]);
+    requireChain(response !== null, 'Approved receipt is unavailable; this proves neither unsent nor safe to retry.');
+    const receipt = rpcObject(response, 'approved receipt');
+    requireChain(quantity(receipt.status, 'approved receipt status') === 1n
+      && hex(receipt.transactionHash, 'approved receipt transaction', 32) === expected.transactionHash
+      && hex(receipt.blockHash, 'approved receipt block hash', 32) === expected.blockHash
+      && quantity(receipt.blockNumber, 'approved receipt block number') === expected.blockNumber
+      && quantity(receipt.transactionIndex, 'approved receipt index') === expected.transactionIndex
+      && hex(receipt.from, 'approved receipt sender', 20) === expected.from
+      && (expected.to === null ? receipt.to === null : hex(receipt.to, 'approved receipt destination', 20) === expected.to)
+      && (expected.contractAddress === null ? receipt.contractAddress === null
+        : hex(receipt.contractAddress, 'approved created address', 20) === expected.contractAddress),
+    'Approved receipt identity, status, sender, destination or creation differs.');
+    const block = blocks.get(expected.blockNumber);
+    requireChain(block && expected.transactionIndex < BigInt(block.transactions.length)
+      && block.transactions[Number(expected.transactionIndex)] === expected.transactionHash,
+    'Approved transaction is absent from its canonical block/index.');
+  }
+  // Catch a canonical change during the multi-read observation, without
+  // caching an old verification across metadata/ingestion/publication awaits.
+  for (const expected of proof.anchors) {
+    requireChain((await readHeader(rpc, expected.number)).hash === expected.hash, 'Approved bundle reorganized during revalidation.');
+  }
+  const finalHead = quantity(await rpc.call('eth_blockNumber', []), 'bundle final head');
+  requireChain(finalHead >= requested + BigInt(proof.confirmations)
+    && proof.anchors.every(value => value.number <= finalHead), 'Approved proof lost confirmations during revalidation.');
+  requireChain(quantity(await rpc.call('eth_chainId', []), 'bundle final chainId') === proof.chainId, 'Approved bundle chain changed during revalidation.');
+}
+
 export async function loadBe06ManifestBundle(path: string, approvedProvenanceSha256: string,
   rpcUrl: string, atBlock: string, deploymentId = '1'): Promise<LoadedManifest> {
-  const bytes = await readVerifiedManifestBundle(path, approvedProvenanceSha256);
-  const loaded = parseBe06Manifest(JSON.parse(bytes.toString('utf8')), rpcUrl, atBlock, deploymentId);
-  loaded.manifestSha256 = createHash('sha256').update(bytes).digest('hex');
+  const { manifestBytes, chainProof } = await readVerifiedManifestBundle(path, approvedProvenanceSha256);
+  const loaded = parseBe06Manifest(JSON.parse(manifestBytes.toString('utf8')), rpcUrl, atBlock, deploymentId);
+  if (loaded.config.toBlock === 'latest' || loaded.config.toBlock < chainProof.auditHeight) {
+    throw new IndexerError('BE06_BUNDLE_BEFORE_AUDIT', 'Requested H must cover the approved final source audit.');
+  }
+  loaded.manifestSha256 = createHash('sha256').update(manifestBytes).digest('hex');
   for (const contract of loaded.config.contracts) Object.freeze(contract);
   Object.freeze(loaded.config.contracts);
   Object.freeze(loaded.config);
   Object.freeze(loaded.governanceToken);
   Object.freeze(loaded);
-  verifiedBundles.add(loaded);
+  verifiedBundles.set(loaded, chainProof);
   return loaded;
 }
 

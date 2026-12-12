@@ -1,36 +1,16 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import pg from 'pg';
-import { Interface } from 'ethers';
-import { parseBe06Manifest } from '../../indexer/be06/manifest.ts';
+import { loadBe06ManifestBundle, parseBe06Manifest } from '../../indexer/be06/manifest.ts';
 import { compareDatabases, exportNormalizedDatabase } from '../../indexer/be06/compare.ts';
-import { assertEmptyDatabase, rebuildDatabase } from '../../indexer/be06/rebuild.ts';
+import { assertDifferentDatabases, assertEmptyDatabase, rebuildDatabase } from '../../indexer/be06/rebuild.ts';
 import { readFile } from 'node:fs/promises';
 import { scopeHash } from '../../indexer/scope.ts';
+import { fixture as bundleFixture, SOURCE, hash, ChainRpc, addresses, BASE_TIME } from '../helpers/be06-bundle-synthetic.ts';
 
 const { Pool } = pg;
 const H = 10n;
-const BASE_TIME = 1_800_000_000n;
 const blockHash = (n) => `0x${BigInt(n).toString(16).padStart(64, '0')}`;
-const addresses = {
-  treasury: '0x1111111111111111111111111111111111111111',
-  governor: '0x2222222222222222222222222222222222222222',
-  timelock: '0x3333333333333333333333333333333333333333',
-  budget_token: '0x4444444444444444444444444444444444444444',
-  gov: '0x5555555555555555555555555555555555555555',
-};
-const abi = new Interface([
-  'function CLOCK_MODE() view returns (string)', 'function clock() view returns (uint48)',
-  'function token() view returns (address)', 'function treasury() view returns (address)', 'function timelock() view returns (address)',
-  'function proposalThreshold() view returns (uint256)', 'function votingDelay() view returns (uint256)',
-  'function votingPeriod() view returns (uint256)', 'function quorumNumerator() view returns (uint256)',
-  'function quorumDenominator() view returns (uint256)', 'function budgetToken() view returns (address)',
-  'function getMinDelay() view returns (uint256)', 'function totalSupply() view returns (uint256)',
-  'function balanceOf(address) view returns (uint256)', 'function state(uint256) view returns (uint8)',
-  'function quorum(uint256) view returns (uint256)',
-  'function proposalVotes(uint256) view returns (uint256,uint256,uint256)',
-  'function getTimestamp(bytes32) view returns (uint256)',
-]);
 
 function sourceManifest() {
   return {
@@ -46,38 +26,6 @@ function sourceManifest() {
   };
 }
 
-class ChainRpc {
-  head = 12n;
-  governanceToken = addresses.gov;
-  calls = [];
-  async call(method, params) {
-    this.calls.push({ method, params });
-    if (method === 'eth_chainId') return '0x7a69';
-    if (method === 'eth_blockNumber') return `0x${this.head.toString(16)}`;
-    if (method === 'eth_getBlockByNumber') {
-      const number = BigInt(params[0]);
-      return { number: `0x${number.toString(16)}`, hash: blockHash(number), parentHash: blockHash(number - 1n),
-        timestamp: `0x${(BASE_TIME + number).toString(16)}`, transactions: [] };
-    }
-    if (method === 'eth_getLogs') return [];
-    if (method === 'eth_getCode') return '0x60006000';
-    if (method === 'eth_call') {
-      const tx = params[0];
-      const parsed = abi.parseTransaction({ data: tx.data });
-      assert.ok(parsed, `unexpected calldata ${tx.data}`);
-      const result = {
-        CLOCK_MODE: ['mode=timestamp'], clock: [BASE_TIME + H], token: [this.governanceToken],
-        treasury: [addresses.treasury], timelock: [addresses.timelock],
-        proposalThreshold: [50n], votingDelay: [60n], votingPeriod: [300n],
-        quorumNumerator: [20n], quorumDenominator: [100n], budgetToken: [addresses.budget_token],
-        getMinDelay: [120n], totalSupply: [2_000n], balanceOf: [0n], state: [0n], quorum: [200n],
-        proposalVotes: [0n, 0n, 0n], getTimestamp: [0n],
-      }[parsed.name];
-      return abi.encodeFunctionResult(parsed.fragment, result);
-    }
-    throw new Error(`unexpected RPC method ${method}`);
-  }
-}
 
 let referencePool;
 let targetPool;
@@ -157,6 +105,7 @@ before(async () => {
   assert.equal(process.env.BE06_TEST_ISOLATED, '1', 'Use two newly created BE06 test databases only.');
   referencePool = new Pool({ connectionString: databaseUrl('BE06_TEST_REFERENCE_DATABASE_URL').href, max: 5 });
   targetPool = new Pool({ connectionString: databaseUrl('BE06_TEST_TARGET_DATABASE_URL').href, max: 5 });
+  await assertDifferentDatabases(referencePool, targetPool);
   for (const pool of [referencePool, targetPool]) {
     const objects = await pool.query(`SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
       WHERE n.nspname='public'`);
@@ -207,6 +156,105 @@ test('BE06 PostgreSQL aborts partial registration and deferred COMMIT failures w
       // This target is explicitly disposable and asserted empty by the suite hook.
       await targetPool.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public');
     }
+  }
+});
+
+test('BE06 PostgreSQL rebuilds an immutable verified bundle through five-role metadata and four-source pinned-H publication', async t => {
+  // Same explicitly disposable/different loopback databases as the other cases.
+  // The public bundle and RPC below are SYNTHETIC, not a Sepolia deployment.
+  const f = await bundleFixture(t);
+  f.manifest.deploymentName = 'SYNTHETIC-bundle-serving-not-a-numeric-id';
+  const approved = await f.publish();
+  const at = 20n;
+  const verified = await loadBe06ManifestBundle(f.directory, approved, 'http://127.0.0.1:8545', at.toString(), '999');
+  const contracts = f.manifest.contracts;
+  const chain = f.chainRpc();
+  const referenceBefore = (await referencePool.query('SELECT row_to_json(d) AS metadata FROM deployments d ORDER BY deployment_id')).rows;
+  const referenceContractsBefore = (await referencePool.query('SELECT * FROM deployment_contracts ORDER BY deployment_id,contract_role')).rows;
+  await assertEmptyDatabase(targetPool);
+  try {
+    const lateChain = f.chainRpc();
+    let receiptReads = 0;
+    const lateDrift = { async call(method, params) {
+      const result = await lateChain.call(method, params);
+      // First17 approved receipts pass before writes; receipt1 disappears at
+      // the final acceptance pass, after sync/projection have committed.
+      if (method === 'eth_getTransactionReceipt' && ++receiptReads > 17) return null;
+      return result;
+    } };
+    await assert.rejects(rebuildDatabase({ manifest: verified, atBlock: at.toString(), rpc: lateDrift, referencePool, targetPool }),
+      error => error.code === 'BE06_BUNDLE_CHAIN_MISMATCH');
+    const diagnostic = await targetPool.query(`SELECT
+      (SELECT count(*)::int FROM deployment_contracts) AS contracts,
+      (SELECT block_number::text FROM projection_checkpoints) AS publication_block`);
+    assert.deepEqual(diagnostic.rows, [{ contracts: 5, publication_block: '20' }],
+      'late chain drift must fail acceptance without silently resetting committed diagnostic state');
+    await targetPool.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public');
+    const built = await rebuildDatabase({ manifest: verified, atBlock: at.toString(), rpc: chain, referencePool, targetPool });
+    const targetId = built.target.deploymentId;
+    assert.match(targetId, /^[1-9][0-9]*$/);
+    assert.notEqual(targetId, verified.config.deploymentId, 'the new SQL id must replace the immutable source id for sync/publication');
+    assert.equal(built.target.deploymentName, f.manifest.deploymentName);
+    const deployment = await targetPool.query(`SELECT chain_id::text,deployment_name,deployment_block::text,
+      governance_config->>'sourceCommit' AS source_commit, governance_config->>'governanceToken' AS gov_address
+      FROM deployments WHERE deployment_id=$1`, [targetId]);
+    assert.deepEqual(deployment.rows, [{
+      chain_id: '11155111', deployment_name: f.manifest.deploymentName, deployment_block: '2',
+      source_commit: SOURCE, gov_address: verified.governanceToken.address,
+    }]);
+    const registered = await targetPool.query(`SELECT contract_role,contract_address,deployment_block::text,abi_version
+      FROM deployment_contracts WHERE deployment_id=$1 ORDER BY contract_role`, [targetId]);
+    assert.deepEqual(registered.rows, [
+      ...verified.config.contracts.map(contract => ({
+        contract_role: contract.role, contract_address: contract.address,
+        deployment_block: contract.deploymentBlock.toString(), abi_version: contract.abiVersion,
+      })),
+      { contract_role: 'governance_token', contract_address: verified.governanceToken.address,
+        deployment_block: '1', abi_version: 'sc02-governance-token-v1' },
+    ].sort((a, b) => a.contract_role.localeCompare(b.contract_role)));
+    const targetScope = scopeHash({ ...verified.config, deploymentId: targetId });
+    const checkpoints = await targetPool.query(`SELECT c.block_number::text AS raw_block,c.block_hash AS raw_hash,
+      c.source_scope AS raw_scope,p.block_number::text AS publication_block,p.block_hash AS publication_hash,
+      p.source_scope AS publication_scope,p.snapshot_revision::text AS publication_revision,d.snapshot_revision::text AS deployment_revision
+      FROM checkpoints c JOIN projection_checkpoints p USING(deployment_id) JOIN deployments d USING(deployment_id)
+      WHERE c.deployment_id=$1`, [targetId]);
+    assert.equal(checkpoints.rows.length, 1);
+    const checkpoint = checkpoints.rows[0];
+    assert.deepEqual({
+      rawBlock: checkpoint.raw_block, rawHash: checkpoint.raw_hash, rawScope: checkpoint.raw_scope,
+      publicationBlock: checkpoint.publication_block, publicationHash: checkpoint.publication_hash,
+      publicationScope: checkpoint.publication_scope,
+    }, { rawBlock: '20', rawHash: blockHash(at), rawScope: targetScope,
+      publicationBlock: '20', publicationHash: blockHash(at), publicationScope: targetScope });
+    assert.equal(checkpoint.publication_revision, checkpoint.deployment_revision);
+    assert.deepEqual(built.rawCheckpoint, { block: '20', hash: blockHash(at) });
+    assert.equal(built.projection.context.asOfBlock, '20');
+    assert.equal(built.projection.context.asOfBlockHash, blockHash(at));
+    assert.deepEqual(built.manifest, { format: 'dao-budget-sepolia-governance-v1',
+      sha256: hash(f.files.get('manifest.json')), sourceCommit: SOURCE });
+    const normalized = await exportNormalizedDatabase(targetPool, verified.config, at.toString());
+    assert.equal(normalized.context.chainId, '11155111');
+    assert.equal(normalized.context.atBlock, '20');
+    assert.equal(normalized.context.blockHash, blockHash(at));
+    assert.deepEqual(normalized.context.scope, built.scope);
+    assert.deepEqual(built.scope.contracts.map(contract => contract.role).sort(),
+      ['budget_token', 'governor', 'timelock', 'treasury']);
+    const logAddresses = [...new Set(chain.calls.filter(call => call.method === 'eth_getLogs')
+      .map(call => call.params[0].address))].sort();
+    assert.deepEqual(logAddresses, verified.config.contracts.map(contract => contract.address).sort());
+    assert.equal(logAddresses.includes(verified.governanceToken.address), false, 'GOV serving registration must not extend raw ingestion');
+    const headers = await targetPool.query('SELECT block_number::text,block_hash FROM indexed_blocks WHERE deployment_id=$1 ORDER BY block_number', [targetId]);
+    assert.deepEqual(headers.rows, Array.from({ length: 19 }, (_, index) => ({
+      block_number: String(index + 2), block_hash: blockHash(index + 2),
+    })), 'the canonical raw prefix starts at raw deployment minimum2, not GOV1');
+    assert.equal(verified.config.deploymentId, '999', 'sync must not mutate the frozen source configuration');
+    assert.equal(verified.governanceToken.address, contracts.GOV.address);
+    assert.deepEqual((await referencePool.query('SELECT row_to_json(d) AS metadata FROM deployments d ORDER BY deployment_id')).rows, referenceBefore);
+    assert.deepEqual((await referencePool.query('SELECT * FROM deployment_contracts ORDER BY deployment_id,contract_role')).rows, referenceContractsBefore);
+  } finally {
+    // Suite hook established fresh, isolated and distinct databases. Leave the
+    // target empty for the existing independent rebuild/concurrency case.
+    await targetPool.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public');
   }
 });
 

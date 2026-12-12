@@ -1,6 +1,8 @@
-# D3 — timing accounting và acceptance decision packet
+# D3 — timing accounting và TV4 final decision disposition
 
 Ngày audit: 12/12/2026. **BLOCKED_BY_MULTIPLE_GATES / TIMING_NO_GO.** Đây là một packet phân tích public evidence và số học offline, không phải timing policy, source review, measurement mới hoặc quyền vận hành. Không đọc/sửa/chạy V7, không benchmark, ví, private history, live RPC hoặc installation. Các observations cũ không được trình bày thành current runtime verification.
+
+**TV4_DECISION_RECORDED — 12/12/2026.** §7 records TV4's product-requirement disposition, not group approval or operational acceptance. **INDEPENDENT_REVIEW_ACCEPTED** applies only within the documented scope: [TV1 accounting ACCEPT](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7645581585) and [TV2 D3 A/C CONDITIONAL ACCEPT, B/D DEFER](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7647257176); their qualifications are not changed by TV4. **GROUP_APPROVAL_PENDING / TECHNICAL_GATE_BLOCKED / OPERATIONAL_HOLD.** No repeated audit, measurement, implementation or request to re-review unchanged accounting/evidence accompanies this disposition.
 
 ## 1. Immutable evidence và version attribution
 
@@ -109,13 +111,13 @@ These A–H categories follow the D3 request; they are not new finding IDs or a 
 
 |Root cause|Before → D3 result|Acceptance status|Required action / owner|
 |---|---|---|---|
-|A Accounting inconsistency/attribution|Stale U/current filename and missing same-revision architecture reference → corrected version map, arithmetic, event endpoint and immutable links|PASS for conditional arithmetic/documentation; not completed-path certification|TV2 focused acceptance of this packet, no old code campaign reopening|
+|A Accounting inconsistency/attribution|Stale U/current filename and missing same-revision architecture reference → corrected version map, arithmetic, event endpoint and immutable links; earlier operations summary explicitly superseded|TV4 D3-A ACCEPT scoped accounting; TV1 ACCEPT and TV2 CONDITIONAL ACCEPT in published scopes, not completed-path certification|No repeat accounting review; retain reviewer qualifications and historical evidence|
 |B Missing measurements/coverage|Positive payload/controller/environment and residual phase coverage missing → exact R ledger identified, no invented numbers|UNKNOWN|Authorized maintainers supply scoped public phase coverage; no new operation granted here|
 |C Unresolved uncertainty|Conditional q/planning mixed with physical/network tails → explicitly separated; R and completion tail still unknown|UNKNOWN|Risk owners choose an admissible bounded-capability risk model or reject readiness; samples cannot prove finite OS/inclusion bound|
-|D Margin decision|30/60 published alternatives without accepted rationale → quantitative tradeoff and conditional thresholds stated|NOT APPROVED|TV2/TV1 assess evidence; group/operator selects additional margin and exposure policy, not whichever yields GO|
+|D Margin decision|30/60 conditional arithmetic retained; TV4 selects qualification policy, not a numeric margin|D3-B RECORDED; both30/60 remain UNQUALIFIED|Group/risk owners must approve qualification and residual/exposure criteria before operation; no unknown=zero or p95=bound|
 |E Deadline correctness|F97-TV4-01 OPEN/ACTIVATION_BLOCKER at published7e2; no accepted final remediation|FAIL for affected activation route; D3 implementation/test NOT_RUN|Official permitted continuation + implementer; independent exact-source lifetime regression/finding disposition; no V7 work here|
-|F Independent review|PR95 inactive V6 implementation/model accepted; final route/V7 and current operational model are not|PARTIAL|TV1/TV2 review only new evidence/final exact source as appropriate; review intake is not APPROVE|
-|G Group policy/scope decision|Completion guarantee vs safe-to-attempt,720s exposure and partial-HOLD not selected|NOT DECIDED|Group/operator selects intended endpoint/route, accepted partial/UNKNOWN/unsealed consequences and required compatibility; no waiver of guards|
+|F Independent review|TV1/TV2 scoped D3 accounting/governance assessments received; final route/V7 and operational risk remain unaccepted|INDEPENDENT_REVIEW_ACCEPTED within cited scope only; final-source acceptance blocked|Do not repeat assessed evidence; later permitted final-source acceptance remains separate|
+|G Group policy/scope decision|TV4 selects Safe-to-attempt as proposed product-requirement direction; no720s completion guarantee|TV4_DECISION_RECORDED / GROUP_APPROVAL_PENDING|Group approval and independently accepted definition of incomplete outcomes required; no outcome mislabeled success or waiver of F97/continuity|
 |H Operational authorization/equivalence|Only prepared/inactive compatibility published, no final active verification/activation authority|NOT AUTHORIZED / NOT VERIFIED|Exact reviewed installation/environment verification and separate later grants; no activation/execution here|
 
 One root category (A, conditional accounting/documentation) has independently executable remediation here; B–H are not falsely closed. Continuity remains a **separate** UNKNOWN/HOLD prerequisite, prefix=null. Incoming receipt gap stays closed; neither timing nor margin can prove no prior offline signing. No new history investigation or memory attestation is requested.
@@ -134,26 +136,25 @@ D3 arithmetic, version attribution, nonoverlap, sensitivity and policy questions
 
 TV1/TV2 subsequently acknowledged **review intake** (links above), not final implementation ownership, remediation or activation acceptance. Keep F97 OPEN; numeric severity remains unassigned, ACTIVATION_BLOCKER is its published classification. Q95-TV1-01 funding→bootstrap/profile compatibility remains a distinct intended-path prerequisite, not an arithmetic cost or a fake six-signer requirement for isolated funding-only analysis. Closing either finding does not close the other.
 
-## 7. Single decision packet for TV2 and group
+## 7. Recorded TV4 decisions — not group approval or operational acceptance
 
-### Decision A — accounting
+These are the final TV4 dispositions requested on12/12/2026, not another options/audit packet. Existing §2–§4 calculations and source-bound observations remain unchanged.
 
-Accept the exact H/U/C version map and conditional admission arithmetic, or identify a specific mismatched row/phase. Require the R ledger's start/end/window/nesting coverage and a separate finalization allocation before interpreting it as completion time. The separate CLI observation is already charged; do not request its repeated measurement or repeat the accepted real KDF. No final numeric R can be extracted from current sources.
+|Decision|TV4 disposition|Boundary and outstanding acceptance|
+|---|---|---|
+|**D3-A**|**ACCEPT scoped accounting**|Candidate TTL720s inactive; worst modeled p95-quantum admission horizon611.037706s, U27.277786s, total638.315492s, conditional budget81.684508s before R/margin; R UNKNOWN. “P95” is the empirical input to a modeled horizon, not an end-to-end percentile or hard bound. Preserve historical figures; U23.004702s is superseded for current accounting, not rewritten.|
+|**D3-B**|**Margin qualification policy selected**|Neither30s nor60s is qualified or arbitrarily selected. Unknown costs are not zero; observed p95/maxima are not upper bounds. No TTL/safety-floor change. GROUP_APPROVAL_PENDING for the product/risk qualification requirements; numerical margin qualification remains unmet. TIMING_NO_GO remains.|
+|**D3-C**|**Mandatory prerequisite retained**|F97-TV4-01 OPEN/ACTIVATION_BLOCKER; D2/V7 STOPPED. No substitute implementation, authority-lifetime/execution-gate change or restricted tests. Independent final-source correctness acceptance and separate Q95 intended-path compatibility remain prerequisites; neither is granted here.|
+|**D3-D**|**Safe-to-attempt selected as TV4's proposed product-requirement direction**|Not guaranteed completion in720s. Correctness/safety remain mandatory. Incomplete outcomes must be defined and independently accepted before operation; incomplete is not success and does not bypass F97 or continuity. GROUP_APPROVAL_PENDING for this direction, its success/incomplete endpoint and risk ownership. No new execution path is designed, implemented or activated.|
 
-### Decision B — additional margin
+The [existing operational summary](current-operational-envelope.vi.md) now explicitly labels its older U/horizon/slack table historical/superseded. Existing source measurements, raw JSON and immutable evidence are retained; no repeated KDF/RPC/store/history campaign is requested.
 
-Margin30 leaves more residual headroom; margin60 reserves30s more against uncertainty and leaves less headroom. Neither is statistically calibrated or operationally qualified by the existing samples. Group must select rationale and tolerable residual/exposure conditions, or accept neither pending evidence. Preserve HUMAN30, loader20, next-sign120, dispatch30, correction24 and all existing guards. Do not choose a smaller margin solely to make the arithmetic positive. No TTL900 proposal or activation.
+**Disposition classes:** TV4_DECISION_RECORDED for A–D; INDEPENDENT_REVIEW_ACCEPTED only for the cited scoped accounting/evidence governance assessments, with TV2 conditions retained; GROUP_APPROVAL_PENDING for product requirements, margin qualification policy/risk and release decisions; TECHNICAL_GATE_BLOCKED for missing correctness/final-route/installation acceptance; OPERATIONAL_HOLD remains. This records the product direction without choosing a numeric margin, presuming R=0, granting continuation or equating intent with an accepted execution mechanism.
 
-### Decision C — correctness/compatible path
-
-Require independent resolution of F97 on the intended exact path, under an officially permitted continuation scope. Determine whether accepted V7 is the selected route; do not equate version naming with acceptance. Keep required Q95 compatibility separate and scoped to the intended funding→bootstrap transition. No source changes, reproduction or restricted tests are authorized by this decision packet.
-
-### Decision D — timing disposition
-
-Define the acceptance endpoint: guaranteed completed/sealed session, or a separately reviewed safe-to-attempt policy with bounded capabilities and explicitly accepted partial-HOLD/UNKNOWN/drain/reconciliation risk. Neither exists merely because p95-quantum slack is positive. Before re-evaluation require: accounting/coverage disposition; R and non-finite-tail treatment; chosen margin/exposure policy; applicable deadline/final-source acceptance; exact intended installation equivalence. Continuity clearance and separate operational grants remain additional independent prerequisites. Do not request already accepted allocation/accounting,2/2/2 choice, KDF or incoming-receipt review again.
+TV1/TV2 are asked only to identify a needed change to these recorded dispositions or a point requiring group acceptance. Do not request another review of unchanged accounting/continuity evidence. Any later operational evaluation still requires admissible R/tail and incomplete-outcome treatment, appropriate independent correctness/compatibility acceptance, installation verification, continuity clearance and separate authority. All such operational gates remain unmet here.
 
 ## 8. Verification scope and final disposition
 
 Verification uses immutable public JSON and Decimal arithmetic, never the analyzer/controller or execution engine: six-prefix mean/p95 event maxima, reserve-max identity, U sum and twelve margin remainders. Documentation checks validate local links, immutable Git object path existence, JSON syntax and whitespace. No runtime regression/benchmark/installed environment verification is claimed. Historical failed tests remain failed.
 
-**Final: BLOCKED_BY_MULTIPLE_GATES.** Accounting is complete for the published conditional admission scenario, but operational/completion accounting is partial: R, finalization coverage, margin/risk policy, deadline acceptance and actual installation remain unmet. The old historical source review is not reopened; reviewers are asked only for new D3 attribution/endpoint/decision acceptance. TIMING_NO_GO, continuity UNKNOWN/HOLD and every operational restriction remain unchanged.
+**Final: TV4_DECISION_RECORDED / GROUP_APPROVAL_PENDING / TECHNICAL_GATE_BLOCKED / OPERATIONAL_HOLD.** Scoped conditional accounting is accepted by TV4; independent reviewer dispositions remain as published, not operational certification. R, incomplete-outcome/finalization acceptance, qualified margin/risk criteria, F97/final-source correctness and installation remain blockers. Do not repeat the completed accounting audit. TIMING_NO_GO, continuity UNKNOWN/HOLD, prefix=null, TTL720inactive, OPERATOR STOP, V7STOPPED and LIVE_EXECUTION_NOT_VERIFIED remain unchanged.

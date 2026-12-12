@@ -4,6 +4,8 @@
 
 **HOLD_REQUIRED.** Case `sc10-new-20261205t083534z`, public map SHA256 `9a4fa2624c20d2ff8213428e59a93020dd3ef26e2a1bfb87ace3401d2f2f24ac`, continuity `UNKNOWN/HOLD`, prefix **null**. Public evidence does not qualify the current wallet set for continuity acceptance. No affirmative production signature is established either: **insufficient coverage is not proof that signing occurred**.
 
+**TV4_DECISION_RECORDED — final disposition12/12/2026:** D4-A **NOT_SUFFICIENT**, D4-B **UNCONFIRMED**, D4-C **CONTINUE_HOLD** for this current case, D4-D **proposed ownership** as recorded in §6. [TV2 independent assessment7647295490](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7647295490) already confirms evidence insufficiency and unconfirmed recoverability and recommends HOLD; **INDEPENDENT_REVIEW_ACCEPTED** means that scoped published-evidence/governance disposition only, not continuity clearance or acceptance of new assignments. **GROUP_APPROVAL_PENDING / TECHNICAL_GATE_BLOCKED / OPERATIONAL_HOLD.** No new history reconstruction, private search, owner memory attestation or ADR is opened.
+
 This single packet updates the existing continuity document; it does not add another history investigation. Only published documents/JSON and recorded reviewer conclusions were read. No original local records, transcripts, backups, private paths, wallets, runtime source or infrastructure were inspected. Historical locators below are citations, not evidence of present availability or permission to open them.
 
 ### 1. Exact public sources and standing review
@@ -43,7 +45,7 @@ R1/R2 already retain NEW continuity UNKNOWN/HOLD/prefix=null. They accept scoped
 |C2 Original retained-state continuity|Point-in-time empty/absent fixed history does not exclude deleted/moved/restored/replaced/alternate state; no intact original case-bound evidence chain supplied|No public known-locator admissible missing original is confirmed; generic transcript path formats and hypothetical backups are not recovery leads|Custodian may identify a specific existing nonsecret artifact/provenance under separate scope; TV2 assesses case/map/actor/history/attempt linkage and classification|
 |C3 Provenance/completeness of summaries|Published hashes, command/result summaries and archive scope are useful; originating authenticity/exhaustive capture not independently established|Copies/summaries cannot manufacture missing originals or coverage; a hash establishes identity only when the original and provenance can be assessed|Evidence provider documents provenance, interval and custody; TV1/TV2 issue explicit scoped acceptance|
 |C4 Owner cannot recall history|F reports NEW attemptHistory=unknown, recordContinuity=unknown and instruction not to seek unsupported memory attestation|Repeated questions do not create knowledge or evidence|DONE: stop the historical question loop; preserve UNKNOWN without treating it as admission of an event|
-|C5 Governance/ownership disposition|Reviewers already require HOLD; no new final group continuity decision found in refreshed public records|Review cannot supply facts by itself; future architecture review does not clear the current case|Group appoints accountable decision/evidence owners; reviewers accept new evidence only if it changes the deficiency|
+|C5 Governance/ownership disposition|TV4 now records CONTINUE_HOLD and explicit proposed roles in §6; independent review is retained, not repeated|Reviewer roles and TV4 proposals do not establish group approval or new task acknowledgements|Group retains product/release decision authority; do not reopen this case absent genuinely new admissible evidence or formal authorized architecture review|
 
 **Recoverability classification: UNCONFIRMED, not confirmed recoverable and not proven irretrievably lost.** Some selected paths were absent at historical observations; that does not prove all originals/backups are destroyed. Conversely, a path cited in an old report, a hash, an existing OMP scope or a possible export format does not establish a surviving original capable of filling the gaps. There is no positive public recovery lead sufficient to promise success.
 
@@ -51,7 +53,7 @@ Required evidence, if it genuinely exists: original-attributable case/map/actor/
 
 **Evidence sufficient now? NO. Can this current wallet set be accepted from this dataset? NO.** This is a present evidence disposition, not proof of permanent wallet unsafety or a proof that production signatures exist. If no admissible original/coverage evidence can be supplied, current-protocol HOLD must continue. Never-signed and signed-but-unsent histories can yield the same public observations; an off-chain SC10 expiry does not invalidate an Ethereum signature.
 
-### 4. Options — governance assessment only
+### 4. Historical governance assessment — not a new options request
 
 |Option|Feasibility/evidence requirement|Residual risk and schedule cost|Group/independent decision|Current disposition|
 |---|---|---|---|---|
@@ -61,7 +63,7 @@ Required evidence, if it genuinely exists: original-attributable case/map/actor/
 
 C's charter must address old-state responsibility and possible late signed exposure, unchanged preservation obligations, evidence/privacy scope, required independent trust review, mandatory no-fabrication/no-resend/ambiguity protections, approval authority and explicit completion criteria. It must distinguish a design review from permission to act. **No replacement mechanism, wallet/identity creation or migration, ledger reset, nonce strategy, campaign activation or bypass protocol is designed here.** An ADR meeting alone never releases this case's HOLD.
 
-Recommendation is **B now; conditional A only on a real identified admissible artifact; C only by explicit group charter if a strategic disposition is required**. Not the fastest route to Sepolia, but the route supported by existing evidence and unchanged requirements.
+**Selected TV4 disposition: D4-C CONTINUE_HOLD for the current case.** The comparison above is retained as governance background, not a request to choose again or create a duplicate ADR. No evidence recovery/search, alternate identity/campaign or implementation is commissioned. Reopening requires genuinely new admissible evidence or formal authorized architecture review; either still requires applicable independent acceptance and does not itself clear HOLD.
 
 ### 5. D1–D4 dependency separation
 
@@ -75,24 +77,32 @@ Recommendation is **B now; conditional A only on a real identified admissible ar
 
 No D1/D2/D3 implementation, test or integration work is performed in D4.
 
-### 6. Single group decision packet and ownership
+### 6. Recorded TV4 decisions and proposed ownership
 
-|Decision|Recommendation / acceptance output|Proposed accountable role — confirmation required|
+|Decision|TV4 disposition / completion boundary|
+|---|---|
+|**D4-A — Evidence sufficiency**|**NOT_SUFFICIENT.** Existing public evidence does not establish continuity for the current case; no repeated unchanged evidence assessment requested.|
+|**D4-B — Evidence recoverability**|**UNCONFIRMED.** No genuinely existing admissible recovery object is established; do not infer either recoverability or global loss, request unknown-memory attestation or initiate another search.|
+|**D4-C — Current-case disposition**|**CONTINUE_HOLD.** Case, actors, evidence and retained state remain preserved; continuity UNKNOWN/HOLD, prefix=null. Do not reopen absent genuinely new admissible evidence or formal authorized architecture review; no duplicate ADR or workaround is created.|
+|**D4-D — Ownership**|**Proposed roles recorded below.** TV4 records its own coordination/maintenance/integration responsibility; other proposals require explicit acknowledgement and appropriate group mandate. No new assignment is inferred from existing review scope.|
+
+|Proposed owner|Proposed responsibility|Acknowledgement boundary|
 |---|---|---|
-|A — Evidence sufficiency|Carry forward R1/R2's existing insufficiency disposition; accept/reject this exact attribution matrix only if it misstates evidence. No repeat whole historical review. New clearance requires affirmative admissible coverage, not another absence observation|TV1: trust/completeness. TV2: retained/chain/case classification. Their standing review roles do not imply a new D4 assignment|
-|B — Evidence recoverability|Record whether a specific admissible original/coverage object is positively identified. On current publication: unconfirmed, no positive recovery lead. Do not mark globally lost or promise recovery; do not repeat unknown-memory questions or broad searches|Group names an evidence custodian who can honestly report existing artifact availability/provenance, not recalled transaction history|
-|C — Architecture disposition|Ratify continued HOLD, or explicitly charter C with old-state obligations, scope, independent reviewers and decision criteria. A charter is not an approved replacement or an execution grant|Group names a decision-maker; no person is assumed to have accepted this responsibility|
-|D — Ownership/done conditions|Name evidence provider/custodian, architecture decision owner and independent reviewers. Provider done=admissible identified evidence or bounded unavailable/unknown disposition; reviewers done=written scope/completeness classification; group done=recorded B/C decision and preservation/reopening obligations|TV4 has completed this public-only packet; any further assignment must be explicit and within permitted scope|
+|TV4 `dung0611`|Decision coordination, evidence maintenance and integration|TV4_DECISION_RECORDED for its own permitted role; no restricted implementation/operations mandate|
+|TV1 `nvdungmim`|Independent security/provenance acceptance|Standing independent security triage acknowledged in public intake; this proposed D4 responsibility is not a newly acknowledged assignment|
+|TV2 `daongocuong`|Independent timing/continuity/release acceptance|Published D3/D4 assessments acknowledged as completed within their scopes; no inferred acceptance of future tasks or operational risk|
+|TV3|Frontend/product impact assessment|PROPOSED; no acknowledgement claimed|
+|Group|Product requirement changes and release decisions|GROUP_APPROVAL_PENDING; no named decision-maker or group approval inferred|
 
-PR97 TV1/TV2 review-intake acknowledgements are not D4 evidence-custodian or architecture-owner acceptance. Issue assignees are not substituted for an explicit decision mandate. No new group grant or final continuity acceptance was found during public refresh.
+TV1/TV2 need respond only if these recorded dispositions require a change or group acceptance; do not request a repeat accounting/continuity evidence review. INDEPENDENT_REVIEW_ACCEPTED preserves their actual published scope/qualifications and does not mean continuity PASS. No proposed role grants official continuation, wallet access, installation/activation or operation.
 
 ### 7. Final disposition / reopening condition
 
 **HOLD_REQUIRED.** Current evidence is insufficient; recoverability is unconfirmed, not established impossible. D4 independently corrects the stale “current proof / ask owner again” handoff: [published followup F](https://github.com/SE2026-21-1/dao-budget-simulator/blob/280706b9e23259a920cdf9988f68d5847545bd3b/docs/evidence/tv4-ttl720-20261210/owner-continuity-followup-current.json) and H already supersede those questions. They are retained below only as historical proposals and **must not be sent again**.
 
-Re-evaluate only on genuinely new attributable admissible evidence that addresses identified coverage/retained-state gaps and receives independent acceptance under applicable protocol. A later formally approved governance proposal would need its own scoped review/authorization; no automatic reopening, policy waiver or first-use inference follows. No repeated KDF/RPC/history campaign, memory attestation, new wallet or fabricated records can close this dataset's gap.
+Reopen only on **genuinely new admissible evidence or a formal authorized architecture review**. New evidence must address identified gaps and receive applicable independent acceptance; a formal review does not itself supply evidence, waive requirements or release HOLD. No repeated history/KDF/RPC campaign, unsupported memory attestation, new wallet/actor/campaign, reset or fabricated record is authorized.
 
-TV4 has no further factual continuity recovery task in this session's public-only scope. The next action is a recorded group A–D disposition and confirmed owners, not more iterations over the same history. Timing NO_GO, continuity UNKNOWN/HOLD and all operational limits remain. No source, JSON measurements or retained state changed; original case/actor identity and historical evidence are preserved.
+**Final: TV4_DECISION_RECORDED / GROUP_APPROVAL_PENDING / TECHNICAL_GATE_BLOCKED / OPERATIONAL_HOLD.** TV4 selects CONTINUE_HOLD, not another factual recovery task or options loop. Proposed owners require their own acknowledgement; group product/release authority is retained. OPERATOR STOP, TIMING_NO_GO, continuity UNKNOWN/HOLD, prefix=null, TTL720inactive, F97-TV4-01OPEN/ACTIVATION_BLOCKER, V7STOPPED and LIVE_EXECUTION_NOT_VERIFIED remain. Historical evidence below is preserved verbatim; no retained-state/source/measurement/runtime change or clearance occurred.
 
 <details><summary>Historical published assessment body — retained verbatim below; not a D4 re-investigation or active question list</summary>
 

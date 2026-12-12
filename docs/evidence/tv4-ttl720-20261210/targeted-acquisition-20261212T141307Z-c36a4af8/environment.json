@@ -1,0 +1,58 @@
+{
+  "python": "3.12.3",
+  "os": "Linux",
+  "kernel": "7.0.0-44-generic",
+  "machine": "x86_64",
+  "productionEquivalence": false,
+  "environmentVariablesRead": false,
+  "filesystemMetadataPending": false,
+  "loadAndCacheControl": "None; no cache flushing, stress, benchmark or resource maintenance",
+  "filesystemObservations": [
+    {
+      "kind": "filesystem-metadata",
+      "label": "public-checkout",
+      "utc": "2026-12-12T14:14:28.196240+00:00",
+      "device": 2054,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "bytes": 4096,
+      "filesystemType": "ext2/ext3",
+      "filesystemMagic": "ef53",
+      "filesystemBlockSize": 4096,
+      "productionStoreInspected": false,
+      "cacheControlled": false
+    },
+    {
+      "kind": "filesystem-metadata",
+      "label": "campaign-directory",
+      "utc": "2026-12-12T14:14:28.200274+00:00",
+      "device": 2054,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o700",
+      "bytes": 4096,
+      "filesystemType": "ext2/ext3",
+      "filesystemMagic": "ef53",
+      "filesystemBlockSize": 4096,
+      "productionStoreInspected": false,
+      "cacheControlled": false
+    },
+    {
+      "kind": "filesystem-metadata",
+      "label": "durable-evidence-preflight",
+      "utc": "2026-12-12T14:14:28.204317+00:00",
+      "device": 2054,
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "0o600",
+      "bytes": 159,
+      "filesystemType": "ext2/ext3",
+      "filesystemMagic": "ef53",
+      "filesystemBlockSize": 4096,
+      "productionStoreInspected": false,
+      "cacheControlled": false
+    }
+  ],
+  "historicalDevice2054MatchesCurrentPublicEvidenceDevice": true
+}

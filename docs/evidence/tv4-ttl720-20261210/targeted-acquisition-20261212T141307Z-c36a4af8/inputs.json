@@ -1,0 +1,545 @@
+{
+  "anchor": {
+    "number": "0xbbe3ef",
+    "hash": "0x32b093402a3656a0a46d902bfe6ae5eb98615f8b78d84d7997e738dfc04ed721",
+    "timestamp": "0x6b1b8404"
+  },
+  "historicalRpc": {
+    "source": {
+      "commit": "6352c3f992e61968061d500ec6181c87dcc371e0",
+      "bytes": 6421,
+      "sha256": "ba31ed7ea140321a7c80fb9360070449d73be278417023d6fc0a2a058d5a3cc3",
+      "notPresentAtDocumentationHead": true
+    },
+    "requests": [
+      {
+        "method": "eth_chainId",
+        "elapsedMs": 527.786134
+      },
+      {
+        "method": "eth_getBlockByNumber",
+        "elapsedMs": 385.25732099999993
+      },
+      {
+        "method": "eth_blockNumber",
+        "elapsedMs": 226.49263900000005
+      },
+      {
+        "method": "eth_getBlockByNumber",
+        "elapsedMs": 294.46319900000003
+      },
+      {
+        "method": "eth_getBalance",
+        "elapsedMs": 242.10241700000006
+      },
+      {
+        "method": "eth_getBalance",
+        "elapsedMs": 260.03698499999996
+      },
+      {
+        "method": "eth_getTransactionCount",
+        "elapsedMs": 338.4230929999999
+      },
+      {
+        "method": "eth_getTransactionCount",
+        "elapsedMs": 365.96096999999986
+      },
+      {
+        "method": "eth_getBalance",
+        "elapsedMs": 236.4201189999999
+      },
+      {
+        "method": "eth_getBalance",
+        "elapsedMs": 247.77330100000017
+      },
+      {
+        "method": "eth_getTransactionCount",
+        "elapsedMs": 252.83750299999997
+      },
+      {
+        "method": "eth_getBalance",
+        "elapsedMs": 242.25211799999988
+      },
+      {
+        "method": "eth_getTransactionCount",
+        "elapsedMs": 380.27640199999996
+      },
+      {
+        "method": "eth_getBalance",
+        "elapsedMs": 244.26104299999997
+      },
+      {
+        "method": "eth_getTransactionCount",
+        "elapsedMs": 253.3775029999997
+      },
+      {
+        "method": "eth_getBalance",
+        "elapsedMs": 235.91532000000007
+      },
+      {
+        "method": "eth_getTransactionCount",
+        "elapsedMs": 242.69484399999965
+      },
+      {
+        "method": "eth_getBalance",
+        "elapsedMs": 256.62258900000006
+      },
+      {
+        "method": "eth_getTransactionCount",
+        "elapsedMs": 228.67213600000014
+      },
+      {
+        "method": "eth_getTransactionCount",
+        "elapsedMs": 283.325601
+      },
+      {
+        "method": "eth_getBalance",
+        "elapsedMs": 240.09899300000006
+      },
+      {
+        "method": "eth_getBalance",
+        "elapsedMs": 333.95890099999997
+      },
+      {
+        "method": "eth_getTransactionCount",
+        "elapsedMs": 230.05725800000027
+      },
+      {
+        "method": "eth_getTransactionCount",
+        "elapsedMs": 221.84434199999987
+      },
+      {
+        "method": "eth_getBalance",
+        "elapsedMs": 235.5926199999999
+      },
+      {
+        "method": "eth_getBalance",
+        "elapsedMs": 227.31769600000007
+      },
+      {
+        "method": "eth_getTransactionCount",
+        "elapsedMs": 244.90945499999998
+      },
+      {
+        "method": "eth_getTransactionCount",
+        "elapsedMs": 224.6274739999999
+      },
+      {
+        "method": "eth_getBalance",
+        "elapsedMs": 232.56442500000003
+      },
+      {
+        "method": "eth_getBalance",
+        "elapsedMs": 250.83519000000024
+      },
+      {
+        "method": "eth_getTransactionCount",
+        "elapsedMs": 235.4361899999999
+      },
+      {
+        "method": "eth_getBalance",
+        "elapsedMs": 229.72797599999967
+      },
+      {
+        "method": "eth_getTransactionCount",
+        "elapsedMs": 270.57141999999976
+      },
+      {
+        "method": "eth_getBalance",
+        "elapsedMs": 232.08007399999997
+      },
+      {
+        "method": "eth_getTransactionCount",
+        "elapsedMs": 246.96398
+      },
+      {
+        "method": "eth_getBalance",
+        "elapsedMs": 241.54264000000012
+      },
+      {
+        "method": "eth_getTransactionCount",
+        "elapsedMs": 306.0099720000003
+      },
+      {
+        "method": "eth_getBalance",
+        "elapsedMs": 274.57914600000004
+      },
+      {
+        "method": "eth_getTransactionCount",
+        "elapsedMs": 226.84439800000018
+      },
+      {
+        "method": "eth_getTransactionCount",
+        "elapsedMs": 236.51883199999975
+      },
+      {
+        "method": "eth_gasPrice",
+        "elapsedMs": 317.4006589999999
+      },
+      {
+        "method": "eth_getBlockByNumber",
+        "elapsedMs": 260.2646329999998
+      },
+      {
+        "method": "eth_chainId",
+        "elapsedMs": 231.1278539999994
+      }
+    ]
+  },
+  "laterRpc": [
+    {
+      "sample": 0,
+      "connection": "cold",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:18.390161+00:00",
+      "dnsTcpTlsMs": 124.098418,
+      "requestOffsetMs": 124.124848,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 252.990358
+    },
+    {
+      "sample": 1,
+      "connection": "cold",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:18.644441+00:00",
+      "dnsTcpTlsMs": 100.051044,
+      "requestOffsetMs": 100.067241,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc0259",
+      "elapsedMs": 243.885509
+    },
+    {
+      "sample": 2,
+      "connection": "cold",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:18.889293+00:00",
+      "dnsTcpTlsMs": 56.599382,
+      "requestOffsetMs": 56.62287,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 171.113781
+    },
+    {
+      "sample": 3,
+      "connection": "cold",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:19.062412+00:00",
+      "dnsTcpTlsMs": 61.70419,
+      "requestOffsetMs": 61.727795,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc0259",
+      "elapsedMs": 241.734208
+    },
+    {
+      "sample": 4,
+      "connection": "cold",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:19.306532+00:00",
+      "dnsTcpTlsMs": 65.197192,
+      "requestOffsetMs": 65.233427,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 180.694758
+    },
+    {
+      "sample": 5,
+      "connection": "cold",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:19.488284+00:00",
+      "dnsTcpTlsMs": 84.567201,
+      "requestOffsetMs": 84.59087,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc0259",
+      "elapsedMs": 180.267297
+    },
+    {
+      "sample": 6,
+      "connection": "reused",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:19.670063+00:00",
+      "requestOffsetMs": 0.013066,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 131.209338
+    },
+    {
+      "sample": 7,
+      "connection": "reused",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:19.802177+00:00",
+      "requestOffsetMs": 0.008924,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc0259",
+      "elapsedMs": 97.26993
+    },
+    {
+      "sample": 8,
+      "connection": "reused",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:19.900261+00:00",
+      "requestOffsetMs": 0.008336,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 94.399483
+    },
+    {
+      "sample": 9,
+      "connection": "reused",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:19.995968+00:00",
+      "requestOffsetMs": 0.012616,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc025a",
+      "elapsedMs": 116.909436
+    },
+    {
+      "sample": 10,
+      "connection": "reused",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:20.114540+00:00",
+      "requestOffsetMs": 0.018266,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 94.998953
+    },
+    {
+      "sample": 11,
+      "connection": "reused",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:20.210473+00:00",
+      "requestOffsetMs": 0.008749,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc025a",
+      "elapsedMs": 95.698247
+    },
+    {
+      "sample": 12,
+      "connection": "reused",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:20.307242+00:00",
+      "requestOffsetMs": 0.008289,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 97.327543
+    },
+    {
+      "sample": 13,
+      "connection": "reused",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:20.405381+00:00",
+      "requestOffsetMs": 0.020415,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc025a",
+      "elapsedMs": 95.38073
+    },
+    {
+      "sample": 14,
+      "connection": "reused",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:20.501643+00:00",
+      "requestOffsetMs": 0.008303,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 100.366214
+    },
+    {
+      "sample": 15,
+      "connection": "reused",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:20.602957+00:00",
+      "requestOffsetMs": 0.016478,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc025a",
+      "elapsedMs": 94.91898
+    },
+    {
+      "sample": 16,
+      "connection": "reused",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:20.698736+00:00",
+      "requestOffsetMs": 0.008482,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 95.055852
+    },
+    {
+      "sample": 17,
+      "connection": "reused",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:20.796442+00:00",
+      "requestOffsetMs": 0.022518,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc025a",
+      "elapsedMs": 96.808432
+    },
+    {
+      "sample": 18,
+      "connection": "reused",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:20.895505+00:00",
+      "requestOffsetMs": 0.024824,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 94.230193
+    },
+    {
+      "sample": 19,
+      "connection": "reused",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:20.990902+00:00",
+      "requestOffsetMs": 0.009563,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc025a",
+      "elapsedMs": 94.971908
+    },
+    {
+      "sample": 20,
+      "connection": "reused",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:21.086839+00:00",
+      "requestOffsetMs": 0.012295,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 100.000568
+    },
+    {
+      "sample": 21,
+      "connection": "reused",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:21.188147+00:00",
+      "requestOffsetMs": 0.022777,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc025a",
+      "elapsedMs": 94.813496
+    },
+    {
+      "sample": 22,
+      "connection": "reused",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:21.284461+00:00",
+      "requestOffsetMs": 0.012054,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 93.987676
+    },
+    {
+      "sample": 23,
+      "connection": "reused",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:21.379529+00:00",
+      "requestOffsetMs": 0.012373,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc025a",
+      "elapsedMs": 99.713227
+    },
+    {
+      "sample": 24,
+      "connection": "reused",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:21.482111+00:00",
+      "requestOffsetMs": 0.052013,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 98.764881
+    },
+    {
+      "sample": 25,
+      "connection": "reused",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:21.582234+00:00",
+      "requestOffsetMs": 0.016703,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc025a",
+      "elapsedMs": 96.000581
+    },
+    {
+      "sample": 26,
+      "connection": "reused",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:21.679463+00:00",
+      "requestOffsetMs": 0.012663,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 96.96932
+    },
+    {
+      "sample": 27,
+      "connection": "reused",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:21.777884+00:00",
+      "requestOffsetMs": 0.012687,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc025a",
+      "elapsedMs": 96.838986
+    },
+    {
+      "sample": 28,
+      "connection": "reused",
+      "method": "eth_chainId",
+      "utc": "2026-12-12T09:07:21.876059+00:00",
+      "requestOffsetMs": 0.012509,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xaa36a7",
+      "elapsedMs": 94.722118
+    },
+    {
+      "sample": 29,
+      "connection": "reused",
+      "method": "eth_blockNumber",
+      "utc": "2026-12-12T09:07:21.971811+00:00",
+      "requestOffsetMs": 0.013975,
+      "httpStatus": 200,
+      "status": "OK",
+      "result": "0xbc025a",
+      "elapsedMs": 96.204649
+    }
+  ],
+  "priorFilesystem": {
+    "tempDevice": 2054,
+    "outputDevice": 2054,
+    "directoryMode": "0o700",
+    "fileMode": "0o600",
+    "productionEquivalence": false
+  },
+  "priorPublication": {
+    "disposablePublicationBytesPerFile": 65633,
+    "disposablePublicationObservedMs": [
+      6.829825000750134,
+      3.24748200000613,
+      4.083736999746179,
+      2.0557069983624388
+    ],
+    "disposablePublicationDevice": 2054,
+    "productionStoreAncestorDevice": 2054
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "acceptanceResult": "PASS",
+  "outerExitCode": 0,
+  "mandatoryFilesPresent": [
+    "manifest.json",
+    "environment.json",
+    "test-config.json",
+    "acceptance-criteria.json",
+    "stdout.log",
+    "stderr.log",
+    "raw-samples.json",
+    "timestamps.json",
+    "result.json",
+    "evidence-preflight.json",
+    "inputs.json",
+    "dataset-separation.json",
+    "collect-public-observations.py"
+  ],
+  "jsonParse": "PASS",
+  "collectorSyntaxAndPredeclaredSHA256": "PASS",
+  "rawCountsAndResponseStatus": "PASS_7_records_4_HTTP200",
+  "stdoutExitAndEmptyStderr": "PASS",
+  "canonicalPriorBody": "PASS_pure_insertion_no_prior_bytes_deleted_or_replaced",
+  "initialCompletenessCheck": "First boundary-slice assertion failed on separator newline; corrected exact pure-insertion check, no source/measurement edit or rerun",
+  "newLocalLinksAndWhitespace": "PASS",
+  "scope": "Evidence completeness and supporting criteria only; no new benchmark/restricted/app campaign",
+  "completedAt": "2026-12-12T14:18:16.428395+00:00",
+  "publicationLogRetention": "Root generic log ignore corrected by campaign-local exceptions for controlled stdout.log/stderr.log before any push; no global ignore/workflow/control change"
+}

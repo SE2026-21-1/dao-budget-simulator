@@ -1,0 +1,18 @@
+{
+  "FS_METADATA": {
+    "scope": "supporting R3/R5 only",
+    "pass": "Own checkout/campaign/file stat plus filesystem type recorded; mode/owner and device relationship explicit",
+    "cannotProve": "Production mount/store/packet equivalence, persistence latency or finite physical bound"
+  },
+  "ANCHOR_OBSERVATION": {
+    "scope": "supporting R8 only",
+    "pass": "RPC chainId11155111; published anchor hash equals both current canonical-by-number reads; RPC finalized number >= anchor number",
+    "cannotProve": "Receipt identity/status, inclusion latency, independent consensus verification, whole-route K2/drain/completion or continuity"
+  },
+  "DATASET_SEPARATION": {
+    "scope": "R7 reuse only",
+    "pass": "Keep historical43/cold6/reused24 samples separately attributed; include errors and raw-source hashes; no pooled latency statistic",
+    "cannotProve": "Whole-wave/joint p95 or cancellation/physical-drain behavior"
+  },
+  "overallQualification": "Never TIMING_GO; allowance/TTL/R/margins unchanged"
+}

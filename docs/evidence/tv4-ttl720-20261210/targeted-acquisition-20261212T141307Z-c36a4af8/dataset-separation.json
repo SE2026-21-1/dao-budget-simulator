@@ -1,0 +1,33 @@
+{
+  "historical43": {
+    "n": 43,
+    "meanMs": 267.3447759302325,
+    "medianMs": 244.26104299999997,
+    "p95Ms": 380.27640199999996,
+    "p99Ms": 527.786134,
+    "maxMs": 527.786134,
+    "quantile": "nearest-rank descriptive; not a bound"
+  },
+  "cold": {
+    "n": 6,
+    "meanMs": 211.78098516666668,
+    "medianMs": 211.214483,
+    "p95Ms": 252.990358,
+    "p99Ms": 252.990358,
+    "maxMs": 252.990358,
+    "quantile": "nearest-rank descriptive; not a bound"
+  },
+  "reused": {
+    "n": 24,
+    "meanMs": 98.64836420833335,
+    "medianMs": 96.102615,
+    "p95Ms": 116.909436,
+    "p99Ms": 131.209338,
+    "maxMs": 131.209338,
+    "quantile": "nearest-rank descriptive; not a bound"
+  },
+  "laterErrors": [],
+  "historicalErrorDetail": "Not recorded per request in original dataset; not inferred",
+  "pooledStatistic": null,
+  "newLatencyBenchmark": false
+}

@@ -127,6 +127,19 @@ Resource raw before/after and30intermediate snapshots are retained: aggregate CP
 
 All quantiles use nearest rank and successes only; errors remain explicit in raw records. At n6/8/16/24, p95/p99 often equal the observed maximum; those are descriptive, not statistically qualified tails or bounds. No numeric total R is derived, no old q/U/H is replaced, and no new benchmark is added again to already charged CPU/RPC/IO/HUMAN allowances. Data acquisition for generic environment/cold-warm request behavior is **DONE**; application phase coverage, representativity, correlated tails and safe incomplete-outcome acceptance remain distinct requirements.
 
+### 4.2 Targeted evidence-first metadata and published-anchor observation — 12/12/2026
+
+Run [`targeted-acquisition-20261212T141307Z-c36a4af8`](targeted-acquisition-20261212T141307Z-c36a4af8/manifest.json) used prewritten criteria/configuration, durable write/fsync/readback before observation, source commit/tree and collector digest binding, retained stdout/stderr and raw responses. [Result](targeted-acquisition-20261212T141307Z-c36a4af8/result.json): exit0, **PASS_SUPPORTING_OBSERVATIONS_ONLY**, seven new records (three filesystem metadata records, four public read-only RPC responses), zero new latency benchmarks or receipt samples. No automatic retry.
+
+|Gap|Actual additional evidence|Acceptance boundary|
+|---|---|---|
+|R3 publication workload|Prior public sample is four files of65,633bytes; generic64KiB is65,536bytes. No intended packet shape/count/size source was identified, so a97byte padding benchmark would not close representativity and was not run.|Published workload attribution is available; intended production publication equivalence remains unestablished.|
+|R5 filesystem/store|Own public checkout/campaign/preflight file: device2054, uid/gid1000, filesystem tool reports `ext2/ext3`/magic`ef53`, blocksize4096; campaign0700/file0600. Full selected records and UTC timestamps retained.|Metadata criterion PASS for own evidence path only. No production store, mount configuration or private history accessed; no cache control, fsync-tail or finite-bound claim. Preserve3s/API allowance.|
+|R7 existing samples|[Separate descriptive summaries](targeted-acquisition-20261212T141307Z-c36a4af8/dataset-separation.json) retain historical43, cold6 and reused24 cohorts; historical per-request error detail was not recorded and is not invented. The historical source is immutable6352c3f, not a file claimed present at documentation HEAD79a7fee.|No pooled percentile, new latency benchmark, wave/cancellation/drain qualification or accounting replacement.|
+|R8 existing chain evidence|At14:14:28–29UTC, PublicNode reported chain11155111; published anchor12313583/hash`32b093…ed721` matched both canonical-by-number reads; reported finalized block12322730/hash`cb0bc8…a5a39` lay above it. [Full raw responses](targeted-acquisition-20261212T141307Z-c36a4af8/raw-samples.json) and methodology retained.|Current-anchor criterion PASS within one RPC trust boundary, not independent consensus proof. No new receipt identity was selected from the reviewed closure summary; incoming gap stays CLOSED. No submission timestamp/inclusion latency or intended-route completion claim.|
+
+All campaign files are inventoried in [SHA256SUMS](targeted-acquisition-20261212T141307Z-c36a4af8/SHA256SUMS); raw inputs, source hashes, environment, acceptance criteria, timestamps and failed/incomplete capture rules are retained. Do not rerun an immutable original run directory: any future justified campaign requires its own ID and preflight. These observations establish no lifetime continuity, production installation equivalence or qualified residual R. H/U/budget, R UNKNOWN, unqualified margins, inactiveTTL720, F97 OPEN, V7 STOPPED and all operational HOLDs remain unchanged.
+
 
 ## 5. Root-cause and acceptance matrix
 

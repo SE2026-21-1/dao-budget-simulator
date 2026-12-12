@@ -1,0 +1,66 @@
+{
+  "runId": "targeted-acquisition-20261212T141307Z-c36a4af8",
+  "createdAt": "2026-12-12T14:13:07.303076+00:00",
+  "sourceCommit": "79a7feebd924a792468642fca3e29918a8a787d2",
+  "sourceTree": "7990b958ab0d035271badba3e0244a3a0c7b3566",
+  "scope": "PUBLIC_FILESYSTEM_METADATA_EXISTING_CHAIN_ANCHOR_ONLY_NO_EXECUTION_ROUTE",
+  "reason": "Filesystem type/own-directory ownership absent from prior same-device observation; current RPC-reported finalized/canonical status of an existing published anchor absent. No new timing benchmark.",
+  "authorization": "User ATT16 public/disposable metadata and read-only blockchain observations only",
+  "sourceProvenance": {
+    "docs/evidence/tv4-ttl720-20261210/independent-system-observations-20261212.json": {
+      "commit": "79a7feebd924a792468642fca3e29918a8a787d2",
+      "bytes": 67593,
+      "sha256": "a5f30022ecdd55abce6d9fe2db43f02c3208ea1227104423c1749a8e23984932"
+    },
+    "docs/evidence/tv4-ttl720-20261210/shared-deadline-candidate-all-prefix.json": {
+      "commit": "79a7feebd924a792468642fca3e29918a8a787d2",
+      "bytes": 9503,
+      "sha256": "d182cfcec0f49cb9cd7a05c5f1c71a4349f9a55f7eada2eca6a39c011c7fbaea"
+    },
+    "docs/evidence/tv4-ttl720-20261210/ttl720-nonoverlap-envelope-current.json": {
+      "commit": "79a7feebd924a792468642fca3e29918a8a787d2",
+      "bytes": 6217,
+      "sha256": "a2b682266daeed5a1de27922803e240a868094f2c24e15223fc5fd8a53a6caed"
+    },
+    "docs/evidence/tv4-ttl720-20261210/shared-deadline-engine-cli-common-cost.json": {
+      "commit": "79a7feebd924a792468642fca3e29918a8a787d2",
+      "bytes": 628,
+      "sha256": "7116d9879b824ceff0a6d7e5f01ef144ba3d99ddfb776b45f831f2fcb6638528"
+    },
+    "docs/evidence/tv4-ttl720-20261210/real-newcase-deployer-kdf-measurement.json": {
+      "commit": "79a7feebd924a792468642fca3e29918a8a787d2",
+      "bytes": 1465,
+      "sha256": "c6e2557da59592b8a60d0a558173b24d029b86780edca0658f1de37d1fe38f6f"
+    },
+    "docs/evidence/tv4-ttl720-20261210/current-operational-envelope.vi.md": {
+      "commit": "79a7feebd924a792468642fca3e29918a8a787d2",
+      "bytes": 10242,
+      "sha256": "01256e153a037ee0f54714d807c575359642452f3fffb88c8365c4e789f293c9"
+    },
+    "docs/evidence/tv4-timing-resolution-20261209/sepolia-readonly.json": {
+      "commit": "6352c3f992e61968061d500ec6181c87dcc371e0",
+      "bytes": 6421,
+      "sha256": "ba31ed7ea140321a7c80fb9360070449d73be278417023d6fc0a2a058d5a3cc3",
+      "notPresentAtDocumentationHead": true
+    }
+  },
+  "additionalAnchorSource": {
+    "commit": "280706b9e23259a920cdf9988f68d5847545bd3b",
+    "path": "docs/evidence/tv4-ttl720-20261210/fresh-public-actor-state-20261211.json",
+    "sha256": "0721444abd5ba474419ff53a28003481956fa21646488fe0f60cce7a61a1a214"
+  },
+  "preserved": "No frozen worktree/private history/wallet access, no code/control/TTL/authority/runtime/infrastructure/cleanup action",
+  "retention": "Committed public Git objects and normal remote push; no new private backup/custody guarantee",
+  "collectorIdentity": {
+    "path": "collect-public-observations.py",
+    "sha256": "4c21d642bc4179026c8c386a49ea5e362a6b422ebdcb4c77c2df2d6d42df88d3",
+    "gitBaseCommit": "79a7feebd924a792468642fca3e29918a8a787d2",
+    "newCollectorNotPresentAtBaseCommit": true,
+    "testedTarget": "public source-bound metadata and published anchor, not SC10 implementation"
+  },
+  "preflight": {
+    "status": "PASS",
+    "sha256": "b71d008278823e6ffd27eb6328b050a019185b14dcb1550178d56671bbcfe446",
+    "staticSyntaxCheck": "PASS_before_observations"
+  }
+}

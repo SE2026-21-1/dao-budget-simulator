@@ -1,0 +1,39 @@
+{
+  "endpoint": "https://ethereum-sepolia-rpc.publicnode.com",
+  "chainId": 11155111,
+  "anchor": {
+    "number": "0xbbe3ef",
+    "hash": "0x32b093402a3656a0a46d902bfe6ae5eb98615f8b78d84d7997e738dfc04ed721",
+    "timestamp": "0x6b1b8404"
+  },
+  "networkMethods": [
+    "eth_chainId",
+    "eth_getBlockByNumber"
+  ],
+  "plannedCalls": [
+    "chainId",
+    "existingAnchor",
+    "finalizedTag",
+    "existingAnchorReobservation"
+  ],
+  "retries": 0,
+  "socketTimeoutSeconds": 4,
+  "outerOwnCollectorTimeoutSeconds": 25,
+  "responseMaxBytes": 2097152,
+  "performanceBenchmark": false,
+  "metadataPaths": [
+    "public documentation checkout",
+    "new campaign directory",
+    "evidence-preflight.json"
+  ],
+  "noReceiptQuery": "Existing accepted closure summary supplies no receipt identity in reviewed inputs; no unrelated transaction chosen",
+  "workloadsNotRepeated": [
+    "CPU",
+    "scheduling",
+    "fsync",
+    "RPC latency benchmark",
+    "KDF",
+    "HUMAN",
+    "SC10/V7"
+  ]
+}

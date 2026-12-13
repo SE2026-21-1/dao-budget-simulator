@@ -1,0 +1,92 @@
+{
+  "PRs": [
+    {
+      "PR": 76,
+      "head": "990353cc8a5160b45c7f48dc39f7e4badbcf717e",
+      "unchangedHead": true,
+      "draft": false,
+      "mergeableState": "unstable",
+      "existingTV4Review": [
+        [
+          6252549240,
+          "APPROVED"
+        ]
+      ],
+      "failedChecks": [
+        [
+          "Redirect rules - dao-budget-simulator",
+          "Please check [the logs](https://app.netlify.com/projects/dao-budget-simulator/deploys/6b116d0f194856d840d1fd72)."
+        ],
+        [
+          "Header rules - dao-budget-simulator",
+          "Please check [the logs](https://app.netlify.com/projects/dao-budget-simulator/deploys/6b116d0f194856d840d1fd72)."
+        ],
+        [
+          "Pages changed - dao-budget-simulator",
+          "Please check [the logs](https://app.netlify.com/projects/dao-budget-simulator/deploys/6b116d0f194856d840d1fd72)."
+        ]
+      ]
+    },
+    {
+      "PR": 81,
+      "head": "3619fa7f57567745158045880f2bdc7f38dae359",
+      "unchangedHead": true,
+      "draft": true,
+      "mergeableState": "clean",
+      "existingTV4Review": [
+        [
+          6252549780,
+          "COMMENTED"
+        ],
+        [
+          6256153305,
+          "COMMENTED"
+        ],
+        [
+          6262987108,
+          "APPROVED"
+        ]
+      ],
+      "failedChecks": []
+    },
+    {
+      "PR": 89,
+      "head": "7c5dc37dd56a8d729eeb9cdc867f33a6522241c0",
+      "unchangedHead": true,
+      "draft": true,
+      "mergeableState": "clean",
+      "existingTV4Review": [
+        [
+          6272705185,
+          "APPROVED"
+        ]
+      ],
+      "failedChecks": []
+    }
+  ],
+  "QA": [
+    {
+      "issue": 6,
+      "state": "open",
+      "updated": "2026-12-13T11:50:24Z",
+      "D1Current": true,
+      "scope": "Existingselected-release/other-machine/per-case/channel/actualSepoliagapsnotclosedbyrequirementsadoption"
+    },
+    {
+      "issue": 7,
+      "state": "open",
+      "updated": "2026-12-13T11:50:25Z",
+      "D1Current": true,
+      "scope": "Existingselected-release/other-machine/per-case/channel/actualSepoliagapsnotclosedbyrequirementsadoption"
+    },
+    {
+      "issue": 16,
+      "state": "open",
+      "updated": "2026-12-13T11:50:27Z",
+      "D1Current": true,
+      "scope": "Existingselected-release/other-machine/per-case/channel/actualSepoliagapsnotclosedbyrequirementsadoption"
+    }
+  ],
+  "action": "Noactionablesource/reviewdelta;reuseunchangedreviews,noownerDraftoverride,noNetlifybypass,noacceptedcampaignrerun;noissueclosure",
+  "providerCause": "GitHubNetlifychecksFAIL;summarydoesnotestablishrootcause,noaccount/infrastructureaccess"
+}

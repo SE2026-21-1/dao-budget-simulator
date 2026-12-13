@@ -1,0 +1,97 @@
+{
+  "revision": "2071073d677f06711879ce3ed28a5f7ec4c1d37f",
+  "rows": [
+    {
+      "duty": "Decision authority",
+      "ack": "ESTABLISHED",
+      "party": "TV4 dung0611",
+      "scope": "D3/D4 requirements decision at2071073",
+      "source": "DirectuserconfirmationATT21;notD1delegationoravote",
+      "missing": "None;donotrequestauthorityconfirmationagain",
+      "consequence": "Authorityblockerresolved"
+    },
+    {
+      "duty": "Blocker resolution coordination",
+      "ack": "ACKNOWLEDGED",
+      "party": "TV4 dung0611",
+      "scope": "Permittedblockercoordination,repositoryintegrationandtruthfultracking",
+      "source": "ATT21\u00a73",
+      "missing": "Nonewithinthisscope;notV7implementationownership/continuation",
+      "consequence": "TV4coordinatesunfulfilledobligationswithoutassumingtheirduties"
+    },
+    {
+      "duty": "Public evidence preservation",
+      "ack": "ACKNOWLEDGED",
+      "party": "TV4 dung0611",
+      "scope": "Publicrepository/API/CIevidenceunderTV4control",
+      "source": "ExistingTV4acknowledgementandATT21\u00a73",
+      "missing": "No renewedackneeded;preserveoriginals/qualification/checksums",
+      "consequence": "Notcustodyofprivatewallets/assets/originalarchives"
+    },
+    {
+      "duty": "Actual wallet/asset custody",
+      "ack": "NO_CURRENT_SCOPED_DUTY_ACK",
+      "party": "Actualholder(s);currentresponsiblepersonsnotestablishedbynewrecord",
+      "scope": "Existingnineactors/currentcasesc10-new-20261205t083534zandassets",
+      "source": "Decision-v1\u00a76.3/ES2/ES6;historicalstatementskeeponlytheirdatedscope",
+      "missing": "Actualholderacknowledgestheirowncurrentcontrol/materialscope,limitsandforwardpreservation/non-mutation/reportingduties;nohistoryattestation/secrets/access",
+      "consequence": "Do notmarkcustodyfulfilledorclearfunding/activation;preserveHOLD"
+    },
+    {
+      "duty": "Actual historical-record custody",
+      "ack": "NOT_NAMED_NOT_ACKNOWLEDGED",
+      "party": "Actualoriginal-record/archiveholders,ifidentified;notassignedtoreviewers/decision-maker",
+      "scope": "Existingoriginalledger/fence/claim/journal/attempt/seal/archive/backupmaterial;existencenotpresumed",
+      "source": "ES2/ES3/ES5/ES6andIA2/IA3",
+      "missing": "Holderacknowledgesmaterialactuallyheld,knowncoverage/gaps,forwardretention/backup/access/incidentdutiesandlimits;UNKNOWN/missingreportedhonestly",
+      "consequence": "Originalhistory/completenessnotproved;recoverabilityUNCONFIRMEDandcontinuityHOLD"
+    },
+    {
+      "duty": "Evidence providers",
+      "ack": "PARTIAL_PUBLIC_SCOPE_ONLY",
+      "party": "TV4foritsownpublishedcaptures;actualadditionaloriginalproducers/providersnotnamed/acknowledged",
+      "scope": "Specificclaim/source/item/knowninterval/provenance;notuniversalhistory",
+      "source": "ES1/ES3/ES4/ES5/ES7/ES8",
+      "missing": "Eachactualprovidersuppliesattributableitem/claim/coverageandgapswithinpermittedscope;noinventedoriginalorprivateinspection",
+      "consequence": "Unprovidedclaimsremainunverified;ackaloneisnotevidence"
+    },
+    {
+      "duty": "Residual-risk ownership",
+      "ack": "NOT_NAMED_NOT_ACKNOWLEDGED",
+      "party": "Actualauthorizedowner(s)foreachspecifiedexposure;nopersonpresumed",
+      "scope": "SpecifiedD3incomplete/ambiguous/unsealed/physical-tailcostsandD4unresolvedoldexposure/consequences",
+      "source": "D3\u00a710.2andDecision-v1\u00a76.5",
+      "missing": "Actualpersonacknowledgesauthority/scope,particularexposureandconsequencetheyacceptorreject;notgeneralfinancialriskforothers",
+      "consequence": "No margin/operationalqualification;cannotreplacefacts,continuityorcorrectness"
+    },
+    {
+      "duty": "Independent technical acceptance",
+      "ack": "ROLES_ACKNOWLEDGED_NOT_ALL_CLAIMS_ACCEPTED",
+      "party": "TV1security/provenance;TV2timing/continuity/data/release",
+      "scope": "Theiralreadypublishedscopesonly",
+      "source": "TV1comment7669025326;TV2comment7667376657;PR99reviews6313095054/6312982442",
+      "missing": "Genuinelynewclaim-specifictechnicalevidence/findingdispositiononly;F97OPEN,Q95separate;unchangedcriteriaarenotre-reviewed",
+      "consequence": "Requirementsacceptanceisnottechnicalclearance;V7STOP"
+    },
+    {
+      "duty": "Product acceptance",
+      "ack": "TV3_ROLE_ACKNOWLEDGED_ACTUAL_LIVE_ACCEPTANCE_PENDING",
+      "party": "TV3LangXiTrum2005withinownfrontend/product-impact/humanassessmentscope;TV4D3/D4requirementsdecisiononly",
+      "scope": "Truthfuloutcomes/readinessandfinalhumanassessmentofselectedactualproduct",
+      "source": "TV3comment7664449013;ATT21requirementsadoption",
+      "missing": "Actualselectedruntime/manifest/receipts/K2/roles/Executed+Defeated/same-Hacceptancewhenpermitted;nofixture/liveconflation",
+      "consequence": "CoreFR/BRandmandatorySepoliaremainunmetuntilactualevidence"
+    },
+    {
+      "duty": "Operational authority",
+      "ack": "NOT_AUTHORIZED",
+      "party": "Separatelyauthorizedoperator;noexecutiongrantinATT21",
+      "scope": "Anyfutureexactpermittedoperationonlyafterallprerequisites",
+      "source": "ATT21\u00a77andDecision-v1operationboundary",
+      "missing": "Separateauthorityonlywhenprerequisitesactuallymet;notrequestednow",
+      "consequence": "No unlock/sign/fund/broadcast/install/activate/deploy/runtimechange"
+    }
+  ],
+  "noHistoryReconstruction": true,
+  "noPrivateAccessRequested": true
+}

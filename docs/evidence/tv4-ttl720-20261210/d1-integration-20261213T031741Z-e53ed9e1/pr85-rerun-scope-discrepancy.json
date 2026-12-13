@@ -1,0 +1,17 @@
+{
+  "requested": "POST rerun-failed-jobs once",
+  "observed": "Aggregate attempt2 response assigns new IDs to all jobs but preserves original start timestamps for prior successes. New start times are BE07 and its skipped publication dependent.",
+  "jobsWithNewStart": [
+    "BE07 recovery, RPC failures and native database regressions",
+    "Publish tested release image set"
+  ],
+  "executedJobsWithNewStart": [
+    "BE07 recovery, RPC failures and native database regressions"
+  ],
+  "interpretation": "Failed BE07 re-executed; publication dependent skipped again; no evidence that passed test jobs reran. IDs alone are not execution evidence.",
+  "initialInterpretationsCorrected": [
+    "Intermediate all-ID warning incorrectly implied all timestamps changed.",
+    "A follow-up only-BE07 timestamp assertion failed because the skipped dependent also has a new timestamp. Complete source comparisons retained; no raw logs changed."
+  ],
+  "extraUniqueTestPopulationClaimed": false
+}

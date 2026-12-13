@@ -1,0 +1,94 @@
+{
+  "requestedEndpoint": "rerun-failed-jobs",
+  "jobs": [
+    {
+      "name": "BE07 recovery, RPC failures and native database regressions",
+      "attempt1JobId": 150914732008,
+      "currentJobId": 150917159512,
+      "sameId": false,
+      "startedAt": "2026-12-13T03:37:59Z",
+      "oldStartedAt": "2026-12-13T03:29:15Z"
+    },
+    {
+      "name": "BE02 TypeScript and isolated PostgreSQL storage",
+      "attempt1JobId": 150914731928,
+      "currentJobId": 150917160815,
+      "sameId": false,
+      "startedAt": "2026-12-13T03:29:15Z",
+      "oldStartedAt": "2026-12-13T03:29:15Z"
+    },
+    {
+      "name": "Foundry, governance invariants and live PostgreSQL acceptance",
+      "attempt1JobId": 150914732077,
+      "currentJobId": 150917161174,
+      "sameId": false,
+      "startedAt": "2026-12-13T03:29:15Z",
+      "oldStartedAt": "2026-12-13T03:29:15Z"
+    },
+    {
+      "name": "BE06 pinned-H rebuild and normalized compare",
+      "attempt1JobId": 150914731956,
+      "currentJobId": 150917187917,
+      "sameId": false,
+      "startedAt": "2026-12-13T03:29:15Z",
+      "oldStartedAt": "2026-12-13T03:29:15Z"
+    },
+    {
+      "name": "be08-release-gate / be08",
+      "attempt1JobId": 150914732086,
+      "currentJobId": 150917192596,
+      "sameId": false,
+      "startedAt": "2026-12-13T03:29:15Z",
+      "oldStartedAt": "2026-12-13T03:29:15Z"
+    },
+    {
+      "name": "Container build, release validation and Compose smoke",
+      "attempt1JobId": 150914731986,
+      "currentJobId": 150917193478,
+      "sameId": false,
+      "startedAt": "2026-12-13T03:29:15Z",
+      "oldStartedAt": "2026-12-13T03:29:15Z"
+    },
+    {
+      "name": "BE01 fixtures and PostgreSQL constraints",
+      "attempt1JobId": 150914731959,
+      "currentJobId": 150917194060,
+      "sameId": false,
+      "startedAt": "2026-12-13T03:29:15Z",
+      "oldStartedAt": "2026-12-13T03:29:15Z"
+    },
+    {
+      "name": "BE04 projection semantics and atomic PostgreSQL publication",
+      "attempt1JobId": 150914731763,
+      "currentJobId": 150917196708,
+      "sameId": false,
+      "startedAt": "2026-12-13T03:29:15Z",
+      "oldStartedAt": "2026-12-13T03:29:15Z"
+    },
+    {
+      "name": "Frontend lint and production build",
+      "attempt1JobId": 150914731932,
+      "currentJobId": 150917201431,
+      "sameId": false,
+      "startedAt": "2026-12-13T03:29:15Z",
+      "oldStartedAt": "2026-12-13T03:29:15Z"
+    },
+    {
+      "name": "BE05 HTTP API and immutable PostgreSQL snapshots",
+      "attempt1JobId": 150914731970,
+      "currentJobId": 150917203569,
+      "sameId": false,
+      "startedAt": "2026-12-13T03:29:15Z",
+      "oldStartedAt": "2026-12-13T03:29:15Z"
+    },
+    {
+      "name": "Publish tested release image set",
+      "attempt1JobId": 150916450041,
+      "currentJobId": 150917734107,
+      "sameId": false,
+      "startedAt": "2026-12-13T03:40:06Z",
+      "oldStartedAt": "2026-12-13T03:35:25Z"
+    }
+  ],
+  "claim": "Requested only failed jobs, not a manual whole-suite rerun; aggregate API may list reused successful jobs. No duplicated test population counted."
+}

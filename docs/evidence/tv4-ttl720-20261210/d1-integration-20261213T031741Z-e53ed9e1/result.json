@@ -1,0 +1,70 @@
+{
+  "runId": "d1-integration-20261213T031741Z-e53ed9e1",
+  "startedAt": "2026-12-13T03:17:41.719460+00:00",
+  "completedAt": "2026-12-13T03:42:21.039992+00:00",
+  "PR80": {
+    "Ready": true,
+    "merged": true,
+    "mergeSHA": "780ff84a30db1a85a5c699931341ce99d12122f9",
+    "tree": "9c41c906d3bf71ad46e1af2ae9317d6fa854d1ec",
+    "parents": [
+      "485a097d3d46ee73e948e4dca12b8d349c56e4ea",
+      "aa0e3da0035493c3e0898bf06b186dc0ab607dbb"
+    ],
+    "authorizationURL": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/80#issuecomment-7665043021",
+    "actualDevPushCI": [
+      {
+        "id": 49060922408,
+        "conclusion": "success",
+        "event": "push",
+        "head": "780ff84a30db1a85a5c699931341ce99d12122f9"
+      },
+      {
+        "id": 49060922396,
+        "conclusion": "success",
+        "event": "push",
+        "head": "780ff84a30db1a85a5c699931341ce99d12122f9"
+      }
+    ],
+    "classification": "DONE_AND_MERGED"
+  },
+  "PR85": {
+    "head": "919e3acef03e5f2a3db6ea01b9aed58d922f3a09",
+    "base": "Dev",
+    "tree": "6417915b8f5f2079bf590b15d4570ee8f88b0b2d",
+    "parents": [
+      "ba411afc834f6528a5e927bce3c278b6ef758ea1",
+      "780ff84a30db1a85a5c699931341ce99d12122f9"
+    ],
+    "oneBaseTransitionJustification": "Old actual parentaa and actualDev780 produce identical6417915tree and identical triple-dot source range",
+    "Ready": false,
+    "merged": false,
+    "candidateCI": "Latest4/4SUCCESS. OriginalTV4CIattempt1FAILEDretained. One failed-jobs request; onlyBE07executedwithnewstart,publicationdependentskippedagain. Prior successful test jobs retain original timestamps despite aggregateAPIIDchanges; no duplicate population count.",
+    "newIndependentReviewsReceived": 0,
+    "historicalReviewIDsNotTransferred": [
+      6294466204,
+      6206814702
+    ],
+    "APIReviewCommitIdCaveat": "Historical IDs/body stay pinnedba411af although APIcommit_id shifts; not current combined-result acceptance",
+    "focusedReviewURL": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/85#issuecomment-7665193868",
+    "classification": "CURRENT_BASE_CANDIDATE_READY_FOR_FOCUSED_REVIEW"
+  },
+  "PR86": {
+    "head": "1f504d613c30d3f20fe96364a74251538328354e",
+    "Ready": false,
+    "merged": false,
+    "blocker": "PR85notmerged; no new current-base acceptance claimed"
+  },
+  "PR87": {
+    "head": "b052797190524e1ca864fe3e18cce695a5438766",
+    "Ready": false,
+    "merged": false,
+    "blocker": "PR85/86notmerged; exact historical scope retained; stale upstream description sentence corrected only"
+  },
+  "sourceCorrections": "No application/controller/workflow source fix; failed PG server root cause beyond observed untrackedchildexit2 not established",
+  "operationalChanges": false,
+  "originalCheckoutPreserved": true,
+  "frozenWorktreeAccessed": false,
+  "redaction": "Only minimal public authenticated identity is publishable; original authenticated profile retained locally ignored, not deleted",
+  "publication": "Evidence normal push and remote SHA/blob verification occur after commit; public final handoff binds immutable commit"
+}

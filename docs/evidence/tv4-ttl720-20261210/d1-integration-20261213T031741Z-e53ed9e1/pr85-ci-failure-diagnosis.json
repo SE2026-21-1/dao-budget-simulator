@@ -1,0 +1,15 @@
+{
+  "failedRun": 49061744730,
+  "head": "919e3acef03e5f2a3db6ea01b9aed58d922f3a09",
+  "phase": "BE07 orchestrator initial PostgreSQL setup, before any logged subcommand label",
+  "observed": "Unhandled pg.Client error Connection terminated unexpectedly; process exit1",
+  "unchangedFromGreenDev": [
+    "scripts/check_be07_local.mjs",
+    "package-lock.json",
+    "indexer/recovery"
+  ],
+  "packageChange": "UNCHANGED package.json and package-lock.json versus successful current Dev780; no pg dependency change",
+  "serverRootCause": "PostgreSQL server process termination/reinitialization visible in stop-container logs; exact preceding server error retained in full attempt1 raw log",
+  "sourceFix": "NONE; no workflow/assertion/timeout relaxation",
+  "nextDiagnostic": "One failed-job-only rerun on unchanged candidate after preserving all attempt1 logs; no repeat passed jobs; do not relabel attempt1 failure"
+}

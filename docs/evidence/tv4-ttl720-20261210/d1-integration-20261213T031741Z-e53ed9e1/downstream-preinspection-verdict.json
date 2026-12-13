@@ -1,0 +1,12 @@
+{
+  "stage": "READONLY_METADATA_ONLY_WHILE_PR80_PUSH_CI_RUNNING",
+  "PR85": {
+    "head": "ba411afc834f6528a5e927bce3c278b6ef758ea1",
+    "actualBase": "aa0e3da0035493c3e0898bf06b186dc0ab607dbb",
+    "cachedBase": "732d335f1a5b0eb8bd0fffb482dd8ce8f28d67db",
+    "freshCombinedResultRequired": "Current actual base aa0e3da differs from historical732 CI/review base; no automatic review transfer"
+  },
+  "PR86": "Depends on85; unchanged historical baseba411af",
+  "PR87": "Depends on86; existing exact b052 integration scope, nonblocking description chronology P3 requires correction if stale",
+  "actions": "No downstream Ready/merge/retarget/source change before PR80 actual push CI passes"
+}

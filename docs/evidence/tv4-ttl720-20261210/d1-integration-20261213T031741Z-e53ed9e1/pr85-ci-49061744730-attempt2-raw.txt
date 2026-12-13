@@ -1,0 +1,890 @@
+BE07 recovery, RPC failures and native database regressions	Set up job	﻿2026-12-13T03:38:00.7365504Z Current runner version: '2.338.2'
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7393069Z ##[group]Runner Image Provisioner
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7393996Z Hosted Compute Agent
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7394566Z Version: 20261111.635
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7395155Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7395833Z Build Date: 2026-11-11T01:49:01Z
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7396469Z Worker ID: {80b3640f-d7d9-493a-b634-db0c43cfff93}
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7397141Z Region: westus
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7397647Z Cloud: Azure
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7398228Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7399709Z ##[group]Operating System
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7400309Z Ubuntu
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7400847Z 24.04.5
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7401344Z LTS
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7401803Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7402685Z ##[group]Runner Image
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7403270Z Image: ubuntu-24.04
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7403819Z Version: 20261129.29.1
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7404795Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7406364Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7407292Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7408330Z ##[group]GITHUB_TOKEN Permissions
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7410615Z Contents: read
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7411231Z Metadata: read
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7411742Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7414292Z Secret source: Actions
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7415313Z Cache mode: write
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7415924Z Prepare workflow directory
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7893557Z Prepare all required actions
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:00.7970792Z Getting action download info
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:01.2804424Z Download action repository 'actions/checkout@v7.0.1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:01.4235957Z Download action repository 'actions/setup-node@v7.1.0' (SHA:949feb2413d6458794dcd2491c4babbbce0c15c1)
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:01.4934505Z Download action repository 'actions/upload-artifact@v7.0.2' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+BE07 recovery, RPC failures and native database regressions	Set up job	2026-12-13T03:38:01.6631048Z Complete job name: BE07 recovery, RPC failures and native database regressions
+BE07 recovery, RPC failures and native database regressions	Initialize containers	﻿2026-12-13T03:38:01.7424307Z ##[group]Checking docker version
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:01.7445137Z ##[command]/usr/bin/docker version --format '{{.Server.APIVersion}}'
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:01.9810637Z '1.48'
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:01.9827645Z Docker daemon API version: '1.48'
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:01.9829196Z ##[command]/usr/bin/docker version --format '{{.Client.APIVersion}}'
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:02.0007191Z '1.48'
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:02.0020074Z Docker client API version: '1.48'
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:02.0026315Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:02.0029136Z ##[group]Clean up resources from previous jobs
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:02.0035538Z ##[command]/usr/bin/docker ps --all --quiet --no-trunc --filter "label=1e22fc"
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:02.0198079Z ##[command]/usr/bin/docker network prune --force --filter "label=1e22fc"
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:02.0348635Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:02.0349251Z ##[group]Create local container network
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:02.0360310Z ##[command]/usr/bin/docker network create --label 1e22fc github_network_5e309d4b19c444fda72f45cc7a9ed448
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:02.0842741Z f896ae9da8483f58f2c88c9b7eeea13360df4b268966f07e494f52940fdf1e88
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:02.0863453Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:02.0890939Z ##[group]Starting postgres service container
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:02.0911843Z ##[command]/usr/bin/docker pull postgres:18.4
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.0315494Z 18.4: Pulling from library/postgres
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.3154590Z 26c307b5e35a: Pulling fs layer
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.3155809Z 5db2b7edf527: Pulling fs layer
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.3156794Z 130549402290: Pulling fs layer
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.3157851Z 8241f4a14319: Pulling fs layer
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.3159015Z a4dcdc0137d7: Pulling fs layer
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.3159985Z d1052e262c2e: Pulling fs layer
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.3161020Z 39762d0b4bb2: Pulling fs layer
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.3162236Z 38639b9be6a6: Pulling fs layer
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.3163263Z 4e6c52c74256: Pulling fs layer
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.3164746Z f51baa0c6c0d: Pulling fs layer
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.3165792Z 88bb22edda9b: Pulling fs layer
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.3166815Z f7d54729e84b: Pulling fs layer
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.3167892Z f90dd111f2e5: Pulling fs layer
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.3168883Z 8241f4a14319: Waiting
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.3169782Z 4e6c52c74256: Waiting
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.3170759Z a4dcdc0137d7: Waiting
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.3171887Z f51baa0c6c0d: Waiting
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.3173230Z d1052e262c2e: Waiting
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.3174337Z 88bb22edda9b: Waiting
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.3175466Z f7d54729e84b: Waiting
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.3176637Z f90dd111f2e5: Waiting
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.3177765Z 39762d0b4bb2: Waiting
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.3178877Z 38639b9be6a6: Waiting
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.5309302Z 5db2b7edf527: Verifying Checksum
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.5312718Z 5db2b7edf527: Download complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.5609976Z 130549402290: Verifying Checksum
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.5612213Z 130549402290: Download complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.6101050Z 26c307b5e35a: Download complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.7654980Z 8241f4a14319: Verifying Checksum
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.7667281Z 8241f4a14319: Download complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.8041898Z a4dcdc0137d7: Download complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.8467251Z d1052e262c2e: Verifying Checksum
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.8469223Z d1052e262c2e: Download complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.9774248Z 39762d0b4bb2: Verifying Checksum
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:03.9779966Z 39762d0b4bb2: Download complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:04.0264240Z 38639b9be6a6: Verifying Checksum
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:04.0266464Z 38639b9be6a6: Download complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:04.1983596Z f51baa0c6c0d: Verifying Checksum
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:04.1986038Z f51baa0c6c0d: Download complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:04.2516731Z 88bb22edda9b: Verifying Checksum
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:04.2518774Z 88bb22edda9b: Download complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:04.4149832Z f7d54729e84b: Verifying Checksum
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:04.4151121Z f7d54729e84b: Download complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:04.4689700Z f90dd111f2e5: Verifying Checksum
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:04.4691319Z f90dd111f2e5: Download complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:04.5317547Z 26c307b5e35a: Pull complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:04.5547716Z 4e6c52c74256: Verifying Checksum
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:04.5548434Z 4e6c52c74256: Download complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:05.0778651Z 5db2b7edf527: Pull complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:05.2245165Z 130549402290: Pull complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:05.2538321Z 8241f4a14319: Pull complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:05.4950506Z a4dcdc0137d7: Pull complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:05.5424594Z d1052e262c2e: Pull complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:05.5510473Z 39762d0b4bb2: Pull complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:05.5605792Z 38639b9be6a6: Pull complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:08.3388989Z 4e6c52c74256: Pull complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:08.3735289Z f51baa0c6c0d: Pull complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:08.3835342Z 88bb22edda9b: Pull complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:08.3910987Z f7d54729e84b: Pull complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:08.3984223Z f90dd111f2e5: Pull complete
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:08.4026351Z Digest: sha256:a02db8cac496f15b094798a38254f14d6e00741f709360e5e00bb6668ea31636
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:08.4035563Z Status: Downloaded newer image for postgres:18.4
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:08.4044650Z docker.io/library/postgres:18.4
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:08.4109627Z ##[command]/usr/bin/docker create --name 8e9e39b2e8b54076bbe745423f76a08f_postgres184_0c7131 --label 1e22fc --network github_network_5e309d4b19c444fda72f45cc7a9ed448 --network-alias postgres -p 5432:5432 --health-cmd "pg_isready -U be04_test -d postgres" --health-interval 5s --health-timeout 3s --health-retries 20 -e "POSTGRES_USER=be04_test" -e "POSTGRES_PASSWORD=be04_test" -e "POSTGRES_DB=postgres" -e GITHUB_ACTIONS=true -e CI=true postgres:18.4
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:08.4365026Z 72a0b9fe2579d6b80d0c5f7b1954f460b62c30beff9e76f72ee7c9234db05469
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:08.4387441Z ##[command]/usr/bin/docker start 72a0b9fe2579d6b80d0c5f7b1954f460b62c30beff9e76f72ee7c9234db05469
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:08.6221830Z 72a0b9fe2579d6b80d0c5f7b1954f460b62c30beff9e76f72ee7c9234db05469
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:08.6243823Z ##[command]/usr/bin/docker ps --all --filter id=72a0b9fe2579d6b80d0c5f7b1954f460b62c30beff9e76f72ee7c9234db05469 --filter status=running --no-trunc --format "{{.ID}} {{.Status}}"
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:08.6402858Z 72a0b9fe2579d6b80d0c5f7b1954f460b62c30beff9e76f72ee7c9234db05469 Up Less than a second (health: starting)
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:08.6427682Z ##[command]/usr/bin/docker port 72a0b9fe2579d6b80d0c5f7b1954f460b62c30beff9e76f72ee7c9234db05469
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:08.6585326Z 5432/tcp -> 0.0.0.0:5432
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:08.6586409Z 5432/tcp -> [::]:5432
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:08.6635157Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:08.6644137Z ##[group]Waiting for all services to be ready
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:08.6659566Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 72a0b9fe2579d6b80d0c5f7b1954f460b62c30beff9e76f72ee7c9234db05469
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:08.6810316Z starting
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:08.6837529Z postgres service is starting, waiting 2 seconds before checking again.
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:10.6844899Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 72a0b9fe2579d6b80d0c5f7b1954f460b62c30beff9e76f72ee7c9234db05469
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:10.6997943Z starting
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:10.7013389Z postgres service is starting, waiting 4 seconds before checking again.
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:14.7919540Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 72a0b9fe2579d6b80d0c5f7b1954f460b62c30beff9e76f72ee7c9234db05469
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:14.8080461Z healthy
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:14.8120743Z postgres service is healthy.
+BE07 recovery, RPC failures and native database regressions	Initialize containers	2026-12-13T03:38:14.8121549Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	﻿2026-12-13T03:38:14.8492810Z ##[group]Run actions/checkout@v7.0.1
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:14.8493410Z with:
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:14.8493638Z   submodules: recursive
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:14.8493890Z   persist-credentials: false
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:14.8494203Z   repository: SE2026-21-1/dao-budget-simulator
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:14.8496751Z   token: ***
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:14.8496943Z   ssh-strict: true
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:14.8497145Z   ssh-user: git
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:14.8497364Z   clean: true
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:14.8497568Z   sparse-checkout-cone-mode: true
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:14.8497874Z   fetch-depth: 1
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:14.8498080Z   fetch-tags: false
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:14.8498287Z   show-progress: true
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:14.8498496Z   lfs: false
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:14.8498702Z   set-safe-directory: true
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:14.8498950Z   allow-unsafe-pr-checkout: false
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:14.8499411Z env:
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:14.8499839Z   PG_ADMIN_URL: ***127.0.0.1:5432/postgres
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:14.8500095Z   BE07_TEST_ISOLATED: 1
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:14.8500309Z   BE07_EVIDENCE_DIR: reports/be07
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:14.8500615Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1178107Z Syncing repository: SE2026-21-1/dao-budget-simulator
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1179800Z ##[group]Getting Git version info
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1180413Z Working directory is '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1181368Z [command]/usr/bin/git version
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1264250Z git version 2.56.1
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1284711Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1301368Z Temporarily overriding HOME='/home/runner/work/_temp/47245315-3577-441a-b8ef-e0028e54eadb' before making global git config changes
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1302367Z Adding repository directory to the temporary git global config as a safe directory
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1305217Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1354183Z Deleting the contents of '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1358989Z ##[group]Determining repository object format
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1367879Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1368909Z ##[group]Initializing the repository
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1369842Z [command]/usr/bin/git init /home/runner/work/dao-budget-simulator/dao-budget-simulator
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1493144Z hint: Using 'master' as the name for the initial branch. This default branch name
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1494863Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1497780Z hint: to use in all of your new repositories, which will suppress this warning,
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1498809Z hint: call:
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1499422Z hint:
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1500136Z hint: 	git config --global init.defaultBranch <name>
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1501004Z hint:
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1501713Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1503051Z hint: 'development'. The just-created branch can be renamed via this command:
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1503908Z hint:
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1504467Z hint: 	git branch -m <name>
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1505022Z hint:
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1505774Z hint: Disable this message with "git config set advice.defaultBranchName false"
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1508657Z Initialized empty Git repository in /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1512645Z [command]/usr/bin/git remote add origin https://github.com/SE2026-21-1/dao-budget-simulator
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1594292Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1595051Z ##[group]Disabling automatic garbage collection
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1599331Z [command]/usr/bin/git config --local gc.auto 0
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1650269Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1651252Z ##[group]Setting up auth
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1651658Z Removing SSH command configuration
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1658907Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.1701644Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.2106635Z Removing HTTP extra header
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.2115837Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.2171380Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.2401304Z Removing includeIf entries pointing to credentials config files
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.2408277Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.2446291Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.2659090Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-3eb268d9-b327-43f5-901d-68dae5e02fbf.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.2700295Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path /home/runner/work/_temp/git-credentials-3eb268d9-b327-43f5-901d-68dae5e02fbf.config
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.2733580Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-3eb268d9-b327-43f5-901d-68dae5e02fbf.config
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.2766240Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-3eb268d9-b327-43f5-901d-68dae5e02fbf.config
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.2797779Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-3eb268d9-b327-43f5-901d-68dae5e02fbf.config
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.2827422Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.2827854Z ##[group]Fetching the repository
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:15.2835307Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +f065bfde56108aedee9638ead7446b990ed5c608:refs/remotes/pull/85/merge
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.3697923Z From https://github.com/SE2026-21-1/dao-budget-simulator
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.3698475Z  * [new ref]         f065bfde56108aedee9638ead7446b990ed5c608 -> pull/85/merge
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.3704289Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.3704914Z ##[group]Determining the checkout info
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.3705590Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.3710033Z [command]/usr/bin/git sparse-checkout disable
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.3768007Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.3802777Z ##[group]Checking out the ref
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.3807498Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/85/merge
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9455147Z Note: switching to 'refs/remotes/pull/85/merge'.
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9455571Z 
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9455774Z You are in 'detached HEAD' state. You can look around, make experimental
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9456227Z changes and commit them, and you can discard any commits you make in this
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9456664Z state without impacting any branches by switching back to a branch.
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9456926Z 
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9457311Z If you want to create a new branch to retain commits you create, you may
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9457875Z do so (now or later) by using -c with the switch command. Example:
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9458209Z 
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9458346Z   git switch -c <new-branch-name>
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9458588Z 
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9458728Z Or undo this operation with:
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9458935Z 
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9459065Z   git switch -
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9459243Z 
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9459533Z Turn off this advice by setting config variable advice.detachedHead to false
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9459916Z 
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9460372Z HEAD is now at f065bfd Merge 919e3acef03e5f2a3db6ea01b9aed58d922f3a09 into 780ff84a30db1a85a5c699931341ce99d12122f9
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9493799Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9494628Z ##[group]Setting up auth for fetching submodules
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9499630Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-3eb268d9-b327-43f5-901d-68dae5e02fbf.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9544717Z [command]/usr/bin/git config --global include.path /home/runner/work/_temp/git-credentials-3eb268d9-b327-43f5-901d-68dae5e02fbf.config
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9579740Z [command]/usr/bin/git config --global --unset-all url.https://github.com/.insteadOf
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9623160Z [command]/usr/bin/git config --global --add url.https://github.com/.insteadOf git@github.com:
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9652589Z [command]/usr/bin/git config --global --add url.https://github.com/.insteadOf org-337942653@github.com:
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9683990Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9684413Z ##[group]Fetching submodules
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9688825Z [command]/usr/bin/git submodule sync --recursive
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:17.9894462Z [command]/usr/bin/git -c protocol.version=2 submodule update --init --force --depth=1 --recursive
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:18.0097685Z Submodule 'lib/forge-std' (https://github.com/foundry-rs/forge-std) registered for path 'lib/forge-std'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:18.0101004Z Submodule 'lib/openzeppelin-contracts' (https://github.com/OpenZeppelin/openzeppelin-contracts) registered for path 'lib/openzeppelin-contracts'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:18.0126887Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/forge-std'...
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:18.4584074Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/openzeppelin-contracts'...
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:19.9300825Z From https://github.com/foundry-rs/forge-std
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:19.9301706Z  * branch            f3dae6e6ee381f25eb6a246f7da9b85c91a68219 -> FETCH_HEAD
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:19.9413314Z Submodule path 'lib/forge-std': checked out 'f3dae6e6ee381f25eb6a246f7da9b85c91a68219'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:20.9682990Z From https://github.com/OpenZeppelin/openzeppelin-contracts
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:20.9684029Z  * branch            c64a1edb67b6e3f4a15cca8909c9482ad33a02b0 -> FETCH_HEAD
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:21.0470430Z Submodule path 'lib/openzeppelin-contracts': checked out 'c64a1edb67b6e3f4a15cca8909c9482ad33a02b0'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:21.0499873Z Submodule 'lib/erc4626-tests' (https://github.com/a16z/erc4626-tests.git) registered for path 'lib/openzeppelin-contracts/lib/erc4626-tests'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:21.0506112Z Submodule 'lib/forge-std' (https://github.com/foundry-rs/forge-std) registered for path 'lib/openzeppelin-contracts/lib/forge-std'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:21.0508208Z Submodule 'lib/halmos-cheatcodes' (https://github.com/a16z/halmos-cheatcodes) registered for path 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:21.0562726Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/openzeppelin-contracts/lib/erc4626-tests'...
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:21.4778491Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/openzeppelin-contracts/lib/forge-std'...
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:21.8888371Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/openzeppelin-contracts/lib/halmos-cheatcodes'...
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:23.0421371Z From https://github.com/a16z/erc4626-tests
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:23.0422408Z  * branch            232ff9ba8194e406967f52ecc5cb52ed764209e9 -> FETCH_HEAD
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:23.0481818Z Submodule path 'lib/openzeppelin-contracts/lib/erc4626-tests': checked out '232ff9ba8194e406967f52ecc5cb52ed764209e9'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:23.8787243Z From https://github.com/foundry-rs/forge-std
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:23.8788049Z  * branch            3b20d60d14b343ee4f908cb8079495c07f5e8981 -> FETCH_HEAD
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:23.8880045Z Submodule path 'lib/openzeppelin-contracts/lib/forge-std': checked out '3b20d60d14b343ee4f908cb8079495c07f5e8981'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.5794978Z From https://github.com/a16z/halmos-cheatcodes
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.5795918Z  * branch            7328abe100445fc53885c21d0e713b95293cf14c -> FETCH_HEAD
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.5845412Z Submodule path 'lib/openzeppelin-contracts/lib/halmos-cheatcodes': checked out '7328abe100445fc53885c21d0e713b95293cf14c'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.5874347Z [command]/usr/bin/git submodule foreach --recursive git config --local gc.auto 0
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.6068936Z Entering 'lib/forge-std'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.6112599Z Entering 'lib/openzeppelin-contracts'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.6147866Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.6184411Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.6218868Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.6269936Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.6313255Z [command]/usr/bin/git log -1 --format=%H
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.6339573Z f065bfde56108aedee9638ead7446b990ed5c608
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.6348527Z ##[group]Removing auth
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.6348826Z Removing SSH command configuration
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.6352951Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.6391856Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.6584536Z Entering 'lib/forge-std'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.6626046Z Entering 'lib/openzeppelin-contracts'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.6664426Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.6700763Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.6738156Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.6783204Z Removing HTTP extra header
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.6787987Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.6822279Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7019702Z Entering 'lib/forge-std'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7058303Z Entering 'lib/openzeppelin-contracts'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7096804Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7136900Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7176231Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7222598Z Removing includeIf entries pointing to credentials config files
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7226423Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7255365Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7256090Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7256610Z includeif.gitdir:/github/workspace/.git.path
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7256945Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7264211Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7289303Z /home/runner/work/_temp/git-credentials-3eb268d9-b327-43f5-901d-68dae5e02fbf.config
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7303952Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-3eb268d9\-b327\-43f5\-901d\-68dae5e02fbf\.config
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7337488Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7361001Z /home/runner/work/_temp/git-credentials-3eb268d9-b327-43f5-901d-68dae5e02fbf.config
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7371037Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-3eb268d9\-b327\-43f5\-901d\-68dae5e02fbf\.config
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7409319Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7433019Z /github/runner_temp/git-credentials-3eb268d9-b327-43f5-901d-68dae5e02fbf.config
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7440486Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-3eb268d9\-b327\-43f5\-901d\-68dae5e02fbf\.config
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7481128Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7505834Z /github/runner_temp/git-credentials-3eb268d9-b327-43f5-901d-68dae5e02fbf.config
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7512856Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-3eb268d9\-b327\-43f5\-901d\-68dae5e02fbf\.config
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7549525Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7740342Z Entering 'lib/forge-std'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7761499Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/forge-std/config	remote.origin.url
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7778687Z Entering 'lib/openzeppelin-contracts'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7797448Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/config	remote.origin.url
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7813893Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7833630Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config	remote.origin.url
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7852260Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7870589Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config	remote.origin.url
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7887740Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7906967Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config	remote.origin.url
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7936302Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7968737Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/config --name-only --get-regexp ^includeIf\.gitdir:
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.7998237Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config --name-only --get-regexp ^includeIf\.gitdir:
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.8027429Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.8064363Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config --name-only --get-regexp ^includeIf\.gitdir:
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.8081857Z Removing credentials config '/home/runner/work/_temp/git-credentials-3eb268d9-b327-43f5-901d-68dae5e02fbf.config'
+BE07 recovery, RPC failures and native database regressions	Run actions/checkout@v7.0.1	2026-12-13T03:38:24.8093418Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	﻿2026-12-13T03:38:24.8347013Z ##[group]Run actions/setup-node@v7.1.0
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:24.8347307Z with:
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:24.8347506Z   node-version: 24.15.0
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:24.8347717Z   cache: npm
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:24.8347904Z   check-latest: false
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:24.8350217Z   token: ***
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:24.8350423Z   package-manager-cache: true
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:24.8350648Z env:
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:24.8351017Z   PG_ADMIN_URL: ***127.0.0.1:5432/postgres
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:24.8351272Z   BE07_TEST_ISOLATED: 1
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:24.8351481Z   BE07_EVIDENCE_DIR: reports/be07
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:24.8351716Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:24.9608058Z Attempting to download 24.15.0...
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:25.6422314Z Acquiring 24.15.0 - x64 from https://github.com/actions/node-versions/releases/download/24.15.0-24511264946/node-24.15.0-linux-x64.tar.gz
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:26.1400700Z Extracting ...
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:26.1525221Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/607b8a50-bc47-41c9-a99e-776f0b01ec66 -f /home/runner/work/_temp/e9956291-6b1d-46a1-a789-6a2c163f8bca
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:27.2970304Z Adding to the cache ...
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:28.5553867Z ##[group]Environment details
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:28.7920771Z node: v24.15.0
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:28.7921286Z npm: 11.12.1
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:28.7921669Z yarn: 1.22.22
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:28.7922398Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:28.7936512Z [command]/opt/hostedtoolcache/node/24.15.0/x64/bin/npm config get cache
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:28.9037430Z /home/runner/.npm
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:29.1609623Z Cache hit for: node-cache-Linux-x64-npm-d7cbb43fe4583678a93236466be0d6a9f831d9a56d85cc2b7cf6ae053f7029eb
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:30.4648748Z Received 1879357 of 18656573 (10.1%), 1.8 MBs/sec
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:30.7027299Z Received 18656573 of 18656573 (100.0%), 14.4 MBs/sec
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:30.7028046Z Cache Size: ~18 MB (18656573 B)
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:30.7053329Z [command]/usr/bin/tar -xf /home/runner/work/_temp/9708aeff-ed5d-41c8-9b0d-3b7186fa0732/cache.tzst -P -C /home/runner/work/dao-budget-simulator/dao-budget-simulator --use-compress-program unzstd
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:30.7372890Z Cache restored successfully
+BE07 recovery, RPC failures and native database regressions	Run actions/setup-node@v7.1.0	2026-12-13T03:38:30.7384775Z Cache restored from key: node-cache-Linux-x64-npm-d7cbb43fe4583678a93236466be0d6a9f831d9a56d85cc2b7cf6ae053f7029eb
+BE07 recovery, RPC failures and native database regressions	Run npm ci	﻿2026-12-13T03:38:30.7548431Z ##[group]Run npm ci
+BE07 recovery, RPC failures and native database regressions	Run npm ci	2026-12-13T03:38:30.7548769Z [36;1mnpm ci[0m
+BE07 recovery, RPC failures and native database regressions	Run npm ci	2026-12-13T03:38:30.7583130Z shell: /usr/bin/bash -e {0}
+BE07 recovery, RPC failures and native database regressions	Run npm ci	2026-12-13T03:38:30.7583426Z env:
+BE07 recovery, RPC failures and native database regressions	Run npm ci	2026-12-13T03:38:30.7584082Z   PG_ADMIN_URL: ***127.0.0.1:5432/postgres
+BE07 recovery, RPC failures and native database regressions	Run npm ci	2026-12-13T03:38:30.7584367Z   BE07_TEST_ISOLATED: 1
+BE07 recovery, RPC failures and native database regressions	Run npm ci	2026-12-13T03:38:30.7584603Z   BE07_EVIDENCE_DIR: reports/be07
+BE07 recovery, RPC failures and native database regressions	Run npm ci	2026-12-13T03:38:30.7585074Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Run npm ci	2026-12-13T03:38:32.5304779Z 
+BE07 recovery, RPC failures and native database regressions	Run npm ci	2026-12-13T03:38:32.5314522Z added 48 packages, and audited 49 packages in 2s
+BE07 recovery, RPC failures and native database regressions	Run npm ci	2026-12-13T03:38:32.5315122Z 
+BE07 recovery, RPC failures and native database regressions	Run npm ci	2026-12-13T03:38:32.5315888Z 7 packages are looking for funding
+BE07 recovery, RPC failures and native database regressions	Run npm ci	2026-12-13T03:38:32.5316748Z   run `npm fund` for details
+BE07 recovery, RPC failures and native database regressions	Run npm ci	2026-12-13T03:38:32.5351510Z 
+BE07 recovery, RPC failures and native database regressions	Run npm ci	2026-12-13T03:38:32.5352337Z 2 high severity vulnerabilities
+BE07 recovery, RPC failures and native database regressions	Run npm ci	2026-12-13T03:38:32.5352713Z 
+BE07 recovery, RPC failures and native database regressions	Run npm ci	2026-12-13T03:38:32.5353121Z To address all issues (including breaking changes), run:
+BE07 recovery, RPC failures and native database regressions	Run npm ci	2026-12-13T03:38:32.5353736Z   npm audit fix --force
+BE07 recovery, RPC failures and native database regressions	Run npm ci	2026-12-13T03:38:32.5353997Z 
+BE07 recovery, RPC failures and native database regressions	Run npm ci	2026-12-13T03:38:32.5354200Z Run `npm audit` for details.
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	﻿2026-12-13T03:38:32.5897207Z Prepare all required actions
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:32.5897841Z Getting action download info
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:32.8421228Z Download action repository 'foundry-rs/foundry-toolchain@v1' (SHA:dba66c27052e63476d886f22216e119ba7e615bf)
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:33.2379985Z ##[group]Run ./.github/actions/install-foundry
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:33.2380490Z with:
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:33.2380800Z   force-fallback: false
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:33.2381147Z env:
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:33.2381870Z   PG_ADMIN_URL: ***127.0.0.1:5432/postgres
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:33.2382521Z   BE07_TEST_ISOLATED: 1
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:33.2382912Z   BE07_EVIDENCE_DIR: reports/be07
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:33.2383323Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:33.2503215Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=__self.first]
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:33.2571011Z ##[group]Run foundry-rs/foundry-toolchain@v1
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:33.2571313Z with:
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:33.2571507Z   version: v1.8.5
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:33.2571712Z   cache: false
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:33.2571918Z   network: ethereum
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:33.2572439Z   cache-key: be07-recovery-f065bfde56108aedee9638ead7446b990ed5c608
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:33.2572822Z   cache-restore-keys: be07-recovery-
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:33.2573085Z env:
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:33.2573500Z   PG_ADMIN_URL: ***127.0.0.1:5432/postgres
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:33.2573770Z   BE07_TEST_ISOLATED: 1
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:33.2574025Z   BE07_EVIDENCE_DIR: reports/be07
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:33.2574280Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:33.3915202Z Installing Foundry (version: v1.8.5)
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:33.3918766Z Downloading foundryup installer from foundry-rs/foundryup@a27902ef04dcb43061fabf343365cb5afc95fc48...
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:33.4213622Z Running foundryup installer...
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:34.2782175Z Running: foundryup --install 1.8.5
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.5782321Z Added /home/runner/.foundry/bin to PATH
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.5783085Z Cache not requested, not restoring cache
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.5783545Z Running: forge --version
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.5851103Z forge Version: 1.8.5
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.5851871Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.5852875Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.5853359Z Build Profile: dist
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.5856910Z Running: cast --version
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.5951785Z cast Version: 1.8.5
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.5952586Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.5953438Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.5954017Z Build Profile: dist
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.5959003Z Running: anvil --version
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6001859Z anvil Version: 1.8.5
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6002419Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6002947Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6003330Z Build Profile: dist
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6006560Z Running: chisel --version
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6045093Z chisel Version: 1.8.5
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6045600Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6046170Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6123699Z Build Profile: dist
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6138526Z ##[end-action id=__self.first;outcome=success;conclusion=success;duration_ms=5363]
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6141092Z ##[start-action display=Run sleep 20;id=__self.__run]
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6148487Z ##[end-action id=__self.__run;outcome=skipped;conclusion=skipped;duration_ms=0]
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6150597Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=__self.second]
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6155194Z ##[end-action id=__self.second;outcome=skipped;conclusion=skipped;duration_ms=0]
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6156893Z ##[start-action display=Run sleep 60;id=__self.__run_2]
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6160496Z ##[end-action id=__self.__run_2;outcome=skipped;conclusion=skipped;duration_ms=0]
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6162562Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=__self.third]
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6166361Z ##[end-action id=__self.third;outcome=skipped;conclusion=skipped;duration_ms=0]
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6168313Z ##[start-action display=Verify and extract pinned official image;id=__self.fallback]
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6173521Z ##[end-action id=__self.fallback;outcome=skipped;conclusion=skipped;duration_ms=0]
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6175224Z ##[start-action display=Verify installed versions;id=__self.__run_3]
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6195953Z ##[group]Run bash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6196868Z [36;1mbash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"[0m
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6225608Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6225961Z env:
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6226412Z   PG_ADMIN_URL: ***127.0.0.1:5432/postgres
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6226688Z   BE07_TEST_ISOLATED: 1
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6226921Z   BE07_EVIDENCE_DIR: reports/be07
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6227165Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6348269Z forge Version: 1.8.5
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6348963Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6349502Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6349942Z Build Profile: dist
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6433436Z cast Version: 1.8.5
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6434025Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6434810Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6435356Z Build Profile: dist
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6461048Z anvil Version: 1.8.5
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6461681Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6462437Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6462775Z Build Profile: dist
+BE07 recovery, RPC failures and native database regressions	Run ./.github/actions/install-foundry	2026-12-13T03:38:38.6470540Z ##[end-action id=__self.__run_3;outcome=success;conclusion=success;duration_ms=29]
+BE07 recovery, RPC failures and native database regressions	Run forge build	﻿2026-12-13T03:38:38.6519604Z ##[group]Run forge build
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:38.6519882Z [36;1mforge build[0m
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:38.6545486Z shell: /usr/bin/bash -e {0}
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:38.6545754Z env:
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:38.6546177Z   PG_ADMIN_URL: ***127.0.0.1:5432/postgres
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:38.6546447Z   BE07_TEST_ISOLATED: 1
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:38.6546679Z   BE07_EVIDENCE_DIR: reports/be07
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:38.6546919Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:39.0945563Z Compiling 84 files with Solc 0.8.37
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0547056Z Solc 0.8.37 finished in 5.96s
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0769416Z Compiler run successful with warnings:
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0770671Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0771912Z   --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:92:29:
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0772772Z    |
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0773638Z 92 |         (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, signature);
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0774412Z    |                             ^^^^^^^^^^^^^^^^^^
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0774607Z 
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0775010Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0775665Z    --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:119:29:
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0776047Z     |
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0776747Z 119 |         (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, r, vs);
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0777242Z     |                             ^^^^^^^^^^^^^^^^^^
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0777441Z 
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0777846Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0778509Z    --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:161:29:
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0778897Z     |
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0779349Z 161 |         (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, v, r, s);
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0779821Z     |                             ^^^^^^^^^^^^^^^^^^
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0779995Z 
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0780399Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0781017Z    --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:169:26:
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0781393Z     |
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0781783Z 169 |     function _throwError(RecoverError error, bytes32 errorArg) private pure {
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0782500Z     |                          ^^^^^^^^^^^^^^^^^^
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0782691Z 
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0783078Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0783715Z    --> lib/openzeppelin-contracts/contracts/utils/structs/DoubleEndedQueue.sol:122:5:
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0784118Z     |
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0784592Z 122 |     function at(Bytes32Deque storage deque, uint256 index) internal view returns (bytes32 value) {
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0785180Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0785451Z 
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0785824Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0788499Z    --> lib/openzeppelin-contracts/contracts/utils/structs/Checkpoints.sol:126:5:
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0789177Z     |
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0789971Z 126 |     function at(Trace224 storage self, uint32 pos) internal view returns (Checkpoint224 memory) {
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0790977Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0791419Z 
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0792269Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0793438Z    --> lib/openzeppelin-contracts/contracts/utils/structs/Checkpoints.sol:329:5:
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0794477Z     |
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0795353Z 329 |     function at(Trace208 storage self, uint32 pos) internal view returns (Checkpoint208 memory) {
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0796446Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0796949Z 
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0797685Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0798801Z    --> lib/openzeppelin-contracts/contracts/utils/structs/Checkpoints.sol:532:5:
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0799458Z     |
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0800323Z 532 |     function at(Trace160 storage self, uint32 pos) internal view returns (Checkpoint160 memory) {
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0801388Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.0801885Z 
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.1354104Z warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.1383581Z    ╭▸ contracts/BudgetGovernor.sol:57:20
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.1412855Z    │
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.1443246Z 57 │                 || IERC6372(gov).clock() != block.timestamp
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.1472902Z    │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.1502714Z    │
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.1503628Z    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.1504218Z 
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.1505125Z warning[unsafe-typecast]: typecast can truncate values
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.1505994Z    ╭▸ contracts/BudgetGovernor.sol:76:38
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.1506591Z    │
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.1507864Z 76 │         if (payload.length != 100 || bytes4(payload) != ITreasury.disburse.selector) revert InvalidCalldata();
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.1509098Z    │                                      ━━━━━━━━━━━━━━━
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.1509727Z    │
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.1510548Z    ├ note: consider disabling this lint if you're certain the cast is safe
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.1511410Z    │       
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.1512437Z    │       // casting to 'bytes4' is safe because [explain why]
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.1513632Z    │       // forge-lint: disable-next-line(unsafe-typecast)
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.1514393Z    │       
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.1551213Z    │       
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.1552777Z    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.1555295Z 
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3086232Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3087362Z     ╭▸ tests/invariant/GovernanceInvariant.t.sol:165:13
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3087699Z     │
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3088254Z 165 │         if (block.timestamp <= p.snapshot) return IGovernor.ProposalState.Pending;
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3088741Z     │             ━━━━━━━━━━━━━━━
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3088990Z     ‡
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3089366Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3089927Z     │                                          ────────────────── `vm.warp` changes this environment here
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3090484Z     │
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3090825Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3091387Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3091695Z 
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3092238Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3092834Z     ╭▸ tests/invariant/GovernanceInvariant.t.sol:166:13
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3093151Z     │
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3093619Z 166 │         if (block.timestamp <= p.deadline) return IGovernor.ProposalState.Active;
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3094075Z     │             ━━━━━━━━━━━━━━━
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3094329Z     ‡
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3094691Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3095226Z     │                                          ────────────────── `vm.warp` changes this environment here
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3095586Z     │
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3096302Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3096848Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3097154Z 
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3097510Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3098080Z     ╭▸ tests/invariant/GovernanceInvariant.t.sol:209:18
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3098394Z     │
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3098798Z 209 │         _advance(block.timestamp + bound(secondsSeed, 0, 600));
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3099202Z     │                  ━━━━━━━━━━━━━━━
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3099459Z     ‡
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3099818Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3100370Z     │                                          ────────────────── `vm.warp` changes this environment here
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3100721Z     │
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3101044Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3101594Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3101897Z 
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3102480Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3103073Z     ╭▸ tests/invariant/GovernanceInvariant.t.sol:393:25
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3103382Z     │
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3103916Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3104490Z     │                         ━━━━━━━━━━━━━━━  ────────────────── `vm.warp` changes this environment here
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3104854Z     │
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3105192Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3105744Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3106036Z 
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3319068Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3319918Z     ╭▸ tests/integration/TimelockGovernance.t.sol:101:17
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3320270Z     │
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3320566Z 101 │         vm.warp(block.timestamp + 1);
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3321027Z     │         ────────━━━━━━━━━━━━━━━───── `vm.warp` changes this environment here
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3321369Z     │
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3321692Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3322458Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+BE07 recovery, RPC failures and native database regressions	Run forge build	2026-12-13T03:38:45.3322763Z 
+BE07 recovery, RPC failures and native database regressions	Test atomic rollback, SIGKILL restart, real Anvil reorg and BE06 compare	﻿2026-12-13T03:38:45.3882805Z ##[group]Run node scripts/check_be07_local.mjs
+BE07 recovery, RPC failures and native database regressions	Test atomic rollback, SIGKILL restart, real Anvil reorg and BE06 compare	2026-12-13T03:38:45.3883180Z [36;1mnode scripts/check_be07_local.mjs[0m
+BE07 recovery, RPC failures and native database regressions	Test atomic rollback, SIGKILL restart, real Anvil reorg and BE06 compare	2026-12-13T03:38:45.3909132Z shell: /usr/bin/bash -e {0}
+BE07 recovery, RPC failures and native database regressions	Test atomic rollback, SIGKILL restart, real Anvil reorg and BE06 compare	2026-12-13T03:38:45.3909411Z env:
+BE07 recovery, RPC failures and native database regressions	Test atomic rollback, SIGKILL restart, real Anvil reorg and BE06 compare	2026-12-13T03:38:45.3909847Z   PG_ADMIN_URL: ***127.0.0.1:5432/postgres
+BE07 recovery, RPC failures and native database regressions	Test atomic rollback, SIGKILL restart, real Anvil reorg and BE06 compare	2026-12-13T03:38:45.3910115Z   BE07_TEST_ISOLATED: 1
+BE07 recovery, RPC failures and native database regressions	Test atomic rollback, SIGKILL restart, real Anvil reorg and BE06 compare	2026-12-13T03:38:45.3910355Z   BE07_EVIDENCE_DIR: reports/be07
+BE07 recovery, RPC failures and native database regressions	Test atomic rollback, SIGKILL restart, real Anvil reorg and BE06 compare	2026-12-13T03:38:45.3910601Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Test atomic rollback, SIGKILL restart, real Anvil reorg and BE06 compare	2026-12-13T03:38:48.7890520Z typecheck: exit 0
+BE07 recovery, RPC failures and native database regressions	Test atomic rollback, SIGKILL restart, real Anvil reorg and BE06 compare	2026-12-13T03:38:50.8010695Z build: exit 0
+BE07 recovery, RPC failures and native database regressions	Test atomic rollback, SIGKILL restart, real Anvil reorg and BE06 compare	2026-12-13T03:39:03.0149114Z unit: exit 0
+BE07 recovery, RPC failures and native database regressions	Test atomic rollback, SIGKILL restart, real Anvil reorg and BE06 compare	2026-12-13T03:39:05.7761284Z be02-db: exit 0
+BE07 recovery, RPC failures and native database regressions	Test atomic rollback, SIGKILL restart, real Anvil reorg and BE06 compare	2026-12-13T03:39:08.7312958Z be03-db: exit 0
+BE07 recovery, RPC failures and native database regressions	Test atomic rollback, SIGKILL restart, real Anvil reorg and BE06 compare	2026-12-13T03:39:12.1150897Z be04-db: exit 0
+BE07 recovery, RPC failures and native database regressions	Test atomic rollback, SIGKILL restart, real Anvil reorg and BE06 compare	2026-12-13T03:39:14.1232543Z api-db: exit 0
+BE07 recovery, RPC failures and native database regressions	Test atomic rollback, SIGKILL restart, real Anvil reorg and BE06 compare	2026-12-13T03:39:16.1094155Z be06-db: exit 0
+BE07 recovery, RPC failures and native database regressions	Test atomic rollback, SIGKILL restart, real Anvil reorg and BE06 compare	2026-12-13T03:39:18.9105436Z be07-db: exit 0
+BE07 recovery, RPC failures and native database regressions	Test atomic rollback, SIGKILL restart, real Anvil reorg and BE06 compare	2026-12-13T03:40:00.9160715Z be07-live: exit 0
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	﻿2026-12-13T03:40:00.9252655Z ##[group]Run actions/upload-artifact@v7.0.2
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:00.9252976Z with:
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:00.9253255Z   name: be07-recovery-f065bfde56108aedee9638ead7446b990ed5c608
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:00.9253587Z   path: reports/be07/
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:00.9253806Z   retention-days: 14
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:00.9254020Z   if-no-files-found: warn
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:00.9254252Z   compression-level: 6
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:00.9254459Z   overwrite: false
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:00.9254668Z   include-hidden-files: false
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:00.9254897Z   archive: true
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:00.9255088Z env:
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:00.9255520Z   PG_ADMIN_URL: ***127.0.0.1:5432/postgres
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:00.9255794Z   BE07_TEST_ISOLATED: 1
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:00.9256019Z   BE07_EVIDENCE_DIR: reports/be07
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:00.9256254Z ##[endgroup]
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:01.0758110Z With the provided path, there will be 14 files uploaded
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:01.0764144Z Artifact name is valid!
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:01.0764991Z Root directory input is valid!
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:01.4860729Z Uploading artifact: be07-recovery-f065bfde56108aedee9638ead7446b990ed5c608.zip
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:01.4899834Z Beginning upload of artifact content to blob storage
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:01.9577377Z Uploaded bytes 49746
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:02.0425978Z Finished uploading artifact content to blob storage!
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:02.0427550Z SHA256 digest of uploaded artifact is 20301df69d6fd5bed33e3c72a16cb1a6f906a2d6c2438fc977b07c1473d33221
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:02.0428615Z Finalizing artifact upload
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:02.5576109Z Artifact be07-recovery-f065bfde56108aedee9638ead7446b990ed5c608 successfully finalized. Artifact ID 16654836102
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:02.5578032Z Artifact be07-recovery-f065bfde56108aedee9638ead7446b990ed5c608 has been successfully uploaded! Final size is 49746 bytes. Artifact ID is 16654836102
+BE07 recovery, RPC failures and native database regressions	Run actions/upload-artifact@v7.0.2	2026-12-13T03:40:02.5580329Z Artifact download URL: https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/49061744730/artifacts/16654836102
+BE07 recovery, RPC failures and native database regressions	Post Run ./.github/actions/install-foundry	﻿2026-12-13T03:40:02.5780179Z Post job cleanup.
+BE07 recovery, RPC failures and native database regressions	Post Run ./.github/actions/install-foundry	2026-12-13T03:40:02.5784396Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=__623a570e-fa97-42d6-803c-8bb31a12bbf7.first]
+BE07 recovery, RPC failures and native database regressions	Post Run ./.github/actions/install-foundry	2026-12-13T03:40:02.5816195Z Post job cleanup.
+BE07 recovery, RPC failures and native database regressions	Post Run ./.github/actions/install-foundry	2026-12-13T03:40:02.7103619Z Cache not requested, not saving cache
+BE07 recovery, RPC failures and native database regressions	Post Run ./.github/actions/install-foundry	2026-12-13T03:40:02.7155040Z ##[end-action id=__623a570e-fa97-42d6-803c-8bb31a12bbf7.first;outcome=success;conclusion=success;duration_ms=136]
+BE07 recovery, RPC failures and native database regressions	Post Run actions/setup-node@v7.1.0	﻿2026-12-13T03:40:02.7219944Z Post job cleanup.
+BE07 recovery, RPC failures and native database regressions	Post Run actions/setup-node@v7.1.0	2026-12-13T03:40:02.8364297Z Cache hit occurred on the primary key node-cache-Linux-x64-npm-d7cbb43fe4583678a93236466be0d6a9f831d9a56d85cc2b7cf6ae053f7029eb, not saving cache.
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	﻿2026-12-13T03:40:02.8472823Z Post job cleanup.
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:02.9489239Z [command]/usr/bin/git version
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:02.9533763Z git version 2.56.1
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:02.9571558Z Temporarily overriding HOME='/home/runner/work/_temp/68e59e39-db25-49be-a05f-62b1e193269a' before making global git config changes
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:02.9573290Z Adding repository directory to the temporary git global config as a safe directory
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:02.9576624Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:02.9617576Z Removing SSH command configuration
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:02.9626249Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:02.9666971Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:02.9903874Z Entering 'lib/forge-std'
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:02.9938568Z Entering 'lib/openzeppelin-contracts'
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:02.9979361Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.0015115Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.0073131Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.0139562Z Removing HTTP extra header
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.0147410Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.0191120Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.0473233Z Entering 'lib/forge-std'
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.0521340Z Entering 'lib/openzeppelin-contracts'
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.0583146Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.0645511Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.0719112Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.0822966Z Removing includeIf entries pointing to credentials config files
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.0824035Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.0856192Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.1071333Z Entering 'lib/forge-std'
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.1089653Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/forge-std/config	remote.origin.url
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.1108688Z Entering 'lib/openzeppelin-contracts'
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.1126703Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/config	remote.origin.url
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.1143173Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.1163817Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config	remote.origin.url
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.1180581Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.1200711Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config	remote.origin.url
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.1217386Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.1237654Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config	remote.origin.url
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.1272165Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.1319349Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/config --name-only --get-regexp ^includeIf\.gitdir:
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.1355719Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config --name-only --get-regexp ^includeIf\.gitdir:
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.1390356Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+BE07 recovery, RPC failures and native database regressions	Post Run actions/checkout@v7.0.1	2026-12-13T03:40:03.1423989Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config --name-only --get-regexp ^includeIf\.gitdir:
+BE07 recovery, RPC failures and native database regressions	Stop containers	﻿2026-12-13T03:40:03.1556408Z Print service container logs: 8e9e39b2e8b54076bbe745423f76a08f_postgres184_0c7131
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1561399Z ##[command]/usr/bin/docker logs --details 72a0b9fe2579d6b80d0c5f7b1954f460b62c30beff9e76f72ee7c9234db05469
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1707223Z  The files belonging to this database system will be owned by user "postgres".
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1707997Z  This user must also own the server process.
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1708438Z  
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1710737Z  initdb: warning: enabling "trust" authentication for local connections
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1711507Z  initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1712641Z  2026-12-13 03:38:09.415 UTC [1] LOG:  starting PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1713326Z  2026-12-13 03:38:09.415 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1713859Z  2026-12-13 03:38:09.415 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1714354Z  2026-12-13 03:38:09.416 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1714881Z  2026-12-13 03:38:09.419 UTC [73] LOG:  database system was shut down at 2026-12-13 03:38:09 UTC
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1715366Z  2026-12-13 03:38:09.423 UTC [1] LOG:  database system is ready to accept connections
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1715924Z  2026-12-13 03:39:03.869 UTC [159] ERROR:  value for domain evm_hex_data violates check constraint "evm_hex_data_check"
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1716493Z  2026-12-13 03:39:03.869 UTC [159] CONTEXT:  unnamed portal parameter $11 = '...'
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1716866Z  2026-12-13 03:39:03.869 UTC [159] STATEMENT:  
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1717156Z  	  INSERT INTO raw_events (
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1717464Z  	    deployment_id, chain_id, contract_role, contract_address,
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1717895Z  	    block_number, block_hash, transaction_hash, transaction_index, log_index,
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1718342Z  	    topics, data, removed, event_name, decoded_payload, rpc_log
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1718784Z  	  ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::evm_hash32[], $11, FALSE, $12, $13::jsonb, $14::jsonb)
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1719238Z  	  ON CONFLICT (chain_id, transaction_hash, log_index) DO UPDATE
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1719578Z  	    SET log_index = raw_events.log_index
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1719919Z  	    WHERE raw_events.deployment_id = EXCLUDED.deployment_id
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1720538Z  	      AND raw_events.chain_id = EXCLUDED.chain_id
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1720886Z  	      AND raw_events.contract_role = EXCLUDED.contract_role
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1721262Z  	      AND raw_events.contract_address = EXCLUDED.contract_address
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1721650Z  	      AND raw_events.block_number = EXCLUDED.block_number
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1722148Z  	      AND raw_events.block_hash = EXCLUDED.block_hash
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1722509Z  	      AND raw_events.transaction_hash = EXCLUDED.transaction_hash
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1722927Z  	      AND raw_events.transaction_index = EXCLUDED.transaction_index
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1723291Z  	      AND raw_events.log_index = EXCLUDED.log_index
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1723616Z  	      AND raw_events.topics = EXCLUDED.topics
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1723910Z  	      AND raw_events.data = EXCLUDED.data
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1724218Z  	      AND raw_events.removed = EXCLUDED.removed
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1724591Z  	      AND raw_events.event_name IS NOT DISTINCT FROM EXCLUDED.event_name
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1725062Z  	      AND raw_events.decoded_payload IS NOT DISTINCT FROM EXCLUDED.decoded_payload
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1725468Z  	      AND raw_events.rpc_log = EXCLUDED.rpc_log
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1725768Z  	  RETURNING (xmax = 0) AS inserted
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1726407Z  2026-12-13 03:39:03.899 UTC [159] ERROR:  insert or update on table "raw_events" violates foreign key constraint "raw_events_deployment_id_chain_id_contract_role_contract_a_fkey"
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1727750Z  2026-12-13 03:39:03.899 UTC [159] DETAIL:  Key (deployment_id, chain_id, contract_role, contract_address)=(42, 31375, treasury, 0x000000000000000000000000000000000000017f) is not present in table "deployment_contracts".
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1728703Z  2026-12-13 03:39:03.899 UTC [159] STATEMENT:  INSERT INTO raw_events (
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1753808Z  	        deployment_id, chain_id, contract_role, contract_address, block_number, block_hash,
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1754801Z  	        transaction_hash, transaction_index, log_index, topics, data, rpc_log)
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1755298Z  	        VALUES ($1, $2, $3, $4, $5, $6, $7, 0, 0, ARRAY[]::evm_hash32[], '0x', '{}'::jsonb)
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1756021Z  2026-12-13 03:39:03.903 UTC [158] ERROR:  insert or update on table "raw_events" violates foreign key constraint "raw_events_deployment_id_block_number_block_hash_fkey"
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1757088Z  2026-12-13 03:39:03.903 UTC [158] DETAIL:  Key (deployment_id, block_number, block_hash)=(42, 100, 0x000000000000000000000000000000000000000000000000000000000001869f) is not present in table "indexed_blocks".
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1757899Z  2026-12-13 03:39:03.903 UTC [158] STATEMENT:  INSERT INTO raw_events (
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1758369Z  	        deployment_id, chain_id, contract_role, contract_address, block_number, block_hash,
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1758922Z  	        transaction_hash, transaction_index, log_index, topics, data, rpc_log)
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1759374Z  	        VALUES ($1, $2, $3, $4, $5, $6, $7, 0, 0, ARRAY[]::evm_hash32[], '0x', '{}'::jsonb)
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1759927Z  2026-12-13 03:39:06.518 UTC [173] ERROR:  value for domain evm_hex_data violates check constraint "evm_hex_data_check"
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1760490Z  2026-12-13 03:39:06.518 UTC [173] CONTEXT:  unnamed portal parameter $11 = '...'
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1760883Z  2026-12-13 03:39:06.518 UTC [173] STATEMENT:  
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1761172Z  	  INSERT INTO raw_events (
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1761501Z  	    deployment_id, chain_id, contract_role, contract_address,
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1762086Z  	    block_number, block_hash, transaction_hash, transaction_index, log_index,
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1762608Z  	    topics, data, removed, event_name, decoded_payload, rpc_log
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1763052Z  	  ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::evm_hash32[], $11, FALSE, $12, $13::jsonb, $14::jsonb)
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1763509Z  	  ON CONFLICT (chain_id, transaction_hash, log_index) DO UPDATE
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1763858Z  	    SET log_index = raw_events.log_index
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1764425Z  	    WHERE raw_events.deployment_id = EXCLUDED.deployment_id
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1764801Z  	      AND raw_events.chain_id = EXCLUDED.chain_id
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1765151Z  	      AND raw_events.contract_role = EXCLUDED.contract_role
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1765540Z  	      AND raw_events.contract_address = EXCLUDED.contract_address
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1765923Z  	      AND raw_events.block_number = EXCLUDED.block_number
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1766293Z  	      AND raw_events.block_hash = EXCLUDED.block_hash
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1766668Z  	      AND raw_events.transaction_hash = EXCLUDED.transaction_hash
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1767083Z  	      AND raw_events.transaction_index = EXCLUDED.transaction_index
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1767450Z  	      AND raw_events.log_index = EXCLUDED.log_index
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1767781Z  	      AND raw_events.topics = EXCLUDED.topics
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1768081Z  	      AND raw_events.data = EXCLUDED.data
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1768384Z  	      AND raw_events.removed = EXCLUDED.removed
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1768773Z  	      AND raw_events.event_name IS NOT DISTINCT FROM EXCLUDED.event_name
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1769241Z  	      AND raw_events.decoded_payload IS NOT DISTINCT FROM EXCLUDED.decoded_payload
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1769673Z  	      AND raw_events.rpc_log = EXCLUDED.rpc_log
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1769975Z  	  RETURNING (xmax = 0) AS inserted
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1770319Z  2026-12-13 03:39:06.558 UTC [173] ERROR:  test deferred COMMIT failure
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1770976Z  2026-12-13 03:39:06.558 UTC [173] CONTEXT:  PL/pgSQL function be03_test_commit_failure() line 2 at RAISE
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1771454Z  2026-12-13 03:39:06.558 UTC [173] STATEMENT:  COMMIT
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1771834Z  2026-12-13 03:39:06.558 UTC [173] WARNING:  there is no transaction in progress
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1773531Z  2026-12-13 03:39:07.377 UTC [176] LOG:  unexpected EOF on client connection with an open transaction
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1773997Z  2026-12-13 03:39:09.745 UTC [180] ERROR:  rejected batch row
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1774460Z  2026-12-13 03:39:09.745 UTC [180] CONTEXT:  PL/pgSQL function be04_batch_fail() line 2 at RAISE
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1775167Z  2026-12-13 03:39:09.745 UTC [180] STATEMENT:  INSERT INTO votes (deployment_id,proposal_id,voter,support,weight,reason,params,source_event_id)
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1775903Z  	    SELECT $1,x.proposal_id,x.voter,x.support,x.weight,x.reason,x.params,x.source_event_id
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1776535Z  	    FROM jsonb_to_recordset($2::jsonb) AS x(proposal_id numeric,voter text,support smallint,weight numeric,
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1777046Z  	      reason text,params text,source_event_id bigint)
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1777379Z  2026-12-13 03:39:09.877 UTC [180] ERROR:  test only
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1777783Z  2026-12-13 03:39:09.877 UTC [180] CONTEXT:  PL/pgSQL function be04_test_fail() line 1 at RAISE
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1778509Z  2026-12-13 03:39:09.877 UTC [180] STATEMENT:  INSERT INTO proposals (deployment_id,proposal_id,request_id,proposer,treasury_address,recipient,amount,
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1779506Z  	      description_bytes,description,description_hash,targets,native_values,calldatas,snapshot,deadline,created_event_id,canceled_event_id,executed_event_id)
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1780300Z  	      SELECT $1,x.proposal_id,x.request_id,x.proposer,$2,x.recipient,x.amount,
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1780897Z  	        convert_to(x.description,'UTF8'),x.description,x.description_hash,x.targets,x.native_values,x.calldatas,
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1781539Z  	        x.snapshot,x.deadline,x.created_event_id,x.canceled_event_id,x.executed_event_id
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1782428Z  	      FROM jsonb_to_recordset($3::jsonb) AS x(proposal_id numeric,request_id text,proposer text,recipient text,amount numeric,
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1783121Z  	        description text,description_hash text,targets text[],native_values numeric[],calldatas text[],
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1783794Z  	        snapshot numeric,deadline numeric,created_event_id bigint,canceled_event_id bigint,executed_event_id bigint)
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1784570Z  2026-12-13 03:39:10.031 UTC [180] ERROR:  redecode test only
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1785050Z  2026-12-13 03:39:10.031 UTC [180] CONTEXT:  PL/pgSQL function be04_test_fail_redecode() line 2 at RAISE
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1785758Z  2026-12-13 03:39:10.031 UTC [180] STATEMENT:  UPDATE raw_events SET event_name=$2, decoded_payload=$3::jsonb, decode_status=$4, decode_error_code=$5
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1786326Z  	          WHERE raw_event_id=$1
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1786655Z  2026-12-13 03:39:14.730 UTC [205] ERROR:  injected metadata failure
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1787132Z  2026-12-13 03:39:14.730 UTC [205] CONTEXT:  PL/pgSQL function be06_reject_metadata() line 3 at RAISE
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1787566Z  2026-12-13 03:39:14.730 UTC [205] STATEMENT:  
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1788121Z  	      INSERT INTO deployments (chain_id,deployment_name,deployment_block,abi_version,governance_config,confirmation_depth)
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1788706Z  	      VALUES ($1,$2,$3,$4,$5::jsonb,$6) RETURNING deployment_id::text
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1789109Z  2026-12-13 03:39:14.818 UTC [205] ERROR:  injected metadata failure
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1789577Z  2026-12-13 03:39:14.818 UTC [205] CONTEXT:  PL/pgSQL function be06_reject_metadata() line 3 at RAISE
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1790078Z  2026-12-13 03:39:14.818 UTC [205] STATEMENT:  INSERT INTO deployment_contracts
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1790582Z  	      (deployment_id,chain_id,contract_role,contract_address,deployment_block,abi_version)
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1791104Z  	      VALUES ($1,$2,$3,$4,$5,$6)
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1791423Z  2026-12-13 03:39:14.909 UTC [205] ERROR:  injected metadata failure
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1791889Z  2026-12-13 03:39:14.909 UTC [205] CONTEXT:  PL/pgSQL function be06_reject_metadata() line 3 at RAISE
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1792823Z  2026-12-13 03:39:14.909 UTC [205] STATEMENT:  INSERT INTO deployment_contracts
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1793332Z  	      (deployment_id,chain_id,contract_role,contract_address,deployment_block,abi_version)
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1793762Z  	      VALUES ($1,$2,$3,$4,$5,$6)
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1794088Z  2026-12-13 03:39:14.999 UTC [205] ERROR:  injected metadata failure
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1794565Z  2026-12-13 03:39:14.999 UTC [205] CONTEXT:  PL/pgSQL function be06_reject_metadata() line 3 at RAISE
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1795055Z  2026-12-13 03:39:14.999 UTC [205] STATEMENT:  INSERT INTO deployment_contracts
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1795547Z  	      (deployment_id,chain_id,contract_role,contract_address,deployment_block,abi_version)
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1795960Z  	      VALUES ($1,$2,$3,$4,$5,$6)
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1796280Z  2026-12-13 03:39:15.087 UTC [205] ERROR:  injected metadata failure
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1796738Z  2026-12-13 03:39:15.087 UTC [205] CONTEXT:  PL/pgSQL function be06_reject_metadata() line 3 at RAISE
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1797235Z  2026-12-13 03:39:15.087 UTC [205] STATEMENT:  INSERT INTO deployment_contracts
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1797718Z  	      (deployment_id,chain_id,contract_role,contract_address,deployment_block,abi_version)
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1798134Z  	      VALUES ($1,$2,$3,$4,$5,$6)
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1798434Z  2026-12-13 03:39:15.178 UTC [205] ERROR:  injected metadata failure
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1798888Z  2026-12-13 03:39:15.178 UTC [205] CONTEXT:  PL/pgSQL function be06_reject_metadata() line 3 at RAISE
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1799376Z  2026-12-13 03:39:15.178 UTC [205] STATEMENT:  INSERT INTO deployment_contracts
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1799865Z  	      (deployment_id,chain_id,contract_role,contract_address,deployment_block,abi_version)
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1800286Z  	      VALUES ($1,$2,$3,$4,$5,$6)
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1800585Z  2026-12-13 03:39:15.281 UTC [205] ERROR:  injected metadata failure
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1801038Z  2026-12-13 03:39:15.281 UTC [205] CONTEXT:  PL/pgSQL function be06_reject_metadata() line 3 at RAISE
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1801477Z  2026-12-13 03:39:15.281 UTC [205] STATEMENT:  COMMIT
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1801855Z  2026-12-13 03:39:15.281 UTC [205] WARNING:  there is no transaction in progress
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1802636Z  2026-12-13 03:39:15.928 UTC [217] ERROR:  duplicate key value violates unique constraint "deployments_chain_id_deployment_name_key"
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1803511Z  2026-12-13 03:39:15.928 UTC [217] DETAIL:  Key (chain_id, deployment_name)=(31337, be06-7e8c1b5928ea2a7317cb09c7) already exists.
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1804019Z  2026-12-13 03:39:15.928 UTC [217] STATEMENT:  
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1804557Z  	      INSERT INTO deployments (chain_id,deployment_name,deployment_block,abi_version,governance_config,confirmation_depth)
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1805143Z  	      VALUES ($1,$2,$3,$4,$5::jsonb,$6) RETURNING deployment_id::text
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1805559Z  2026-12-13 03:39:15.964 UTC [217] WARNING:  there is no transaction in progress
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1806050Z  2026-12-13 03:39:17.980 UTC [223] LOG:  unexpected EOF on client connection with an open transaction
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1806559Z  2026-12-13 03:39:18.804 UTC [221] WARNING:  there is no transaction in progress
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1807037Z  2026-12-13 03:39:28.189 UTC [242] LOG:  unexpected EOF on client connection with an open transaction
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1807546Z  The database cluster will be initialized with locale "en_US.utf8".
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1807958Z  The default database encoding has accordingly been set to "UTF8".
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1808363Z  The default text search configuration will be set to "english".
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1808680Z  
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1808873Z  Data page checksums are enabled.
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1809201Z  
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1809506Z  fixing permissions on existing directory /var/lib/postgresql/18/docker ... ok
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1809901Z  creating subdirectories ... ok
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1810213Z  selecting dynamic shared memory implementation ... posix
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1810561Z  selecting default "max_connections" ... 100
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1810865Z  selecting default "shared_buffers" ... 128MB
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1811156Z  selecting default time zone ... Etc/UTC
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1811455Z  creating configuration files ... ok
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1811731Z  running bootstrap script ... ok
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1812179Z  performing post-bootstrap initialization ... ok
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1812477Z  syncing data to disk ... ok
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1812714Z  
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1812883Z  
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1813115Z  Success. You can now start the database server using:
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1813422Z  
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1813688Z      pg_ctl -D /var/lib/postgresql/18/docker -l logfile start
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1814026Z  
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1814635Z  waiting for server to start....2026-12-13 03:38:09.176 UTC [53] LOG:  starting PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1815456Z  2026-12-13 03:38:09.177 UTC [53] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1815988Z  2026-12-13 03:38:09.180 UTC [59] LOG:  database system was shut down at 2026-12-13 03:38:09 UTC
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1816470Z  2026-12-13 03:38:09.182 UTC [53] LOG:  database system is ready to accept connections
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1816828Z   done
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1817015Z  server started
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1817210Z  
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1817517Z  /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1817890Z  
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1818223Z  waiting for server to shut down....2026-12-13 03:38:09.294 UTC [53] LOG:  received fast shutdown request
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1818719Z  2026-12-13 03:38:09.295 UTC [53] LOG:  aborting any active transactions
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1819259Z  2026-12-13 03:38:09.297 UTC [53] LOG:  background worker "logical replication launcher" (PID 62) exited with exit code 1
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1819768Z  2026-12-13 03:38:09.298 UTC [57] LOG:  shutting down
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1820136Z  2026-12-13 03:38:09.298 UTC [57] LOG:  checkpoint starting: shutdown immediate
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1821167Z  2026-12-13 03:38:09.300 UTC [57] LOG:  checkpoint complete: wrote 0 buffers (0.0%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.003 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=0/175F8E0, redo lsn=0/175F8E0
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1822577Z  2026-12-13 03:38:09.305 UTC [53] LOG:  database system is shut down
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1822890Z   done
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1823079Z  server stopped
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1823286Z  
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1823516Z  PostgreSQL init process complete; ready for start up.
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1823823Z  
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1829903Z Stop and remove container: 8e9e39b2e8b54076bbe745423f76a08f_postgres184_0c7131
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.1835724Z ##[command]/usr/bin/docker rm --force 72a0b9fe2579d6b80d0c5f7b1954f460b62c30beff9e76f72ee7c9234db05469
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.3080104Z 72a0b9fe2579d6b80d0c5f7b1954f460b62c30beff9e76f72ee7c9234db05469
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.3108423Z Remove container network: github_network_5e309d4b19c444fda72f45cc7a9ed448
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.3113126Z ##[command]/usr/bin/docker network rm github_network_5e309d4b19c444fda72f45cc7a9ed448
+BE07 recovery, RPC failures and native database regressions	Stop containers	2026-12-13T03:40:03.3942837Z github_network_5e309d4b19c444fda72f45cc7a9ed448
+BE07 recovery, RPC failures and native database regressions	Complete job	﻿2026-12-13T03:40:03.4027656Z Cleaning up orphan processes

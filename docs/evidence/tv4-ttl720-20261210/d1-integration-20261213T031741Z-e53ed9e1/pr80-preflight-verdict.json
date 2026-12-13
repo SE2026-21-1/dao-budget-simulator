@@ -1,0 +1,22 @@
+{
+  "acceptance": "PASS_REPOSITORY_ONLY",
+  "head": "aa0e3da0035493c3e0898bf06b186dc0ab607dbb",
+  "base": "485a097d3d46ee73e948e4dca12b8d349c56e4ea",
+  "tree": "9c41c906d3bf71ad46e1af2ae9317d6fa854d1ec",
+  "exactReviewIDs": [
+    6312125988,
+    6312768515
+  ],
+  "CI": [
+    48954527980,
+    48954527983,
+    48954527984
+  ],
+  "threadsResolved": 2,
+  "baseAncestorOfHeadExit": 0,
+  "frozenV7NotAncestorExit": 1,
+  "workflowSideEffects": "Normal isolated CI and tested-image/artifact publication on Dev; no direct server installation/deployment/operational calls or enabling stopped path; manual-only release verification not dispatched",
+  "classicProtection": "403 retained; branch protected=false, GraphQL rule null, current rules empty; no admin override",
+  "groupGate": "Satisfied by explicit user dung0611 confirmation of delegated D1 authority in current instruction; no invented third-party approval",
+  "timestamp": "2026-12-13T03:19:21.573633+00:00"
+}

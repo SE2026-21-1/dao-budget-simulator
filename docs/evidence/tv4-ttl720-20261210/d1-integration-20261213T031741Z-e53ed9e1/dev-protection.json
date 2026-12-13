@@ -1,0 +1,10 @@
+{
+  "startedAt": "2026-12-13T03:18:08.731907+00:00",
+  "completedAt": "2026-12-13T03:18:09.925110+00:00",
+  "elapsedSeconds": 1.193200984998839,
+  "endpoint": "repos/SE2026-21-1/dao-budget-simulator/branches/Dev/protection",
+  "method": "GET",
+  "exitCode": 1,
+  "stdout": "{\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/branches/branch-protection#get-branch-protection\",\"status\":\"404\"}",
+  "stderr": "gh: Not Found (HTTP 404)\n"
+}

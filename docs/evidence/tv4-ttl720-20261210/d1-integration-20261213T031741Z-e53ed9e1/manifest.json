@@ -1,0 +1,18 @@
+{
+  "runId": "d1-integration-20261213T031741Z-e53ed9e1",
+  "startedAt": "2026-12-13T03:17:41.719460+00:00",
+  "repository": "SE2026-21-1/dao-budget-simulator",
+  "initialDev": "485a097d3d46ee73e948e4dca12b8d349c56e4ea",
+  "expectedPR80Head": "aa0e3da0035493c3e0898bf06b186dc0ab607dbb",
+  "expectedTree": "9c41c906d3bf71ad46e1af2ae9317d6fa854d1ec",
+  "authorization": "User dung0611 explicitly confirms delegated group D1 authority; repository-only Ready/merge if exact gates met. No operational authority or V7 continuation.",
+  "retention": "Persistent public Git evidence; full selected API records including errors retained; no private/credential/wallet/frozen-worktree access",
+  "criteria": [
+    "Exact reviews and CI applicable",
+    "No unresolved blocker/conflict",
+    "No operational side effect from workflows",
+    "Expected-head merge; exact parents/tree and actual base-push CI",
+    "Downstream exact current-base approval and gates before each integration"
+  ],
+  "preserved": "D2/V7 STOPPED,F97OPEN,TIMING_NO_GO,RUNKNOWN,marginsUNQUALIFIED,continuityHOLD,prefixnull,TTL720inactive,releaseHOLD"
+}

@@ -1,0 +1,16 @@
+{
+  "result": "PASS_EVIDENCE_COMPLETENESS_NOT_DOWNSTREAM_APPROVAL",
+  "checkedAt": "2026-12-13T03:44:59.327895+00:00",
+  "jsonAndJsonl": "PASS",
+  "sourceParentAndTreeChecks": "PASS_PR80andPR85",
+  "actualDevPushCI": "2SUCCESS_checkout_proven_from_rawlogs",
+  "PR85latestCI": "4SUCCESS_latest_conclusions_attempt1failure_retained",
+  "failedJobRetryProvenance": "OnlyBE07newexecutedstart; skippeddependentreevaluated; originalsuccessfulstarttimesretained",
+  "independentNewPR85Approval": "NOT_RECEIVED",
+  "rawWorkflowLogs": "Public_GitHub_logs_retained_separately_by_run_and_attempt",
+  "expectedPrivateAccountResponse": "Excluded_from_public_artifacts_kept_local_not_deleted",
+  "sourceRuntimeWorkflowChanges": "NONE_other_than_authorized_repository_merge_and_one_currentbase_branch_update",
+  "originalCheckout": "Unchanged57e8cba_clean",
+  "frozenWorktree": "Not_accessed",
+  "publicationStatus": "Normalpush_and_remoteverification_to_follow_immutable_public_handoff"
+}

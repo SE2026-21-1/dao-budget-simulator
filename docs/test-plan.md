@@ -1,5 +1,25 @@
 # TV4 — Kế hoạch kiểm thử và ma trận nghiệm thu
 
+> **SC10 update13/12/2026 — architecture IMPLEMENTATION_PARTIAL, operational HOLD.**
+> [Canonical ADR/draft A/B/C r1](sc10-deployment-architecture.md): A Contract Release
+> Readiness, B actual Sepolia Deployment Verification, C End-to-End Acceptance.
+> D1 integration PR80/85/86/87 is complete at Dev c597d1e89; source integration
+> does not close actual deployment, application or release acceptance. Read-only
+> coordinator/export compatibility is separate from the proposed **NOT_EXECUTABLE**
+> transaction-scoped policy. F97 OPEN/V7 STOP, D4 UNKNOWN/HOLD/prefix=null,
+> TIMING_NO_GO, Q95 separate and TTL720 inactive remain.
+>
+> **QA08 criteria unchanged:** NFR02 100proposal/1000vote,10clients/60s,p95<1s;
+> NFR03 confirmed event→publication/API within30s under normal RPC; NFR06
+> 390px/1366px and keyboard. Preserve accepted source/scenario measurements;
+> no new p95/freshness/browser run is claimed. Distinguish source/CI, isolated
+> local/synthetic, actual deployment, same-H application, final human/group
+> release verdicts. Actual Sepolia manifest/K2/final roles/real-time
+> Executed+Defeated/rebuild/API/UI remain mandatory, never replaced by Anvil.
+>
+> The09/12 snapshot and historical inventories below retain their original
+> SHA/scope, not a fresh result or new operational checklist.
+
 > **Hiện hành 09/12/2026 — integration COMPLETE, whole QA/release PARTIAL.**
 > [PR78 đã merge](https://github.com/SE2026-21-1/dao-budget-simulator/pull/78) vào Dev
 > **`970ef0e845c711487c26a76ced88f8f3eaa8c52b`**, giữ PR69/70 và tree đã accepted.

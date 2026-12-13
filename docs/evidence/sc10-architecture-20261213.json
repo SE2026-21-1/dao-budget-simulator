@@ -1,0 +1,381 @@
+{
+  "format": "dao-budget-sc10-architecture-verification-v1",
+  "baseDev": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+  "deploymentSource": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "binding": "Base Dev plus uncommitted source hashes; not a claim of a clean final commit or Sepolia evidence.",
+  "runtime": {
+    "node": "v24.15.0",
+    "executable": "/home/ptdung/.nvm/versions/node/v24.15.0/bin/node",
+    "anvil": "anvil Version: 1.8.5\nCommit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f\nBuild Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)\nBuild Profile: dist"
+  },
+  "checks": [
+    {
+      "command": "node --test tests/sc10-deployment-coordinator.test.mjs",
+      "pass": 14,
+      "fail": 0
+    },
+    {
+      "command": "node --import tsx --test tests/sc10-manifest-export.test.mjs",
+      "pass": 9,
+      "fail": 0,
+      "scope": "Actual exporter bytes through unchanged BE06 consumer; synthetic RPC only"
+    },
+    {
+      "command": "node --test tests/sc10-case-bootstrap.test.mjs",
+      "pass": 30,
+      "fail": 0
+    },
+    {
+      "command": "node --test --test-concurrency=1 tests/sc10-funding-continuation.test.mjs tests/sc10-case-execution.test.mjs",
+      "pass": 63,
+      "fail": 0
+    },
+    {
+      "command": "node --test --test-concurrency=1 tests/sc10-funding-continuation-ledger.test.mjs tests/sc10-bootstrap-continuation-ledger.test.mjs",
+      "pass": 38,
+      "fail": 0
+    },
+    {
+      "command": "node --test tests/sc10-local-rehearsal.test.mjs",
+      "pass": 4,
+      "fail": 0,
+      "skip": 1,
+      "qualification": "Opt-in duplicate chain-only regression not run; full owned rehearsal below actually ran"
+    },
+    {
+      "command": "FOUNDRY_PROFILE=ci FOUNDRY_FUZZ_SEED=0x20261021 FOUNDRY_INVARIANT_RUNS=8 FOUNDRY_INVARIANT_DEPTH=16 forge test --threads 1 --match-path tests/{unit,integration,invariant,attacks}/*.t.sol",
+      "pass": 182,
+      "fail": 0,
+      "qualification": "Local invariants scaled8x16; not CI100x50"
+    },
+    {
+      "command": "npm run typecheck && npm run build",
+      "result": "PASS"
+    },
+    {
+      "command": "npm run test:be06",
+      "pass": 23,
+      "fail": 0
+    },
+    {
+      "command": "node --import tsx --test --test-concurrency=1 tests/indexer/be06-db.test.mjs tests/api/server.test.mjs",
+      "pass": 10,
+      "fail": 0,
+      "scope": "Fresh owned PostgreSQL18.4 cluster, three new databases, guarded env; stopped and removed"
+    },
+    {
+      "command": "frontend: npm run lint && npm run build",
+      "result": "PASS",
+      "qualification": "Existing wallet lint and chunk-size warnings retained"
+    },
+    {
+      "command": "frontend: vitest run --maxWorkers=1 src/components/ApiHealth.test.tsx src/components/SnapshotInfo.test.tsx src/data/api.test.ts src/chain/governanceActions.test.ts",
+      "pass": 40,
+      "fail": 0
+    },
+    {
+      "command": "node --check changed scripts; CLI --help; YAML parse/permissions/jobs; git diff --check",
+      "result": "PASS"
+    }
+  ],
+  "originalAttempts": [
+    "Initial combined architecture run reached its60s command deadline; a frozen synthetic receipt mutation was corrected in test only. Final coordinator14 and exporter9 passed separately.",
+    "Initial local run stopped honestly on uninitialized recursive submodules; initialized own worktree only.",
+    "Initial PG runtime lacked packaged symlinks after ignore-scripts install; ran package-specific hydration in owned temporary tools, reflected in CI.",
+    "Initial keyboard attempt reused connected-wallet form helper while deliberately disconnected. It could not reach disabled fields; runner now explicitly verifies native read-only navigation, not wallet-form acceptance.",
+    "An API test command lacked isolated DB environment; final fresh-cluster run passed10. A creation attempt used unavailable createdb binary; final setup used pg Client CREATE DATABASE.",
+    "One frontend build and one combined legacy command hit host command deadlines; final scoped frontend build/tests and individual legacy files passed. No timed-out group is counted as PASS."
+  ],
+  "ownedRehearsal": {
+    "classification": "OWNED_LOCAL_31337_ONLY_NOT_SC10_OR_TESTNET_ACCEPTANCE",
+    "status": "PARTIAL_NOT_ACCEPTANCE",
+    "liveTestnet": "LIVE_TESTNET_NOT_VERIFIED",
+    "source": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+    "chainId": "31337",
+    "finalBlock": {
+      "number": "31",
+      "hash": "0x8bac71808c3a9608052737ef3d3d91827210badf16b712de4610539ba72a6b21"
+    },
+    "steps": {
+      "sourcePin11155111": {
+        "status": "NOT_RUN",
+        "reason": "The existing local engine requires chain31337. An unforked11155111 genesis is not Sepolia; no source/network acceptance is inferred."
+      },
+      "sc10Plan": {
+        "status": "NOT_RUN",
+        "reason": "SC10 continuation requires independently reviewed case authority and Sepolia genesis. Existing local engine starts at empty genesis and prefunded unlocked accounts; six native sends cannot be prepended without changing its contract."
+      },
+      "sc10SixFunding": {
+        "status": "NOT_RUN",
+        "reason": "SC10 continuation requires independently reviewed case authority and Sepolia genesis. Existing local engine starts at empty genesis and prefunded unlocked accounts; six native sends cannot be prepended without changing its contract."
+      },
+      "sc10FundingEvidence": {
+        "status": "NOT_RUN",
+        "reason": "SC10 continuation requires independently reviewed case authority and Sepolia genesis. Existing local engine starts at empty genesis and prefunded unlocked accounts; six native sends cannot be prepended without changing its contract."
+      },
+      "syntheticAccounts": {
+        "status": "PASS"
+      },
+      "localBootstrap17": {
+        "status": "PASS"
+      },
+      "rolesBeforeAfterRenounce": {
+        "status": "PASS"
+      },
+      "delegation": {
+        "status": "PASS"
+      },
+      "treasurySeed": {
+        "status": "PASS"
+      },
+      "sc10ExportBundle": {
+        "status": "NOT_RUN",
+        "reason": "No same-deployment SC10 continuation proof/export exists on this owned31337 chain. Production Sepolia bundle intake is not weakened; only legacy-local BE06 intake may run."
+      },
+      "sc10Be06BundleIntake": {
+        "status": "NOT_RUN",
+        "reason": "No same-deployment SC10 continuation proof/export exists on this owned31337 chain. Production Sepolia bundle intake is not weakened; only legacy-local BE06 intake may run."
+      },
+      "TC01": {
+        "status": "PASS"
+      },
+      "TC02": {
+        "status": "PASS"
+      },
+      "postgres": {
+        "status": "PASS"
+      },
+      "localBe06Intake": {
+        "status": "PASS"
+      },
+      "indexer": {
+        "status": "PASS"
+      },
+      "api": {
+        "status": "PASS"
+      },
+      "apiRestart": {
+        "status": "PASS"
+      },
+      "workerRestart": {
+        "status": "PASS"
+      },
+      "frontend": {
+        "status": "PASS"
+      },
+      "frontendTransportFailure": {
+        "status": "PASS"
+      },
+      "sameHFreshDatabaseRebuild": {
+        "status": "PASS"
+      },
+      "rebuildRefusesNonemptyTarget": {
+        "status": "PASS"
+      },
+      "longRpcOutage": {
+        "status": "NOT_RUN",
+        "reason": "BE07/08 >30-second freshness/outage campaign is intentionally outside this bounded rehearsal; use the existing dedicated runner."
+      }
+    },
+    "contracts": {
+      "GOV": {
+        "address": "0x0116686E2291dbd5e317F47faDBFb43B599786Ef",
+        "deploymentBlock": "1"
+      },
+      "BUD": {
+        "address": "0x9bAaB117304f7D6517048e371025dB8f89a8DbE5",
+        "deploymentBlock": "2"
+      },
+      "Treasury": {
+        "address": "0x1Eb835EB7BEEEE9E6bbFe08F16a2d2eF668204bd",
+        "deploymentBlock": "3"
+      },
+      "Timelock": {
+        "address": "0x31A65C6d4EB07ad51E7afc890aC3b7bE84dF2Ead",
+        "deploymentBlock": "4"
+      },
+      "Governor": {
+        "address": "0x2706A171ECb68E0038378D40Dd1d136361d0cB7d",
+        "deploymentBlock": "5"
+      }
+    },
+    "bootstrapTransactionHashes": [
+      "0x7224e1d876a4d2ccfa279cab9d3fb00f44f1d08d7737e1513b44c7665cfc4f0b",
+      "0x873f246f1a1fcdda1ea64c772c439192281ecc8e8be1587a7efecc764d4f26d1",
+      "0x16a8c380a6385be255711a7b30f5ba6638dd2ff5e0bd34f7d04623f09421addd",
+      "0x1c424a0dcab83de0105b71bef2de57f6544b89addd36895b16afccc0a317f7ef",
+      "0x1468ae583959dc54e6888950c33d2954f4ea6e0673f18d7a5764d35ed93146b8",
+      "0x58dfc7505001314ea2ff3072404a2f26a21d372b8271b2d3f117faf52f8f2e61",
+      "0xbe3912f384e0fab3cb5ef32b19506b18fa3e6ba51216c024b8469f6ab610e3ca",
+      "0x448267a749130b37120bee3bb97826fecc9ca27558c0542f8890ea0e33f09dde",
+      "0x6dd7a7bd062d28d0c8fc2c7f82948e772bb01a2aa6e984d52996e04dcde6ed53",
+      "0xf96e9c3cb70d90bd1a465c41ff3f3dcc3d54ad19971e0611e91488e9521bba2e",
+      "0xb72874daa03863a7f3fbe65081f638831c83c3d4d62b57ec1ebb825fa804985a",
+      "0x36c1ec83a9a185bcb53a24d3ac7d85928aede8a76c921a39b463eb4dc074b826",
+      "0xf9c5663a83dd102f3e87480127cf1f410df1cd8b28d3b48e1dfb859f2914b2ab",
+      "0xf6fba53a9111a7fa653136c6c02974f12094af7cf16ce2297e61be29f8efc4f8",
+      "0xfd514f2c34180cb4b4582cffb3d1553a91293be576629218a67843a63c4f53eb",
+      "0x1a0563625cb287bcd2ce90c80f0ac5540134ca9ec8b1b3c16bc82724677a0cb3",
+      "0x9f65066a354e82d5b88d1e16790f598c6a441f3a0a089ca2b2db7fcbd6cab833"
+    ],
+    "demoTransactions": [
+      {
+        "label": "TC01 propose",
+        "transactionHash": "0x1557f441f96baffbc28995969f386795321328fe94d2b96baa4f5cbb87739459",
+        "status": "0x1"
+      },
+      {
+        "label": "TC01 A For400",
+        "transactionHash": "0xa1879641009ba5566cae182bc11419929b7260192d781af252c97b0dcbb4cd4f",
+        "status": "0x1"
+      },
+      {
+        "label": "TC01 B For300",
+        "transactionHash": "0xf0b7615403fca382c45762b80e38b83009a5e0ebd46185b037de3600b0e4fcd4",
+        "status": "0x1"
+      },
+      {
+        "label": "TC01 queue",
+        "transactionHash": "0x2daf0eebf3b9c0909499dc46aaff99f8bfaa6e30e708afeac9fe88d06d171d11",
+        "status": "0x1"
+      },
+      {
+        "label": "TC01 execute1000",
+        "transactionHash": "0x009b73f069f9404b69740999247c2e97fe00bed45da01884977da25f7e80c57e",
+        "status": "0x1"
+      },
+      {
+        "label": "TC02 propose",
+        "transactionHash": "0xe81cf1104c7165486c1aa9180f3678c46244cc9fcc2e76949293dafdda7929e2",
+        "status": "0x1"
+      },
+      {
+        "label": "TC02 D For100",
+        "transactionHash": "0x1ab3a6121ec00db407dce1bc357103261106879cc67fe1783c1962054031f526",
+        "status": "0x1"
+      }
+    ],
+    "TC01": {
+      "requestId": "0x9f6e98de5ac29b031d06b500800246e42e848b48593270f8de06eca8c68d8bcc",
+      "description": "{\"version\":1,\"title\":\"SC10 local TC01\",\"body\":\"Disposable local rehearsal, not testnet acceptance.\"}",
+      "targets": [
+        "0x1Eb835EB7BEEEE9E6bbFe08F16a2d2eF668204bd"
+      ],
+      "values": [
+        "0"
+      ],
+      "calldatas": [
+        "0x6664ac919f6e98de5ac29b031d06b500800246e42e848b48593270f8de06eca8c68d8bcc00000000000000000000000014dc79964da2c08b23698b3d3cc7ca32193d995500000000000000000000000000000000000000000000003635c9adc5dea00000"
+      ],
+      "descriptionHash": "0x8cfe063ab9bb4f35b7131e3127c401f762a68d42a55062a6178806acb694f5f9",
+      "proposalId": "36621726783927618908202263072259426330665438167047300281181736802418168332976",
+      "snapshot": "1800000068",
+      "deadline": "1800000368",
+      "eta": "1800000489",
+      "operationId": "0x6b9f52d0d156fca9737ee69e550a2293bbd4270236d04463cb7e5ff7e9dbf56c",
+      "forVotes": "700000000000000000000",
+      "quorum": "200000000000000000000",
+      "treasury": "9000000000000000000000",
+      "recipient": "1000000000000000000000",
+      "executeHash": "0x009b73f069f9404b69740999247c2e97fe00bed45da01884977da25f7e80c57e",
+      "eventAccounting": "One Transfer and one BudgetDisbursed describe the same1000BUD payment; never summed twice"
+    },
+    "TC02": {
+      "requestId": "0xd26381699441d42442d9b663ba74d1962d19de5578e38a66af5b58f7833f01b1",
+      "description": "{\"version\":1,\"title\":\"SC10 local TC02\",\"body\":\"Disposable local rehearsal, not testnet acceptance.\"}",
+      "targets": [
+        "0x1Eb835EB7BEEEE9E6bbFe08F16a2d2eF668204bd"
+      ],
+      "values": [
+        "0"
+      ],
+      "calldatas": [
+        "0x6664ac91d26381699441d42442d9b663ba74d1962d19de5578e38a66af5b58f7833f01b100000000000000000000000014dc79964da2c08b23698b3d3cc7ca32193d995500000000000000000000000000000000000000000000003635c9adc5dea00000"
+      ],
+      "descriptionHash": "0xb6b297457a357f4299d4acdb4fe1b3f929a393b312a4a8eba15d445bc4222c8e",
+      "proposalId": "42938894648270316893304448935474910774942750310584369599975319131080230924031",
+      "forVotes": "100000000000000000000",
+      "quorum": "200000000000000000000",
+      "state": "Defeated",
+      "queue": "READ_ONLY_CALL_REVERTED_NO_TRANSACTION",
+      "execute": "READ_ONLY_CALL_REVERTED_NO_TRANSACTION",
+      "paid": false
+    },
+    "sameHComparison": "equal",
+    "responsive": [
+      {
+        "width": 390,
+        "scrollWidth": 390
+      },
+      {
+        "width": 1366,
+        "scrollWidth": 1366
+      }
+    ],
+    "keyboard": [
+      {
+        "width": 390,
+        "status": "PASS",
+        "skip": {
+          "href": "#main-content",
+          "visible": true,
+          "outline": "solid",
+          "outlineWidth": "2px"
+        },
+        "scope": "READ_ONLY_NATIVE_NAVIGATION_NOT_CONNECTED_PROPOSAL_FORM",
+        "keys": [
+          "Tab",
+          "Enter",
+          "Shift+Tab"
+        ]
+      },
+      {
+        "width": 1366,
+        "status": "PASS",
+        "skip": {
+          "href": "#main-content",
+          "visible": true,
+          "outline": "solid",
+          "outlineWidth": "2px"
+        },
+        "scope": "READ_ONLY_NATIVE_NAVIGATION_NOT_CONNECTED_PROPOSAL_FORM",
+        "keys": [
+          "Tab",
+          "Enter",
+          "Shift+Tab"
+        ]
+      }
+    ],
+    "cleanup": {
+      "status": "PASS",
+      "scope": "Only children and directories acquired by this invocation"
+    },
+    "reportSha256": "a2620f56379fcaeac4bf31badcc977ffc67b0d46e2e5e2ce1b64e2bff166962b",
+    "sourceHashes": {
+      "scripts/sc10_local_rehearsal.mjs": "ec90b5969314e0dd9e1b9a5297fb038d50260369631a4f00605ad27d053aeed7",
+      "scripts/governance_local.mjs": "1347135bf5ec891a8b8685b6f1b67f5be526683e7d8e05c15d0ffeb556e9b87c",
+      "scripts/smoke_lifecycle.mjs": "1de44fa74be2cfed90ce0efebeca93d59fcc9d0a05eed1829155fd14b6544576",
+      "scripts/receipt.mjs": "7ab45e22efc30b5102f69bbf63f60edc931647eb210d0200258967707147c246",
+      "scripts/qa07_snapshot.mjs": "319d46807661d098a5b578b9a7de2e685116cc329d2880ed023fc7d8991446b9",
+      "indexer/be06/manifest.ts": "e79a58b3dbd3812ad659ce01c439f916a841e00ac8284f46dd1c0d60884ef219",
+      "indexer/be06/rebuild.ts": "3a1b616d057d93e8c4bbfd810d42a62d93265cdc5783e431b923184742b0097b",
+      "indexer/be06/compare.ts": "0a58da3c272849a4891f4693fafb2cbce0a919e592896191b1dab7c6e593cf9b",
+      "indexer/worker.ts": "a2206ff5c25fa351c7c5f32ea4c32bc1b7e0252eb6af54fe54d49945b612ee6e",
+      "indexer/api/server.ts": "927c18c669864ef4fb6a836078ae59c80f17b7c0edfe1741b459a08e5e0263b2",
+      "package-lock.json": "d94981e7893c37325fc636eef749fad984bf163f24d38b6c776644af4af90c68",
+      "frontend/package-lock.json": "5c3734850556638b865915bc26a6992a4107e07ee52475f192650675028c0ebe"
+    }
+  },
+  "retainedGates": [
+    "IMPLEMENTATION_BLOCKER: transaction-scoped executor NOT_EXECUTABLE; F97/V7 remains STOPPED",
+    "REVIEW_PENDING: exact combined delta, requirements/policy adoption TV1/TV2/TV3/group",
+    "HISTORICAL_CONTINUITY_HOLD: D4 UNKNOWN/HOLD/prefix=null",
+    "OPERATIONAL_AUTHORIZATION_REQUIRED: no real wallets or live authority in this task",
+    "LIVE_TESTNET_NOT_VERIFIED: no actual Sepolia deployment, funding, demo, manifest or release claim"
+  ],
+  "limits": [
+    "Full6→17→export→BE06→app same deployment not run; six-operation funding is separately synthetic.",
+    "No fresh QA08 throughput/freshness campaign, MetaMask extension or connected-wallet form acceptance.",
+    "No test/benchmark rerun or source inspection of frozen V7 worktree."
+  ]
+}

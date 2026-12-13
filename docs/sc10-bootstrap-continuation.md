@@ -1,5 +1,15 @@
 # SC10 bounded bootstrap continuation — review candidate
 
+**13/12/2026 disposition:** PR86/87 reviewed integration is now in Dev c597d1e89;
+base/Draft decisions below remain historical. [Canonical architecture draft](sc10-deployment-architecture.md)
+keeps all17 original rows, pre/post-renounce/source-role audits, BUD seed,
+delegation and funding-proof boundaries. Read-only planning/export integration
+does not supply a one-row executor, new bootstrap authority or automatic next
+segment. **PROPOSED / NOT_EXECUTABLE**, F97 OPEN/V7 STOP, D4 UNKNOWN/HOLD/prefix=null,
+TIMING_NO_GO and separate Q95 intended-path compatibility remain. PR95/97 candidate
+TTL720 is not activated/imported as Dev policy; no source repin, legacy raw-byte
+migration, actual bootstrap/deployment acceptance or new timing result.
+
 **Current PR88 policy delta:** owner-selected target TTL480 is implemented through profile-v2/bootstrap-authority-v2 (whole-stage case-authority-v2). Legacy TTL300 formats and historical timing analysis below remain unchanged. No accepted profile/helper/campaign or funding prerequisite is migrated;5/5/5/2 remains separately unproven. See [authority policy](sc10-authority-policy.md) and [TTL480 evidence](evidence/pr88-ttl480/README.md). TIMING_NO_GO remains.
 
 Base PR85 HEAD `70e61db62ea616657dda5e55dddbabe5f9757ace`; deployment source remains `e17ef61a8a51518005c38b0808cdc06fe7a68bbf`. This follow-up is development/synthetic-test authority only. Owner has not selected a real execution schedule or granted signing/funding/bootstrap authority. TV1 review6203761035 was COMMENTED/CONDITIONAL for the unchanged review-only boundary, not operational approval; do not request review again for that unchanged scope. TV2 planning7432416538 remains conditional, not new-case accounting/execution acceptance.

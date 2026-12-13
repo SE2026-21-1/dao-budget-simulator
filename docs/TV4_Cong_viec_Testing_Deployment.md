@@ -141,6 +141,16 @@ Tuần 6–7 \| Đối chiếu NFR02–NFR06, NFR08
 
 **Phối hợp:** TV1 review contract/role; TV2/TV3 cập nhật cấu hình, chạy tích hợp.
 
+**SC10 draft revision r1 —13/12/2026:** xem [canonical architecture](sc10-deployment-architecture.md).
+QA08 giữ riêng năm cấp nghiệm thu: source/CI, local/synthetic, actual deployment,
+application same-H và final human/group release. NFR02 vẫn100proposal/1000vote,
+10clients/60s,p95<1s; NFR03 confirmed event→publication/API30s khi RPC bình thường;
+NFR06 vẫn390px/1366px+bàn phím. Không dùng read-only coordinator/exporter,
+greenCI hoặc Anvil để đóng actual Sepolia. A Contract Release Readiness,
+B Sepolia Deployment Verification và C End-to-End Acceptance là ba draft scope
+khác nhau; transaction-scoped policy chỉ PROPOSED/NOT_EXECUTABLE. F97 OPEN/V7 STOP,
+D4 HOLD và TIMING_NO_GO không được đổi bởi cập nhật phân công này.
+
 ### QA09 Tổng hợp GitHub evidence và tài liệu
 
 Tuần 7–8 \| Đối chiếu NFR05, NFR07; yêu cầu bài nộp

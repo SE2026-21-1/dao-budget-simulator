@@ -173,6 +173,13 @@ Tuần 7–8 \| Đối chiếu NFR05, NFR07–08
 
 **Hoàn thành khi:** Không còn lỗi chi trái quyền/chi lặp; testnet demo dùng đúng contract đã test.
 
+**Bản dự thảo r1 —13/12/2026, PROPOSED:** giữ điều kiện gốc; tách
+[SC10-A/B/C](../sc10-deployment-architecture.md#4-sc10-abc--draft-revision-r1)
+thành Contract Release Readiness, Sepolia Deployment Verification và End-to-End
+Acceptance. Source/test/ABI sẵn sàng không chứng minh đã deploy hoặc hoàn tất demo.
+Mỗi gate cần bằng chứng đúng source/môi trường và scoped independent review;
+không chuyển approval lịch sử sang helper/policy/application mới.
+
 **Phối hợp:** TV4 tổng hợp bản nộp; TV2/TV3 cập nhật địa chỉ theo manifest.
 
 # 5 Tiến độ phối hợp và nghiệm thu

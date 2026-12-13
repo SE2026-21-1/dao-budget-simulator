@@ -7,8 +7,14 @@ Không cấu hình API thì UI dùng fixture read-only; lỗi live API không fa
 TV4 đã chạy [browser governance cùng proposal bằng adapter Anvil](docs/qa07-e2e.md),
 không phải MetaMask Extension. [Nghiệm thu theo SHA và giới hạn](docs/evidence/tv4-20261123-acceptance.md)
 tách backend, evidence máy nhận lịch sử, E2E adapter, testnet và release.
-[Sepolia preparation](docs/sepolia-deployment.md) chỉ probe read-only khi chưa đủ
-owner/signers/gas/broadcast authorization. Chưa promote `Dev`→`main` hoặc chốt release.
+[Sepolia preparation](docs/sepolia-deployment.md) không cấp quyền ví/ký/gửi.
+[SC10 architecture / draft r1](docs/sc10-deployment-architecture.md) tách Contract
+Release Readiness (A), actual Sepolia Verification (B), End-to-End Acceptance (C)
+và QA08. Read-only plan/coordinator và exporter/BE06 không là executor mới:
+transaction-scoped policy **PROPOSED / NOT_EXECUTABLE**, group review chưa approved.
+D1 đã tích hợp tại Dev `c597d1e89a7e965a2145a4616d80ea722df82d3c`; F97 OPEN,
+D4 UNKNOWN/HOLD/prefix=null, TIMING_NO_GO và TTL720 inactive giữ nguyên.
+Chưa promote `Dev`→`main`, actual Sepolia PASS hoặc chốt release.
 
 ## Trạng thái các task TV1
 
@@ -367,6 +373,7 @@ Xem [hướng dẫn frontend](frontend/README.md) và [checklist TV4](docs/tv4-c
 - [Fixture tổng hợp SC01](fixtures/sc01/disbursement-v1.json)
 - [Phân công TV4](docs/TV4_Cong_viec_Testing_Deployment.md)
 - [Test matrix và trạng thái nghiệm thu](docs/test-plan.md)
+- [SC10 architecture — draft A/B/C, dependency matrix và runbook](docs/sc10-deployment-architecture.md)
 - [Review token SC02 và smoke local](docs/sc02-review.md)
 - [Review SC03 độc lập, invariant và receipt smoke](docs/sc03-review.md)
 - [Tổng kết công việc TV4 và tác dụng](docs/tv4-work-summary.md)

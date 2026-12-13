@@ -2,6 +2,15 @@
 
 Phiên bản 1.0 • Ngày 11 tháng 10 năm 2026
 
+**Lịch sử bản dự thảo:** 1.0 giữ nguyên đặc tả gốc. Bổ sung r1 ngày
+13/12/2026 **PROPOSED / GROUP_REVIEW_REQUIRED**, không tự sửa nghiệm thu đã duyệt:
+[SC10-A/B/C và QA08](../sc10-deployment-architecture.md#4-sc10-abc--draft-revision-r1).
+r1 tách contract release readiness, deployment Sepolia thực và nghiệm thu ứng dụng;
+không thay FR01–FR16, BR01–BR07, NFR01–NFR08, TC01–TC14 hoặc INV01–INV04.
+Sản phẩm phải triển khai đúng, kiểm chứng được, dừng an toàn và phản ánh trung thực
+incomplete/unverified/HOLD; không cam kết blockchain hoàn thành chiến dịch trong
+một thời hạn cố định. Policy một-giao-dịch/mỗi-grant chưa được duyệt hoặc triển khai.
+
 Tài liệu xác định sản phẩm cần xây dựng, quy tắc nghiệp vụ, tiêu chí nghiệm thu và trách nhiệm của bốn thành viên. Hệ thống mô phỏng việc sử dụng ngân sách của một DAO trên mạng thử nghiệm và cho phép kiểm chứng toàn bộ quá trình từ đề xuất đến giải ngân.
 
 # 1 Mục tiêu và phạm vi

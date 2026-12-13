@@ -1,5 +1,30 @@
 # Sepolia — chuẩn bị chung và điều kiện triển khai
 
+## Hiện hành 13/12/2026 — architecture draft, không execution authority
+
+[Canonical SC10 ADR/draft r1](sc10-deployment-architecture.md) cập nhật A Contract
+Release Readiness / B actual Sepolia Deployment Verification / C End-to-End
+Acceptance, năm identity và runbook. PR80/85/86/87 đã MERGED vào Dev
+`c597d1e89a7e965a2145a4616d80ea722df82d3c`; các trạng thái Draft/phụ thuộc cũ
+bên dưới là lịch sử. Deployment source vẫn e17ef61, chain11155111/K2 và
+60/300/120s/final roles không đổi. Không dùng helper/app/docs SHA thay deployment pin.
+
+Thay đổi architecture chỉ public read-only plan/preflight/coordinator và reviewed
+exporter/BE06 compatibility. One-transaction policy **PROPOSED / NOT_EXECUTABLE**;
+chưa có executor/authority format mới, signing/send path hay activation.
+**F97 OPEN/ACTIVATION_BLOCKER, D2/V7 OPERATOR STOP, TIMING_NO_GO,
+D4 UNKNOWN/HOLD/prefix=null, recoverability UNCONFIRMED, TTL720 inactive** giữ nguyên.
+PR95 candidate720 và PR97 compatibility không nằm trong base Dev; PR99 documentation
+approval không là group-policy acceptance hoặc continuity clearance.
+
+Các checklist public map/custody/allocation/incoming/KDF ở section có ngày cũ
+giữ đúng observation; không yêu cầu lặp lại scope đã accepted. Thiếu hiện hành là
+permitted final-path correctness/compatibility, admissible continuity, timing/outcome/
+risk adoption, exact installation và separate fresh operational grants, rồi actual
+manifest/roles/real-time Executed+Defeated/same-H application acceptance.
+Hướng dẫn transaction lịch sử dưới đây **không được chạy** từ preparation/ADR này.
+Không có new RPC/wallet/signing/broadcast hoặc testnet result trong cập nhật tài liệu.
+
 ## SC10 native funding — historical PR80 technical baseline
 
 This section records the implementation reviewed at PR80 `732d335f`, not

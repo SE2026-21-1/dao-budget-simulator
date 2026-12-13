@@ -559,14 +559,17 @@ TV2 review event, format description, cách nối ID và fixture; TV3 review enc
 hàm đọc, lỗi và decimals; TV4 review toolchain, constructor/role và trình tự deploy.
 Đối chiếu indexer tại cùng block H, API có asOfBlock. Không commit secret/private key.
 
-## Checklist SC01 lịch sử — không phải trạng thái nghiệm thu hiện tại
+## Checklist SC01 — COMPLETED ngày 05/12/2026
 
 - [x] Có cấu hình nguồn/test/compiler, dependency khóa revision và hướng dẫn build.
 - [x] Có interface Treasury, ABI nháp, bảng hàm/event/error/role và fixture tổng hợp.
-- [ ] TV4 xác nhận toolchain/EVM; TV2/TV3 xác nhận description v1, requestId, hàm đọc và lỗi đề xuất.
-- [ ] Nhóm review PR và xác nhận fixture đủ cho các consumer.
-- [ ] Bằng chứng từ clone sạch được ghi trong PR/CI khi bàn giao.
+- [x] TV4 xác nhận toolchain/build settings tại exact merge PR3; compile osaka không thay runtime/testnet acceptance.
+- [x] Consumer đủ mẫu; scoped SC06 ABI/config/encoding và handoff đã accepted, #43 closed.
+- [x] Exact committed remote clean-clone compile được tại `1d290414cbdba45af8fb9e24d5841e2ef6864ee4`, exit 0.
 
-Các checkbox trên giữ nguyên hồ sơ bàn giao SC01 ban đầu, không mở lại review đã
-accepted. Trạng thái tích hợp hiện tại dùng source/evidence SC09 và các issue sign-off;
-tài liệu/giao diện hoàn chỉnh không tự thay peer acceptance hoặc testnet acceptance.
+**SC01 COMPLETED:** [TV1 final confirmation](https://github.com/SE2026-21-1/dao-budget-simulator/pull/3#issuecomment-7430660011)
+sau [TV4 scoped ACCEPTED](https://github.com/SE2026-21-1/dao-budget-simulator/pull/3#issuecomment-7430463352).
+Xem [ma trận/source/evidence/limitations](sc01-validation.md).
+Same-machine remote clone dùng tool/compiler cache không thay cold-toolchain install,
+full release Q-CLONE máy khác hoặc Sepolia runtime acceptance.
+TV1 hoàn thành SC01–SC09, 9/10 (90%); SC10 PENDING/BLOCKED, chờ Sepolia.

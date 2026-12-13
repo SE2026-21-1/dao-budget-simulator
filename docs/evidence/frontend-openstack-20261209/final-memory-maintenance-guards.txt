@@ -1,0 +1,19 @@
+Deployment/update lock is busy; retry after maintenance completes.
+MAINTENANCE_SHARED_LOCK_REJECTED_PASS
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+enabled
+enabled
+6efdecdbfed325b0718e0b1d51798dd8df91a106c7da064efc1a982406a4822b  /opt/dao-frontend-cd/agent.py
+               total        used        free      shared  buff/cache   available
+Mem:             454         151          58           4         244         277
+Swap:            511           0         511
+NAME      TYPE SIZE USED PRIO
+/swapfile file 512M   0B   -2
+Filesystem      1B-blocks       Used  Available Use% Mounted on
+/dev/vda1      5011288064 3095859200 1898651648  62% /
+some avg10=0.18 avg60=0.03 avg300=0.00 total=465573
+full avg10=0.18 avg60=0.03 avg300=0.00 total=374300
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+0 loaded units listed.
+FINAL_RESOURCE_GUARDS_PASS

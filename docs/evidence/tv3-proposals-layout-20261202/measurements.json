@@ -1,0 +1,791 @@
+{
+  "captures": [
+    {
+      "name": "overview",
+      "width": 1366,
+      "height": 768,
+      "client": 1351,
+      "scroll": 1351,
+      "sidebar": 1,
+      "wide": false,
+      "snapshotGroups": 4,
+      "snapshotColumns": "none",
+      "labelGaps": [
+        -17,
+        -17,
+        -17,
+        -17
+      ],
+      "wrapper": null,
+      "table": null,
+      "headers": null,
+      "statusVisible": null,
+      "interLoaded": true,
+      "font": "Inter, \"Segoe UI\", Arial, sans-serif"
+    },
+    {
+      "name": "proposals",
+      "width": 1366,
+      "height": 768,
+      "client": 1351,
+      "scroll": 1351,
+      "sidebar": 0,
+      "wide": true,
+      "snapshotGroups": 4,
+      "snapshotColumns": "295.25px 295.25px 295.25px 295.25px",
+      "labelGaps": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "wrapper": {
+        "client": 1293,
+        "scroll": 1293
+      },
+      "table": {
+        "client": 1293,
+        "scroll": 1293
+      },
+      "headers": [
+        "Đề xuất",
+        "Người tạo",
+        "Người nhận",
+        "Số tiền",
+        "Hạn bỏ phiếu",
+        "Trạng thái"
+      ],
+      "statusVisible": true,
+      "interLoaded": true,
+      "font": "Inter, \"Segoe UI\", Arial, sans-serif"
+    },
+    {
+      "name": "detail",
+      "width": 1366,
+      "height": 768,
+      "client": 1351,
+      "scroll": 1351,
+      "sidebar": 0,
+      "wide": true,
+      "snapshotGroups": 4,
+      "snapshotColumns": "295.25px 295.25px 295.25px 295.25px",
+      "labelGaps": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "wrapper": null,
+      "table": null,
+      "headers": null,
+      "statusVisible": null,
+      "interLoaded": true,
+      "font": "Inter, \"Segoe UI\", Arial, sans-serif"
+    },
+    {
+      "name": "overview",
+      "width": 1440,
+      "height": 900,
+      "client": 1425,
+      "scroll": 1425,
+      "sidebar": 1,
+      "wide": false,
+      "snapshotGroups": 4,
+      "snapshotColumns": "none",
+      "labelGaps": [
+        -17,
+        -17,
+        -17,
+        -17
+      ],
+      "wrapper": null,
+      "table": null,
+      "headers": null,
+      "statusVisible": null,
+      "interLoaded": true,
+      "font": "Inter, \"Segoe UI\", Arial, sans-serif"
+    },
+    {
+      "name": "proposals",
+      "width": 1440,
+      "height": 900,
+      "client": 1425,
+      "scroll": 1425,
+      "sidebar": 0,
+      "wide": true,
+      "snapshotGroups": 4,
+      "snapshotColumns": "307.75px 307.75px 307.75px 307.75px",
+      "labelGaps": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "wrapper": {
+        "client": 1343,
+        "scroll": 1343
+      },
+      "table": {
+        "client": 1343,
+        "scroll": 1343
+      },
+      "headers": [
+        "Đề xuất",
+        "Người tạo",
+        "Người nhận",
+        "Số tiền",
+        "Hạn bỏ phiếu",
+        "Trạng thái"
+      ],
+      "statusVisible": true,
+      "interLoaded": true,
+      "font": "Inter, \"Segoe UI\", Arial, sans-serif"
+    },
+    {
+      "name": "detail",
+      "width": 1440,
+      "height": 900,
+      "client": 1425,
+      "scroll": 1425,
+      "sidebar": 0,
+      "wide": true,
+      "snapshotGroups": 4,
+      "snapshotColumns": "307.75px 307.75px 307.75px 307.75px",
+      "labelGaps": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "wrapper": null,
+      "table": null,
+      "headers": null,
+      "statusVisible": null,
+      "interLoaded": true,
+      "font": "Inter, \"Segoe UI\", Arial, sans-serif"
+    },
+    {
+      "name": "overview",
+      "width": 1650,
+      "height": 928,
+      "client": 1635,
+      "scroll": 1635,
+      "sidebar": 1,
+      "wide": false,
+      "snapshotGroups": 4,
+      "snapshotColumns": "none",
+      "labelGaps": [
+        -17,
+        -17,
+        -17,
+        -17
+      ],
+      "wrapper": null,
+      "table": null,
+      "headers": null,
+      "statusVisible": null,
+      "interLoaded": true,
+      "font": "Inter, \"Segoe UI\", Arial, sans-serif"
+    },
+    {
+      "name": "proposals",
+      "width": 1650,
+      "height": 928,
+      "client": 1635,
+      "scroll": 1635,
+      "sidebar": 0,
+      "wide": true,
+      "snapshotGroups": 4,
+      "snapshotColumns": "354px 354px 354px 354px",
+      "labelGaps": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "wrapper": {
+        "client": 1528,
+        "scroll": 1528
+      },
+      "table": {
+        "client": 1528,
+        "scroll": 1528
+      },
+      "headers": [
+        "Đề xuất",
+        "Người tạo",
+        "Người nhận",
+        "Số tiền",
+        "Hạn bỏ phiếu",
+        "Trạng thái"
+      ],
+      "statusVisible": true,
+      "interLoaded": true,
+      "font": "Inter, \"Segoe UI\", Arial, sans-serif"
+    },
+    {
+      "name": "detail",
+      "width": 1650,
+      "height": 928,
+      "client": 1635,
+      "scroll": 1635,
+      "sidebar": 0,
+      "wide": true,
+      "snapshotGroups": 4,
+      "snapshotColumns": "354px 354px 354px 354px",
+      "labelGaps": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "wrapper": null,
+      "table": null,
+      "headers": null,
+      "statusVisible": null,
+      "interLoaded": true,
+      "font": "Inter, \"Segoe UI\", Arial, sans-serif"
+    },
+    {
+      "name": "overview",
+      "width": 1920,
+      "height": 1080,
+      "client": 1905,
+      "scroll": 1905,
+      "sidebar": 1,
+      "wide": false,
+      "snapshotGroups": 4,
+      "snapshotColumns": "none",
+      "labelGaps": [
+        -17,
+        -17,
+        -17,
+        -17
+      ],
+      "wrapper": null,
+      "table": null,
+      "headers": null,
+      "statusVisible": null,
+      "interLoaded": true,
+      "font": "Inter, \"Segoe UI\", Arial, sans-serif"
+    },
+    {
+      "name": "proposals",
+      "width": 1920,
+      "height": 1080,
+      "client": 1905,
+      "scroll": 1905,
+      "sidebar": 0,
+      "wide": true,
+      "snapshotGroups": 4,
+      "snapshotColumns": "354px 354px 354px 354px",
+      "labelGaps": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "wrapper": {
+        "client": 1528,
+        "scroll": 1528
+      },
+      "table": {
+        "client": 1528,
+        "scroll": 1528
+      },
+      "headers": [
+        "Đề xuất",
+        "Người tạo",
+        "Người nhận",
+        "Số tiền",
+        "Hạn bỏ phiếu",
+        "Trạng thái"
+      ],
+      "statusVisible": true,
+      "interLoaded": true,
+      "font": "Inter, \"Segoe UI\", Arial, sans-serif"
+    },
+    {
+      "name": "detail",
+      "width": 1920,
+      "height": 1080,
+      "client": 1905,
+      "scroll": 1905,
+      "sidebar": 0,
+      "wide": true,
+      "snapshotGroups": 4,
+      "snapshotColumns": "354px 354px 354px 354px",
+      "labelGaps": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "wrapper": null,
+      "table": null,
+      "headers": null,
+      "statusVisible": null,
+      "interLoaded": true,
+      "font": "Inter, \"Segoe UI\", Arial, sans-serif"
+    },
+    {
+      "name": "overview",
+      "width": 1024,
+      "height": 768,
+      "client": 1009,
+      "scroll": 1009,
+      "sidebar": 1,
+      "wide": false,
+      "snapshotGroups": 4,
+      "snapshotColumns": "none",
+      "labelGaps": [
+        -17,
+        -17,
+        -17,
+        -17
+      ],
+      "wrapper": null,
+      "table": null,
+      "headers": null,
+      "statusVisible": null,
+      "interLoaded": true,
+      "font": "Inter, \"Segoe UI\", Arial, sans-serif"
+    },
+    {
+      "name": "proposals",
+      "width": 1024,
+      "height": 768,
+      "client": 1009,
+      "scroll": 1009,
+      "sidebar": 0,
+      "wide": true,
+      "snapshotGroups": 4,
+      "snapshotColumns": "209.75px 209.75px 209.75px 209.75px",
+      "labelGaps": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "wrapper": {
+        "client": 951,
+        "scroll": 951
+      },
+      "table": {
+        "client": 951,
+        "scroll": 951
+      },
+      "headers": [
+        "Đề xuất",
+        "Người tạo",
+        "Người nhận",
+        "Số tiền",
+        "Hạn bỏ phiếu",
+        "Trạng thái"
+      ],
+      "statusVisible": true,
+      "interLoaded": true,
+      "font": "Inter, \"Segoe UI\", Arial, sans-serif"
+    },
+    {
+      "name": "detail",
+      "width": 1024,
+      "height": 768,
+      "client": 1009,
+      "scroll": 1009,
+      "sidebar": 0,
+      "wide": true,
+      "snapshotGroups": 4,
+      "snapshotColumns": "209.75px 209.75px 209.75px 209.75px",
+      "labelGaps": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "wrapper": null,
+      "table": null,
+      "headers": null,
+      "statusVisible": null,
+      "interLoaded": true,
+      "font": "Inter, \"Segoe UI\", Arial, sans-serif"
+    },
+    {
+      "name": "overview",
+      "width": 390,
+      "height": 844,
+      "client": 375,
+      "scroll": 375,
+      "sidebar": 1,
+      "wide": false,
+      "snapshotGroups": 4,
+      "snapshotColumns": "none",
+      "labelGaps": [
+        -17,
+        -17,
+        -17,
+        -17
+      ],
+      "wrapper": null,
+      "table": null,
+      "headers": null,
+      "statusVisible": null,
+      "interLoaded": true,
+      "font": "Inter, \"Segoe UI\", Arial, sans-serif"
+    },
+    {
+      "name": "proposals",
+      "width": 390,
+      "height": 844,
+      "client": 375,
+      "scroll": 375,
+      "sidebar": 0,
+      "wide": true,
+      "snapshotGroups": 4,
+      "snapshotColumns": "148.5px 148.5px",
+      "labelGaps": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "wrapper": {
+        "client": 345,
+        "scroll": 345
+      },
+      "table": {
+        "client": 345,
+        "scroll": 345
+      },
+      "headers": [
+        "Đề xuất",
+        "Người tạo",
+        "Người nhận",
+        "Số tiền",
+        "Hạn bỏ phiếu",
+        "Trạng thái"
+      ],
+      "statusVisible": true,
+      "interLoaded": true,
+      "font": "Inter, \"Segoe UI\", Arial, sans-serif"
+    },
+    {
+      "name": "detail",
+      "width": 390,
+      "height": 844,
+      "client": 375,
+      "scroll": 375,
+      "sidebar": 0,
+      "wide": true,
+      "snapshotGroups": 4,
+      "snapshotColumns": "148.5px 148.5px",
+      "labelGaps": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "wrapper": null,
+      "table": null,
+      "headers": null,
+      "statusVisible": null,
+      "interLoaded": true,
+      "font": "Inter, \"Segoe UI\", Arial, sans-serif"
+    }
+  ],
+  "edgeInputs": [
+    {
+      "width": 1366,
+      "height": 768,
+      "client": 1351,
+      "scroll": 1351,
+      "wrapper": {
+        "client": 1293,
+        "scroll": 1293
+      },
+      "table": {
+        "client": 1293,
+        "scroll": 1293
+      },
+      "titleHeights": [
+        61,
+        162
+      ],
+      "fallback": "Proposal 115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "states": [
+        "Pending",
+        "Active",
+        "Succeeded",
+        "Defeated",
+        "Queued",
+        "Executed",
+        "Canceled"
+      ],
+      "cellsContained": true,
+      "canonical": [
+        "0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7",
+        "visual-test-publication-with-a-long-canonical-revision-0123456789"
+      ]
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "client": 1425,
+      "scroll": 1425,
+      "wrapper": {
+        "client": 1343,
+        "scroll": 1343
+      },
+      "table": {
+        "client": 1343,
+        "scroll": 1343
+      },
+      "titleHeights": [
+        61,
+        162
+      ],
+      "fallback": "Proposal 115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "states": [
+        "Pending",
+        "Active",
+        "Succeeded",
+        "Defeated",
+        "Queued",
+        "Executed",
+        "Canceled"
+      ],
+      "cellsContained": true,
+      "canonical": [
+        "0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7",
+        "visual-test-publication-with-a-long-canonical-revision-0123456789"
+      ]
+    },
+    {
+      "width": 1650,
+      "height": 928,
+      "client": 1635,
+      "scroll": 1635,
+      "wrapper": {
+        "client": 1528,
+        "scroll": 1528
+      },
+      "table": {
+        "client": 1528,
+        "scroll": 1528
+      },
+      "titleHeights": [
+        61,
+        142
+      ],
+      "fallback": "Proposal 115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "states": [
+        "Pending",
+        "Active",
+        "Succeeded",
+        "Defeated",
+        "Queued",
+        "Executed",
+        "Canceled"
+      ],
+      "cellsContained": true,
+      "canonical": [
+        "0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7",
+        "visual-test-publication-with-a-long-canonical-revision-0123456789"
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "client": 1905,
+      "scroll": 1905,
+      "wrapper": {
+        "client": 1528,
+        "scroll": 1528
+      },
+      "table": {
+        "client": 1528,
+        "scroll": 1528
+      },
+      "titleHeights": [
+        61,
+        142
+      ],
+      "fallback": "Proposal 115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "states": [
+        "Pending",
+        "Active",
+        "Succeeded",
+        "Defeated",
+        "Queued",
+        "Executed",
+        "Canceled"
+      ],
+      "cellsContained": true,
+      "canonical": [
+        "0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7",
+        "visual-test-publication-with-a-long-canonical-revision-0123456789"
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "client": 1009,
+      "scroll": 1009,
+      "wrapper": {
+        "client": 951,
+        "scroll": 951
+      },
+      "table": {
+        "client": 951,
+        "scroll": 951
+      },
+      "titleHeights": [
+        81,
+        244
+      ],
+      "fallback": "Proposal 115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "states": [
+        "Pending",
+        "Active",
+        "Succeeded",
+        "Defeated",
+        "Queued",
+        "Executed",
+        "Canceled"
+      ],
+      "cellsContained": true,
+      "canonical": [
+        "0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7",
+        "visual-test-publication-with-a-long-canonical-revision-0123456789"
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "client": 375,
+      "scroll": 375,
+      "wrapper": {
+        "client": 345,
+        "scroll": 345
+      },
+      "table": {
+        "client": 345,
+        "scroll": 345
+      },
+      "titleHeights": [
+        81,
+        183
+      ],
+      "fallback": "Proposal 115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "states": [
+        "Pending",
+        "Active",
+        "Succeeded",
+        "Defeated",
+        "Queued",
+        "Executed",
+        "Canceled"
+      ],
+      "cellsContained": true,
+      "canonical": [
+        "0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7",
+        "visual-test-publication-with-a-long-canonical-revision-0123456789"
+      ]
+    }
+  ],
+  "otherRoutes": [
+    {
+      "path": "/proposals/new",
+      "width": 1920,
+      "height": 1080,
+      "sidebar": 0,
+      "overflow": false,
+      "walletPanels": 0,
+      "form": {
+        "width": 960,
+        "left": 472.5,
+        "right": 1432.5
+      }
+    },
+    {
+      "path": "/treasury",
+      "width": 1920,
+      "height": 1080,
+      "sidebar": 0,
+      "overflow": false,
+      "walletPanels": 0,
+      "form": null
+    },
+    {
+      "path": "/governance",
+      "width": 1920,
+      "height": 1080,
+      "sidebar": 0,
+      "overflow": false,
+      "walletPanels": 1,
+      "form": null
+    },
+    {
+      "path": "/proposals/new",
+      "width": 390,
+      "height": 844,
+      "sidebar": 0,
+      "overflow": false,
+      "walletPanels": 0,
+      "form": {
+        "width": 347,
+        "left": 14,
+        "right": 361
+      }
+    },
+    {
+      "path": "/treasury",
+      "width": 390,
+      "height": 844,
+      "sidebar": 0,
+      "overflow": false,
+      "walletPanels": 0,
+      "form": null
+    },
+    {
+      "path": "/governance",
+      "width": 390,
+      "height": 844,
+      "sidebar": 0,
+      "overflow": false,
+      "walletPanels": 1,
+      "form": null
+    }
+  ],
+  "fontProof": {
+    "fonts": [
+      {
+        "familyName": "Inter Variable",
+        "postScriptName": "InterVariable",
+        "isCustomFont": true,
+        "glyphCount": 18
+      }
+    ]
+  },
+  "pagination": [
+    {
+      "page": "Trang 1 / 3",
+      "rows": 20
+    },
+    {
+      "page": "Trang 2 / 3",
+      "rows": 20
+    },
+    {
+      "page": "Trang 3 / 3",
+      "rows": 5
+    }
+  ],
+  "uniquePaginatedIds": 45,
+  "timezone": "Asia/Bangkok",
+  "dashboardReturn": {
+    "sidebarHeight": 322.421875,
+    "observedHeight": "322.421875px",
+    "gap": 18
+  }
+}

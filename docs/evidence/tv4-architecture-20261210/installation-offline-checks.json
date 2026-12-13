@@ -1,0 +1,142 @@
+{
+  "artifacts": [
+    {
+      "approvedArtifactPath": "out/GovernanceToken.sol/GovernanceToken.json",
+      "approvedProvenanceSha256": "2f0eebd4583593eca0f9009030c871b28e0355d9c7e72f6f2dfdeef2c427e083",
+      "matchesApprovedProvenance": true,
+      "matchesExistingApprovedEvidence": true,
+      "path": "/home/ptdung/.local/share/dao-pr88-preparation/remaining-path-20261208-uid1000/source-e17ef61/out/GovernanceToken.sol/GovernanceToken.json",
+      "role": "GOV",
+      "sha256": "2f0eebd4583593eca0f9009030c871b28e0355d9c7e72f6f2dfdeef2c427e083"
+    },
+    {
+      "approvedArtifactPath": "out/BudgetToken.sol/BudgetToken.json",
+      "approvedProvenanceSha256": "27fa532d74e721da2dc689af19cb103f46a416d4ec8f7dc4bc813e431307744f",
+      "matchesApprovedProvenance": true,
+      "matchesExistingApprovedEvidence": true,
+      "path": "/home/ptdung/.local/share/dao-pr88-preparation/remaining-path-20261208-uid1000/source-e17ef61/out/BudgetToken.sol/BudgetToken.json",
+      "role": "BUD",
+      "sha256": "27fa532d74e721da2dc689af19cb103f46a416d4ec8f7dc4bc813e431307744f"
+    },
+    {
+      "approvedArtifactPath": "out/Treasury.sol/Treasury.json",
+      "approvedProvenanceSha256": "53b123e412e98882ae5551a3b270af6a81cc745b4326ca06f8cddd4bd52b25a2",
+      "matchesApprovedProvenance": true,
+      "matchesExistingApprovedEvidence": true,
+      "path": "/home/ptdung/.local/share/dao-pr88-preparation/remaining-path-20261208-uid1000/source-e17ef61/out/Treasury.sol/Treasury.json",
+      "role": "Treasury",
+      "sha256": "53b123e412e98882ae5551a3b270af6a81cc745b4326ca06f8cddd4bd52b25a2"
+    },
+    {
+      "approvedArtifactPath": "out/TimelockController.sol/TimelockController.json",
+      "approvedProvenanceSha256": "02f014ea3f462fa81ac005a066cc7850ac8ec5b1781d3ab29537b99fd42681be",
+      "matchesApprovedProvenance": true,
+      "matchesExistingApprovedEvidence": true,
+      "path": "/home/ptdung/.local/share/dao-pr88-preparation/remaining-path-20261208-uid1000/source-e17ef61/out/TimelockController.sol/TimelockController.json",
+      "role": "Timelock",
+      "sha256": "02f014ea3f462fa81ac005a066cc7850ac8ec5b1781d3ab29537b99fd42681be"
+    },
+    {
+      "approvedArtifactPath": "out/BudgetGovernor.sol/BudgetGovernor.json",
+      "approvedProvenanceSha256": "c6cf4b707786f414dacd59ae63b46c30787fa317b529e2e3cb4ed5a6d0a87179",
+      "matchesApprovedProvenance": true,
+      "matchesExistingApprovedEvidence": true,
+      "path": "/home/ptdung/.local/share/dao-pr88-preparation/remaining-path-20261208-uid1000/source-e17ef61/out/BudgetGovernor.sol/BudgetGovernor.json",
+      "role": "Governor",
+      "sha256": "c6cf4b707786f414dacd59ae63b46c30787fa317b529e2e3cb4ed5a6d0a87179"
+    }
+  ],
+  "candidateDescriptorSha256": "f0a00646a40a743a19b26e1ca1500b25c1715612ff0ff199811f9e0166f50de8",
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "-W",
+        "error::ResourceWarning",
+        "/tmp/tv4-dd9fd14-offline-9_3x_2j3/handoff/sc10-funding-222/installation.test.py",
+        "-v"
+      ],
+      "cwd": "/tmp/tv4-dd9fd14-offline-9_3x_2j3",
+      "elapsedSeconds": 0.44,
+      "exitCode": 0,
+      "stderr": "test_absent_descriptor_fails_before_any_child (__main__.InstallationTests.test_absent_descriptor_fails_before_any_child) ... ok\ntest_descriptor_changes_cannot_rebind_a_running_invocation (__main__.InstallationTests.test_descriptor_changes_cannot_rebind_a_running_invocation) ... ok\ntest_duplicate_json_and_checkout_local_descriptors_are_refused (__main__.InstallationTests.test_duplicate_json_and_checkout_local_descriptors_are_refused) ... ok\ntest_every_fixed_binding_and_extra_authority_field_is_rejected (__main__.InstallationTests.test_every_fixed_binding_and_extra_authority_field_is_rejected) ... ok\ntest_explicit_external_pin_is_required_before_any_node_execution (__main__.InstallationTests.test_explicit_external_pin_is_required_before_any_node_execution) ... ok\ntest_head_is_compared_to_external_pin_never_adopted (__main__.InstallationTests.test_head_is_compared_to_external_pin_never_adopted) ... ok\ntest_isolated_source_head_and_tracked_bytes_are_validated (__main__.InstallationTests.test_isolated_source_head_and_tracked_bytes_are_validated) ... ok\ntest_missing_pin_denies_private_selection_and_engine_spawn (__main__.InstallationTests.test_missing_pin_denies_private_selection_and_engine_spawn) ... ok\ntest_no_placeholder_or_implicit_helper_sha (__main__.InstallationTests.test_no_placeholder_or_implicit_helper_sha) ... ok\ntest_noncanonical_public_path_and_descriptor_hardlink_are_refused (__main__.InstallationTests.test_noncanonical_public_path_and_descriptor_hardlink_are_refused) ... ok\ntest_production_stops_without_pin_before_helper_prompt_or_private (__main__.InstallationTests.test_production_stops_without_pin_before_helper_prompt_or_private) ... ok\ntest_staged_unstaged_and_untracked_changes_fail_before_node (__main__.InstallationTests.test_staged_unstaged_and_untracked_changes_fail_before_node) ... ok\ntest_symlink_descriptor_executable_and_ancestor_are_refused (__main__.InstallationTests.test_symlink_descriptor_executable_and_ancestor_are_refused) ... ok\ntest_target_policy_requires_owner_review_not_runtime_helper_approval (__main__.InstallationTests.test_target_policy_requires_owner_review_not_runtime_helper_approval) ... ok\ntest_untrusted_executable_hash_and_metadata_never_execute (__main__.InstallationTests.test_untrusted_executable_hash_and_metadata_never_execute) ... ok\ntest_version_and_git_failures_are_fail_stop (__main__.InstallationTests.test_version_and_git_failures_are_fail_stop) ... ok\ntest_writable_or_shared_git_administration_cannot_install (__main__.InstallationTests.test_writable_or_shared_git_administration_cannot_install) ... ok\n\n----------------------------------------------------------------------\nRan 17 tests in 0.076s\n\nOK\n",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "/home/ptdung/.local/share/dao-pr88-preparation/remaining-path-20261208-uid1000/node-v24.15.0",
+        "/tmp/tv4-dd9fd14-offline-9_3x_2j3/scripts/sc10_case_cli.mjs",
+        "validate",
+        "--profile",
+        "/tmp/tv4-dd9fd14-offline-9_3x_2j3/docs/evidence/pr88-readiness-preparation/profile-candidate.json",
+        "--accounts",
+        "/home/ptdung/dao-sepolia-new-public-sc10-new-20261205t083534z/accounts.json",
+        "--approve-profile-sha256",
+        "71fb2ae71ff4cb23e1ea1cd7cdacaec578c6ca8ef36792633d865a9587ef6a5a",
+        "--approve-accounts-sha256",
+        "9a4fa2624c20d2ff8213428e59a93020dd3ef26e2a1bfb87ace3401d2f2f24ac",
+        "--source-root",
+        "/home/ptdung/.local/share/dao-pr88-preparation/remaining-path-20261208-uid1000/source-e17ef61"
+      ],
+      "cwd": "/tmp/tv4-dd9fd14-offline-9_3x_2j3",
+      "elapsedSeconds": 3.145,
+      "exitCode": 0,
+      "stderr": "",
+      "stdout": "{\"status\":\"PROFILE_VALID_NOT_AUTHORITY\",\"caseId\":\"sc10-new-20261205t083534z\",\"profileSha256\":\"71fb2ae71ff4cb23e1ea1cd7cdacaec578c6ca8ef36792633d865a9587ef6a5a\"}\n"
+    },
+    {
+      "argv": [
+        "/home/ptdung/.local/share/dao-pr88-preparation/remaining-path-20261208-uid1000/node-v24.15.0",
+        "--test",
+        "--test-concurrency=1",
+        "/tmp/tv4-dd9fd14-offline-9_3x_2j3/tests/sc10-readiness-bindings.test.mjs",
+        "/tmp/tv4-dd9fd14-offline-9_3x_2j3/tests/sc10-readiness-profile.test.mjs"
+      ],
+      "cwd": "/tmp/tv4-dd9fd14-offline-9_3x_2j3",
+      "elapsedSeconds": 7.026,
+      "exitCode": 0,
+      "stderr": "",
+      "stdout": "\u2714 FUNDING: an incomplete old binding cannot become empty history under profile/helper/campaign changes (1089.549742ms)\n\u2714 FUNDING: a sealed UNKNOWN tail remains inspection-only and cannot be dropped or rebound (470.568335ms)\n\u2714 FUNDING: old whole-stage fences reject changed identities without adopting a continuation (201.736562ms)\n\u2714 BOOTSTRAP: an incomplete old binding cannot become empty history under profile/helper/campaign changes (789.608521ms)\n\u2714 BOOTSTRAP: a sealed UNKNOWN tail remains inspection-only and cannot be dropped or rebound (307.412778ms)\n\u2714 BOOTSTRAP: old whole-stage fences reject changed identities without adopting a continuation (115.081301ms)\n\u2714 funding requires its retained attempt; bootstrap optional attempt does not permit prerequisite rebinding (250.590169ms)\n\u2714 actual public candidate reproduces the reviewed builder with only the two owner-selected policy changes (362.713909ms)\n\u2714 candidate validation rejects even schema-valid plan metadata changes with recomputed approval hashes (625.243381ms)\n\u2714 public input byte drift and dependent provenance drift cannot be accepted as a new actual candidate (824.053912ms)\n\u2714 candidate cannot silently revert lifetime, add an authority or relabel simulation receipts as deployed (359.830701ms)\n\u2139 tests 11\n\u2139 suites 0\n\u2139 pass 11\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 6753.552282\n"
+    }
+  ],
+  "export": {
+    "cleanup": "REMOVED_TEMPORARY_EXPORT_AND_DEPENDENCY_SYMLINK",
+    "dependencies": "temporary symlink to existing owned prepared dependency tree; not new installation",
+    "installationEligible": false,
+    "method": "git archive exact reviewed SHA, temporary public-only export"
+  },
+  "format": "tv4-dd9fd14-offline-public-verification-v1",
+  "helperSha": "dd9fd14a23515a66446b67d84e70f1c97cc98b32",
+  "installationSchemaTests": {
+    "exitCode": 0,
+    "failed": 0,
+    "passed": 17,
+    "resultSummary": [
+      "----------------------------------------------------------------------",
+      "Ran 17 tests in 0.076s",
+      "",
+      "OK"
+    ]
+  },
+  "limits": [
+    "Exact committed dd9fd14 public export, not candidate branch HEAD",
+    "Synthetic installation-schema tests are not actual descriptor validation",
+    "CLI validate checks public profile/map/source/artifact provenance only; no RPC, signer, engine reconcile or authority",
+    "Temporary dependency symlink is not an installation trust arrangement",
+    "Current analyzer worktree untracked edits cannot be treated as a clean installed reviewed helper; no production validator bypass",
+    "No production same-mount store benchmark permission found; benchmark not run"
+  ],
+  "observedAt": "2026-12-10T02:11:27.071461+00:00",
+  "productionInstallationVerified": false,
+  "profileSha256": "71fb2ae71ff4cb23e1ea1cd7cdacaec578c6ca8ef36792633d865a9587ef6a5a",
+  "publicInputHashes": {
+    "accounts.json": "9a4fa2624c20d2ff8213428e59a93020dd3ef26e2a1bfb87ace3401d2f2f24ac",
+    "artifact-provenance.json": "db0807805ee4746bf040c55cc114788201f77937d7227b28b23b4d285b8bc773",
+    "basis-report.json": "a73c161636a4a2f277560e13fe60a8b6f78900f1982e1e1917c78deec4209c8e",
+    "case-profile.json": "8c15c49b01317807b904ffdb54db76af9ecca898b6314783d1bcc4c2c498184d",
+    "simulation-manifest.json": "40371e32af1b2f1da962ae54dd4ef8ad1d2afded39ba9f5cf7ffc53fd613fee5"
+  },
+  "sourceSha": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf"
+}

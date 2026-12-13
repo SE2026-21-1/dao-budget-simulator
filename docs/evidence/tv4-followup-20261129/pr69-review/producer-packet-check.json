@@ -1,0 +1,3818 @@
+{
+  "scope": {
+    "head": "a841e0d13ec78c3c54757fa79ad8e81af5228120",
+    "original_evidence_commit": "798b60f03497b27b771ebdd5ad3c0dfdac4b8e59",
+    "original_executable_commit": "c7e20919b12fff069a39643013c279ea6a574d80",
+    "network": false,
+    "browser": false,
+    "builds_or_product_tests": false,
+    "repo_writes": false,
+    "helper_reviewed": "docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/scope-audit.mjs.txt",
+    "executed_repo_helpers": []
+  },
+  "original": {
+    "files": 97,
+    "inventory": [
+      "README.md",
+      "SHA256SUMS",
+      "design-system.md",
+      "raw/.gitignore",
+      "raw/accessibility-attempt1.json",
+      "raw/accessibility-attempt2.json",
+      "raw/accessibility.json",
+      "raw/attempt1-component-gallery.log",
+      "raw/attempt1-final-build.log",
+      "raw/attempt1-final-tests.log",
+      "raw/attempt1-final-typecheck.log",
+      "raw/attempt2-component-gallery.log",
+      "raw/baseline-build.log",
+      "raw/baseline-lint.log",
+      "raw/baseline-tests.log",
+      "raw/component-gallery.log",
+      "raw/final-build.log",
+      "raw/final-lint.log",
+      "raw/final-tests.log",
+      "raw/final-typecheck.log",
+      "raw/final-visual.json",
+      "raw/keyboard.json",
+      "raw/metadata-favicon.json",
+      "raw/open-prs.json",
+      "raw/pre-a11y-final-build.log",
+      "raw/pre-a11y-final-lint.log",
+      "raw/pre-a11y-final-tests.log",
+      "raw/pre-a11y-final-typecheck.log",
+      "raw/pre-containment-final-build.log",
+      "raw/pre-containment-final-lint.log",
+      "raw/pre-containment-final-tests.log",
+      "raw/pre-containment-final-typecheck.log",
+      "raw/pre-scroll-final-build.log",
+      "raw/pre-scroll-final-lint.log",
+      "raw/pre-scroll-final-tests.log",
+      "raw/pre-scroll-final-typecheck.log",
+      "raw/responsive.json",
+      "raw/results.txt",
+      "raw/scope-audit.log",
+      "raw/scope-audit.mjs.txt",
+      "raw/scope-numstat.txt",
+      "raw/state-gallery.mjs.txt",
+      "raw/token-contrast.json",
+      "raw/wallet-mock-attempt1.json",
+      "raw/wallet-mock.js.txt",
+      "raw/wallet-mock.json",
+      "screenshots.md",
+      "screenshots/after-create-1366.webp",
+      "screenshots/after-create-390.webp",
+      "screenshots/after-detail-1366.webp",
+      "screenshots/after-detail-390.webp",
+      "screenshots/after-empty-filter-1366.webp",
+      "screenshots/after-empty-filter-390.webp",
+      "screenshots/after-error-1366.webp",
+      "screenshots/after-error-390.webp",
+      "screenshots/after-governance-1366.webp",
+      "screenshots/after-governance-390.webp",
+      "screenshots/after-loading-1366.webp",
+      "screenshots/after-loading-390.webp",
+      "screenshots/after-metadata-1366.webp",
+      "screenshots/after-metadata-390.webp",
+      "screenshots/after-mobile-navigation-390.webp",
+      "screenshots/after-overview-1366.webp",
+      "screenshots/after-overview-390.webp",
+      "screenshots/after-proposals-1366.webp",
+      "screenshots/after-proposals-390.webp",
+      "screenshots/after-snapshot-expanded-1366.webp",
+      "screenshots/after-treasury-1366.webp",
+      "screenshots/after-treasury-390.webp",
+      "screenshots/after-wallet-mock-connected-1366.webp",
+      "screenshots/after-wallet-mock-connected-390.webp",
+      "screenshots/before-create-1366.webp",
+      "screenshots/before-create-390.webp",
+      "screenshots/before-detail-1366.webp",
+      "screenshots/before-detail-390.webp",
+      "screenshots/before-empty-filter-1366.webp",
+      "screenshots/before-empty-filter-390.webp",
+      "screenshots/before-error-1366.webp",
+      "screenshots/before-error-390.webp",
+      "screenshots/before-governance-1366.webp",
+      "screenshots/before-governance-390.webp",
+      "screenshots/before-loading-1366.webp",
+      "screenshots/before-loading-390.webp",
+      "screenshots/before-metadata-1366.webp",
+      "screenshots/before-metadata-390.webp",
+      "screenshots/before-mobile-navigation-390.webp",
+      "screenshots/before-overview-1366.webp",
+      "screenshots/before-overview-390.webp",
+      "screenshots/before-proposals-1366.webp",
+      "screenshots/before-proposals-390.webp",
+      "screenshots/before-treasury-1366.webp",
+      "screenshots/before-treasury-390.webp",
+      "screenshots/before-wallet-mock-connected-1366.webp",
+      "screenshots/before-wallet-mock-connected-390.webp",
+      "screenshots/logo-sizes.webp",
+      "source-scope.md",
+      "verification.md"
+    ],
+    "json_valid": 11,
+    "json_files": [
+      "raw/accessibility-attempt1.json",
+      "raw/accessibility-attempt2.json",
+      "raw/accessibility.json",
+      "raw/final-visual.json",
+      "raw/keyboard.json",
+      "raw/metadata-favicon.json",
+      "raw/open-prs.json",
+      "raw/responsive.json",
+      "raw/token-contrast.json",
+      "raw/wallet-mock-attempt1.json",
+      "raw/wallet-mock.json"
+    ],
+    "json_errors": [],
+    "markdown_files": 5,
+    "relative_links": 52,
+    "relative_link_errors": [],
+    "relative_link_details": [
+      {
+        "file": "README.md",
+        "line": 25,
+        "target": "design-system.md",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/design-system.md"
+      },
+      {
+        "file": "README.md",
+        "line": 25,
+        "target": "source-scope.md",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/source-scope.md"
+      },
+      {
+        "file": "README.md",
+        "line": 25,
+        "target": "verification.md",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/verification.md"
+      },
+      {
+        "file": "README.md",
+        "line": 25,
+        "target": "screenshots.md",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots.md"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 9,
+        "target": "screenshots/before-overview-1366.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-overview-1366.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 9,
+        "target": "screenshots/after-overview-1366.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-overview-1366.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 9,
+        "target": "screenshots/before-overview-390.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-overview-390.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 9,
+        "target": "screenshots/after-overview-390.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-overview-390.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 10,
+        "target": "screenshots/before-proposals-1366.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-proposals-1366.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 10,
+        "target": "screenshots/after-proposals-1366.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-proposals-1366.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 10,
+        "target": "screenshots/before-proposals-390.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-proposals-390.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 10,
+        "target": "screenshots/after-proposals-390.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-proposals-390.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 11,
+        "target": "screenshots/before-detail-1366.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-detail-1366.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 11,
+        "target": "screenshots/after-detail-1366.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-detail-1366.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 11,
+        "target": "screenshots/before-detail-390.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-detail-390.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 11,
+        "target": "screenshots/after-detail-390.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-detail-390.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 12,
+        "target": "screenshots/before-create-1366.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-create-1366.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 12,
+        "target": "screenshots/after-create-1366.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-create-1366.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 12,
+        "target": "screenshots/before-create-390.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-create-390.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 12,
+        "target": "screenshots/after-create-390.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-create-390.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 13,
+        "target": "screenshots/before-treasury-1366.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-treasury-1366.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 13,
+        "target": "screenshots/after-treasury-1366.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-treasury-1366.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 13,
+        "target": "screenshots/before-treasury-390.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-treasury-390.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 13,
+        "target": "screenshots/after-treasury-390.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-treasury-390.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 14,
+        "target": "screenshots/before-governance-1366.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-governance-1366.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 14,
+        "target": "screenshots/after-governance-1366.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-governance-1366.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 14,
+        "target": "screenshots/before-governance-390.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-governance-390.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 14,
+        "target": "screenshots/after-governance-390.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-governance-390.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 22,
+        "target": "screenshots/before-loading-1366.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-loading-1366.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 22,
+        "target": "screenshots/after-loading-1366.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-loading-1366.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 22,
+        "target": "screenshots/before-loading-390.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-loading-390.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 22,
+        "target": "screenshots/after-loading-390.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-loading-390.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 23,
+        "target": "screenshots/before-error-1366.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-error-1366.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 23,
+        "target": "screenshots/after-error-1366.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-error-1366.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 23,
+        "target": "screenshots/before-error-390.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-error-390.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 23,
+        "target": "screenshots/after-error-390.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-error-390.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 24,
+        "target": "screenshots/before-metadata-1366.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-metadata-1366.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 24,
+        "target": "screenshots/after-metadata-1366.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-metadata-1366.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 24,
+        "target": "screenshots/before-metadata-390.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-metadata-390.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 24,
+        "target": "screenshots/after-metadata-390.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-metadata-390.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 25,
+        "target": "screenshots/before-empty-filter-1366.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-empty-filter-1366.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 25,
+        "target": "screenshots/after-empty-filter-1366.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-empty-filter-1366.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 25,
+        "target": "screenshots/before-empty-filter-390.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-empty-filter-390.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 25,
+        "target": "screenshots/after-empty-filter-390.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-empty-filter-390.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 26,
+        "target": "screenshots/before-wallet-mock-connected-1366.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-wallet-mock-connected-1366.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 26,
+        "target": "screenshots/after-wallet-mock-connected-1366.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-wallet-mock-connected-1366.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 26,
+        "target": "screenshots/before-wallet-mock-connected-390.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-wallet-mock-connected-390.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 26,
+        "target": "screenshots/after-wallet-mock-connected-390.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-wallet-mock-connected-390.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 30,
+        "target": "screenshots/before-mobile-navigation-390.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-mobile-navigation-390.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 30,
+        "target": "screenshots/after-mobile-navigation-390.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-mobile-navigation-390.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 31,
+        "target": "screenshots/after-snapshot-expanded-1366.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-snapshot-expanded-1366.webp"
+      },
+      {
+        "file": "screenshots.md",
+        "line": 32,
+        "target": "screenshots/logo-sizes.webp",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/logo-sizes.webp"
+      }
+    ],
+    "external_links_not_fetched": 2,
+    "fragment_links": [],
+    "reference_link_definitions": 0,
+    "sha256_manifest": {
+      "sha256": "abb0eb16c408bbf1676edc8a75609eabfb93827b582398937a53864be906d712",
+      "entries": 96,
+      "matching": 96,
+      "malformed_lines": [],
+      "duplicates": [],
+      "missing_from_manifest": [],
+      "unlisted_payloads": [],
+      "details": [
+        {
+          "path": "README.md",
+          "expected": "e961cf8f375163300dcf76088c03b43da577b895c776b8ecea792e3b1d661004",
+          "actual": "e961cf8f375163300dcf76088c03b43da577b895c776b8ecea792e3b1d661004",
+          "match": true
+        },
+        {
+          "path": "design-system.md",
+          "expected": "a08343fec1ac9903d59b1b205bb7a743f46107f78c00b52582703ce0d2b01ede",
+          "actual": "a08343fec1ac9903d59b1b205bb7a743f46107f78c00b52582703ce0d2b01ede",
+          "match": true
+        },
+        {
+          "path": "raw/.gitignore",
+          "expected": "c00814f3ceb0bf7be1a9ef72800c63d9e5ff271d94d101111d2ef42c44253ae7",
+          "actual": "c00814f3ceb0bf7be1a9ef72800c63d9e5ff271d94d101111d2ef42c44253ae7",
+          "match": true
+        },
+        {
+          "path": "raw/accessibility-attempt1.json",
+          "expected": "4cc54540c1d2de53810ab52ded1fe85aa22330ba1aeb40d9ecb57ef5844c145c",
+          "actual": "4cc54540c1d2de53810ab52ded1fe85aa22330ba1aeb40d9ecb57ef5844c145c",
+          "match": true
+        },
+        {
+          "path": "raw/accessibility-attempt2.json",
+          "expected": "846c2c4d1b826ca7fe3f05c236c32033416d182adc3948b8ad30756f8885971b",
+          "actual": "846c2c4d1b826ca7fe3f05c236c32033416d182adc3948b8ad30756f8885971b",
+          "match": true
+        },
+        {
+          "path": "raw/accessibility.json",
+          "expected": "34979230f9879ae750c53b51e4bfa8abe7c54c878632180a9a4aab812d2653f6",
+          "actual": "34979230f9879ae750c53b51e4bfa8abe7c54c878632180a9a4aab812d2653f6",
+          "match": true
+        },
+        {
+          "path": "raw/attempt1-component-gallery.log",
+          "expected": "ed9795f29ed4cd10a09bb266823cabc168bb233d32a9a2778cd0325ba06a85f6",
+          "actual": "ed9795f29ed4cd10a09bb266823cabc168bb233d32a9a2778cd0325ba06a85f6",
+          "match": true
+        },
+        {
+          "path": "raw/attempt1-final-build.log",
+          "expected": "b04b4a8cc50e65a487c3d1553bbc50375ab8c83959ec031af966ea58c7957455",
+          "actual": "b04b4a8cc50e65a487c3d1553bbc50375ab8c83959ec031af966ea58c7957455",
+          "match": true
+        },
+        {
+          "path": "raw/attempt1-final-tests.log",
+          "expected": "5bc7c67034f532f62186865bef0561fd33039a7e9f95be9b804dea9c0271c31a",
+          "actual": "5bc7c67034f532f62186865bef0561fd33039a7e9f95be9b804dea9c0271c31a",
+          "match": true
+        },
+        {
+          "path": "raw/attempt1-final-typecheck.log",
+          "expected": "48d78720992e2d3e78a69ea0db0fec86b575637b79092da4aaf04170e5eec526",
+          "actual": "48d78720992e2d3e78a69ea0db0fec86b575637b79092da4aaf04170e5eec526",
+          "match": true
+        },
+        {
+          "path": "raw/attempt2-component-gallery.log",
+          "expected": "ed9795f29ed4cd10a09bb266823cabc168bb233d32a9a2778cd0325ba06a85f6",
+          "actual": "ed9795f29ed4cd10a09bb266823cabc168bb233d32a9a2778cd0325ba06a85f6",
+          "match": true
+        },
+        {
+          "path": "raw/baseline-build.log",
+          "expected": "e4369cf0797f3ba47891fa2d8e918b2a8157ff1ba108e0ec391e72c025143aa6",
+          "actual": "e4369cf0797f3ba47891fa2d8e918b2a8157ff1ba108e0ec391e72c025143aa6",
+          "match": true
+        },
+        {
+          "path": "raw/baseline-lint.log",
+          "expected": "7d837f9eea6483ba669ccb78b60ccf792d04f8f2cae3c48f5cf2168328e3e17c",
+          "actual": "7d837f9eea6483ba669ccb78b60ccf792d04f8f2cae3c48f5cf2168328e3e17c",
+          "match": true
+        },
+        {
+          "path": "raw/baseline-tests.log",
+          "expected": "761fc366ebfb2c7f3250d755347e6e6e0afb692f2bc8d2dd19694fd54de220cc",
+          "actual": "761fc366ebfb2c7f3250d755347e6e6e0afb692f2bc8d2dd19694fd54de220cc",
+          "match": true
+        },
+        {
+          "path": "raw/component-gallery.log",
+          "expected": "0e570bae32630adb442b70e503d17659ebe4d6b19b1025a21eb88b30654ebfef",
+          "actual": "0e570bae32630adb442b70e503d17659ebe4d6b19b1025a21eb88b30654ebfef",
+          "match": true
+        },
+        {
+          "path": "raw/final-build.log",
+          "expected": "89ac0331b43e47eebd536761b46e14d685940450868ca56c001052823c567020",
+          "actual": "89ac0331b43e47eebd536761b46e14d685940450868ca56c001052823c567020",
+          "match": true
+        },
+        {
+          "path": "raw/final-lint.log",
+          "expected": "7d837f9eea6483ba669ccb78b60ccf792d04f8f2cae3c48f5cf2168328e3e17c",
+          "actual": "7d837f9eea6483ba669ccb78b60ccf792d04f8f2cae3c48f5cf2168328e3e17c",
+          "match": true
+        },
+        {
+          "path": "raw/final-tests.log",
+          "expected": "292749f46e0ed013bf1141f230b1dd0a35cfc68d6cd6f2dafc20cf7f44a65625",
+          "actual": "292749f46e0ed013bf1141f230b1dd0a35cfc68d6cd6f2dafc20cf7f44a65625",
+          "match": true
+        },
+        {
+          "path": "raw/final-typecheck.log",
+          "expected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "match": true
+        },
+        {
+          "path": "raw/final-visual.json",
+          "expected": "e94e629adb7045170f1fc88c07aee4f5c520e73721da41f3aa2777687ecd33e4",
+          "actual": "e94e629adb7045170f1fc88c07aee4f5c520e73721da41f3aa2777687ecd33e4",
+          "match": true
+        },
+        {
+          "path": "raw/keyboard.json",
+          "expected": "5a826cb08765fc99f332780d462c440193468942f0c3b6e921ec6caf4b806d1a",
+          "actual": "5a826cb08765fc99f332780d462c440193468942f0c3b6e921ec6caf4b806d1a",
+          "match": true
+        },
+        {
+          "path": "raw/metadata-favicon.json",
+          "expected": "591cab2fde207db4d18724bf3ad426ade62fc297766e8a50e59b44991e84e50a",
+          "actual": "591cab2fde207db4d18724bf3ad426ade62fc297766e8a50e59b44991e84e50a",
+          "match": true
+        },
+        {
+          "path": "raw/open-prs.json",
+          "expected": "c271f49cd7f09f5781164d551e591277ca4e6f35fb01ad51886dc86169388986",
+          "actual": "c271f49cd7f09f5781164d551e591277ca4e6f35fb01ad51886dc86169388986",
+          "match": true
+        },
+        {
+          "path": "raw/pre-a11y-final-build.log",
+          "expected": "d579a245028ed2968b0d29898f39282872a4d721eb34ca079d9417f345f5a988",
+          "actual": "d579a245028ed2968b0d29898f39282872a4d721eb34ca079d9417f345f5a988",
+          "match": true
+        },
+        {
+          "path": "raw/pre-a11y-final-lint.log",
+          "expected": "7d837f9eea6483ba669ccb78b60ccf792d04f8f2cae3c48f5cf2168328e3e17c",
+          "actual": "7d837f9eea6483ba669ccb78b60ccf792d04f8f2cae3c48f5cf2168328e3e17c",
+          "match": true
+        },
+        {
+          "path": "raw/pre-a11y-final-tests.log",
+          "expected": "ed949b1658c784625ac66fd3e99e4a481dfd1b0375696bc624043a1ecd8bfa0a",
+          "actual": "ed949b1658c784625ac66fd3e99e4a481dfd1b0375696bc624043a1ecd8bfa0a",
+          "match": true
+        },
+        {
+          "path": "raw/pre-a11y-final-typecheck.log",
+          "expected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "match": true
+        },
+        {
+          "path": "raw/pre-containment-final-build.log",
+          "expected": "3b707ed185c953b8ebe2032a992bcf2bbb735483e2d6baa8c3530494236bada2",
+          "actual": "3b707ed185c953b8ebe2032a992bcf2bbb735483e2d6baa8c3530494236bada2",
+          "match": true
+        },
+        {
+          "path": "raw/pre-containment-final-lint.log",
+          "expected": "7d837f9eea6483ba669ccb78b60ccf792d04f8f2cae3c48f5cf2168328e3e17c",
+          "actual": "7d837f9eea6483ba669ccb78b60ccf792d04f8f2cae3c48f5cf2168328e3e17c",
+          "match": true
+        },
+        {
+          "path": "raw/pre-containment-final-tests.log",
+          "expected": "f234a9e0d165e0e4579cf2aef8435d36f07a5abc6f3d19200dc6dfc06dedd8fe",
+          "actual": "f234a9e0d165e0e4579cf2aef8435d36f07a5abc6f3d19200dc6dfc06dedd8fe",
+          "match": true
+        },
+        {
+          "path": "raw/pre-containment-final-typecheck.log",
+          "expected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "match": true
+        },
+        {
+          "path": "raw/pre-scroll-final-build.log",
+          "expected": "31a33677961f79162efab1e830bbc877dbf75d7506d0c74a4d211f0a19a6ec7c",
+          "actual": "31a33677961f79162efab1e830bbc877dbf75d7506d0c74a4d211f0a19a6ec7c",
+          "match": true
+        },
+        {
+          "path": "raw/pre-scroll-final-lint.log",
+          "expected": "7d837f9eea6483ba669ccb78b60ccf792d04f8f2cae3c48f5cf2168328e3e17c",
+          "actual": "7d837f9eea6483ba669ccb78b60ccf792d04f8f2cae3c48f5cf2168328e3e17c",
+          "match": true
+        },
+        {
+          "path": "raw/pre-scroll-final-tests.log",
+          "expected": "d14d93886f4bc9b75bd5cc35d7fa24fb58550eb2e4ae2b58d2d28fab23e64fc2",
+          "actual": "d14d93886f4bc9b75bd5cc35d7fa24fb58550eb2e4ae2b58d2d28fab23e64fc2",
+          "match": true
+        },
+        {
+          "path": "raw/pre-scroll-final-typecheck.log",
+          "expected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "match": true
+        },
+        {
+          "path": "raw/responsive.json",
+          "expected": "1fe27ba624366dad6c1dcde6a1b15c5311677c75e25f37a675be84d547302a50",
+          "actual": "1fe27ba624366dad6c1dcde6a1b15c5311677c75e25f37a675be84d547302a50",
+          "match": true
+        },
+        {
+          "path": "raw/results.txt",
+          "expected": "21220ac2bb8932d3d210d6eb2104c2046bb3d3fc943cf6ad49829ca9446d97a9",
+          "actual": "21220ac2bb8932d3d210d6eb2104c2046bb3d3fc943cf6ad49829ca9446d97a9",
+          "match": true
+        },
+        {
+          "path": "raw/scope-audit.log",
+          "expected": "76785c068a5649b8010113b7ff909a80656b2199b5236a2e482337dc59dd55b0",
+          "actual": "76785c068a5649b8010113b7ff909a80656b2199b5236a2e482337dc59dd55b0",
+          "match": true
+        },
+        {
+          "path": "raw/scope-audit.mjs.txt",
+          "expected": "70f4d0a9da3da95895740e715cf20803eb94cbb252cb8cc7f12d430733a2a36e",
+          "actual": "70f4d0a9da3da95895740e715cf20803eb94cbb252cb8cc7f12d430733a2a36e",
+          "match": true
+        },
+        {
+          "path": "raw/scope-numstat.txt",
+          "expected": "baf35976eaee51f35be87428d28e7b24f3dea0f66e175a76e54b778330c8c596",
+          "actual": "baf35976eaee51f35be87428d28e7b24f3dea0f66e175a76e54b778330c8c596",
+          "match": true
+        },
+        {
+          "path": "raw/state-gallery.mjs.txt",
+          "expected": "82d4e4cb1e4d53e40f690b6521b7cf9517078b9b074a0f4dde00ac654fa86e13",
+          "actual": "82d4e4cb1e4d53e40f690b6521b7cf9517078b9b074a0f4dde00ac654fa86e13",
+          "match": true
+        },
+        {
+          "path": "raw/token-contrast.json",
+          "expected": "a16912d966875a65bee68c5c16a66e0a03c8d9fcc9a1e9a7cf21a9640c386efb",
+          "actual": "a16912d966875a65bee68c5c16a66e0a03c8d9fcc9a1e9a7cf21a9640c386efb",
+          "match": true
+        },
+        {
+          "path": "raw/wallet-mock-attempt1.json",
+          "expected": "fd8a11d2a7bc0ba35e75daf67648a344ce4cc70b4bebe8607a75745876c66115",
+          "actual": "fd8a11d2a7bc0ba35e75daf67648a344ce4cc70b4bebe8607a75745876c66115",
+          "match": true
+        },
+        {
+          "path": "raw/wallet-mock.js.txt",
+          "expected": "99665f4bf41659cac0c763648476c55195832350e8baf917fba58ad760b400a9",
+          "actual": "99665f4bf41659cac0c763648476c55195832350e8baf917fba58ad760b400a9",
+          "match": true
+        },
+        {
+          "path": "raw/wallet-mock.json",
+          "expected": "2bec95292d86a79c79cd5ca12864ea5d553b799f60982b5d833bbffdb53e5c62",
+          "actual": "2bec95292d86a79c79cd5ca12864ea5d553b799f60982b5d833bbffdb53e5c62",
+          "match": true
+        },
+        {
+          "path": "screenshots.md",
+          "expected": "ec8e5c6ac08873167e95b63347907b936fefd32f2257f5675ef93136c8ea249d",
+          "actual": "ec8e5c6ac08873167e95b63347907b936fefd32f2257f5675ef93136c8ea249d",
+          "match": true
+        },
+        {
+          "path": "screenshots/after-create-1366.webp",
+          "expected": "b09c77c589394b8fb0382145ba74cc2e8a41192a6e5b82745ca5f27a6e6bc4b8",
+          "actual": "b09c77c589394b8fb0382145ba74cc2e8a41192a6e5b82745ca5f27a6e6bc4b8",
+          "match": true
+        },
+        {
+          "path": "screenshots/after-create-390.webp",
+          "expected": "a6ec2b210cab3d3cf3ae3b7430a6bc1faec204b38353e700b5d5c49e6a5eb802",
+          "actual": "a6ec2b210cab3d3cf3ae3b7430a6bc1faec204b38353e700b5d5c49e6a5eb802",
+          "match": true
+        },
+        {
+          "path": "screenshots/after-detail-1366.webp",
+          "expected": "9d1218c310620f7216424be7beaa338b7337ed4645577e31668e8c2e1b0a9ac6",
+          "actual": "9d1218c310620f7216424be7beaa338b7337ed4645577e31668e8c2e1b0a9ac6",
+          "match": true
+        },
+        {
+          "path": "screenshots/after-detail-390.webp",
+          "expected": "4094e9c0fe0a888ae72562d4df95124eb80a577664199ad753f368ad92cf51a9",
+          "actual": "4094e9c0fe0a888ae72562d4df95124eb80a577664199ad753f368ad92cf51a9",
+          "match": true
+        },
+        {
+          "path": "screenshots/after-empty-filter-1366.webp",
+          "expected": "db2468608d022224aaff468d2fedec20d20818a6a77a5de886fec010a7c528fe",
+          "actual": "db2468608d022224aaff468d2fedec20d20818a6a77a5de886fec010a7c528fe",
+          "match": true
+        },
+        {
+          "path": "screenshots/after-empty-filter-390.webp",
+          "expected": "94c0a80fb475620f407799f2b3df397b12bee7cc302dc6eb95b6a6a0b01da7ae",
+          "actual": "94c0a80fb475620f407799f2b3df397b12bee7cc302dc6eb95b6a6a0b01da7ae",
+          "match": true
+        },
+        {
+          "path": "screenshots/after-error-1366.webp",
+          "expected": "2b2f0a760ddfa69a7801879a7e3cd9bcc70ee4b601b394b5414b50e854a3eb30",
+          "actual": "2b2f0a760ddfa69a7801879a7e3cd9bcc70ee4b601b394b5414b50e854a3eb30",
+          "match": true
+        },
+        {
+          "path": "screenshots/after-error-390.webp",
+          "expected": "4009912779fe18b1bee0051ed5097593f600f9b442b9888e2dcedc413e26d288",
+          "actual": "4009912779fe18b1bee0051ed5097593f600f9b442b9888e2dcedc413e26d288",
+          "match": true
+        },
+        {
+          "path": "screenshots/after-governance-1366.webp",
+          "expected": "c80df4b57e93ab9e293fb80646935ca493f506a882e3433750f968d07b39e7ac",
+          "actual": "c80df4b57e93ab9e293fb80646935ca493f506a882e3433750f968d07b39e7ac",
+          "match": true
+        },
+        {
+          "path": "screenshots/after-governance-390.webp",
+          "expected": "db4d873baffd4e4259ad5a9af1f1395baa60181ec99262feebfa7e8b4db8c965",
+          "actual": "db4d873baffd4e4259ad5a9af1f1395baa60181ec99262feebfa7e8b4db8c965",
+          "match": true
+        },
+        {
+          "path": "screenshots/after-loading-1366.webp",
+          "expected": "5e308a20e66c97e2162e41417565c6ba263c2bac6a2d35c2d84cf3d0aa81c1cd",
+          "actual": "5e308a20e66c97e2162e41417565c6ba263c2bac6a2d35c2d84cf3d0aa81c1cd",
+          "match": true
+        },
+        {
+          "path": "screenshots/after-loading-390.webp",
+          "expected": "9c9fe787471cb56ca6f810aec65a6b7c5d71e1ef283bf71ddbeb8d2f53c1b45c",
+          "actual": "9c9fe787471cb56ca6f810aec65a6b7c5d71e1ef283bf71ddbeb8d2f53c1b45c",
+          "match": true
+        },
+        {
+          "path": "screenshots/after-metadata-1366.webp",
+          "expected": "a80dc8663cdaf766ffe4cdc000ad961a5f7c997c18f56d83561eea70ccbbddfb",
+          "actual": "a80dc8663cdaf766ffe4cdc000ad961a5f7c997c18f56d83561eea70ccbbddfb",
+          "match": true
+        },
+        {
+          "path": "screenshots/after-metadata-390.webp",
+          "expected": "5e2ca9d63656c4d22d102d583b78b93019a7f6fa16ace34a0665325145644f77",
+          "actual": "5e2ca9d63656c4d22d102d583b78b93019a7f6fa16ace34a0665325145644f77",
+          "match": true
+        },
+        {
+          "path": "screenshots/after-mobile-navigation-390.webp",
+          "expected": "44fd4fa3286c589f7b5847dee153cb131e52b6363380c3aa8500a85dc07e7fae",
+          "actual": "44fd4fa3286c589f7b5847dee153cb131e52b6363380c3aa8500a85dc07e7fae",
+          "match": true
+        },
+        {
+          "path": "screenshots/after-overview-1366.webp",
+          "expected": "02790cab61265b0c8e682d6f10df3a2f1612351824f90c7eb1a31c9322487109",
+          "actual": "02790cab61265b0c8e682d6f10df3a2f1612351824f90c7eb1a31c9322487109",
+          "match": true
+        },
+        {
+          "path": "screenshots/after-overview-390.webp",
+          "expected": "9b990a5fb76f021be6f7e77f66b24574f0154479b2846e653c786f13ba73ac8f",
+          "actual": "9b990a5fb76f021be6f7e77f66b24574f0154479b2846e653c786f13ba73ac8f",
+          "match": true
+        },
+        {
+          "path": "screenshots/after-proposals-1366.webp",
+          "expected": "8caff6e587a05dd0fe623f5f7813d640c0bf335f8b54819f40df9984b65e6fab",
+          "actual": "8caff6e587a05dd0fe623f5f7813d640c0bf335f8b54819f40df9984b65e6fab",
+          "match": true
+        },
+        {
+          "path": "screenshots/after-proposals-390.webp",
+          "expected": "e59959a59f6776c0b2e404f6175ae224c122c77934d34fa03a3f493a6560b1dc",
+          "actual": "e59959a59f6776c0b2e404f6175ae224c122c77934d34fa03a3f493a6560b1dc",
+          "match": true
+        },
+        {
+          "path": "screenshots/after-snapshot-expanded-1366.webp",
+          "expected": "fadba42390e8ab472811d37db889fe55d0ad716b5a215ae13ece13e8d74f783e",
+          "actual": "fadba42390e8ab472811d37db889fe55d0ad716b5a215ae13ece13e8d74f783e",
+          "match": true
+        },
+        {
+          "path": "screenshots/after-treasury-1366.webp",
+          "expected": "bf7f3da426dfcd39f470b775ff566a072b230ec36e91f26160d21c8f9397bc8b",
+          "actual": "bf7f3da426dfcd39f470b775ff566a072b230ec36e91f26160d21c8f9397bc8b",
+          "match": true
+        },
+        {
+          "path": "screenshots/after-treasury-390.webp",
+          "expected": "a78c473945327adba07ae2b923acf10734ed8ec13502c712bd096b2e8458c943",
+          "actual": "a78c473945327adba07ae2b923acf10734ed8ec13502c712bd096b2e8458c943",
+          "match": true
+        },
+        {
+          "path": "screenshots/after-wallet-mock-connected-1366.webp",
+          "expected": "ace7f8b22e6c9c41986194fcba434df16830dfdfa1424dfd8ad8b2f319ab0c9d",
+          "actual": "ace7f8b22e6c9c41986194fcba434df16830dfdfa1424dfd8ad8b2f319ab0c9d",
+          "match": true
+        },
+        {
+          "path": "screenshots/after-wallet-mock-connected-390.webp",
+          "expected": "be3bfbba990c86a6a75db77d8987937636c95adbd6a8bb9eb5c36ed0fa24d409",
+          "actual": "be3bfbba990c86a6a75db77d8987937636c95adbd6a8bb9eb5c36ed0fa24d409",
+          "match": true
+        },
+        {
+          "path": "screenshots/before-create-1366.webp",
+          "expected": "fff806eecf17859c1e0253407bf948f0ed29bcf16ac787ce31c8074a633fbb9e",
+          "actual": "fff806eecf17859c1e0253407bf948f0ed29bcf16ac787ce31c8074a633fbb9e",
+          "match": true
+        },
+        {
+          "path": "screenshots/before-create-390.webp",
+          "expected": "f898f2c9dfecd42129b92fcdb33c0a6fd0116a25fc5e64452246cd84e832753a",
+          "actual": "f898f2c9dfecd42129b92fcdb33c0a6fd0116a25fc5e64452246cd84e832753a",
+          "match": true
+        },
+        {
+          "path": "screenshots/before-detail-1366.webp",
+          "expected": "882539d214a985f9eb18320044a7d7a8be76fedcc85de4e92d4224b8fc2b87ab",
+          "actual": "882539d214a985f9eb18320044a7d7a8be76fedcc85de4e92d4224b8fc2b87ab",
+          "match": true
+        },
+        {
+          "path": "screenshots/before-detail-390.webp",
+          "expected": "62867c206fe6626a1d75abcff737eb308c14667c51fd63dc69621cd0d9ef4f26",
+          "actual": "62867c206fe6626a1d75abcff737eb308c14667c51fd63dc69621cd0d9ef4f26",
+          "match": true
+        },
+        {
+          "path": "screenshots/before-empty-filter-1366.webp",
+          "expected": "88959e6e250d46919c36260649ece3bc9b80373194dd13480dc828f6c9bb8e9d",
+          "actual": "88959e6e250d46919c36260649ece3bc9b80373194dd13480dc828f6c9bb8e9d",
+          "match": true
+        },
+        {
+          "path": "screenshots/before-empty-filter-390.webp",
+          "expected": "2ccc2d6de3dcf1d83b8650f1658fa0faddefec7089f52b3f24aca57cf9c199d3",
+          "actual": "2ccc2d6de3dcf1d83b8650f1658fa0faddefec7089f52b3f24aca57cf9c199d3",
+          "match": true
+        },
+        {
+          "path": "screenshots/before-error-1366.webp",
+          "expected": "a3ed2cfd6533f9d5ca4e1cc7619f92b0229628941383d14290dde40060f06c8e",
+          "actual": "a3ed2cfd6533f9d5ca4e1cc7619f92b0229628941383d14290dde40060f06c8e",
+          "match": true
+        },
+        {
+          "path": "screenshots/before-error-390.webp",
+          "expected": "64b4c7b61955abb771f695756f915e7d2c95e93d4d797d39fbc7a95b76e605ad",
+          "actual": "64b4c7b61955abb771f695756f915e7d2c95e93d4d797d39fbc7a95b76e605ad",
+          "match": true
+        },
+        {
+          "path": "screenshots/before-governance-1366.webp",
+          "expected": "8e7a973087e19ff510c1ef7662fca4830342b63ba91de7671a20623b62a0fdca",
+          "actual": "8e7a973087e19ff510c1ef7662fca4830342b63ba91de7671a20623b62a0fdca",
+          "match": true
+        },
+        {
+          "path": "screenshots/before-governance-390.webp",
+          "expected": "ad3426030baab1077ac44a1c3c7d1037d3e2267c363d7d7cc7d8f8461f284fc9",
+          "actual": "ad3426030baab1077ac44a1c3c7d1037d3e2267c363d7d7cc7d8f8461f284fc9",
+          "match": true
+        },
+        {
+          "path": "screenshots/before-loading-1366.webp",
+          "expected": "86960459e34ae1355ee05bf565b13cc7b2868ea580549898161df2780df79991",
+          "actual": "86960459e34ae1355ee05bf565b13cc7b2868ea580549898161df2780df79991",
+          "match": true
+        },
+        {
+          "path": "screenshots/before-loading-390.webp",
+          "expected": "7b673e3b3372d7edb2f24401d98674d7d58cc1b1b2c46b7ff9ebd84eb94dce26",
+          "actual": "7b673e3b3372d7edb2f24401d98674d7d58cc1b1b2c46b7ff9ebd84eb94dce26",
+          "match": true
+        },
+        {
+          "path": "screenshots/before-metadata-1366.webp",
+          "expected": "e3d869c029587840e4b538a050f0e1f60da2a81ee1febbcc8b9391a09fa805c6",
+          "actual": "e3d869c029587840e4b538a050f0e1f60da2a81ee1febbcc8b9391a09fa805c6",
+          "match": true
+        },
+        {
+          "path": "screenshots/before-metadata-390.webp",
+          "expected": "6f366d0c3d26275db65b99ebf197e6a707183e8e04053bb61f91b4d2a24f7480",
+          "actual": "6f366d0c3d26275db65b99ebf197e6a707183e8e04053bb61f91b4d2a24f7480",
+          "match": true
+        },
+        {
+          "path": "screenshots/before-mobile-navigation-390.webp",
+          "expected": "73d77c987d3e5fa57c08204c85ebad9969791372da5054d3150791c4a67e859b",
+          "actual": "73d77c987d3e5fa57c08204c85ebad9969791372da5054d3150791c4a67e859b",
+          "match": true
+        },
+        {
+          "path": "screenshots/before-overview-1366.webp",
+          "expected": "92c71cc0f2e1f16200334f561e3b14409e31f12710f37882639c7fc1f9f739d9",
+          "actual": "92c71cc0f2e1f16200334f561e3b14409e31f12710f37882639c7fc1f9f739d9",
+          "match": true
+        },
+        {
+          "path": "screenshots/before-overview-390.webp",
+          "expected": "973deaa47f2a0a91002e26ff8e4402fcd4ca26763894ee64768d241935c6c9b2",
+          "actual": "973deaa47f2a0a91002e26ff8e4402fcd4ca26763894ee64768d241935c6c9b2",
+          "match": true
+        },
+        {
+          "path": "screenshots/before-proposals-1366.webp",
+          "expected": "13db8a3f283279628ca7dc9f33779d00aa1ed60a32a52756c43ff2cc37a6e7e4",
+          "actual": "13db8a3f283279628ca7dc9f33779d00aa1ed60a32a52756c43ff2cc37a6e7e4",
+          "match": true
+        },
+        {
+          "path": "screenshots/before-proposals-390.webp",
+          "expected": "9efa3614cf87249d459b6ea4ec612922e921b07c02f58bfe2678b0f956732646",
+          "actual": "9efa3614cf87249d459b6ea4ec612922e921b07c02f58bfe2678b0f956732646",
+          "match": true
+        },
+        {
+          "path": "screenshots/before-treasury-1366.webp",
+          "expected": "8ec7bdc28f1c7486a8d354b7cd71c2b3a5ded9a470855664e2fe8557c40c8f25",
+          "actual": "8ec7bdc28f1c7486a8d354b7cd71c2b3a5ded9a470855664e2fe8557c40c8f25",
+          "match": true
+        },
+        {
+          "path": "screenshots/before-treasury-390.webp",
+          "expected": "139651daf110e3e40e4546936e17358ed30afbfbe116447f8f9ddadb8c5ab5ee",
+          "actual": "139651daf110e3e40e4546936e17358ed30afbfbe116447f8f9ddadb8c5ab5ee",
+          "match": true
+        },
+        {
+          "path": "screenshots/before-wallet-mock-connected-1366.webp",
+          "expected": "af383bb7d17a6a581e7977902ad1da84f0f928aa31cb03fbe39915f82ed1d459",
+          "actual": "af383bb7d17a6a581e7977902ad1da84f0f928aa31cb03fbe39915f82ed1d459",
+          "match": true
+        },
+        {
+          "path": "screenshots/before-wallet-mock-connected-390.webp",
+          "expected": "af76acf86473900dc8bea1fbf1db8dce78fa6c1cda2e6e24857cd94efd3e72db",
+          "actual": "af76acf86473900dc8bea1fbf1db8dce78fa6c1cda2e6e24857cd94efd3e72db",
+          "match": true
+        },
+        {
+          "path": "screenshots/logo-sizes.webp",
+          "expected": "d1386e3b965df12d6ac16a6697f50dd61cf07937cc4965f042fdcf3a70f261d1",
+          "actual": "d1386e3b965df12d6ac16a6697f50dd61cf07937cc4965f042fdcf3a70f261d1",
+          "match": true
+        },
+        {
+          "path": "source-scope.md",
+          "expected": "fa73a52863b71be95a03d12aab6df72658920f100808a0dffb1dc53b784a8cd5",
+          "actual": "fa73a52863b71be95a03d12aab6df72658920f100808a0dffb1dc53b784a8cd5",
+          "match": true
+        },
+        {
+          "path": "verification.md",
+          "expected": "88f9d069feb4300ae00a0c6074477b4a6ba8e0ff017966454d36ad7099d7100d",
+          "actual": "88f9d069feb4300ae00a0c6074477b4a6ba8e0ff017966454d36ad7099d7100d",
+          "match": true
+        }
+      ]
+    },
+    "published_comparison": {
+      "published_files": 97,
+      "head_files": 97,
+      "same_paths_modes_blob_ids": true,
+      "differences": [],
+      "worktree_head_mismatches": [],
+      "tree_id_published": "6dacd112f96e77d18ccc30f42360fb5ea5ec7bd4",
+      "tree_id_head": "6dacd112f96e77d18ccc30f42360fb5ea5ec7bd4"
+    }
+  },
+  "typography": {
+    "files": 41,
+    "inventory": [
+      ".gitignore",
+      "README.md",
+      "after-1366-metrics.json",
+      "after-1366x768.png",
+      "after-1440-metrics.json",
+      "after-1440x900.png",
+      "after-1920-metrics.json",
+      "after-1920x1080.png",
+      "after-390-metrics.json",
+      "after-390x844.png",
+      "after-create-1440-full.png",
+      "after-create-390-full.png",
+      "after-detail-1440-full.png",
+      "after-detail-390-full.png",
+      "after-governance-1440-full.png",
+      "after-governance-390-full.png",
+      "after-mobile-menu.png",
+      "after-overview-1440-full.png",
+      "after-overview-390-full.png",
+      "after-proposals-1440-full.png",
+      "after-proposals-390-full.png",
+      "after-treasury-1440-full.png",
+      "after-treasury-390-full.png",
+      "before-1366-metrics.json",
+      "before-1366x768.png",
+      "before-1440-metrics.json",
+      "before-1440x900.png",
+      "before-1920-metrics.json",
+      "before-1920x1080.png",
+      "before-390-metrics.json",
+      "before-390x844.png",
+      "build.log",
+      "capture.log",
+      "component-metrics-1440.json",
+      "font-provenance.json",
+      "font-specimen.json",
+      "lint.log",
+      "regressions.log",
+      "roboto-weights-vietnamese-specimen.png",
+      "visual-audit.json",
+      "visual-audit.log"
+    ],
+    "json_valid": 12,
+    "json_files": [
+      "after-1366-metrics.json",
+      "after-1440-metrics.json",
+      "after-1920-metrics.json",
+      "after-390-metrics.json",
+      "before-1366-metrics.json",
+      "before-1440-metrics.json",
+      "before-1920-metrics.json",
+      "before-390-metrics.json",
+      "component-metrics-1440.json",
+      "font-provenance.json",
+      "font-specimen.json",
+      "visual-audit.json"
+    ],
+    "json_errors": [],
+    "markdown_files": 1,
+    "relative_links": 34,
+    "relative_link_errors": [],
+    "relative_link_details": [
+      {
+        "file": "README.md",
+        "line": 13,
+        "target": "before-1366x768.png",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/before-1366x768.png"
+      },
+      {
+        "file": "README.md",
+        "line": 13,
+        "target": "after-1366x768.png",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/after-1366x768.png"
+      },
+      {
+        "file": "README.md",
+        "line": 14,
+        "target": "before-1440x900.png",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/before-1440x900.png"
+      },
+      {
+        "file": "README.md",
+        "line": 14,
+        "target": "after-1440x900.png",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/after-1440x900.png"
+      },
+      {
+        "file": "README.md",
+        "line": 15,
+        "target": "before-1920x1080.png",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/before-1920x1080.png"
+      },
+      {
+        "file": "README.md",
+        "line": 15,
+        "target": "after-1920x1080.png",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/after-1920x1080.png"
+      },
+      {
+        "file": "README.md",
+        "line": 16,
+        "target": "before-390x844.png",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/before-390x844.png"
+      },
+      {
+        "file": "README.md",
+        "line": 16,
+        "target": "after-390x844.png",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/after-390x844.png"
+      },
+      {
+        "file": "README.md",
+        "line": 20,
+        "target": "before-1440x900.png",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/before-1440x900.png"
+      },
+      {
+        "file": "README.md",
+        "line": 24,
+        "target": "after-1440x900.png",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/after-1440x900.png"
+      },
+      {
+        "file": "README.md",
+        "line": 34,
+        "target": "roboto-weights-vietnamese-specimen.png",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/roboto-weights-vietnamese-specimen.png"
+      },
+      {
+        "file": "README.md",
+        "line": 34,
+        "target": "font-specimen.json",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/font-specimen.json"
+      },
+      {
+        "file": "README.md",
+        "line": 37,
+        "target": "font-provenance.json",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/font-provenance.json"
+      },
+      {
+        "file": "README.md",
+        "line": 38,
+        "target": "visual-audit.json",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/visual-audit.json"
+      },
+      {
+        "file": "README.md",
+        "line": 63,
+        "target": "component-metrics-1440.json",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/component-metrics-1440.json"
+      },
+      {
+        "file": "README.md",
+        "line": 63,
+        "target": "after-1440-metrics.json",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/after-1440-metrics.json"
+      },
+      {
+        "file": "README.md",
+        "line": 101,
+        "target": "lint.log",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/lint.log"
+      },
+      {
+        "file": "README.md",
+        "line": 101,
+        "target": "build.log",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/build.log"
+      },
+      {
+        "file": "README.md",
+        "line": 101,
+        "target": "regressions.log",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/regressions.log"
+      },
+      {
+        "file": "README.md",
+        "line": 101,
+        "target": "visual-audit.log",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/visual-audit.log"
+      },
+      {
+        "file": "README.md",
+        "line": 101,
+        "target": "capture.log",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/capture.log"
+      },
+      {
+        "file": "README.md",
+        "line": 107,
+        "target": "after-overview-1440-full.png",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/after-overview-1440-full.png"
+      },
+      {
+        "file": "README.md",
+        "line": 107,
+        "target": "after-overview-390-full.png",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/after-overview-390-full.png"
+      },
+      {
+        "file": "README.md",
+        "line": 108,
+        "target": "after-proposals-1440-full.png",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/after-proposals-1440-full.png"
+      },
+      {
+        "file": "README.md",
+        "line": 108,
+        "target": "after-proposals-390-full.png",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/after-proposals-390-full.png"
+      },
+      {
+        "file": "README.md",
+        "line": 109,
+        "target": "after-treasury-1440-full.png",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/after-treasury-1440-full.png"
+      },
+      {
+        "file": "README.md",
+        "line": 109,
+        "target": "after-treasury-390-full.png",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/after-treasury-390-full.png"
+      },
+      {
+        "file": "README.md",
+        "line": 110,
+        "target": "after-governance-1440-full.png",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/after-governance-1440-full.png"
+      },
+      {
+        "file": "README.md",
+        "line": 110,
+        "target": "after-governance-390-full.png",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/after-governance-390-full.png"
+      },
+      {
+        "file": "README.md",
+        "line": 111,
+        "target": "after-create-1440-full.png",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/after-create-1440-full.png"
+      },
+      {
+        "file": "README.md",
+        "line": 111,
+        "target": "after-create-390-full.png",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/after-create-390-full.png"
+      },
+      {
+        "file": "README.md",
+        "line": 112,
+        "target": "after-detail-1440-full.png",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/after-detail-1440-full.png"
+      },
+      {
+        "file": "README.md",
+        "line": 112,
+        "target": "after-detail-390-full.png",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/after-detail-390-full.png"
+      },
+      {
+        "file": "README.md",
+        "line": 114,
+        "target": "after-mobile-menu.png",
+        "exists": true,
+        "resolved": "/tmp/dao-tv4-review69-20261129/docs/evidence/tv3-typography-refinement-20261129/after-mobile-menu.png"
+      }
+    ],
+    "external_links_not_fetched": 1,
+    "fragment_links": [],
+    "reference_link_definitions": 0,
+    "head_inventory_match": true,
+    "head_worktree_blob_mismatches": [],
+    "sha256_inventory": [
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/.gitignore",
+        "bytes": 7,
+        "sha256": "e027cf8ebf80d6dcdacced8a4dbd1c440e2436fb1868ec851db4061cb67bb787",
+        "head_git_blob": "15498bbfb826b30c4213b303d316b0b6374b8208"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/README.md",
+        "bytes": 9908,
+        "sha256": "bc9c979b2d9be893bb6792cf2a8e04de6d5948f54084b72f024f174713bc2c51",
+        "head_git_blob": "92bd02d3d8693bbab689105b43c42c11a4bec75a"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/after-1366-metrics.json",
+        "bytes": 6496,
+        "sha256": "7dad6f551f91d8daf278a5e9c0aca02ed05bf36332a2b6b6b42c50e20106cd60",
+        "head_git_blob": "5e56a4e31471b8201157dade26ee5e9dc75431d1"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/after-1366x768.png",
+        "bytes": 103545,
+        "sha256": "9dfe2c79211149c43950334b4a3a99895d12eeb1abd16fb2b434672ff3e25bf2",
+        "head_git_blob": "a714b8cf4f79f145cb9d31eefadeab64dfdc5d6f"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/after-1440-metrics.json",
+        "bytes": 6499,
+        "sha256": "b9b8efacae315bc822bbe6192f173b7913c5435d56ba61f1facc1203156b04c3",
+        "head_git_blob": "fee1d934b7ef5397525e56eb2d7dd05b236dab4e"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/after-1440x900.png",
+        "bytes": 121940,
+        "sha256": "4265b1a7713dfe951e6e25127b0146d911b31564906abb0acef32b9b3c4bf55a",
+        "head_git_blob": "8ce22e0bc017c59e09db19dc94873f4f53a9978d"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/after-1920-metrics.json",
+        "bytes": 6498,
+        "sha256": "ccd41a1833360abff7bc37268a23bece9f4df62c95938be0751bad5c27438c3a",
+        "head_git_blob": "7c033c5953ba8fabe22a3c739356d0a6832743b3"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/after-1920x1080.png",
+        "bytes": 144062,
+        "sha256": "91c22a056ddec99b717f454737e191aec497709ae30e62ba36f3c9263cb74d81",
+        "head_git_blob": "e01501e283b82d294a897a9add4c31d18c2416f5"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/after-390-metrics.json",
+        "bytes": 6305,
+        "sha256": "63be5c6dd08b2ce55e75e1a22a5d4dfecef49d2372f712a3cdfe4fbf2acaca62",
+        "head_git_blob": "631891be6985006151b4c5150cbaa70b606d019b"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/after-390x844.png",
+        "bytes": 63817,
+        "sha256": "dfbe7fcac63d4254b95f75907afbae5e5f554b8ada1dceafb1b5b25a78ef6eea",
+        "head_git_blob": "82b4b2768fc9cd59e40eff50bc6115b9c1b82a6e"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/after-create-1440-full.png",
+        "bytes": 146089,
+        "sha256": "69cac3835fdca0c348d123faf22a0dc7ea4d072b56fb6c0498ea1a38087b0c5c",
+        "head_git_blob": "9f33c49bf265a2851b8551f4c0a71246e0bc995f"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/after-create-390-full.png",
+        "bytes": 131808,
+        "sha256": "afbd86938277d21f3d07ce8b0a6b6b39c4510c00941471dc32e7309b8311ae2f",
+        "head_git_blob": "5289cb7d79821c6a376755a2be8cb99d2a6e7dd4"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/after-detail-1440-full.png",
+        "bytes": 233737,
+        "sha256": "c413925c91935cd490cb44bc01719e559f4dec68ad11ca2196bc4d582d201bdb",
+        "head_git_blob": "aaf09dbe4a389dc802baecaf61e7f76e8e86e88c"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/after-detail-390-full.png",
+        "bytes": 215045,
+        "sha256": "c3275c29042b1e5d6d5971ce0fc1bf88e0099108ae52a4990e0ab6a7d4c761f9",
+        "head_git_blob": "1208dd2019567f01ab535076f7f5ccfc442f8728"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/after-governance-1440-full.png",
+        "bytes": 134874,
+        "sha256": "1cc89113f198d02958d347a27e459d22b12c6884b91da33f7420b5464f0358e8",
+        "head_git_blob": "fc58da0fd7ced3dddab253382812491d96688c6c"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/after-governance-390-full.png",
+        "bytes": 120212,
+        "sha256": "3a5132cbe76df859e3edfbab2950886159d7db74a06fa532160fddc3324feb01",
+        "head_git_blob": "bce6daac1e82f11d1952f177fa3c36b175eb3e3f"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/after-mobile-menu.png",
+        "bytes": 57658,
+        "sha256": "d36998406cc0e11b14008d40a2f414e7b25cdf53a5b1423b4d0cadc01d25734e",
+        "head_git_blob": "ba4ac6a27cf30acdee2ec41a2651d68d6c40cb0d"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/after-overview-1440-full.png",
+        "bytes": 337063,
+        "sha256": "aaafce1b3e9a513b6d6404c87bca63113bfcbedba411a81c20647112e64996cf",
+        "head_git_blob": "c5422637d0a00571f70d570f7abd2f9653e3eb69"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/after-overview-390-full.png",
+        "bytes": 268403,
+        "sha256": "1cc96c1618f86226202ebd84ea64d4ae4a3725e05dccc5464ed37e611a037543",
+        "head_git_blob": "1241ceb2364e1e83056754878c9d80b43a564fa8"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/after-proposals-1440-full.png",
+        "bytes": 354094,
+        "sha256": "e12f27cb0ef6799fb27807785f775e6c89c3dfe8184e2a6825e5fe094557c7db",
+        "head_git_blob": "0b8465d14f50cd9177c70e686ad700dcdf2933bf"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/after-proposals-390-full.png",
+        "bytes": 214704,
+        "sha256": "58f9c9b69dc29140a7a4f5276da2a4fb18da2c33ba36e163934ea8dbabd295c9",
+        "head_git_blob": "1323896ac0952509f402245e7aff3af530c120da"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/after-treasury-1440-full.png",
+        "bytes": 216396,
+        "sha256": "d65e291a2028d7865701b4c2c53498e263e07bc1f3d42e8fd1a934b22e5bfefc",
+        "head_git_blob": "691624b20e2be79a567f42994723c723df9d6a48"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/after-treasury-390-full.png",
+        "bytes": 163848,
+        "sha256": "34a93fa1521dc1d400a77fc08a2bee11729ac2b9896febb92afd4a8893cf87c2",
+        "head_git_blob": "d3f1d09651f57a6b6a330d1a0c7977e962c579a6"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/before-1366-metrics.json",
+        "bytes": 6771,
+        "sha256": "eefd8dc40a029cd6c981c9ffc00ebba24d6ad29a5f72c51d417beb526299f2d2",
+        "head_git_blob": "50b960e9a3324b2de01c85aebb7f42733d9c13d3"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/before-1366x768.png",
+        "bytes": 108614,
+        "sha256": "b316600f91c590d49a5a89e82e54c07e601a2a9e4f504f526a0cbb442143ce3e",
+        "head_git_blob": "c7d4531d062ca4938aaf31840a637817e54ea70e"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/before-1440-metrics.json",
+        "bytes": 6765,
+        "sha256": "661c8cf25cfcb7db3ef8d0b196d1a51854c99eb8f8ac736591a79f16ab7faed5",
+        "head_git_blob": "bf849ade06d76659dae29a76f5d75da494f478c7"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/before-1440x900.png",
+        "bytes": 123723,
+        "sha256": "571a85f9c64baa52d555930f81fd54d8cb69fb59f8e5538fac8c4e0460e5e9d3",
+        "head_git_blob": "8e4c1d719f47f6d16c9b04b4832beea099b6d409"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/before-1920-metrics.json",
+        "bytes": 6763,
+        "sha256": "b2b585fe5bf51700f033d46e53149b519003f84cee067ca0d20d368c7321a3dc",
+        "head_git_blob": "83ff01fe8ded2c85348e27c91b7ed76add3db230"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/before-1920x1080.png",
+        "bytes": 146577,
+        "sha256": "1e79d1b6abb62b6805fd169a496fcf1cd26a0fef5be61aa5da81617a1320a5f8",
+        "head_git_blob": "28888c474bd787bef5d69cfa217e0b32b8440652"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/before-390-metrics.json",
+        "bytes": 6581,
+        "sha256": "8280699a3add518d8dc077dfc82dee93a567e3c65743fec69c609b60136157ae",
+        "head_git_blob": "48f88b57bde4db2d6dffd7d5a8128395a3a91ada"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/before-390x844.png",
+        "bytes": 65052,
+        "sha256": "c2f51c1e0e879d95382204563f1be9c147652f6242f6d04ab4ca64dda0caa7a2",
+        "head_git_blob": "92e03be8fc6dea89df2d2e866c9008e29b633bef"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/build.log",
+        "bytes": 1098,
+        "sha256": "a29fc71343cd94e3fa547786ffed59421eca9532dd5149e7003ee86cc71b42db",
+        "head_git_blob": "fe4fd141a2fdce9496f16bac5274337503c0a625"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/capture.log",
+        "bytes": 848,
+        "sha256": "ca346d8653812904e17e1113cce8b6d0d31cfc8bde5f2d4869f4af26a62ea0a2",
+        "head_git_blob": "f61c1d82777de3f4122f69382c6d57fda17a2a04"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/component-metrics-1440.json",
+        "bytes": 6450,
+        "sha256": "7d0f98d519d47f88e0b070383a085d5dbee014eef5e3e09967f6535f50657aab",
+        "head_git_blob": "9b6738404879a7e5aecb20f496e21c1f502a71aa"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/font-provenance.json",
+        "bytes": 761,
+        "sha256": "a5877a7abdccdff9f3d3f6cc26731f494bd4fadb7282a2fa1718f2edec32b931",
+        "head_git_blob": "51ffb38918fb3faa0ddaa889cf4c63b96377e8f3"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/font-specimen.json",
+        "bytes": 4814,
+        "sha256": "19be4e65d1368e5b08d57d684693004cd862e5574fb5ff45befc4b4e9d197911",
+        "head_git_blob": "a5027863df5b99bd742f6dc31624a8db42048df6"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/lint.log",
+        "bytes": 1880,
+        "sha256": "7d837f9eea6483ba669ccb78b60ccf792d04f8f2cae3c48f5cf2168328e3e17c",
+        "head_git_blob": "be5234b2bcec8c40787db93f049518113602a7f8"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/regressions.log",
+        "bytes": 284,
+        "sha256": "dee70f710acd64a6a8ba0ea3069f9b0a24822fe209cde8ff6078369605144d0f",
+        "head_git_blob": "1c2243b95f253dc6a88909bbdef52d0f5112bcbe"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/roboto-weights-vietnamese-specimen.png",
+        "bytes": 231740,
+        "sha256": "edb4424e128bd607fc480fa5206e457dbd6d12a83a2459d8a5d0fa6ee3686895",
+        "head_git_blob": "454209b1264b9c64007fe2c00e9bcddba07b3b3a"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/visual-audit.json",
+        "bytes": 16045,
+        "sha256": "60fee749a2b64bb5cd096e4e241d4e48c2297319df0e9fce38fec201e78a71da",
+        "head_git_blob": "75f798ced6d1b9cc26764276914b8e2fb3cbee57"
+      },
+      {
+        "path": "docs/evidence/tv3-typography-refinement-20261129/visual-audit.log",
+        "bytes": 591,
+        "sha256": "0d89939263d0c225a0d1e4bb28500d3e622b3eba8f985997bdca5723aaef50d0",
+        "head_git_blob": "4783aa6a0cd4292f9a4a7c47423f1b294b9b60f5"
+      }
+    ],
+    "has_separate_SHA256SUMS_manifest": false
+  },
+  "source_distinction": {
+    "original_frontend_code_vs_publication_tree_equal": true,
+    "old_readme_pins_c7": true,
+    "old_verification_pins_c7": true,
+    "new_readme_calls_refinement_baseline_redesign": true,
+    "new_readme_pins_exact_head": false,
+    "frontend_changed_paths_since_original": [
+      "frontend/package-lock.json",
+      "frontend/package.json",
+      "frontend/src/assets/fonts/roboto-latin-vietnamese-wght-normal.woff2",
+      "frontend/src/index.css",
+      "frontend/src/pages/ProposalListPage.tsx"
+    ]
+  },
+  "images": {
+    "decoder": "Pillow",
+    "original_count": 48,
+    "typography_count": 22,
+    "errors": [],
+    "details": [
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/after-create-1366.webp",
+        "bytes": 64226,
+        "sha256": "b09c77c589394b8fb0382145ba74cc2e8a41192a6e5b82745ca5f27a6e6bc4b8",
+        "width": 1366,
+        "height": 1309,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/after-create-390.webp",
+        "bytes": 57468,
+        "sha256": "a6ec2b210cab3d3cf3ae3b7430a6bc1faec204b38353e700b5d5c49e6a5eb802",
+        "width": 390,
+        "height": 1883,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/after-detail-1366.webp",
+        "bytes": 110116,
+        "sha256": "9d1218c310620f7216424be7beaa338b7337ed4645577e31668e8c2e1b0a9ac6",
+        "width": 1366,
+        "height": 1820,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/after-detail-390.webp",
+        "bytes": 103274,
+        "sha256": "4094e9c0fe0a888ae72562d4df95124eb80a577664199ad753f368ad92cf51a9",
+        "width": 390,
+        "height": 2910,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/after-empty-filter-1366.webp",
+        "bytes": 57808,
+        "sha256": "db2468608d022224aaff468d2fedec20d20818a6a77a5de886fec010a7c528fe",
+        "width": 1366,
+        "height": 1000,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/after-empty-filter-390.webp",
+        "bytes": 48732,
+        "sha256": "94c0a80fb475620f407799f2b3df397b12bee7cc302dc6eb95b6a6a0b01da7ae",
+        "width": 390,
+        "height": 1403,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/after-error-1366.webp",
+        "bytes": 16220,
+        "sha256": "2b2f0a760ddfa69a7801879a7e3cd9bcc70ee4b601b394b5414b50e854a3eb30",
+        "width": 1366,
+        "height": 1000,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/after-error-390.webp",
+        "bytes": 14038,
+        "sha256": "4009912779fe18b1bee0051ed5097593f600f9b442b9888e2dcedc413e26d288",
+        "width": 390,
+        "height": 1000,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/after-governance-1366.webp",
+        "bytes": 58736,
+        "sha256": "c80df4b57e93ab9e293fb80646935ca493f506a882e3433750f968d07b39e7ac",
+        "width": 1366,
+        "height": 1000,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/after-governance-390.webp",
+        "bytes": 51848,
+        "sha256": "db4d873baffd4e4259ad5a9af1f1395baa60181ec99262feebfa7e8b4db8c965",
+        "width": 390,
+        "height": 1455,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/after-loading-1366.webp",
+        "bytes": 13776,
+        "sha256": "5e308a20e66c97e2162e41417565c6ba263c2bac6a2d35c2d84cf3d0aa81c1cd",
+        "width": 1366,
+        "height": 1000,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/after-loading-390.webp",
+        "bytes": 11742,
+        "sha256": "9c9fe787471cb56ca6f810aec65a6b7c5d71e1ef283bf71ddbeb8d2f53c1b45c",
+        "width": 390,
+        "height": 1000,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/after-metadata-1366.webp",
+        "bytes": 13992,
+        "sha256": "a80dc8663cdaf766ffe4cdc000ad961a5f7c997c18f56d83561eea70ccbbddfb",
+        "width": 1366,
+        "height": 1000,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/after-metadata-390.webp",
+        "bytes": 11854,
+        "sha256": "5e2ca9d63656c4d22d102d583b78b93019a7f6fa16ace34a0665325145644f77",
+        "width": 390,
+        "height": 1000,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/after-mobile-navigation-390.webp",
+        "bytes": 30894,
+        "sha256": "44fd4fa3286c589f7b5847dee153cb131e52b6363380c3aa8500a85dc07e7fae",
+        "width": 390,
+        "height": 1000,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/after-overview-1366.webp",
+        "bytes": 148722,
+        "sha256": "02790cab61265b0c8e682d6f10df3a2f1612351824f90c7eb1a31c9322487109",
+        "width": 1366,
+        "height": 2849,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/after-overview-390.webp",
+        "bytes": 115864,
+        "sha256": "9b990a5fb76f021be6f7e77f66b24574f0154479b2846e653c786f13ba73ac8f",
+        "width": 390,
+        "height": 4133,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/after-proposals-1366.webp",
+        "bytes": 164082,
+        "sha256": "8caff6e587a05dd0fe623f5f7813d640c0bf335f8b54819f40df9984b65e6fab",
+        "width": 1366,
+        "height": 2210,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/after-proposals-390.webp",
+        "bytes": 107528,
+        "sha256": "e59959a59f6776c0b2e404f6175ae224c122c77934d34fa03a3f493a6560b1dc",
+        "width": 390,
+        "height": 2688,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/after-snapshot-expanded-1366.webp",
+        "bytes": 63386,
+        "sha256": "fadba42390e8ab472811d37db889fe55d0ad716b5a215ae13ece13e8d74f783e",
+        "width": 1366,
+        "height": 1000,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/after-treasury-1366.webp",
+        "bytes": 97512,
+        "sha256": "bf7f3da426dfcd39f470b775ff566a072b230ec36e91f26160d21c8f9397bc8b",
+        "width": 1366,
+        "height": 1977,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/after-treasury-390.webp",
+        "bytes": 74094,
+        "sha256": "a78c473945327adba07ae2b923acf10734ed8ec13502c712bd096b2e8458c943",
+        "width": 390,
+        "height": 2589,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/after-wallet-mock-connected-1366.webp",
+        "bytes": 145880,
+        "sha256": "ace7f8b22e6c9c41986194fcba434df16830dfdfa1424dfd8ad8b2f319ab0c9d",
+        "width": 1366,
+        "height": 2847,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/after-wallet-mock-connected-390.webp",
+        "bytes": 112268,
+        "sha256": "be3bfbba990c86a6a75db77d8987937636c95adbd6a8bb9eb5c36ed0fa24d409",
+        "width": 390,
+        "height": 4039,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/before-create-1366.webp",
+        "bytes": 72974,
+        "sha256": "fff806eecf17859c1e0253407bf948f0ed29bcf16ac787ce31c8074a633fbb9e",
+        "width": 1366,
+        "height": 1351,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/before-create-390.webp",
+        "bytes": 49484,
+        "sha256": "f898f2c9dfecd42129b92fcdb33c0a6fd0116a25fc5e64452246cd84e832753a",
+        "width": 390,
+        "height": 1848,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/before-detail-1366.webp",
+        "bytes": 136232,
+        "sha256": "882539d214a985f9eb18320044a7d7a8be76fedcc85de4e92d4224b8fc2b87ab",
+        "width": 1366,
+        "height": 2133,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/before-detail-390.webp",
+        "bytes": 112182,
+        "sha256": "62867c206fe6626a1d75abcff737eb308c14667c51fd63dc69621cd0d9ef4f26",
+        "width": 390,
+        "height": 3075,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/before-empty-filter-1366.webp",
+        "bytes": 76108,
+        "sha256": "88959e6e250d46919c36260649ece3bc9b80373194dd13480dc828f6c9bb8e9d",
+        "width": 1366,
+        "height": 1057,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/before-empty-filter-390.webp",
+        "bytes": 53970,
+        "sha256": "2ccc2d6de3dcf1d83b8650f1658fa0faddefec7089f52b3f24aca57cf9c199d3",
+        "width": 390,
+        "height": 1722,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/before-error-1366.webp",
+        "bytes": 18924,
+        "sha256": "a3ed2cfd6533f9d5ca4e1cc7619f92b0229628941383d14290dde40060f06c8e",
+        "width": 1366,
+        "height": 1000,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/before-error-390.webp",
+        "bytes": 14974,
+        "sha256": "64b4c7b61955abb771f695756f915e7d2c95e93d4d797d39fbc7a95b76e605ad",
+        "width": 390,
+        "height": 1000,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/before-governance-1366.webp",
+        "bytes": 73438,
+        "sha256": "8e7a973087e19ff510c1ef7662fca4830342b63ba91de7671a20623b62a0fdca",
+        "width": 1366,
+        "height": 1000,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/before-governance-390.webp",
+        "bytes": 56424,
+        "sha256": "ad3426030baab1077ac44a1c3c7d1037d3e2267c363d7d7cc7d8f8461f284fc9",
+        "width": 390,
+        "height": 1829,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/before-loading-1366.webp",
+        "bytes": 12210,
+        "sha256": "86960459e34ae1355ee05bf565b13cc7b2868ea580549898161df2780df79991",
+        "width": 1366,
+        "height": 1000,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/before-loading-390.webp",
+        "bytes": 10448,
+        "sha256": "7b673e3b3372d7edb2f24401d98674d7d58cc1b1b2c46b7ff9ebd84eb94dce26",
+        "width": 390,
+        "height": 1000,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/before-metadata-1366.webp",
+        "bytes": 15216,
+        "sha256": "e3d869c029587840e4b538a050f0e1f60da2a81ee1febbcc8b9391a09fa805c6",
+        "width": 1366,
+        "height": 1000,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/before-metadata-390.webp",
+        "bytes": 13642,
+        "sha256": "6f366d0c3d26275db65b99ebf197e6a707183e8e04053bb61f91b4d2a24f7480",
+        "width": 390,
+        "height": 1000,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/before-mobile-navigation-390.webp",
+        "bytes": 1210,
+        "sha256": "73d77c987d3e5fa57c08204c85ebad9969791372da5054d3150791c4a67e859b",
+        "width": 390,
+        "height": 1000,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/before-overview-1366.webp",
+        "bytes": 177898,
+        "sha256": "92c71cc0f2e1f16200334f561e3b14409e31f12710f37882639c7fc1f9f739d9",
+        "width": 1366,
+        "height": 3026,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/before-overview-390.webp",
+        "bytes": 144502,
+        "sha256": "973deaa47f2a0a91002e26ff8e4402fcd4ca26763894ee64768d241935c6c9b2",
+        "width": 390,
+        "height": 5184,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/before-proposals-1366.webp",
+        "bytes": 186394,
+        "sha256": "13db8a3f283279628ca7dc9f33779d00aa1ed60a32a52756c43ff2cc37a6e7e4",
+        "width": 1366,
+        "height": 2458,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/before-proposals-390.webp",
+        "bytes": 203616,
+        "sha256": "9efa3614cf87249d459b6ea4ec612922e921b07c02f58bfe2678b0f956732646",
+        "width": 390,
+        "height": 6842,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/before-treasury-1366.webp",
+        "bytes": 113640,
+        "sha256": "8ec7bdc28f1c7486a8d354b7cd71c2b3a5ded9a470855664e2fe8557c40c8f25",
+        "width": 1366,
+        "height": 2033,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/before-treasury-390.webp",
+        "bytes": 90608,
+        "sha256": "139651daf110e3e40e4546936e17358ed30afbfbe116447f8f9ddadb8c5ab5ee",
+        "width": 390,
+        "height": 3331,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/before-wallet-mock-connected-1366.webp",
+        "bytes": 172524,
+        "sha256": "af383bb7d17a6a581e7977902ad1da84f0f928aa31cb03fbe39915f82ed1d459",
+        "width": 1366,
+        "height": 3026,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/before-wallet-mock-connected-390.webp",
+        "bytes": 144748,
+        "sha256": "af76acf86473900dc8bea1fbf1db8dce78fa6c1cda2e6e24857cd94efd3e72db",
+        "width": 390,
+        "height": 5202,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-etherscan-ui-redesign-20261129",
+        "file": "screenshots/logo-sizes.webp",
+        "bytes": 8334,
+        "sha256": "d1386e3b965df12d6ac16a6697f50dd61cf07937cc4965f042fdcf3a70f261d1",
+        "width": 390,
+        "height": 1000,
+        "format": "WEBP",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-typography-refinement-20261129",
+        "file": "after-1366x768.png",
+        "bytes": 103545,
+        "sha256": "9dfe2c79211149c43950334b4a3a99895d12eeb1abd16fb2b434672ff3e25bf2",
+        "width": 1366,
+        "height": 768,
+        "format": "PNG",
+        "decoded": true,
+        "filename_dimensions_match": true
+      },
+      {
+        "packet": "tv3-typography-refinement-20261129",
+        "file": "after-1440x900.png",
+        "bytes": 121940,
+        "sha256": "4265b1a7713dfe951e6e25127b0146d911b31564906abb0acef32b9b3c4bf55a",
+        "width": 1440,
+        "height": 900,
+        "format": "PNG",
+        "decoded": true,
+        "filename_dimensions_match": true
+      },
+      {
+        "packet": "tv3-typography-refinement-20261129",
+        "file": "after-1920x1080.png",
+        "bytes": 144062,
+        "sha256": "91c22a056ddec99b717f454737e191aec497709ae30e62ba36f3c9263cb74d81",
+        "width": 1920,
+        "height": 1080,
+        "format": "PNG",
+        "decoded": true,
+        "filename_dimensions_match": true
+      },
+      {
+        "packet": "tv3-typography-refinement-20261129",
+        "file": "after-390x844.png",
+        "bytes": 63817,
+        "sha256": "dfbe7fcac63d4254b95f75907afbae5e5f554b8ada1dceafb1b5b25a78ef6eea",
+        "width": 390,
+        "height": 844,
+        "format": "PNG",
+        "decoded": true,
+        "filename_dimensions_match": true
+      },
+      {
+        "packet": "tv3-typography-refinement-20261129",
+        "file": "after-create-1440-full.png",
+        "bytes": 146089,
+        "sha256": "69cac3835fdca0c348d123faf22a0dc7ea4d072b56fb6c0498ea1a38087b0c5c",
+        "width": 1440,
+        "height": 1371,
+        "format": "PNG",
+        "decoded": true,
+        "filename_width_matches": true,
+        "full_page_taller_than_viewport": true
+      },
+      {
+        "packet": "tv3-typography-refinement-20261129",
+        "file": "after-create-390-full.png",
+        "bytes": 131808,
+        "sha256": "afbd86938277d21f3d07ce8b0a6b6b39c4510c00941471dc32e7309b8311ae2f",
+        "width": 390,
+        "height": 2046,
+        "format": "PNG",
+        "decoded": true,
+        "filename_width_matches": true,
+        "full_page_taller_than_viewport": true
+      },
+      {
+        "packet": "tv3-typography-refinement-20261129",
+        "file": "after-detail-1440-full.png",
+        "bytes": 233737,
+        "sha256": "c413925c91935cd490cb44bc01719e559f4dec68ad11ca2196bc4d582d201bdb",
+        "width": 1440,
+        "height": 1913,
+        "format": "PNG",
+        "decoded": true,
+        "filename_width_matches": true,
+        "full_page_taller_than_viewport": true
+      },
+      {
+        "packet": "tv3-typography-refinement-20261129",
+        "file": "after-detail-390-full.png",
+        "bytes": 215045,
+        "sha256": "c3275c29042b1e5d6d5971ce0fc1bf88e0099108ae52a4990e0ab6a7d4c761f9",
+        "width": 390,
+        "height": 3265,
+        "format": "PNG",
+        "decoded": true,
+        "filename_width_matches": true,
+        "full_page_taller_than_viewport": true
+      },
+      {
+        "packet": "tv3-typography-refinement-20261129",
+        "file": "after-governance-1440-full.png",
+        "bytes": 134874,
+        "sha256": "1cc89113f198d02958d347a27e459d22b12c6884b91da33f7420b5464f0358e8",
+        "width": 1440,
+        "height": 900,
+        "format": "PNG",
+        "decoded": true,
+        "filename_width_matches": true,
+        "full_page_taller_than_viewport": false
+      },
+      {
+        "packet": "tv3-typography-refinement-20261129",
+        "file": "after-governance-390-full.png",
+        "bytes": 120212,
+        "sha256": "3a5132cbe76df859e3edfbab2950886159d7db74a06fa532160fddc3324feb01",
+        "width": 390,
+        "height": 1649,
+        "format": "PNG",
+        "decoded": true,
+        "filename_width_matches": true,
+        "full_page_taller_than_viewport": true
+      },
+      {
+        "packet": "tv3-typography-refinement-20261129",
+        "file": "after-mobile-menu.png",
+        "bytes": 57658,
+        "sha256": "d36998406cc0e11b14008d40a2f414e7b25cdf53a5b1423b4d0cadc01d25734e",
+        "width": 390,
+        "height": 844,
+        "format": "PNG",
+        "decoded": true
+      },
+      {
+        "packet": "tv3-typography-refinement-20261129",
+        "file": "after-overview-1440-full.png",
+        "bytes": 337063,
+        "sha256": "aaafce1b3e9a513b6d6404c87bca63113bfcbedba411a81c20647112e64996cf",
+        "width": 1440,
+        "height": 2978,
+        "format": "PNG",
+        "decoded": true,
+        "filename_width_matches": true,
+        "full_page_taller_than_viewport": true
+      },
+      {
+        "packet": "tv3-typography-refinement-20261129",
+        "file": "after-overview-390-full.png",
+        "bytes": 268403,
+        "sha256": "1cc96c1618f86226202ebd84ea64d4ae4a3725e05dccc5464ed37e611a037543",
+        "width": 390,
+        "height": 4907,
+        "format": "PNG",
+        "decoded": true,
+        "filename_width_matches": true,
+        "full_page_taller_than_viewport": true
+      },
+      {
+        "packet": "tv3-typography-refinement-20261129",
+        "file": "after-proposals-1440-full.png",
+        "bytes": 354094,
+        "sha256": "e12f27cb0ef6799fb27807785f775e6c89c3dfe8184e2a6825e5fe094557c7db",
+        "width": 1440,
+        "height": 1885,
+        "format": "PNG",
+        "decoded": true,
+        "filename_width_matches": true,
+        "full_page_taller_than_viewport": true
+      },
+      {
+        "packet": "tv3-typography-refinement-20261129",
+        "file": "after-proposals-390-full.png",
+        "bytes": 214704,
+        "sha256": "58f9c9b69dc29140a7a4f5276da2a4fb18da2c33ba36e163934ea8dbabd295c9",
+        "width": 390,
+        "height": 2475,
+        "format": "PNG",
+        "decoded": true,
+        "filename_width_matches": true,
+        "full_page_taller_than_viewport": true
+      },
+      {
+        "packet": "tv3-typography-refinement-20261129",
+        "file": "after-treasury-1440-full.png",
+        "bytes": 216396,
+        "sha256": "d65e291a2028d7865701b4c2c53498e263e07bc1f3d42e8fd1a934b22e5bfefc",
+        "width": 1440,
+        "height": 2042,
+        "format": "PNG",
+        "decoded": true,
+        "filename_width_matches": true,
+        "full_page_taller_than_viewport": true
+      },
+      {
+        "packet": "tv3-typography-refinement-20261129",
+        "file": "after-treasury-390-full.png",
+        "bytes": 163848,
+        "sha256": "34a93fa1521dc1d400a77fc08a2bee11729ac2b9896febb92afd4a8893cf87c2",
+        "width": 390,
+        "height": 2883,
+        "format": "PNG",
+        "decoded": true,
+        "filename_width_matches": true,
+        "full_page_taller_than_viewport": true
+      },
+      {
+        "packet": "tv3-typography-refinement-20261129",
+        "file": "before-1366x768.png",
+        "bytes": 108614,
+        "sha256": "b316600f91c590d49a5a89e82e54c07e601a2a9e4f504f526a0cbb442143ce3e",
+        "width": 1366,
+        "height": 768,
+        "format": "PNG",
+        "decoded": true,
+        "filename_dimensions_match": true
+      },
+      {
+        "packet": "tv3-typography-refinement-20261129",
+        "file": "before-1440x900.png",
+        "bytes": 123723,
+        "sha256": "571a85f9c64baa52d555930f81fd54d8cb69fb59f8e5538fac8c4e0460e5e9d3",
+        "width": 1440,
+        "height": 900,
+        "format": "PNG",
+        "decoded": true,
+        "filename_dimensions_match": true
+      },
+      {
+        "packet": "tv3-typography-refinement-20261129",
+        "file": "before-1920x1080.png",
+        "bytes": 146577,
+        "sha256": "1e79d1b6abb62b6805fd169a496fcf1cd26a0fef5be61aa5da81617a1320a5f8",
+        "width": 1920,
+        "height": 1080,
+        "format": "PNG",
+        "decoded": true,
+        "filename_dimensions_match": true
+      },
+      {
+        "packet": "tv3-typography-refinement-20261129",
+        "file": "before-390x844.png",
+        "bytes": 65052,
+        "sha256": "c2f51c1e0e879d95382204563f1be9c147652f6242f6d04ab4ca64dda0caa7a2",
+        "width": 390,
+        "height": 844,
+        "format": "PNG",
+        "decoded": true,
+        "filename_dimensions_match": true
+      },
+      {
+        "packet": "tv3-typography-refinement-20261129",
+        "file": "roboto-weights-vietnamese-specimen.png",
+        "bytes": 231740,
+        "sha256": "edb4424e128bd607fc480fa5206e457dbd6d12a83a2459d8a5d0fa6ee3686895",
+        "width": 1440,
+        "height": 900,
+        "format": "PNG",
+        "decoded": true
+      }
+    ]
+  },
+  "font": {
+    "path": "frontend/src/assets/fonts/roboto-latin-vietnamese-wght-normal.woff2",
+    "bytes": 76904,
+    "sha256": "b34a8d954ce427991699fba330fd4108d70a3c7b638a3eda1dadb6d8fb668698",
+    "matches_provenance_bytes": true,
+    "matches_provenance_sha256": true,
+    "head_blob_bytes_match": true,
+    "woff2_magic": "wOF2",
+    "upstream_hash_not_independently_verified": "d7598e12c5dbef095ff8272cfc55da0250bd07fbdecbac8a530b9b277872a134",
+    "upstream_blob_not_independently_verified": "5522a368d9072fd88c299916e61fcff369949061",
+    "license": {
+      "path": "frontend/public/Roboto-LICENSE.txt",
+      "bytes": 4512,
+      "sha256": "84044c09058803d87a241bd28abb4ce30a433d7db9c27a04da3efad6a0ca539c",
+      "byte_identical_c7": true,
+      "byte_identical_published": true,
+      "byte_identical_head": true,
+      "contains_OFL_1_1": true
+    }
+  },
+  "dependency_removal": {
+    "frontend/package.json": {
+      "bytes": 725,
+      "sha256": "3f015c86eb0cad1bc1054577cafd42e41a2d3260ea0bac6cefecc7ba84c3e4b9",
+      "before_sha256": "ba1362d1750f36039ecb77682a213c7c3d19a86e884181dde4b8474731e42c48",
+      "removed": "5.3.0",
+      "only_expected_semantic_removal": true,
+      "exact_bytes_only_expected_lines_removed": true,
+      "no_fontsource_bytes_remaining": true,
+      "head_blob_bytes_match": true
+    },
+    "frontend/package-lock.json": {
+      "bytes": 92930,
+      "sha256": "5c3734850556638b865915bc26a6992a4107e07ee52475f192650675028c0ebe",
+      "before_sha256": "cf488c2eaf6a1da51b75848847eb34756cbd37819f9292dbe39b1a2e80d8c463",
+      "removed": {
+        "root_dependency": "5.3.0",
+        "package": {
+          "version": "5.3.0",
+          "resolved": "https://registry.npmjs.org/@fontsource-variable/roboto/-/roboto-5.3.0.tgz",
+          "integrity": "sha512-BoaaZiQf8fgtxv07KXkTwx1bKz/EoqIlTXq2OOKKXINxp6qXWdnlChqV+hSaDANS49yyUASFl3OVBMMDTCIHFA==",
+          "license": "OFL-1.1",
+          "funding": {
+            "url": "https://github.com/sponsors/ayuhito"
+          }
+        }
+      },
+      "only_expected_semantic_removal": true,
+      "exact_bytes_only_expected_lines_removed": true,
+      "no_fontsource_bytes_remaining": true,
+      "head_blob_bytes_match": true
+    }
+  },
+  "source_commands": [
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "ls-tree",
+        "-r",
+        "-z",
+        "798b60f03497b27b771ebdd5ad3c0dfdac4b8e59",
+        "--",
+        "docs/evidence/tv3-etherscan-ui-redesign-20261129"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "ls-tree",
+        "-r",
+        "-z",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120",
+        "--",
+        "docs/evidence/tv3-etherscan-ui-redesign-20261129"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/README.md"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/SHA256SUMS"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/design-system.md"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/.gitignore"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/accessibility-attempt1.json"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/accessibility-attempt2.json"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/accessibility.json"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/attempt1-component-gallery.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/attempt1-final-build.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/attempt1-final-tests.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/attempt1-final-typecheck.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/attempt2-component-gallery.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/baseline-build.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/baseline-lint.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/baseline-tests.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/component-gallery.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/final-build.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/final-lint.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/final-tests.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/final-typecheck.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/final-visual.json"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/keyboard.json"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/metadata-favicon.json"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/open-prs.json"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/pre-a11y-final-build.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/pre-a11y-final-lint.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/pre-a11y-final-tests.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/pre-a11y-final-typecheck.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/pre-containment-final-build.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/pre-containment-final-lint.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/pre-containment-final-tests.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/pre-containment-final-typecheck.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/pre-scroll-final-build.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/pre-scroll-final-lint.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/pre-scroll-final-tests.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/pre-scroll-final-typecheck.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/responsive.json"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/results.txt"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/scope-audit.log"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/scope-audit.mjs.txt"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/scope-numstat.txt"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/state-gallery.mjs.txt"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/token-contrast.json"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/wallet-mock-attempt1.json"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/wallet-mock.js.txt"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/wallet-mock.json"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots.md"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-create-1366.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-create-390.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-detail-1366.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-detail-390.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-empty-filter-1366.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-empty-filter-390.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-error-1366.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-error-390.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-governance-1366.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-governance-390.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-loading-1366.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-loading-390.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-metadata-1366.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-metadata-390.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-mobile-navigation-390.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-overview-1366.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-overview-390.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-proposals-1366.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-proposals-390.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-snapshot-expanded-1366.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-treasury-1366.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-treasury-390.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-wallet-mock-connected-1366.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/after-wallet-mock-connected-390.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-create-1366.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-create-390.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-detail-1366.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-detail-390.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-empty-filter-1366.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-empty-filter-390.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-error-1366.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-error-390.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-governance-1366.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-governance-390.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-loading-1366.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-loading-390.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-metadata-1366.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-metadata-390.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-mobile-navigation-390.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-overview-1366.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-overview-390.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-proposals-1366.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-proposals-390.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-treasury-1366.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-treasury-390.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-wallet-mock-connected-1366.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/before-wallet-mock-connected-390.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/screenshots/logo-sizes.webp"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/source-scope.md"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129/verification.md"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "rev-parse",
+        "798b60f03497b27b771ebdd5ad3c0dfdac4b8e59:docs/evidence/tv3-etherscan-ui-redesign-20261129"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "rev-parse",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:docs/evidence/tv3-etherscan-ui-redesign-20261129"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "ls-tree",
+        "-r",
+        "-z",
+        "c7e20919b12fff069a39643013c279ea6a574d80",
+        "--",
+        "frontend"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "ls-tree",
+        "-r",
+        "-z",
+        "798b60f03497b27b771ebdd5ad3c0dfdac4b8e59",
+        "--",
+        "frontend"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "diff",
+        "--name-only",
+        "c7e20919b12fff069a39643013c279ea6a574d80",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120",
+        "--",
+        "frontend"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:frontend/src/assets/fonts/roboto-latin-vietnamese-wght-normal.woff2"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "c7e20919b12fff069a39643013c279ea6a574d80:frontend/public/Roboto-LICENSE.txt"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "798b60f03497b27b771ebdd5ad3c0dfdac4b8e59:frontend/public/Roboto-LICENSE.txt"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:frontend/public/Roboto-LICENSE.txt"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "c7e20919b12fff069a39643013c279ea6a574d80:frontend/package.json"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:frontend/package.json"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "c7e20919b12fff069a39643013c279ea6a574d80:frontend/package-lock.json"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "show",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120:frontend/package-lock.json"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/dao-tv4-review69-20261129",
+        "ls-tree",
+        "-r",
+        "-z",
+        "a841e0d13ec78c3c54757fa79ad8e81af5228120",
+        "--",
+        "docs/evidence/tv3-typography-refinement-20261129"
+      ],
+      "exit": 0,
+      "stderr": ""
+    }
+  ],
+  "historical_failure_classification": [
+    {
+      "class": "historical_product_compile_failure",
+      "source": "docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/attempt1-final-typecheck.log:1-4",
+      "observed": "Two TS2322 nullable title errors; original results.txt lines 2-3 record typecheck/build exit 2. Retained unchanged, not a current-head rerun."
+    },
+    {
+      "class": "historical_test_seam_failure",
+      "source": "docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/attempt1-final-tests.log:8-52",
+      "observed": "2 navigation tests failed; 127 passed and 1 skipped. results.txt line 4 records exit 1. Test-seam root cause is packet-author explanation (verification.md:36), not independently reproduced."
+    },
+    {
+      "class": "historical_accessibility_incomplete",
+      "source": "docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/accessibility-attempt1.json:3-58",
+      "observed": "aria-prohibited-attr was incomplete, not a reported violation; existing color-contrast incomplete retained."
+    },
+    {
+      "class": "historical_accessibility_violation",
+      "source": "docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/accessibility-attempt2.json:49-73,100-124",
+      "observed": "scrollable-region-focusable serious violations on overview/treasury at width 390. Final accessibility.json contains 12 observations with no reported violations and 4 contrast-incomplete observations (43,60,30,8 nodes); this is stored evidence, not fresh audit."
+    },
+    {
+      "class": "historical_connected_mobile_overflow",
+      "source": "docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/wallet-mock-attempt1.json:35-44",
+      "observed": "after width390 pageOverflow true retained; final wallet-mock.json:35-44 records scrollWidth=viewport=390. No actual wallet/RPC invoked by reviewer."
+    },
+    {
+      "class": "historical_gallery_environment_failure",
+      "source": "docs/evidence/tv3-etherscan-ui-redesign-20261129/raw/attempt1-component-gallery.log:1-17",
+      "observed": "React is not defined. Second attempt is byte-identical by manifest hash; packet attributes this to throwaway SSR environment, not production (verification.md:39)."
+    },
+    {
+      "class": "historical_capture_tool_limitation",
+      "source": "docs/evidence/tv3-etherscan-ui-redesign-20261129/verification.md:40",
+      "observed": "Author documents failed persistence/rejected WebP option; no fresh reproduction. Delivered48 WebPs decoded mechanically."
+    }
+  ],
+  "recorded_new_gates_not_executed": {
+    "tests": {
+      "source": "docs/evidence/tv3-typography-refinement-20261129/regressions.log:9-10",
+      "record": "13 files passed/1 skipped;129 tests passed/1 skipped"
+    },
+    "build": {
+      "source": "docs/evidence/tv3-typography-refinement-20261129/build.log:3-22",
+      "record": "tsc -b && vite build completed;756.53kB main chunk warning;76.90kB bundled font entry"
+    },
+    "lint": {
+      "source": "docs/evidence/tv3-typography-refinement-20261129/lint.log:5-12",
+      "record": "8 wallet warnings retained"
+    },
+    "visual": {
+      "source": "docs/evidence/tv3-typography-refinement-20261129/visual-audit.log:1-14",
+      "record": "Author-recorded 12 route/width observations; not independently re-executed"
+    }
+  },
+  "findings": [
+    {
+      "severity": "info",
+      "classification": "provenance_limit",
+      "source": "docs/evidence/tv3-typography-refinement-20261129/README.md:9,91-101",
+      "detail": "Original packet is explicitly c7e2091 and byte-preserved; typography packet explicitly describes refinement of redesign, not original UI. New README has no exact a841 executable pin, so its gate/browser records alone do not independently prove exact-current-head execution."
+    },
+    {
+      "severity": "low",
+      "classification": "documentation_imprecision",
+      "source": "docs/evidence/tv3-typography-refinement-20261129/README.md:114",
+      "detail": "Blanket statement that full-page captures are taller than viewport has one benign exception: after-governance-1440-full.png is1440x900, exactly viewport height; other11 full-page captures are taller. No corrupt image or mismatch in8 named before/after viewport dimensions."
+    }
+  ],
+  "limits": [
+    "Read-only local mechanical validation only; no network, endpoint/RPC/wallet operation, browser, service, test, lint or build run.",
+    "No deployed-font, rendering, visual approval, WCAG certification, current-base integration or CI claim.",
+    "SHA-256 matches local output provenance; upstream TTF/blob was not available/verified offline and no network retrieval was attempted.",
+    "Packet recording is distinct from independent rerun: historical pass/fail logs are preserved, not replaced or summed.",
+    "Scope excludes product source behavior review, parent browser verification and current-base CI."
+  ],
+  "mechanical_result": {
+    "status": "PASS_WITH_NONBLOCKING_DOCUMENTATION_LIMITS",
+    "checks_completed": true,
+    "command_exit_codes": [
+      0
+    ],
+    "failure_count": 0,
+    "fresh_product_gate_runs": 0
+  }
+}

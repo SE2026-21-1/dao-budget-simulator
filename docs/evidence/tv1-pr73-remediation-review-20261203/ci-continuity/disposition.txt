@@ -1,0 +1,36 @@
+F73-TV1-01: RESOLVED at 293eedeb2fda1e3bbc09ba6219332a9564c9ee01 (scoped finding disposition, not PR/SDK/release approval).
+
+Source: .github/workflows/ci.yml lines355-372 add exactly one locked root npm ci step before locked frontend npm ci, lint, and frontend build. Bash shell is explicitly selected, and observed runner invocation is bash -e -o pipefail, so tee does not hide install/build failures. package.json line44 pins root ethers6.17.0; simulator/validation.ts line1 imports it; frontend/src/data/whatIf.ts lines1-2 imports root SDK. Both locks are lockfileVersion3; frontend build script remains tsc -b && vite build. No shims, copied engines, relaxed compiler/validation, ts-ignore, or dependency/lock changes in the entire three-file remediation delta.
+Source citation: https://github.com/SE2026-21-1/dao-budget-simulator/blob/293eedeb2fda1e3bbc09ba6219332a9564c9ee01/.github/workflows/ci.yml#L342-L383
+Local source anchors: source-continuity.txt lines1-116 exact complete diff, 117-149 eight identical SDK blobs, 150-167 unchanged manifests/locks, 218-268 workflow, 269-387 manifests/import closure. locks-and-prior-binding.txt records actual lock details and complete eight-file simulator TS set.
+
+Actual CI (GitHub API run_attempt1, completed/success):
+- TV4 PUSH run47130354191, job144338031390, actual checkout293eedeb2fda1e3bbc09ba6219332a9564c9ee01, parent614b09550a4057ff16f562df89ed5f7dd641777f.
+  https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130354191/job/144338031390
+  Raw job144338031390.log: fetch/checkout102-120; Node24.15.0/npm11.12.1 lines162-163; root install166-182 (48 added/49 audited, step4 success); frontend install183-202 (94 added/95 audited, step5 success); lint203-221 (8 warnings/0 errors, step6 success); typecheck222-230 (tsc -b && vite build, Vite begins only after tsc success); production bundle230-247 (716 transformed, built351ms, step7 success). Typecheck and build are NOT independent CI jobs: separate successful phases are evidenced by the && command, emitted Vite output, completion, and successful step metadata.
+- TV4 PULL_REQUEST run47130374064, requested job144338097143, actual checkoutc156163327d6288ae3e805fcba15b28a143196c3, ordered parents89a3f790c7d4995e51ca459bd3cc5f6c2e555a10 +293eedeb2fda1e3bbc09ba6219332a9564c9ee01.
+  https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130374064/job/144338097143
+  Raw job144338097143.log: merge fetch102-104, checkout129-132; Node/npm174-175; root install178-194 (48 added/49 audited, step4 success); frontend install195-214 (94 added/95 audited, step5 success); lint215-233 (8 warnings/0 errors, step6 success); typecheck234-242 (tsc -b && vite build, Vite begins only after tsc success); production bundle242-259 (716 transformed, built467ms, step7 success).
+Both run/job metadata head_sha is293eede, but pull_request github.sha/actual checkout is synthetic c156163. Raw commit293eede.json and commitc156163.json prove parents. PR API pull_requests.base.sha still says ad92d11..., so use actual checkout/commit parents for the tested integration base, not that stale metadata field.
+
+All six named workflow statuses independently fetched (all completed/success, metadata head_sha293eede):
+47130354191 TV4 push
+47130374064 TV4 pull_request
+47130374047 simulator pull_request
+47130373884 sepolia-account-preparation pull_request
+47130353708 verify-foundry-fallback push
+47130374070 verify-foundry-fallback pull_request
+Author issuecomment7382194204 reverses push/PR labels for BOTH TV4 and fallback pairs. Correct actual events above; underlying success conclusions are corroborated. Raw run<ID>.json are authoritative metadata captures; ci-anchors.txt gives compact extracted run/job/commit/log evidence.
+
+Continuity: local Git immutable history and GitHub commit293eede.json agree that remediation is one direct child of old614b095, changing exactly .github/workflows/ci.yml, frontend/src/pages/WhatIfPage.tsx, frontend/src/pages/WhatIfPage.test.tsx (69 insertions/1 deletion); observed PR API current head remains293eede. No extra remediation history/delta. All eight simulator TypeScript blobs match PR62 0dde7d3935fb761854de9a5d6df98ebc7a8fba17 AND old614b095 AND new293eede exactly. All four root/frontend package manifests/locks are byte-identical old->new. All other consumer code is unchanged by the exact three-file delta. The page delta only generates unused current-state plan names, preserves internal identity, and does not modify conversion, simulation, receiving validation, result/download logic, imports, or offline invocation boundaries.
+
+Preserved source-bound SDK conclusions, NOT fresh runtime claims: financial BigInt/conservation/uint256 rules; strict validation/limits/address/ID handling; failure atomicity and outcome precedence; explicit retry and eventual-success classification; baseline-relative signed deltas; canonical JSON/BigInt serialization; pure offline consumer entry and opt-in snapshot separation. Prior consumer-static.md lines37-44,49-61,72-98 and sdk-semantics-review.txt lines24-43 provide exact original reasoning/runtime bounds. Current eight-file blob identity and unchanged consumer adapters/results/formatters retain that evidence binding; historical suites/adversarial/differential campaigns were not rerun or re-counted. Prior-file SHA256 bindings are in locks-and-prior-binding.txt.
+
+Original GH review6165470276, inline4781369874/4781369886, issuecomments7382183739/7382194204 were all fetched/read and captured in raw JSON plus review-bodies.txt. Original scope remains finding-level, not full-PR approval.
+https://github.com/SE2026-21-1/dao-budget-simulator/pull/73#pullrequestreview-6165470276
+https://github.com/SE2026-21-1/dao-budget-simulator/pull/73#discussion_r4781369874
+https://github.com/SE2026-21-1/dao-budget-simulator/pull/73#discussion_r4781369886
+https://github.com/SE2026-21-1/dao-budget-simulator/pull/73#issuecomment-7382183739
+https://github.com/SE2026-21-1/dao-budget-simulator/pull/73#issuecomment-7382194204
+
+Observed limits: frontend CI runs lint/typecheck/build, NOT Vitest/browser/wallet/API/chain E2E; author local 35/669 counts and browser claims were read, not independently executed by this worker. Six run success statuses do not assert every job ran (e.g. push TV4 publish job skipped). Subsequent focused inspection also retrieved actual job logs/checkouts/results for the other four workflows; see additional-workflow-dispositions.txt and additional-ci-anchors.txt. Those are observed existing CI executions, not locally rerun campaigns. Both frontend installs report existing audit warnings (root2 high, frontend3 high); lint reports8 warnings; Vite warns about >500kB bundle. No audit fix, lock mutation, tests, installs, build, RPC, wallet, signing, transaction, product/index change, review publication, push, or merge performed. No Netlify outcome used as CI proof. Inherited global WalletProvider passive effects and historical live/human acceptance limitations remain; no claim of entire-app zero network.

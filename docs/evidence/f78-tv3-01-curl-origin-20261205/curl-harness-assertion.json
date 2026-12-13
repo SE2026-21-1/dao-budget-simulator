@@ -1,0 +1,16 @@
+{
+  "command": "curl -G 'http://127.0.0.1:8080/backend/api/health?chainId=31337&deploymentId=tv2+docs+%2F+%CE%B1%3F%26%27%24%28touch+%2Ftmp%2Ff78-curl-injection%29%3B%60whoami%60'",
+  "exitCode": 0,
+  "httpStatus": 200,
+  "responseBody": "{\"context\":{\"chainId\":\"31337\",\"deploymentId\":\"synthetic-local-v1\"},\"data\":{\"status\":\"ok\"}}",
+  "expectedForwardedPathAndQuery": "/api/health?chainId=31337&deploymentId=tv2+docs+%2F+%CE%B1%3F%26%27%24%28touch+%2Ftmp%2Ff78-curl-injection%29%3B%60whoami%60",
+  "actualForwardedRequest": {
+    "method": "GET",
+    "url": "/api/health?chainId=31337&deploymentId=tv2+docs+%2F+%CE%B1%3F%26%27%24%28touch+%2Ftmp%2Ff78-curl-injection%29%3B%60whoami%60",
+    "accept": "application/json"
+  },
+  "requestLogRowsBefore": 10,
+  "requestLogRowsAfter": 11,
+  "exactForwardedPathAndQuery": true,
+  "injectionMarkerAbsent": true
+}

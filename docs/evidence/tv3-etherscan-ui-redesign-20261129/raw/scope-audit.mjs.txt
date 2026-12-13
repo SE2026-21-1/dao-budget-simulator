@@ -1,0 +1,29 @@
+import fs from 'node:fs';
+import cp from 'node:child_process';
+import ts from '/tmp/dao-tv3-explorer/frontend/node_modules/typescript/lib/typescript.js';
+const root='/tmp/dao-tv3-explorer', base='498fcf5f15fadf38194612d89916ac519e88b59d';
+const git=(args)=>cp.execFileSync('git',['-C',root,...args],{encoding:'utf8'});
+const printer=ts.createPrinter();
+const source=(code,file)=>ts.createSourceFile(file,code,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
+function logicOnly(sf){
+ const result=ts.transform(sf,[context=>{const visit=node=>ts.isJsxElement(node)||ts.isJsxSelfClosingElement(node)||ts.isJsxFragment(node)?context.factory.createNull():ts.visitEachChild(node,visit,context);return node=>ts.visitNode(node,visit);}]);
+ const text=printer.printFile(result.transformed[0]);result.dispose();return text;
+}
+function attributes(sf){
+ const found=[];const visit=node=>{if(ts.isJsxAttribute(node)&&/^(on[A-Z]|disabled$|to$|href$)/.test(node.name.getText(sf))){
+  const init=node.initializer;
+  const value=init&&ts.isJsxExpression(init)&&init.expression?printer.printNode(ts.EmitHint.Expression,init.expression,sf):init?.getText(sf)??'';
+  found.push(`${node.name.getText(sf)}=${value}`);
+ }ts.forEachChild(node,visit);};visit(sf);return found.sort();
+}
+const components=['pages/DashboardPage.tsx','pages/ProposalListPage.tsx','pages/ProposalDetailPage.tsx','pages/CreateProposalPage.tsx','pages/TreasuryPage.tsx','pages/GovernancePage.tsx','components/TreasurySection.tsx','components/ApiHealth.tsx','components/SnapshotInfo.tsx','components/FixtureLoadState.tsx','components/TransactionStatus.tsx'];
+let failed=false;
+for(const name of components){const path='frontend/src/'+name;const before=source(git(['show',`${base}:${path}`]),path),after=source(fs.readFileSync(root+'/'+path,'utf8'),path);
+ const logic=logicOnly(before)===logicOnly(after),attrs=JSON.stringify(attributes(before))===JSON.stringify(attributes(after));
+ console.log(`${logic&&attrs?'PASS':'FAIL'} ${path}: non-JSX logic ${logic?'unchanged':'CHANGED'}, handlers/disabled/routes/links ${attrs?'unchanged':'CHANGED'}`);
+ if(!logic||!attrs)failed=true;
+}
+const critical=git(['ls-tree','-r','--name-only',base,'frontend/src/chain','frontend/src/data','frontend/src/pages/proposalTimeline.ts','frontend/src/components/WalletPanel.tsx','frontend/src/components/ProposalActions.tsx','frontend/vite.config.ts','frontend/public/runtime-config.js','contracts','shared/abi','indexer','deploy']).trim().split('\n');
+for(const file of critical){const expected=cp.execFileSync('git',['-C',root,'show',`${base}:${file}`]);if(!expected.equals(fs.readFileSync(root+'/'+file))){console.log('FAIL protected file changed: '+file);failed=true;}}
+console.log(`${failed?'FAIL':'PASS'} ${critical.length} business/config/contract/backend files byte-identical to baseline`);
+process.exitCode=failed?1:0;

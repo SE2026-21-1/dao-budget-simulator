@@ -6,22 +6,20 @@ export interface TimelineMilestone {
   phase: "complete" | "current" | "upcoming" | "terminal";
 }
 
-const timestamp = (raw?: string) => raw ? new Date(Number(BigInt(raw)) * 1000).toLocaleString("vi-VN") : "—";
+import { proposalTime } from "./proposalTime";
 
 export function proposalTimeline(proposal: Proposal): TimelineMilestone[] {
   const { state, transactions, operation } = proposal;
-  const voteClosed = ["Succeeded", "Defeated", "Queued", "Executed"].includes(state) || Boolean(transactions?.queued || transactions?.executed);
-  const succeeded = ["Succeeded", "Queued", "Executed"].includes(state) || Boolean(transactions?.queued || transactions?.executed);
-  const queued = Boolean(transactions?.queued || (operation?.eta && ["Queued", "Executed"].includes(state)));
-  const executed = Boolean(transactions?.executed && state === "Executed");
-  const canceled = Boolean(transactions?.canceled && state === "Canceled");
-
+  // Governor state is canonical; quorum or the local clock never advance it.
+  const voteClosed = ["Succeeded", "Defeated", "Queued", "Executed"].includes(state);
+  const succeeded = ["Succeeded", "Queued", "Executed"].includes(state);
+  const queued = ["Queued", "Executed"].includes(state);
+  const canceled = state === "Canceled";
   return [
-    { label: "Đề xuất", detail: transactions?.created ? "Đã ghi nhận giao dịch tạo đề xuất" : "Chưa có giao dịch tạo trong snapshot", phase: transactions?.created ? "complete" : "upcoming" },
-    { label: "Bỏ phiếu", detail: state === "Pending" ? `Chờ mở tại snapshot ${timestamp(proposal.snapshot)}` : state === "Active" ? `Đang diễn ra · deadline ${timestamp(proposal.deadline)}` : voteClosed ? `Đã kết thúc · deadline ${timestamp(proposal.deadline)}` : state === "Canceled" ? "Đã hủy; không có bằng chứng hoàn tất biểu quyết" : "Chưa kết thúc", phase: voteClosed ? "complete" : state === "Active" ? "current" : "upcoming" },
-    { label: state === "Defeated" ? "Không thông qua" : "Thông qua", detail: state === "Defeated" ? "Đề xuất bị từ chối" : succeeded ? "Đạt điều kiện biểu quyết" : "Chưa có kết quả thông qua", phase: state === "Defeated" ? "terminal" : succeeded ? "complete" : "upcoming" },
-    { label: "Xếp hàng", detail: queued ? `Đã xếp hàng · ETA ${timestamp(operation?.eta)}` : "Chưa xếp hàng", phase: queued ? "complete" : "upcoming" },
-    { label: "Thực thi", detail: executed ? "Đã ghi nhận giao dịch thực thi" : "Chưa có giao dịch thực thi", phase: executed ? "complete" : "upcoming" },
-    ...(state === "Canceled" ? [{ label: "Đã hủy", detail: canceled ? "Đã ghi nhận giao dịch hủy" : "Trạng thái hủy trong snapshot; chưa có hash giao dịch", phase: canceled ? "terminal" as const : "current" as const }] : []),
+    { label: "Khởi tạo", detail: transactions?.created ? "Đã ghi nhận giao dịch tạo đề xuất" : "Chưa xác định giao dịch tạo", phase: transactions?.created ? "complete" : "upcoming" },
+    { label: canceled ? "Đã hủy" : "Bỏ phiếu", detail: canceled ? transactions?.canceled ? "Đã ghi nhận giao dịch hủy" : "Governor đã hủy; chưa xác định giao dịch" : state === "Pending" ? `Chờ mở · ${proposalTime(proposal.snapshot)}` : state === "Active" ? `Đang diễn ra · ${proposalTime(proposal.deadline)}` : voteClosed ? `Đã kết thúc · ${proposalTime(proposal.deadline)}` : "Chưa xác định", phase: canceled ? "terminal" : voteClosed ? "complete" : ["Pending", "Active"].includes(state) ? "current" : "upcoming" },
+    { label: state === "Defeated" ? "Không thông qua" : "Thông qua", detail: state === "Defeated" ? "Governor không thông qua" : succeeded ? "Governor đã thông qua" : "Chưa có kết quả thông qua", phase: state === "Defeated" ? "terminal" : succeeded ? "complete" : "upcoming" },
+    { label: "Xếp hàng", detail: operation?.queuedAt != null ? proposalTime(operation.queuedAt) : queued ? "Đã xếp hàng · thời điểm chưa xác định" : "Chưa xếp hàng", phase: queued ? "complete" : state === "Succeeded" ? "current" : "upcoming" },
+    { label: "Thực thi", detail: state === "Executed" ? transactions?.executed ? "Đã ghi nhận giao dịch thực thi" : "Governor đã thực thi; chưa xác định giao dịch" : state === "Queued" ? `Chờ giao dịch · Timelock ${operation?.status ?? "chưa xác định"}` : "Chưa thực thi", phase: state === "Executed" ? "complete" : state === "Queued" ? "current" : "upcoming" },
   ];
 }

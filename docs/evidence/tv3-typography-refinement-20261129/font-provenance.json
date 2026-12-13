@@ -1,0 +1,19 @@
+{
+  "upstream": "https://github.com/google/fonts/blob/main/ofl/roboto/Roboto%5Bwdth%2Cwght%5D.ttf",
+  "upstreamGitBlob": "5522a368d9072fd88c299916e61fcff369949061",
+  "upstreamSHA256": "d7598e12c5dbef095ff8272cfc55da0250bd07fbdecbac8a530b9b277872a134",
+  "version": "Version 3.015; 2026",
+  "axes": [
+    [
+      "wght",
+      100.0,
+      400.0,
+      900.0
+    ]
+  ],
+  "transform": "Pin wdth=100; retain Latin, Latin Extended, Vietnamese, combining marks, punctuation and approximation; preserve layout tables; WOFF2 compression. No outlines or cmap mappings modified.",
+  "fonttools": "4.61.1",
+  "outputSHA256": "b34a8d954ce427991699fba330fd4108d70a3c7b638a3eda1dadb6d8fb668698",
+  "outputBytes": 76904,
+  "license": "frontend/public/Roboto-LICENSE.txt"
+}

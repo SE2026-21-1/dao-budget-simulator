@@ -1,0 +1,13 @@
+
+> frontend@0.0.0 test
+> vitest run src/data/apiDocumentation.test.ts src/pages/ApiDocsPage.test.tsx
+
+
+ RUN  v4.1.12 /tmp/pr78-tv2-f78/frontend
+
+
+ Test Files  2 passed (2)
+      Tests  50 passed (50)
+   Start at  02:45:24
+   Duration  740ms (transform 155ms, setup 0ms, import 221ms, tests 307ms, environment 207ms)
+

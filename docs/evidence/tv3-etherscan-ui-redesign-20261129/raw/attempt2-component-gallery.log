@@ -1,0 +1,17 @@
+/tmp/tv3-review-20261129/source/frontend/src/components/FixtureLoadState.tsx:12
+    return <div className="loading-stack" role="status" aria-label="Đang tải dữ liệu đề xuất"><div className="loading-skeleton" /><div className="loading-skeleton" /><div className="loading-skeleton" /><span>Đang tải snapshot đề xuất…</span></div>;
+    ^
+
+ReferenceError: React is not defined
+    at FixtureLoadState (/tmp/tv3-review-20261129/source/frontend/src/components/FixtureLoadState.tsx:12:5)
+    at Object.react_stack_bottom_frame (/tmp/tv3-review-20261129/source/frontend/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:10371:18)
+    at renderWithHooks (/tmp/tv3-review-20261129/source/frontend/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5361:19)
+    at renderElement (/tmp/tv3-review-20261129/source/frontend/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5796:23)
+    at retryNode (/tmp/tv3-review-20261129/source/frontend/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6772:31)
+    at renderNodeDestructive (/tmp/tv3-review-20261129/source/frontend/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6717:11)
+    at renderNode (/tmp/tv3-review-20261129/source/frontend/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:7268:18)
+    at renderChildrenArray (/tmp/tv3-review-20261129/source/frontend/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:7029:11)
+    at retryNode (/tmp/tv3-review-20261129/source/frontend/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6796:13)
+    at renderNodeDestructive (/tmp/tv3-review-20261129/source/frontend/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6717:11)
+
+Node.js v24.15.0

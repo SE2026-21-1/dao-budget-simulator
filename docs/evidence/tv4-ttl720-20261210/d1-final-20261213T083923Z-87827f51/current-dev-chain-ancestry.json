@@ -1,0 +1,37 @@
+{
+  "rows": [
+    {
+      "PR": 80,
+      "commit": "780ff84a30db1a85a5c699931341ce99d12122f9",
+      "currentDev": "9248e6eabbe1556b8b5d61f27b1c20b42473dcb0",
+      "exitCode": 0,
+      "included": true,
+      "expectedNotMerged": false
+    },
+    {
+      "PR": 85,
+      "commit": "1295e8c2e24a9fed638a52064448f5fd5b61be51",
+      "currentDev": "9248e6eabbe1556b8b5d61f27b1c20b42473dcb0",
+      "exitCode": 0,
+      "included": true,
+      "expectedNotMerged": false
+    },
+    {
+      "PR": 86,
+      "commit": "9248e6eabbe1556b8b5d61f27b1c20b42473dcb0",
+      "currentDev": "9248e6eabbe1556b8b5d61f27b1c20b42473dcb0",
+      "exitCode": 0,
+      "included": true,
+      "expectedNotMerged": false
+    },
+    {
+      "PR": 87,
+      "commit": "b052797190524e1ca864fe3e18cce695a5438766",
+      "currentDev": "9248e6eabbe1556b8b5d61f27b1c20b42473dcb0",
+      "exitCode": 1,
+      "included": false,
+      "expectedNotMerged": true
+    }
+  ],
+  "classification": "3_OF_4_MERGED_NOT_FULL_D1_DONE"
+}

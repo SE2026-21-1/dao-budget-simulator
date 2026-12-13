@@ -1,0 +1,12 @@
+{
+  "run": 49089898494,
+  "event": "pull_request",
+  "head": "f3b53ae0370ec74108b3643a92a3a0a89c321390",
+  "exitCode": 0,
+  "stderr": "",
+  "sha256": "7bbf973a17495afab3fe7696a304de205dfb2aef8d959faafae4c143cbe2004b",
+  "checkoutSnippets": [
+    "funding-continuation\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:35.7925140Z [command]/usr/bin/git log -1 --format=%H\nfunding-continuation\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:35.7959697Z 362fc98d8c88219941bcb55f877107e73d6baf4b\nfunding-continuation\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:35.7967204Z ##[group]Removing auth\nfunding-continuation\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:35.7967539Z Removing SSH command configuration",
+    "funding-continuation\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:49.3578269Z [command]/usr/bin/git log -1 --format=%H\nfunding-continuation\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:49.3610053Z e17ef61a8a51518005c38b0808cdc06fe7a68bbf\nfunding-continuation\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:49.3619125Z ##[group]Removing auth\nfunding-continuation\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:49.3619348Z Removing SSH command configuration"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "run": 49089898562,
+  "event": "pull_request",
+  "head": "f3b53ae0370ec74108b3643a92a3a0a89c321390",
+  "exitCode": 0,
+  "stderr": "",
+  "sha256": "6d3197bebe6bfe7acdfe1fc0877a9a71fe9d069784e86a723ceff07bb77dff69",
+  "checkoutSnippets": [
+    "synthetic-adapter\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:41.5099835Z [command]/usr/bin/git log -1 --format=%H\nsynthetic-adapter\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:41.5122221Z 362fc98d8c88219941bcb55f877107e73d6baf4b\nsynthetic-adapter\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:41.5129269Z ##[group]Removing auth\nsynthetic-adapter\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:41.5129631Z Removing SSH command configuration",
+    "synthetic-adapter\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:57.0728774Z [command]/usr/bin/git log -1 --format=%H\nsynthetic-adapter\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:57.0748990Z e17ef61a8a51518005c38b0808cdc06fe7a68bbf\nsynthetic-adapter\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:57.0758167Z ##[group]Removing auth\nsynthetic-adapter\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:57.0758616Z Removing SSH command configuration"
+  ]
+}

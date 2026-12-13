@@ -1,0 +1,36 @@
+{
+  "run": "d1-final-20261213T083923Z-87827f51",
+  "endedUTC": "2026-12-13T09:08:45.182296+00:00",
+  "PR86": {
+    "merged": true,
+    "merge": "9248e6eabbe1556b8b5d61f27b1c20b42473dcb0",
+    "tree": "189f71b870507ff32fa6e591477082315d6c91be",
+    "actualDevPushRuns": [
+      49088662397,
+      49088662403
+    ],
+    "CI": "SUCCESS_ATTEMPT1"
+  },
+  "PR87": {
+    "head": "f3b53ae0370ec74108b3643a92a3a0a89c321390",
+    "tree": "40bfc2643f48c8295c4a5358d07fff57930fb98c",
+    "draft": true,
+    "merged": false,
+    "candidateCI": "7_SUCCESS_ATTEMPT1",
+    "approval": "NEW_COMBINED_RESULT_PENDING",
+    "request": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/87#issuecomment-7669403151"
+  },
+  "D1": "3_OF_4_MERGED",
+  "LimitedC": "INDIVIDUAL_DISPOSITIONS_COMPLETE_NOT_GROUP_ADOPTION",
+  "groupGaps": [
+    "D3D4mandate/decision-maker/quorum",
+    "exact2071073writtenACCEPT/REJECT",
+    "actualprovider/holderforwarddutyacknowledgements",
+    "actualnamedresidualriskowneracknowledgements"
+  ],
+  "main": "ad8c6cf17cced35c8ced5d6fcc5178b3f65892e4",
+  "unchangedOperationalHolds": true,
+  "V7WorktreeAccessed": false,
+  "localTestsOrBenchmarksRun": false,
+  "publication": "Normalpushandremoteverificationfollowimmutablecommit;notclaimedbeforeperformed"
+}

@@ -1,0 +1,656 @@
+latency-and-wiring	Set up job	﻿2026-12-13T08:57:32.9824914Z Current runner version: '2.338.2'
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9846926Z ##[group]Runner Image Provisioner
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9847799Z Hosted Compute Agent
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9848298Z Version: 20261111.635
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9848888Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9849501Z Build Date: 2026-11-11T01:49:01Z
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9850347Z Worker ID: {d458f50d-cff3-4fef-a8aa-d0dbb8bd5570}
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9850998Z Region: westus3
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9851493Z Cloud: Azure
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9851985Z ##[endgroup]
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9853168Z ##[group]Operating System
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9853734Z Ubuntu
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9854237Z 24.04.5
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9854689Z LTS
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9855141Z ##[endgroup]
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9855659Z ##[group]Runner Image
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9856213Z Image: ubuntu-24.04
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9856713Z Version: 20261129.29.1
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9857611Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9859107Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9860130Z ##[endgroup]
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9861209Z ##[group]GITHUB_TOKEN Permissions
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9862778Z Contents: read
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9863340Z Metadata: read
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9863831Z ##[endgroup]
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9865515Z Secret source: Actions
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9866396Z Cache mode: write
+latency-and-wiring	Set up job	2026-12-13T08:57:32.9867009Z Prepare workflow directory
+latency-and-wiring	Set up job	2026-12-13T08:57:33.0130629Z Prepare all required actions
+latency-and-wiring	Set up job	2026-12-13T08:57:33.0186447Z Getting action download info
+latency-and-wiring	Set up job	2026-12-13T08:57:33.4383627Z Download action repository 'actions/checkout@v7.0.1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+latency-and-wiring	Set up job	2026-12-13T08:57:33.5653038Z Download action repository 'actions/setup-node@v7.1.0' (SHA:949feb2413d6458794dcd2491c4babbbce0c15c1)
+latency-and-wiring	Set up job	2026-12-13T08:57:33.8045871Z Complete job name: latency-and-wiring
+latency-and-wiring	Run actions/checkout@v7.0.1	﻿2026-12-13T08:57:33.8732386Z ##[group]Run actions/checkout@v7.0.1
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.8733109Z with:
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.8733465Z   persist-credentials: false
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.8733912Z   repository: SE2026-21-1/dao-budget-simulator
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.8737243Z   token: ***
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.8737588Z   ssh-strict: true
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.8737948Z   ssh-user: git
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.8738290Z   clean: true
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.8738636Z   sparse-checkout-cone-mode: true
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.8739046Z   fetch-depth: 1
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.8739380Z   fetch-tags: false
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.8739725Z   show-progress: true
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.8740221Z   lfs: false
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.8740551Z   submodules: false
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.8740904Z   set-safe-directory: true
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.8741302Z   allow-unsafe-pr-checkout: false
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.8741868Z ##[endgroup]
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1071747Z Syncing repository: SE2026-21-1/dao-budget-simulator
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1073821Z ##[group]Getting Git version info
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1074567Z Working directory is '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1075577Z [command]/usr/bin/git version
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1132692Z git version 2.56.1
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1151567Z ##[endgroup]
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1163973Z Temporarily overriding HOME='/home/runner/work/_temp/7578d426-91ad-4587-a26f-241cd57248ea' before making global git config changes
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1165720Z Adding repository directory to the temporary git global config as a safe directory
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1168918Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1212597Z Deleting the contents of '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1216487Z ##[group]Determining repository object format
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1217694Z ##[endgroup]
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1218541Z ##[group]Initializing the repository
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1221916Z [command]/usr/bin/git init /home/runner/work/dao-budget-simulator/dao-budget-simulator
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1320883Z hint: Using 'master' as the name for the initial branch. This default branch name
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1322501Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1323772Z hint: to use in all of your new repositories, which will suppress this warning,
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1324795Z hint: call:
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1325343Z hint:
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1326089Z hint: 	git config --global init.defaultBranch <name>
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1326829Z hint:
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1327299Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1328033Z hint: 'development'. The just-created branch can be renamed via this command:
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1328615Z hint:
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1329129Z hint: 	git branch -m <name>
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1329687Z hint:
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1330575Z hint: Disable this message with "git config set advice.defaultBranchName false"
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1331901Z Initialized empty Git repository in /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1339603Z [command]/usr/bin/git remote add origin https://github.com/SE2026-21-1/dao-budget-simulator
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1396629Z ##[endgroup]
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1397501Z ##[group]Disabling automatic garbage collection
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1405838Z [command]/usr/bin/git config --local gc.auto 0
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1441578Z ##[endgroup]
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1442449Z ##[group]Setting up auth
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1443008Z Removing SSH command configuration
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1445068Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1489310Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1887507Z Removing HTTP extra header
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1893288Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.1938943Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.2142910Z Removing includeIf entries pointing to credentials config files
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.2148173Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.2186708Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.2398973Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-b1b01825-8c5c-4878-aced-877b39c76a23.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.2442655Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path /home/runner/work/_temp/git-credentials-b1b01825-8c5c-4878-aced-877b39c76a23.config
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.2480159Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-b1b01825-8c5c-4878-aced-877b39c76a23.config
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.2517936Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-b1b01825-8c5c-4878-aced-877b39c76a23.config
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.2555250Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-b1b01825-8c5c-4878-aced-877b39c76a23.config
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.2591104Z ##[endgroup]
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.2591741Z ##[group]Fetching the repository
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:34.2598428Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +362fc98d8c88219941bcb55f877107e73d6baf4b:refs/remotes/pull/87/merge
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.6226376Z From https://github.com/SE2026-21-1/dao-budget-simulator
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.6227974Z  * [new ref]         362fc98d8c88219941bcb55f877107e73d6baf4b -> pull/87/merge
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.6230929Z ##[endgroup]
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.6232071Z ##[group]Determining the checkout info
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.6233273Z ##[endgroup]
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.6240983Z [command]/usr/bin/git sparse-checkout disable
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.6305011Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.6347085Z ##[group]Checking out the ref
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.6351341Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/87/merge
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1421984Z Note: switching to 'refs/remotes/pull/87/merge'.
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1422733Z 
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1423048Z You are in 'detached HEAD' state. You can look around, make experimental
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1423569Z changes and commit them, and you can discard any commits you make in this
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1424119Z state without impacting any branches by switching back to a branch.
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1424421Z 
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1424666Z If you want to create a new branch to retain commits you create, you may
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1425110Z do so (now or later) by using -c with the switch command. Example:
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1425354Z 
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1425487Z   git switch -c <new-branch-name>
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1425687Z 
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1425813Z Or undo this operation with:
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1425984Z 
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1426086Z   git switch -
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1426272Z 
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1426482Z Turn off this advice by setting config variable advice.detachedHead to false
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1426795Z 
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1427108Z HEAD is now at 362fc98 Merge f3b53ae0370ec74108b3643a92a3a0a89c321390 into 9248e6eabbe1556b8b5d61f27b1c20b42473dcb0
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1459140Z ##[endgroup]
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1510323Z [command]/usr/bin/git log -1 --format=%H
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1543129Z 362fc98d8c88219941bcb55f877107e73d6baf4b
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1551507Z ##[group]Removing auth
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1552004Z Removing SSH command configuration
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1555241Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1593190Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1801210Z Removing HTTP extra header
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1804483Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.1843821Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.2052858Z Removing includeIf entries pointing to credentials config files
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.2055592Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.2090588Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.2091740Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.2092302Z includeif.gitdir:/github/workspace/.git.path
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.2092735Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.2098372Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.2128212Z /home/runner/work/_temp/git-credentials-b1b01825-8c5c-4878-aced-877b39c76a23.config
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.2139094Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-b1b01825\-8c5c\-4878\-aced\-877b39c76a23\.config
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.2185083Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.2215270Z /home/runner/work/_temp/git-credentials-b1b01825-8c5c-4878-aced-877b39c76a23.config
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.2222927Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-b1b01825\-8c5c\-4878\-aced\-877b39c76a23\.config
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.2261781Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.2291158Z /github/runner_temp/git-credentials-b1b01825-8c5c-4878-aced-877b39c76a23.config
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.2297121Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-b1b01825\-8c5c\-4878\-aced\-877b39c76a23\.config
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.2338320Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.2367940Z /github/runner_temp/git-credentials-b1b01825-8c5c-4878-aced-877b39c76a23.config
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.2375473Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-b1b01825\-8c5c\-4878\-aced\-877b39c76a23\.config
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.2415455Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.2622026Z Removing credentials config '/home/runner/work/_temp/git-credentials-b1b01825-8c5c-4878-aced-877b39c76a23.config'
+latency-and-wiring	Run actions/checkout@v7.0.1	2026-12-13T08:57:37.2630212Z ##[endgroup]
+latency-and-wiring	Record exact source provenance	﻿2026-12-13T08:57:37.2904846Z ##[group]Run printf 'event=%s\nassociated_head=%s\nactual_checkout=%s\n' "$EVENT" "$ASSOCIATED_HEAD" "$(git rev-parse HEAD)"
+latency-and-wiring	Record exact source provenance	2026-12-13T08:57:37.2905762Z [36;1mprintf 'event=%s\nassociated_head=%s\nactual_checkout=%s\n' "$EVENT" "$ASSOCIATED_HEAD" "$(git rev-parse HEAD)"[0m
+latency-and-wiring	Record exact source provenance	2026-12-13T08:57:37.2947753Z shell: /usr/bin/bash -e {0}
+latency-and-wiring	Record exact source provenance	2026-12-13T08:57:37.2948081Z env:
+latency-and-wiring	Record exact source provenance	2026-12-13T08:57:37.2948310Z   EVENT: pull_request
+latency-and-wiring	Record exact source provenance	2026-12-13T08:57:37.2948620Z   ASSOCIATED_HEAD: f3b53ae0370ec74108b3643a92a3a0a89c321390
+latency-and-wiring	Record exact source provenance	2026-12-13T08:57:37.2948962Z ##[endgroup]
+latency-and-wiring	Record exact source provenance	2026-12-13T08:57:37.3037912Z event=pull_request
+latency-and-wiring	Record exact source provenance	2026-12-13T08:57:37.3038470Z associated_head=f3b53ae0370ec74108b3643a92a3a0a89c321390
+latency-and-wiring	Record exact source provenance	2026-12-13T08:57:37.3039251Z actual_checkout=362fc98d8c88219941bcb55f877107e73d6baf4b
+latency-and-wiring	Run actions/setup-node@v7.1.0	﻿2026-12-13T08:57:37.3125457Z ##[group]Run actions/setup-node@v7.1.0
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:37.3125821Z with:
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:37.3126082Z   node-version: 24.15.0
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:37.3126371Z   cache: npm
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:37.3126649Z   check-latest: false
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:37.3129111Z   token: ***
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:37.3129388Z   package-manager-cache: true
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:37.3129691Z ##[endgroup]
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:37.4202849Z Attempting to download 24.15.0...
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:38.4172228Z Acquiring 24.15.0 - x64 from https://github.com/actions/node-versions/releases/download/24.15.0-24511264946/node-24.15.0-linux-x64.tar.gz
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:38.9318028Z Extracting ...
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:38.9436745Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/37892ba8-14e9-45c6-a09f-f9a4f2f6d49a -f /home/runner/work/_temp/bfd18e65-30b3-4b8b-bca1-befd6e838e4f
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:39.9503892Z Adding to the cache ...
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:42.0633932Z ##[group]Environment details
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:42.3972187Z node: v24.15.0
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:42.3972818Z npm: 11.12.1
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:42.3973044Z yarn: 1.22.22
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:42.3973586Z ##[endgroup]
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:42.3985467Z [command]/opt/hostedtoolcache/node/24.15.0/x64/bin/npm config get cache
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:42.4761722Z /home/runner/.npm
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:42.6826136Z Cache hit for: node-cache-Linux-x64-npm-d7cbb43fe4583678a93236466be0d6a9f831d9a56d85cc2b7cf6ae053f7029eb
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:43.8620773Z Received 18656573 of 18656573 (100.0%), 20.1 MBs/sec
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:43.8621187Z Cache Size: ~18 MB (18656573 B)
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:43.8640698Z [command]/usr/bin/tar -xf /home/runner/work/_temp/08c0c294-0f84-4876-b9f0-fb3986b6cb22/cache.tzst -P -C /home/runner/work/dao-budget-simulator/dao-budget-simulator --use-compress-program unzstd
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:43.8980084Z Cache restored successfully
+latency-and-wiring	Run actions/setup-node@v7.1.0	2026-12-13T08:57:43.8992199Z Cache restored from key: node-cache-Linux-x64-npm-d7cbb43fe4583678a93236466be0d6a9f831d9a56d85cc2b7cf6ae053f7029eb
+latency-and-wiring	Run npm ci --ignore-scripts --no-audit --no-fund	﻿2026-12-13T08:57:43.9216518Z ##[group]Run npm ci --ignore-scripts --no-audit --no-fund
+latency-and-wiring	Run npm ci --ignore-scripts --no-audit --no-fund	2026-12-13T08:57:43.9216937Z [36;1mnpm ci --ignore-scripts --no-audit --no-fund[0m
+latency-and-wiring	Run npm ci --ignore-scripts --no-audit --no-fund	2026-12-13T08:57:43.9258492Z shell: /usr/bin/bash -e {0}
+latency-and-wiring	Run npm ci --ignore-scripts --no-audit --no-fund	2026-12-13T08:57:43.9258739Z ##[endgroup]
+latency-and-wiring	Run npm ci --ignore-scripts --no-audit --no-fund	2026-12-13T08:57:45.0029626Z 
+latency-and-wiring	Run npm ci --ignore-scripts --no-audit --no-fund	2026-12-13T08:57:45.0037182Z added 48 packages in 1s
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	﻿2026-12-13T08:57:45.0438960Z ##[group]Run bash -n handoff/sc10-funding-222/dao-sc10-funding-222.sh
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.0439421Z [36;1mbash -n handoff/sc10-funding-222/dao-sc10-funding-222.sh[0m
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.0439753Z [36;1mnode --check scripts/sc10_independent_reads.mjs[0m
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.0440334Z [36;1mnode --check scripts/sc10_case_execution.mjs[0m
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.0440636Z [36;1mnode --check scripts/sc10_funding_budget.mjs[0m
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.0440909Z [36;1mnode --check scripts/sc10_authority_policy.mjs[0m
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.0441193Z [36;1mnode --check scripts/sc10_case_profile.mjs[0m
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.0441491Z [36;1mnode --check scripts/sc10_measure_funding_latency.mjs[0m
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.0441830Z [36;1mnode --check scripts/sc10_measure_fake_overhead.mjs[0m
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.0442197Z [36;1mnode --check handoff/sc10-funding-222/dao-sc10-funding-222-public.mjs[0m
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.0442562Z [36;1mnode --check handoff/sc10-funding-222/public-core.mjs[0m
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.0443723Z [36;1mnode --test tests/sc10-independent-reads.test.mjs tests/sc10-address-observation-order.test.mjs tests/sc10-funding-read-latency.test.mjs tests/sc10-prefix-proof-scheduling.test.mjs tests/sc10-deadline-admission.test.mjs tests/sc10-latency-measurement.test.mjs tests/sc10-funding-remaining-path.test.mjs handoff/sc10-funding-222/dao-sc10-funding-222-public.test.mjs[0m
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.0445182Z [36;1mnode --test tests/sc10-fake-overhead.test.mjs tests/sc10-case-profile.test.mjs tests/sc10-authority-ttl480.test.mjs docs/evidence/pr88-ttl480/timing.test.mjs[0m
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.0445842Z [36;1mnode --test tests/sc10-readiness-profile.test.mjs tests/sc10-readiness-bindings.test.mjs[0m
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.0446263Z [36;1mnode --test tests/indexer/be04-live-receipt.test.mjs[0m
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.0446692Z [36;1mpython3 -I -W error::ResourceWarning handoff/sc10-funding-222/dao-sc10-funding-222-human.test.py[0m
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.0447180Z [36;1mpython3 -I -W error::ResourceWarning handoff/sc10-funding-222/installation.test.py[0m
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.0487897Z shell: /usr/bin/bash -e {0}
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.0488136Z ##[endgroup]
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.7018528Z ✔ TTL480 producer binds V4 remaining-path budget at every original boundary (3.992136ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.7021736Z ✔ schema extras, cap, source, history and proof drift fail closed (5.276183ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.7022917Z ✔ expiry, future creation, version/max-age and unchanged minimum floors fail closed (7.280815ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.7024132Z ✔ legacy v1/v2 reads preserve approved bytes, hashes and original 300-second expiry without extension (3.728838ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.7025428Z ✔ historical v2/v3 readers preserve deadline schema while live handoff requires its selected policy (3.002065ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.7026458Z ✔ proof checksum and binding drift are detected (0.613306ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.7027380Z ✔ readonly wrapper refuses broadcast and signing before transport (0.657821ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.7028652Z ✔ producer authority reaches the actual reviewed engine claim boundary with synthetic RPC only, never a signer (177.980402ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.7031051Z ✔ public admission rejects noncanonical quote/baseFee before any estimate and preserves the approved fee policy (1.093555ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.7247031Z ✔ synthetic duplicate-key public proof is rejected before any authority file can be produced (28.285891ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:45.7272615Z ✔ legacy bound profile blocks new grant before public preflight or transport creation (2.628833ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:46.6044304Z ✔ public new grant writes only TTL480 v4 and offline verification retains its exact approved bytes (82.241538ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:46.6081568Z ✔ external installation denial happens before importing any helper implementation (0.402444ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:46.6091118Z ✔ owned explicit installation fixture reaches only injected synthetic helper (0.251041ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:46.6111043Z ✔ root and executable mismatches deny before helper imports (0.387603ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:46.6142100Z ✔ runtime policy validates real reserves and rejects weakening, malformed or legacy policies (5.683825ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:46.6171466Z ✔ selected policy reaches all three funding boundaries with fresh explicit grants and one cumulative campaign (457.628936ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:46.6181132Z ✔ selected deadlines reject PUBLIC_GATE without another signature or any broadcast (34.639761ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:46.6203931Z ✔ selected deadlines reject LOADING_SIGNER without another signature or any broadcast (69.23098ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:46.6251125Z ✔ selected deadlines reject PRE_SIGN_PERSISTED_GATE without another signature or any broadcast (49.554196ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:46.6271009Z ✔ selected deadlines reject SIGNED_PERSISTED_GATE without another signature or any broadcast (72.204883ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:46.6301110Z ✔ selected deadlines reject SUBMISSION_GATE without another signature or any broadcast (67.401858ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:46.6327833Z ✔ exact dispatch reserve equality and policy substitution are rejected (2.002548ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:47.3712282Z ✔ TTL480 selected deadlines admit every original boundary in the retained stress scenario, with modeled overhead counted once (801.918656ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:47.3742699Z ℹ {"classification":"VIRTUAL_MODEL_NOT_OPERATOR_TIMING_OR_BOUND","prefix":0,"signMs":[104983.30879200075,217457.8623199996],"claimMs":44824.851176000164,"loaderEntryMs":64341.11095200045,"dispatchMs":[126000.81932000106,240351.93628799816],"remainingAfterLastDispatchMs":239648.06371200184}
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:47.3746194Z ℹ {"classification":"VIRTUAL_MODEL_NOT_OPERATOR_TIMING_OR_BOUND","prefix":2,"signMs":[119808.15996800095,246919.9083279981],"claimMs":43135.94408000014,"loaderEntryMs":70909.08299200053,"dispatchMs":[149082.54963199998,276194.29799199844],"remainingAfterLastDispatchMs":203805.70200800156}
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:47.3791147Z ℹ {"classification":"VIRTUAL_MODEL_NOT_OPERATOR_TIMING_OR_BOUND","prefix":4,"signMs":[136697.23092800076,279196.7994959987],"claimMs":46513.75827200019,"loaderEntryMs":81042.52556800068,"dispatchMs":[172727.2489759985,317103.3809840022],"remainingAfterLastDispatchMs":162896.6190159978}
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:47.3820750Z ✔ owner review time cannot consume the 400-second entry reserve (0.747363ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:47.3830802Z ✔ new producer refuses absent or substituted selected deadline policy (0.603631ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:47.4071978Z ✔ producer accounts for both durable writes without refreshing original authority (37.353536ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:47.4511768Z ✔ producer stops after authority.json durability consumes 80000ms of the original window (44.825757ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:47.4891816Z ✔ producer stops after authority.json durability consumes 480000ms of the original window (38.336176ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:47.5287088Z ✔ producer stops after packet.json durability consumes 80000ms of the original window (39.901658ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:47.6008945Z ✔ producer stops after packet.json durability consumes 480000ms of the original window (38.592405ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:47.6010844Z ✔ producer exposes its remaining-path budget rather than only the old 120-second sign floor (0.593547ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:47.8391999Z ✔ producer → actual controller packet validator → engine rejects insufficient first-sign budget at prefix0 (123.663037ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:48.2198719Z ✔ producer → actual controller packet validator → engine rejects insufficient first-sign budget at prefix2 (250.866922ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:48.3671989Z ✔ producer → actual controller packet validator → engine rejects insufficient first-sign budget at prefix4 (422.762928ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:48.3927000Z ✔ latest/pending observations of the same address cannot overlap, including case aliases (11.049832ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:48.3961509Z ✔ failure drains started observations without dispatching a later observation of any address (1.657148ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0024780Z ✔ V2 rejects missing deadline policy before RPC/claim/private (113.604589ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0026241Z ✔ V2 rejects extra deadline policy before RPC/claim/private (49.113575ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0028122Z ✔ V2 rejects zero deadline policy before RPC/claim/private (44.227342ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0029302Z ✔ V2 rejects negative deadline policy before RPC/claim/private (57.382539ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0030601Z ✔ V2 rejects fractional deadline policy before RPC/claim/private (44.786773ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0031713Z ✔ V2 rejects string deadline policy before RPC/claim/private (37.769448ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0032767Z ✔ V2 rejects oversized deadline policy before RPC/claim/private (38.25108ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0033925Z ✔ V2 rejects ascending deadline policy before RPC/claim/private (41.745502ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0035044Z ✔ V2 rejects format deadline policy before RPC/claim/private (32.147093ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0040489Z ✔ V1 cannot silently carry a V2 margin policy and old raw approval cannot approve changed V2 policy (51.118867ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0045044Z ✔ exact remaining margin at claim boundary fails closed without replacement (30.903507ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0050966Z ✔ exact remaining margin at private boundary fails closed without replacement (57.297333ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0075039Z ✔ exact remaining margin at sign boundary fails closed without replacement (50.765865ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0079550Z ✔ exact remaining margin at signed boundary fails closed without replacement (89.20284ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0080859Z ✔ exact remaining margin at dispatch boundary fails closed without replacement (78.344992ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0082218Z ✔ actual authority expiry across awaited preclaim-rpc is not replaced by a budget estimate (42.804886ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0083540Z ✔ actual authority expiry across awaited private-rpc is not replaced by a budget estimate (61.954753ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0084850Z ✔ actual authority expiry across awaited private-persist is not replaced by a budget estimate (70.33441ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0086119Z ✔ actual authority expiry across awaited sign-persist is not replaced by a budget estimate (53.72136ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0087485Z ✔ actual authority expiry across awaited signed-persist is not replaced by a budget estimate (53.516939ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0088785Z ✔ actual authority expiry across awaited dispatch-rpc is not replaced by a budget estimate (66.904424ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0090324Z ✔ margin is rechecked after awaited RPC even while authority itself remains unexpired (65.967179ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0095075Z ✔ V2 raw authority, cumulative funding evidence and final factual post-expiry K2 retain existing semantics (459.922093ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0098087Z ✔ TTL480 prefix 0: selected claim reserve equality fails closed (42.236537ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0099125Z ✔ TTL480 prefix 0: selected private reserve equality fails closed (61.245545ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0100113Z ✔ TTL480 prefix 0: selected sign reserve equality fails closed (57.981563ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0100905Z ✔ TTL480 prefix 0: selected signed reserve equality fails closed (86.903004ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0101720Z ✔ TTL480 prefix 0: selected dispatch reserve equality fails closed (99.723825ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0102558Z ✔ TTL480 prefix 0: selected claim reserve one ms below fails closed (39.753529ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0147939Z ✔ TTL480 prefix 0: selected private reserve one ms below fails closed (53.047657ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0160772Z ✔ TTL480 prefix 0: selected sign reserve one ms below fails closed (54.237402ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0161679Z ✔ TTL480 prefix 0: selected signed reserve one ms below fails closed (80.079133ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0162530Z ✔ TTL480 prefix 0: selected dispatch reserve one ms below fails closed (91.455979ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0163409Z ✔ TTL480 prefix 2: selected claim reserve equality fails closed (181.439555ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0164191Z ✔ TTL480 prefix 2: selected private reserve equality fails closed (174.925358ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0164975Z ✔ TTL480 prefix 2: selected sign reserve equality fails closed (195.511114ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0165776Z ✔ TTL480 prefix 2: selected signed reserve equality fails closed (253.137509ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0167103Z ✔ TTL480 prefix 2: selected dispatch reserve equality fails closed (242.962027ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0167971Z ✔ TTL480 prefix 2: selected claim reserve one ms below fails closed (150.783011ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0168834Z ✔ TTL480 prefix 2: selected private reserve one ms below fails closed (181.652129ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0169675Z ✔ TTL480 prefix 2: selected sign reserve one ms below fails closed (174.793573ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0170693Z ✔ TTL480 prefix 2: selected signed reserve one ms below fails closed (210.101623ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0171596Z ✔ TTL480 prefix 2: selected dispatch reserve one ms below fails closed (210.070203ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0172462Z ✔ TTL480 prefix 4: selected claim reserve equality fails closed (282.368858ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0173276Z ✔ TTL480 prefix 4: selected private reserve equality fails closed (306.735948ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0174050Z ✔ TTL480 prefix 4: selected sign reserve equality fails closed (322.204701ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0174808Z ✔ TTL480 prefix 4: selected signed reserve equality fails closed (384.212726ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0175758Z ✔ TTL480 prefix 4: selected dispatch reserve equality fails closed (259.669952ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0190706Z ✔ TTL480 prefix 4: selected claim reserve one ms below fails closed (199.940421ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0191647Z ✔ TTL480 prefix 4: selected private reserve one ms below fails closed (242.267338ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0192543Z ✔ TTL480 prefix 4: selected sign reserve one ms below fails closed (228.775937ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0193420Z ✔ TTL480 prefix 4: selected signed reserve one ms below fails closed (403.298566ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0194308Z ✔ TTL480 prefix 4: selected dispatch reserve one ms below fails closed (371.135296ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0195479Z ✔ recovered post-sign persistence retains matching identity/attempt evidence and restart cannot resend (67.186674ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0196749Z ✔ failed post-sign failure-attempt persistence never seals mismatched evidence or permits restart (70.436274ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0198084Z ✔ TTL480 expiry during the atomic claim retains the claim but cannot enter private capability or reuse the grant (56.316189ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0528062Z ✔ empty-prefix reconciliation performs exact fresh 30/54/30/54/30 groups with bounded reverse singleton completions (155.354331ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0529415Z ✔ creation pass 2 is observed afresh rather than reused (41.339948ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0530353Z ✔ creation pass 3 is observed afresh rather than reused (32.141786ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0531152Z ✔ actor eth_getCode rejects undefined before private capability (49.6859ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0531960Z ✔ actor eth_getCode rejects null before private capability (44.163047ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0532778Z ✔ actor eth_getCode rejects [] before private capability (50.082296ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0533521Z ✔ actor eth_getCode rejects {} before private capability (47.576194ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0534248Z ✔ actor eth_getCode rejects "0x00" before private capability (63.352637ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0535176Z ✔ actor eth_getTransactionCount rejects undefined before private capability (44.002596ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0536617Z ✔ actor eth_getTransactionCount rejects null before private capability (43.679618ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0537665Z ✔ actor eth_getTransactionCount rejects [] before private capability (40.240368ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0538569Z ✔ actor eth_getTransactionCount rejects {} before private capability (41.038337ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0539491Z ✔ actor eth_getTransactionCount rejects "0x00" before private capability (42.499756ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0540548Z ✔ actor eth_getBalance rejects undefined before private capability (39.087104ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0541445Z ✔ actor eth_getBalance rejects null before private capability (42.727131ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0542225Z ✔ actor eth_getBalance rejects [] before private capability (66.748944ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0543001Z ✔ actor eth_getBalance rejects {} before private capability (42.535288ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0544190Z ✔ actor eth_getBalance rejects "0x00" before private capability (43.183536ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0545061Z ✔ creation eth_getCode rejects undefined before private capability (43.859324ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0545899Z ✔ creation eth_getCode rejects null before private capability (44.255028ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0546704Z ✔ creation eth_getCode rejects [] before private capability (40.385192ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0547480Z ✔ creation eth_getCode rejects {} before private capability (48.903674ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0548278Z ✔ creation eth_getCode rejects "0x00" before private capability (42.754051ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0549234Z ✔ creation eth_getTransactionCount rejects undefined before private capability (40.333796ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0550663Z ✔ creation eth_getTransactionCount rejects null before private capability (41.621729ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0551679Z ✔ creation eth_getTransactionCount rejects [] before private capability (47.392152ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0552623Z ✔ creation eth_getTransactionCount rejects {} before private capability (39.729583ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0553614Z ✔ creation eth_getTransactionCount rejects "0x00" before private capability (40.648751ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0554556Z ✔ creation eth_getBalance rejects undefined before private capability (56.161145ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0555437Z ✔ creation eth_getBalance rejects null before private capability (44.224122ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0556278Z ✔ creation eth_getBalance rejects [] before private capability (41.453581ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0557097Z ✔ creation eth_getBalance rejects {} before private capability (40.616043ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0557946Z ✔ creation eth_getBalance rejects "0x00" before private capability (38.402644ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0558734Z ✔ creation collision eth_getCode/latest remains fatal (39.394529ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0559563Z ✔ creation collision eth_getTransactionCount/latest remains fatal (37.490907ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0560877Z ✔ creation collision eth_getBalance/latest remains fatal (36.792802ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0587990Z ✔ creation collision eth_getCode/pending remains fatal (43.182739ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0588931Z ✔ creation collision eth_getTransactionCount/pending remains fatal (53.876346ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0589786Z ✔ creation collision eth_getBalance/pending remains fatal (45.876309ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0590680Z ✔ actor validation preserves ACTOR_CODE_DRIFT/latest (41.737348ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0591424Z ✔ actor validation preserves ACTOR_CODE_DRIFT/pending (39.144089ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0592172Z ✔ actor validation preserves ACTOR_NONCE_DRIFT/latest (37.704194ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0592927Z ✔ actor validation preserves ACTOR_NONCE_DRIFT/pending (41.185874ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0593682Z ✔ actor validation preserves PENDING_BALANCE_DRIFT/pending (41.763457ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0594487Z ✔ actor validation preserves INITIAL_ACTOR_BALANCE_DRIFT/both (37.006424ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0595354Z ✔ actor validation preserves INSUFFICIENT_PRESERVED_RESERVE/both (41.546476ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0596501Z ✔ post-LOADING_SIGNER expiry-at-persist fails after durable persistence with zero private/sign/send (61.750935ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0598212Z ✔ post-LOADING_SIGNER balance-state-at-persist fails after durable persistence with zero private/sign/send (50.392086ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0599520Z ✔ post-LOADING_SIGNER expiry-during-read fails after durable persistence with zero private/sign/send (46.20935ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0601003Z ✔ post-LOADING_SIGNER nonce-during-read fails after durable persistence with zero private/sign/send (44.602127ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0602283Z ✔ post-LOADING_SIGNER balance-during-read fails after durable persistence with zero private/sign/send (48.389168ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0603533Z ✔ post-LOADING_SIGNER code-during-read fails after durable persistence with zero private/sign/send (44.213774ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0604803Z ✔ post-LOADING_SIGNER creation-during-read fails after durable persistence with zero private/sign/send (55.618506ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0606331Z ✔ post-LOADING_SIGNER anchor-during-read fails after durable persistence with zero private/sign/send (39.786053ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0607513Z ✔ post-LOADING_SIGNER quote fails after durable persistence with zero private/sign/send (43.329329ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0608596Z ✔ post-LOADING_SIGNER gas fails after durable persistence with zero private/sign/send (44.514803ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0609826Z ✔ a failed post-persist group drains started RPCs before durable failure and never dispatches queued reads (64.834743ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0611385Z ✔ successful synthetic funding retains fee, per-identity receipt and private/durable ordering around independent groups (172.348283ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0612563Z ✔ awaited preclaim expiry failure creates no claim or private capability (45.809565ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0613590Z ✔ awaited preclaim anchored-balance failure creates no claim or private capability (45.99249ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0614662Z ✔ unchanged singleton transport batch-reordered fails the post-persist gate closed (70.581657ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0615733Z ✔ unchanged singleton transport batch-missing fails the post-persist gate closed (58.640834ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0616804Z ✔ unchanged singleton transport batch-duplicate fails the post-persist gate closed (71.801787ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0617809Z ✔ unchanged singleton transport wrong-id fails the post-persist gate closed (64.136577ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0618802Z ✔ unchanged singleton transport missing-id fails the post-persist gate closed (58.250707ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0619840Z ✔ unchanged singleton transport missing-result fails the post-persist gate closed (57.678362ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0621044Z ✔ unchanged singleton transport rpc-error fails the post-persist gate closed (60.734941ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.0622020Z ✔ unchanged singleton transport timeout fails the post-persist gate closed (68.869494ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2359567Z ✔ prefix 0: exact selected arithmetic, suffix-only costs and unchanged floors (4.06376ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2361672Z ✔ prefix 0: actual source wave intervals match selected phases (291.285323ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2362443Z ✔ prefix 0: sign remaining-path below is strict (72.993092ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2363092Z ✔ prefix 0: sign remaining-path equal is strict (82.8131ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2363750Z ✔ prefix 0: sign remaining-path above is strict (124.818268ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2364408Z ✔ prefix 0: signed remaining-path below is strict (79.356747ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2365061Z ✔ prefix 0: signed remaining-path equal is strict (64.439914ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2365701Z ✔ prefix 0: signed remaining-path above is strict (122.9837ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2366347Z ✔ prefix 0: dispatch remaining-path below is strict (60.849234ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2367024Z ✔ prefix 0: dispatch remaining-path equal is strict (88.247027ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2367722Z ✔ prefix 0: dispatch remaining-path above is strict (114.541006ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2368581Z ✔ prefix 0: remaining above old120s but below whole suffix refuses first signature (49.403319ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2369586Z ✔ prefix 0: old completion-only budget refuses before the first signature (49.868676ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2374649Z ✔ prefix 0: second signature uses only remaining stage,120s equal (90.041471ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2375552Z ✔ prefix 0: second signature uses only remaining stage,120s above (117.577662ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2376520Z ✔ prefix 0: second signed gate counts only pending proof/write/reserve (-1) (89.705465ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2377479Z ✔ prefix 0: second signed gate counts only pending proof/write/reserve (0) (87.163004ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2378421Z ✔ prefix 0: second signed gate counts only pending proof/write/reserve (1) (105.994198ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2379327Z ✔ prefix 2: exact selected arithmetic, suffix-only costs and unchanged floors (0.36559ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2380357Z ✔ prefix 2: actual source wave intervals match selected phases (267.684494ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2380997Z ✔ prefix 2: sign remaining-path below is strict (155.615063ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2381831Z ✔ prefix 2: sign remaining-path equal is strict (149.737387ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2382494Z ✔ prefix 2: sign remaining-path above is strict (207.960026ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2383137Z ✔ prefix 2: signed remaining-path below is strict (157.098008ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2383808Z ✔ prefix 2: signed remaining-path equal is strict (167.282616ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2384454Z ✔ prefix 2: signed remaining-path above is strict (211.143579ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2385112Z ✔ prefix 2: dispatch remaining-path below is strict (151.477102ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2385789Z ✔ prefix 2: dispatch remaining-path equal is strict (166.670692ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2386464Z ✔ prefix 2: dispatch remaining-path above is strict (183.304981ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2387284Z ✔ prefix 2: remaining above old120s but below whole suffix refuses first signature (134.66498ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2387898Z ✔ prefix 2: old completion-only budget refuses before the first signature (95.161082ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2388459Z ✔ prefix 2: second signature uses only remaining stage,120s equal (131.382873ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2388969Z ✔ prefix 2: second signature uses only remaining stage,120s above (144.54348ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2389505Z ✔ prefix 2: second signed gate counts only pending proof/write/reserve (-1) (125.198798ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2390312Z ✔ prefix 2: second signed gate counts only pending proof/write/reserve (0) (125.174983ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2390871Z ✔ prefix 2: second signed gate counts only pending proof/write/reserve (1) (187.071564ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:53.2391424Z ✔ prefix 4: exact selected arithmetic, suffix-only costs and unchanged floors (0.307034ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5109484Z ✔ prefix 4: actual source wave intervals match selected phases (238.410933ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5115801Z ✔ prefix 4: sign remaining-path below is strict (181.177248ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5116561Z ✔ prefix 4: sign remaining-path equal is strict (177.010995ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5117283Z ✔ prefix 4: sign remaining-path above is strict (207.298399ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5118072Z ✔ prefix 4: signed remaining-path below is strict (183.092057ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5118782Z ✔ prefix 4: signed remaining-path equal is strict (179.173008ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5119465Z ✔ prefix 4: signed remaining-path above is strict (215.460505ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5120362Z ✔ prefix 4: dispatch remaining-path below is strict (173.545587ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5121092Z ✔ prefix 4: dispatch remaining-path equal is strict (181.553203ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5121675Z ✔ prefix 4: dispatch remaining-path above is strict (209.904318ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5122291Z ✔ prefix 4: remaining above old120s but below whole suffix refuses first signature (176.580549ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5123982Z ✔ prefix 4: old completion-only budget refuses before the first signature (169.365813ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5124946Z ✔ prefix 4: second signature uses only remaining stage,120s equal (193.20923ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5126022Z ✔ prefix 4: second signature uses only remaining stage,120s above (205.288821ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5127576Z ✔ prefix 4: second signed gate counts only pending proof/write/reserve (-1) (195.117398ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5128579Z ✔ prefix 4: second signed gate counts only pending proof/write/reserve (0) (196.435936ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5129553Z ✔ prefix 4: second signed gate counts only pending proof/write/reserve (1) (220.536993ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5130906Z ✔ V4 rejects missing-budget before any RPC, claim or private capability (22.177777ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5132755Z ✔ V4 rejects missing-deadline before any RPC, claim or private capability (22.605798ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5133917Z ✔ V4 rejects changed-wave before any RPC, claim or private capability (20.533428ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5134996Z ✔ V4 rejects changed-stage before any RPC, claim or private capability (24.730687ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5136158Z ✔ V4 rejects changed-range before any RPC, claim or private capability (21.445405ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5139432Z ✔ V4 rejects extra-budget-key before any RPC, claim or private capability (22.766865ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5140553Z ✔ V4 rejects string-cost before any RPC, claim or private capability (20.91554ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5141622Z ✔ V4 rejects substituted-prefix before any RPC, claim or private capability (22.90035ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5143441Z ✔ V4 rejects wrong-stage-index before any RPC, claim or private capability (21.524589ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5146622Z ✔ V4 rejects wrong-format before any RPC, claim or private capability (22.018228ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5147671Z ✔ V4 rejects invalid-deadline before any RPC, claim or private capability (20.693923ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5148847Z ✔ V4 rejects lowered-deadline before any RPC, claim or private capability (22.046049ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5150286Z ✔ V4 rejects raw-binding before any RPC, claim or private capability (21.087684ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5151395Z ✔ only original2/2/2 boundaries or explicitly granted untouched suffixes are selected (22.085988ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5152443Z ✔ awaited rpc cannot use a stale clock or a cached remaining-path admission (27.673138ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5153430Z ✔ awaited sign cannot use a stale clock or a cached remaining-path admission (32.149436ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5154466Z ✔ awaited signed-journal cannot use a stale clock or a cached remaining-path admission (28.23724ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5155539Z ✔ awaited signed-attempt cannot use a stale clock or a cached remaining-path admission (30.863738ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5156628Z ✔ awaited dispatch-attempt cannot use a stale clock or a cached remaining-path admission (32.929908ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5157678Z ✔ awaited dispatch-rpc cannot use a stale clock or a cached remaining-path admission (28.800081ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5158902Z ✔ post-sign budget refusal retains exact identity, reconciles HOLD and restart/new grant cannot resend (54.024422ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5159657Z ✔ V4 lost signed persistence acknowledgement recovers identity, not permission (37.737937ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5164847Z ✔ V4 owns input bytes/clock while fresh post-sign actor proof still blocks drift (29.870271ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5165999Z ✔ feasible V4 exact2/2/2 sequence exports raw-bound evidence; final factual K2 may be late (245.51356ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5166847Z ✔ historical V1 raw grant and timing contract stay unchanged (69.795748ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5167325Z ✔ historical V2 raw grant and timing contract stay unchanged (71.909979ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.5167794Z ✔ historical V3 raw grant and timing contract stay unchanged (67.596891ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.6893888Z ✔ clean partial prefix 1: only a fresh explicit suffix grant reaches the original boundary (105.223849ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:57.9814603Z ✔ clean partial prefix 3: only a fresh explicit suffix grant reaches the original boundary (187.279185ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:58.0501078Z ✔ clean partial prefix 5: only a fresh explicit suffix grant reaches the original boundary (297.829132ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:58.1691505Z ✔ prefix 0: sustained assumed RPC/sign/write/inter-row costs fit the exact dispatch horizon once (71.250375ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:58.3757054Z ✔ prefix 2: sustained assumed RPC/sign/write/inter-row costs fit the exact dispatch horizon once (133.256685ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9387472Z ✔ prefix 4: sustained assumed RPC/sign/write/inter-row costs fit the exact dispatch horizon once (213.469346ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9392023Z ✔ prefix 0: final dispatch retains strict historical30s floor (-1) (46.196511ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9392862Z ✔ prefix 0: final dispatch retains strict historical30s floor (0) (48.232728ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9401811Z ✔ prefix 0: final dispatch retains strict historical30s floor (1) (55.033783ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9402741Z ✔ prefix 2: final dispatch retains strict historical30s floor (-1) (111.886272ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9403635Z ✔ prefix 2: final dispatch retains strict historical30s floor (0) (144.697152ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9404461Z ✔ prefix 2: final dispatch retains strict historical30s floor (1) (138.959558ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9406312Z ✔ prefix 4: final dispatch retains strict historical30s floor (-1) (191.197241ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9407228Z ✔ prefix 4: final dispatch retains strict historical30s floor (0) (198.613976ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9408073Z ✔ prefix 4: final dispatch retains strict historical30s floor (1) (204.829266ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9413312Z ✔ wall clock rollback at private cannot renew remaining authority (28.4301ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9414020Z ✔ wall clock rollback at sign cannot renew remaining authority (37.032515ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9414533Z ✔ wall clock rollback at signed cannot renew remaining authority (36.986157ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9415363Z ✔ wall clock rollback at dispatch cannot renew remaining authority (38.532741ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9416148Z ✔ wall clock rollback at next-sign cannot renew remaining authority (44.080845ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9417026Z ✔ production default clock: monotonic elapsed 480000ms expires with a stalled wall (36.973629ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9417965Z ✔ production null clock: monotonic elapsed 480000ms expires with a stalled wall (33.861372ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9418882Z ✔ production default clock: monotonic elapsed 480001ms expires with a stalled wall (44.194914ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9419802Z ✔ production null clock: monotonic elapsed 480001ms expires with a stalled wall (23.609891ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9420896Z ✔ production monotonic elapsed consumes remaining-path reserve without extending TTL (25.428608ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9911463Z ✔ fixed four singleton workers preserve input order under reverse completions (6.318849ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9912226Z ✔ all descriptors are owned before first dispatch and RPC receives immutable params (2.833253ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9912827Z ✔ invalid or mutating descriptors anywhere reject before any RPC starts (1.540364ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9913451Z ✔ SYNTHETIC_RPC_FAILURE stops queued reads, drains all started reads and never retries (1.235454ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9914041Z ✔ ETIMEDOUT stops queued reads, drains all started reads and never retries (0.959987ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9914962Z ✔ synchronous throws and even undefined rejection are failures, not missing successes (0.535641ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9915837Z ✔ existing transport keeps singleton IDs and rejects batch-shaped, missing, duplicate and mismatched responses without fallback (6.402633ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9916534Z ✔ virtual scheduler flushes earliest ties before resumed source dispatch (13.588321ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9917196Z ✔ prefix2 model retains engine-produced fake history and exact persisted identities before dispatch (694.10743ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9917946Z ✔ modeled expiry after factual first K2 retains one dispatch, sealed failure and actual reviewable prefix (144.807276ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9918622Z ✔ V4 prefix 0: full-grant model charges all eight pre-sign durable calls once (142.403194ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9919207Z ✔ V4 prefix 2: full-grant model charges all eight pre-sign durable calls once (295.557273ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9919788Z ✔ V4 prefix 4: full-grant model charges all eight pre-sign durable calls once (286.067366ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9922262Z ✔ V4 full-grant model refuses prefix4 before signing when current observed-mean sensitivity lacks reserve (253.709428ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9923060Z ✔ guarded measurement rejects unsupported prefixes and unbounded latency before fixture work (1.737917ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9923889Z ✔ whole-prefix barrier, max4 reverse completion and ordered public records preserve every receipt observation (565.185658ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9924601Z ✔ second-pass missing cannot hide behind the first successful observation (141.744592ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9925327Z ✔ second-pass wrong-receipt cannot hide behind the first successful observation (92.304274ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9925993Z ✔ second-pass receipt-drift cannot hide behind the first successful observation (113.914982ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9926590Z ✔ second-pass reorg cannot hide behind the first successful observation (119.76263ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9927463Z ✔ failed second-pass worker stops queued identities and drains started proofs before readonly failure returns (411.335192ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9928317Z ✔ post-persistence prefix failure drains proof RPCs before failure journal and never enters new private capability (251.245249ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9928809Z ℹ tests 289
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9929005Z ℹ suites 0
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9929182Z ℹ pass 289
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9929365Z ℹ fail 0
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9929544Z ℹ cancelled 0
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9929751Z ℹ skipped 0
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9930130Z ℹ todo 0
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:57:59.9930541Z ℹ duration_ms 14721.291767
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:00.0757082Z ✔ TTL480 changes lifetime residuals, not retained funding observations or proposed allowances (7.934148ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:00.0771433Z ✔ all bootstrap boundaries retain unknown proof cost; last dispatch excludes final K2 (2.900094ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:00.0787922Z ✔ model does not turn per-call samples or incomplete fake overhead into a hard bound (1.876516ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3362504Z ✔ case: target authority executes beyond 300 seconds and retains its exact approved bytes (423.448738ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3363714Z ✔ case: version/profile alignment and version-bound maximum age reject before RPC/private (95.419331ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3364380Z ✔ case: legacy approval is neither extended nor rehashed into a 480-second grant (52.397249ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3365204Z ✔ case: approved shorter expiry and exact target expiry are both exclusive (29.672595ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3366569Z ✔ case: actual expiry across awaited public-rpc blocks the next private/sign/send capability (20.145103ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3368950Z ✔ case: actual expiry across awaited private-persistence blocks the next private/sign/send capability (30.159464ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3371210Z ✔ case: actual expiry across awaited private-rpc blocks the next private/sign/send capability (21.366608ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3376199Z ✔ case: actual expiry across awaited private-callback blocks the next private/sign/send capability (22.145509ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3380265Z ✔ case: actual expiry across awaited intent-persistence blocks the next private/sign/send capability (22.282315ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3408039Z ✔ case: actual expiry across awaited sign-rpc blocks the next private/sign/send capability (22.21457ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3409264Z ✔ case: actual expiry across awaited signature blocks the next private/sign/send capability (42.762439ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3410661Z ✔ case: actual expiry across awaited signed-persistence blocks the next private/sign/send capability (37.919455ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3411876Z ✔ case: actual expiry across awaited dispatch-persistence blocks the next private/sign/send capability (45.79025ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3413035Z ✔ case: actual expiry across awaited dispatch-rpc blocks the next private/sign/send capability (46.226114ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3414164Z ✔ funding: target authority executes beyond 300 seconds and retains its exact approved bytes (199.349947ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3415313Z ✔ funding: version/profile alignment and version-bound maximum age reject before RPC/private (69.944144ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3416925Z ✔ funding: legacy approval is neither extended nor rehashed into a 480-second grant (48.702978ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3417934Z ✔ funding: approved shorter expiry and exact target expiry are both exclusive (41.606892ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3419020Z ✔ funding: actual expiry across awaited public-rpc blocks the next private/sign/send capability (28.860216ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3420577Z ✔ funding: actual expiry across awaited private-persistence blocks the next private/sign/send capability (33.629179ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3421810Z ✔ funding: actual expiry across awaited private-rpc blocks the next private/sign/send capability (28.747509ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3423002Z ✔ funding: actual expiry across awaited private-callback blocks the next private/sign/send capability (28.774158ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3424180Z ✔ funding: actual expiry across awaited intent-persistence blocks the next private/sign/send capability (35.040684ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3450967Z ✔ funding: actual expiry across awaited sign-rpc blocks the next private/sign/send capability (32.378552ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3460984Z ✔ funding: actual expiry across awaited signature blocks the next private/sign/send capability (51.333512ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3461878Z ✔ funding: actual expiry across awaited signed-persistence blocks the next private/sign/send capability (66.336516ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3462713Z ✔ funding: actual expiry across awaited dispatch-persistence blocks the next private/sign/send capability (53.855964ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3463818Z ✔ funding: actual expiry across awaited dispatch-rpc blocks the next private/sign/send capability (47.84747ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3464945Z ✔ bootstrap: target authority executes beyond 300 seconds and retains its exact approved bytes (364.391212ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3466144Z ✔ bootstrap: version/profile alignment and version-bound maximum age reject before RPC/private (228.512163ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3467310Z ✔ bootstrap: legacy approval is neither extended nor rehashed into a 480-second grant (215.147099ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3468350Z ✔ bootstrap: approved shorter expiry and exact target expiry are both exclusive (196.921015ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3469471Z ✔ bootstrap: actual expiry across awaited public-rpc blocks the next private/sign/send capability (225.593373ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3470894Z ✔ bootstrap: actual expiry across awaited private-persistence blocks the next private/sign/send capability (220.686511ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3472123Z ✔ bootstrap: actual expiry across awaited private-rpc blocks the next private/sign/send capability (198.344157ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3473368Z ✔ bootstrap: actual expiry across awaited private-callback blocks the next private/sign/send capability (195.69259ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3474635Z ✔ bootstrap: actual expiry across awaited intent-persistence blocks the next private/sign/send capability (186.270595ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3475866Z ✔ bootstrap: actual expiry across awaited sign-rpc blocks the next private/sign/send capability (187.549463ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3477066Z ✔ bootstrap: actual expiry across awaited signature blocks the next private/sign/send capability (241.281834ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3478297Z ✔ bootstrap: actual expiry across awaited signed-persistence blocks the next private/sign/send capability (221.058395ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3491182Z ✔ bootstrap: actual expiry across awaited dispatch-persistence blocks the next private/sign/send capability (219.877371ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3492573Z ✔ bootstrap: actual expiry across awaited dispatch-rpc blocks the next private/sign/send capability (221.750658ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3493895Z ✔ profile versions reject a mismatched lifetime even with a fresh matching raw approval (22.957007ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3495201Z ✔ new funding V3 requires explicit admission with the unchanged strict schema and 300000-ms ceiling (186.574644ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3496307Z ✔ new whole-case BOOTSTRAP consumes the exact TTL480 funding2/2/2 bundle with unchanged accounting (593.250563ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3499155Z ✔ dao-budget-sc10-case-profile-v1: retained funding bundles and bootstrap history stay readable after actual grant expiry (1268.654694ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3500381Z ✔ dao-budget-sc10-case-profile-v2: retained funding bundles and bootstrap history stay readable after actual grant expiry (1288.106068ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3501381Z ✔ new TTL480 admission rejects the last millisecond without extending or rewriting the approved expiry (22.01879ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3502405Z ✔ case journal intake revalidates the embedded version lifetime after all raw hashes are repaired (134.116045ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3503222Z ✔ funding history and public bundle intake revalidate embedded lifetime, not only repaired hashes (154.372693ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3503942Z ✔ funding history and public bundle intake revalidate embedded deadline, not only repaired hashes (152.88795ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3504860Z ✔ bootstrap history intake revalidates embedded version lifetime after repaired claim/seal hashes (300.050687ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3505618Z ✔ historical raw V3 without admission remains readable after expiry but never becomes a new execution grant (181.732307ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3772253Z ✔ actual public new-case basis binds complete source plan without creating authority (65.471995ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3773040Z ✔ wrong constructor bytecode and arguments are rejected despite recomputed approval hash (69.282487ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3773766Z ✔ role escalation, missing demo costs and funding cap drift cannot hide behind raw checksums (130.850325ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3774397Z ✔ duplicate JSON fields fail before trusting hash-bound approval (32.266272ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3775001Z ✔ offset byte views preserve approved bytes and returned contexts resist mutation (25.001921ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3775632Z ✔ mixed-map source/manifest bindings and a stripped bootstrap record fail intake (13.622369ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3776207Z ✔ canonical quantities and uint256 boundaries stay exact (0.28375ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3776821Z ✔ new profiles explicitly bind TTL480 while historical profiles retain their exact TTL300 policy (100.441394ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3777550Z ✔ fake overhead rejects external inputs and unbounded or malformed profiles before creating scratch (2156.664101ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3778227Z ✔ fake overhead refuses existing outputs and symlinks without modifying their targets (282.592348ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3778917Z ✔ public fake smoke uses actual FD3 loader with one/six identities, emits no secrets and cleans scratch (674.731007ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3779367Z ℹ tests 67
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3779545Z ℹ suites 0
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3779710Z ℹ pass 67
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3780104Z ℹ fail 0
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3780404Z ℹ cancelled 0
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3780657Z ℹ skipped 0
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3780851Z ℹ todo 0
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.3781091Z ℹ duration_ms 9356.540531
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.8431080Z ✔ FUNDING: an incomplete old binding cannot become empty history under profile/helper/campaign changes (285.73388ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.9404621Z ✔ FUNDING: a sealed UNKNOWN tail remains inspection-only and cannot be dropped or rebound (98.040481ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:09.9787954Z ✔ FUNDING: old whole-stage fences reject changed identities without adopting a continuation (38.654657ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.1762530Z ✔ BOOTSTRAP: an incomplete old binding cannot become empty history under profile/helper/campaign changes (197.07886ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.2619526Z ✔ BOOTSTRAP: a sealed UNKNOWN tail remains inspection-only and cannot be dropped or rebound (85.688774ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.2973141Z ✔ BOOTSTRAP: old whole-stage fences reject changed identities without adopting a continuation (35.153893ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.3772159Z ✔ funding requires its retained attempt; bootstrap optional attempt does not permit prerequisite rebinding (80.044836ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.3914991Z ✔ actual public candidate reproduces the reviewed builder with only the two owner-selected policy changes (85.326389ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.3916814Z ✔ candidate validation rejects even schema-valid plan metadata changes with recomputed approval hashes (106.880047ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.3917587Z ✔ public input byte drift and dependent provenance drift cannot be accepted as a new actual candidate (105.309843ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.3918332Z ✔ candidate cannot silently revert lifetime, add an authority or relabel simulation receipts as deployed (88.96344ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.3918780Z ℹ tests 11
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.3918968Z ℹ suites 0
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.3919135Z ℹ pass 11
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.3919368Z ℹ fail 0
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.3919635Z ℹ cancelled 0
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.3920048Z ℹ skipped 0
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.3920283Z ℹ todo 0
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.3920491Z ℹ duration_ms 983.594164
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.4659309Z ▶ BE04 live receipt polling
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.4660148Z   ✔ keeps polling after null and returns the eventual receipt (5.982163ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.5074651Z   ✔ times out after a finite deadline with step and transaction hash (41.063768ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.5075540Z   ✔ reports RPC failures without exposing provider error details (0.783116ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.5083837Z   ✔ accepts an expected revert and rejects a revert when success was expected (0.263199ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.5085577Z ✔ BE04 live receipt polling (48.96993ms)
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.5160391Z ℹ tests 4
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.5160698Z ℹ suites 1
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.5160957Z ℹ pass 4
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.5161202Z ℹ fail 0
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.5161463Z ℹ cancelled 0
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.5161742Z ℹ skipped 0
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.5161995Z ℹ todo 0
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:10.5162292Z ℹ duration_ms 95.556914
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:13.3348925Z ..................................................................
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:13.3349454Z ----------------------------------------------------------------------
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:13.3349796Z Ran 66 tests in 2.727s
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:13.3350160Z 
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:13.3350273Z OK
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:13.5196062Z .................
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:13.5196569Z ----------------------------------------------------------------------
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:13.5196890Z Ran 17 tests in 0.109s
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:13.5197025Z 
+latency-and-wiring	Syntax and fake-only read scheduling/authority regressions	2026-12-13T08:58:13.5197099Z OK
+latency-and-wiring	Post Run actions/setup-node@v7.1.0	﻿2026-12-13T08:58:13.5449071Z Post job cleanup.
+latency-and-wiring	Post Run actions/setup-node@v7.1.0	2026-12-13T08:58:13.6412900Z Cache hit occurred on the primary key node-cache-Linux-x64-npm-d7cbb43fe4583678a93236466be0d6a9f831d9a56d85cc2b7cf6ae053f7029eb, not saving cache.
+latency-and-wiring	Post Run actions/checkout@v7.0.1	﻿2026-12-13T08:58:13.6772796Z Post job cleanup.
+latency-and-wiring	Post Run actions/checkout@v7.0.1	2026-12-13T08:58:13.7611029Z [command]/usr/bin/git version
+latency-and-wiring	Post Run actions/checkout@v7.0.1	2026-12-13T08:58:13.7649455Z git version 2.56.1
+latency-and-wiring	Post Run actions/checkout@v7.0.1	2026-12-13T08:58:13.7680368Z Temporarily overriding HOME='/home/runner/work/_temp/b846ece9-5dd5-41c3-919b-37c46bc4f4f4' before making global git config changes
+latency-and-wiring	Post Run actions/checkout@v7.0.1	2026-12-13T08:58:13.7681513Z Adding repository directory to the temporary git global config as a safe directory
+latency-and-wiring	Post Run actions/checkout@v7.0.1	2026-12-13T08:58:13.7684206Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+latency-and-wiring	Post Run actions/checkout@v7.0.1	2026-12-13T08:58:13.8869231Z Removing SSH command configuration
+latency-and-wiring	Post Run actions/checkout@v7.0.1	2026-12-13T08:58:13.8881278Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+latency-and-wiring	Post Run actions/checkout@v7.0.1	2026-12-13T08:58:13.8928706Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+latency-and-wiring	Post Run actions/checkout@v7.0.1	2026-12-13T08:58:13.9163518Z Removing HTTP extra header
+latency-and-wiring	Post Run actions/checkout@v7.0.1	2026-12-13T08:58:13.9169449Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+latency-and-wiring	Post Run actions/checkout@v7.0.1	2026-12-13T08:58:13.9218826Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+latency-and-wiring	Post Run actions/checkout@v7.0.1	2026-12-13T08:58:13.9454563Z Removing includeIf entries pointing to credentials config files
+latency-and-wiring	Post Run actions/checkout@v7.0.1	2026-12-13T08:58:13.9462859Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+latency-and-wiring	Post Run actions/checkout@v7.0.1	2026-12-13T08:58:13.9510303Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+latency-and-wiring	Complete job	﻿2026-12-13T08:58:13.9898587Z Cleaning up orphan processes

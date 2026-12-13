@@ -1,0 +1,9 @@
+{
+  "mergeMethod": "merge",
+  "expectedHeadLock": true,
+  "priorWorkflowAudit": "99428fcf byte-correspondence and isolated bootstrap workflow record; reuse if unchanged",
+  "retryPolicy": "No purposeless retry or workflow/assertion/timeout/dependency relaxation; preserve failure first",
+  "governanceRevision": "2071073d677f06711879ce3ed28a5f7ec4c1d37f",
+  "noRepeatedIndividualAcknowledgement": true,
+  "holds": "D2/V7STOP,F97OPEN,Q95separate,TIMING_NO_GO,RUNKNOWN,marginsUNQUALIFIED,continuityHOLD,recoverabilityUNCONFIRMED,prefixnull,TTL720inactive,LIVE_EXECUTION_NOT_VERIFIED,PR52Draft,releaseHOLD"
+}

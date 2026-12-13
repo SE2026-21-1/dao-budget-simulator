@@ -1,0 +1,919 @@
+Anonymous attestation, extraction and contract gates	Set up job	﻿2026-12-13T08:44:01.8574639Z Current runner version: '2.338.2'
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8604594Z ##[group]Runner Image Provisioner
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8605593Z Hosted Compute Agent
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8606560Z Version: 20261111.635
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8607358Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8608318Z Build Date: 2026-11-11T01:49:01Z
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8609229Z Worker ID: {4aa06ef6-5cb4-4aa6-97bb-8928ca77388a}
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8610159Z Region: eastus2
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8610907Z Cloud: Azure
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8611585Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8613503Z ##[group]Operating System
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8614351Z Ubuntu
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8614993Z 24.04.5
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8615687Z LTS
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8616331Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8616999Z ##[group]Runner Image
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8617886Z Image: ubuntu-24.04
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8618586Z Version: 20261129.29.1
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8620041Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8622478Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8623901Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8625246Z ##[group]GITHUB_TOKEN Permissions
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8627669Z Contents: read
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8628404Z Metadata: read
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8629265Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8631620Z Secret source: Actions
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8632971Z Cache mode: write
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.8634030Z Prepare workflow directory
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.9063877Z Prepare all required actions
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:01.9144885Z Getting action download info
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:02.2181471Z Download action repository 'actions/checkout@v7.0.1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:02.3866953Z Download action repository 'actions/setup-python@v7.0.0' (SHA:5fda3b95a4ea91299a34e894583c3862153e4b97)
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:02.4845574Z Download action repository 'actions/upload-artifact@v7.0.2' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+Anonymous attestation, extraction and contract gates	Set up job	2026-12-13T08:44:02.6627012Z Complete job name: Anonymous attestation, extraction and contract gates
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	﻿2026-12-13T08:44:02.7327846Z ##[group]Run actions/checkout@v7.0.1
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:02.7328642Z with:
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:02.7329022Z   submodules: recursive
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:02.7329450Z   persist-credentials: false
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:02.7330056Z   repository: SE2026-21-1/dao-budget-simulator
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:02.7333815Z   token: ***
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:02.7334200Z   ssh-strict: true
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:02.7334581Z   ssh-user: git
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:02.7334937Z   clean: true
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:02.7335334Z   sparse-checkout-cone-mode: true
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:02.7335786Z   fetch-depth: 1
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:02.7336169Z   fetch-tags: false
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:02.7336546Z   show-progress: true
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:02.7336947Z   lfs: false
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:02.7337328Z   set-safe-directory: true
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:02.7337763Z   allow-unsafe-pr-checkout: false
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:02.7338419Z env:
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:02.7338904Z   FOUNDRY_PROFILE: ci
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:02.7339315Z   FOUNDRY_FUZZ_SEED: 0x20261021
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:02.7339767Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:02.9920665Z Syncing repository: SE2026-21-1/dao-budget-simulator
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:02.9922871Z ##[group]Getting Git version info
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:02.9923628Z Working directory is '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:02.9924639Z [command]/usr/bin/git version
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0031451Z git version 2.56.1
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0048759Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0059081Z Temporarily overriding HOME='/home/runner/work/_temp/a08e16ec-09f1-46de-ac8d-169d3e8b6960' before making global git config changes
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0061214Z Adding repository directory to the temporary git global config as a safe directory
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0064689Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0108471Z Deleting the contents of '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0111584Z ##[group]Determining repository object format
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0113656Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0115265Z ##[group]Initializing the repository
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0117583Z [command]/usr/bin/git init /home/runner/work/dao-budget-simulator/dao-budget-simulator
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0224063Z hint: Using 'master' as the name for the initial branch. This default branch name
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0225451Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0226262Z hint: to use in all of your new repositories, which will suppress this warning,
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0226902Z hint: call:
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0227253Z hint:
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0227734Z hint: 	git config --global init.defaultBranch <name>
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0228267Z hint:
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0228760Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0229535Z hint: 'development'. The just-created branch can be renamed via this command:
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0230206Z hint:
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0230568Z hint: 	git branch -m <name>
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0230989Z hint:
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0231551Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0232826Z Initialized empty Git repository in /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0244594Z [command]/usr/bin/git remote add origin https://github.com/SE2026-21-1/dao-budget-simulator
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0306671Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0307937Z ##[group]Disabling automatic garbage collection
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0309800Z [command]/usr/bin/git config --local gc.auto 0
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0349635Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0351004Z ##[group]Setting up auth
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0351842Z Removing SSH command configuration
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0364277Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0401545Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0889724Z Removing HTTP extra header
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0895231Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.0936299Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.1145689Z Removing includeIf entries pointing to credentials config files
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.1146771Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.1183571Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.1390123Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-e1cdbd6b-2bfb-4ee7-aaa6-4dbe48b13b75.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.1433195Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path /home/runner/work/_temp/git-credentials-e1cdbd6b-2bfb-4ee7-aaa6-4dbe48b13b75.config
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.1470459Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-e1cdbd6b-2bfb-4ee7-aaa6-4dbe48b13b75.config
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.1508148Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-e1cdbd6b-2bfb-4ee7-aaa6-4dbe48b13b75.config
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.1545583Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-e1cdbd6b-2bfb-4ee7-aaa6-4dbe48b13b75.config
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.1580619Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.1586359Z ##[group]Fetching the repository
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:03.1587546Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +9248e6eabbe1556b8b5d61f27b1c20b42473dcb0:refs/remotes/origin/Dev
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.2273266Z From https://github.com/SE2026-21-1/dao-budget-simulator
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.2274425Z  * [new ref]         9248e6eabbe1556b8b5d61f27b1c20b42473dcb0 -> origin/Dev
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.2283179Z [command]/usr/bin/git branch --list --remote origin/Dev
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.2322628Z   origin/Dev
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.2329087Z [command]/usr/bin/git rev-parse refs/remotes/origin/Dev
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.2360354Z 9248e6eabbe1556b8b5d61f27b1c20b42473dcb0
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.2364164Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.2364772Z ##[group]Determining the checkout info
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.2365501Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.2368880Z [command]/usr/bin/git sparse-checkout disable
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.2429875Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.2466394Z ##[group]Checking out the ref
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.2469645Z [command]/usr/bin/git checkout --progress --force -B Dev refs/remotes/origin/Dev
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.7414630Z Switched to a new branch 'Dev'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.7417313Z branch 'Dev' set up to track 'origin/Dev'.
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.7451286Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.7451801Z ##[group]Setting up auth for fetching submodules
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.7457984Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-e1cdbd6b-2bfb-4ee7-aaa6-4dbe48b13b75.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.7506850Z [command]/usr/bin/git config --global include.path /home/runner/work/_temp/git-credentials-e1cdbd6b-2bfb-4ee7-aaa6-4dbe48b13b75.config
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.7546338Z [command]/usr/bin/git config --global --unset-all url.https://github.com/.insteadOf
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.7583744Z [command]/usr/bin/git config --global --add url.https://github.com/.insteadOf git@github.com:
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.7624276Z [command]/usr/bin/git config --global --add url.https://github.com/.insteadOf org-337942653@github.com:
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.7659636Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.7660394Z ##[group]Fetching submodules
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.7663787Z [command]/usr/bin/git submodule sync --recursive
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.7877309Z [command]/usr/bin/git -c protocol.version=2 submodule update --init --force --depth=1 --recursive
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.8093126Z Submodule 'lib/forge-std' (https://github.com/foundry-rs/forge-std) registered for path 'lib/forge-std'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.8100018Z Submodule 'lib/openzeppelin-contracts' (https://github.com/OpenZeppelin/openzeppelin-contracts) registered for path 'lib/openzeppelin-contracts'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:05.8125295Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/forge-std'...
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:06.0653414Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/openzeppelin-contracts'...
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:07.0189411Z From https://github.com/foundry-rs/forge-std
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:07.0190131Z  * branch            f3dae6e6ee381f25eb6a246f7da9b85c91a68219 -> FETCH_HEAD
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:07.0294078Z Submodule path 'lib/forge-std': checked out 'f3dae6e6ee381f25eb6a246f7da9b85c91a68219'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:07.7688434Z From https://github.com/OpenZeppelin/openzeppelin-contracts
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:07.7689296Z  * branch            c64a1edb67b6e3f4a15cca8909c9482ad33a02b0 -> FETCH_HEAD
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:07.8333474Z Submodule path 'lib/openzeppelin-contracts': checked out 'c64a1edb67b6e3f4a15cca8909c9482ad33a02b0'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:07.8357799Z Submodule 'lib/erc4626-tests' (https://github.com/a16z/erc4626-tests.git) registered for path 'lib/openzeppelin-contracts/lib/erc4626-tests'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:07.8383158Z Submodule 'lib/forge-std' (https://github.com/foundry-rs/forge-std) registered for path 'lib/openzeppelin-contracts/lib/forge-std'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:07.8388938Z Submodule 'lib/halmos-cheatcodes' (https://github.com/a16z/halmos-cheatcodes) registered for path 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:07.8422218Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/openzeppelin-contracts/lib/erc4626-tests'...
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:08.0640591Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/openzeppelin-contracts/lib/forge-std'...
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:08.2930643Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/openzeppelin-contracts/lib/halmos-cheatcodes'...
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:09.0200456Z From https://github.com/a16z/erc4626-tests
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:09.0201085Z  * branch            232ff9ba8194e406967f52ecc5cb52ed764209e9 -> FETCH_HEAD
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:09.0253813Z Submodule path 'lib/openzeppelin-contracts/lib/erc4626-tests': checked out '232ff9ba8194e406967f52ecc5cb52ed764209e9'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:09.5230160Z From https://github.com/foundry-rs/forge-std
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:09.5231014Z  * branch            3b20d60d14b343ee4f908cb8079495c07f5e8981 -> FETCH_HEAD
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:09.5320143Z Submodule path 'lib/openzeppelin-contracts/lib/forge-std': checked out '3b20d60d14b343ee4f908cb8079495c07f5e8981'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:09.9546884Z From https://github.com/a16z/halmos-cheatcodes
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:09.9547356Z  * branch            7328abe100445fc53885c21d0e713b95293cf14c -> FETCH_HEAD
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:09.9597833Z Submodule path 'lib/openzeppelin-contracts/lib/halmos-cheatcodes': checked out '7328abe100445fc53885c21d0e713b95293cf14c'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:09.9628999Z [command]/usr/bin/git submodule foreach --recursive git config --local gc.auto 0
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:09.9837985Z Entering 'lib/forge-std'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:09.9879747Z Entering 'lib/openzeppelin-contracts'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:09.9915347Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.0022733Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.0023590Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.0036969Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.0085384Z [command]/usr/bin/git log -1 --format=%H
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.0122224Z 9248e6eabbe1556b8b5d61f27b1c20b42473dcb0
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.0130553Z ##[group]Removing auth
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.0130923Z Removing SSH command configuration
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.0134607Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.0178290Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.0386387Z Entering 'lib/forge-std'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.0428196Z Entering 'lib/openzeppelin-contracts'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.0466917Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.0505581Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.0544066Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.0593655Z Removing HTTP extra header
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.0596718Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.0634353Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.0836221Z Entering 'lib/forge-std'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.0875387Z Entering 'lib/openzeppelin-contracts'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.0913880Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.0953044Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.0992758Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1045405Z Removing includeIf entries pointing to credentials config files
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1047437Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1083555Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1084447Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1085116Z includeif.gitdir:/github/workspace/.git.path
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1085559Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1091662Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1123114Z /home/runner/work/_temp/git-credentials-e1cdbd6b-2bfb-4ee7-aaa6-4dbe48b13b75.config
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1131575Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-e1cdbd6b\-2bfb\-4ee7\-aaa6\-4dbe48b13b75\.config
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1174760Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1205070Z /home/runner/work/_temp/git-credentials-e1cdbd6b-2bfb-4ee7-aaa6-4dbe48b13b75.config
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1211906Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-e1cdbd6b\-2bfb\-4ee7\-aaa6\-4dbe48b13b75\.config
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1250158Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1280157Z /github/runner_temp/git-credentials-e1cdbd6b-2bfb-4ee7-aaa6-4dbe48b13b75.config
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1286214Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-e1cdbd6b\-2bfb\-4ee7\-aaa6\-4dbe48b13b75\.config
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1324942Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1358536Z /github/runner_temp/git-credentials-e1cdbd6b-2bfb-4ee7-aaa6-4dbe48b13b75.config
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1364916Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-e1cdbd6b\-2bfb\-4ee7\-aaa6\-4dbe48b13b75\.config
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1404694Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1610556Z Entering 'lib/forge-std'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1630583Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/forge-std/config	remote.origin.url
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1647898Z Entering 'lib/openzeppelin-contracts'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1665087Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/config	remote.origin.url
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1682265Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1699485Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config	remote.origin.url
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1717381Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1734933Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config	remote.origin.url
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1752853Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1771459Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config	remote.origin.url
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1801389Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1838975Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/config --name-only --get-regexp ^includeIf\.gitdir:
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1875646Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config --name-only --get-regexp ^includeIf\.gitdir:
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1912600Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1946860Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config --name-only --get-regexp ^includeIf\.gitdir:
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1978674Z Removing credentials config '/home/runner/work/_temp/git-credentials-e1cdbd6b-2bfb-4ee7-aaa6-4dbe48b13b75.config'
+Anonymous attestation, extraction and contract gates	Checkout with pinned submodules	2026-12-13T08:44:10.1987508Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Set up Python	﻿2026-12-13T08:44:10.2210682Z ##[group]Run actions/setup-python@v7.0.0
+Anonymous attestation, extraction and contract gates	Set up Python	2026-12-13T08:44:10.2210937Z with:
+Anonymous attestation, extraction and contract gates	Set up Python	2026-12-13T08:44:10.2211112Z   python-version: 3.12
+Anonymous attestation, extraction and contract gates	Set up Python	2026-12-13T08:44:10.2211301Z   check-latest: false
+Anonymous attestation, extraction and contract gates	Set up Python	2026-12-13T08:44:10.2213617Z   token: ***
+Anonymous attestation, extraction and contract gates	Set up Python	2026-12-13T08:44:10.2213805Z   update-environment: true
+Anonymous attestation, extraction and contract gates	Set up Python	2026-12-13T08:44:10.2214011Z   allow-prereleases: false
+Anonymous attestation, extraction and contract gates	Set up Python	2026-12-13T08:44:10.2214201Z   freethreaded: false
+Anonymous attestation, extraction and contract gates	Set up Python	2026-12-13T08:44:10.2214382Z env:
+Anonymous attestation, extraction and contract gates	Set up Python	2026-12-13T08:44:10.2214546Z   FOUNDRY_PROFILE: ci
+Anonymous attestation, extraction and contract gates	Set up Python	2026-12-13T08:44:10.2214737Z   FOUNDRY_FUZZ_SEED: 0x20261021
+Anonymous attestation, extraction and contract gates	Set up Python	2026-12-13T08:44:10.2214938Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Set up Python	2026-12-13T08:44:10.3188108Z ##[group]Installed versions
+Anonymous attestation, extraction and contract gates	Set up Python	2026-12-13T08:44:10.3377349Z Successfully set up CPython (3.12.16)
+Anonymous attestation, extraction and contract gates	Set up Python	2026-12-13T08:44:10.3378004Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Check exact-version regression	﻿2026-12-13T08:44:10.3497136Z ##[group]Run python3 tests/test_install_foundry_versions.py
+Anonymous attestation, extraction and contract gates	Check exact-version regression	2026-12-13T08:44:10.3497538Z [36;1mpython3 tests/test_install_foundry_versions.py[0m
+Anonymous attestation, extraction and contract gates	Check exact-version regression	2026-12-13T08:44:10.3553510Z shell: /usr/bin/bash -e {0}
+Anonymous attestation, extraction and contract gates	Check exact-version regression	2026-12-13T08:44:10.3553760Z env:
+Anonymous attestation, extraction and contract gates	Check exact-version regression	2026-12-13T08:44:10.3553934Z   FOUNDRY_PROFILE: ci
+Anonymous attestation, extraction and contract gates	Check exact-version regression	2026-12-13T08:44:10.3554127Z   FOUNDRY_FUZZ_SEED: 0x20261021
+Anonymous attestation, extraction and contract gates	Check exact-version regression	2026-12-13T08:44:10.3554394Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Check exact-version regression	2026-12-13T08:44:10.3554757Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Anonymous attestation, extraction and contract gates	Check exact-version regression	2026-12-13T08:44:10.3555104Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Check exact-version regression	2026-12-13T08:44:10.3555416Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Check exact-version regression	2026-12-13T08:44:10.3555719Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Check exact-version regression	2026-12-13T08:44:10.3556024Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Anonymous attestation, extraction and contract gates	Check exact-version regression	2026-12-13T08:44:10.3556303Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Check exact-version regression	2026-12-13T08:44:10.5556654Z ..
+Anonymous attestation, extraction and contract gates	Check exact-version regression	2026-12-13T08:44:10.5557120Z ----------------------------------------------------------------------
+Anonymous attestation, extraction and contract gates	Check exact-version regression	2026-12-13T08:44:10.5557615Z Ran 2 tests in 0.060s
+Anonymous attestation, extraction and contract gates	Check exact-version regression	2026-12-13T08:44:10.5557735Z 
+Anonymous attestation, extraction and contract gates	Check exact-version regression	2026-12-13T08:44:10.5557814Z OK
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	﻿2026-12-13T08:44:10.5794078Z Prepare all required actions
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:10.5794687Z Getting action download info
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:10.7450943Z Download action repository 'foundry-rs/foundry-toolchain@v1' (SHA:dba66c27052e63476d886f22216e119ba7e615bf)
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:10.9960080Z ##[group]Run ./.github/actions/install-foundry
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:10.9960352Z with:
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:10.9960524Z   force-fallback: true
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:10.9960703Z env:
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:10.9960862Z   FOUNDRY_PROFILE: ci
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:10.9961052Z   FOUNDRY_FUZZ_SEED: 0x20261021
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:10.9961318Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:10.9961663Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:10.9961989Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:10.9962452Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:10.9962751Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:10.9963217Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:10.9963521Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0013923Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=foundry.first]
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0023760Z ##[end-action id=foundry.first;outcome=skipped;conclusion=skipped;duration_ms=0]
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0025617Z ##[start-action display=Run sleep 20;id=foundry.__run]
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0029230Z ##[end-action id=foundry.__run;outcome=skipped;conclusion=skipped;duration_ms=0]
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0030839Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=foundry.second]
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0034248Z ##[end-action id=foundry.second;outcome=skipped;conclusion=skipped;duration_ms=0]
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0035737Z ##[start-action display=Run sleep 60;id=foundry.__run_2]
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0096548Z ##[end-action id=foundry.__run_2;outcome=skipped;conclusion=skipped;duration_ms=0]
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0098389Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=foundry.third]
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0101946Z ##[end-action id=foundry.third;outcome=skipped;conclusion=skipped;duration_ms=0]
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0103762Z ##[start-action display=Verify and extract pinned official image;id=foundry.fallback]
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0147134Z ##[group]Run set -euo pipefail
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0147415Z [36;1mset -euo pipefail[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0147825Z [36;1mimage=ghcr.io/foundry-rs/foundry@sha256:32c8ea9ef052a440cb1620175987a3f49eff8b068a0c6a3d09ebf7f5f9a0e043[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0148354Z [36;1m# Verify the pinned public bundle without an unauthenticated API download.[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0148767Z [36;1m# Isolate credentials locally to this step, not the primary installer.[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0149138Z [36;1mauth_dir=$(mktemp -d "$RUNNER_TEMP/foundry-public.XXXXXX")[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0149414Z [36;1mcontainer=[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0149776Z [36;1mtrap 'if [[ -n "$container" ]]; then docker rm -f "$container" >/dev/null 2>&1 || true; fi; rm -rf "$auth_dir"' EXIT[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0150256Z [36;1mexport DOCKER_CONFIG="$auth_dir/docker" GH_CONFIG_DIR="$auth_dir/gh"[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0150586Z [36;1mmkdir -p "$DOCKER_CONFIG" "$GH_CONFIG_DIR"[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0150879Z [36;1mprintf '{"auths":{}}\n' > "$DOCKER_CONFIG/config.json"[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0151232Z [36;1munset GH_TOKEN GITHUB_TOKEN GH_ENTERPRISE_TOKEN GITHUB_ENTERPRISE_TOKEN[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0151574Z [36;1mgh attestation verify "oci://$image" \[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0151824Z [36;1m  --repo foundry-rs/foundry \[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0152350Z [36;1m  --signer-workflow foundry-rs/foundry/.github/workflows/docker-publish.yml \[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0152969Z [36;1m  --bundle "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/foundry-1.8.5.intoto.jsonl" \[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0153528Z [36;1m  --format json > "$RUNNER_TEMP/foundry-attestation.json"[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0153814Z [36;1mdocker pull "$image"[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0154239Z [36;1mcontainer=$(docker create "$image")[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0154501Z [36;1mbin_dir="$RUNNER_TEMP/foundry-verified"[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0154747Z [36;1mmkdir -p "$bin_dir"[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0154962Z [36;1mfor tool in forge cast anvil; do[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0155258Z [36;1m  docker cp "$container:/usr/local/bin/$tool" "$bin_dir/$tool"[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0155550Z [36;1m  chmod +x "$bin_dir/$tool"[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0155759Z [36;1mdone[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0155948Z [36;1mecho "$bin_dir" >> "$GITHUB_PATH"[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0197826Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0198102Z env:
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0198268Z   FOUNDRY_PROFILE: ci
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0198457Z   FOUNDRY_FUZZ_SEED: 0x20261021
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0198715Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0199049Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0199521Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0199837Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0200132Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0200421Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:11.0200676Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:16.4255167Z ghcr.io/foundry-rs/foundry@sha256:32c8ea9ef052a440cb1620175987a3f49eff8b068a0c6a3d09ebf7f5f9a0e043: Pulling from foundry-rs/foundry
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:16.5509013Z de47083ed7d7: Pulling fs layer
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:16.5509477Z fb4862301d02: Pulling fs layer
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:16.5509792Z f5a26e7d055f: Pulling fs layer
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:16.5510135Z 202face44fbe: Pulling fs layer
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:16.5510404Z 202face44fbe: Waiting
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:16.7472839Z de47083ed7d7: Download complete
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:16.8568388Z 202face44fbe: Verifying Checksum
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:16.8569398Z 202face44fbe: Download complete
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:17.3077383Z fb4862301d02: Verifying Checksum
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:17.3077822Z fb4862301d02: Download complete
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:17.5537774Z de47083ed7d7: Pull complete
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:18.7104315Z f5a26e7d055f: Verifying Checksum
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:18.7104892Z f5a26e7d055f: Download complete
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:22.4621528Z fb4862301d02: Pull complete
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:25.4931083Z f5a26e7d055f: Pull complete
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:25.5062555Z 202face44fbe: Pull complete
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:25.5169674Z Digest: sha256:32c8ea9ef052a440cb1620175987a3f49eff8b068a0c6a3d09ebf7f5f9a0e043
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:25.5175212Z Status: Downloaded newer image for ghcr.io/foundry-rs/foundry@sha256:32c8ea9ef052a440cb1620175987a3f49eff8b068a0c6a3d09ebf7f5f9a0e043
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:25.5182264Z ghcr.io/foundry-rs/foundry@sha256:32c8ea9ef052a440cb1620175987a3f49eff8b068a0c6a3d09ebf7f5f9a0e043
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3325787Z ##[end-action id=foundry.fallback;outcome=success;conclusion=success;duration_ms=16322]
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3328412Z ##[start-action display=Verify installed versions;id=foundry.__run_3]
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3347092Z ##[group]Run bash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3347847Z [36;1mbash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"[0m
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3386154Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3386442Z env:
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3386612Z   FOUNDRY_PROFILE: ci
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3386802Z   FOUNDRY_FUZZ_SEED: 0x20261021
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3387063Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3387405Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3387747Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3388045Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3388349Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3388834Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3389120Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3506078Z forge Version: 1.8.5
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3506485Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3506961Z Build Timestamp: 2026-10-05T18:18:29.579364617Z (1791224309)
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3507359Z Build Profile: dist
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3585352Z cast Version: 1.8.5
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3585712Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3586135Z Build Timestamp: 2026-10-05T18:18:29.579364617Z (1791224309)
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3586390Z Build Profile: dist
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3608062Z anvil Version: 1.8.5
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3608401Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3608866Z Build Timestamp: 2026-10-05T18:18:29.579364617Z (1791224309)
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3609161Z Build Profile: dist
+Anonymous attestation, extraction and contract gates	Install from the real public OCI fallback	2026-12-13T08:44:27.3617241Z ##[end-action id=foundry.__run_3;outcome=success;conclusion=success;duration_ms=28]
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	﻿2026-12-13T08:44:27.3680246Z ##[group]Run set -euo pipefail
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3680519Z [36;1mset -euo pipefail[0m
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3680723Z [36;1m[[ 'oci' == oci ]][0m
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3680947Z [36;1mmkdir -p reports/foundry-fallback[0m
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3681344Z [36;1mcp "$RUNNER_TEMP/foundry-attestation.json" reports/foundry-fallback/attestation.json[0m
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3681895Z [36;1mbash .github/actions/install-foundry/verify-versions.sh | tee reports/foundry-fallback/versions.txt[0m
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3682699Z [36;1mprintf '%s\n' '9248e6eabbe1556b8b5d61f27b1c20b42473dcb0' > reports/foundry-fallback/commit.txt[0m
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3719761Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3720033Z env:
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3720206Z   FOUNDRY_PROFILE: ci
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3720399Z   FOUNDRY_FUZZ_SEED: 0x20261021
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3720661Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3721018Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3721376Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3721681Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3721980Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3722361Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3722628Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3859316Z forge Version: 1.8.5
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3859727Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3860092Z Build Timestamp: 2026-10-05T18:18:29.579364617Z (1791224309)
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3860363Z Build Profile: dist
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3938409Z cast Version: 1.8.5
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3938770Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3939230Z Build Timestamp: 2026-10-05T18:18:29.579364617Z (1791224309)
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3939648Z Build Profile: dist
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3962323Z anvil Version: 1.8.5
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3962710Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3963173Z Build Timestamp: 2026-10-05T18:18:29.579364617Z (1791224309)
+Anonymous attestation, extraction and contract gates	Record real fallback and installed versions	2026-12-13T08:44:27.3963564Z Build Profile: dist
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	﻿2026-12-13T08:44:27.3994505Z ##[group]Run set -euo pipefail
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.3994767Z [36;1mset -euo pipefail[0m
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.3995057Z [36;1mbash scripts/ci.sh 2>&1 | tee reports/foundry-fallback/contracts.log[0m
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.4032437Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.4032717Z env:
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.4032883Z   FOUNDRY_PROFILE: ci
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.4033076Z   FOUNDRY_FUZZ_SEED: 0x20261021
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.4033336Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.4033673Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.4034012Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.4034320Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.4034619Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.4034928Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.4035194Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.4163910Z forge Version: 1.8.5
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.4164330Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.4164808Z Build Timestamp: 2026-10-05T18:18:29.579364617Z (1791224309)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.4165215Z Build Profile: dist
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.4257439Z cast Version: 1.8.5
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.4257872Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.4258448Z Build Timestamp: 2026-10-05T18:18:29.579364617Z (1791224309)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.4258852Z Build Profile: dist
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.4296099Z anvil Version: 1.8.5
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.4296516Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.4297290Z Build Timestamp: 2026-10-05T18:18:29.579364617Z (1791224309)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.4297701Z Build Profile: dist
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:27.9841283Z Compiling 84 files with Solc 0.8.37
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5383272Z Solc 0.8.37 finished in 4.55s
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5587182Z Compiler run successful with warnings:
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5588013Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5588856Z   --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:92:29:
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5589371Z    |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5589846Z 92 |         (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, signature);
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5590438Z    |                             ^^^^^^^^^^^^^^^^^^
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5590688Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5591090Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5591924Z    --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:119:29:
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5592612Z     |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5593052Z 119 |         (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, r, vs);
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5593628Z     |                             ^^^^^^^^^^^^^^^^^^
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5593868Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5594260Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5595067Z    --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:161:29:
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5595569Z     |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5596025Z 161 |         (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, v, r, s);
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5596610Z     |                             ^^^^^^^^^^^^^^^^^^
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5596847Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5597240Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5598034Z    --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:169:26:
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5598526Z     |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5598925Z 169 |     function _throwError(RecoverError error, bytes32 errorArg) private pure {
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5599437Z     |                          ^^^^^^^^^^^^^^^^^^
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5599956Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5600322Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5601118Z    --> lib/openzeppelin-contracts/contracts/utils/structs/DoubleEndedQueue.sol:122:5:
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5601653Z     |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5602251Z 122 |     function at(Bytes32Deque storage deque, uint256 index) internal view returns (bytes32 value) {
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5602967Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5603326Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5603690Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5604477Z    --> lib/openzeppelin-contracts/contracts/utils/structs/Checkpoints.sol:126:5:
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5604972Z     |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5605440Z 126 |     function at(Trace224 storage self, uint32 pos) internal view returns (Checkpoint224 memory) {
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5606159Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5606515Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5606884Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5607659Z    --> lib/openzeppelin-contracts/contracts/utils/structs/Checkpoints.sol:329:5:
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5608158Z     |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5608626Z 329 |     function at(Trace208 storage self, uint32 pos) internal view returns (Checkpoint208 memory) {
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5609321Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5609863Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5610215Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5611009Z    --> lib/openzeppelin-contracts/contracts/utils/structs/Checkpoints.sol:532:5:
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5611519Z     |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5611996Z 532 |     function at(Trace160 storage self, uint32 pos) internal view returns (Checkpoint160 memory) {
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5612844Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.5613219Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.6083507Z warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.6113020Z    ╭▸ contracts/BudgetGovernor.sol:57:20
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.6122559Z    │
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.6145911Z 57 │                 || IERC6372(gov).clock() != block.timestamp
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.6172732Z    │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.6182866Z    │
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.6183509Z    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.6184177Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.6184658Z warning[unsafe-typecast]: typecast can truncate values
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.6185365Z    ╭▸ contracts/BudgetGovernor.sol:76:38
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.6185932Z    │
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.6186769Z 76 │         if (payload.length != 100 || bytes4(payload) != ITreasury.disburse.selector) revert InvalidCalldata();
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.6187710Z    │                                      ━━━━━━━━━━━━━━━
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.6188283Z    │
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.6188905Z    ├ note: consider disabling this lint if you're certain the cast is safe
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.6189632Z    │       
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.6190200Z    │       // casting to 'bytes4' is safe because [explain why]
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.6190907Z    │       // forge-lint: disable-next-line(unsafe-typecast)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.6191497Z    │       
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.6191927Z    │       
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.6192659Z    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.6193180Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7627573Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7628353Z     ╭▸ tests/invariant/GovernanceInvariant.t.sol:165:13
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7628636Z     │
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7629306Z 165 │         if (block.timestamp <= p.snapshot) return IGovernor.ProposalState.Pending;
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7629702Z     │             ━━━━━━━━━━━━━━━
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7629926Z     ‡
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7630188Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7630609Z     │                                          ────────────────── `vm.warp` changes this environment here
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7630911Z     │
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7631171Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7631611Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7631893Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7632292Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7632747Z     ╭▸ tests/invariant/GovernanceInvariant.t.sol:166:13
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7633001Z     │
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7633313Z 166 │         if (block.timestamp <= p.deadline) return IGovernor.ProposalState.Active;
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7633679Z     │             ━━━━━━━━━━━━━━━
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7633880Z     ‡
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7634132Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7634540Z     │                                          ────────────────── `vm.warp` changes this environment here
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7634842Z     │
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7635090Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7635513Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7635762Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7636502Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7637172Z     ╭▸ tests/invariant/GovernanceInvariant.t.sol:209:18
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7637434Z     │
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7637702Z 209 │         _advance(block.timestamp + bound(secondsSeed, 0, 600));
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7638023Z     │                  ━━━━━━━━━━━━━━━
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7638237Z     ‡
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7638492Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7638888Z     │                                          ────────────────── `vm.warp` changes this environment here
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7639177Z     │
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7639427Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7639839Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7640089Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7640305Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7640762Z     ╭▸ tests/invariant/GovernanceInvariant.t.sol:393:25
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7641022Z     │
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7641275Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7641703Z     │                         ━━━━━━━━━━━━━━━  ────────────────── `vm.warp` changes this environment here
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7642008Z     │
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7642409Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7642816Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7643056Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7816410Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7817043Z     ╭▸ tests/integration/TimelockGovernance.t.sol:101:17
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7817329Z     │
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7817549Z 101 │         vm.warp(block.timestamp + 1);
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7817907Z     │         ────────━━━━━━━━━━━━━━━───── `vm.warp` changes this environment here
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7818220Z     │
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7818476Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7818909Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.7819312Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.8933602Z No files changed, compilation skipped
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.9404023Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.9433215Z Ran 1 test for tests/attacks/GovernanceAttacks.t.sol:GovernanceAttacksTest
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.9462859Z [PASS] testConcurrentSnapshotsBudgetRaceRetryAndSharedRequestStayIndependent() (gas: 15850886)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.9464065Z Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 23.47ms (21.15ms CPU time)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.9952394Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:32.9982808Z Ran 15 tests for tests/unit/GovernanceToken.t.sol:GovernanceTokenTest
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0002618Z [PASS] testChangingDelegateAfterSnapshotPreservesHistory() (gas: 295908)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0032557Z [PASS] testClockUsesTimestampRatherThanBlockNumber() (gas: 23885)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0062475Z [PASS] testCurrentTimepointLookupReverts() (gas: 20959)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0092570Z [PASS] testDelegateToOtherWalletDoesNotTransferTokens() (gas: 229481)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0122585Z [PASS] testDelegationAfterSnapshotDoesNotCreatePastVotes() (gas: 124670)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0152485Z [PASS] testFutureTimepointLookupReverts() (gas: 20922)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0182950Z [PASS] testFuzzConstructorRejectsZeroRecipient(uint8) (runs: 256, μ: 13999, ~: 14089)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0212825Z [PASS] testFuzzTransferAndDelegationPreserveSupply(uint256) (runs: 256, μ: 215105, ~: 215114)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0242494Z [PASS] testMetadataAndInitialDistribution() (gas: 83285)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0272473Z [PASS] testNoPublicMint() (gas: 45653)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0302510Z [PASS] testNoVotingPowerBeforeDelegation() (gas: 59420)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0332473Z [PASS] testPastVotesAndPastSupply() (gas: 146978)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0362531Z [PASS] testSameTimestampUpdatesSingleCheckpoint() (gas: 190982)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0392552Z [PASS] testSelfDelegateWritesTimestampCheckpoint() (gas: 157017)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0422539Z [PASS] testTransferAfterSnapshotPreservesHistory() (gas: 409774)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0452573Z Suite result: ok. 15 passed; 0 failed; 0 skipped; finished in 77.89ms (74.00ms CPU time)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0482235Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0512685Z Ran 2 tests for tests/unit/OperationAbiCompatibility.t.sol:OperationAbiCompatibilityTest
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0533739Z [PASS] testBudgetDisbursedTopicMatchesIndexerAbi() (gas: 323)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0563028Z [PASS] testFuzzDisbursementPayloadMatchesClientAbi(bytes32,address,uint256) (runs: 256, μ: 4328, ~: 4328)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0563927Z Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 5.41ms (5.30ms CPU time)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0564358Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0564581Z Ran 9 tests for tests/unit/BudgetToken.t.sol:BudgetTokenTest
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0565089Z [PASS] testApproveAndTransferFrom() (gas: 164697)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0565741Z [PASS] testDemoDistributionWithoutTreasuryConstructorDependency() (gas: 84378)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0566615Z [PASS] testFuzzTransfersPreserveSupply(uint256) (runs: 256, μ: 86403, ~: 86628)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0567215Z [PASS] testMetadataAndInitialSupply() (gas: 53852)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0567644Z [PASS] testNoPublicMint() (gas: 45672)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0568094Z [PASS] testTransferAboveBalanceReverts() (gas: 51581)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0568622Z [PASS] testTransferFromAboveAllowanceReverts() (gas: 111777)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0569108Z [PASS] testTransferHasNoFee() (gas: 84330)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0569530Z [PASS] testZeroInitialHolderReverts() (gas: 4012)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0622894Z Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 14.91ms (14.19ms CPU time)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0902311Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0922627Z Ran 30 tests for tests/unit/Treasury.t.sol:TreasuryTest
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0923239Z [PASS] testAdminHandoffRemovesAllDeployerPrivileges() (gas: 427065)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0923857Z [PASS] testAdminWithoutSpenderCannotPay() (gas: 41505)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0924486Z [PASS] testAuthorizedCallbackCannotPaySameRequestTwice() (gas: 1644172)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0925149Z [PASS] testAuthorizedPaymentBalancesAndEvent() (gas: 128221)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0925817Z [PASS] testCallbackWithoutSpenderCannotPayDifferentRequest() (gas: 1616050)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0926794Z [PASS] testCompetingRequestsUseExecutionBalance() (gas: 298532)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0927382Z [PASS] testConstructorRejectsTokenWithoutCode() (gas: 8570)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0927903Z [PASS] testConstructorRejectsZeroAdmin() (gas: 6350)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0928382Z [PASS] testConstructorRejectsZeroToken() (gas: 6273)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0928943Z [PASS] testConstructorTokenAndBootstrapRoles() (gas: 57328)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0929461Z [PASS] testDuplicateRequestReverts() (gas: 139952)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0930040Z [PASS] testDuplicateRequestWithDifferentAmountReverts() (gas: 130205)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0930761Z [PASS] testDuplicateRequestWithDifferentRecipientReverts() (gas: 141961)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0931531Z [PASS] testFalseAfterActualTransferRollsBackTokenAndTreasury() (gas: 1512773)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0932356Z [PASS] testFalseTokenTransferRollsBackPaidFlag() (gas: 191667)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0933252Z [PASS] testFuzzPaymentConservesBudget(uint256) (runs: 256, μ: 188006, ~: 187861)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0933899Z [PASS] testGrantAndRevokeSpendingRole() (gas: 237073)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0934532Z [PASS] testInsufficientBudgetRevertsAndCanRetryAfterFunding() (gas: 241128)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0935298Z [PASS] testMultipleDepositsAndPaymentsWithDistinctRequests() (gas: 1014063)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0935899Z [PASS] testNativeValueRejected() (gas: 56431)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0936355Z [PASS] testOrdinaryWalletCannotPay() (gas: 60949)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0936857Z [PASS] testOutsiderCannotGrantOrRevokeRole() (gas: 69484)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0937526Z [PASS] testRevertAfterActualTransferRollsBackTokenAndTreasury() (gas: 1351919)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0938259Z [PASS] testRevertingTokenTransferRollsBackPaidFlag() (gas: 92436)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0939128Z [PASS] testSpenderRenounceStopsFurtherPayments() (gas: 186043)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0939727Z [PASS] testSpenderWithoutAdminCannotGrantRoles() (gas: 102176)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0940252Z [PASS] testTreasuryRecipientReverts() (gas: 39549)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0940716Z [PASS] testZeroAmountReverts() (gas: 41310)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0941156Z [PASS] testZeroRecipientReverts() (gas: 38984)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0941646Z [PASS] testZeroRequestIdCanBePaidOnlyOnce() (gas: 138168)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.0942383Z Suite result: ok. 30 passed; 0 failed; 0 skipped; finished in 41.14ms (39.91ms CPU time)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2569780Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2573166Z Ran 40 tests for tests/integration/TimelockGovernance.t.sol:TimelockGovernanceTest
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2573911Z [PASS] testAdminGraphAndNoBootstrapAdminChanges() (gas: 1909359)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2574525Z [PASS] testAuditorRejectsUnexpectedAdminChangedLog() (gas: 5035536)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2575071Z [PASS] testCannotQueueActive() (gas: 228883)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2575469Z [PASS] testCannotQueueCanceled() (gas: 262473)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2575867Z [PASS] testCannotQueueDefeated() (gas: 260613)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2576258Z [PASS] testCannotQueuePending() (gas: 220131)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2576637Z [PASS] testCleanBootstrapRequiresQueueBeforeExecute() (gas: 826645)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2577097Z [PASS] testConcurrentProposalsDoNotReserveBudgetAndRetryAfterTopup() (gas: 1581141)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2577521Z [PASS] testExecuteAtETAminusOneReverts() (gas: 674721)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2577843Z [PASS] testExecuteAtETAplusOneByNonHolder() (gas: 1327844)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2578154Z [PASS] testExecuteCannotRepeatAfterDone() (gas: 734715)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2578482Z [PASS] testExecuteImmediatelyAfterQueueReverts() (gas: 674317)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2578843Z [PASS] testFinalRoleMatrixAndFullBootstrapHistory() (gas: 2403083)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2579242Z [PASS] testFormerBootstrapCannotChangeDelayOrRenounceOthers() (gas: 647255)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2579684Z [PASS] testFormerBootstrapCannotRegrantTreasuryRoles() (gas: 668277)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2580094Z [PASS] testFormerBootstrapCannotScheduleOrExecuteReadyBatch() (gas: 678276)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2580847Z [PASS] testFuzzExecuteTamperingDoesNotConsumeReadyOperation(uint8) (runs: 256, μ: 631906, ~: 631330)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2581725Z [PASS] testFuzzFormerBootstrapAndUsersCannotChangeRoles(uint8,uint8,bool) (runs: 256, μ: 534256, ~: 533727)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2582367Z [PASS] testGovernorUsesBatchOperationNotSingleCallHash() (gas: 569216)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2582754Z [PASS] testHistoryAuditorRejectsPublicExecutor() (gas: 6869851)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2583127Z [PASS] testHistoryAuditorRejectsUnknownBootstrapHolder() (gas: 6891429)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2583523Z [PASS] testInsufficientBudgetRetriesSameReadyOperation() (gas: 955211)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2583924Z [PASS] testPreflightRejectsMissingExecutorBeforeRenounce() (gas: 6352030)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2584372Z [PASS] testPreflightRejectsStaleScheduledOperationBeforeRenounce() (gas: 9008071)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2584770Z [PASS] testPreflightRejectsWrongChain() (gas: 4358614)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2585058Z [PASS] testPreflightRejectsWrongDelay() (gas: 4413855)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2585354Z [PASS] testPreflightRejectsWrongTokenLink() (gas: 4408128)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2585718Z [PASS] testQueueByNonHolderEmitsBatchOperationAndETA() (gas: 638974)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2586071Z [PASS] testQueuedProposalCannotQueueAgain() (gas: 619124)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2586408Z [PASS] testRelayCannotBypassRolesAfterFinalBootstrap() (gas: 681190)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2586811Z [PASS] testRoleChangingProposalRejectedAfterFinalBootstrap() (gas: 699873)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2587246Z [PASS] testSecondProposalCanWinSharedRequestWhenExecutedFirst() (gas: 1275864)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2587796Z [PASS] testStaleBootstrapOperationExecutesSucceededWithoutGovernorQueue() (gas: 15670691)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2588163Z Logs:
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2588457Z   stale operationId: 0xd44b4c95c53c443a822345cb7f126aeda7019bc527814f5595c528f28107048c
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2588968Z   bootstrap ETA: 10121
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2589080Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2589232Z [PASS] testTC01ExecuteExactlyAtETAByNonHolder() (gas: 1327799)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2589602Z [PASS] testTwoDistinctProposalsWithSameRequestPayOnce() (gas: 1273506)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2590031Z [PASS] testUserAndFormerBootstrapCannotCancelTimelockOperation() (gas: 664951)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2590492Z [PASS] testUserCannotExecuteReadyOperationDirectlySingleOrBatch() (gas: 824851)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2590908Z [PASS] testUserCannotScheduleSingleOrBatchDirectly() (gas: 248389)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2591294Z [PASS] testUsersAndFormerBootstrapCannotDisburseTreasury() (gas: 170330)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2591704Z [PASS] testZeroRequestIdCanBePaidOnlyOnceAcrossProposals() (gas: 1277605)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:33.2592295Z Suite result: ok. 40 passed; 0 failed; 0 skipped; finished in 315.97ms (354.74ms CPU time)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8053987Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8083126Z Ran 2 tests for tests/invariant/TreasuryAccounting.t.sol:TreasuryAccountingInvariantTest
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8083777Z [PASS]
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8084114Z TreasuryAccountingInvariantTest invariants:
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8084642Z [PASS] invariant_accountingMatchesSuccessfulPaymentOracle
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8085260Z [PASS] invariant_eachRequestSucceedsAtMostOnceAcrossRoleEpochs
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8085841Z [PASS] invariant_onlyCurrentlyAuthorizedActorsCanPay
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8086475Z  TreasuryAccountingInvariantTest invariants (runs: 100, calls: 5000, reverts: 0)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8086913Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8087742Z ╭---------------------------+--------------+-------+---------+----------╮
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8088296Z | Contract                  | Selector     | Calls | Reverts | Discards |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8088777Z +=======================================================================+
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8089322Z | TreasuryAccountingHandler | changeRole   | 1254  | 0       | 0        |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8089925Z |---------------------------+--------------+-------+---------+----------|
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8090495Z | TreasuryAccountingHandler | fund         | 1291  | 0       | 0        |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8091077Z |---------------------------+--------------+-------+---------+----------|
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8091935Z | TreasuryAccountingHandler | pay          | 1234  | 0       | 0        |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8092670Z |---------------------------+--------------+-------+---------+----------|
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8093259Z | TreasuryAccountingHandler | payAvailable | 1221  | 0       | 0        |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8093942Z ╰---------------------------+--------------+-------+---------+----------╯
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8094275Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8094672Z [PASS] testPendingRequestSurvivesFundingAndSpenderEpochsWithoutReplay() (gas: 1793496)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8095497Z Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 3.75s (3.75s CPU time)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8532477Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8533174Z Ran 82 tests for tests/unit/BudgetGovernor.t.sol:BudgetGovernorTest
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8533830Z [PASS] testAbstainAloneCannotWin() (gas: 270722)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8534448Z [PASS] testAllSensitiveCallsRejectOrdinaryWallet() (gas: 619536)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8535238Z [PASS] testBalanceTransferAfterSnapshotDoesNotChangeVoteWeight() (gas: 455801)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8536061Z [PASS] testBalanceWithoutDelegationCannotPropose() (gas: 187207)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8536697Z [PASS] testBelowThresholdCannotPropose() (gas: 269148)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8537309Z [PASS] testCannotQueueBeforeVotingCompletes() (gas: 293713)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8537891Z [PASS] testConstructorAndConfiguration() (gas: 130055)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8538486Z [PASS] testConstructorRejectsBlockNumberClock() (gas: 147809)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8539246Z [PASS] testCopiedProposalCannotReplaceFirstCreatorOrCancelRights() (gas: 480628)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8540064Z [PASS] testCorrectSelectorTruncatedTo35BytesRejected() (gas: 104004)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8541027Z [PASS] testCorrectSelectorTruncatedTo36BytesRejected() (gas: 104200)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8541735Z [PASS] testCorrectSelectorTruncatedTo4BytesRejected() (gas: 90500)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8542576Z [PASS] testCorrectSelectorTruncatedTo67BytesRejected() (gas: 112469)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8543302Z [PASS] testCorrectSelectorTruncatedTo68BytesRejected() (gas: 112553)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8544044Z [PASS] testCorrectSelectorTruncatedTo99BytesRejected() (gas: 117935)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8544780Z [PASS] testCreatorCanCancelAtSnapshotWhileStillPending() (gas: 222183)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8545522Z [PASS] testCreatorCancelsPendingAndBlocksAllActions() (gas: 335121)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8546141Z [PASS] testCreatorCannotCancelActive() (gas: 209480)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8546683Z [PASS] testCreatorCannotCancelDefeated() (gas: 255766)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8547228Z [PASS] testCreatorCannotCancelExecuted() (gas: 710818)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8547757Z [PASS] testCreatorCannotCancelQueued() (gas: 521186)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8548319Z [PASS] testCreatorCannotCancelSucceeded() (gas: 361699)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8548951Z [PASS] testDelegateAfterSnapshotDoesNotCreateVotes() (gas: 424914)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8549736Z [PASS] testDelegateChangeAfterSnapshotDoesNotChangeVoteWeight() (gas: 452479)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8550546Z [PASS] testDelegatingToAnotherWalletMovesVotesNotTokens() (gas: 437786)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8551206Z [PASS] testDelegationMustBePastForThreshold() (gas: 268354)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8551840Z [PASS] testDescriptionBytesAreNotReserialized() (gas: 63692)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8552533Z [PASS] testDirtyAddressPaddingRejected() (gas: 105786)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8553187Z [PASS] testDistinctProposalsSharingRequestPayOnlyOnce() (gas: 1173687)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8553903Z [PASS] testDuplicateVoteRejectedAcrossEntryPoints() (gas: 283476)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8554512Z [PASS] testExactlyThresholdCanPropose() (gas: 348529)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8555055Z [PASS] testExecuteChangedAmountRejected() (gas: 659889)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8555682Z [PASS] testExecuteChangedDescriptionHashRejected() (gas: 649970)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8556311Z [PASS] testExecuteChangedRecipientRejected() (gas: 659857)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8556981Z [PASS] testExecuteInsufficientBudgetRollsBackAndRetries() (gas: 981703)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8557673Z [PASS] testExecuteNonexistentProposalRejected() (gas: 172550)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8558477Z [PASS] testExecuteWithoutQueueRejected() (gas: 419301)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8559104Z [PASS] testExtendedSignedVoteSnapshotParamsAndReplay() (gas: 732656)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8559851Z [PASS] testFor400Against300SucceedsWithoutAutomaticPayment() (gas: 386310)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8560511Z [PASS] testForPlusAbstainReachesQuorum() (gas: 567575)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8561468Z [PASS] testFuzzConstructorRejectsZeroOrEOA(uint8,bool) (runs: 256, μ: 12954, ~: 12126)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8563023Z [PASS] testFuzzDirtyAddressPaddingWithValidSelector(uint8,uint8) (runs: 256, μ: 115656, ~: 115892)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8564004Z [PASS] testFuzzMalformedCalldataLengthRejected(uint8) (runs: 256, μ: 70681, ~: 70602)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8564946Z [PASS] testFuzzMismatchedArrayLengthsRejected(uint8,uint8) (runs: 256, μ: 77700, ~: 77886)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8565917Z [PASS] testFuzzValidPayloadWithTrailingBytesRejected(bytes) (runs: 256, μ: 124534, ~: 122571)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8566644Z [PASS] testGovernorSettingsProposalRejected() (gas: 84151)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8567173Z [PASS] testGrantRoleSelectorRejected() (gas: 87978)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8567663Z [PASS] testInsufficientQuorumDefeated() (gas: 350483)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8568132Z [PASS] testInvalidVoteTypeRejected() (gas: 213912)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8568603Z [PASS] testLossDespiteQuorumDefeated() (gas: 637681)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8569064Z [PASS] testMultipleActionsRejected() (gas: 227372)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8569511Z [PASS] testNativeValueRejected() (gas: 95588)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8569983Z [PASS] testOtherWalletCannotCancelPending() (gas: 186859)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8570586Z [PASS] testProposalCreatedPreservesRawIntegrationData() (gas: 180927)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8571484Z [PASS] testProposalDoesNotReserveBudgetOrRequireUnusedRequest() (gas: 294025)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8572241Z [PASS] testQueueChangedAmountRejected() (gas: 520039)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8572778Z [PASS] testQueueChangedDescriptionHashRejected() (gas: 510140)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8573339Z [PASS] testQueueChangedRecipientRejected() (gas: 520028)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8573869Z [PASS] testQueueNonexistentProposalRejected() (gas: 172515)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8574383Z [PASS] testRevokeRoleSelectorRejected() (gas: 87957)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8574833Z [PASS] testSC01FixtureHash() (gas: 11092)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8575339Z [PASS] testSettingsCannotBeChangedDirectlyByWallet() (gas: 32301)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8576031Z [PASS] testSignedVoteAfterDeadlineRejectedAndNonceUnchanged() (gas: 526827)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8576783Z [PASS] testSignedVoteBeforeActiveRollsBackNonceAndCanRetry() (gas: 569340)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8577466Z [PASS] testSignedVoteUsesSnapshotAndRejectsReplay() (gas: 718979)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8578038Z [PASS] testSuccessfulExecuteCannotReplay() (gas: 726441)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8578686Z [PASS] testTamperedSignedSupportRejectedWithoutConsumingNonce() (gas: 559409)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8579283Z [PASS] testTieDefeated() (gas: 454398)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8579835Z [PASS] testTimelockIdentityAloneCannotInvokeSensitiveCalls() (gas: 631883)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8580446Z [PASS] testTimelockTargetRejected() (gas: 80688)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8580927Z [PASS] testTokenTransferSelectorRejected() (gas: 90293)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8581399Z [PASS] testTrailingDataRejected() (gas: 80988)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8581855Z [PASS] testTreasuryRecipientRejected() (gas: 113310)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8582422Z [PASS] testValidProposalAndHash() (gas: 189784)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8582990Z [PASS] testVoteWithParamsCannotInjectWeightOrVoteTwice() (gas: 585505)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8583576Z [PASS] testVotingWindowBoundaries() (gas: 556662)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8584113Z [PASS] testWrongSelectorWithCorrectLengthRejected() (gas: 88041)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8584700Z [PASS] testWrongTargetRejectedOnDirectPropose() (gas: 80698)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8585194Z [PASS] testZeroAmountRejected() (gas: 105548)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8585624Z [PASS] testZeroRecipientRejected() (gas: 110764)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8586061Z [PASS] testZeroRequestAccepted() (gas: 159730)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8586684Z [PASS] testZeroVotingPowerWeightIsZero() (gas: 326441)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:36.8587274Z Suite result: ok. 82 passed; 0 failed; 0 skipped; finished in 3.93s (3.95s CPU time)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5974485Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5975439Z Ran 1 test for tests/invariant/GovernanceInvariant.t.sol:GovernanceInvariantTest
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5975956Z [PASS]
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5976250Z GovernanceInvariantTest invariants:
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5976612Z [PASS] invariant_INV01_requestPaymentsAreUniqueAcrossProposalsAndRetries
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5977149Z [PASS] invariant_INV02_everyPayoutHasValidGovernanceAndFinalRoles
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5977689Z [PASS] invariant_INV03_treasuryAndRecipientsMatchCommittedLedger
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5978349Z [PASS] invariant_INV04_snapshotWeightsAndTalliesRemainIndependentOfTokenChanges
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5979042Z  GovernanceInvariantTest invariants (runs: 100, calls: 5000, reverts: 0)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5979448Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5979980Z ╭-------------------------+-----------------+-------+---------+----------╮
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5980579Z | Contract                | Selector        | Calls | Reverts | Discards |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5981033Z +========================================================================+
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5981543Z | GovernanceOracleHandler | advance         | 386   | 0       | 0        |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5982216Z |-------------------------+-----------------+-------+---------+----------|
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5982663Z | GovernanceOracleHandler | approveGov      | 371   | 0       | 0        |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5982996Z |-------------------------+-----------------+-------+---------+----------|
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5983555Z | GovernanceOracleHandler | cancel          | 340   | 0       | 0        |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5983878Z |-------------------------+-----------------+-------+---------+----------|
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5984211Z | GovernanceOracleHandler | delegateGov     | 332   | 0       | 0        |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5984544Z |-------------------------+-----------------+-------+---------+----------|
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5984891Z | GovernanceOracleHandler | execute         | 369   | 0       | 0        |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5985221Z |-------------------------+-----------------+-------+---------+----------|
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5985542Z | GovernanceOracleHandler | fund            | 355   | 0       | 0        |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5985861Z |-------------------------+-----------------+-------+---------+----------|
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5986195Z | GovernanceOracleHandler | lifecycle       | 344   | 0       | 0        |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5986544Z |-------------------------+-----------------+-------+---------+----------|
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5986875Z | GovernanceOracleHandler | propose         | 349   | 0       | 0        |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5987197Z |-------------------------+-----------------+-------+---------+----------|
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5987518Z | GovernanceOracleHandler | queue           | 343   | 0       | 0        |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5987856Z |-------------------------+-----------------+-------+---------+----------|
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5988183Z | GovernanceOracleHandler | tamper          | 374   | 0       | 0        |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5988506Z |-------------------------+-----------------+-------+---------+----------|
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5988832Z | GovernanceOracleHandler | transferFromGov | 392   | 0       | 0        |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5989162Z |-------------------------+-----------------+-------+---------+----------|
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5989487Z | GovernanceOracleHandler | transferGov     | 337   | 0       | 0        |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5989836Z |-------------------------+-----------------+-------+---------+----------|
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5990171Z | GovernanceOracleHandler | unauthorized    | 323   | 0       | 0        |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5990495Z |-------------------------+-----------------+-------+---------+----------|
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5990816Z | GovernanceOracleHandler | vote            | 385   | 0       | 0        |
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5991345Z ╰-------------------------+-----------------+-------+---------+----------╯
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5991546Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5991614Z Logs:
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5991783Z   sequence actions: 51
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5991977Z   reachable lifecycle calls: 5
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5992348Z   Governor execute successes: 5
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5992560Z   unassisted execute successes: 0
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5992770Z   execute reverts: 2
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5992948Z   vote successes: 25
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5993116Z   queue successes: 5
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5993285Z   cancel successes: 0
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5993467Z   unauthorized reverts: 1
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5993671Z   approval successes: 3
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5993866Z   transferFrom successes: 0
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5994065Z   transferFrom reverts: 5
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5994249Z   model state visits 0: 13
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5994438Z   model state visits 1: 0
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5994615Z   model state visits 2: 0
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5994804Z   model state visits 3: 47
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5994986Z   model state visits 4: 0
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5995162Z   model state visits 5: 0
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5995339Z   model state visits 6: 0
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5995519Z   model state visits 7: 131
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5995719Z   total BUD funded: 19641287961928991818073
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5995949Z   total BUD paid: 5000000000000000000
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5996096Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5996278Z Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 24.68s (24.68s CPU time)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5996518Z 
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.5996723Z Ran 9 test suites in 24.68s (32.85s CPU time): 182 tests passed, 0 failed, 0 skipped (182 total tests)
+Anonymous attestation, extraction and contract gates	Run unchanged format, build, contract tests and ABI fixture gates	2026-12-13T08:44:57.6687262Z SC01 OK: compiler ABI, calldata, descriptionHash and proposalId agree
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	﻿2026-12-13T08:44:57.6785129Z ##[group]Run actions/upload-artifact@v7.0.2
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:57.6785383Z with:
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:57.6785653Z   name: foundry-public-fallback-9248e6eabbe1556b8b5d61f27b1c20b42473dcb0
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:57.6785986Z   path: reports/foundry-fallback/
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:57.6786203Z   retention-days: 14
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:57.6786389Z   if-no-files-found: warn
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:57.6786583Z   compression-level: 6
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:57.6786767Z   overwrite: false
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:57.6786950Z   include-hidden-files: false
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:57.6787149Z   archive: true
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:57.6787312Z env:
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:57.6787470Z   FOUNDRY_PROFILE: ci
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:57.6787657Z   FOUNDRY_FUZZ_SEED: 0x20261021
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:57.6787904Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:57.6788244Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:57.6788596Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:57.6788895Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:57.6789229Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:57.6789528Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:57.6789789Z ##[endgroup]
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:57.8003131Z With the provided path, there will be 4 files uploaded
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:57.8005196Z Artifact name is valid!
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:57.8005516Z Root directory input is valid!
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:58.0161547Z Uploading artifact: foundry-public-fallback-9248e6eabbe1556b8b5d61f27b1c20b42473dcb0.zip
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:58.0194526Z Beginning upload of artifact content to blob storage
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:58.1354949Z Uploaded bytes 14447
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:58.1544770Z Finished uploading artifact content to blob storage!
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:58.1545653Z SHA256 digest of uploaded artifact is 7607d2feb3d3b4eb2d36dd55c101c98773a74d503877e42d3e74c834baaf1439
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:58.1546370Z Finalizing artifact upload
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:58.5286467Z Artifact foundry-public-fallback-9248e6eabbe1556b8b5d61f27b1c20b42473dcb0 successfully finalized. Artifact ID 16666150052
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:58.5287577Z Artifact foundry-public-fallback-9248e6eabbe1556b8b5d61f27b1c20b42473dcb0 has been successfully uploaded! Final size is 14447 bytes. Artifact ID is 16666150052
+Anonymous attestation, extraction and contract gates	Upload fallback evidence	2026-12-13T08:44:58.5290352Z Artifact download URL: https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/49088662403/artifacts/16666150052
+Anonymous attestation, extraction and contract gates	Post Install from the real public OCI fallback	﻿2026-12-13T08:44:58.5486847Z Post job cleanup.
+Anonymous attestation, extraction and contract gates	Post Set up Python	﻿2026-12-13T08:44:58.5542993Z Post job cleanup.
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	﻿2026-12-13T08:44:58.6707863Z Post job cleanup.
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.7495814Z [command]/usr/bin/git version
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.7534981Z git version 2.56.1
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.7567187Z Temporarily overriding HOME='/home/runner/work/_temp/4c822b9f-cb2d-467b-acae-014710f04ca9' before making global git config changes
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.7568127Z Adding repository directory to the temporary git global config as a safe directory
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.7572988Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.7601818Z Removing SSH command configuration
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.7607464Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.7640037Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.7857477Z Entering 'lib/forge-std'
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.7909691Z Entering 'lib/openzeppelin-contracts'
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.7951115Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.7990985Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.8033557Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.8092009Z Removing HTTP extra header
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.8104103Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.8147964Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.8374157Z Entering 'lib/forge-std'
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.8413770Z Entering 'lib/openzeppelin-contracts'
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.8455498Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.8499097Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.8539057Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.8590871Z Removing includeIf entries pointing to credentials config files
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.8598307Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.8637602Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.8849118Z Entering 'lib/forge-std'
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.8865606Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/forge-std/config	remote.origin.url
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.8882811Z Entering 'lib/openzeppelin-contracts'
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.8900300Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/config	remote.origin.url
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.8916381Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.8933697Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config	remote.origin.url
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.8949696Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.8967027Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config	remote.origin.url
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.8982954Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.9000589Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config	remote.origin.url
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.9033817Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.9080541Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/config --name-only --get-regexp ^includeIf\.gitdir:
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.9120086Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config --name-only --get-regexp ^includeIf\.gitdir:
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.9157115Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+Anonymous attestation, extraction and contract gates	Post Checkout with pinned submodules	2026-12-13T08:44:58.9194890Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config --name-only --get-regexp ^includeIf\.gitdir:
+Anonymous attestation, extraction and contract gates	Complete job	﻿2026-12-13T08:44:58.9363877Z Cleaning up orphan processes

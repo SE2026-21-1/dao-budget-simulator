@@ -1,0 +1,95 @@
+{
+  "revision": "2071073d677f06711879ce3ed28a5f7ec4c1d37f",
+  "individualDispositionStatus": "INDIVIDUAL_DISPOSITIONS_COMPLETE",
+  "rows": [
+    {
+      "obligation": "LimitedC individual dispositions",
+      "evidence": [
+        "https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7669025326",
+        "https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7667376657",
+        "https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7664449013",
+        "https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7649222885"
+      ],
+      "accountable": "Each member within own acknowledged scope",
+      "actualAck": "TV1ACCEPT,TV2ACCEPT,TV3AGREEproductimpact,TV4SELECTED",
+      "gap": "NONE_individual_dispositions_complete; notgroupadoption"
+    },
+    {
+      "obligation": "Independent requirements/output acceptance at2071073",
+      "evidence": [
+        "PR99TV1review6313095054",
+        "PR99TV2review6312982442",
+        "TV1LimitedC7669025326",
+        "TV2LimitedC7667376657"
+      ],
+      "accountable": "TV1security/provenance;TV2continuity/data/timing;TV3product;TV4publiccoordination",
+      "actualAck": "Criteria/outputadequacyandownrolesacknowledged",
+      "gap": "Do notre-reviewrequirements; fulfillactualevidenceandgroupdecisionseparately"
+    },
+    {
+      "obligation": "AuthorizedD3D4decision-maker/mandate/quorum",
+      "evidence": [
+        "Decision-v1§6.5at2071073",
+        "D1onlydelegation7665043021",
+        "fourindividualdispositionsexplicitlynotgroupadoption"
+      ],
+      "accountable": "Group must name its authorized decision authority",
+      "actualAck": "NOT_ESTABLISHED forD3D4; D1mandate cannot be reused",
+      "gap": "Attributable D3D4 mandate/quorum andnameddecision-maker"
+    },
+    {
+      "obligation": "FormalACCEPT/REJECT exactDecision-v1 andD3outcomes",
+      "evidence": [
+        "2071073Decision-v1andD3§10",
+        "allfourindividualdispositions"
+      ],
+      "accountable": "Authorizedgroupdecision-maker",
+      "actualAck": "Individualscopecomplete; formalgroupdecisionNOT_ESTABLISHED",
+      "gap": "One writtenexactrevisiondecisionwithacceptedlimits,unmetclaimsandproductconsequences"
+    },
+    {
+      "obligation": "Actualprovider/holderstewardshipandoldstatepreservation",
+      "evidence": [
+        "ES1–ES8/oldstatedutiesat2071073",
+        "TV4publicevidencedutyACK",
+        "TV1/TV2/TV3rolesexplicitlyexcludeasset/archivecustody"
+      ],
+      "accountable": "Actual materialproviders/wallet-asset-record/archiveholders, identifiedbygroup andacknowledgingtheirownscope",
+      "actualAck": "TV4publicmaterialunderitscontrolACK; no newactualholder/privateoriginalproducerdutyACKestablished",
+      "gap": "Namedactualholder/provider,coveredmaterial/limits,forwardpreservation,retention/backup/access/incidentduties; no unknownhistoryattestationorprivateinspection"
+    },
+    {
+      "obligation": "Residualriskownership",
+      "evidence": [
+        "D3§10.2/Decision-v1at2071073",
+        "individualreviewersdeclinenewfinancialrisk/custody"
+      ],
+      "accountable": "Actualnamedriskowner(s)withacknowledgedauthorityforeachspecifiedexposure",
+      "actualAck": "NOT_NAMED_NOT_ACKNOWLEDGED",
+      "gap": "Person,mandate/scope,exposureandaccepted/rejectedconsequence; noassignmentbyTV4,nomissingfact/correctnesswaiver"
+    },
+    {
+      "obligation": "Actualevidencefulfillmentandcorrectness",
+      "evidence": [
+        "D4NOT_SUFFICIENT/UNCONFIRMED",
+        "supportingacquisitionc1bf233",
+        "F97OPEN,V7STOPPED;Q95separate"
+      ],
+      "accountable": "Genuinepermittedsource/providersandindependentreviewerswithinallowedscope",
+      "actualAck": "Boundedexistingobservationsaccepted; no newcompleteoriginalhistoricalobject or finalcorrectnessacceptance",
+      "gap": "Admissibleclaim-specificcoverageandapplicablecorrectnessacceptance;notreplaceablebyriskacceptanceorgroupvote"
+    },
+    {
+      "obligation": "Operational/product/releaseacceptance",
+      "evidence": [
+        "RequiredactualSepoliamanifest/receipts/K2/roles/Executed+Defeated/same-H",
+        "sourceCIandrepositorystatesdistinct"
+      ],
+      "accountable": "Separatelyauthorizedoperator,module/productreviewownersandgroupreleaseauthority",
+      "actualAck": "NOT_AUTHORIZED_NOT_VERIFIED",
+      "gap": "Alltechnical/installation/fresh-readiness/authorityandactualSepoliagates;nooperationfromthisdecision"
+    }
+  ],
+  "historicalMemoryQuestions": "Notrequested",
+  "operationalPermission": false
+}

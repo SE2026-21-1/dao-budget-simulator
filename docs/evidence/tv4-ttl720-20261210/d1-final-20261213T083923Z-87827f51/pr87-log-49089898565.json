@@ -1,0 +1,11 @@
+{
+  "run": 49089898565,
+  "event": "pull_request",
+  "head": "f3b53ae0370ec74108b3643a92a3a0a89c321390",
+  "exitCode": 0,
+  "stderr": "",
+  "sha256": "5d92a084e2ca73a7f3311d493c944823fcadb374b16c196090f091688c515b8d",
+  "checkoutSnippets": [
+    "latency-and-wiring\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:37.1510323Z [command]/usr/bin/git log -1 --format=%H\nlatency-and-wiring\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:37.1543129Z 362fc98d8c88219941bcb55f877107e73d6baf4b\nlatency-and-wiring\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:37.1551507Z ##[group]Removing auth\nlatency-and-wiring\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:37.1552004Z Removing SSH command configuration"
+  ]
+}

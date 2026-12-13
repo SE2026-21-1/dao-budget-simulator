@@ -1,0 +1,12 @@
+{
+  "run": 49089898607,
+  "event": "pull_request",
+  "head": "f3b53ae0370ec74108b3643a92a3a0a89c321390",
+  "exitCode": 0,
+  "stderr": "",
+  "sha256": "0b3fa05d60a643e9e667cb723c61951c544d40fa3043254520fffe1ec707984a",
+  "checkoutSnippets": [
+    "continuation\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:36.1075061Z [command]/usr/bin/git log -1 --format=%H\ncontinuation\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:36.1107876Z 362fc98d8c88219941bcb55f877107e73d6baf4b\ncontinuation\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:36.1115794Z ##[group]Removing auth\ncontinuation\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:36.1116173Z Removing SSH command configuration",
+    "continuation\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:48.0338177Z [command]/usr/bin/git log -1 --format=%H\ncontinuation\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:48.0372571Z e17ef61a8a51518005c38b0808cdc06fe7a68bbf\ncontinuation\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:48.0382760Z ##[group]Removing auth\ncontinuation\tRun actions/checkout@v7.0.1\t2026-12-13T08:57:48.0383070Z Removing SSH command configuration"
+  ]
+}

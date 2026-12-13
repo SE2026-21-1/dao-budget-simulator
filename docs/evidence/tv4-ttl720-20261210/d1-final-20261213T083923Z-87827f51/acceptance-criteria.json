@@ -1,0 +1,28 @@
+{
+  "preflight": [
+    "Exact head/base/tree",
+    "Substantive new exact-result TV1/TV2 approval not shifted historical metadata",
+    "No unresolved blocker/conflict",
+    "Required checks/rules and delegated Ready scope",
+    "No restricted side effects or stopped work"
+  ],
+  "merge": [
+    "Expected parents/tree",
+    "ActualDevref",
+    "ActualDev-pushCIcheckout and success before next upstream-dependent step"
+  ],
+  "newCandidate": [
+    "No blanket retarget",
+    "Exact old-parent/current-Dev tree/range correspondence",
+    "New independent result acceptance when source/tree scope changes"
+  ],
+  "governance": [
+    "All four individual dispositions recorded only within actual scope",
+    "One exact-revision group decision with acknowledged authority,duties,risk,limits and product consequences",
+    "No inference of missing history or operational clearance"
+  ],
+  "publication": [
+    "Raw metadata/CI/UTC/exit/failure retention",
+    "SHA256 inventory and remote Gitblob verification"
+  ]
+}

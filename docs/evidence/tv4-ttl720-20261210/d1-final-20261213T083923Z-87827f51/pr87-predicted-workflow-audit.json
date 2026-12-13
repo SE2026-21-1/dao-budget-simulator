@@ -1,0 +1,62 @@
+{
+  "predictedTree": "40bfc2643f48c8295c4a5358d07fff57930fb98c",
+  "files": [
+    {
+      "path": ".github/workflows/anvil-demo-infra.yml",
+      "sha256": "cc73332b688372d09d66680c6774aa08053bdef8f9b5be6bbf7f17f0099658a6",
+      "equalsPriorAuditedWorkflow": true
+    },
+    {
+      "path": ".github/workflows/be08.yml",
+      "sha256": "ef40d4031ea6feff6247c185772559f3e5646ac07ca110b7665597e094d76332",
+      "equalsPriorAuditedWorkflow": true
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "88258d9be925027e47c175741a582268ab12f258030ea108dac21c2c4ac7da1a",
+      "equalsPriorAuditedWorkflow": true
+    },
+    {
+      "path": ".github/workflows/frontend-cd.yml",
+      "sha256": "14bad2eb94d3ed83b34dd1b9b2205ab57067642987fda821257f5cd00a0753a9",
+      "equalsPriorAuditedWorkflow": true
+    },
+    {
+      "path": ".github/workflows/sc10-bootstrap-continuation.yml",
+      "sha256": "b062bb55340dd78890367ccb15df389c80ef66d71c3e689d5b84bdd9bdb037e6",
+      "equalsPriorAuditedWorkflow": true
+    },
+    {
+      "path": ".github/workflows/sc10-case-adapter.yml",
+      "sha256": "3856fd0f009cd3cc0b3571127af04a6620188b06b7b298b07e6fc8a0a35627f8",
+      "equalsPriorAuditedWorkflow": true
+    },
+    {
+      "path": ".github/workflows/sc10-funding-continuation.yml",
+      "sha256": "738480644051d325ed8f7f6305d75c6c261b543196eaa36678d3b37f0bc49b63",
+      "newWorkflowAlreadyInspected": true
+    },
+    {
+      "path": ".github/workflows/sc10-funding-latency.yml",
+      "sha256": "7e7ddea14d1ac078f7e1df0f7c2c5523696739be378d99ad7074f52a374296ef",
+      "newWorkflowAlreadyInspected": true
+    },
+    {
+      "path": ".github/workflows/sepolia-account-preparation.yml",
+      "sha256": "a8008b98318af9306498a4193a270253149d4873dcf70db537721b801e2c007a",
+      "equalsPriorAuditedWorkflow": true
+    },
+    {
+      "path": ".github/workflows/verify-foundry-fallback.yml",
+      "sha256": "5d559861bb2c2e9b040d5d52485f7468baf021dfe92f3e7499e13cbf6788765f",
+      "equalsPriorAuditedWorkflow": true
+    },
+    {
+      "path": ".github/workflows/verify-release.yml",
+      "sha256": "d39f6954f69249b5e6c93629346d6b0aa7c9383d68ad2b7180d61736856a87c7",
+      "equalsPriorAuditedWorkflow": true
+    }
+  ],
+  "scope": "Legacy reviewedPR87/88 isolatedsynthetic/fake-only/ownedloopbackCIandartifactpublication; no directrealwallet/sign/fund/send/install/deploy/activation/V7run",
+  "stoppedSourceNotImported": "Onlypublishedb052andactualDev9248parents; no frozen/uncommittedsource"
+}

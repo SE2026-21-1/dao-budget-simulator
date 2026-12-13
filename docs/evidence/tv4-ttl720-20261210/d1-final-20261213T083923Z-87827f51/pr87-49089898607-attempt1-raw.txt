@@ -1,0 +1,805 @@
+continuation	Set up job	﻿2026-12-13T08:57:32.0374512Z Current runner version: '2.338.2'
+continuation	Set up job	2026-12-13T08:57:32.0397446Z ##[group]Runner Image Provisioner
+continuation	Set up job	2026-12-13T08:57:32.0398534Z Hosted Compute Agent
+continuation	Set up job	2026-12-13T08:57:32.0399059Z Version: 20261111.635
+continuation	Set up job	2026-12-13T08:57:32.0399591Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+continuation	Set up job	2026-12-13T08:57:32.0400266Z Build Date: 2026-11-11T01:49:01Z
+continuation	Set up job	2026-12-13T08:57:32.0400859Z Worker ID: {3017147a-7b06-417b-b56e-67c4ee6d6f3c}
+continuation	Set up job	2026-12-13T08:57:32.0401458Z Region: eastus2
+continuation	Set up job	2026-12-13T08:57:32.0401936Z Cloud: Azure
+continuation	Set up job	2026-12-13T08:57:32.0402394Z ##[endgroup]
+continuation	Set up job	2026-12-13T08:57:32.0403569Z ##[group]Operating System
+continuation	Set up job	2026-12-13T08:57:32.0404097Z Ubuntu
+continuation	Set up job	2026-12-13T08:57:32.0404622Z 24.04.5
+continuation	Set up job	2026-12-13T08:57:32.0405074Z LTS
+continuation	Set up job	2026-12-13T08:57:32.0405512Z ##[endgroup]
+continuation	Set up job	2026-12-13T08:57:32.0406050Z ##[group]Runner Image
+continuation	Set up job	2026-12-13T08:57:32.0406570Z Image: ubuntu-24.04
+continuation	Set up job	2026-12-13T08:57:32.0407095Z Version: 20261129.29.1
+continuation	Set up job	2026-12-13T08:57:32.0408167Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+continuation	Set up job	2026-12-13T08:57:32.0409600Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+continuation	Set up job	2026-12-13T08:57:32.0410417Z ##[endgroup]
+continuation	Set up job	2026-12-13T08:57:32.0411345Z ##[group]GITHUB_TOKEN Permissions
+continuation	Set up job	2026-12-13T08:57:32.0413154Z Contents: read
+continuation	Set up job	2026-12-13T08:57:32.0413732Z Metadata: read
+continuation	Set up job	2026-12-13T08:57:32.0414214Z ##[endgroup]
+continuation	Set up job	2026-12-13T08:57:32.0415986Z Secret source: Actions
+continuation	Set up job	2026-12-13T08:57:32.0416884Z Cache mode: write
+continuation	Set up job	2026-12-13T08:57:32.0417809Z Prepare workflow directory
+continuation	Set up job	2026-12-13T08:57:32.0673421Z Prepare all required actions
+continuation	Set up job	2026-12-13T08:57:32.0727708Z Getting action download info
+continuation	Set up job	2026-12-13T08:57:32.3905834Z Download action repository 'actions/checkout@v7.0.1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+continuation	Set up job	2026-12-13T08:57:32.5297245Z Download action repository 'actions/setup-node@v7.1.0' (SHA:949feb2413d6458794dcd2491c4babbbce0c15c1)
+continuation	Set up job	2026-12-13T08:57:32.7072723Z Download action repository 'actions/upload-artifact@v7.0.2' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+continuation	Set up job	2026-12-13T08:57:32.8990385Z Complete job name: continuation
+continuation	Run actions/checkout@v7.0.1	﻿2026-12-13T08:57:32.9768281Z ##[group]Run actions/checkout@v7.0.1
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:32.9769137Z with:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:32.9769527Z   persist-credentials: false
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:32.9770010Z   repository: SE2026-21-1/dao-budget-simulator
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:32.9773571Z   token: ***
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:32.9773968Z   ssh-strict: true
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:32.9774344Z   ssh-user: git
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:32.9774706Z   clean: true
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:32.9775087Z   sparse-checkout-cone-mode: true
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:32.9775536Z   fetch-depth: 1
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:32.9775906Z   fetch-tags: false
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:32.9776293Z   show-progress: true
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:32.9776674Z   lfs: false
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:32.9777034Z   submodules: false
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:32.9777445Z   set-safe-directory: true
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:32.9778013Z   allow-unsafe-pr-checkout: false
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:32.9778666Z ##[endgroup]
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2548046Z Syncing repository: SE2026-21-1/dao-budget-simulator
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2549932Z ##[group]Getting Git version info
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2550700Z Working directory is '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2551846Z [command]/usr/bin/git version
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2602125Z git version 2.56.1
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2620513Z ##[endgroup]
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2631651Z Temporarily overriding HOME='/home/runner/work/_temp/ff72efa5-6fc5-41d5-979e-3b7fc3ee82a6' before making global git config changes
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2633697Z Adding repository directory to the temporary git global config as a safe directory
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2718495Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2721845Z Deleting the contents of '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2723092Z ##[group]Determining repository object format
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2723944Z ##[endgroup]
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2725035Z ##[group]Initializing the repository
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2725753Z [command]/usr/bin/git init /home/runner/work/dao-budget-simulator/dao-budget-simulator
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2799079Z hint: Using 'master' as the name for the initial branch. This default branch name
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2800921Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2802050Z hint: to use in all of your new repositories, which will suppress this warning,
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2804858Z hint: call:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2805436Z hint:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2806167Z hint: 	git config --global init.defaultBranch <name>
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2807023Z hint:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2808126Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2809384Z hint: 'development'. The just-created branch can be renamed via this command:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2810410Z hint:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2810994Z hint: 	git branch -m <name>
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2811658Z hint:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2812552Z hint: Disable this message with "git config set advice.defaultBranchName false"
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2814461Z Initialized empty Git repository in /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2817806Z [command]/usr/bin/git remote add origin https://github.com/SE2026-21-1/dao-budget-simulator
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2930919Z ##[endgroup]
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2932343Z ##[group]Disabling automatic garbage collection
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2943701Z [command]/usr/bin/git config --local gc.auto 0
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2997368Z ##[endgroup]
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.2999446Z ##[group]Setting up auth
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.3000594Z Removing SSH command configuration
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.3001808Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.3030232Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.3447253Z Removing HTTP extra header
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.3461739Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.3501643Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.3709383Z Removing includeIf entries pointing to credentials config files
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.3713687Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.3751051Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.3957097Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-4e8cf504-ebf7-4e9a-839c-2da90aa2fb5c.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.3999115Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path /home/runner/work/_temp/git-credentials-4e8cf504-ebf7-4e9a-839c-2da90aa2fb5c.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.4037967Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-4e8cf504-ebf7-4e9a-839c-2da90aa2fb5c.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.4075711Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-4e8cf504-ebf7-4e9a-839c-2da90aa2fb5c.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.4111969Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-4e8cf504-ebf7-4e9a-839c-2da90aa2fb5c.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.4146810Z ##[endgroup]
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.4147626Z ##[group]Fetching the repository
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:33.4154014Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +362fc98d8c88219941bcb55f877107e73d6baf4b:refs/remotes/pull/87/merge
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:35.5804414Z From https://github.com/SE2026-21-1/dao-budget-simulator
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:35.5805625Z  * [new ref]         362fc98d8c88219941bcb55f877107e73d6baf4b -> pull/87/merge
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:35.5808123Z ##[endgroup]
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:35.5808747Z ##[group]Determining the checkout info
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:35.5812484Z ##[endgroup]
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:35.5813049Z [command]/usr/bin/git sparse-checkout disable
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:35.5870408Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:35.5909641Z ##[group]Checking out the ref
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:35.5910426Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/87/merge
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.0975630Z Note: switching to 'refs/remotes/pull/87/merge'.
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.0976180Z 
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.0976473Z You are in 'detached HEAD' state. You can look around, make experimental
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.0977244Z changes and commit them, and you can discard any commits you make in this
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.0978106Z state without impacting any branches by switching back to a branch.
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.0978481Z 
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.0978785Z If you want to create a new branch to retain commits you create, you may
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.0979405Z do so (now or later) by using -c with the switch command. Example:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.0979764Z 
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.0979923Z   git switch -c <new-branch-name>
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.0980159Z 
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.0981583Z Or undo this operation with:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.0981898Z 
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.0982046Z   git switch -
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.0982253Z 
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.0982612Z Turn off this advice by setting config variable advice.detachedHead to false
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.0983060Z 
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.0983505Z HEAD is now at 362fc98 Merge f3b53ae0370ec74108b3643a92a3a0a89c321390 into 9248e6eabbe1556b8b5d61f27b1c20b42473dcb0
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1017280Z ##[endgroup]
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1075061Z [command]/usr/bin/git log -1 --format=%H
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1107876Z 362fc98d8c88219941bcb55f877107e73d6baf4b
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1115794Z ##[group]Removing auth
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1116173Z Removing SSH command configuration
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1119657Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1158081Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1400048Z Removing HTTP extra header
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1403081Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1440013Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1647031Z Removing includeIf entries pointing to credentials config files
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1650744Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1683264Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1684199Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1684889Z includeif.gitdir:/github/workspace/.git.path
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1685344Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1692238Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1721630Z /home/runner/work/_temp/git-credentials-4e8cf504-ebf7-4e9a-839c-2da90aa2fb5c.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1730944Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-4e8cf504\-ebf7\-4e9a\-839c\-2da90aa2fb5c\.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1779254Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1808311Z /home/runner/work/_temp/git-credentials-4e8cf504-ebf7-4e9a-839c-2da90aa2fb5c.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1815572Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-4e8cf504\-ebf7\-4e9a\-839c\-2da90aa2fb5c\.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1854174Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1883383Z /github/runner_temp/git-credentials-4e8cf504-ebf7-4e9a-839c-2da90aa2fb5c.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1890029Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-4e8cf504\-ebf7\-4e9a\-839c\-2da90aa2fb5c\.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1929266Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1958747Z /github/runner_temp/git-credentials-4e8cf504-ebf7-4e9a-839c-2da90aa2fb5c.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.1965734Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-4e8cf504\-ebf7\-4e9a\-839c\-2da90aa2fb5c\.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.2004213Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.2208170Z Removing credentials config '/home/runner/work/_temp/git-credentials-4e8cf504-ebf7-4e9a-839c-2da90aa2fb5c.config'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:36.2216079Z ##[endgroup]
+continuation	Record source identity	﻿2026-12-13T08:57:36.2570450Z ##[group]Run printf 'event=%s\nassociated_head=%s\nactual_checkout=%s\n' "$EVENT" "$ASSOCIATED_HEAD" "$(git rev-parse HEAD)"
+continuation	Record source identity	2026-12-13T08:57:36.2571198Z [36;1mprintf 'event=%s\nassociated_head=%s\nactual_checkout=%s\n' "$EVENT" "$ASSOCIATED_HEAD" "$(git rev-parse HEAD)"[0m
+continuation	Record source identity	2026-12-13T08:57:36.2614080Z shell: /usr/bin/bash -e {0}
+continuation	Record source identity	2026-12-13T08:57:36.2614537Z env:
+continuation	Record source identity	2026-12-13T08:57:36.2614768Z   EVENT: pull_request
+continuation	Record source identity	2026-12-13T08:57:36.2615081Z   ASSOCIATED_HEAD: f3b53ae0370ec74108b3643a92a3a0a89c321390
+continuation	Record source identity	2026-12-13T08:57:36.2615343Z ##[endgroup]
+continuation	Record source identity	2026-12-13T08:57:36.2705964Z event=pull_request
+continuation	Record source identity	2026-12-13T08:57:36.2706378Z associated_head=f3b53ae0370ec74108b3643a92a3a0a89c321390
+continuation	Record source identity	2026-12-13T08:57:36.2706865Z actual_checkout=362fc98d8c88219941bcb55f877107e73d6baf4b
+continuation	Run actions/setup-node@v7.1.0	﻿2026-12-13T08:57:36.2786930Z ##[group]Run actions/setup-node@v7.1.0
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:36.2787188Z with:
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:36.2787361Z   node-version: 24.15.0
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:36.2787744Z   cache: npm
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:36.2787915Z   check-latest: false
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:36.2790051Z   token: ***
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:36.2790253Z   package-manager-cache: true
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:36.2790455Z ##[endgroup]
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:36.3819917Z Attempting to download 24.15.0...
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:36.9277109Z Acquiring 24.15.0 - x64 from https://github.com/actions/node-versions/releases/download/24.15.0-24511264946/node-24.15.0-linux-x64.tar.gz
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:37.3039121Z Extracting ...
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:37.3154285Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/f76b4e17-37d8-40fc-aea2-19db9aa94074 -f /home/runner/work/_temp/caf2851c-1d46-443d-a432-8261a1a130d8
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:38.3614639Z Adding to the cache ...
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:40.3007361Z ##[group]Environment details
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:40.4911475Z node: v24.15.0
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:40.4911933Z npm: 11.12.1
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:40.4912166Z yarn: 1.22.22
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:40.4912718Z ##[endgroup]
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:40.4924519Z [command]/opt/hostedtoolcache/node/24.15.0/x64/bin/npm config get cache
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:40.5693387Z /home/runner/.npm
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:40.6440857Z Cache hit for: node-cache-Linux-x64-npm-d7cbb43fe4583678a93236466be0d6a9f831d9a56d85cc2b7cf6ae053f7029eb
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:40.8509732Z Received 18656573 of 18656573 (100.0%), 125.3 MBs/sec
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:40.8510267Z Cache Size: ~18 MB (18656573 B)
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:40.8528868Z [command]/usr/bin/tar -xf /home/runner/work/_temp/a44efd89-a7d0-42f8-8313-514071989a81/cache.tzst -P -C /home/runner/work/dao-budget-simulator/dao-budget-simulator --use-compress-program unzstd
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:40.8878044Z Cache restored successfully
+continuation	Run actions/setup-node@v7.1.0	2026-12-13T08:57:40.8891140Z Cache restored from key: node-cache-Linux-x64-npm-d7cbb43fe4583678a93236466be0d6a9f831d9a56d85cc2b7cf6ae053f7029eb
+continuation	Run npm ci --ignore-scripts --no-audit --no-fund	﻿2026-12-13T08:57:40.9086757Z ##[group]Run npm ci --ignore-scripts --no-audit --no-fund
+continuation	Run npm ci --ignore-scripts --no-audit --no-fund	2026-12-13T08:57:40.9087118Z [36;1mnpm ci --ignore-scripts --no-audit --no-fund[0m
+continuation	Run npm ci --ignore-scripts --no-audit --no-fund	2026-12-13T08:57:40.9127213Z shell: /usr/bin/bash -e {0}
+continuation	Run npm ci --ignore-scripts --no-audit --no-fund	2026-12-13T08:57:40.9127443Z ##[endgroup]
+continuation	Run npm ci --ignore-scripts --no-audit --no-fund	2026-12-13T08:57:41.9716058Z 
+continuation	Run npm ci --ignore-scripts --no-audit --no-fund	2026-12-13T08:57:41.9722001Z added 48 packages in 1s
+continuation	Run actions/checkout@v7.0.1	﻿2026-12-13T08:57:42.0362661Z ##[group]Run actions/checkout@v7.0.1
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.0362907Z with:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.0363098Z   ref: e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.0363343Z   path: deployment-source
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.0363548Z   submodules: recursive
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.0363741Z   persist-credentials: false
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.0363968Z   repository: SE2026-21-1/dao-budget-simulator
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.0366134Z   token: ***
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.0366307Z   ssh-strict: true
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.0366480Z   ssh-user: git
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.0366643Z   clean: true
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.0366829Z   sparse-checkout-cone-mode: true
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.0367042Z   fetch-depth: 1
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.0367210Z   fetch-tags: false
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.0367384Z   show-progress: true
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.0367841Z   lfs: false
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.0368051Z   set-safe-directory: true
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.0368259Z   allow-unsafe-pr-checkout: false
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.0368463Z ##[endgroup]
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1092218Z Syncing repository: SE2026-21-1/dao-budget-simulator
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1092877Z ##[group]Getting Git version info
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1093439Z Working directory is '/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1127000Z [command]/usr/bin/git version
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1164996Z git version 2.56.1
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1182307Z ##[endgroup]
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1190668Z Temporarily overriding HOME='/home/runner/work/_temp/a6145a77-c76a-4fda-a13b-2b670da1a91a' before making global git config changes
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1191362Z Adding repository directory to the temporary git global config as a safe directory
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1195963Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1225479Z ##[group]Determining repository object format
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1226955Z ##[endgroup]
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1227401Z ##[group]Initializing the repository
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1231168Z [command]/usr/bin/git init /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1713113Z hint: Using 'master' as the name for the initial branch. This default branch name
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1714111Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1717202Z hint: to use in all of your new repositories, which will suppress this warning,
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1718020Z hint: call:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1718406Z hint:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1718801Z hint: 	git config --global init.defaultBranch <name>
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1719190Z hint:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1719648Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1720371Z hint: 'development'. The just-created branch can be renamed via this command:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1720839Z hint:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1721110Z hint: 	git branch -m <name>
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1721467Z hint:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1722251Z hint: Disable this message with "git config set advice.defaultBranchName false"
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1723324Z Initialized empty Git repository in /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1724836Z [command]/usr/bin/git remote add origin https://github.com/SE2026-21-1/dao-budget-simulator
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1788838Z ##[endgroup]
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1789501Z ##[group]Disabling automatic garbage collection
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1790233Z [command]/usr/bin/git config --local gc.auto 0
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1836279Z ##[endgroup]
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1836922Z ##[group]Setting up auth
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1837871Z Removing SSH command configuration
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1838736Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.1865685Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.2102222Z Removing HTTP extra header
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.2108291Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.2161347Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.2382048Z Removing includeIf entries pointing to credentials config files
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.2386720Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.2429699Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.2651753Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-e88be8a7-ea49-4998-ba6d-abbf0813ff54.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.2694867Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git.path /home/runner/work/_temp/git-credentials-e88be8a7-ea49-4998-ba6d-abbf0813ff54.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.2732672Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-e88be8a7-ea49-4998-ba6d-abbf0813ff54.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.2771443Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/deployment-source/.git.path /github/runner_temp/git-credentials-e88be8a7-ea49-4998-ba6d-abbf0813ff54.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.2810995Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/deployment-source/.git/worktrees/*.path /github/runner_temp/git-credentials-e88be8a7-ea49-4998-ba6d-abbf0813ff54.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.2847352Z ##[endgroup]
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.2848038Z ##[group]Fetching the repository
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:42.2854565Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.3485461Z From https://github.com/SE2026-21-1/dao-budget-simulator
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.3486100Z  * branch            e17ef61a8a51518005c38b0808cdc06fe7a68bbf -> FETCH_HEAD
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.3493893Z [command]/usr/bin/git rev-parse --verify --quiet e17ef61a8a51518005c38b0808cdc06fe7a68bbf^{object}
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.3527436Z e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.3531324Z ##[endgroup]
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.3531804Z ##[group]Determining the checkout info
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.3532405Z ##[endgroup]
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.3535828Z [command]/usr/bin/git sparse-checkout disable
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.3582531Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.3619558Z ##[group]Checking out the ref
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.3623056Z [command]/usr/bin/git checkout --progress --force e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5427119Z Note: switching to 'e17ef61a8a51518005c38b0808cdc06fe7a68bbf'.
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5427649Z 
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5428011Z You are in 'detached HEAD' state. You can look around, make experimental
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5428711Z changes and commit them, and you can discard any commits you make in this
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5429409Z state without impacting any branches by switching back to a branch.
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5429758Z 
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5430091Z If you want to create a new branch to retain commits you create, you may
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5430745Z do so (now or later) by using -c with the switch command. Example:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5431064Z 
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5431355Z   git switch -c <new-branch-name>
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5431580Z 
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5431731Z Or undo this operation with:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5431936Z 
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5432051Z   git switch -
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5432220Z 
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5432582Z Turn off this advice by setting config variable advice.detachedHead to false
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5433196Z 
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5433611Z HEAD is now at e17ef61 Merge pull request #63 from SE2026-21-1/tv4/integration-20261127-r2
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5455635Z ##[endgroup]
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5456097Z ##[group]Setting up auth for fetching submodules
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5462153Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-e88be8a7-ea49-4998-ba6d-abbf0813ff54.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5537712Z [command]/usr/bin/git config --global include.path /home/runner/work/_temp/git-credentials-e88be8a7-ea49-4998-ba6d-abbf0813ff54.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5575373Z [command]/usr/bin/git config --global --unset-all url.https://github.com/.insteadOf
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5611701Z [command]/usr/bin/git config --global --add url.https://github.com/.insteadOf git@github.com:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5650144Z [command]/usr/bin/git config --global --add url.https://github.com/.insteadOf org-337942653@github.com:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5685965Z ##[endgroup]
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5686441Z ##[group]Fetching submodules
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5689403Z [command]/usr/bin/git submodule sync --recursive
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.5899075Z [command]/usr/bin/git -c protocol.version=2 submodule update --init --force --depth=1 --recursive
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.6107706Z Submodule 'lib/forge-std' (https://github.com/foundry-rs/forge-std) registered for path 'lib/forge-std'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.6113594Z Submodule 'lib/openzeppelin-contracts' (https://github.com/OpenZeppelin/openzeppelin-contracts) registered for path 'lib/openzeppelin-contracts'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.6138466Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/lib/forge-std'...
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:43.8558027Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/lib/openzeppelin-contracts'...
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:44.7902306Z From https://github.com/foundry-rs/forge-std
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:44.7902984Z  * branch            f3dae6e6ee381f25eb6a246f7da9b85c91a68219 -> FETCH_HEAD
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:44.8058509Z Submodule path 'lib/forge-std': checked out 'f3dae6e6ee381f25eb6a246f7da9b85c91a68219'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:45.5499561Z From https://github.com/OpenZeppelin/openzeppelin-contracts
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:45.5500673Z  * branch            c64a1edb67b6e3f4a15cca8909c9482ad33a02b0 -> FETCH_HEAD
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:45.6141810Z Submodule path 'lib/openzeppelin-contracts': checked out 'c64a1edb67b6e3f4a15cca8909c9482ad33a02b0'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:45.6336111Z Submodule 'lib/erc4626-tests' (https://github.com/a16z/erc4626-tests.git) registered for path 'lib/openzeppelin-contracts/lib/erc4626-tests'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:45.6355287Z Submodule 'lib/forge-std' (https://github.com/foundry-rs/forge-std) registered for path 'lib/openzeppelin-contracts/lib/forge-std'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:45.6457219Z Submodule 'lib/halmos-cheatcodes' (https://github.com/a16z/halmos-cheatcodes) registered for path 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:45.6485375Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/lib/openzeppelin-contracts/lib/erc4626-tests'...
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:45.8709089Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/lib/openzeppelin-contracts/lib/forge-std'...
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:46.1179635Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/lib/openzeppelin-contracts/lib/halmos-cheatcodes'...
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:46.8448129Z From https://github.com/a16z/erc4626-tests
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:46.8448670Z  * branch            232ff9ba8194e406967f52ecc5cb52ed764209e9 -> FETCH_HEAD
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:46.8499043Z Submodule path 'lib/openzeppelin-contracts/lib/erc4626-tests': checked out '232ff9ba8194e406967f52ecc5cb52ed764209e9'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:47.3368085Z From https://github.com/foundry-rs/forge-std
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:47.3368900Z  * branch            3b20d60d14b343ee4f908cb8079495c07f5e8981 -> FETCH_HEAD
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:47.3460935Z Submodule path 'lib/openzeppelin-contracts/lib/forge-std': checked out '3b20d60d14b343ee4f908cb8079495c07f5e8981'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:47.9734962Z From https://github.com/a16z/halmos-cheatcodes
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:47.9735471Z  * branch            7328abe100445fc53885c21d0e713b95293cf14c -> FETCH_HEAD
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:47.9772566Z Submodule path 'lib/openzeppelin-contracts/lib/halmos-cheatcodes': checked out '7328abe100445fc53885c21d0e713b95293cf14c'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:47.9804367Z [command]/usr/bin/git submodule foreach --recursive git config --local gc.auto 0
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.0015499Z Entering 'lib/forge-std'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.0142134Z Entering 'lib/openzeppelin-contracts'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.0177095Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.0212970Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.0249227Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.0293989Z ##[endgroup]
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.0338177Z [command]/usr/bin/git log -1 --format=%H
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.0372571Z e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.0382760Z ##[group]Removing auth
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.0383070Z Removing SSH command configuration
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.0388361Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.0421568Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.0625153Z Entering 'lib/forge-std'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.0666452Z Entering 'lib/openzeppelin-contracts'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.0703231Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.0742028Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.0782848Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.0836477Z Removing HTTP extra header
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.0836993Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.0876935Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1077029Z Entering 'lib/forge-std'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1115388Z Entering 'lib/openzeppelin-contracts'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1153489Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1192495Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1231041Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1277184Z Removing includeIf entries pointing to credentials config files
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1280422Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1312589Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git.path
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1313481Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/worktrees/*.path
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1314038Z includeif.gitdir:/github/workspace/deployment-source/.git.path
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1314502Z includeif.gitdir:/github/workspace/deployment-source/.git/worktrees/*.path
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1322970Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git.path
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1353000Z /home/runner/work/_temp/git-credentials-e88be8a7-ea49-4998-ba6d-abbf0813ff54.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1367654Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-e88be8a7\-ea49\-4998\-ba6d\-abbf0813ff54\.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1409022Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/worktrees/*.path
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1444818Z /home/runner/work/_temp/git-credentials-e88be8a7-ea49-4998-ba6d-abbf0813ff54.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1451884Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-e88be8a7\-ea49\-4998\-ba6d\-abbf0813ff54\.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1490191Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/deployment-source/.git.path
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1520159Z /github/runner_temp/git-credentials-e88be8a7-ea49-4998-ba6d-abbf0813ff54.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1525986Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/deployment-source/.git.path \/github\/runner_temp\/git\-credentials\-e88be8a7\-ea49\-4998\-ba6d\-abbf0813ff54\.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1563758Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/deployment-source/.git/worktrees/*.path
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1594560Z /github/runner_temp/git-credentials-e88be8a7-ea49-4998-ba6d-abbf0813ff54.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1601093Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/deployment-source/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-e88be8a7\-ea49\-4998\-ba6d\-abbf0813ff54\.config
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1639521Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1837848Z Entering 'lib/forge-std'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1856033Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/forge-std/config	remote.origin.url
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1872517Z Entering 'lib/openzeppelin-contracts'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1889490Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/config	remote.origin.url
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1905596Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1923323Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config	remote.origin.url
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1940217Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1957725Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config	remote.origin.url
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1974446Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.1991669Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config	remote.origin.url
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.2020785Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.2056961Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/config --name-only --get-regexp ^includeIf\.gitdir:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.2091925Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config --name-only --get-regexp ^includeIf\.gitdir:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.2126216Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.2160688Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config --name-only --get-regexp ^includeIf\.gitdir:
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.2191661Z Removing credentials config '/home/runner/work/_temp/git-credentials-e88be8a7-ea49-4998-ba6d-abbf0813ff54.config'
+continuation	Run actions/checkout@v7.0.1	2026-12-13T08:57:48.2200243Z ##[endgroup]
+continuation	Run ./.github/actions/install-foundry	﻿2026-12-13T08:57:48.2410404Z Prepare all required actions
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:48.2410881Z Getting action download info
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:48.4186025Z Download action repository 'foundry-rs/foundry-toolchain@v1' (SHA:dba66c27052e63476d886f22216e119ba7e615bf)
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:48.6499220Z ##[group]Run ./.github/actions/install-foundry
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:48.6499503Z with:
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:48.6499679Z   force-fallback: false
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:48.6499862Z ##[endgroup]
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:48.6565125Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=__self.first]
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:48.6619667Z ##[group]Run foundry-rs/foundry-toolchain@v1
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:48.6619921Z with:
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:48.6620093Z   version: v1.8.5
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:48.6620271Z   cache: false
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:48.6620441Z   network: ethereum
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:48.6620702Z   cache-key: continuation-362fc98d8c88219941bcb55f877107e73d6baf4b
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:48.6621007Z   cache-restore-keys: continuation-
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:48.6621223Z ##[endgroup]
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:48.7681762Z Installing Foundry (version: v1.8.5)
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:48.7684556Z Downloading foundryup installer from foundry-rs/foundryup@a27902ef04dcb43061fabf343365cb5afc95fc48...
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:48.8173670Z Running foundryup installer...
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:49.8114097Z Running: foundryup --install 1.8.5
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2495841Z Added /home/runner/.foundry/bin to PATH
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2496396Z Cache not requested, not restoring cache
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2496791Z Running: forge --version
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2568233Z forge Version: 1.8.5
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2568757Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2569412Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2569851Z Build Profile: dist
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2574653Z Running: cast --version
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2668310Z cast Version: 1.8.5
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2668778Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2669361Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2669816Z Build Profile: dist
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2677268Z Running: anvil --version
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2719695Z anvil Version: 1.8.5
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2720131Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2720643Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2720922Z Build Profile: dist
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2723312Z Running: chisel --version
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2763906Z chisel Version: 1.8.5
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2764299Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2764675Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2765203Z Build Profile: dist
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2864052Z ##[end-action id=__self.first;outcome=success;conclusion=success;duration_ms=3629]
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2868770Z ##[start-action display=Run sleep 20;id=__self.__run]
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2876414Z ##[end-action id=__self.__run;outcome=skipped;conclusion=skipped;duration_ms=0]
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2878254Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=__self.second]
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2881403Z ##[end-action id=__self.second;outcome=skipped;conclusion=skipped;duration_ms=0]
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2882719Z ##[start-action display=Run sleep 60;id=__self.__run_2]
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2885467Z ##[end-action id=__self.__run_2;outcome=skipped;conclusion=skipped;duration_ms=0]
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2886789Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=__self.third]
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2890072Z ##[end-action id=__self.third;outcome=skipped;conclusion=skipped;duration_ms=0]
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2891834Z ##[start-action display=Verify and extract pinned official image;id=__self.fallback]
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2895961Z ##[end-action id=__self.fallback;outcome=skipped;conclusion=skipped;duration_ms=0]
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2897265Z ##[start-action display=Verify installed versions;id=__self.__run_3]
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2914570Z ##[group]Run bash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2915510Z [36;1mbash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"[0m
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2955210Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.2955499Z ##[endgroup]
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.3076196Z forge Version: 1.8.5
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.3076682Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.3077261Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.3077826Z Build Profile: dist
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.3160688Z cast Version: 1.8.5
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.3161109Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.3161566Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.3161846Z Build Profile: dist
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.3185605Z anvil Version: 1.8.5
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.3185999Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.3186528Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.3186806Z Build Profile: dist
+continuation	Run ./.github/actions/install-foundry	2026-12-13T08:57:52.3194222Z ##[end-action id=__self.__run_3;outcome=success;conclusion=success;duration_ms=29]
+continuation	Build pinned source only	﻿2026-12-13T08:57:52.3242578Z ##[group]Run ln -s "$GITHUB_WORKSPACE/node_modules" deployment-source/node_modules
+continuation	Build pinned source only	2026-12-13T08:57:52.3243044Z [36;1mln -s "$GITHUB_WORKSPACE/node_modules" deployment-source/node_modules[0m
+continuation	Build pinned source only	2026-12-13T08:57:52.3243394Z [36;1mforge build --root deployment-source[0m
+continuation	Build pinned source only	2026-12-13T08:57:52.3279361Z shell: /usr/bin/bash -e {0}
+continuation	Build pinned source only	2026-12-13T08:57:52.3279588Z ##[endgroup]
+continuation	Build pinned source only	2026-12-13T08:57:52.7590278Z Compiling 84 files with Solc 0.8.37
+continuation	Build pinned source only	2026-12-13T08:57:57.1831104Z Solc 0.8.37 finished in 4.42s
+continuation	Build pinned source only	2026-12-13T08:57:57.2042061Z Compiler run successful with warnings:
+continuation	Build pinned source only	2026-12-13T08:57:57.2043063Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+continuation	Build pinned source only	2026-12-13T08:57:57.2043980Z   --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:92:29:
+continuation	Build pinned source only	2026-12-13T08:57:57.2044525Z    |
+continuation	Build pinned source only	2026-12-13T08:57:57.2045166Z 92 |         (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, signature);
+continuation	Build pinned source only	2026-12-13T08:57:57.2045838Z    |                             ^^^^^^^^^^^^^^^^^^
+continuation	Build pinned source only	2026-12-13T08:57:57.2046175Z 
+continuation	Build pinned source only	2026-12-13T08:57:57.2046767Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+continuation	Build pinned source only	2026-12-13T08:57:57.2047817Z    --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:119:29:
+continuation	Build pinned source only	2026-12-13T08:57:57.2048848Z     |
+continuation	Build pinned source only	2026-12-13T08:57:57.2049450Z 119 |         (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, r, vs);
+continuation	Build pinned source only	2026-12-13T08:57:57.2050067Z     |                             ^^^^^^^^^^^^^^^^^^
+continuation	Build pinned source only	2026-12-13T08:57:57.2050318Z 
+continuation	Build pinned source only	2026-12-13T08:57:57.2050889Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+continuation	Build pinned source only	2026-12-13T08:57:57.2051760Z    --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:161:29:
+continuation	Build pinned source only	2026-12-13T08:57:57.2052276Z     |
+continuation	Build pinned source only	2026-12-13T08:57:57.2052879Z 161 |         (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, v, r, s);
+continuation	Build pinned source only	2026-12-13T08:57:57.2053510Z     |                             ^^^^^^^^^^^^^^^^^^
+continuation	Build pinned source only	2026-12-13T08:57:57.2053753Z 
+continuation	Build pinned source only	2026-12-13T08:57:57.2054315Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+continuation	Build pinned source only	2026-12-13T08:57:57.2055172Z    --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:169:26:
+continuation	Build pinned source only	2026-12-13T08:57:57.2055683Z     |
+continuation	Build pinned source only	2026-12-13T08:57:57.2056235Z 169 |     function _throwError(RecoverError error, bytes32 errorArg) private pure {
+continuation	Build pinned source only	2026-12-13T08:57:57.2056797Z     |                          ^^^^^^^^^^^^^^^^^^
+continuation	Build pinned source only	2026-12-13T08:57:57.2057037Z 
+continuation	Build pinned source only	2026-12-13T08:57:57.2057695Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+continuation	Build pinned source only	2026-12-13T08:57:57.2058622Z    --> lib/openzeppelin-contracts/contracts/utils/structs/DoubleEndedQueue.sol:122:5:
+continuation	Build pinned source only	2026-12-13T08:57:57.2059193Z     |
+continuation	Build pinned source only	2026-12-13T08:57:57.2059846Z 122 |     function at(Bytes32Deque storage deque, uint256 index) internal view returns (bytes32 value) {
+continuation	Build pinned source only	2026-12-13T08:57:57.2060649Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+continuation	Build pinned source only	2026-12-13T08:57:57.2061015Z 
+continuation	Build pinned source only	2026-12-13T08:57:57.2061558Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+continuation	Build pinned source only	2026-12-13T08:57:57.2062414Z    --> lib/openzeppelin-contracts/contracts/utils/structs/Checkpoints.sol:126:5:
+continuation	Build pinned source only	2026-12-13T08:57:57.2062912Z     |
+continuation	Build pinned source only	2026-12-13T08:57:57.2063539Z 126 |     function at(Trace224 storage self, uint32 pos) internal view returns (Checkpoint224 memory) {
+continuation	Build pinned source only	2026-12-13T08:57:57.2064354Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+continuation	Build pinned source only	2026-12-13T08:57:57.2064742Z 
+continuation	Build pinned source only	2026-12-13T08:57:57.2065304Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+continuation	Build pinned source only	2026-12-13T08:57:57.2066181Z    --> lib/openzeppelin-contracts/contracts/utils/structs/Checkpoints.sol:329:5:
+continuation	Build pinned source only	2026-12-13T08:57:57.2066674Z     |
+continuation	Build pinned source only	2026-12-13T08:57:57.2067608Z 329 |     function at(Trace208 storage self, uint32 pos) internal view returns (Checkpoint208 memory) {
+continuation	Build pinned source only	2026-12-13T08:57:57.2068345Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+continuation	Build pinned source only	2026-12-13T08:57:57.2068704Z 
+continuation	Build pinned source only	2026-12-13T08:57:57.2069231Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+continuation	Build pinned source only	2026-12-13T08:57:57.2070049Z    --> lib/openzeppelin-contracts/contracts/utils/structs/Checkpoints.sol:532:5:
+continuation	Build pinned source only	2026-12-13T08:57:57.2070556Z     |
+continuation	Build pinned source only	2026-12-13T08:57:57.2071180Z 532 |     function at(Trace160 storage self, uint32 pos) internal view returns (Checkpoint160 memory) {
+continuation	Build pinned source only	2026-12-13T08:57:57.2071958Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+continuation	Build pinned source only	2026-12-13T08:57:57.2072316Z 
+continuation	Build pinned source only	2026-12-13T08:57:57.2539622Z warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+continuation	Build pinned source only	2026-12-13T08:57:57.2568644Z    ╭▸ deployment-source/contracts/BudgetGovernor.sol:57:20
+continuation	Build pinned source only	2026-12-13T08:57:57.2598006Z    │
+continuation	Build pinned source only	2026-12-13T08:57:57.2628159Z 57 │                 || IERC6372(gov).clock() != block.timestamp
+continuation	Build pinned source only	2026-12-13T08:57:57.2629012Z    │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+continuation	Build pinned source only	2026-12-13T08:57:57.2658064Z    │
+continuation	Build pinned source only	2026-12-13T08:57:57.2688317Z    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+continuation	Build pinned source only	2026-12-13T08:57:57.2689152Z 
+continuation	Build pinned source only	2026-12-13T08:57:57.2689455Z warning[unsafe-typecast]: typecast can truncate values
+continuation	Build pinned source only	2026-12-13T08:57:57.2690096Z    ╭▸ deployment-source/contracts/BudgetGovernor.sol:76:38
+continuation	Build pinned source only	2026-12-13T08:57:57.2690544Z    │
+continuation	Build pinned source only	2026-12-13T08:57:57.2691392Z 76 │         if (payload.length != 100 || bytes4(payload) != ITreasury.disburse.selector) revert InvalidCalldata();
+continuation	Build pinned source only	2026-12-13T08:57:57.2692173Z    │                                      ━━━━━━━━━━━━━━━
+continuation	Build pinned source only	2026-12-13T08:57:57.2692558Z    │
+continuation	Build pinned source only	2026-12-13T08:57:57.2693070Z    ├ note: consider disabling this lint if you're certain the cast is safe
+continuation	Build pinned source only	2026-12-13T08:57:57.2693574Z    │       
+continuation	Build pinned source only	2026-12-13T08:57:57.2694052Z    │       // casting to 'bytes4' is safe because [explain why]
+continuation	Build pinned source only	2026-12-13T08:57:57.2694654Z    │       // forge-lint: disable-next-line(unsafe-typecast)
+continuation	Build pinned source only	2026-12-13T08:57:57.2695074Z    │       
+continuation	Build pinned source only	2026-12-13T08:57:57.2695325Z    │       
+continuation	Build pinned source only	2026-12-13T08:57:57.2695817Z    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+continuation	Build pinned source only	2026-12-13T08:57:57.2696154Z 
+continuation	Build pinned source only	2026-12-13T08:57:57.4012034Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+continuation	Build pinned source only	2026-12-13T08:57:57.4013349Z     ╭▸ deployment-source/tests/invariant/GovernanceInvariant.t.sol:165:13
+continuation	Build pinned source only	2026-12-13T08:57:57.4013877Z     │
+continuation	Build pinned source only	2026-12-13T08:57:57.4014572Z 165 │         if (block.timestamp <= p.snapshot) return IGovernor.ProposalState.Pending;
+continuation	Build pinned source only	2026-12-13T08:57:57.4015198Z     │             ━━━━━━━━━━━━━━━
+continuation	Build pinned source only	2026-12-13T08:57:57.4015522Z     ‡
+continuation	Build pinned source only	2026-12-13T08:57:57.4016028Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+continuation	Build pinned source only	2026-12-13T08:57:57.4016789Z     │                                          ────────────────── `vm.warp` changes this environment here
+continuation	Build pinned source only	2026-12-13T08:57:57.4017308Z     │
+continuation	Build pinned source only	2026-12-13T08:57:57.4017911Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+continuation	Build pinned source only	2026-12-13T08:57:57.4018668Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+continuation	Build pinned source only	2026-12-13T08:57:57.4019092Z 
+continuation	Build pinned source only	2026-12-13T08:57:57.4019598Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+continuation	Build pinned source only	2026-12-13T08:57:57.4020479Z     ╭▸ deployment-source/tests/invariant/GovernanceInvariant.t.sol:166:13
+continuation	Build pinned source only	2026-12-13T08:57:57.4020966Z     │
+continuation	Build pinned source only	2026-12-13T08:57:57.4021595Z 166 │         if (block.timestamp <= p.deadline) return IGovernor.ProposalState.Active;
+continuation	Build pinned source only	2026-12-13T08:57:57.4022202Z     │             ━━━━━━━━━━━━━━━
+continuation	Build pinned source only	2026-12-13T08:57:57.4022518Z     ‡
+continuation	Build pinned source only	2026-12-13T08:57:57.4023006Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+continuation	Build pinned source only	2026-12-13T08:57:57.4023747Z     │                                          ────────────────── `vm.warp` changes this environment here
+continuation	Build pinned source only	2026-12-13T08:57:57.4024722Z     │
+continuation	Build pinned source only	2026-12-13T08:57:57.4025148Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+continuation	Build pinned source only	2026-12-13T08:57:57.4025884Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+continuation	Build pinned source only	2026-12-13T08:57:57.4026288Z 
+continuation	Build pinned source only	2026-12-13T08:57:57.4026791Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+continuation	Build pinned source only	2026-12-13T08:57:57.4027818Z     ╭▸ deployment-source/tests/invariant/GovernanceInvariant.t.sol:209:18
+continuation	Build pinned source only	2026-12-13T08:57:57.4028306Z     │
+continuation	Build pinned source only	2026-12-13T08:57:57.4028802Z 209 │         _advance(block.timestamp + bound(secondsSeed, 0, 600));
+continuation	Build pinned source only	2026-12-13T08:57:57.4029320Z     │                  ━━━━━━━━━━━━━━━
+continuation	Build pinned source only	2026-12-13T08:57:57.4029651Z     ‡
+continuation	Build pinned source only	2026-12-13T08:57:57.4030139Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+continuation	Build pinned source only	2026-12-13T08:57:57.4030862Z     │                                          ────────────────── `vm.warp` changes this environment here
+continuation	Build pinned source only	2026-12-13T08:57:57.4031338Z     │
+continuation	Build pinned source only	2026-12-13T08:57:57.4031765Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+continuation	Build pinned source only	2026-12-13T08:57:57.4032511Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+continuation	Build pinned source only	2026-12-13T08:57:57.4032926Z 
+continuation	Build pinned source only	2026-12-13T08:57:57.4033419Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+continuation	Build pinned source only	2026-12-13T08:57:57.4034501Z     ╭▸ deployment-source/tests/invariant/GovernanceInvariant.t.sol:393:25
+continuation	Build pinned source only	2026-12-13T08:57:57.4035000Z     │
+continuation	Build pinned source only	2026-12-13T08:57:57.4035497Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+continuation	Build pinned source only	2026-12-13T08:57:57.4036252Z     │                         ━━━━━━━━━━━━━━━  ────────────────── `vm.warp` changes this environment here
+continuation	Build pinned source only	2026-12-13T08:57:57.4036735Z     │
+continuation	Build pinned source only	2026-12-13T08:57:57.4037161Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+continuation	Build pinned source only	2026-12-13T08:57:57.4038080Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+continuation	Build pinned source only	2026-12-13T08:57:57.4038509Z 
+continuation	Build pinned source only	2026-12-13T08:57:57.4210248Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+continuation	Build pinned source only	2026-12-13T08:57:57.4211338Z     ╭▸ deployment-source/tests/integration/TimelockGovernance.t.sol:101:17
+continuation	Build pinned source only	2026-12-13T08:57:57.4211865Z     │
+continuation	Build pinned source only	2026-12-13T08:57:57.4212265Z 101 │         vm.warp(block.timestamp + 1);
+continuation	Build pinned source only	2026-12-13T08:57:57.4212894Z     │         ────────━━━━━━━━━━━━━━━───── `vm.warp` changes this environment here
+continuation	Build pinned source only	2026-12-13T08:57:57.4213356Z     │
+continuation	Build pinned source only	2026-12-13T08:57:57.4213793Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+continuation	Build pinned source only	2026-12-13T08:57:57.4214547Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+continuation	Build pinned source only	2026-12-13T08:57:57.4214966Z 
+continuation	Syntax, retained ledger and continuation fixtures	﻿2026-12-13T08:57:57.4720405Z ##[group]Run node --check scripts/sc10_case_execution.mjs
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:57:57.4721031Z [36;1mnode --check scripts/sc10_case_execution.mjs[0m
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:57:57.4721499Z [36;1mnode --check scripts/sc10_case_journal.mjs[0m
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:57:57.4721921Z [36;1mnode --check scripts/sc10_case_cli.mjs[0m
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:57:57.4722405Z [36;1mnode --check scripts/sc10_bootstrap_continuation_cli.mjs[0m
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:57:57.4723338Z [36;1mnode --test tests/sc10-bootstrap-continuation.test.mjs tests/sc10-bootstrap-continuation-ledger.test.mjs tests/sc10-case-execution.test.mjs[0m
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:57:57.4769091Z shell: /usr/bin/bash -e {0}
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:57:57.4769314Z env:
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:57:57.4769672Z   SC10_SOURCE_ROOT: /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:57:57.4770057Z ##[endgroup]
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:57:57.7777269Z ✔ fixed production root cannot be redirected; malformed bindings fail before filesystem access (21.2131ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:57:57.9314994Z ✔ helper identity accepts exact Git40 or SHA25664 and rejects all intermediate lengths (153.177743ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:57:58.0879810Z ✔ first claim retains original case and actor BOOTSTRAP fences and full immutable fields (156.850084ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:57:58.1325309Z ✔ old whole-stage reservation cannot be adopted even with matching identity (45.818568ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:57:59.2774997Z ✔ concurrent same-actor claims have one durable winner, independent of authority/case/profile/output (1144.894267ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:57:59.4826865Z ✔ case fence also excludes concurrent campaigns with different actors (205.106824ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:00.1677897Z ✔ new ordinal requires exact actual history and full immutable identity; output cannot reset it (684.988843ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:00.9753592Z ✔ clean partial predecessor retains every record and reauthorizes only same next boundary (807.248175ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:02.1884655Z ✔ unknown or unsigned retained tails cannot be dropped to advance a campaign (1212.85523ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:02.2380921Z ✔ options, claim, attempt and journal values snapshot before any async boundary (49.542235ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:02.3286205Z ✔ attempt flags are monotonic, journal bindings exact, sealing forbids all subsequent updates (90.756173ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:02.4634291Z ✔ no journal is fabricated for hard crashes or failed finish; partial roots stay HOLD (134.717113ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:02.4804573Z ✔ input links, noncanonical paths, parent aliases and unsafe modes fail before writes (17.118188ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:02.4902023Z ✔ parent and input inode drift are rejected after initial observation (9.910548ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:03.2750844Z ✔ sealed inode replacement, hardlinks, symlinks, content corruption and permissions are never adopted (784.338588ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:03.4668616Z ✔ active lease refuses predecessor mutations and externally changed journal bytes before seal (191.972373ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:03.5740452Z ✔ descriptor-only and corrupt unpopulated campaign roots remain HOLD (106.758617ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:03.7419485Z ✔ all scheduled boundaries retain immutable history and completion cannot claim another segment (166.879024ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9357366Z ✔ four fresh grants retain global operations, original budget and complete no-quote reconciliation (1740.857872ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9359042Z ✔ expiry cleanly between operations needs a new exact grant to the same boundary (435.542775ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9360497Z ✔ expiry before/after durable intent, signature, and send gate never retries or hides ambiguity (1428.45627ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9361989Z ✔ accepted/lost response resolves only through actual K2; UNKNOWN, pending and included remain holds (1340.237334ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9363292Z ✔ malformed fresh bindings fail before claims and cannot reset budgets or accept an old proof (2564.147272ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9364739Z ✔ retained receipt drift, reorg, cap excess, sender balance and nonce drift fail closed without signing (2065.111468ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9366126Z ✔ attempt or journal persistence failure cannot load signer; post-claim proof drift seals real failure (555.108057ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9367776Z ✔ approval bytes and store history are owned before asynchronous mutations (279.929184ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9369005Z ✔ execution audit cache invalidates on pending changes and never caches public reconciliation (595.017898ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9370076Z ✔ source audit changing pending state fails before signer capability (177.769017ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9371122Z ✔ retained store bytes, claims and seals are independently snapshotted before RPC (315.859966ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9372112Z ✔ pure signature reuse never accepts changed r/s/v or unsigned identity after the first proof (1505.836794ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9372822Z ✔ F85 completed funding after expiry needs fresh segment authority and full prerequisite proof (345.544957ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9373563Z ✔ F85 expired funding status cannot bypass partial, unknown, K2, identity or canonical receipt proof (1487.528414ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9385257Z ✔ bootstrap second-pass receipt proofs retain the whole-prefix barrier and ordered output under reverse completion (337.614754ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9691520Z ✔ profile-driven nonzero nonces, variable values/gas and full funding K2; readonly complete never quotes (376.668087ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9692838Z ▶ F85-TV2-01 post-loading persistence rechecks expiry and public state before private load
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9693554Z   ✔ exact-expiry (41.463472ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9693970Z   ✔ after-expiry (31.429937ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9694315Z   ✔ anchor (29.08591ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9694633Z   ✔ actor (34.244079ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9695009Z   ✔ async-gate-expiry (27.167311ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9695919Z ✔ F85-TV2-01 post-loading persistence rechecks expiry and public state before private load (164.214637ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9697019Z ▶ F85-TV2-02 final authorized funding receipt crosses expiry and persists factual completion
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9697861Z   ✔ 300000 (667.677934ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9698223Z   ✔ 300001 (655.352089ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9698978Z ✔ F85-TV2-02 final authorized funding receipt crosses expiry and persists factual completion (1323.710189ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9699925Z ▶ F85 funding completion status never replaces full bootstrap prerequisite proof
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9700494Z   ✔ partial (211.799066ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9700826Z   ✔ pending (222.444927ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9701123Z   ✔ unknown (204.364956ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9701521Z   ✔ missing-identity (179.333153ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9701958Z   ✔ wrong-identity (165.674571ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9702333Z   ✔ K2 (151.801833ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9702661Z   ✔ reorg (162.75269ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9703545Z   ✔ changed-receipt (174.395811ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9704379Z ✔ F85 funding completion status never replaces full bootstrap prerequisite proof (1473.712701ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9705463Z ✔ F85 whole BOOTSTRAP retains terminal expiry guard after its final K2 receipt (699.412036ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9706559Z ✔ strict raw approvals and duplicate keys fail before attempt, RPC or signer (36.492274ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9707852Z ✔ attempt population failure and journal reservation failure never load signer (21.690241ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9709043Z ✔ expiry after journal, signature and signed persistence freezes fail-stop state with no send (63.936095ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9710186Z ✔ post-sign drift, fee and gas budgets fail before submission without replacements (103.730593ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9711175Z ✔ raw signed identity substitution is rejected and never persisted (24.411596ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9712351Z ✔ unknown and accepted/lost submission are never retried; canonical partial prefix is reviewable only (93.038659ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9713644Z ✔ unsigned intents block suffix proposals even with unchanged nonce and a confirmed prefix (87.011554ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9714816Z ✔ clean confirmed-prefix suffix proposals bind original approvals and cannot spend (66.604983ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9716032Z ✔ reorg, wrong signature, nonce drift, receipt budget excess and journal gaps block readonly reconciliation (1085.812196ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9717851Z ✔ noncanonical RPC quantity, expired authority, and missing bootstrap prerequisite fail closed (43.381289ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9719183Z ✔ durable case/stage lock survives alternate output/profile and retains populated failure metadata (38.837825ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9720321Z ✔ path aliases/symlinks/overwrites reject before ledger creation; production root cannot be overridden (12.291045ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9721474Z ✔ attempt-only inspection is proof-bound, cannot reset guard, and rejects any private capability flag (83.973687ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9722566Z ✔ pending and included-not-K2 identities are readonly holds, never suffix authority (128.862959ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9723720Z ✔ 17 bootstrap actions require separate authority, funding proof and prefix callbacks; no funding authority crossover (527.4838ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9724808Z ✔ post-sign failure retains signed hash and monotonic actual send flag remains false (31.057857ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9725757Z ✔ unsigned-persistence nonce drift and attempt-write expiry never invoke signer (36.923389ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9726674Z ✔ durable journal inode replacement cannot be overwritten by a later persistence (32.878052ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9727872Z ✔ caller buffer mutations after reservation cannot alter owned profile, map or authority (127.361468ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9729287Z ✔ signature computed then callback throws is a signing-unknown hold, including stale durable intent and failed failure-persistence (79.430946ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9730560Z ✔ cached bootstrap state cannot hide a new head or pending-state change after signing (372.512237ms)
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9731180Z ℹ tests 74
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9731446Z ℹ suites 0
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9731740Z ℹ pass 74
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9731986Z ℹ fail 0
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9732256Z ℹ cancelled 0
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9732519Z ℹ skipped 0
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9732939Z ℹ todo 0
+continuation	Syntax, retained ledger and continuation fixtures	2026-12-13T08:58:12.9733283Z ℹ duration_ms 15384.557355
+continuation	Operational segmented bootstrap with synthetic actors only	﻿2026-12-13T08:58:12.9770159Z ##[group]Run export SC10_CASE_ANVIL="$(command -v anvil)"
+continuation	Operational segmented bootstrap with synthetic actors only	2026-12-13T08:58:12.9770522Z [36;1mexport SC10_CASE_ANVIL="$(command -v anvil)"[0m
+continuation	Operational segmented bootstrap with synthetic actors only	2026-12-13T08:58:12.9770861Z [36;1mnode --test tests/sc10-bootstrap-continuation-fork.test.mjs[0m
+continuation	Operational segmented bootstrap with synthetic actors only	2026-12-13T08:58:12.9808855Z shell: /usr/bin/bash -e {0}
+continuation	Operational segmented bootstrap with synthetic actors only	2026-12-13T08:58:12.9809064Z env:
+continuation	Operational segmented bootstrap with synthetic actors only	2026-12-13T08:58:12.9809248Z   SC10_CASE_FORK_ALLOW_RPC_READ_ONLY: 1
+continuation	Operational segmented bootstrap with synthetic actors only	2026-12-13T08:58:12.9809651Z   SC10_CASE_SOURCE_ROOT: /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source
+continuation	Operational segmented bootstrap with synthetic actors only	2026-12-13T08:58:12.9810037Z ##[endgroup]
+continuation	Operational segmented bootstrap with synthetic actors only	2026-12-13T08:58:13.1542092Z ✔ synthetic segmented bootstrap requires explicit owned-fork permission (1.609971ms)
+continuation	Operational segmented bootstrap with synthetic actors only	2026-12-13T08:59:05.2431913Z ✔ synthetic retained campaign: segmented completion, clean prefix expiry and real local reorg (52090.483938ms)
+continuation	Operational segmented bootstrap with synthetic actors only	2026-12-13T08:59:05.2432630Z ℹ Owned continuation evidence: /tmp/sc10-case-fork-evidence-DSXTdL
+continuation	Operational segmented bootstrap with synthetic actors only	2026-12-13T08:59:17.3098071Z ✔ synthetic retained campaign: journal/sign/submission faults never authorize a retry (12066.973866ms)
+continuation	Operational segmented bootstrap with synthetic actors only	2026-12-13T08:59:17.3098870Z ℹ Owned continuation fault evidence: /tmp/sc10-case-fork-evidence-hMnaIm
+continuation	Operational segmented bootstrap with synthetic actors only	2026-12-13T08:59:28.7034719Z ✔ F85 expired fully-proved funding is usable only under a fresh exact continuation grant (11393.877959ms)
+continuation	Operational segmented bootstrap with synthetic actors only	2026-12-13T08:59:28.7035438Z ℹ Owned F85 prerequisite evidence: /tmp/sc10-case-fork-evidence-b90Tpz
+continuation	Operational segmented bootstrap with synthetic actors only	2026-12-13T08:59:31.7428866Z ℹ tests 4
+continuation	Operational segmented bootstrap with synthetic actors only	2026-12-13T08:59:31.7429299Z ℹ suites 0
+continuation	Operational segmented bootstrap with synthetic actors only	2026-12-13T08:59:31.7429605Z ℹ pass 4
+continuation	Operational segmented bootstrap with synthetic actors only	2026-12-13T08:59:31.7429928Z ℹ fail 0
+continuation	Operational segmented bootstrap with synthetic actors only	2026-12-13T08:59:31.7430228Z ℹ cancelled 0
+continuation	Operational segmented bootstrap with synthetic actors only	2026-12-13T08:59:31.7430608Z ℹ skipped 0
+continuation	Operational segmented bootstrap with synthetic actors only	2026-12-13T08:59:31.7430949Z ℹ todo 0
+continuation	Operational segmented bootstrap with synthetic actors only	2026-12-13T08:59:31.7431318Z ℹ duration_ms 78729.874891
+continuation	Run actions/upload-artifact@v7.0.2	﻿2026-12-13T08:59:31.7511511Z ##[group]Run actions/upload-artifact@v7.0.2
+continuation	Run actions/upload-artifact@v7.0.2	2026-12-13T08:59:31.7511770Z with:
+continuation	Run actions/upload-artifact@v7.0.2	2026-12-13T08:59:31.7512064Z   name: sc10-bootstrap-continuation-362fc98d8c88219941bcb55f877107e73d6baf4b
+continuation	Run actions/upload-artifact@v7.0.2	2026-12-13T08:59:31.7512405Z   path: /tmp/sc10-case-fork-evidence-*/
+continuation	Run actions/upload-artifact@v7.0.2	2026-12-13T08:59:31.7512629Z   retention-days: 14
+continuation	Run actions/upload-artifact@v7.0.2	2026-12-13T08:59:31.7512817Z   if-no-files-found: warn
+continuation	Run actions/upload-artifact@v7.0.2	2026-12-13T08:59:31.7513013Z   compression-level: 6
+continuation	Run actions/upload-artifact@v7.0.2	2026-12-13T08:59:31.7513196Z   overwrite: false
+continuation	Run actions/upload-artifact@v7.0.2	2026-12-13T08:59:31.7513376Z   include-hidden-files: false
+continuation	Run actions/upload-artifact@v7.0.2	2026-12-13T08:59:31.7513569Z   archive: true
+continuation	Run actions/upload-artifact@v7.0.2	2026-12-13T08:59:31.7513781Z ##[endgroup]
+continuation	Run actions/upload-artifact@v7.0.2	2026-12-13T08:59:31.8968072Z With the provided path, there will be 111 files uploaded
+continuation	Run actions/upload-artifact@v7.0.2	2026-12-13T08:59:31.8973003Z Artifact name is valid!
+continuation	Run actions/upload-artifact@v7.0.2	2026-12-13T08:59:31.8973805Z Root directory input is valid!
+continuation	Run actions/upload-artifact@v7.0.2	2026-12-13T08:59:32.0917037Z Uploading artifact: sc10-bootstrap-continuation-362fc98d8c88219941bcb55f877107e73d6baf4b.zip
+continuation	Run actions/upload-artifact@v7.0.2	2026-12-13T08:59:32.0947659Z Beginning upload of artifact content to blob storage
+continuation	Run actions/upload-artifact@v7.0.2	2026-12-13T08:59:32.3117192Z Uploaded bytes 940027
+continuation	Run actions/upload-artifact@v7.0.2	2026-12-13T08:59:32.3202481Z Finished uploading artifact content to blob storage!
+continuation	Run actions/upload-artifact@v7.0.2	2026-12-13T08:59:32.3203259Z SHA256 digest of uploaded artifact is cb03328f6dd6fa4c4d5d8dbf9dcc22227a7ddfaffe586dec951f07d4bfaf3b7d
+continuation	Run actions/upload-artifact@v7.0.2	2026-12-13T08:59:32.3203751Z Finalizing artifact upload
+continuation	Run actions/upload-artifact@v7.0.2	2026-12-13T08:59:32.6494809Z Artifact sc10-bootstrap-continuation-362fc98d8c88219941bcb55f877107e73d6baf4b successfully finalized. Artifact ID 16665677658
+continuation	Run actions/upload-artifact@v7.0.2	2026-12-13T08:59:32.6495978Z Artifact sc10-bootstrap-continuation-362fc98d8c88219941bcb55f877107e73d6baf4b has been successfully uploaded! Final size is 940027 bytes. Artifact ID is 16665677658
+continuation	Run actions/upload-artifact@v7.0.2	2026-12-13T08:59:32.6497799Z Artifact download URL: https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/49089898607/artifacts/16665677658
+continuation	Post Run ./.github/actions/install-foundry	﻿2026-12-13T08:59:32.6688174Z Post job cleanup.
+continuation	Post Run ./.github/actions/install-foundry	2026-12-13T08:59:32.6691417Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=__b8c844f3-7697-43cf-af8e-c28d6ca893a5.first]
+continuation	Post Run ./.github/actions/install-foundry	2026-12-13T08:59:32.6731800Z Post job cleanup.
+continuation	Post Run ./.github/actions/install-foundry	2026-12-13T08:59:32.7788549Z Cache not requested, not saving cache
+continuation	Post Run ./.github/actions/install-foundry	2026-12-13T08:59:32.7851167Z ##[end-action id=__b8c844f3-7697-43cf-af8e-c28d6ca893a5.first;outcome=success;conclusion=success;duration_ms=115]
+continuation	Post Run actions/checkout@v7.0.1	﻿2026-12-13T08:59:32.7923326Z Post job cleanup.
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.8626986Z [command]/usr/bin/git version
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.8666150Z git version 2.56.1
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.8694682Z Temporarily overriding HOME='/home/runner/work/_temp/15db48e4-b027-4c07-8a44-93a1c7646a7a' before making global git config changes
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.8695870Z Adding repository directory to the temporary git global config as a safe directory
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.8699283Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.8730085Z Removing SSH command configuration
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.8742305Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.8768177Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.8981604Z Entering 'lib/forge-std'
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.9034331Z Entering 'lib/openzeppelin-contracts'
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.9097118Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.9138150Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.9185858Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.9240512Z Removing HTTP extra header
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.9242202Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.9288582Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.9503796Z Entering 'lib/forge-std'
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.9541884Z Entering 'lib/openzeppelin-contracts'
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.9579077Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.9618278Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.9658133Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.9718362Z Removing includeIf entries pointing to credentials config files
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.9719307Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.9756643Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.9975005Z Entering 'lib/forge-std'
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:32.9990923Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/forge-std/config	remote.origin.url
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.0007101Z Entering 'lib/openzeppelin-contracts'
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.0024906Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/config	remote.origin.url
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.0040833Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.0059049Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config	remote.origin.url
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.0074903Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.0092575Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config	remote.origin.url
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.0108793Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.0126196Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config	remote.origin.url
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.0166710Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.0203426Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/config --name-only --get-regexp ^includeIf\.gitdir:
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.0238799Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config --name-only --get-regexp ^includeIf\.gitdir:
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.0274344Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.0308935Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config --name-only --get-regexp ^includeIf\.gitdir:
+continuation	Post Run actions/setup-node@v7.1.0	﻿2026-12-13T08:59:33.0464789Z Post job cleanup.
+continuation	Post Run actions/setup-node@v7.1.0	2026-12-13T08:59:33.1381379Z Cache hit occurred on the primary key node-cache-Linux-x64-npm-d7cbb43fe4583678a93236466be0d6a9f831d9a56d85cc2b7cf6ae053f7029eb, not saving cache.
+continuation	Post Run actions/checkout@v7.0.1	﻿2026-12-13T08:59:33.1489401Z Post job cleanup.
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.2221223Z [command]/usr/bin/git version
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.2261366Z git version 2.56.1
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.2290225Z Temporarily overriding HOME='/home/runner/work/_temp/bed6f2fd-a671-49a1-a5b1-46c291e47447' before making global git config changes
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.2291436Z Adding repository directory to the temporary git global config as a safe directory
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.2294648Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.2324689Z Removing SSH command configuration
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.2330237Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.2362801Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.2597341Z Removing HTTP extra header
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.2602351Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.2640157Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.2869152Z Removing includeIf entries pointing to credentials config files
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.2873530Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+continuation	Post Run actions/checkout@v7.0.1	2026-12-13T08:59:33.2916571Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+continuation	Complete job	﻿2026-12-13T08:59:33.3305432Z Cleaning up orphan processes

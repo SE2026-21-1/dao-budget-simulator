@@ -1,0 +1,102 @@
+
+=== review6165470276 ===
+https://github.com/SE2026-21-1/dao-budget-simulator/pull/73#pullrequestreview-6165470276
+## Official TV1 handoff — COMMENT / PARTIAL
+
+@LangXiTrum2005: please remediate **F73-TV1-01** (frontend CI root dependency closure) and **F73-TV1-02** (generated plan-name state correctness). FYI @daongocuong @dung0611: independent consumer report and evidence are published in documentation PR **#74**, targeting Dev; no full-PR/SDK approval or merge is granted.
+
+- **Reviewed SHA:** `614b09550a4057ff16f562df89ed5f7dd641777f`. Fresh PR73 HEAD immediately before submission: `614b09550a4057ff16f562df89ed5f7dd641777f`; actual Dev: `ad92d11dab8c137830a6d78a47d94e4c8db861f1`.
+- **Evidence commit:** `34f863d79316f972a0e58282f984bdfbed4c4611` on `docs/tv1-pr73-consumer-review` (documentation only).
+- [Full report](https://github.com/SE2026-21-1/dao-budget-simulator/blob/34f863d79316f972a0e58282f984bdfbed4c4611/docs/evidence/tv1-pr73-consumer-review-20261203/REPORT.md) · [Evidence index](https://github.com/SE2026-21-1/dao-budget-simulator/blob/34f863d79316f972a0e58282f984bdfbed4c4611/docs/evidence/tv1-pr73-consumer-review-20261203/README.md) · [Security inspection](https://github.com/SE2026-21-1/dao-budget-simulator/blob/34f863d79316f972a0e58282f984bdfbed4c4611/docs/evidence/tv1-pr73-consumer-review-20261203/security-audit.json) · [Checksums](https://github.com/SE2026-21-1/dao-budget-simulator/blob/34f863d79316f972a0e58282f984bdfbed4c4611/docs/evidence/tv1-pr73-consumer-review-20261203/SHA256SUMS.json) · [Documentation PR #74](https://github.com/SE2026-21-1/dao-budget-simulator/pull/74).
+- Publication inspected credentials/masked CI logs and screenshots; original selected evidence bytes preserved. **No completed product tests were rerun for publication.** Historical result/source bindings and limitations below remain unchanged.
+
+---
+
+TV1 — independent What-if frontend consumer review tại exact HEAD **`614b09550a4057ff16f562df89ed5f7dd641777f`**. **COMMENT / PARTIAL; chưa chấp nhận consumer vì hai findings dưới đây.** Đây không phải self-approval SDK TV1, toàn bộ PR73 hoặc release/live-chain authorization.
+
+Fetch/GitHub refresh cuối vẫn ghi HEAD này, Draft, chưa có remediation commit. Review tập trung `d2a325fa7ba238ccada215e547aa363ee519cf16..614b095…`, không coi inherited PR69/62 history là TV3 implementation mới. Integration merge có đúng parents **PR69 `b1f9076…` + PR62 `0dde7d3…`**. PR69 hiện đã tiến lên `c8cb741…`; source đó không tự nằm trong PR73 này.
+
+### Findings cần xử lý
+
+**F73-TV1-01 / P2 — frontend CI chưa có root SDK dependency closure.** Consumer `frontend/src/data/whatIf.ts:1` nhập actual source `simulator/index.ts`; `simulator/validation.ts:1` cần root production dependency `ethers`. `.github/workflows/ci.yml:355–367` chỉ chạy `npm ci --prefix frontend` rồi build, không install root dependencies. Trong clean isolated checkout không có root node_modules, tôi thực chạy frontend locked install **exit0**, frontend build **exit2**:
+
+```text
+../simulator/validation.ts(1,41): error TS2307: Cannot find module 'ethers' or its corresponding type declarations.
+```
+
+Sau root `npm ci`, cùng frontend tsc/Vite build đạt **exit0**. Actual [run47041044199/job144029163950](https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47041044199/job/144029163950) log cũng ghi đúng lỗi/exit2 trên checkout **`d40bc2a092687b21efd4c9074b2cd0f7217c150a`** (parents current Dev `ad92d11…` + PR73 HEAD). Đây là regression dependency integration, không SDK arithmetic bug. Xin bổ sung locked root dependency install/closure cho frontend CI, giữ nguyên compiler và SDK validation. README/Docker đã dùng root install; Netlify success không đóng frontend CI failure này. Không cần copy engine hoặc shim/ts-ignore.
+
+**F73-TV1-02 / P2 — auto-generated plan names bị trùng sau delete/add.** `frontend/src/pages/WhatIfPage.tsx:81` dùng `Kế hoạch ${current.plans.length + 1}`. Trên actual matching preview, thao tác **1. Đảo thứ tự → + Thêm kế hoạch → Xóa kế hoạch 1 → + Thêm kế hoạch → Chạy mô phỏng** tạo names `["B trước", "Kế hoạch 3", "Kế hoạch 3"]`. SDK từ chối toàn bộ comparison:
+
+```text
+Cấu trúc không hợp lệ hoặc tên kế hoạch bị trùng · alternatives[2].name · INVALID_SHAPE
+```
+
+Expected: add/delete bằng UI tạo tên mặc định hợp lệ khác nhau; duplicate do nhập tay vẫn phải reject. Actual: người dùng phải tự đổi tên để chạy lại. Xin chọn một tên chưa dùng từ current names và thêm regression delete→add cùng manual-name collision; không nới SDK duplicate-name validation. Không có incorrect payment từ lỗi này.
+
+### Favorable verification — đã thực chạy, không lấy producer totals làm proof
+
+- Cả **8 SDK source files blob-identical với PR62 `0dde7d3…`**. Không duplicate engine/production prototype, validation relaxation hoặc production Solidity/shared ABI changes. Đã đọc SDK/docs và consumer contract/examples tại evidence `6a9cad5…`.
+- Independent adversarial **A–H PASS / exit0**, gồm conservation BigInt, failure atomicity, both orders, shared/prepaid/zero request ID, explicit retry/eventual-success classification, false eligibility, overflow, exact money/JSON/sign/cumulative>uint256 và exact SDK limits/+1. Script có71 expected rejections và34 prefix/state checks; không đếm chúng thành test cases độc lập.
+- Root locked install/typecheck/build **exit0**; `npm run test:simulator`: **146 PASS /0 FAIL/0 SKIP**.
+- Full frontend `npm test --prefix frontend`: **665 PASS /0 FAIL/1 existing opt-in live SKIP**. Lint **exit0** (8 inherited wallet warnings); frontend tsc/Vite production build sau **cả hai locked installs** **exit0** (existing chunk warning). Không cộng55 producer focused tests vào665.
+- Existing Treasury differential: **10 Node PASS /0 FAIL/0 SKIP** (parent+9 campaigns), production Treasury/BUD trong Foundry VM, không RPC/fork/broadcast. Không chứng minh Governor eligibility/Timelock readiness.
+- Actual matching Netlify deployment `6b10fa8e79feb3a970f174d6`: public metadata `ready`, `commit_ref=614b095…`. Chromium157: state rename/delete/reorder/baseline/invalidation/reset/import, rapid double-add và18 preset/viewport combinations đạt bounded checks; lỗi plan naming trên đã tái hiện riêng. Không document overflow/page errors trong checks đã chạy.
+- Đã đọc **actual downloaded JSON files**, không chỉ mock: one wei + zero request ID, cumulative2×uint256max, signed comparison. Cả3 complete parsed-JSON equalities với SDK stringify result **PASS/exit0**; kind/version, trace và mọi monetary digits giữ nguyên.
+- Direct `/what-if` HTTP200 và browser reload render đúng fresh draft; keyboard menu/Tab/Escape/focus, preset/checkbox/import/copy kiểm thật; full treasury clipboard actual page readback khớp.
+- Consumer imports pure SDK entry, không snapshot adapter/transaction authorization. Offline interactions/import/download hoạt động, observed consumer request interval0. Netlify startup có injected collaboration/telemetry traffic; không gọi đó là zero-network toàn trang. Inherited global WalletProvider vẫn có thể passive-read khi đã có provider/config; không claim route cô lập toàn bộ global app/wallet effects. Không real wallet/keys/protected endpoint/funds/sign/send.
+- Focused và broader product `git diff --check`: **exit0**. Product source không bị sửa bởi review này.
+
+### Limits và gates còn lại
+
+Local không có Docker/Podman nên **không chạy local image build**. Actual current-source CI container log `job144029163820` cho Docker builds/Compose smoke SUCCESS là evidence CI riêng. Không chạy real extension/configured-wallet/live RPC/testnet/pinned adapter acceptance hoặc human visual signoff. PR69/62/70 integration/peer/group-release decisions không được đóng bởi offline consumer review này.
+
+TV3 cần sửa hai findings, cung cấp exact remediation delta và current-HEAD clean frontend CI/logs; sau đó review lại phần thay đổi. Không cần lặp toàn bộ historical smart-contract audit trên bytes không đổi. Không merge/promotion/approval được thực hiện.
+
+| Review scope | Result | Evidence | Remaining gate |
+|---|---|---|---|
+| SDK continuity / Treasury semantics | PASS scoped | 8 identical blobs; independent A–H; VM differential10/0/0 | Không full SDK/self/live approval |
+| Precision / JSON / rendered results | PASS scoped | SDK consumer checks;3 actual-download complete equalities | Giữ contract trong remediation |
+| Frontend state | PARTIAL | Actual add/delete/add duplicate-name reproduction | F73-TV1-02 |
+| Offline consumer / browser | PASS bounded | Pure imports; runtime/offline/state/18 viewport checks | Inherited wallet/human/live gates riêng |
+| Clean frontend CI dependency closure | FAIL | Clean build exit2 và actual CI TS2307 | F73-TV1-01; new-HEAD CI |
+| Overall | COMMENT / PARTIAL | Hai actionable findings | Remediation + scoped re-review, không approval toàn PR |
+
+=== inline4781369874 ===
+https://github.com/SE2026-21-1/dao-budget-simulator/pull/73#discussion_r4781369874
+**[P2 / F73-TV1-01] Cài đầy đủ root dependency closure trong frontend CI.** Import direct SDK này kéo `simulator/validation.ts` cần root `ethers`; frontend CI hiện chỉ `npm ci --prefix frontend`. Clean frontend-only build thực chạy exit2/TS2307, khớp actual job144029163950; sau root npm ci build đạt. Xin bổ sung locked root install trước frontend gate, theo README/Docker, không ts-ignore/shim hoặc nới validation. Netlify success không thay failing CI job.
+
+Reviewed SHA: `614b09550a4057ff16f562df89ed5f7dd641777f`. [Full report](https://github.com/SE2026-21-1/dao-budget-simulator/blob/34f863d79316f972a0e58282f984bdfbed4c4611/docs/evidence/tv1-pr73-consumer-review-20261203/REPORT.md) · [clean failure](https://github.com/SE2026-21-1/dao-budget-simulator/blob/34f863d79316f972a0e58282f984bdfbed4c4611/docs/evidence/tv1-pr73-consumer-review-20261203/frontend-clean-build.log) · [actual CI log](https://github.com/SE2026-21-1/dao-budget-simulator/blob/34f863d79316f972a0e58282f984bdfbed4c4611/docs/evidence/tv1-pr73-consumer-review-20261203/ci-frontend-raw.log).
+
+=== inline4781369886 ===
+https://github.com/SE2026-21-1/dao-budget-simulator/pull/73#discussion_r4781369886
+**[P2 / F73-TV1-02] Sinh default plan name chưa được dùng.** Actual preview: preset order → Add plan → Delete plan1 → Add plan tạo `["B trước","Kế hoạch 3","Kế hoạch 3"]`; Run bị SDK reject `alternatives[2].name / INVALID_SHAPE`, không có comparison. Array length giảm nhưng surviving names không đổi. Xin chọn unused name từ current names và regression delete→add/manual-name collision; giữ SDK duplicate-name guard.
+
+Reviewed SHA: `614b09550a4057ff16f562df89ed5f7dd641777f`. [Full report](https://github.com/SE2026-21-1/dao-budget-simulator/blob/34f863d79316f972a0e58282f984bdfbed4c4611/docs/evidence/tv1-pr73-consumer-review-20261203/REPORT.md) · [actual browser reproduction](https://github.com/SE2026-21-1/dao-budget-simulator/blob/34f863d79316f972a0e58282f984bdfbed4c4611/docs/evidence/tv1-pr73-consumer-review-20261203/browser-plan-name-collision.json).
+
+=== comment7382183739 ===
+https://github.com/SE2026-21-1/dao-budget-simulator/pull/73#issuecomment-7382183739
+## TV3 remediation — exact HEAD `293eedeb2fda1e3bbc09ba6219332a9564c9ee01`
+
+@ nvdungmim (tagged below): focused independent re-review requested for F73-TV1-01 / F73-TV1-02; this is remediation evidence, not self-closure or approval.
+
+Commit: https://github.com/SE2026-21-1/dao-budget-simulator/commit/293eedeb2fda1e3bbc09ba6219332a9564c9ee01
+
+Changed files only: `.github/workflows/ci.yml`, `frontend/src/pages/WhatIfPage.tsx`, `frontend/src/pages/WhatIfPage.test.tsx`.
+- Locked ROOT `npm ci` now precedes frontend install/lint/build, matching source dependency closure. No SDK duplicate/shim/ts-ignore/validation relaxation.
+- Default plan names skip names occupied in CURRENT plans inside functional state updates. Internal keys are generated separately and stable; SDK still rejects manually duplicated names.
+- Four new page regressions cover add-delete-add, manual-name collisions/duplicate rejection, rapid repeated adds, rename-add, surviving DOM identity/step identity and stale-result invalidation.
+
+Executed after final edit in clean isolated `/tmp/dao-pr73`: root `npm ci` PASS; frontend `npm ci` PASS; focused page/data/results tests **35 passed** (3 files); frontend `tsc -b` PASS; production build PASS (existing chunk-size warning); full frontend suite **669 passed / 1 existing opt-in skip**, 38 passed files / 1 skipped file; lint PASS with 8 inherited wallet warnings. Focused tests are a subset, not added to the full-suite total. No local SDK146 or historical campaigns run.
+
+Actual local browser: omp headless **WebKit**, not Chromium/Playwright. Exact reported preset → add → delete plan1 → add → run sequence produced `["B trước","Kế hoạch 3","Kế hoạch 4"]`, 3 result variants, no alerts. Downloaded TWO real JSON files and deep-compared their COMPLETE parsed contents against SDK stringifySimulation output: both PASS. Fractional input `1000.000000000000000001` remained initialBalance `1000000000000000000001`, finalBalance `600000000000000000001`. Browser proof is local exact-source, not deployed preview or human acceptance. Raw local logs/downloads: `/tmp/dao-evidence/pr73-remediation/`.
+
+Actual pushed-HEAD frontend Actions **SUCCESS**, including locked ROOT install, frontend install, lint and typecheck/build:
+https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130374064/job/144338097143
+Run metadata headSha is exactly `293eedeb2fda1e3bbc09ba6219332a9564c9ee01`; CI frontend gate does not run Vitest (suite counts above are local). Broader TV4 workflow was still running at this observation; not claiming all CI green. Simulator workflow separately succeeded: https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130374047 .
+
+PR remains **Draft**. No production simulator SDK changes, PR69/70 imports, core integration branch, force push, rebase, squash or merge. Remaining gates: @nvdungmim independent focused re-review / finding disposition, broader CI conclusions and separate upstream integration/peer/human acceptance. Findings are not self-closed.
+
+=== comment7382194204 ===
+https://github.com/SE2026-21-1/dao-budget-simulator/pull/73#issuecomment-7382194204
+Final Actions update for unchanged HEAD `293eedeb2fda1e3bbc09ba6219332a9564c9ee01`: all six returned current-head workflow runs are now completed SUCCESS. TV4 push https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130374064 ; TV4 PR https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130354191 ; simulator https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130374047 ; offline account https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130373884 ; fallback push https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130374070 ; fallback PR https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130353708 . These are actual Actions metadata conclusions, not local reproduction claims. PR metadata confirms exact HEAD and Draft=true. Prior pending-CI observation is superseded. @nvdungmim please independently re-review the three-file remediation delta against F73-TV1-01/02; findings remain yours to disposition, not self-closed. Other upstream/peer/human acceptance remains separate.

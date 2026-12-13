@@ -1,0 +1,62 @@
+[
+  {
+    "route": "overview",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-prohibited-attr",
+        "nodes": 15
+      },
+      {
+        "id": "color-contrast",
+        "nodes": 8
+      }
+    ],
+    "passes": 33
+  },
+  {
+    "route": "proposals",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-prohibited-attr",
+        "nodes": 60
+      }
+    ],
+    "passes": 29
+  },
+  {
+    "route": "detail",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-prohibited-attr",
+        "nodes": 1
+      }
+    ],
+    "passes": 27
+  },
+  {
+    "route": "create",
+    "violations": [],
+    "incomplete": [],
+    "passes": 26
+  },
+  {
+    "route": "treasury",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-prohibited-attr",
+        "nodes": 10
+      }
+    ],
+    "passes": 29
+  },
+  {
+    "route": "governance",
+    "violations": [],
+    "incomplete": [],
+    "passes": 23
+  }
+]

@@ -1,0 +1,49 @@
+{
+  "source": "b1f9076e6f573061a7d1ea656eec0205a2f48caf",
+  "scope": "Local fixture UI, real headless Chromium; browser clipboard readback. Clipboard failure explicitly mocked. No human visual, extension wallet, backend or testnet acceptance.",
+  "runtime": {
+    "node": "v24.15.0",
+    "chromium": "157.0.8103.38"
+  },
+  "sourceHashes": {
+    "frontend/src/components/TokenAmount.tsx": "dba3ca617b31a36082ccfc7793e2f1a43ac56806ccc973087eca53208d8e7b22",
+    "frontend/src/components/TokenAmount.test.tsx": "e9c1eec4e4b57b9aa0f9d7e0102d6874666477db52eb9cd1533c0d6709cc01c4",
+    "scripts/check_token_amount_browser.mjs": "71c08d927803a385c7628cf66227f157039742be8cdadde7f1bef108d3db5867"
+  },
+  "cases": [
+    {
+      "width": 390,
+      "height": 844,
+      "checks": [
+        "unrounded localized value and browser clipboard canonical readback",
+        "Copy → Escape, focus return, stationary-position hit-test: all dialogs closed",
+        "intentional movement reopens adjacent amount",
+        "Enter reopen, Tab to Copy, Shift+Tab return, Escape return, Tab to next trigger",
+        "outside pointer click dismisses",
+        "mocked clipboard rejection announced without false success"
+      ],
+      "pointer": {
+        "x": 92.796875,
+        "y": 459.578125
+      }
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "checks": [
+        "unrounded localized value and browser clipboard canonical readback",
+        "Copy → Escape, focus return, stationary-position hit-test: all dialogs closed",
+        "intentional movement reopens adjacent amount",
+        "Enter reopen, Tab to Copy, Shift+Tab return, Escape return, Tab to next trigger",
+        "outside pointer click dismisses",
+        "mocked clipboard rejection announced without false success"
+      ],
+      "pointer": {
+        "x": 109.796875,
+        "y": 417.296875
+      }
+    }
+  ],
+  "status": "PASS",
+  "touch": "PASS: intentional tap opens, second tap closes"
+}

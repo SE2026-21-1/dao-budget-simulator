@@ -1,0 +1,132 @@
+[
+  {
+    "route": "overview",
+    "width": 1366,
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 8
+      }
+    ],
+    "passes": 33
+  },
+  {
+    "route": "proposals",
+    "width": 1366,
+    "violations": [],
+    "incomplete": [],
+    "passes": 29
+  },
+  {
+    "route": "detail",
+    "width": 1366,
+    "violations": [],
+    "incomplete": [],
+    "passes": 27
+  },
+  {
+    "route": "create",
+    "width": 1366,
+    "violations": [],
+    "incomplete": [],
+    "passes": 26
+  },
+  {
+    "route": "treasury",
+    "width": 1366,
+    "violations": [],
+    "incomplete": [],
+    "passes": 29
+  },
+  {
+    "route": "governance",
+    "width": 1366,
+    "violations": [],
+    "incomplete": [],
+    "passes": 23
+  },
+  {
+    "route": "overview",
+    "width": 390,
+    "violations": [
+      {
+        "id": "scrollable-region-focusable",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": [
+              ".treasury-history__list"
+            ],
+            "summary": "Fix any of the following:\n  Element should have focusable content\n  Element should be focusable"
+          }
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 43
+      }
+    ],
+    "passes": 34
+  },
+  {
+    "route": "proposals",
+    "width": 390,
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 40
+      }
+    ],
+    "passes": 30
+  },
+  {
+    "route": "detail",
+    "width": 390,
+    "violations": [],
+    "incomplete": [],
+    "passes": 27
+  },
+  {
+    "route": "create",
+    "width": 390,
+    "violations": [],
+    "incomplete": [],
+    "passes": 26
+  },
+  {
+    "route": "treasury",
+    "width": 390,
+    "violations": [
+      {
+        "id": "scrollable-region-focusable",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": [
+              ".treasury-history__list"
+            ],
+            "summary": "Fix any of the following:\n  Element should have focusable content\n  Element should be focusable"
+          }
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 30
+      }
+    ],
+    "passes": 29
+  },
+  {
+    "route": "governance",
+    "width": 390,
+    "violations": [],
+    "incomplete": [],
+    "passes": 23
+  }
+]

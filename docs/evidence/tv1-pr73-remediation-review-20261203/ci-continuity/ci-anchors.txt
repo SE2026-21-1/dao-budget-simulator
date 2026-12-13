@@ -1,0 +1,305 @@
+
+=== job144338031390.log ===
+102:2026-12-03T14:45:42.5334866Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +293eedeb2fda1e3bbc09ba6219332a9564c9ee01:refs/remotes/origin/feature/tv3-what-if-ui
+108:2026-12-03T14:45:45.2324444Z 293eedeb2fda1e3bbc09ba6219332a9564c9ee01
+119:2026-12-03T14:45:45.6368179Z [command]/usr/bin/git log -1 --format=%H
+120:2026-12-03T14:45:45.6390607Z 293eedeb2fda1e3bbc09ba6219332a9564c9ee01
+162:2026-12-03T14:45:49.6825641Z node: v24.15.0
+163:2026-12-03T14:45:49.6826390Z npm: 11.12.1
+168:2026-12-03T14:45:49.6955358Z [36;1mnpm ci 2>&1 | tee reports/frontend-root-install.log[0m
+169:2026-12-03T14:45:50.3776414Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+172:2026-12-03T14:45:51.8960438Z added 48 packages, and audited 49 packages in 1s
+177:2026-12-03T14:45:51.8982672Z 2 high severity vulnerabilities
+185:2026-12-03T14:45:51.9468134Z [36;1mnpm ci --prefix frontend 2>&1 | tee reports/frontend-install.log[0m
+186:2026-12-03T14:45:51.9505478Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+189:2026-12-03T14:45:55.5788210Z added 94 packages, and audited 95 packages in 4s
+194:2026-12-03T14:45:55.6007228Z 3 high severity vulnerabilities
+203:2026-12-03T14:45:55.6162215Z ##[group]Run npm run lint --prefix frontend 2>&1 | tee reports/frontend-lint.log
+204:2026-12-03T14:45:55.6162734Z [36;1mnpm run lint --prefix frontend 2>&1 | tee reports/frontend-lint.log[0m
+205:2026-12-03T14:45:55.6195501Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+220:2026-12-03T14:45:55.8028152Z Found 8 warnings and 0 errors.
+222:2026-12-03T14:45:55.8171134Z ##[group]Run npm run build --prefix frontend 2>&1 | tee reports/frontend-build.log
+223:2026-12-03T14:45:55.8171742Z [36;1mnpm run build --prefix frontend 2>&1 | tee reports/frontend-build.log[0m
+224:2026-12-03T14:45:55.8200057Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+228:2026-12-03T14:45:55.8898205Z > tsc -b && vite build
+230:2026-12-03T14:46:00.8926489Z [36mvite v8.3.4 [32mbuilding client environment for production...[36m[39m
+247:2026-12-03T14:46:01.2453211Z [32m✓ built in 351ms[39m
+255:2026-12-03T14:46:01.2715827Z [36;1mecho 'Frontend lint/typecheck/build only. Browser evidence is recorded separately; no wallet/API/chain E2E is claimed.' >> "$GITHUB_STEP_SUMMARY"[0m
+256:2026-12-03T14:46:01.2746074Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+284:2026-12-03T14:46:03.7771413Z Artifact download URL: https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130354191/artifacts/15735067905
+
+=== job144338097143.log ===
+102:2026-12-03T14:45:39.8966611Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c156163327d6288ae3e805fcba15b28a143196c3:refs/remotes/pull/73/merge
+129:2026-12-03T14:45:42.6731200Z HEAD is now at c156163 Merge 293eedeb2fda1e3bbc09ba6219332a9564c9ee01 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+131:2026-12-03T14:45:42.6754767Z [command]/usr/bin/git log -1 --format=%H
+132:2026-12-03T14:45:42.6794842Z c156163327d6288ae3e805fcba15b28a143196c3
+174:2026-12-03T14:45:47.3338911Z node: v24.15.0
+175:2026-12-03T14:45:47.3339317Z npm: 11.12.1
+180:2026-12-03T14:45:47.3529504Z [36;1mnpm ci 2>&1 | tee reports/frontend-root-install.log[0m
+181:2026-12-03T14:45:47.3579626Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+184:2026-12-03T14:45:49.6867915Z added 48 packages, and audited 49 packages in 2s
+189:2026-12-03T14:45:49.6909546Z 2 high severity vulnerabilities
+197:2026-12-03T14:45:49.7514890Z [36;1mnpm ci --prefix frontend 2>&1 | tee reports/frontend-install.log[0m
+198:2026-12-03T14:45:49.7558879Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+201:2026-12-03T14:45:56.4861091Z added 94 packages, and audited 95 packages in 7s
+206:2026-12-03T14:45:56.5184823Z 3 high severity vulnerabilities
+215:2026-12-03T14:45:56.5521973Z ##[group]Run npm run lint --prefix frontend 2>&1 | tee reports/frontend-lint.log
+216:2026-12-03T14:45:56.5522950Z [36;1mnpm run lint --prefix frontend 2>&1 | tee reports/frontend-lint.log[0m
+217:2026-12-03T14:45:56.5580220Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+232:2026-12-03T14:45:56.8331816Z Found 8 warnings and 0 errors.
+234:2026-12-03T14:45:56.8502085Z ##[group]Run npm run build --prefix frontend 2>&1 | tee reports/frontend-build.log
+235:2026-12-03T14:45:56.8503070Z [36;1mnpm run build --prefix frontend 2>&1 | tee reports/frontend-build.log[0m
+236:2026-12-03T14:45:56.8559750Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+240:2026-12-03T14:45:56.9824714Z > tsc -b && vite build
+242:2026-12-03T14:46:04.5628320Z [36mvite v8.3.4 [32mbuilding client environment for production...[36m[39m
+259:2026-12-03T14:46:05.0316019Z [32m✓ built in 467ms[39m
+267:2026-12-03T14:46:05.0746075Z [36;1mecho 'Frontend lint/typecheck/build only. Browser evidence is recorded separately; no wallet/API/chain E2E is claimed.' >> "$GITHUB_STEP_SUMMARY"[0m
+268:2026-12-03T14:46:05.0788785Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+296:2026-12-03T14:46:06.6104911Z Artifact download URL: https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130374064/artifacts/15733819097
+
+=== commit parents from GitHub API ===
+{
+  "sha": "293eedeb2fda1e3bbc09ba6219332a9564c9ee01",
+  "parents": [
+    "614b09550a4057ff16f562df89ed5f7dd641777f"
+  ],
+  "message": "fix(frontend): install SDK closure and generate unused plan names\n\n- Install locked root dependencies before the frontend CI gate.\n- Generate plan names from current state while preserving internal keys and SDK duplicate validation.\n- Cover deletion, manual collisions, rapid adds, renames and result invalidation.",
+  "html_url": "https://github.com/SE2026-21-1/dao-budget-simulator/commit/293eedeb2fda1e3bbc09ba6219332a9564c9ee01"
+}
+{
+  "sha": "c156163327d6288ae3e805fcba15b28a143196c3",
+  "parents": [
+    "89a3f790c7d4995e51ca459bd3cc5f6c2e555a10",
+    "293eedeb2fda1e3bbc09ba6219332a9564c9ee01"
+  ],
+  "message": "Merge 293eedeb2fda1e3bbc09ba6219332a9564c9ee01 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10",
+  "html_url": "https://github.com/SE2026-21-1/dao-budget-simulator/commit/c156163327d6288ae3e805fcba15b28a143196c3"
+}
+
+=== all six actual run statuses ===
+[
+  {
+    "id": 47130353708,
+    "event": "push",
+    "head_sha": "293eedeb2fda1e3bbc09ba6219332a9564c9ee01",
+    "path": ".github/workflows/verify-foundry-fallback.yml",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130353708",
+    "run_attempt": 1
+  },
+  {
+    "id": 47130354191,
+    "event": "push",
+    "head_sha": "293eedeb2fda1e3bbc09ba6219332a9564c9ee01",
+    "path": ".github/workflows/ci.yml",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130354191",
+    "run_attempt": 1
+  },
+  {
+    "id": 47130373884,
+    "event": "pull_request",
+    "head_sha": "293eedeb2fda1e3bbc09ba6219332a9564c9ee01",
+    "path": ".github/workflows/sepolia-account-preparation.yml",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130373884",
+    "run_attempt": 1
+  },
+  {
+    "id": 47130374047,
+    "event": "pull_request",
+    "head_sha": "293eedeb2fda1e3bbc09ba6219332a9564c9ee01",
+    "path": ".github/workflows/simulator.yml",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130374047",
+    "run_attempt": 1
+  },
+  {
+    "id": 47130374064,
+    "event": "pull_request",
+    "head_sha": "293eedeb2fda1e3bbc09ba6219332a9564c9ee01",
+    "path": ".github/workflows/ci.yml",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130374064",
+    "run_attempt": 1
+  },
+  {
+    "id": 47130374070,
+    "event": "pull_request",
+    "head_sha": "293eedeb2fda1e3bbc09ba6219332a9564c9ee01",
+    "path": ".github/workflows/verify-foundry-fallback.yml",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130374070",
+    "run_attempt": 1
+  }
+]
+
+=== frontend job step statuses ===
+{
+  "id": 144338031390,
+  "run_id": 47130354191,
+  "name": "Frontend lint and production build",
+  "head_sha": "293eedeb2fda1e3bbc09ba6219332a9564c9ee01",
+  "conclusion": "success",
+  "steps": [
+    {
+      "number": 1,
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 2,
+      "name": "Checkout integrated frontend and canonical BE01 fixtures",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 3,
+      "name": "Set up Node.js",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 4,
+      "name": "Install locked root SDK dependencies",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 5,
+      "name": "Install locked frontend dependencies",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 6,
+      "name": "Lint frontend",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 7,
+      "name": "Typecheck and build production frontend",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 8,
+      "name": "Record frontend scope and versions",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 9,
+      "name": "Upload frontend build and evidence",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 17,
+      "name": "Post Set up Node.js",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 18,
+      "name": "Post Checkout integrated frontend and canonical BE01 fixtures",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 19,
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ]
+}
+{
+  "id": 144338097143,
+  "run_id": 47130374064,
+  "name": "Frontend lint and production build",
+  "head_sha": "293eedeb2fda1e3bbc09ba6219332a9564c9ee01",
+  "conclusion": "success",
+  "steps": [
+    {
+      "number": 1,
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 2,
+      "name": "Checkout integrated frontend and canonical BE01 fixtures",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 3,
+      "name": "Set up Node.js",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 4,
+      "name": "Install locked root SDK dependencies",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 5,
+      "name": "Install locked frontend dependencies",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 6,
+      "name": "Lint frontend",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 7,
+      "name": "Typecheck and build production frontend",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 8,
+      "name": "Record frontend scope and versions",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 9,
+      "name": "Upload frontend build and evidence",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 17,
+      "name": "Post Set up Node.js",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 18,
+      "name": "Post Checkout integrated frontend and canonical BE01 fixtures",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 19,
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ]
+}

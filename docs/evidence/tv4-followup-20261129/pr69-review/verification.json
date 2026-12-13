@@ -1,0 +1,30 @@
+{
+  "featureSource": "a841e0d13ec78c3c54757fa79ad8e81af5228120",
+  "integration": "c38747c3a8d02fff2a83a654bfec322c51ee102c",
+  "fixSource": "6f68a91373887991b41d4560e1a03f0f359bd833",
+  "devBase": "cdc4a313392e3694f67bec87d051c46772a733ea",
+  "sourceHashes": {
+    "frontend/src/data/api.ts": "d38c6cd2338c8aee241abd2df3fa0c83d7bf45dcf1f9f0e50e0d0f1a462967e3",
+    "frontend/src/data/api.summary-boundary.test.tsx": "8036856c7412b211c348a4840111a0be7192a89ccc02a19ff7799e1c66a5139a",
+    "frontend/src/index.css": "fbbf228405a4992a0bd0d1db0fafd8ecb8caf9acfef3c1fc78a111a79ecc02d8",
+    "frontend/src/assets/fonts/roboto-latin-vietnamese-wght-normal.woff2": "b34a8d954ce427991699fba330fd4108d70a3c7b638a3eda1dadb6d8fb668698",
+    "frontend/package-lock.json": "5c3734850556638b865915bc26a6992a4107e07ee52475f192650675028c0ebe"
+  },
+  "focused": {
+    "pass": 30,
+    "fail": 0,
+    "skip": 0,
+    "exit": 0,
+    "newCases": 9,
+    "source": "final guard/test fixture; unchanged assertions"
+  },
+  "lintExit": 0,
+  "buildExit": 0,
+  "browserScope": "real UI against explicitly synthetic owned HTTP; recovery/navigation interval only",
+  "peerRemediation": "PENDING; no self-approval",
+  "limits": [
+    "no full frontend suite rerun",
+    "no live RPC/SQL/receiver/wallet/testnet",
+    "original producer source pins and old failures retained"
+  ]
+}

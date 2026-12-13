@@ -1,0 +1,60 @@
+{
+  "sourceHead": "293eedeb2fda1e3bbc09ba6219332a9564c9ee01",
+  "baselineSourceHead": "614b09550a4057ff16f562df89ed5f7dd641777f",
+  "temporaryTest": "/tmp/tv1-pr73-remediation-293eede/frontend/src/pages/TV1RemediationReview.test.tsx",
+  "preservedTest": "/tmp/tv1-pr73-remediation-evidence/TV1RemediationReview.test.tsx",
+  "command": "PATH=/tmp/node-v24.15.0-linux-x64/bin:$PATH npx vitest run src/pages/TV1RemediationReview.test.tsx --reporter=verbose --reporter=json --outputFile.json=/tmp/tv1-pr73-remediation-evidence/adversarial-vitest.json",
+  "node": "24.15.0",
+  "vitest": "4.1.12",
+  "finalRun": { "tests": 53, "passed": 52, "failed": 1, "exit": 1, "durationSeconds": 6.56, "testExecutionSeconds": 5.62 },
+  "rawLog": "adversarial-vitest.log",
+  "machineResult": "adversarial-vitest.json",
+  "originalCollision": {
+    "status": "not reproduced; exact original sequence passes",
+    "sequence": ["order preset", "Add", "delete first", "Add", "Run"],
+    "names": ["B trước", "Kế hoạch 3", "Kế hoạch 4"],
+    "comparisonVariants": 3,
+    "baselineDisbursed": "400 BUD",
+    "baselineFinalBalance": "600 BUD",
+    "baselineTrace": ["B: executed", "A: insufficient-budget"],
+    "emptyPlanFinalBalance": "1000 BUD",
+    "totalDisbursedDelta": "-400 BUD",
+    "source": "frontend/src/pages/WhatIfPage.tsx:25-32"
+  },
+  "passingCoverage": {
+    "A": "Exact original order/Add/delete-first/Add/Run sequence, real outputs and signed differences",
+    "B": "Two manually occupied consecutive generated names skipped without rewriting manual names",
+    "C": "Rename/add, reuse renamed-away generated name, preserve execute references",
+    "D": "Five adds in one act batch, unique names and distinct DOM IDs, real seven-plan comparison",
+    "E": "Delete first/middle/last from five plans then add, survivor identities and names preserved",
+    "F": "Five add/delete/rename/batch-add cycles preserve manual survivor, execute DOM node and proposal reference",
+    "G": "Manual duplicate names retained and rejected by actual SDK with alternatives[1].name INVALID_SHAPE",
+    "H": "Exact case-sensitive names; no Unicode normalization; internal whitespace and zero-width preserved; 128 UTF-16-unit limit; empty, leading/trailing trim-whitespace and oversized names rejected; native input strips LF before React, SDK separately rejects raw LF",
+    "I": "Stable plan/name/step/select/proposal DOM identities across rename, add, deletion, step reorder and baseline promotion; execution follows renamed proposal label",
+    "J": "22 mutation cases invalidate previous result, including successful import; valid top-up edit recomputes; presets replace and immediately run actual comparison",
+    "K_sequential": "16 sequential plans accepted, add disabled at limit, delete/add recovers; real SDK rejects 17 consumer plans",
+    "L": "Baseline deletion promotes successor; explicit promotion reverses signed differences; zero plans rejected; complete deletion/readd creates valid baseline with empty then execute plan"
+  },
+  "finding": {
+    "id": "TV1-REMEDIATION-BATCHED-LIMIT",
+    "status": "observed in synthetic same-act batched DOM clicks",
+    "sequence": "Add sequentially to 15 plans; run valid 15-plan comparison; click Add three times in one React act batch; run",
+    "observedPlanCount": 18,
+    "observedNames": ["A trước", "B trước", "Kế hoạch 3", "Kế hoạch 4", "Kế hoạch 5", "Kế hoạch 6", "Kế hoạch 7", "Kế hoạch 8", "Kế hoạch 9", "Kế hoạch 10", "Kế hoạch 11", "Kế hoạch 12", "Kế hoạch 13", "Kế hoạch 14", "Kế hoạch 15", "Kế hoạch 16", "Kế hoạch 17", "Kế hoạch 18"],
+    "observedAlert": "Dữ liệu vượt giới hạn SDK · alternatives · LIMIT_EXCEEDED",
+    "observedComparisonVariants": 0,
+    "nameUniqueness": "preserved even beyond limit",
+    "currentSource": ["frontend/src/pages/WhatIfPage.tsx:25-32 (state updater appends without count guard)", "frontend/src/pages/WhatIfPage.tsx:90 (disabled uses rendered count)", "simulator/comparison.ts:6-8 (correct SDK upper bound)"],
+    "failingAssertions": "frontend/src/pages/TV1RemediationReview.test.tsx:284-286",
+    "baselineContinuity": "Old HEAD frontend/src/pages/WhatIfPage.tsx:81 also disables based on rendered count and unconditionally appends inside updater. The missing updater count guard is inherited by source comparison, not introduced by this remediation.",
+    "baselineContinuityEvidence": "adversarial-old-plan-add.txt",
+    "limitations": "No historical runtime rerun. No claim that distinct physical user clicks reproduce batching; ordinary sequential adds stop correctly at 16. This is a focused synthetic batched-event finding, not a reproduced normal-click regression."
+  },
+  "harnessCorrection": {
+    "firstRun": { "passed": 25, "failed": 28 },
+    "cause": "Generic [role=status] selected an unrelated empty GovernanceAddress live region before the actual empty-results paragraph.",
+    "correction": "Selector changed to .what-if-empty[role=status]; both null-result assertion and exact expected empty-result text assertion retained. No product, SDK, existing-test, timeout or expected-output change.",
+    "preservedRawEvidence": ["adversarial-vitest.harness-selector-mismatch.log", "adversarial-vitest.harness-selector-mismatch.json", "adversarial-vitest.harness-selector-mismatch.exit"]
+  },
+  "scope": "Only temporary new frontend test plus /tmp evidence files written; no product/existing-test/SDK/index changes. No builds, full suite, historical runtime, SDK suite, live RPC, wallet signing or transactions. Global fetch/wallet guards remained uncalled in every test."
+}

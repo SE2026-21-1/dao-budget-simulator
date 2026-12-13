@@ -1,0 +1,89 @@
+
+> frontend@0.0.0 test
+> vitest run src/data/apiDocumentation.test.ts src/pages/ApiDocsPage.test.tsx
+
+
+ RUN  v4.1.12 /tmp/pr78-f78-curl-red/frontend
+
+ ❯ src/data/apiDocumentation.test.ts (39 tests | 4 failed) 21ms
+     × uses the container runtime base /backend for health examples 4ms
+     × uses the container runtime base /backend/ for health examples 1ms
+     × keeps browser URLs relative while making relative-base cURL absolute and shell-safe 1ms
+     × documents a frontend-origin placeholder when a relative base has no validated origin 1ms
+ ❯ src/pages/ApiDocsPage.test.tsx (13 tests | 1 failed) 233ms
+     × renders and copies the supported container proxy URL without a false Swagger link 18ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/data/apiDocumentation.test.ts > documentation connection and examples > uses the container runtime base /backend for health examples
+ FAIL  src/data/apiDocumentation.test.ts > documentation connection and examples > uses the container runtime base /backend/ for health examples
+AssertionError: expected 'curl -G \'/backend/api/health?chainId…' to be 'curl -G \'http://localhost:8080/backe…' // Object.is equality
+
+Expected: "curl -G 'http://localhost:8080/backend/api/health?chainId=31337&deploymentId=synthetic-local-v1'"
+Received: "curl -G '/backend/api/health?chainId=31337&deploymentId=synthetic-local-v1'"
+
+ ❯ src/data/apiDocumentation.test.ts:168:26
+    166|     const example = buildEndpointExamples(endpoint("/api/health"), con…
+    167|     expect(example.url).toBe("/backend/api/health?chainId=31337&deploy…
+    168|     expect(example.curl).toBe("curl -G 'http://localhost:8080/backend/…
+       |                          ^
+    169|   });
+    170|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/data/apiDocumentation.test.ts > documentation connection and examples > keeps browser URLs relative while making relative-base cURL absolute and shell-safe
+TypeError: Invalid URL
+ ❯ src/data/apiDocumentation.test.ts:177:21
+    175|     const query = new URLSearchParams({ chainId: "31337", deploymentId…
+    176|     expect(example.url).toBe(`/backend/api/proposals?${query}`);
+    177|     const curlUrl = new URL(example.curl.match(/^curl -G '(.+)'$/)?.[1…
+       |                     ^
+    178|     expect(curlUrl.origin).toBe("http://127.0.0.1:8080");
+    179|     expect(curlUrl.pathname).toBe("/backend/api/proposals");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/data/apiDocumentation.test.ts > documentation connection and examples > documents a frontend-origin placeholder when a relative base has no validated origin
+AssertionError: expected undefined to be null
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ src/data/apiDocumentation.test.ts:190:35
+    188|     const connection = documentationConnection("/backend", { chainId: …
+    189|     const example = buildEndpointExamples(endpoint("/api/health"), con…
+    190|     expect(connection.curlOrigin).toBeNull();
+       |                                   ^
+    191|     expect(example.url).toBe("/backend/api/health?chainId=31337&deploy…
+    192|     expect(example.curl).toBe("curl -G '<FRONTEND_ORIGIN>/backend/api/…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/pages/ApiDocsPage.test.tsx > configured links and clipboard > renders and copies the supported container proxy URL without a false Swagger link
+AssertionError: expected 'curl -G \'/backend/api/health?chainId…' to be 'curl -G \'http://localhost:3000/backe…' // Object.is equality
+
+Expected: "curl -G 'http://localhost:3000/backend/api/health?chainId=31337&deploymentId=synthetic-local-v1'"
+Received: "curl -G '/backend/api/health?chainId=31337&deploymentId=synthetic-local-v1'"
+
+ ❯ src/pages/ApiDocsPage.test.tsx:127:8
+    125|     expect(endpoint("/api/health").querySelector(".api-docs-url")!.tex…
+    126|     expect(endpoint("/api/health").querySelector(".api-docs-curl")!.te…
+    127|       .toBe(`curl -G '${window.location.origin}${expected}'`);
+       |        ^
+    128|     expect(text()).toContain("URL mẫu phía trên là đường dẫn tương đối…
+    129|     expect(button("Mở Swagger UI ↗").disabled).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  5 failed | 47 passed (52)
+   Start at  04:39:21
+   Duration  622ms (transform 117ms, setup 0ms, import 177ms, tests 254ms, environment 182ms)
+
+
+EXIT_CODE=1

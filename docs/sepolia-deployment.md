@@ -1,8 +1,12 @@
 # Sepolia — chuẩn bị chung và điều kiện triển khai
 
-## SC10 native funding — current technical review candidate
+## SC10 native funding — historical PR80 technical baseline
 
-[Current human runbook](sc10-native-funding-human.md) separates new helper review/CI
+This section records the implementation reviewed at PR80 `732d335f`, not
+current operational readiness or execution authority. TIMING_NO_GO and
+continuity UNKNOWN/HOLD remain; integration grants no new operational action.
+
+[Reviewed human runbook](sc10-native-funding-human.md) separates new helper review/CI
 from immutable deployment preparatione17ef61. Cap0.5gwei, original gross native
 outflow2785363000000000wei and6nonce0–5 scenario remain proposals, not authority.
 TTL300s may stop a batch between canonicalK2 receipts; use the explicit
@@ -26,7 +30,7 @@ trên Linux/WSL Linux filesystem riêng, không chat/CI/recording, không `/mnt/
 Để lấy đúng toolkit, trước khi nhập secrets, dùng checkout mới ngoài checkout đang sửa:
 
 ```bash
-git fetch origin Dev e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+git fetch origin 01fe9d0d652d02417d87eb871cbd24d0a35eda5a e17ef61a8a51518005c38b0808cdc06fe7a68bbf
 git worktree add --detach "$HOME/dao-sc10-toolkit-20261129" 01fe9d0d652d02417d87eb871cbd24d0a35eda5a
 cd "$HOME/dao-sc10-toolkit-20261129"
 nvm use
@@ -37,10 +41,11 @@ node scripts/prepare_sepolia_accounts.mjs --help
 Sau đó người dùng trực tiếp theo §2–4 của guide; không chạy deployment từ toolkit checkout.
 Chỉ bàn giao `accounts.json` public, custodian/exclusive-use/backup của6signers,
 bootstrap validation và caller readiness riêng; không gửi password/keystore/key/seed.
-Native SepoliaETH funder vẫn UNKNOWN. Chưa có map nên chưa thể đo actual balances,
-latest/pending nonces hoặc actual-map gas. Cần quyền read-only riêng cho các bước đó;
-ký/chuyểnETH/broadcast vẫn cần explicit authorization gắn final packet.
-[Evidence và giới hạn TV4](evidence/tv4-20261129/acceptance.md).
+Native SepoliaETH funder vẫn UNKNOWN. Chưa có map nên balances/nonces/actual-map gas
+đều UNKNOWN, không measured0. Quyền có điều kiện chỉ cho chain/balances/latest-pending
+nonces qua approved PublicNode khi map hợp lệ; estimates/funding/signing/broadcast cần
+scope authorization tương ứng. Planning0,12ETH/1gwei không là đủ tiền.
+[Handoff terminal và dữ liệu public tối thiểu](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20).
 
 ## Cập nhật phối hợp SC09 — 28/11/2026
 

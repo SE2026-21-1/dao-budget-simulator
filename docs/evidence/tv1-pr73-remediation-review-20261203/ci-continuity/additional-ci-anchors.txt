@@ -1,0 +1,98 @@
+
+=== job144338095310 ===
+101:2026-12-03T14:45:43.0566092Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c156163327d6288ae3e805fcba15b28a143196c3:refs/remotes/pull/73/merge
+128:2026-12-03T14:45:45.9613083Z HEAD is now at c156163 Merge 293eedeb2fda1e3bbc09ba6219332a9564c9ee01 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+172:2026-12-03T14:45:52.5746948Z [command]/usr/bin/git log -1 --format=%H
+173:2026-12-03T14:45:52.5765560Z c156163327d6288ae3e805fcba15b28a143196c3
+308:2026-12-03T14:46:02.6676999Z ##[group]Run bash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"
+325:2026-12-03T14:46:03.1615309Z ##[group]Run npm ci
+341:2026-12-03T14:46:04.4577961Z ##[group]Run npm run test:simulator:differential
+360:2026-12-03T14:46:06.8918858Z ℹ tests 10
+362:2026-12-03T14:46:06.8919543Z ℹ pass 10
+363:2026-12-03T14:46:06.8919804Z ℹ fail 0
+365:2026-12-03T14:46:06.8920392Z ℹ skipped 0
+
+=== job144338095672 ===
+101:2026-12-03T14:45:44.5920732Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c156163327d6288ae3e805fcba15b28a143196c3:refs/remotes/pull/73/merge
+128:2026-12-03T14:45:47.0426111Z HEAD is now at c156163 Merge 293eedeb2fda1e3bbc09ba6219332a9564c9ee01 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+130:2026-12-03T14:45:47.0496970Z [command]/usr/bin/git log -1 --format=%H
+131:2026-12-03T14:45:47.0517852Z c156163327d6288ae3e805fcba15b28a143196c3
+187:2026-12-03T14:45:53.4706562Z ##[group]Run npm ci
+203:2026-12-03T14:45:55.2245631Z ##[group]Run npm run typecheck
+211:2026-12-03T14:45:57.0257182Z ##[group]Run npm run build
+219:2026-12-03T14:45:58.4734211Z ##[group]Run npm run test:simulator
+373:2026-12-03T14:46:00.1031807Z ℹ tests 146
+375:2026-12-03T14:46:00.1032658Z ℹ pass 146
+376:2026-12-03T14:46:00.1033015Z ℹ fail 0
+378:2026-12-03T14:46:00.1033931Z ℹ skipped 0
+
+=== job144338096393 ===
+101:2026-12-03T14:45:40.9703047Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c156163327d6288ae3e805fcba15b28a143196c3:refs/remotes/pull/73/merge
+128:2026-12-03T14:45:45.0702875Z HEAD is now at c156163 Merge 293eedeb2fda1e3bbc09ba6219332a9564c9ee01 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+130:2026-12-03T14:45:45.0804186Z [command]/usr/bin/git log -1 --format=%H
+131:2026-12-03T14:45:45.0843952Z c156163327d6288ae3e805fcba15b28a143196c3
+160:2026-12-03T14:45:45.2566020Z ##[group]Run git fetch --no-tags --depth=1 origin e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+161:2026-12-03T14:45:45.2566841Z [36;1mgit fetch --no-tags --depth=1 origin e17ef61a8a51518005c38b0808cdc06fe7a68bbf[0m
+193:2026-12-03T14:45:52.2738428Z ##[group]Run npm ci --ignore-scripts --no-audit --no-fund
+199:2026-12-03T14:45:53.7437761Z ##[group]Run node --check scripts/sepolia_account_preparation.mjs
+205:2026-12-03T14:45:53.8252798Z ##[group]Run node --test tests/sepolia-account-preparation.test.mjs
+231:2026-12-03T14:46:13.2807344Z ℹ tests 22
+233:2026-12-03T14:46:13.2809127Z ℹ pass 22
+234:2026-12-03T14:46:13.2809613Z ℹ fail 0
+236:2026-12-03T14:46:13.2810541Z ℹ skipped 0
+
+=== job144338095666 ===
+34:2026-12-03T14:45:41.5679770Z Complete job name: Anonymous attestation, extraction and contract gates
+105:2026-12-03T14:45:45.2547544Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c156163327d6288ae3e805fcba15b28a143196c3:refs/remotes/pull/73/merge
+132:2026-12-03T14:45:47.1507193Z HEAD is now at c156163 Merge 293eedeb2fda1e3bbc09ba6219332a9564c9ee01 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+176:2026-12-03T14:45:53.7713302Z [command]/usr/bin/git log -1 --format=%H
+177:2026-12-03T14:45:53.7733474Z c156163327d6288ae3e805fcba15b28a143196c3
+246:2026-12-03T14:45:54.0696837Z ##[group]Run python3 tests/test_install_foundry_versions.py
+261:2026-12-03T14:45:55.5906494Z Ran 2 tests in 0.049s
+263:2026-12-03T14:45:55.5906973Z OK
+291:2026-12-03T14:45:56.3656847Z ##[group]Run set -euo pipefail
+303:2026-12-03T14:45:56.3662086Z [36;1mgh attestation verify "oci://$image" \[0m
+307:2026-12-03T14:45:56.3663959Z [36;1m  --format json > "$RUNNER_TEMP/foundry-attestation.json"[0m
+351:2026-12-03T14:46:12.7311993Z ##[group]Run bash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"
+377:2026-12-03T14:46:12.7586906Z ##[group]Run set -euo pipefail
+381:2026-12-03T14:46:12.7587958Z [36;1mcp "$RUNNER_TEMP/foundry-attestation.json" reports/foundry-fallback/attestation.json[0m
+383:2026-12-03T14:46:12.7589200Z [36;1mprintf '%s\n' 'c156163327d6288ae3e805fcba15b28a143196c3' > reports/foundry-fallback/commit.txt[0m
+407:2026-12-03T14:46:12.7821926Z ##[group]Run set -euo pipefail
+562:2026-12-03T14:46:17.9697440Z Ran 2 tests for tests/unit/OperationAbiCompatibility.t.sol:OperationAbiCompatibilityTest
+571:2026-12-03T14:46:18.0029336Z Ran 30 tests for tests/unit/Treasury.t.sol:TreasuryTest
+604:2026-12-03T14:46:18.1809557Z Ran 82 tests for tests/unit/BudgetGovernor.t.sol:BudgetGovernorTest
+689:2026-12-03T14:46:18.2552954Z Ran 9 tests for tests/unit/BudgetToken.t.sol:BudgetTokenTest
+701:2026-12-03T14:46:18.2558595Z Ran 9 tests for tests/simulator/TreasuryDifferential.t.sol:TreasuryDifferentialTest
+740:2026-12-03T14:46:18.3024515Z Ran 40 tests for tests/integration/TimelockGovernance.t.sol:TimelockGovernanceTest
+787:2026-12-03T14:46:18.3061811Z Ran 15 tests for tests/unit/GovernanceToken.t.sol:GovernanceTokenTest
+805:2026-12-03T14:46:20.7204927Z Ran 2 tests for tests/invariant/TreasuryAccounting.t.sol:TreasuryAccountingInvariantTest
+895:2026-12-03T14:46:34.7237586Z Ran 10 test suites in 16.76s (20.14s CPU time): 191 tests passed, 0 failed, 0 skipped (191 total tests)
+928:2026-12-03T14:46:37.0838402Z Artifact download URL: https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130374070/artifacts/15734643572
+
+=== job144338029776 ===
+34:2026-12-03T14:45:35.9656906Z Complete job name: Anonymous attestation, extraction and contract gates
+105:2026-12-03T14:45:40.0250621Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +293eedeb2fda1e3bbc09ba6219332a9564c9ee01:refs/remotes/origin/feature/tv3-what-if-ui
+111:2026-12-03T14:45:41.2347343Z 293eedeb2fda1e3bbc09ba6219332a9564c9ee01
+164:2026-12-03T14:45:45.7027952Z [command]/usr/bin/git log -1 --format=%H
+165:2026-12-03T14:45:45.7047502Z 293eedeb2fda1e3bbc09ba6219332a9564c9ee01
+234:2026-12-03T14:45:46.1654055Z ##[group]Run python3 tests/test_install_foundry_versions.py
+249:2026-12-03T14:45:47.9899723Z Ran 2 tests in 0.050s
+251:2026-12-03T14:45:47.9899979Z OK
+279:2026-12-03T14:45:48.3170180Z ##[group]Run set -euo pipefail
+291:2026-12-03T14:45:48.3175266Z [36;1mgh attestation verify "oci://$image" \[0m
+295:2026-12-03T14:45:48.3177168Z [36;1m  --format json > "$RUNNER_TEMP/foundry-attestation.json"[0m
+339:2026-12-03T14:46:02.6473250Z ##[group]Run bash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"
+365:2026-12-03T14:46:02.6762402Z ##[group]Run set -euo pipefail
+369:2026-12-03T14:46:02.6763722Z [36;1mcp "$RUNNER_TEMP/foundry-attestation.json" reports/foundry-fallback/attestation.json[0m
+371:2026-12-03T14:46:02.6764895Z [36;1mprintf '%s\n' '293eedeb2fda1e3bbc09ba6219332a9564c9ee01' > reports/foundry-fallback/commit.txt[0m
+395:2026-12-03T14:46:02.7011540Z ##[group]Run set -euo pipefail
+550:2026-12-03T14:46:07.9829029Z Ran 2 tests for tests/unit/OperationAbiCompatibility.t.sol:OperationAbiCompatibilityTest
+559:2026-12-03T14:46:08.0068249Z Ran 9 tests for tests/unit/BudgetToken.t.sol:BudgetTokenTest
+571:2026-12-03T14:46:08.0828348Z Ran 30 tests for tests/unit/Treasury.t.sol:TreasuryTest
+604:2026-12-03T14:46:08.2078281Z Ran 15 tests for tests/unit/GovernanceToken.t.sol:GovernanceTokenTest
+622:2026-12-03T14:46:08.2348264Z Ran 9 tests for tests/simulator/TreasuryDifferential.t.sol:TreasuryDifferentialTest
+661:2026-12-03T14:46:08.2968603Z Ran 40 tests for tests/integration/TimelockGovernance.t.sol:TimelockGovernanceTest
+708:2026-12-03T14:46:10.3972932Z Ran 2 tests for tests/invariant/TreasuryAccounting.t.sol:TreasuryAccountingInvariantTest
+731:2026-12-03T14:46:10.3982527Z Ran 82 tests for tests/unit/BudgetGovernor.t.sol:BudgetGovernorTest
+883:2026-12-03T14:46:24.4153837Z Ran 10 test suites in 16.44s (21.61s CPU time): 191 tests passed, 0 failed, 0 skipped (191 total tests)
+916:2026-12-03T14:46:25.8452855Z Artifact download URL: https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47130353708/artifacts/15734838230

@@ -95,7 +95,7 @@ export async function initialize(directory, source, owner) {
   return { status: 'EMPTY_LAYOUT_NO_WALLETS_CREATED', directory };
 }
 
-function keystoreAddress(value) {
+export function keystoreAddress(value) {
   requireSafe(value && value.version === 3 && typeof value.address === 'string', 'INVALID_KEYSTORE');
   const crypto = value.crypto ?? value.Crypto;
   requireSafe(crypto?.cipher === 'aes-128-ctr' && typeof crypto.ciphertext === 'string'

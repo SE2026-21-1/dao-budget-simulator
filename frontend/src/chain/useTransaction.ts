@@ -2,7 +2,19 @@ import { useRef, useState } from "react";
 import type { Hash, TransactionReceipt } from "viem";
 import { transactionErrorMessage, waitForReceipt, type TransactionPhase } from "./transactions";
 
-export function useTransaction() {
+export interface TransactionController {
+  phase: TransactionPhase;
+  hash: Hash | null;
+  error: string | null;
+  busy: boolean;
+  run: (
+    send: () => Promise<Hash>,
+    afterReceipt?: (receipt: TransactionReceipt) => Promise<void> | void,
+    verifyReceipt?: (receipt: TransactionReceipt) => Promise<void> | void,
+  ) => Promise<TransactionReceipt | null>;
+}
+
+export function useTransaction(): TransactionController {
   const [phase, setPhase] = useState<TransactionPhase>("idle");
   const [hash, setHash] = useState<Hash | null>(null);
   const [error, setError] = useState<string | null>(null);

@@ -1,0 +1,27 @@
+{
+  "implementationCommit": "3f397fcb05ff55fa07cf81c917f645e3ae97c2db",
+  "sourceBase": "64477556074863d5122dfe76452fbc1b6ba17849",
+  "review": "NOT REVIEWED; scoped experimental preview only; timer disabled",
+  "files": {
+    ".github/workflows/frontend-cd.yml": "a95fea55f8a216a2620eea09ea3692223139d4fa6cec2ea67f8325f06461c743",
+    "deploy/frontend/README.md": "40b604e6115b4fc025888b47365347e1e7ab95685f34950abe4fe3940928f233",
+    "deploy/frontend/nginx.conf": "570011da9dad68f2c262020c6f617276b6e51ed40f9dfb37a9743da68b40cbe9",
+    "deploy/frontend/test_nginx.py": "2472767f1ca5979e1199f1e82320a7cf3c5331a93d9faf518c7d9ec267636803",
+    "deploy/frontend/cd/agent.py": "6efdecdbfed325b0718e0b1d51798dd8df91a106c7da064efc1a982406a4822b",
+    "deploy/frontend/cd/test_agent.py": "80e579bfafe0a682bb3ba3d7c49d272844c95565bb45a7ecf65ed0fa8511b85f",
+    "deploy/frontend/cd/install.sh": "03861dcb5926579a3c8974c15235c4621cdf34c98657bd2dbe0f862e62be4502",
+    "deploy/frontend/cd/policy.example.json": "bfc5511683fd1959a5288db9786c51e7941b83fa4aabff425cf8518cc952cead",
+    "deploy/frontend/cd/dao-frontend-cd.service": "183973d63249c0efa924d6bb85f58b60b10a73ce718db55c0ec78a4889d316cc",
+    "deploy/frontend/cd/dao-frontend-cd.timer": "ac42d071d5a7d8c328fcf589b96edae505f7aecb847cc9cfb3e5988d8597a2e9"
+  },
+  "initialTestFailure": "First Python3.12 invocation: 27 tests,7 errors due HTTP fixture referencing self.server before superclass initialization. Fixed fixture and strengthened missing-asset error assertion. Final27 tests PASS on Python3.12 and3.10; no errors/warnings in final local agent run.",
+  "checks": {
+    "python312": "27 PASS",
+    "python310": "27 PASS",
+    "nginx118": "6 PASS",
+    "installerFailureRollback": "PASS actual VM",
+    "bashSyntax": "PASS",
+    "systemdVerify": "PASS exit0; VM pre-existing snapd RestartMode warning unrelated",
+    "workflowYAML": "PASS parsed structure"
+  }
+}

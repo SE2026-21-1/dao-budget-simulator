@@ -1,0 +1,13 @@
+
+> frontend@0.0.0 test
+> vitest run --maxWorkers=2
+
+
+ RUN  v4.1.12 /tmp/pr78-tv2-f78/frontend
+
+
+ Test Files  37 passed | 1 skipped (38)
+      Tests  832 passed | 1 skipped (833)
+   Start at  02:45:32
+   Duration  11.33s (transform 1.37s, setup 0ms, import 6.09s, tests 8.49s, environment 4.06s)
+

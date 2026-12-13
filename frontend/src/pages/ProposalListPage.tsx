@@ -1,19 +1,44 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import FixtureLoadState from "../components/FixtureLoadState";
-import { formatCompactBUD, formatBUD } from "../data/formatBUD";
+import TokenAmount from "../components/TokenAmount";
 import { proposalStatuses } from "../data/proposals";
 import { useProposalFixtures } from "../data/useProposalFixtures";
 import SnapshotInfo from "../components/SnapshotInfo";
+import { proposalTime } from "./proposalTime";
 
 const PAGE_SIZE = 20;
-const dateTime = (seconds: string) => new Date(Number(BigInt(seconds)) * 1000).toLocaleString("vi-VN");
+
+function ProposalId({ value }: { value: string }) {
+  const request = useRef(0);
+  const [feedback, setFeedback] = useState("");
+  useEffect(() => () => { request.current++; }, [value]);
+
+  async function copy() {
+    const current = ++request.current;
+    setFeedback("");
+    try {
+      await navigator.clipboard.writeText(value);
+      if (current === request.current) setFeedback("Đã sao chép Proposal ID.");
+    } catch {
+      if (current === request.current) setFeedback("Không thể sao chép. Vui lòng thử lại.");
+    }
+  }
+
+  return <div className="proposal-table__id">
+    <span title={value}><span aria-hidden="true">#{value.length > 16 ? `${value.slice(0, 8)}…${value.slice(-5)}` : value}</span><span className="sr-only">Proposal ID: {value}</span></span>
+    <button type="button" className="proposal-table__copy" aria-label={`Sao chép Proposal ID ${value}`} onClick={copy}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5H5v11h3" /></svg>
+    </button>
+    <span className="proposal-table__copy-feedback" role="status" aria-atomic="true">{feedback}</span>
+  </div>;
+}
 
 function ProposalListPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("ALL");
   const [page, setPage] = useState(1);
-  const { state, retry, simulateError, refreshing, refreshError } = useProposalFixtures();
+  const { state, retry, simulateError, refreshing, refreshError, snapshotSignal } = useProposalFixtures();
 
   const filteredProposals = state.status === "success" ? state.collection.proposals.filter((proposal) =>
     (search.trim() === "" || [proposal.proposalId, proposal.title ?? "", proposal.body ?? "", proposal.description, proposal.proposer, proposal.recipient].some((value) => value.toLowerCase().includes(search.trim().toLowerCase()))) &&
@@ -24,14 +49,17 @@ function ProposalListPage() {
   const currentProposals = filteredProposals.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   return (
-    <div>
+    <div className="editorial-page-view explorer-proposals-page">
       <div className="page-heading">
         <div>
-          <p className="page-heading__eyebrow">Đề xuất · Màn hình 02</p>
+          <p className="page-heading__eyebrow">Quản trị DAO · Đề xuất</p>
           <h1>Danh sách đề xuất</h1>
           <p className="page-heading__description">Tra cứu các yêu cầu chi BUD theo mã và trạng thái.</p>
         </div>
-        <Link to="/proposals/new" className="button-primary">Tạo đề xuất</Link>
+        <div className="explorer-page-actions">
+          <button type="button" className="button-secondary" onClick={retry}>Tải dữ liệu mới nhất</button>
+          <Link to="/proposals/new" className="button-primary">Tạo đề xuất</Link>
+        </div>
       </div>
 
       <section className="panel" aria-label="Bộ lọc đề xuất">
@@ -51,26 +79,44 @@ function ProposalListPage() {
           </div>
         </div>
       </section>
-      <button type="button" className="button-secondary" onClick={retry}>Tải dữ liệu mới nhất</button>
 
       {refreshing && <p role="status">Đang tải snapshot mới nhất; số liệu hiện tại vẫn ở block đã ghi.</p>}
       {refreshError && <p className="wallet-error" role="alert">{refreshError}</p>}
+      {state.status === "success" && snapshotSignal?.aborted && <p className="wallet-error" role="alert">Snapshot không còn hợp lệ hoặc API chưa sẵn sàng. Tải snapshot canonical mới để cập nhật số liệu.</p>}
       {state.status === "success" && <p className="result-count" aria-live="polite">
-        {filteredProposals.length} đề xuất · {state.collection.context.dataKind === "chain" ? "Dữ liệu API" : "Fixture TV2 BE01"} · Block {state.collection.context.asOfBlock}
+        {filteredProposals.length} đề xuất · {state.collection.context.dataKind === "chain" ? "Dữ liệu API" : "Dữ liệu mô phỏng"} · Block {state.collection.context.asOfBlock}
       </p>}
-      {state.status === "success" && <SnapshotInfo context={state.collection.context} />}
+      {state.status === "success" && <SnapshotInfo context={state.collection.context} variant="wide" />}
       {state.status !== "success" ? <FixtureLoadState status={state.status} message={state.status === "error" ? state.message : undefined} retry={retry} simulateError={simulateError} /> : <>
       {currentProposals.length === 0 ? <div className="empty-state">Không tìm thấy đề xuất phù hợp. Thử từ khóa hoặc trạng thái khác.</div> :
-        <div className="proposal-table-wrap"><table className="proposal-table"><thead><tr><th scope="col">Đề xuất</th><th scope="col">Người tạo</th><th scope="col">Người nhận</th><th scope="col">Số tiền</th><th scope="col">Deadline</th><th scope="col">Trạng thái</th></tr></thead><tbody>
-          {currentProposals.map((proposal) => <tr key={proposal.proposalId}>
-            <td data-label="Đề xuất"><Link to={`/proposals/${proposal.proposalId}`} className="proposal-table__title">{proposal.title || `Proposal ${proposal.proposalId}`}</Link><small title={proposal.proposalId}>#{proposal.proposalId.slice(0, 8)}…{proposal.proposalId.slice(-5)}</small></td>
-            <td data-label="Người tạo" title={proposal.proposer}><code>{proposal.proposer.slice(0, 7)}…{proposal.proposer.slice(-5)}</code></td>
-            <td data-label="Người nhận" title={proposal.recipient}><code>{proposal.recipient.slice(0, 7)}…{proposal.recipient.slice(-5)}</code></td>
-            <td data-label="Số tiền" title={formatBUD(proposal.amount)} className="proposal-table__amount">{formatCompactBUD(proposal.amount)}</td>
-            <td data-label="Deadline" title={proposal.deadline}>{dateTime(proposal.deadline)}</td>
-            <td data-label="Trạng thái"><span className={`status-pill status-pill--${proposal.state.toLowerCase()}`}>{proposal.state}</span></td>
-          </tr>)}
-        </tbody></table></div>}
+        <div className="proposal-table-wrap" tabIndex={0} role="region" aria-label="Danh sách đề xuất">
+          <table className="proposal-table" role="table" aria-label="Danh sách đề xuất tại snapshot đang xem">
+            <colgroup>
+              <col className="proposal-table__col--title" />
+              <col className="proposal-table__col--proposer" />
+              <col className="proposal-table__col--recipient" />
+              <col className="proposal-table__col--amount" />
+              <col className="proposal-table__col--deadline" />
+              <col className="proposal-table__col--status" />
+            </colgroup>
+            <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Đề xuất</th><th role="columnheader" scope="col">Người tạo</th><th role="columnheader" scope="col">Người nhận</th><th role="columnheader" scope="col" className="proposal-table__amount">Số tiền</th><th role="columnheader" scope="col">Hạn bỏ phiếu</th><th role="columnheader" scope="col">Trạng thái</th></tr></thead>
+            <tbody role="rowgroup">
+              {currentProposals.map((proposal) => {
+                return <tr role="row" key={proposal.proposalId}>
+                  <td role="cell" data-label="Đề xuất">
+                    <Link to={`/proposals/${proposal.proposalId}`} className="proposal-table__title">{proposal.title?.trim() ? proposal.title : `Proposal ${proposal.proposalId}`}</Link>
+                    <ProposalId key={state.collection.context.snapshotRevision} value={proposal.proposalId} />
+                  </td>
+                  <td role="cell" data-label="Người tạo" title={proposal.proposer}><code className="proposal-table__address" aria-hidden="true">{proposal.proposer.slice(0, 7)}…{proposal.proposer.slice(-5)}</code><span className="sr-only">{proposal.proposer}</span></td>
+                  <td role="cell" data-label="Người nhận" title={proposal.recipient}><code className="proposal-table__address" aria-hidden="true">{proposal.recipient.slice(0, 7)}…{proposal.recipient.slice(-5)}</code><span className="sr-only">{proposal.recipient}</span></td>
+                  <td role="cell" data-label="Số tiền" className="proposal-table__amount"><TokenAmount rawAmount={proposal.amount} /></td>
+                  <td role="cell" data-label="Hạn bỏ phiếu" title={proposal.deadline}><span className="proposal-table__date">{proposalTime(proposal.deadline)}</span></td>
+                  <td role="cell" data-label="Trạng thái"><span className={`status-pill proposal-table__status status-pill--${proposal.state.toLowerCase()}`}>{proposal.state}</span></td>
+                </tr>;
+              })}
+            </tbody>
+          </table>
+        </div>}
 
       <nav className="pagination" aria-label="Phân trang đề xuất">
         <button type="button" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Trang trước</button>

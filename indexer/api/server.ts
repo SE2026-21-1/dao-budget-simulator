@@ -292,6 +292,10 @@ function requireGovernance(value: Json): { config: Json } {
 }
 
 async function servingMetadataReady(client: PoolClient, deploymentId: string, chainId: string, atBlock: string, governance: Json): Promise<boolean> {
+  // Older BE06-managed rows without a final disposition are not grandfathered
+  // into serving. Unmanaged legacy local metadata keeps its existing checks.
+  if ((governance.manifestFormat !== undefined || governance.be06Verification !== undefined)
+    && governance.be06Verification !== 'verified') return false;
   try { requireGovernance(governance); }
   catch { return false; }
   const expected = new Map([

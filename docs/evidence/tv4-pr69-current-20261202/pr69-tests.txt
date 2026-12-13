@@ -1,0 +1,15 @@
+v24.15.0
+10.9.9
+
+> frontend@0.0.0 test
+> vitest run src/data/formatBUD.test.ts src/components/TokenAmount.test.tsx src/components/TreasurySection.test.tsx src/components/ProposalActions.test.tsx src/components/WalletPanel.test.tsx src/pages/ProposalDetailPage.test.tsx src/App.test.tsx src/data/api.test.ts src/data/api.integration.test.ts src/components/SnapshotInfo.test.tsx src/chain/transactions.test.ts
+
+
+ RUN  v4.1.12 /tmp/dao-tv4-69/frontend
+
+
+ Test Files  10 passed (10)
+      Tests  121 passed (121)
+   Start at  16:16:36
+   Duration  12.84s (transform 3.17s, setup 0ms, import 11.77s, tests 10.25s, environment 8.45s)
+

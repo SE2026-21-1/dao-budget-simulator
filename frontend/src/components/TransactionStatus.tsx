@@ -11,8 +11,8 @@ export default function TransactionStatus({ phase, hash, error }: { phase: Trans
   if (phase === "idle") return null;
   const url = hash ? transactionUrl(hash) : null;
   return <div className={`transaction-status transaction-status--${phase}`} role="status" aria-live="polite">
-    <strong>{labels[phase]}</strong>
-    {error && <p>{error}</p>}
-    {hash && <p>Tx: {url ? <a href={url} target="_blank" rel="noreferrer">{hash}</a> : <code>{hash}</code>}</p>}
+    <strong className="transaction-status__title">{labels[phase]}</strong>
+    {error && <p className="transaction-status__error">{error}</p>}
+    {hash && <p className="transaction-status__metadata">Tx: {url ? <a href={url} target="_blank" rel="noreferrer" title={hash}>{hash}</a> : <code title={hash}>{hash}</code>}</p>}
   </div>;
 }

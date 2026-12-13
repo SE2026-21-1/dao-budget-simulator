@@ -1,0 +1,388 @@
+TAP version 13
+# Subtest: canonical prefix 0 yields exact unsigned suffix and pays no prefix twice
+ok 1 - canonical prefix 0 yields exact unsigned suffix and pays no prefix twice
+  ---
+  duration_ms: 240.1522
+  type: 'test'
+  ...
+# Subtest: canonical prefix 1 yields exact unsigned suffix and pays no prefix twice
+ok 2 - canonical prefix 1 yields exact unsigned suffix and pays no prefix twice
+  ---
+  duration_ms: 71.483
+  type: 'test'
+  ...
+# Subtest: canonical prefix 5 yields exact unsigned suffix and pays no prefix twice
+ok 3 - canonical prefix 5 yields exact unsigned suffix and pays no prefix twice
+  ---
+  duration_ms: 34.5489
+  type: 'test'
+  ...
+# Subtest: unknown network hash blocks with no actionable remainder
+ok 4 - unknown network hash blocks with no actionable remainder
+  ---
+  duration_ms: 6.687
+  type: 'test'
+  ...
+# Subtest: pending blocks with no actionable remainder
+ok 5 - pending blocks with no actionable remainder
+  ---
+  duration_ms: 12.8424
+  type: 'test'
+  ...
+# Subtest: pending tx fields blocks with no actionable remainder
+ok 6 - pending tx fields blocks with no actionable remainder
+  ---
+  duration_ms: 6.6162
+  type: 'test'
+  ...
+# Subtest: reverted blocks with no actionable remainder
+ok 7 - reverted blocks with no actionable remainder
+  ---
+  duration_ms: 6.3356
+  type: 'test'
+  ...
+# Subtest: reorg blocks with no actionable remainder
+ok 8 - reorg blocks with no actionable remainder
+  ---
+  duration_ms: 7.2924
+  type: 'test'
+  ...
+# Subtest: membership blocks with no actionable remainder
+ok 9 - membership blocks with no actionable remainder
+  ---
+  duration_ms: 8.5681
+  type: 'test'
+  ...
+# Subtest: receipt index blocks with no actionable remainder
+ok 10 - receipt index blocks with no actionable remainder
+  ---
+  duration_ms: 6.8491
+  type: 'test'
+  ...
+# Subtest: hash mismatch blocks with no actionable remainder
+ok 11 - hash mismatch blocks with no actionable remainder
+  ---
+  duration_ms: 6.9622
+  type: 'test'
+  ...
+# Subtest: malformed signed hash blocks with no actionable remainder
+ok 12 - malformed signed hash blocks with no actionable remainder
+  ---
+  duration_ms: 6.336
+  type: 'test'
+  ...
+# Subtest: missing signed hash blocks with no actionable remainder
+ok 13 - missing signed hash blocks with no actionable remainder
+  ---
+  duration_ms: 6.8034
+  type: 'test'
+  ...
+# Subtest: noncontiguous journal blocks with no actionable remainder
+ok 14 - noncontiguous journal blocks with no actionable remainder
+  ---
+  duration_ms: 6.1875
+  type: 'test'
+  ...
+# Subtest: gas used over cap blocks with no actionable remainder
+ok 15 - gas used over cap blocks with no actionable remainder
+  ---
+  duration_ms: 7.0767
+  type: 'test'
+  ...
+# Subtest: receipt fee over cap blocks with no actionable remainder
+ok 16 - receipt fee over cap blocks with no actionable remainder
+  ---
+  duration_ms: 6.1105
+  type: 'test'
+  ...
+# Subtest: deployer pending nonce blocks with no actionable remainder
+ok 17 - deployer pending nonce blocks with no actionable remainder
+  ---
+  duration_ms: 9.397
+  type: 'test'
+  ...
+# Subtest: deployer latest nonce blocks with no actionable remainder
+ok 18 - deployer latest nonce blocks with no actionable remainder
+  ---
+  duration_ms: 9.1145
+  type: 'test'
+  ...
+# Subtest: other actor started blocks with no actionable remainder
+ok 19 - other actor started blocks with no actionable remainder
+  ---
+  duration_ms: 8.4205
+  type: 'test'
+  ...
+# Subtest: actor code blocks with no actionable remainder
+ok 20 - actor code blocks with no actionable remainder
+  ---
+  duration_ms: 7.628
+  type: 'test'
+  ...
+# Subtest: balance drift blocks with no actionable remainder
+ok 21 - balance drift blocks with no actionable remainder
+  ---
+  duration_ms: 6.6374
+  type: 'test'
+  ...
+# Subtest: pending balance drift blocks with no actionable remainder
+ok 22 - pending balance drift blocks with no actionable remainder
+  ---
+  duration_ms: 6.1369
+  type: 'test'
+  ...
+# Subtest: deployer balance drift blocks with no actionable remainder
+ok 23 - deployer balance drift blocks with no actionable remainder
+  ---
+  duration_ms: 7.7604
+  type: 'test'
+  ...
+# Subtest: CREATE occupied blocks with no actionable remainder
+ok 24 - CREATE occupied blocks with no actionable remainder
+  ---
+  duration_ms: 9.223
+  type: 'test'
+  ...
+# Subtest: not K2 blocks with no actionable remainder
+ok 25 - not K2 blocks with no actionable remainder
+  ---
+  duration_ms: 6.777
+  type: 'test'
+  ...
+# Subtest: journal source blocks with no actionable remainder
+ok 26 - journal source blocks with no actionable remainder
+  ---
+  duration_ms: 8.778
+  type: 'test'
+  ...
+# Subtest: journal packet bytes blocks with no actionable remainder
+ok 27 - journal packet bytes blocks with no actionable remainder
+  ---
+  duration_ms: 10.7169
+  type: 'test'
+  ...
+# Subtest: private extra field blocks with no actionable remainder
+ok 28 - private extra field blocks with no actionable remainder
+  ---
+  duration_ms: 6.4405
+  type: 'test'
+  ...
+# Subtest: journal signed price blocks with no actionable remainder
+ok 29 - journal signed price blocks with no actionable remainder
+  ---
+  duration_ms: 6.15
+  type: 'test'
+  ...
+# Subtest: malformed receipt status blocks with no actionable remainder
+ok 30 - malformed receipt status blocks with no actionable remainder
+  ---
+  duration_ms: 7.9442
+  type: 'test'
+  ...
+# Subtest: original anchor reorg blocks with no actionable remainder
+ok 31 - original anchor reorg blocks with no actionable remainder
+  ---
+  duration_ms: 7.1236
+  type: 'test'
+  ...
+# Subtest: receipt sender blocks with no actionable remainder
+ok 32 - receipt sender blocks with no actionable remainder
+  ---
+  duration_ms: 6.1728
+  type: 'test'
+  ...
+# Subtest: receipt recipient blocks with no actionable remainder
+ok 33 - receipt recipient blocks with no actionable remainder
+  ---
+  duration_ms: 5.6168
+  type: 'test'
+  ...
+# Subtest: receipt type blocks with no actionable remainder
+ok 34 - receipt type blocks with no actionable remainder
+  ---
+  duration_ms: 7.5928
+  type: 'test'
+  ...
+# Subtest: malformed live transaction from blocks reconciliation
+ok 35 - malformed live transaction from blocks reconciliation
+  ---
+  duration_ms: 6.9201
+  type: 'test'
+  ...
+# Subtest: malformed live transaction to blocks reconciliation
+ok 36 - malformed live transaction to blocks reconciliation
+  ---
+  duration_ms: 5.6165
+  type: 'test'
+  ...
+# Subtest: malformed live transaction value blocks reconciliation
+ok 37 - malformed live transaction value blocks reconciliation
+  ---
+  duration_ms: 7.2604
+  type: 'test'
+  ...
+# Subtest: malformed live transaction nonce blocks reconciliation
+ok 38 - malformed live transaction nonce blocks reconciliation
+  ---
+  duration_ms: 6.6287
+  type: 'test'
+  ...
+# Subtest: malformed live transaction type blocks reconciliation
+ok 39 - malformed live transaction type blocks reconciliation
+  ---
+  duration_ms: 6.337
+  type: 'test'
+  ...
+# Subtest: malformed live transaction chainId blocks reconciliation
+ok 40 - malformed live transaction chainId blocks reconciliation
+  ---
+  duration_ms: 9.4246
+  type: 'test'
+  ...
+# Subtest: malformed live transaction gas blocks reconciliation
+ok 41 - malformed live transaction gas blocks reconciliation
+  ---
+  duration_ms: 6.3162
+  type: 'test'
+  ...
+# Subtest: malformed live transaction gasPrice blocks reconciliation
+ok 42 - malformed live transaction gasPrice blocks reconciliation
+  ---
+  duration_ms: 7.1861
+  type: 'test'
+  ...
+# Subtest: malformed live transaction input blocks reconciliation
+ok 43 - malformed live transaction input blocks reconciliation
+  ---
+  duration_ms: 6.6539
+  type: 'test'
+  ...
+# Subtest: receipt instability is unknown rather than actionable
+ok 44 - receipt instability is unknown rather than actionable
+  ---
+  duration_ms: 6.0116
+  type: 'test'
+  ...
+# Subtest: expiry midbatch retains confirmed prefix; a fresh human remainder uses new SHA, deadline and journal
+ok 45 - expiry midbatch retains confirmed prefix; a fresh human remainder uses new SHA, deadline and journal
+  ---
+  duration_ms: 77.7388
+  type: 'test'
+  ...
+# Subtest: independent prefix preflight rejects valid-looking proof whose live transaction identity changed
+ok 46 - independent prefix preflight rejects valid-looking proof whose live transaction identity changed
+  ---
+  duration_ms: 11.8925
+  type: 'test'
+  ...
+# Subtest: fresh public SHA and exact 300s deadline are independent remainder approvals
+ok 47 - fresh public SHA and exact 300s deadline are independent remainder approvals
+  ---
+  duration_ms: 11.3693
+  type: 'test'
+  ...
+# Subtest: public input errors do not leak RPC payloads or call mutating methods
+ok 48 - public input errors do not leak RPC payloads or call mutating methods
+  ---
+  duration_ms: 7.7511
+  type: 'test'
+  ...
+# Subtest: late expiry after suffix signed-hash fsync retains identity and inherited prefix without sending
+ok 49 - late expiry after suffix signed-hash fsync retains identity and inherited prefix without sending
+  ---
+  duration_ms: 24.2229
+  type: 'test'
+  ...
+# Subtest: independent pre-unlock remainder check rejects an original-anchor reorg
+ok 50 - independent pre-unlock remainder check rejects an original-anchor reorg
+  ---
+  duration_ms: 13.0106
+  type: 'test'
+  ...
+# Subtest: final remainder handoff reobserves new suffix after reinclusion (K2=false)
+ok 51 - final remainder handoff reobserves new suffix after reinclusion (K2=false)
+  ---
+  duration_ms: 36.551
+  type: 'test'
+  ...
+# Subtest: final remainder handoff reobserves new suffix after reinclusion (K2=true)
+ok 52 - final remainder handoff reobserves new suffix after reinclusion (K2=true)
+  ---
+  duration_ms: 31.3723
+  type: 'test'
+  ...
+# Subtest: six legacy transfers use exact approved identities and fixed padded gas at fresh quote, with durable K2 receipts
+ok 53 - six legacy transfers use exact approved identities and fixed padded gas at fresh quote, with durable K2 receipts
+  ---
+  duration_ms: 304.8472
+  type: 'test'
+  ...
+# Subtest: each transfer signs at its own bounded live quote rather than the cap or the initial quote
+ok 54 - each transfer signs at its own bounded live quote rather than the cap or the initial quote
+  ---
+  duration_ms: 114.1396
+  type: 'test'
+  ...
+# Subtest: 300-second expiry after 1 canonical transfers retains prefix and never auto-resumes
+ok 55 - 300-second expiry after 1 canonical transfers retains prefix and never auto-resumes
+  ---
+  duration_ms: 20.8875
+  type: 'test'
+  ...
+# Subtest: 300-second expiry after 2 canonical transfers retains prefix and never auto-resumes
+ok 56 - 300-second expiry after 2 canonical transfers retains prefix and never auto-resumes
+  ---
+  duration_ms: 38.9329
+  type: 'test'
+  ...
+# Subtest: ambiguous lost submission preserves hash without duplicate send
+ok 57 - ambiguous lost submission preserves hash without duplicate send
+  ---
+  duration_ms: 19.373
+  type: 'test'
+  ...
+# Subtest: ambiguous mismatch submission preserves hash without duplicate send
+ok 58 - ambiguous mismatch submission preserves hash without duplicate send
+  ---
+  duration_ms: 21.4211
+  type: 'test'
+  ...
+# Subtest: final handoff refuses changed current-session one-descendant-reinclusion without resending
+ok 59 - final handoff refuses changed current-session one-descendant-reinclusion without resending
+  ---
+  duration_ms: 98.1261
+  type: 'test'
+  ...
+# Subtest: final handoff refuses changed current-session K2-reinclusion without resending
+ok 60 - final handoff refuses changed current-session K2-reinclusion without resending
+  ---
+  duration_ms: 85.9946
+  type: 'test'
+  ...
+# Subtest: final handoff refuses changed current-session membership without resending
+ok 61 - final handoff refuses changed current-session membership without resending
+  ---
+  duration_ms: 83.9332
+  type: 'test'
+  ...
+# Subtest: final handoff refuses changed current-session reverted without resending
+ok 62 - final handoff refuses changed current-session reverted without resending
+  ---
+  duration_ms: 86.2342
+  type: 'test'
+  ...
+# Subtest: final handoff refuses changed current-session missing without resending
+ok 63 - final handoff refuses changed current-session missing without resending
+  ---
+  duration_ms: 93.7457
+  type: 'test'
+  ...
+1..63
+# tests 63
+# suites 0
+# pass 63
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2591.3988

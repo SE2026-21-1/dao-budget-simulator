@@ -1,0 +1,149 @@
+{
+  "capturedAt": "2026-12-03T01:24:36.890Z",
+  "mode": "READ_ONLY_PUBLIC_PREVIEW",
+  "source": {
+    "base": "c62328f45657f5254f05f86d0907572667131f1a",
+    "head": "5147e705bb982b991bda02097f78ca5cfe4e2265",
+    "preview": "https://deploy-preview-69--dao-budget-simulator.netlify.app/",
+    "metadataUrl": "https://api.netlify.com/api/v1/deploys/6b105ea04cd471cea408cbe7",
+    "deploy": {
+      "id": "6b105ea04cd471cea408cbe7",
+      "siteId": "bc26ae0b-88f3-4892-972f-5204cf7c574c",
+      "state": "ready",
+      "context": "deploy-preview",
+      "commit_ref": "5147e705bb982b991bda02097f78ca5cfe4e2265",
+      "created_at": "2026-12-02T18:08:32.930Z",
+      "updated_at": "2026-12-02T18:09:03.069Z",
+      "summary": "No redirect rules processed"
+    },
+    "root": {
+      "script": "/assets/index-BzsOl917.js",
+      "stylesheet": "/assets/index-Dr5rQn5O.css",
+      "runtimeConfig": "/runtime-config.js",
+      "injectedDeployId": "6b105ea04cd471cea408cbe7"
+    }
+  },
+  "observations": [
+    {
+      "kind": "direct",
+      "path": "/proposals",
+      "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/proposals",
+      "title": "Page not found",
+      "text": "Page not found\n\nLooks like you’ve followed a broken link or entered a URL that doesn’t exist on this site.\n\nIf this is your site, and you weren’t expecting a 404 for this path, please visit Netlify’s “page not found” support guide for troubleshooting tips."
+    },
+    {
+      "kind": "direct",
+      "path": "/treasury",
+      "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/treasury",
+      "title": "Page not found",
+      "text": "Page not found\n\nLooks like you’ve followed a broken link or entered a URL that doesn’t exist on this site.\n\nIf this is your site, and you weren’t expecting a 404 for this path, please visit Netlify’s “page not found” support guide for troubleshooting tips."
+    },
+    {
+      "kind": "client",
+      "path": "/proposals",
+      "title": "DAO Budget Simulator",
+      "heading": "Danh sách đề xuất",
+      "rows": 20
+    },
+    {
+      "kind": "reload",
+      "path": "/proposals",
+      "title": "Page not found",
+      "text": "Page not found\n\nLooks like you’ve followed a broken link or entered a URL that doesn’t exist on this site.\n\nIf this is your site, and you weren’t expecting a 404 for this path, please visit Netlify’s “page not found” support guide for troubleshooting tips."
+    }
+  ],
+  "treasury": {
+    "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/treasury",
+    "heading": "Ngân quỹ",
+    "steps": true,
+    "rows": 10,
+    "slider": "Block #9000 · Snapshot (không phải Transfer) · 10635.124999999999999998 BUD · 10635124999999999999998 base units",
+    "metadata": [
+      "0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7",
+      "fixture-v2"
+    ],
+    "bodyFont": "Inter, \"Segoe UI\", Arial, sans-serif",
+    "fonts": [
+      {
+        "family": "Inter",
+        "status": "loaded"
+      }
+    ],
+    "scripts": [
+      "https://deploy-preview-69--dao-budget-simulator.netlify.app/assets/index-BzsOl917.js",
+      "https://deploy-preview-69--dao-budget-simulator.netlify.app/runtime-config.js",
+      "https://deploy-preview-69--dao-budget-simulator.netlify.app/.netlify/scripts/cdp"
+    ],
+    "keyboardHome": "Block #8895 · Mốc đầu (không phải Transfer) · 0 BUD · 0 base units",
+    "keyboardNext": "Block #8896 · Nạp · transactionIndex 1000 · logIndex 0 · 10000 BUD · 10000000000000000000000 base units · Transfer 10000 BUD · 0x6470f367285612476c3546cc1acb4898aaf13df44ef173af0d0b5689ca79a6cc",
+    "reload": {
+      "title": "Page not found",
+      "text": "Page not found\n\nLooks like you’ve followed a broken link or entered a URL that doesn’t exist on this site.\n\nIf this is your site, and you weren’t expecting a 404 for this path, please visit Netlify’s “page not found” support guide for troubleshooting"
+    }
+  },
+  "governance": {
+    "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/governance",
+    "heading": "Quản trị DAO",
+    "fontEvidence": {
+      "fonts": [
+        {
+          "familyName": "Inter Variable",
+          "postScriptName": "InterVariable",
+          "isCustomFont": true,
+          "glyphCount": 12
+        }
+      ]
+    }
+  },
+  "documentRequests": [
+    {
+      "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/proposals",
+      "status": 404,
+      "requestId": "01M8WQVN338F80PB8EVZBHSAWZ"
+    },
+    {
+      "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/treasury",
+      "status": 404,
+      "requestId": "01M8WQVP4KCZYBJ0WQ57FT62NX"
+    },
+    {
+      "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/",
+      "status": 304,
+      "requestId": "01M8WQVQ0Z0HN6V657SAYDS5RG"
+    },
+    {
+      "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/proposals",
+      "status": 404,
+      "requestId": "01M8WQVS34RNBFBAAQB40QE2RG"
+    },
+    {
+      "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/",
+      "status": 304,
+      "requestId": "01M8WQWX5PNK6ZF8EQTG8CV5EF"
+    },
+    {
+      "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/treasury",
+      "status": 404,
+      "requestId": "01M8WQX09EHA0CB1E9S62S25FJ"
+    },
+    {
+      "url": "https://deploy-preview-69--dao-budget-simulator.netlify.app/",
+      "status": 304,
+      "requestId": "01M8WQX1DPR56D3XVGF2JVF1V3"
+    }
+  ],
+  "conclusions": {
+    "staleAlias": false,
+    "governanceImplementationPublished": true,
+    "directAndReloadDeepLinksBroken": true,
+    "rootCause": "Current deployment contains no SPA rewrite rule; Netlify returns hosting404 before React mounts.",
+    "localFix": "frontend/public/_redirects: /* /index.html 200 (non-forced; existing assets/runtime-config retain file precedence)",
+    "localFixBuiltOrDeployed": false,
+    "nextPreviewVerificationRequired": true
+  },
+  "limits": [
+    "No browser state injection, wallet provider injection, mocked responses, settings changes, deployment, signing, blockchain RPC or broadcast.",
+    "No tests, build, lint or local hosting verification executed by this worker. Parent owns final verification.",
+    "Transaction controllers survive client route changes only; browser reload transaction persistence is not claimed."
+  ]
+}

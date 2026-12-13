@@ -1,0 +1,23 @@
+{
+  "state": {
+    "title": "DAO Budget Simulator",
+    "url": "https://fe-preview.dao-budget-simulator.xyz/",
+    "text": "Đến nội dung chính\nDAO Budget Simulator\nTổng quan\nĐề xuất\nNgân quỹ\nQuản trị\nMô phỏng\nSắp có\nAPI Docs\nKết nối ví\nDữ liệu mô phỏng  ·  Giao dịch với dữ liệu mô phỏng bị khóa.\nTổng quan\n\nTheo dõi ngân sách và hoạt động quản trị của DAO.\n\nTạo đề xuất\nThông tin snapshot\n\nFixture · Block 9000 · Snapshot · Chain ID: 31337 · Deployment ID: synthetic-local-v1\n\nBlock (H)\n9000\nNguồn dữ liệu\nDữ liệu mô phỏng\nBlock hash\n0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7\n0x956277…9af7\nRevision\nfixture-v2\nTải dữ liệu mới nhất\nSỐ DƯ NGÂN QUỸ\nBUD\n10.635,125 BUD\nSố dư tại snapshot #9000\nTổng nhận\n11.902,375 BUD\nTổng chi\n1.267,25 BUD\n\nSố liệu hiển thị có thể được làm tròn.\n\nTổng đề xuất\n45\nTại cùng snapshot\nĐang bỏ phiếu\n7\nActive\nĐã thực thi\n7\nExecuted\nĐề xuất gần đây\n\nThứ tự mới nhất tại snapshot #9000\n\nXem tất cả\nĐề xuất\tNgười nhận\tNgân sách\tTrạng thái\t\nChi tiết\n\n\nBudget proposal 42\n#32591545…42286\n32591545501524741886300998079617704300347801580532258275547383289645120742286\n\t0x000000…0008d\n0x000000000000000000000000000000000000008d\n\t61 BUD\tCanceled\t\n\n\nBudget proposal 35\n#89508748…12632\n89508748846712854880381606827102537391899834700810579959537338039711347612632\n\t0x000000…00086\n0x0000000000000000000000000000000000000086\n\t54,125 BUD\tCanceled\t\n\n\nBudget proposal 28\n#19477088…79058\n19477088715769740831464268317643061630957495559092324291174135976174221879058\n\t0x000000…0007f\n0x000000000000000000000000000000000000007f\n\t47 BUD\tCanceled\t\n\n\nBudget proposal 21\n#53093994…53535\n53093994076492376021876055550348592751106016792616561597831140967497993653535\n\t0x000000…00078\n0x0000000000000000000000000000000000000078\n\t40 BUD\tCanceled\t\n\n\nBudget proposal 14\n#10849546…13095\n108495469119844371237420145230032640032361050006617331380158159418101342713095\n\t0x000000…00071\n0x0000000000000000000000000000000000000071\n\t33,125 BUD\tCanceled\t\nPhân bố trạng thái đề xuất\n\nTại cùng snapshot #9000\n\n45\nTổng đề xuất\nTrạng thái\tSố lượng\tTỷ lệ\n\nChờ bỏ phiếu\n(Pending)\n\t7\t15,6%\n\nĐang bỏ phiếu\n(Active)\n\t7\t15,6%\n\nĐã thông qua\n(Succeeded)\n\t6\t13,3%\n\nĐã xếp hàng\n(Queued)\n\t6\t13,3%\n\nĐã thực thi\n(Executed)\n\t7\t15,6%\n\nKhông thông qua\n(Defeated)\n\t6\t13,3%\n\nĐã hủy\n(Canceled)\n\t6\t13,3%\n\n7 trạng thái Governor · Ready thuộc Queued, không phải một trạng thái riêng.\n\nTrạng thái hệ thống\n\nAPI chưa cấu hình\n\nChi tiết\nAPI\nKhông cấu hình\nCơ sở dữ liệu\nChưa xác định\nIndexer\nChưa xác định\nCông bố dữ liệu\nChưa xác định\nVí\nChưa kết nối\nMạng\nChưa cấu hình\n\nChưa có tín hiệu health từ API, database hoặc indexer.\n\nDAO Budget Simulator\nGiao diện đang phát triển",
+    "runtime": {
+      "VITE_DATA_SOURCE": "fixture"
+    },
+    "resources": [
+      "https://fe-preview.dao-budget-simulator.xyz/assets/index-CaeEBpnC.js",
+      "https://fe-preview.dao-budget-simulator.xyz/assets/index-C4A-smNh.css",
+      "https://fe-preview.dao-budget-simulator.xyz/runtime-config.js",
+      "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+      "https://fe-preview.dao-budget-simulator.xyz/assets/dao-logo-Cjv5_78l.png",
+      "https://fe-preview.dao-budget-simulator.xyz/cdn-cgi/rum?",
+      "https://fe-preview.dao-budget-simulator.xyz/assets/InterVariable-DiVDrmQJ.woff2"
+    ]
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "httpErrors": []
+}

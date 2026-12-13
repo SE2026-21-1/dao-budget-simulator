@@ -6,7 +6,7 @@ import pg from 'pg';
 import { IndexerError, publicError } from '../errors.js';
 import { HttpRpc } from '../rpc.js';
 import { compareDatabases, exportNormalizedDatabase } from './compare.js';
-import { loadBe06Manifest } from './manifest.js';
+import { loadBe06Manifest, loadBe06ManifestBundle } from './manifest.js';
 import { rebuildDatabase } from './rebuild.js';
 
 const { Pool } = pg;
@@ -14,6 +14,9 @@ const usage = `Usage:
   npm run be06 -- rebuild --manifest <verified-handoff.json> --at <H> [--output <report.json>]
   npm run be06 -- export --manifest <verified-handoff.json> --at <H> --database reference|target --output <normalized.json>
   npm run be06 -- compare --manifest <verified-handoff.json> --at <H> [--json-output <report.json>] [--summary-output <report.md>]
+  For Sepolia replace --manifest with --manifest-bundle <absolute-export-directory>
+  --bundle-provenance-sha256 <independently-approved-public-provenance-digest>.
+  Standalone Sepolia manifests are refused; bundle verification precedes DB/RPC access.
 
 Environment: RPC_URL, BE06_REFERENCE_DATABASE_URL (read-only source), BE06_TARGET_DATABASE_URL (empty for rebuild; rebuilt for export/compare).
 K comes from the manifest (default 2). H is mandatory and never replaced with latest.`;
@@ -95,12 +98,19 @@ export async function main(args = process.argv.slice(2)): Promise<number> {
     return 1;
   }
   const values = options(args.slice(1));
-  const manifestPath = required(values, '--manifest');
+  const manifestPath = values.get('--manifest');
+  const bundlePath = values.get('--manifest-bundle');
+  if (Boolean(manifestPath) === Boolean(bundlePath)
+      || (!bundlePath && values.has('--bundle-provenance-sha256'))) {
+    throw new IndexerError('INVALID_ARGUMENT', 'Choose exactly one --manifest or --manifest-bundle input.');
+  }
   const at = required(values, '--at');
   if (!/^(0|[1-9][0-9]*)$/.test(at)) throw new IndexerError('INVALID_ARGUMENT', '--at must be a canonical decimal block number.');
   const rpcUrl = process.env.RPC_URL;
   if (!rpcUrl) throw new IndexerError('INVALID_CONFIG', 'Set RPC_URL to the chain that owns the verified manifest.');
-  const manifest = await loadBe06Manifest(manifestPath, rpcUrl, at);
+  const manifest = bundlePath
+    ? await loadBe06ManifestBundle(bundlePath, required(values, '--bundle-provenance-sha256'), rpcUrl, at)
+    : await loadBe06Manifest(manifestPath!, rpcUrl, at);
   if (command === 'export') {
     const database = required(values, '--database');
     if (database !== 'reference' && database !== 'target') throw new IndexerError('INVALID_ARGUMENT', '--database must be reference or target.');

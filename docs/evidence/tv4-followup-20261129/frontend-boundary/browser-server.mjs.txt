@@ -1,0 +1,61 @@
+// Owned synthetic HTTP/UI harness only: no RPC, receiver, wallet, or chain state.
+// Run from the checkout with Node 24: node docs/evidence/tv4-followup-20261129/frontend-boundary/browser-server.mjs
+// Set the scenario by writing its name to /tmp/tv4-frontend-boundary-mode-20261129.txt, then use the UI retry control.
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+
+const frontend = new URL("../../../../frontend/", import.meta.url);
+const require = createRequire(new URL("package.json", frontend));
+const { createServer } = await import(require.resolve("vite"));
+const fixtures = new URL("../../../../fixtures/api/", import.meta.url);
+const fixture = (name) => JSON.parse(readFileSync(new URL(name, fixtures), "utf8"));
+const page = fixture("proposals-page-1.json");
+const proposal = page.data[0];
+const context = { ...page.context, deploymentId: "proposal-boundary", dataKind: "chain" };
+const modeFile = "/tmp/tv4-frontend-boundary-mode-20261129.txt";
+const operation = { operationId: proposal.requestId, queuedAt: "1792300400", eta: "1792300500", status: "Ready", predecessor: `0x${"00".repeat(32)}`, salt: proposal.descriptionHash };
+const patches = {
+  "proposer-null": { proposer: null },
+  "deadline-invalid": { deadline: "not-an-integer" },
+  "nested-votes": { votes: { ...proposal.votes, for: {} } },
+  "nested-operation": { operation: { ...operation, eta: "bad" } },
+  "transaction-field": { transactions: { ...proposal.transactions, extra: {} } },
+  "detail-votes": { votes: { ...proposal.votes, for: {} } },
+  "detail-operation": { operation: { ...operation, eta: "bad" } },
+  valid: {},
+};
+Object.assign(process.env, {
+  VITE_DATA_SOURCE: "", VITE_API_BASE_URL: "http://127.0.0.1:4197",
+  VITE_CHAIN_ID: "31337", VITE_DEPLOYMENT_ID: "proposal-boundary", VITE_RPC_URL: "",
+  VITE_GOVERNOR_ADDRESS: "", VITE_TREASURY_ADDRESS: "", VITE_TIMELOCK_ADDRESS: "",
+  VITE_GOV_TOKEN_ADDRESS: "", VITE_BUD_TOKEN_ADDRESS: "", VITE_CONTAINER_RUNTIME: "",
+});
+const server = await createServer({
+  root: fileURLToPath(frontend),
+  server: { host: "127.0.0.1", port: 4197, strictPort: true },
+  plugins: [{
+    name: "owned-proposal-boundary-responses",
+    configureServer(vite) {
+      vite.middlewares.use((request, response, next) => {
+        const path = new URL(request.url, "http://127.0.0.1:4197").pathname;
+        if (!path.startsWith("/api/")) return next();
+        const mode = readFileSync(modeFile, "utf8").trim();
+        if (!(mode in patches)) throw new Error(`Unknown controlled scenario: ${mode}`);
+        const detailOnly = mode.startsWith("detail-");
+        let body;
+        if (path === "/api/proposals") body = { context, data: [{ ...proposal, ...(detailOnly ? {} : patches[mode]) }], pagination: { totalCount: 1, nextCursor: null } };
+        else if (path === `/api/proposals/${proposal.proposalId}`) body = { context, data: { ...proposal, ...patches[mode] } };
+        else if (path.endsWith("/votes") || path === "/api/treasury/transfers") body = { context, data: [], pagination: { totalCount: 0, nextCursor: null } };
+        else if (path === "/api/health") body = { ...fixture("health-synced.json"), context };
+        else { response.statusCode = 404; body = { error: { code: "HARNESS_ROUTE_NOT_FOUND", message: path } }; }
+        console.log(JSON.stringify({ method: request.method, path, mode, status: response.statusCode }));
+        response.setHeader("Content-Type", "application/json");
+        response.end(JSON.stringify(body));
+      });
+    },
+  }],
+});
+await server.listen();
+console.log("Owned frontend boundary harness ready at http://127.0.0.1:4197/proposals");
+for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, async () => { await server.close(); process.exit(0); });

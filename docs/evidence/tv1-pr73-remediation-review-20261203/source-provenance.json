@@ -1,0 +1,20 @@
+{
+  "previousReviewedHead": "614b09550a4057ff16f562df89ed5f7dd641777f",
+  "remediationHead": "293eedeb2fda1e3bbc09ba6219332a9564c9ee01",
+  "currentDev": "89a3f790c7d4995e51ca459bd3cc5f6c2e555a10",
+  "prMergeCheckout": "c156163327d6288ae3e805fcba15b28a143196c3",
+  "mergeParents": [
+    "89a3f790c7d4995e51ca459bd3cc5f6c2e555a10",
+    "293eedeb2fda1e3bbc09ba6219332a9564c9ee01"
+  ],
+  "sdkReferencePR62": "0dde7d3935fb761854de9a5d6df98ebc7a8fba17",
+  "sdkFilesUnchanged": 8,
+  "changedFiles": [
+    ".github/workflows/ci.yml",
+    "frontend/src/pages/WhatIfPage.tsx",
+    "frontend/src/pages/WhatIfPage.test.tsx"
+  ],
+  "originalReview": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/73#pullrequestreview-6165470276",
+  "evidenceBinding": "Existing PR74 source-bound evidence retained, not rerun",
+  "scope": "Two finding dispositions only; no PR approval or release authority"
+}

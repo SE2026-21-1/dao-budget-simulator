@@ -1,0 +1,36 @@
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+mkswap: Label was truncated.
+Setting up swapspace version 1, size = 512 MiB (536866816 bytes)
+LABEL=dao-frontend-sw, UUID=09ac7653-b7d0-4f5f-9dce-ec5b55006414
+
+0 parse errors, 0 errors, 1 warning
+none
+   [W] non-bind mount source /swapfile is a directory or regular file
+vm.swappiness = 20
+/lib/systemd/system/snapd.service:23: Unknown key name 'RestartMode' in section 'Service', ignoring.
+VM swap and serialized daily security maintenance configured. Backup: /var/backups/dao-frontend-cd/memory.OfcGmb74
+               total        used        free      shared  buff/cache   available
+Mem:             454         155          56           4         242         270
+Swap:            511           0         511
+NAME      TYPE SIZE USED PRIO
+/swapfile file 512M   0B   -2
+Filesystem      1B-blocks       Used  Available Use% Mounted on
+/dev/vda1      5011288064 3092930560 1901580288  62% /
+
+none
+   [W] non-bind mount source /swapfile is a directory or regular file
+0 parse errors, 0 errors, 1 warning
+600 root:root 536870912 /swapfile
+vm.swappiness = 20
+enabled
+enabled
+NEXT                        LEFT     LAST                        PASSED       UNIT                    ACTIVATES
+Thu 2026-12-10 02:47:00 UTC 19h left Wed 2026-12-09 03:06:17 UTC 3h 56min ago apt-daily.timer         apt-daily.service
+Thu 2026-12-10 03:07:00 UTC 20h left Wed 2026-12-09 06:27:34 UTC 35min ago    apt-daily-upgrade.timer apt-daily-upgrade.service
+
+2 timers listed.
+Pass --all to see loaded but inactive timers, too.
+active
+active
+MEMORY_PREPARATION_PASS

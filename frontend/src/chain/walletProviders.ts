@@ -17,8 +17,13 @@ export interface WalletOption {
   provider: InjectedProvider;
 }
 
+export interface WalletDiscovery {
+  scan: () => void;
+  stop: () => void;
+}
+
 // Discover both EIP-6963 wallets and legacy injections, including late injections.
-export function discoverWallets(onChange: (wallets: WalletOption[]) => void) {
+export function discoverWallets(onChange: (wallets: WalletOption[]) => void): WalletDiscovery {
   const wallets: WalletOption[] = [];
   const add = (provider: InjectedProvider | undefined, name: string, id?: string) => {
     if (!provider || typeof provider.request !== "function") return;
@@ -64,6 +69,24 @@ export function parseWalletChain(value: unknown): number | null {
   if (typeof value !== "string" || !/^0x[0-9a-f]+$/i.test(value)) return null;
   const parsed = Number(BigInt(value));
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+// MetaMask documents this extension-only method; do not probe arbitrary wallets.
+// https://docs.metamask.io/metamask-connect/evm/reference/json-rpc-api/wallet_revokePermissions/
+export async function revokeWalletAccountPermission(provider: InjectedProvider): Promise<boolean> {
+  if (!provider.isMetaMask) return false;
+  const revoked: unknown = await provider.request({ method: "wallet_revokePermissions", params: [{ eth_accounts: {} }] });
+  if (revoked !== null) throw new Error("Ví chưa xác nhận thu hồi quyền tài khoản.");
+  const permissions: unknown = await provider.request({ method: "wallet_getPermissions" });
+  if (!Array.isArray(permissions) || !permissions.every((permission: unknown) =>
+    typeof permission === "object" && permission !== null &&
+    "parentCapability" in permission && typeof permission.parentCapability === "string" && permission.parentCapability.length > 0)) {
+    throw new Error("Ví không trả danh sách quyền hợp lệ để xác minh.");
+  }
+  if (permissions.some((permission: { parentCapability: string }) => permission.parentCapability === "eth_accounts")) {
+    throw new Error("Ví vẫn còn cấp quyền tài khoản cho trang này.");
+  }
+  return true;
 }
 
 export async function switchWalletNetwork(provider: InjectedProvider, network: {

@@ -1,0 +1,13 @@
+
+> frontend@0.0.0 test
+> vitest run src/App.test.tsx src/components/TreasurySection.test.tsx src/components/WalletPanel.test.tsx src/pages/ProposalDetailPage.test.tsx src/data/api.summary-boundary.test.tsx src/data/useProposalFixtures.test.tsx
+
+
+ RUN  v4.1.12 /tmp/dao-tv3-approved/frontend
+
+
+ Test Files  6 passed (6)
+      Tests  66 passed (66)
+   Start at  11:52:36
+   Duration  2.34s (transform 1.17s, setup 0ms, import 4.07s, tests 1.97s, environment 2.70s)
+

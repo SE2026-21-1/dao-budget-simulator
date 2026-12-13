@@ -1,0 +1,387 @@
+=== remediation history ===
+293eedeb2fda1e3bbc09ba6219332a9564c9ee01 614b09550a4057ff16f562df89ed5f7dd641777f fix(frontend): install SDK closure and generate unused plan names
+M	.github/workflows/ci.yml
+M	frontend/src/pages/WhatIfPage.test.tsx
+M	frontend/src/pages/WhatIfPage.tsx
+=== exact remediation diff ===
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 11d0e8d..7328ebe 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -352,6 +352,11 @@ jobs:
+         uses: actions/setup-node@v7.1.0
+         with:
+           node-version: '24.15.0'
++      - name: Install locked root SDK dependencies
++        shell: bash
++        run: |
++          mkdir -p reports
++          npm ci 2>&1 | tee reports/frontend-root-install.log
+       - name: Install locked frontend dependencies
+         shell: bash
+         run: |
+diff --git a/frontend/src/pages/WhatIfPage.test.tsx b/frontend/src/pages/WhatIfPage.test.tsx
+index f2fd60f..9fcba07 100644
+--- a/frontend/src/pages/WhatIfPage.test.tsx
++++ b/frontend/src/pages/WhatIfPage.test.tsx
+@@ -97,6 +97,60 @@ it("reorders steps and explicitly selects a new baseline without inserting retri
+   expect(kpi(2, "totalDisbursed")).toBe("0 BUD"); expect(kpi(2, "finalBalance")).toBe("1000 BUD");
+   expect(container.querySelectorAll(".what-if-variant")[2].querySelectorAll(".what-if-trace tbody tr")).toHaveLength(0);
+ });
++it("adds after deletion without colliding with surviving names or changing their identity", async () => {
++  await render(); await click("1. Đảo thứ tự");
++  await click("+ Thêm kế hoạch");
++  expect(container.querySelector(".what-if-results")).toBeNull();
++  const survivor = container.querySelectorAll(".what-if-plan")[2];
++  const survivorInput = survivor.querySelector<HTMLInputElement>("input")!;
++  await click("Xóa kế hoạch 1"); await click("+ Thêm kế hoạch");
++  expect([...container.querySelectorAll<HTMLInputElement>('.what-if-plan > .what-if-field input')].map(element => element.value)).toEqual(["B trước", "Kế hoạch 3", "Kế hoạch 4"]);
++  expect(container.querySelectorAll(".what-if-plan")[1]).toBe(survivor);
++  expect(survivor.querySelector("input")).toBe(survivorInput);
++  await click("Chạy mô phỏng");
++  expect(container.querySelector('[role="alert"]')).toBeNull();
++  expect(container.querySelectorAll(".what-if-variant")).toHaveLength(3);
++});
++it("skips manually occupied generated names and still rejects manual duplicates", async () => {
++  await render();
++  await input('.what-if-plan:first-child input', "Kế hoạch 3");
++  await click("+ Thêm kế hoạch");
++  expect(container.querySelectorAll<HTMLInputElement>('.what-if-plan > .what-if-field input')[2].value).toBe("Kế hoạch 4");
++  await input('.what-if-plan:last-child input', "Kế hoạch 3");
++  await click("Chạy mô phỏng");
++  expect(container.querySelector('[role="alert"]')?.textContent).toContain("INVALID_SHAPE");
++  expect(container.querySelector(".what-if-results")).toBeNull();
++});
++it("uses current state for rapid repeated adds and keeps every internal identity distinct", async () => {
++  await render(); await click("Chạy mô phỏng");
++  await act(async () => {
++    const add = button("+ Thêm kế hoạch");
++    add.click(); add.click(); add.click();
++  });
++  const inputs = [...container.querySelectorAll<HTMLInputElement>('.what-if-plan > .what-if-field input')];
++  expect(inputs.map(element => element.value)).toEqual(["A trước", "B trước", "Kế hoạch 3", "Kế hoạch 4", "Kế hoạch 5"]);
++  expect(new Set(inputs.map(element => element.id)).size).toBe(5);
++  expect(container.querySelector(".what-if-results")).toBeNull();
++  await click("Chạy mô phỏng");
++  expect(container.querySelectorAll(".what-if-variant")).toHaveLength(5);
++});
++it("reuses a renamed-away default name without retargeting the renamed plan or steps", async () => {
++  await render(); await click("+ Thêm kế hoạch");
++  const plan = container.querySelectorAll(".what-if-plan")[2];
++  const name = plan.querySelector<HTMLInputElement>("input")!;
++  await click("+ Bước thực thi", plan);
++  const step = plan.querySelector("select");
++  await input(`[id="${name.id}"]`, "Renamed");
++  await click("Chạy mô phỏng");
++  await click("Xóa kế hoạch 1"); await click("+ Thêm kế hoạch");
++  expect(container.querySelectorAll<HTMLInputElement>('.what-if-plan > .what-if-field input')[2].value).toBe("Kế hoạch 3");
++  expect(container.querySelectorAll(".what-if-plan")[1]).toBe(plan);
++  expect(plan.querySelector("select")).toBe(step);
++  expect(name.value).toBe("Renamed");
++  expect(container.querySelector(".what-if-results")).toBeNull();
++  await click("Chạy mô phỏng");
++  expect(kpi(1, "totalDisbursed")).toBe("800 BUD");
++});
+ it("supports explicit execute/top-up controls and rejects an unselected execute", async () => {
+   await render(); const plan = container.querySelector(".what-if-plan")!;
+   await click("+ Bước thực thi", plan); await click("+ Bước nạp thêm", plan);
+diff --git a/frontend/src/pages/WhatIfPage.tsx b/frontend/src/pages/WhatIfPage.tsx
+index 3d46cb9..e5ab15b 100644
+--- a/frontend/src/pages/WhatIfPage.tsx
++++ b/frontend/src/pages/WhatIfPage.tsx
+@@ -22,6 +22,15 @@ export default function WhatIfPage() {
+   function planChange(planKey: string, change: (plan: PlanDraft) => PlanDraft) {
+     update(current => ({ ...current, plans: current.plans.map(plan => plan.key === planKey ? change(plan) : plan) }));
+   }
++  function addPlan() {
++    const planKey = key();
++    update(current => {
++      const names = new Set(current.plans.map(plan => plan.name));
++      let number = current.plans.length + 1;
++      while (names.has(`Kế hoạch ${number}`)) number++;
++      return { ...current, plans: [...current.plans, { key: planKey, name: `Kế hoạch ${number}`, steps: [] }] };
++    });
++  }
+   function stepChange(plan: PlanDraft, stepKey: string, change: (step: StepDraft) => StepDraft) {
+     planChange(plan.key, current => ({ ...current, steps: current.steps.map(step => step.key === stepKey ? change(step) : step) }));
+   }
+@@ -78,7 +87,7 @@ export default function WhatIfPage() {
+       </article>)}</div><small className="what-if-muted">Đổi tên cập nhật tham chiếu bằng khóa nội bộ. Xóa đề xuất không tự xóa step: bạn phải sửa hoặc xóa tham chiếu đó. Giới hạn {LIMITS.proposals} đề xuất.</small>
+     </section>
+ 
+-    <section className="card what-if-card" aria-labelledby="what-if-plans-heading"><div className="what-if-section-heading"><h2 id="what-if-plans-heading"><span className="what-if-section-number" aria-hidden="true">3</span>Kế hoạch thực thi</h2><button type="button" disabled={draft.plans.length >= LIMITS.comparisons} onClick={() => update(current => ({ ...current, plans: [...current.plans, { key: key(), name: `Kế hoạch ${current.plans.length + 1}`, steps: [] }] }))}>+ Thêm kế hoạch</button></div>
++    <section className="card what-if-card" aria-labelledby="what-if-plans-heading"><div className="what-if-section-heading"><h2 id="what-if-plans-heading"><span className="what-if-section-number" aria-hidden="true">3</span>Kế hoạch thực thi</h2><button type="button" disabled={draft.plans.length >= LIMITS.comparisons} onClick={addPlan}>+ Thêm kế hoạch</button></div>
+       <p className="what-if-muted">Kế hoạch đầu tiên là baseline. So sánh chỉ các bước bạn nhập; không tìm kế hoạch tối ưu, không tự sinh hoán vị hoặc retry.</p>
+       {draft.plans.length === 0 && <p>Thêm ít nhất một kế hoạch để chạy mô phỏng.</p>}
+       <div className="what-if-plans">{draft.plans.map((plan, planIndex) => <article className="what-if-plan" key={plan.key} aria-label={`Kế hoạch ${planIndex + 1}`}>
+=== SDK byte identity: PR62, old HEAD, remediation HEAD ===
+simulator/index.ts
+0dde7d3935fb761854de9a5d6df98ebc7a8fba17 92ebcd40d0e686a7a7c96f32e3a8d513373c8f8c
+614b09550a4057ff16f562df89ed5f7dd641777f 92ebcd40d0e686a7a7c96f32e3a8d513373c8f8c
+293eedeb2fda1e3bbc09ba6219332a9564c9ee01 92ebcd40d0e686a7a7c96f32e3a8d513373c8f8c
+simulator/types.ts
+0dde7d3935fb761854de9a5d6df98ebc7a8fba17 eeb788bf278498403472ed7f89ba8a740ba6ad05
+614b09550a4057ff16f562df89ed5f7dd641777f eeb788bf278498403472ed7f89ba8a740ba6ad05
+293eedeb2fda1e3bbc09ba6219332a9564c9ee01 eeb788bf278498403472ed7f89ba8a740ba6ad05
+simulator/engine.ts
+0dde7d3935fb761854de9a5d6df98ebc7a8fba17 d47856b73a3d04c1a7288be3fce4864b6ab9ef9a
+614b09550a4057ff16f562df89ed5f7dd641777f d47856b73a3d04c1a7288be3fce4864b6ab9ef9a
+293eedeb2fda1e3bbc09ba6219332a9564c9ee01 d47856b73a3d04c1a7288be3fce4864b6ab9ef9a
+simulator/validation.ts
+0dde7d3935fb761854de9a5d6df98ebc7a8fba17 21cf615f6ca768b87afb02eb4641d01b88a7db77
+614b09550a4057ff16f562df89ed5f7dd641777f 21cf615f6ca768b87afb02eb4641d01b88a7db77
+293eedeb2fda1e3bbc09ba6219332a9564c9ee01 21cf615f6ca768b87afb02eb4641d01b88a7db77
+simulator/formatting.ts
+0dde7d3935fb761854de9a5d6df98ebc7a8fba17 2e34ef58e34535065c44ed883decf791d568098b
+614b09550a4057ff16f562df89ed5f7dd641777f 2e34ef58e34535065c44ed883decf791d568098b
+293eedeb2fda1e3bbc09ba6219332a9564c9ee01 2e34ef58e34535065c44ed883decf791d568098b
+simulator/scenarios.ts
+0dde7d3935fb761854de9a5d6df98ebc7a8fba17 be9ab6bfd122b790cb53d55180148c39b804bc6a
+614b09550a4057ff16f562df89ed5f7dd641777f be9ab6bfd122b790cb53d55180148c39b804bc6a
+293eedeb2fda1e3bbc09ba6219332a9564c9ee01 be9ab6bfd122b790cb53d55180148c39b804bc6a
+simulator/comparison.ts
+0dde7d3935fb761854de9a5d6df98ebc7a8fba17 16082bb8f8cf41d38f9f7e946372a231487292a0
+614b09550a4057ff16f562df89ed5f7dd641777f 16082bb8f8cf41d38f9f7e946372a231487292a0
+293eedeb2fda1e3bbc09ba6219332a9564c9ee01 16082bb8f8cf41d38f9f7e946372a231487292a0
+simulator/snapshot.ts
+0dde7d3935fb761854de9a5d6df98ebc7a8fba17 eaac4a3331a25498b53e050ec96726af72a5506a
+614b09550a4057ff16f562df89ed5f7dd641777f eaac4a3331a25498b53e050ec96726af72a5506a
+293eedeb2fda1e3bbc09ba6219332a9564c9ee01 eaac4a3331a25498b53e050ec96726af72a5506a
+=== all manifest/lock paths at remediation ===
+frontend/package-lock.json
+frontend/package.json
+package-lock.json
+package.json
+=== root/frontend manifest and lock identity: old, remediation ===
+package.json
+614b09550a4057ff16f562df89ed5f7dd641777f b8f63a52e30dfd9a74cb394fa008a26ffa11908b
+293eedeb2fda1e3bbc09ba6219332a9564c9ee01 b8f63a52e30dfd9a74cb394fa008a26ffa11908b
+package-lock.json
+614b09550a4057ff16f562df89ed5f7dd641777f 8a8978ca2ff039a77fe6d1bc961fe4c8efdfcee3
+293eedeb2fda1e3bbc09ba6219332a9564c9ee01 8a8978ca2ff039a77fe6d1bc961fe4c8efdfcee3
+frontend/package.json
+614b09550a4057ff16f562df89ed5f7dd641777f dd6b779050ecca9727bccf988872b88e8d98d7fb
+293eedeb2fda1e3bbc09ba6219332a9564c9ee01 dd6b779050ecca9727bccf988872b88e8d98d7fb
+frontend/package-lock.json
+614b09550a4057ff16f562df89ed5f7dd641777f a6d96df3ae1374c9486587839c5be7115f31a9a5
+293eedeb2fda1e3bbc09ba6219332a9564c9ee01 a6d96df3ae1374c9486587839c5be7115f31a9a5
+=== dependency closure source anchors ===
+     1	name: TV4 CI
+     2	
+     3	on:
+     4	  push:
+     5	    branches: [main, Dev, 'feature/**']
+     6	  pull_request:
+     7	  workflow_dispatch:
+     8	
+     9	permissions:
+    10	  contents: read
+    11	
+    12	concurrency:
+    13	  group: tv4-ci-${{ github.workflow }}-${{ github.ref }}
+    14	  cancel-in-progress: true
+    15	
+    16	jobs:
+    17	  contracts:
+    18	    name: Foundry, governance invariants and live PostgreSQL acceptance
+    19	    runs-on: ubuntu-24.04
+    20	    timeout-minutes: 15
+    21	    env:
+    22	      FOUNDRY_PROFILE: ci
+    23	      FOUNDRY_FUZZ_SEED: '0x20261021'
+    24	    steps:
+    25	      - name: Checkout with pinned submodules
+    26	        uses: actions/checkout@v7.0.1
+    27	        with:
+    28	          submodules: recursive
+    29	          persist-credentials: false
+    30	          fetch-depth: 0
+    31	      - name: Set up Python
+    32	        uses: actions/setup-python@v7.0.0
+    33	        with:
+    34	          python-version: '3.12'
+    35	      - name: Install pinned Foundry
+    36	        uses: ./.github/actions/install-foundry
+   329	          cache: npm
+   330	      - run: npm ci
+   331	      - uses: ./.github/actions/install-foundry
+   332	      - run: forge build
+   333	      - name: Test atomic rollback, SIGKILL restart, real Anvil reorg and BE06 compare
+   334	        run: node scripts/check_be07_local.mjs
+   335	      - uses: actions/upload-artifact@v7.0.2
+   336	        if: always()
+   337	        with:
+   338	          name: be07-recovery-${{ github.sha }}
+   339	          path: reports/be07/
+   340	          retention-days: 14
+   341	
+   342	  frontend:
+   343	    name: Frontend lint and production build
+   344	    runs-on: ubuntu-24.04
+   345	    timeout-minutes: 10
+   346	    steps:
+   347	      - name: Checkout integrated frontend and canonical BE01 fixtures
+   348	        uses: actions/checkout@v7.0.1
+   349	        with:
+   350	          persist-credentials: false
+   351	      - name: Set up Node.js
+   352	        uses: actions/setup-node@v7.1.0
+   353	        with:
+   354	          node-version: '24.15.0'
+   355	      - name: Install locked root SDK dependencies
+   356	        shell: bash
+   357	        run: |
+   358	          mkdir -p reports
+   359	          npm ci 2>&1 | tee reports/frontend-root-install.log
+   360	      - name: Install locked frontend dependencies
+   361	        shell: bash
+   362	        run: |
+   363	          mkdir -p reports
+   364	          npm ci --prefix frontend 2>&1 | tee reports/frontend-install.log
+   365	      - name: Lint frontend
+   366	        shell: bash
+   367	        run: |
+   368	          npm run lint --prefix frontend 2>&1 | tee reports/frontend-lint.log
+   369	      - name: Typecheck and build production frontend
+   370	        shell: bash
+   371	        run: |
+   372	          npm run build --prefix frontend 2>&1 | tee reports/frontend-build.log
+   373	      - name: Record frontend scope and versions
+   374	        if: always()
+   375	        shell: bash
+   376	        run: |
+   377	          mkdir -p reports
+   378	          git rev-parse HEAD > reports/commit.txt
+   379	          printf '%s\n' '${{ github.sha }}' > reports/event-sha.txt
+   380	          node --version > reports/node-version.txt
+   381	          npm --version > reports/npm-version.txt
+   382	          npm ls --prefix frontend --depth=0 > reports/frontend-packages.txt 2>&1
+   383	          echo 'Frontend lint/typecheck/build only. Browser evidence is recorded separately; no wallet/API/chain E2E is claimed.' >> "$GITHUB_STEP_SUMMARY"
+   384	      - name: Upload frontend build and evidence
+   385	        if: always()
+   386	        uses: actions/upload-artifact@v7.0.2
+   387	        with:
+   388	          name: tv4-frontend-${{ github.sha }}
+   389	          path: |
+   390	            reports/
+   391	            frontend/dist/
+   392	          retention-days: 14
+     1	{
+     2	  "name": "dao-budget-simulator",
+     3	  "version": "0.0.0",
+     4	  "private": true,
+     5	  "scarfSettings": {
+     6	    "enabled": false
+     7	  },
+     8	  "type": "module",
+     9	  "engines": {
+    10	    "node": ">=24"
+    11	  },
+    12	  "scripts": {
+    13	    "build": "tsc -p tsconfig.build.json",
+    14	    "typecheck": "tsc --noEmit",
+    15	    "indexer": "tsx indexer/cli.ts",
+    16	    "api": "tsx indexer/api/main.ts",
+    17	    "be06": "tsx indexer/be06/cli.ts",
+    18	    "test:api": "node --import tsx --test tests/api/server.test.mjs",
+    19	    "test:api:docs": "node --import tsx --test tests/api/documentation.test.mjs",
+    20	    "test:api:db": "bash scripts/check_be05_database.sh",
+    21	    "test:be05:live": "bash scripts/check_be05_live_database.sh --output reports/be05-live.json",
+    22	    "test:be02": "node --import tsx --test tests/indexer/config.test.ts tests/indexer/decoder.test.ts tests/indexer/reader.test.ts tests/indexer/cli.test.ts",
+    23	    "test:be02:db": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_be02_database.ps1",
+    24	    "test:be02:db:linux": "bash scripts/check_be02_database.sh",
+    25	    "test:be03": "node --import tsx --test tests/indexer/syncer.test.ts",
+    26	    "test:be03:db": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_be03_database.ps1",
+    27	    "test:be04": "node --import tsx --test tests/indexer/projection.test.ts tests/indexer/be04-live-receipt.test.mjs",
+    28	    "test:be04:db": "bash scripts/check_be04_database.sh",
+    29	    "test:be04:live": "bash scripts/check_be04_database.sh --live --output reports/be04-live.json",
+    30	    "test:be06": "node --import tsx --test tests/indexer/be06.test.ts",
+    31	    "test:be06:db": "node --import tsx --test tests/indexer/be06-db.test.mjs",
+    32	    "test:be06:live": "node --import tsx scripts/check_be04_live.mjs",
+    33	    "test:be07": "node --import tsx --test tests/indexer/be07.test.ts",
+    34	    "test:be07:db": "node --import tsx --test tests/indexer/be07-db.test.mjs",
+    35	    "test:be07:live": "node --import tsx scripts/check_be04_live.mjs",
+    36	    "test:be07:native": "node scripts/check_be07_native.mjs",
+    37	    "test:be08": "node --import tsx --test tests/indexer/be08-measurement.test.mjs tests/indexer/be08-postgres-identity.test.mjs tests/indexer/be08-rpc-outage.test.mjs",
+    38	    "test:be08:native": "node scripts/check_be08_native.mjs",
+    39	    "benchmark:api": "node --import tsx scripts/benchmark_api.mjs",
+    40	    "test:simulator": "node --import tsx --test tests/simulator/*.test.ts",
+    41	    "test:simulator:differential": "node --import tsx --test tests/simulator/treasury-differential.integration.ts"
+    42	  },
+    43	  "dependencies": {
+    44	    "ethers": "6.17.0",
+    45	    "pg": "8.23.1",
+    46	    "swagger-ui-dist": "5.36.0"
+    47	  },
+    48	  "devDependencies": {
+    49	    "@apidevtools/swagger-parser": "13.1.0",
+    50	    "@types/node": "^24.0.0",
+    51	    "@types/pg": "^8.0.0",
+    52	    "ajv": "8.20.0",
+    53	    "ajv-formats": "3.0.1",
+    54	    "tsx": "4.23.15",
+    55	    "typescript": "~5.9.3"
+    56	  }
+    57	}
+     1	{
+     2	  "name": "frontend",
+     3	  "private": true,
+     4	  "version": "0.0.0",
+     5	  "type": "module",
+     6	  "scripts": {
+     7	    "dev": "vite",
+     8	    "build": "tsc -b && vite build",
+     9	    "test": "vitest run",
+    10	    "lint": "oxlint",
+    11	    "preview": "vite preview"
+    12	  },
+    13	  "dependencies": {
+    14	    "@tailwindcss/vite": "^4.3.3",
+    15	    "react": "^19.2.8",
+    16	    "react-dom": "^19.2.8",
+    17	    "react-router": "^8.4.0",
+    18	    "tailwindcss": "^4.3.3",
+    19	    "viem": "^2.57.10"
+    20	  },
+    21	  "devDependencies": {
+    22	    "@types/node": "^24.13.3",
+    23	    "@types/react": "^19.2.18",
+    24	    "@types/react-dom": "^19.2.7",
+    25	    "@vitejs/plugin-react": "^6.1.1",
+    26	    "happy-dom": "^21.0.4",
+    27	    "oxlint": "^1.81.0",
+    28	    "typescript": "~6.0.2",
+    29	    "vite": "^8.3.0",
+    30	    "vitest": "^4.1.12"
+    31	  }
+    32	}
+     1	import { compareScenarios, formatBUD, parseBUD, parseScenarioJSON, ScenarioValidationError } from "../../../simulator/index";
+     2	import type { ScenarioDefinition, SimulationPlan, TreasuryScenario } from "../../../simulator/index";
+     3	
+     4	export interface ProposalDraft {
+     5	  key: string;
+     6	  proposalId: string;
+     7	  recipient: string;
+     8	  amount: string;
+     9	  requestId: string;
+    10	  executionAllowed: boolean;
+    11	}
+    12	export type StepDraft = { key: string; kind: "execute"; proposalKey: string } | { key: string; kind: "top-up"; amount: string };
+    13	export interface PlanDraft { key: string; name: string; steps: StepDraft[] }
+    14	export interface ScenarioDraft {
+    15	  treasuryAddress: string;
+     1	import { getAddress, ZeroAddress } from 'ethers';
+     2	import type { HypotheticalProposal, ScenarioDefinition, ScenarioStep, TreasuryScenario } from './types.js';
+     3	
+     4	export const UINT256_MAX = (1n << 256n) - 1n;
+     5	export const LIMITS = Object.freeze({ proposals: 1000, steps: 10000, paidRequests: 10000, comparisons: 16 });
+     6	export type ValidationCode = 'INVALID_JSON' | 'INVALID_SHAPE' | 'INVALID_UINT256' | 'INVALID_ADDRESS' | 'INVALID_REQUEST_ID'
+     7	  | 'INVALID_PROPOSAL_ID' | 'DUPLICATE_PROPOSAL_ID' | 'DUPLICATE_PAID_REQUEST_ID'
+     8	  | 'INVALID_EXECUTION_ORDER' | 'UNKNOWN_PROPOSAL' | 'LIMIT_EXCEEDED';
+     9	
+    10	export class ScenarioValidationError extends Error {
+    11	  readonly code: ValidationCode;
+    12	  readonly path: string;
+    13	  constructor(code: ValidationCode, path: string) {
+    14	    super(`${code}: ${path}`);
+    15	    this.name = 'ScenarioValidationError';

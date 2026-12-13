@@ -1,0 +1,55 @@
+
+> frontend@0.0.0 test
+> vitest run
+
+
+ RUN  v4.1.12 /tmp/dao-tv3-explorer/frontend
+
+ ❯ src/App.test.tsx (2 tests | 2 failed) 171ms
+   × closes the keyboard menu with Escape, returns focus, and retains the wallet draft 124ms
+   × keeps every original route reachable without resetting persistent wallet state or invoking connection 44ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/App.test.tsx > closes the keyboard menu with Escape, returns focus, and retains the wallet draft
+AssertionError: expected '' to be 'keep my delegation draft' // Object.is equality
+
+- Expected
++ Received
+
+- keep my delegation draft
+
+ ❯ src/App.test.tsx:48:23
+     46|   expect(document.activeElement).toBe(menu);
+     47|   expect(container.querySelector("input")).toBe(draft);
+     48|   expect(draft.value).toBe("keep my delegation draft");
+       |                       ^
+     49|   expect(session.mounts).toBe(1); expect(session.unmounts).toBe(0);
+     50| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/App.test.tsx > keeps every original route reachable without resetting persistent wallet state or invoking connection
+AssertionError: expected '' to be 'retained across routes' // Object.is equality
+
+- Expected
++ Received
+
+- retained across routes
+
+ ❯ src/App.test.tsx:62:79
+     60|     expect(container.querySelector("h1")?.textContent).toBe(heading);
+     61|     expect(menu.getAttribute("aria-expanded")).toBe("false");
+     62|     expect(container.querySelector("input")).toBe(draft); expect(draft…
+       |                                                                               ^
+     63|   }
+     64|   await act(async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 12 passed | 1 skipped (14)
+      Tests  2 failed | 127 passed | 1 skipped (130)
+   Start at  13:12:35
+   Duration  2.85s (transform 1.88s, setup 0ms, import 6.69s, tests 3.53s, environment 2.94s)
+

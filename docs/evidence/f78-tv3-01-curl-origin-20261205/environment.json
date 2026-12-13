@@ -1,0 +1,18 @@
+{
+  "baselineHead": "e4f8ec6ff2784edff908dc7acc865a86f6389503",
+  "baselineTree": "798d450622d1af25a36402405a59fe13a32186cd",
+  "sourceCommit": "f8288d8a4853b8e6a754e284ce8a1c67bc9a560f",
+  "sourceTree": "3369cf7a4cad38be0554f8c2cd0139c1627388c2",
+  "node": "v24.15.0",
+  "npm": "11.12.1",
+  "browser": "Google Chrome for Testing 159.0.8154.6",
+  "frontendLockfile": "frontend/package-lock.json",
+  "containerHarness": "scripts/cd/container-frontend.mjs",
+  "containerHarnessSha256": "f5169898fbd11d8a539a5b9aa0571b092223c2a7fc67b381bdac29f36c734f41",
+  "files": {
+    "frontend/src/data/apiDocumentation.ts": "8fb2495546608cfd2ebd952695212541d1180b881912073a08f7f4bc1662881c",
+    "frontend/src/data/apiDocumentation.test.ts": "402baf46c489d596534ee0f9b79b1370a28ba4da404813040ae4df3712022f49",
+    "frontend/src/pages/ApiDocsPage.tsx": "5f491b81a8ebd5321f36883434ba2072755df7393dd0f52b25e95eeed2f5f073",
+    "frontend/src/pages/ApiDocsPage.test.tsx": "765fa51cafab97cdfe6b1f2514f111edff8c67b1451354fa9b3ee731b82015d1"
+  }
+}

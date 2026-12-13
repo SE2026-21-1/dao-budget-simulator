@@ -1,0 +1,116 @@
+{
+  "result": "PASS",
+  "checks": [
+    {
+      "route": "/release.json",
+      "status": 200,
+      "sha256": "1bdefb1c83779e1ba8c4edd19f1aeb833bebf4b91c321c6d96aac5ea0b80034d",
+      "cacheControl": "no-store",
+      "contentType": "application/json"
+    },
+    {
+      "route": "/",
+      "status": 200,
+      "sha256": "71c9c065ac561258f916e1503e91797cfee914368db14394bfbf70725fbfd4cb",
+      "cacheControl": "no-store",
+      "contentType": "text/html"
+    },
+    {
+      "route": "/index.html",
+      "status": 200,
+      "sha256": "71c9c065ac561258f916e1503e91797cfee914368db14394bfbf70725fbfd4cb",
+      "cacheControl": "no-store",
+      "contentType": "text/html"
+    },
+    {
+      "route": "/proposals",
+      "status": 200,
+      "sha256": "71c9c065ac561258f916e1503e91797cfee914368db14394bfbf70725fbfd4cb",
+      "cacheControl": "no-store",
+      "contentType": "text/html"
+    },
+    {
+      "route": "/proposals/1",
+      "status": 200,
+      "sha256": "71c9c065ac561258f916e1503e91797cfee914368db14394bfbf70725fbfd4cb",
+      "cacheControl": "no-store",
+      "contentType": "text/html"
+    },
+    {
+      "route": "/runtime-config.js",
+      "status": 200,
+      "sha256": "908fc1f06c3b7e286e7a316bacbf2ab46fe4c222a39e61981d523b0a554c44f7",
+      "cacheControl": "no-store",
+      "contentType": "application/javascript"
+    },
+    {
+      "route": "/assets/ccip-CXIPid_a.js",
+      "status": 200,
+      "sha256": "93e66cfa3d60306e975879ee2403c47de67c0f959fdcdff2233dda1cfde7c1f6",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "contentType": "application/javascript"
+    },
+    {
+      "route": "/assets/index-C4A-smNh.css",
+      "status": 200,
+      "sha256": "1f6d502b42cb23a8da02772139672e4ab8f6f25ec6f77eed76c50a9bccdf1a93",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "contentType": "text/css"
+    },
+    {
+      "route": "/assets/index-CaeEBpnC.js",
+      "status": 200,
+      "sha256": "1ede897c89c6ce3adf2efb8a08002da845ae7ed7da7f6ebeaf3d08ef901c556d",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "contentType": "application/javascript"
+    },
+    {
+      "route": "/assets/__tv4_missing__.js",
+      "status": 404,
+      "sha256": "c779a95402016210f59746f241d5762be50a5ba16c93772a6244afb37a4ae69e",
+      "cacheControl": "no-store",
+      "contentType": "text/html"
+    },
+    {
+      "route": "/assets/__tv4_missing__.css",
+      "status": 404,
+      "sha256": "c779a95402016210f59746f241d5762be50a5ba16c93772a6244afb37a4ae69e",
+      "cacheControl": "no-store",
+      "contentType": "text/html"
+    },
+    {
+      "route": "/.release.json",
+      "status": 404,
+      "sha256": "c779a95402016210f59746f241d5762be50a5ba16c93772a6244afb37a4ae69e",
+      "cacheControl": "no-store",
+      "contentType": "text/html"
+    },
+    {
+      "route": "/.git/config",
+      "status": 404,
+      "sha256": "c779a95402016210f59746f241d5762be50a5ba16c93772a6244afb37a4ae69e",
+      "cacheControl": "no-store",
+      "contentType": "text/html"
+    },
+    {
+      "route": "/state.json",
+      "status": 404,
+      "sha256": "c779a95402016210f59746f241d5762be50a5ba16c93772a6244afb37a4ae69e",
+      "cacheControl": "no-store",
+      "contentType": "text/html"
+    }
+  ],
+  "count": 14,
+  "identity": {
+    "artifact_id": 16238857261,
+    "digest": "sha256:ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64",
+    "mode": "fixture-preview",
+    "run_id": 48207926863,
+    "run_number": 463,
+    "schema": 1,
+    "sha": "64477556074863d5122dfe76452fbc1b6ba17849",
+    "size": 638656
+  },
+  "baseline": "PR91 commit1c09d7989bc46656473076e5959eb52afd0fe17e authenticated artifact/served-byte evidence; refreshed GitHub artifact metadata matches digest/run/source",
+  "performedAfterNewBoot": "546b3cdb-e683-49ed-9303-189cb0417041"
+}

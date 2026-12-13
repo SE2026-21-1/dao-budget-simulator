@@ -1,0 +1,43 @@
+# PR69 final data, Treasury and governance technical review
+
+## Source and scope
+
+Reviewed current owned source plus the actual immutable Dev `ad92d11dab8c137830a6d78a47d94e4c8db861f1` → PR69 `b1f9076e6f573061a7d1ea656eec0205a2f48caf` patch, not historical audit conclusions alone. Worktree: `/tmp/dao-tv4-pr69-final-review`.
+
+Owned coverage: data `api.ts`, `formatBUD.ts`, `governance.ts`, `proposals.ts`, `useProposalFixtures.ts`; TreasurySection, TreasuryTrend/treasuryTrendData, SnapshotInfo, ApiHealth, ProposalStatusDistribution, GovernanceAddress, TokenAmount; DashboardPage, GovernancePage, TreasuryPage and their associated regressions. API Docs, other proposal consumers, wallet internals, App shell, browser geometry, backend/SQL and build/container acceptance belong to the parent/other slices.
+
+## Concrete findings and minimal source corrections
+
+1. **Exact JSON numeric boundary / recoverable publication identity.** Existing Transfer/vote validation coerced JSON numbers via regex before `BigInt`, so already-rounded amounts/weights could be accepted as exact. Existing `snapshotRevision` validation accepted any truthy object; the object could subsequently crash canonical metadata rendering. `api.ts` now requires canonical string event amounts/weights and proposal IDs via its existing uint256 guard; block/transaction/log values remain exact canonical strings. Snapshot H must be a canonical string and revision a nonempty string; no new revision format was invented. Optional Transfer request/block hashes now use the existing bytes32 guard before chart metadata rendering. Cumulative Treasury totalIn/totalOut remain unbounded exact decimal strings, not uint256-limited. Added boundary max/overflow/coercion regressions and real TreasuryPage/TreasurySection native retry recovery, including the exact `9007199254740993` base-unit amount. These underlying holes predate PR69 but affect its redesigned consumers.
+
+2. **Recoverable malformed health metadata.** Existing `loadHealth` accepted object-valued database/indexer/publication/projectionLagBlocks metadata, which ApiHealth interpolated as React children and could crash the shell. Present display scalars now validate before success. Missing publication remains compatible with the existing unavailable/not-ready fixture; unavailable health envelopes remain readable even with HTTP503. New ApiHealth component tests exercise malformed response → native `Kiểm tra lại` → valid display, without adding polling/retry behavior.
+
+3. **TokenAmount stale clipboard feedback.** The new component could display `Đã sao chép` for an old amount after the exact amount changed or after a pending clipboard operation outlived dismissal/reopening. Feedback now belongs to the memoized exact amount plus the latest request; changes, superseding requests, all dismissal paths, and unmount invalidate pending completion. Canonical clipboard payload is unchanged. Added regressions for raw amount replacement, late success/rejection, superseded requests, Escape, outside dismissal, hover-close timer, and unmount/reopen. Escape hover gating, focus restoration, 180ms pointer bridge, portal placement and compact/exact formatting are unchanged.
+
+4. **Route-unmount signing lease (joint discovery with FinalWalletReview).** `useProposalFixtures` previously aborted the loading request on effect cleanup but left its published signing lease live after the owning route unmounted. A separate unmount-only effect now aborts and clears `writes.current`; the `[simulateError, attempt]` refresh cleanup remains unchanged, so ordinary refresh failure does not prematurely revoke the retained valid snapshot. Added deferred continuation and StrictMode replay/remount lease regressions. FinalWalletReview owns the actual-wallet deferred-RPC/no-send integration regression; this handoff does not claim it was run here.
+
+## Static technical dispositions
+
+- Financial formatting uses bigint throughout half-up compact rounding and exact decimal expansion/copy; no float conversion of token quantities. Positive subprecision values are distinguished from zero. Exact token values remain discoverable through the portal.
+- Treasury curve sorts block/transactionIndex/logIndex using bigint and preserves self/zero Transfers, tied transfers, separate non-Transfer start/snapshot points, negative-history errors and uint256-scale one-wei differences. Only bounded dimensionless coordinates become Number. The opening balance is inferred as final minus supplied net; it is not independent proof that upstream history is complete.
+- Summary/Transfer totals, recent-activity identities, pagination counts/deduplication and H/hash/revision pinning remain in the Treasury snapshot loader. The filter applies only to table rows, not summary/chart inputs. New context resets local filtering/page/selection; late superseded responses are ignored.
+- Dashboard uses the reconciled Treasury loader, not proposal budget sums; counts/distribution derive from the entire loaded proposal collection. Empty and seven-state displays are retained; Ready operation is not an eighth Governor state.
+- Governance metadata remains required and uint256-validated. Quorum is exact finite decimal or explicit exact fraction, never floating-point percentage. Timestamp voting durations use integer seconds; blocknumber/custom clocks are not mislabeled seconds. Timelock delay is always seconds. Scope/deployment identities gate explorer links; synthetic addresses do not receive real-chain links. Address copy awaits real completion and ignores superseded contexts.
+- SnapshotInfo retains the complete canonical hash and revision in code text and complete block/scope metadata, independent of abbreviated visual labels. Existing tests cover the QA07 extractor contract, warnings, 409/503 invalidation and canonical recovery. New scalar guards prevent malformed metadata from bypassing the retry surface.
+- Existing Treasury deposit disabled-reason and receipt/invalidated-session behavior were technically inspected. These include earlier parent-authored fixes; this is not independent peer approval of those fixes.
+
+## Current operation validation and PR70 overlap
+
+The old assertion that PR69 still lacks the PR70-style proposal shape traversal is historical and **not true of b1f9076**. Current `api.ts` has full `isProposal` checks for request IDs, display text/addresses/snapshot/deadline, optional detail arrays/votes/transactions and required nullable operation data. Current `api.operation.test.ts` explicitly covers missing/malformed proposer/deadline, every Waiting/Ready/Done/Canceled status, all operation hashes and uint256 fields, null operations, zero requestId, pinned publication drift, structured503 and network failures. No local operation-source change was needed after this independent read.
+
+This does **not** mean PR70 is integrated or its peer scope is automatically satisfied. Its separate stronger <=78-digit precheck and consumer/title regressions remain future reconciliation work. A future integration must resolve the actual current runtime validators into one stronger `isUint256`, preserving PR69 summary/governance/operation guards and the new Transfer/vote callers; do not blindly reuse an earlier combined tree based on PR69 5147e705. PR70/62/73 were not imported.
+
+## Verification and ownership limitations
+
+No tests, lint, typecheck, build, browser or container checks were executed by this worker, per final-check ownership. Existing tests were inspected and new regressions authored; no PASS claim is made for them. LSP references were attempted but this environment reported no TypeScript language server.
+
+Parent should include the changed API integration/summary-boundary, ApiHealth, TokenAmount and useProposalFixtures tests in its one joined final frontend verification, and use the actual-wallet lease regression from FinalWalletReview. No commit/push/deployment/signing/send/account-setting change was performed here. Earlier parent-authored Escape/Treasury/canonicalDOM fixes and these new TV4 fixes still require genuine external peer disposition; this report is scoped technical review, not blanket approval or release/testnet acceptance.
+
+## Final source edit status
+
+**DONE.** Last source edit: added `frontend/src/components/ApiHealth.test.tsx` after the API health scalar guard and hook cleanup changes. No further source edits planned by this slice. Edited paths: `frontend/src/data/api.ts`, `api.integration.test.ts`, `api.summary-boundary.test.tsx`, `useProposalFixtures.ts`, `useProposalFixtures.test.tsx`, `frontend/src/components/TokenAmount.tsx`, `TokenAmount.test.tsx`; new `frontend/src/components/ApiHealth.test.tsx`.

@@ -1,15 +1,3 @@
-
-export function LogoPrism({ className = "w-7 h-7" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <polygon points="18,3 32,28 18,22" fill="#087F5B" />
-      <polygon points="18,3 4,28 18,22" fill="#59A786" />
-      <polygon points="4,28 18,33 18,22" fill="#075E46" />
-      <polygon points="32,28 18,33 18,22" fill="#172B3A" />
-    </svg>
-  );
-}
-
 export function IconSearch({ className = "w-4 h-4" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

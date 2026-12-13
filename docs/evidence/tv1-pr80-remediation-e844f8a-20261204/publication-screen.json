@@ -1,0 +1,9 @@
+{
+  "scope": "Existing sealed remediation packet including ZIP members; original files unchanged",
+  "inventory_files": 66,
+  "unlisted_files": 0,
+  "payloads_screened": 251,
+  "high_risk_hits": [],
+  "result": "PASS",
+  "limitations": "Pattern screening, not proof against unknown formats; only public metadata and known synthetic test configuration allowed."
+}

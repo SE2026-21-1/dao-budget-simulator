@@ -1,0 +1,85 @@
+
+Identity
+dao-demo-fe-01
+Wed Dec  9 07:34:47 UTC 2026
+ 07:34:47 up 36 min,  0 users,  load average: 0.00, 0.00, 0.00
+25b08aec-4abc-4b6b-918f-98ee3cbedf27
+{"artifact_id":16238857261,"digest":"sha256:ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64","mode":"fixture-preview","run_id":48207926863,"run_number":463,"schema":1,"sha":"64477556074863d5122dfe76452fbc1b6ba17849","size":638656}
+
+Releases
+releases/64477556074863d5122dfe76452fbc1b6ba17849-ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64
+releases/94100c333ca7f0c134ec8e1aff20c920e3f263b2-192fc13be4774eb0b2dbdf3c41a3aa31fa633e686acc998ee742717e80591be8
+{"current":"64477556074863d5122dfe76452fbc1b6ba17849-ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64","high_water":463,"identities":{"64477556074863d5122dfe76452fbc1b6ba17849-ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64":{"artifact_id":16238857261,"digest":"sha256:ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64","run_id":48207926863,"run_number":463,"sha":"64477556074863d5122dfe76452fbc1b6ba17849","size":638656},"94100c333ca7f0c134ec8e1aff20c920e3f263b2-192fc13be4774eb0b2dbdf3c41a3aa31fa633e686acc998ee742717e80591be8":{"artifact_id":16238181993,"digest":"sha256:192fc13be4774eb0b2dbdf3c41a3aa31fa633e686acc998ee742717e80591be8","run_id":48206769862,"run_number":460,"sha":"94100c333ca7f0c134ec8e1aff20c920e3f263b2","size":638646}},"last_pin":{"approved_artifact_id":16238857261,"approved_digest":"sha256:ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64","approved_run_id":48207926863,"approved_sha":"64477556074863d5122dfe76452fbc1b6ba17849"},"previous":"94100c333ca7f0c134ec8e1aff20c920e3f263b2-192fc13be4774eb0b2dbdf3c41a3aa31fa633e686acc998ee742717e80591be8","schema":1}
+
+Services
+active
+active
+enabled
+enabled
+disabled
+inactive
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+0 loaded units listed.
+
+Runtime and credentials
+globalThis.__DAO_PUBLIC_CONFIG__=Object.freeze({"VITE_DATA_SOURCE":"fixture"});
+CREDENTIAL_ABSENT
+
+Memory persistence
+               total        used        free      shared  buff/cache   available
+Mem:             454         151          58           4         243         276
+Swap:            511           0         511
+NAME      TYPE      SIZE USED PRIO
+/swapfile file 536866816    0   -2
+Filesystem      1B-blocks       Used  Available Use% Mounted on
+/dev/vda1      5011288064 3095638016 1898872832  62% /
+some avg10=0.18 avg60=0.03 avg300=0.00 total=628762
+full avg10=0.00 avg60=0.00 avg300=0.00 total=503330
+some avg10=0.18 avg60=0.03 avg300=0.00 total=4971092
+full avg10=0.00 avg60=0.00 avg300=0.00 total=2679147
+LABEL=cloudimg-rootfs	/	 ext4	discard,errors=remount-ro	0 1
+LABEL=UEFI	/boot/efi	vfat	umask=0077	0 1
+
+/swapfile none swap sw 0 0
+vm.swappiness = 20
+600 root:root 536870912 /swapfile
+
+0 parse errors, 0 errors, 1 warning
+none
+   [W] non-bind mount source /swapfile is a directory or regular file
+
+Current boot OOM
+-- No entries --
+
+Security maintenance
+enabled
+enabled
+NEXT                        LEFT     LAST                        PASSED       UNIT                    ACTIVATES
+Thu 2026-12-10 02:47:00 UTC 19h left Wed 2026-12-09 03:06:17 UTC 4h 28min ago apt-daily.timer         apt-daily.service
+Thu 2026-12-10 03:07:00 UTC 19h left Wed 2026-12-09 06:27:34 UTC 1h 7min ago  apt-daily-upgrade.timer apt-daily-upgrade.service
+
+2 timers listed.
+Pass --all to see loaded but inactive timers, too.
+ExecStart={ path=/usr/bin/flock ; argv[]=/usr/bin/flock --exclusive /opt/dao-frontend/.lock /usr/lib/apt/apt.systemd.daily update ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+ActiveState=inactive
+
+ExecStart={ path=/usr/bin/flock ; argv[]=/usr/bin/flock --exclusive /opt/dao-frontend/.lock /usr/lib/apt/apt.systemd.daily install ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+ActiveState=inactive
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+
+Processes
+    PID COMMAND         %CPU %MEM   RSS
+    554 cloudflared      0.6  8.4 39116
+    569 snapd            0.0  7.7 36032
+    380 multipathd       0.0  5.8 27108
+    612 unattended-upgr  0.0  4.5 21036
+    564 networkd-dispat  0.0  4.0 18616
+      1 systemd          0.3  2.8 13076
+    346 systemd-journal  0.0  2.7 12776
+    516 systemd-resolve  0.0  2.6 12296
+   2335 sshd             1.3  2.2 10692
+   2338 systemd          4.0  2.0  9340
+    606 sshd             0.0  1.9  9196

@@ -1,0 +1,33 @@
+
+ RUN  v4.1.12 /tmp/tv2-f69-recheck-20261204/worktree/frontend
+
+ ❯ src/components/WalletPanel.test.tsx (34 tests | 1 failed | 33 skipped) 58ms
+     × revokes Governance signing after a deferred token preflight and route unmount 57ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/WalletPanel.test.tsx > self-delegate receipt verification > revokes Governance signing after a deferred token preflight and route unmount
+AssertionError: expected undefined to be true // Object.is equality
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ src/components/WalletPanel.test.tsx:148:29
+    146|     expect(container.querySelector(".wallet-panel")).toBeNull();
+    147|     expect(container.textContent).toContain("Proposal list");
+    148|     expect(signal?.aborted).toBe(true);
+       |                             ^
+    149|     await act(async () => { preflight.resolve(); });
+    150|     expect(state.session).toHaveBeenCalledWith(state.account, expect.a…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 33 skipped (34)
+   Start at  09:12:41
+   Duration  1.20s (transform 162ms, setup 0ms, import 570ms, tests 58ms, environment 447ms)
+

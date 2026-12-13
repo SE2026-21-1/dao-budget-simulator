@@ -2,10 +2,14 @@
 
 ## Phạm vi hiện hành
 
-Hạ tầng server đã được rút khỏi phạm vi theo [issue #56](https://github.com/SE2026-21-1/dao-budget-simulator/issues/56),
-đóng ngày 23/11/2026. Không provision hoặc triển khai lại server.
-Workflow `.github/workflows/verify-release.yml` chỉ xác minh release.
-Các script rollout/rollback server, cấu hình SSH và mẫu env server đã gỡ.
+Hạ tầng staging cũ đã được rút khỏi phạm vi theo [issue #56](https://github.com/SE2026-21-1/dao-budget-simulator/issues/56),
+đóng ngày 23/11/2026; không khôi phục staging đó.
+Frontend preview OpenStack được cấp phạm vi riêng ngày 09/12/2026:
+xem [kiến trúc, policy và runbook](../deploy/frontend/README.md) và
+[evidence](evidence/frontend-openstack-20261209/README.md).
+Luồng này tái sử dụng artifact CI, chỉ phục vụ static preview qua Nginx/Tunnel;
+không đổi domain chính thức/Netlify hoặc bật backend/Sepolia.
+Workflow `.github/workflows/verify-release.yml` vẫn chỉ xác minh release.
 
 GHCR, Compose CI và Sepolia [#20](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20)
 là các phạm vi riêng. Không xóa package, database, volume hoặc cấu hình

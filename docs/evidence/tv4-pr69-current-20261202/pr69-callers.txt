@@ -1,0 +1,13 @@
+
+> frontend@0.0.0 test
+> vitest run src/data/api.summary-boundary.test.tsx src/chain/wallet.test.tsx src/chain/governanceActions.test.ts
+
+
+ RUN  v4.1.12 /tmp/dao-tv4-69/frontend
+
+
+ Test Files  3 passed (3)
+      Tests  38 passed (38)
+   Start at  16:17:53
+   Duration  3.41s (transform 1.42s, setup 0ms, import 4.40s, tests 703ms, environment 2.43s)
+

@@ -1,0 +1,260 @@
+validate	Set up job	﻿2026-12-13T11:34:43.7664654Z Current runner version: '2.338.2'
+validate	Set up job	2026-12-13T11:34:43.7686039Z ##[group]Runner Image Provisioner
+validate	Set up job	2026-12-13T11:34:43.7686800Z Hosted Compute Agent
+validate	Set up job	2026-12-13T11:34:43.7687286Z Version: 20261111.635
+validate	Set up job	2026-12-13T11:34:43.7687783Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+validate	Set up job	2026-12-13T11:34:43.7688377Z Build Date: 2026-11-11T01:49:01Z
+validate	Set up job	2026-12-13T11:34:43.7688917Z Worker ID: {655d3cb9-f82a-42c8-bb12-a71bfabd6709}
+validate	Set up job	2026-12-13T11:34:43.7689650Z Region: centralus
+validate	Set up job	2026-12-13T11:34:43.7690137Z Cloud: Azure
+validate	Set up job	2026-12-13T11:34:43.7690558Z ##[endgroup]
+validate	Set up job	2026-12-13T11:34:43.7691733Z ##[group]Operating System
+validate	Set up job	2026-12-13T11:34:43.7692230Z Ubuntu
+validate	Set up job	2026-12-13T11:34:43.7692629Z 24.04.5
+validate	Set up job	2026-12-13T11:34:43.7693009Z LTS
+validate	Set up job	2026-12-13T11:34:43.7693427Z ##[endgroup]
+validate	Set up job	2026-12-13T11:34:43.7693863Z ##[group]Runner Image
+validate	Set up job	2026-12-13T11:34:43.7694373Z Image: ubuntu-24.04
+validate	Set up job	2026-12-13T11:34:43.7694826Z Version: 20261129.29.1
+validate	Set up job	2026-12-13T11:34:43.7695655Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+validate	Set up job	2026-12-13T11:34:43.7697038Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+validate	Set up job	2026-12-13T11:34:43.7697759Z ##[endgroup]
+validate	Set up job	2026-12-13T11:34:43.7698634Z ##[group]GITHUB_TOKEN Permissions
+validate	Set up job	2026-12-13T11:34:43.7700550Z Contents: read
+validate	Set up job	2026-12-13T11:34:43.7701071Z Metadata: read
+validate	Set up job	2026-12-13T11:34:43.7701488Z ##[endgroup]
+validate	Set up job	2026-12-13T11:34:43.7703130Z Secret source: Actions
+validate	Set up job	2026-12-13T11:34:43.7703816Z Cache mode: write
+validate	Set up job	2026-12-13T11:34:43.7704420Z Prepare workflow directory
+validate	Set up job	2026-12-13T11:34:43.7980234Z Prepare all required actions
+validate	Set up job	2026-12-13T11:34:43.8037554Z Getting action download info
+validate	Set up job	2026-12-13T11:34:44.1298556Z Download action repository 'actions/checkout@v7.0.1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+validate	Set up job	2026-12-13T11:34:44.2736733Z Download action repository 'hashicorp/setup-terraform@v3' (SHA:b9cd54a3c349d3f38e8881555d616ced269862dd)
+validate	Set up job	2026-12-13T11:34:44.7103281Z Complete job name: validate
+validate	Run actions/checkout@v7.0.1	﻿2026-12-13T11:34:44.7806387Z ##[group]Run actions/checkout@v7.0.1
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:44.7807224Z with:
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:44.7807672Z   persist-credentials: false
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:44.7808306Z   repository: SE2026-21-1/dao-budget-simulator
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:44.7812536Z   token: ***
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:44.7813015Z   ssh-strict: true
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:44.7813605Z   ssh-user: git
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:44.7814053Z   clean: true
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:44.7814545Z   sparse-checkout-cone-mode: true
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:44.7815099Z   fetch-depth: 1
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:44.7815552Z   fetch-tags: false
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:44.7816116Z   show-progress: true
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:44.7816628Z   lfs: false
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:44.7817076Z   submodules: false
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:44.7817590Z   set-safe-directory: true
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:44.7818094Z   allow-unsafe-pr-checkout: false
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:44.7818909Z ##[endgroup]
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0448860Z Syncing repository: SE2026-21-1/dao-budget-simulator
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0451120Z ##[group]Getting Git version info
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0452003Z Working directory is '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0453301Z [command]/usr/bin/git version
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0513713Z git version 2.56.1
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0531030Z ##[endgroup]
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0537592Z Temporarily overriding HOME='/home/runner/work/_temp/fe611fb2-47ed-4d5e-b157-2839c5d60baf' before making global git config changes
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0539720Z Adding repository directory to the temporary git global config as a safe directory
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0541579Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0583739Z Deleting the contents of '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0587675Z ##[group]Determining repository object format
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0589030Z ##[endgroup]
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0590216Z ##[group]Initializing the repository
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0597406Z [command]/usr/bin/git init /home/runner/work/dao-budget-simulator/dao-budget-simulator
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0711080Z hint: Using 'master' as the name for the initial branch. This default branch name
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0712996Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0714354Z hint: to use in all of your new repositories, which will suppress this warning,
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0715548Z hint: call:
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0716258Z hint:
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0717057Z hint: 	git config --global init.defaultBranch <name>
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0718011Z hint:
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0718900Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0720378Z hint: 'development'. The just-created branch can be renamed via this command:
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0721663Z hint:
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0722321Z hint: 	git branch -m <name>
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0723019Z hint:
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0723922Z hint: Disable this message with "git config set advice.defaultBranchName false"
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0725699Z Initialized empty Git repository in /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0731040Z [command]/usr/bin/git remote add origin https://github.com/SE2026-21-1/dao-budget-simulator
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0784211Z ##[endgroup]
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0785613Z ##[group]Disabling automatic garbage collection
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0795009Z [command]/usr/bin/git config --local gc.auto 0
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0842801Z ##[endgroup]
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0844079Z ##[group]Setting up auth
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0844811Z Removing SSH command configuration
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0851341Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.0893543Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.1233368Z Removing HTTP extra header
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.1240154Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.1266064Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.1428091Z Removing includeIf entries pointing to credentials config files
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.1432670Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.1458402Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.1628163Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-b38d5351-daed-4e54-b483-864ae0404f35.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.1663325Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path /home/runner/work/_temp/git-credentials-b38d5351-daed-4e54-b483-864ae0404f35.config
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.1691452Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-b38d5351-daed-4e54-b483-864ae0404f35.config
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.1719590Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-b38d5351-daed-4e54-b483-864ae0404f35.config
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.1746370Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-b38d5351-daed-4e54-b483-864ae0404f35.config
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.1773107Z ##[endgroup]
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.1774486Z ##[group]Fetching the repository
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:45.1779142Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7a53daeee60d66cbb9f4b117ccd311888e525bb1:refs/remotes/pull/52/merge
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.3149521Z From https://github.com/SE2026-21-1/dao-budget-simulator
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.3150531Z  * [new ref]         7a53daeee60d66cbb9f4b117ccd311888e525bb1 -> pull/52/merge
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.3168079Z ##[endgroup]
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.3168804Z ##[group]Determining the checkout info
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.3169331Z ##[endgroup]
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.3170130Z [command]/usr/bin/git sparse-checkout disable
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.3218604Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.3249073Z ##[group]Checking out the ref
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.3253524Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/52/merge
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9239341Z Note: switching to 'refs/remotes/pull/52/merge'.
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9240201Z 
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9240533Z You are in 'detached HEAD' state. You can look around, make experimental
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9241279Z changes and commit them, and you can discard any commits you make in this
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9242062Z state without impacting any branches by switching back to a branch.
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9242392Z 
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9242736Z If you want to create a new branch to retain commits you create, you may
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9243358Z do so (now or later) by using -c with the switch command. Example:
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9243733Z 
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9243881Z   git switch -c <new-branch-name>
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9244176Z 
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9244320Z Or undo this operation with:
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9244560Z 
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9244723Z   git switch -
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9244928Z 
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9245215Z Turn off this advice by setting config variable advice.detachedHead to false
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9245558Z 
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9246001Z HEAD is now at 7a53dae Merge c597d1e89a7e965a2145a4616d80ea722df82d3c into ad8c6cf17cced35c8ced5d6fcc5178b3f65892e4
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9270060Z ##[endgroup]
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9312623Z [command]/usr/bin/git log -1 --format=%H
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9337809Z 7a53daeee60d66cbb9f4b117ccd311888e525bb1
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9344793Z ##[group]Removing auth
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9345107Z Removing SSH command configuration
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9347847Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9375129Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9549984Z Removing HTTP extra header
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9554053Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9579611Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9746053Z Removing includeIf entries pointing to credentials config files
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9749282Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9773099Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9774073Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9774843Z includeif.gitdir:/github/workspace/.git.path
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9775321Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9780548Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9800494Z /home/runner/work/_temp/git-credentials-b38d5351-daed-4e54-b483-864ae0404f35.config
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9808379Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-b38d5351\-daed\-4e54\-b483\-864ae0404f35\.config
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9846336Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9865899Z /home/runner/work/_temp/git-credentials-b38d5351-daed-4e54-b483-864ae0404f35.config
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9872265Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-b38d5351\-daed\-4e54\-b483\-864ae0404f35\.config
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9901504Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9920259Z /github/runner_temp/git-credentials-b38d5351-daed-4e54-b483-864ae0404f35.config
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9926044Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-b38d5351\-daed\-4e54\-b483\-864ae0404f35\.config
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9958826Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9978760Z /github/runner_temp/git-credentials-b38d5351-daed-4e54-b483-864ae0404f35.config
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:47.9985395Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-b38d5351\-daed\-4e54\-b483\-864ae0404f35\.config
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:48.0016335Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:48.0186528Z Removing credentials config '/home/runner/work/_temp/git-credentials-b38d5351-daed-4e54-b483-864ae0404f35.config'
+validate	Run actions/checkout@v7.0.1	2026-12-13T11:34:48.0195488Z ##[endgroup]
+validate	Run hashicorp/setup-terraform@v3	﻿2026-12-13T11:34:48.0453496Z ##[group]Run hashicorp/setup-terraform@v3
+validate	Run hashicorp/setup-terraform@v3	2026-12-13T11:34:48.0453951Z with:
+validate	Run hashicorp/setup-terraform@v3	2026-12-13T11:34:48.0454215Z   terraform_version: 1.16.5
+validate	Run hashicorp/setup-terraform@v3	2026-12-13T11:34:48.0454591Z   cli_config_credentials_hostname: app.terraform.io
+validate	Run hashicorp/setup-terraform@v3	2026-12-13T11:34:48.0454971Z   terraform_wrapper: true
+validate	Run hashicorp/setup-terraform@v3	2026-12-13T11:34:48.0455241Z ##[endgroup]
+validate	Run hashicorp/setup-terraform@v3	2026-12-13T11:34:48.1635772Z (node:2214) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+validate	Run hashicorp/setup-terraform@v3	2026-12-13T11:34:48.1636847Z (Use `node --trace-deprecation ...` to show where the warning was created)
+validate	Run hashicorp/setup-terraform@v3	2026-12-13T11:34:48.5431308Z [command]/usr/bin/unzip -o -q /home/runner/work/_temp/308cd20f-e775-4284-a88f-cde6aa532b0d
+validate	Validate Terraform without cloud credentials or apply	﻿2026-12-13T11:34:49.3027626Z ##[group]Run terraform fmt -check -diff infra/openstack
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:49.3028081Z [36;1mterraform fmt -check -diff infra/openstack[0m
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:49.3028453Z [36;1mterraform -chdir=infra/openstack init -backend=false -input=false -lockfile=readonly[0m
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:49.3028820Z [36;1mterraform -chdir=infra/openstack validate[0m
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:49.3062569Z shell: /usr/bin/bash -e {0}
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:49.3062831Z env:
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:49.3063090Z   TERRAFORM_CLI_PATH: /home/runner/work/_temp/4da86f40-fd2a-4297-9418-d5ca25a21e29
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:49.3063382Z ##[endgroup]
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:49.6718700Z [0m[1mInitializing provider plugins...[0m
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:49.6719575Z - Reusing previous version of terraform-provider-openstack/openstack from the dependency lock file
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:50.2430459Z - Installing terraform-provider-openstack/openstack v3.4.0...
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:50.9027651Z - Installed terraform-provider-openstack/openstack v3.4.0 (self-signed, key ID [0m[1m4F80527A391BEFD2[0m)[0m
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:50.9028512Z Partner and community providers are signed by their developers.
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:50.9028995Z If you'd like to know more about provider signing, you can read about it here:
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:50.9029659Z https://developer.hashicorp.com/terraform/cli/plugins/signing
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:50.9029990Z 
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:50.9030303Z [0m[1m[32mTerraform has been successfully initialized![0m[32m[0m
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:50.9031050Z [0m[32m
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:50.9031380Z You may now begin working with Terraform. Try running "terraform plan" to see
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:50.9031909Z any changes that are required for your infrastructure. All Terraform commands
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:50.9032298Z should now work.
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:50.9032422Z 
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:50.9032628Z If you ever set or change modules or backend configuration for Terraform,
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:50.9033141Z rerun this command to reinitialize your working directory. If you forget, other
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:50.9033698Z commands will detect it and remind you to do so if necessary.[0m
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:51.1059305Z [32m[1mSuccess![0m The configuration is valid.
+validate	Validate Terraform without cloud credentials or apply	2026-12-13T11:34:51.1060374Z [0m
+validate	Check cloud-init YAML and embedded shell	﻿2026-12-13T11:34:51.1162003Z ##[group]Run python3 - <<'PY'
+validate	Check cloud-init YAML and embedded shell	2026-12-13T11:34:51.1162278Z [36;1mpython3 - <<'PY'[0m
+validate	Check cloud-init YAML and embedded shell	2026-12-13T11:34:51.1162470Z [36;1mimport subprocess[0m
+validate	Check cloud-init YAML and embedded shell	2026-12-13T11:34:51.1162654Z [36;1mimport yaml[0m
+validate	Check cloud-init YAML and embedded shell	2026-12-13T11:34:51.1162910Z [36;1mwith open('infra/openstack/cloud-init.yaml') as handle:[0m
+validate	Check cloud-init YAML and embedded shell	2026-12-13T11:34:51.1163202Z [36;1m    config = yaml.safe_load(handle)[0m
+validate	Check cloud-init YAML and embedded shell	2026-12-13T11:34:51.1163562Z [36;1msubprocess.run(['bash', '-n'], input=config['write_files'][0]['content'], text=True, check=True)[0m
+validate	Check cloud-init YAML and embedded shell	2026-12-13T11:34:51.1163908Z [36;1mPY[0m
+validate	Check cloud-init YAML and embedded shell	2026-12-13T11:34:51.1190008Z shell: /usr/bin/bash -e {0}
+validate	Check cloud-init YAML and embedded shell	2026-12-13T11:34:51.1190244Z env:
+validate	Check cloud-init YAML and embedded shell	2026-12-13T11:34:51.1190523Z   TERRAFORM_CLI_PATH: /home/runner/work/_temp/4da86f40-fd2a-4297-9418-d5ca25a21e29
+validate	Check cloud-init YAML and embedded shell	2026-12-13T11:34:51.1190834Z ##[endgroup]
+validate	Test pull CD trust, rollback and interruption boundaries	﻿2026-12-13T11:34:51.1576650Z ##[group]Run python3 -m unittest discover -s deploy/anvil-demo/cd -p 'test_*.py' -v
+validate	Test pull CD trust, rollback and interruption boundaries	2026-12-13T11:34:51.1577099Z [36;1mpython3 -m unittest discover -s deploy/anvil-demo/cd -p 'test_*.py' -v[0m
+validate	Test pull CD trust, rollback and interruption boundaries	2026-12-13T11:34:51.1598418Z shell: /usr/bin/bash -e {0}
+validate	Test pull CD trust, rollback and interruption boundaries	2026-12-13T11:34:51.1598642Z env:
+validate	Test pull CD trust, rollback and interruption boundaries	2026-12-13T11:34:51.1598917Z   TERRAFORM_CLI_PATH: /home/runner/work/_temp/4da86f40-fd2a-4297-9418-d5ca25a21e29
+validate	Test pull CD trust, rollback and interruption boundaries	2026-12-13T11:34:51.1599240Z ##[endgroup]
+validate	Test pull CD trust, rollback and interruption boundaries	2026-12-13T11:34:51.2250493Z test_artifact_digest_and_members_fail_closed (test_agent.SafetyTests.test_artifact_digest_and_members_fail_closed) ... ok
+validate	Test pull CD trust, rollback and interruption boundaries	2026-12-13T11:34:51.2402663Z test_bad_postcheck_restores_env_and_old_images_and_blocks_retry (test_agent.SafetyTests.test_bad_postcheck_restores_env_and_old_images_and_blocks_retry) ... ok
+validate	Test pull CD trust, rollback and interruption boundaries	2026-12-13T11:34:51.2471535Z test_failed_rollback_retains_pending_marker (test_agent.SafetyTests.test_failed_rollback_retains_pending_marker) ... ok
+validate	Test pull CD trust, rollback and interruption boundaries	2026-12-13T11:34:51.2474782Z test_interrupted_update_requires_operator_inspection (test_agent.SafetyTests.test_interrupted_update_requires_operator_inspection) ... ok
+validate	Test pull CD trust, rollback and interruption boundaries	2026-12-13T11:34:51.2477178Z test_rollout_command_excludes_dependencies_and_pulls (test_agent.SafetyTests.test_rollout_command_excludes_dependencies_and_pulls) ... ok
+validate	Test pull CD trust, rollback and interruption boundaries	2026-12-13T11:34:51.2708631Z test_schema_failure_and_stale_head_never_restart_apps (test_agent.SafetyTests.test_schema_failure_and_stale_head_never_restart_apps) ... ok
+validate	Test pull CD trust, rollback and interruption boundaries	2026-12-13T11:34:51.2793748Z test_success_records_release_and_only_targets_apps (test_agent.SafetyTests.test_success_records_release_and_only_targets_apps) ... ok
+validate	Test pull CD trust, rollback and interruption boundaries	2026-12-13T11:34:51.2796537Z test_untrusted_event_and_changed_workflow_rejected (test_agent.SafetyTests.test_untrusted_event_and_changed_workflow_rejected) ... ok
+validate	Test pull CD trust, rollback and interruption boundaries	2026-12-13T11:34:51.2797073Z 
+validate	Test pull CD trust, rollback and interruption boundaries	2026-12-13T11:34:51.2797220Z ----------------------------------------------------------------------
+validate	Test pull CD trust, rollback and interruption boundaries	2026-12-13T11:34:51.2797489Z Ran 8 tests in 0.056s
+validate	Test pull CD trust, rollback and interruption boundaries	2026-12-13T11:34:51.2797595Z 
+validate	Test pull CD trust, rollback and interruption boundaries	2026-12-13T11:34:51.2797668Z OK
+validate	Test pull CD trust, rollback and interruption boundaries	2026-12-13T11:34:51.2797812Z ROLLBACK_OK
+validate	Test pull CD trust, rollback and interruption boundaries	2026-12-13T11:34:51.2798056Z RELEASE_UPDATE_OK aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+validate	Test pull CD trust, rollback and interruption boundaries	2026-12-13T11:34:51.2798373Z ALREADY_CURRENT aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+validate	Render Compose using disposable configuration only	﻿2026-12-13T11:34:51.2922772Z ##[group]Run set -euo pipefail
+validate	Render Compose using disposable configuration only	2026-12-13T11:34:51.2923042Z [36;1mset -euo pipefail[0m
+validate	Render Compose using disposable configuration only	2026-12-13T11:34:51.2923281Z [36;1mexport DAO_DEMO_HOME="$RUNNER_TEMP/dao-demo-compose"[0m
+validate	Render Compose using disposable configuration only	2026-12-13T11:34:51.2923555Z [36;1mexport DAO_UID=1000 DAO_GID=1000[0m
+validate	Render Compose using disposable configuration only	2026-12-13T11:34:51.2923946Z [36;1mexport API_IMAGE=dao-api:896f93e INDEXER_IMAGE=dao-indexer:896f93e[0m
+validate	Render Compose using disposable configuration only	2026-12-13T11:34:51.2924276Z [36;1mexport TUNNEL_IMAGE=cloudflare/cloudflared:2026.11.2[0m
+validate	Render Compose using disposable configuration only	2026-12-13T11:34:51.2924587Z [36;1mmkdir -p "$DAO_DEMO_HOME/config" "$DAO_DEMO_HOME/anvil"[0m
+validate	Render Compose using disposable configuration only	2026-12-13T11:34:51.2925045Z [36;1mtouch "$DAO_DEMO_HOME/config/runtime.env" "$DAO_DEMO_HOME/config/postgres.env" "$DAO_DEMO_HOME/config/cloudflared.token"[0m
+validate	Render Compose using disposable configuration only	2026-12-13T11:34:51.2925492Z [36;1mprintf '{}\n' > "$DAO_DEMO_HOME/config/indexer.json"[0m
+validate	Render Compose using disposable configuration only	2026-12-13T11:34:51.2925905Z [36;1mdocker compose -f deploy/anvil-demo/compose.yml --profile tunnel --profile named-tunnel config --quiet[0m
+validate	Render Compose using disposable configuration only	2026-12-13T11:34:51.2954626Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+validate	Render Compose using disposable configuration only	2026-12-13T11:34:51.2954963Z env:
+validate	Render Compose using disposable configuration only	2026-12-13T11:34:51.2955228Z   TERRAFORM_CLI_PATH: /home/runner/work/_temp/4da86f40-fd2a-4297-9418-d5ca25a21e29
+validate	Render Compose using disposable configuration only	2026-12-13T11:34:51.2955535Z ##[endgroup]
+validate	Post Run actions/checkout@v7.0.1	﻿2026-12-13T11:34:51.6250704Z Post job cleanup.
+validate	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:51.7031734Z [command]/usr/bin/git version
+validate	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:51.7075466Z git version 2.56.1
+validate	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:51.7103991Z Temporarily overriding HOME='/home/runner/work/_temp/dfe9055f-3712-42a5-994e-fb0d064d8606' before making global git config changes
+validate	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:51.7105007Z Adding repository directory to the temporary git global config as a safe directory
+validate	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:51.7110259Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+validate	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:51.7138652Z Removing SSH command configuration
+validate	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:51.7144123Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+validate	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:51.7171704Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+validate	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:51.7364884Z Removing HTTP extra header
+validate	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:51.7368899Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+validate	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:51.7401756Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+validate	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:51.7592413Z Removing includeIf entries pointing to credentials config files
+validate	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:51.7598755Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+validate	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:51.7625380Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+validate	Complete job	﻿2026-12-13T11:34:51.7976527Z Cleaning up orphan processes
+validate	Complete job	2026-12-13T11:34:51.8257988Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: hashicorp/setup-terraform@v3. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

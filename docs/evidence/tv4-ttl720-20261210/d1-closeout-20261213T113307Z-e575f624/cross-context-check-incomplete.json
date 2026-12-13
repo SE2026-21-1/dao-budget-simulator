@@ -1,0 +1,12 @@
+{
+  "status": "INCOMPLETE_LOCAL_VERIFICATION_NOT_CI_FAILURE",
+  "exitCode": 1,
+  "errorClass": "AssertionError",
+  "cause": "IncorrectlyassumedPR52main-plus-DevsynthetictreemustequalDev;userrequirescontextseparation",
+  "run": 49104485074,
+  "observedCheckout": "7a53daeee60d66cbb9f4b117ccd311888e525bb1",
+  "observedTree": "b03615af539e5589ae106967f736fff9ab5fb5b6",
+  "DevTree": "40bfc2643f48c8295c4a5358d07fff57930fb98c",
+  "correction": "RequireexactDevSHA/treeonlyforactualpush;recordPR52syntheticparents/treeindependentlywithoutDevacceptanceclaim",
+  "noCIrerun": true
+}

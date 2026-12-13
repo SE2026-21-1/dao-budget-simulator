@@ -1,0 +1,46 @@
+{
+  "run": "d1-closeout-20261213T113307Z-e575f624",
+  "captureUTC": "2026-12-13T11:47:41.471755+00:00",
+  "technicalRepositoryGates": "PASS_PENDING_PUBLICATION_REMOTE_VERIFICATION",
+  "PR87": {
+    "head": "f3b53ae0370ec74108b3643a92a3a0a89c321390",
+    "merge": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+    "parents": [
+      "9248e6eabbe1556b8b5d61f27b1c20b42473dcb0",
+      "f3b53ae0370ec74108b3643a92a3a0a89c321390"
+    ],
+    "tree": "40bfc2643f48c8295c4a5358d07fff57930fb98c",
+    "approvals": [
+      6319006652,
+      6319339560
+    ],
+    "actualDevPush": [
+      {
+        "run": 49104481600,
+        "conclusion": "success",
+        "attempt": 1
+      },
+      {
+        "run": 49104481587,
+        "conclusion": "success",
+        "attempt": 1
+      }
+    ]
+  },
+  "D1Merged": 4,
+  "D1Total": 4,
+  "PR52": "Draft;8PRcontextCIrunsareNOTDev-push;synthetic7a53/treeb036differentfromDev40bfc",
+  "mergeWindow": {
+    "startICT": "2026-12-11T18:00:00+07:00",
+    "repoTotal": 14,
+    "Dev": 10,
+    "intermediate": 4,
+    "newThisSession": 1
+  },
+  "unchangedHolds": true,
+  "V7Access": false,
+  "sourceImplementationChanges": false,
+  "localTestCampaigns": false,
+  "independentQA": "No newdefect/source delta requiring acceptedcampaignrerun;criteriaremainpartial",
+  "publication": "D1_COMPLETEwillbepublishedonlyafterthisevidencecommitnormalpushandremoteverification"
+}

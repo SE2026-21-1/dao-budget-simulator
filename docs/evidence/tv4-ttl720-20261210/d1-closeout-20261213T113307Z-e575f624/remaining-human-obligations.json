@@ -1,0 +1,18 @@
+{
+  "LimitedC": "FOUR_INDIVIDUAL_DISPOSITIONS_COMPLETE_UNCHANGED",
+  "newD3D4MandateOrGroupAdoptionFound": false,
+  "required": [
+    "AuthorizedD3D4decision-maker/mandate/quorum",
+    "ExactDecision-v1ACCEPT/REJECT2071073d677f06711879ce3ed28a5f7ec4c1d37f",
+    "Actualprovider/holderforwarddutiesacknowledgedbyactualholders",
+    "Actualnamedresidualriskownerandmandate/scopeacknowledgement"
+  ],
+  "notSubstitutes": [
+    "D1delegation",
+    "reviewapproval",
+    "groupvoteformissingfacts",
+    "riskacceptanceforcorrectness"
+  ],
+  "projectTracking": "Blockedread:project;notexpanded",
+  "existingSourceReviews": "Unchangedscopesreusednotre-requested"
+}

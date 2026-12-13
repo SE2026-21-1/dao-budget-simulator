@@ -1,0 +1,284 @@
+frontend-cd	Set up job	﻿2026-12-13T11:34:21.9092561Z Current runner version: '2.338.2'
+frontend-cd	Set up job	2026-12-13T11:34:21.9110170Z ##[group]Runner Image Provisioner
+frontend-cd	Set up job	2026-12-13T11:34:21.9110883Z Hosted Compute Agent
+frontend-cd	Set up job	2026-12-13T11:34:21.9111293Z Version: 20261111.635
+frontend-cd	Set up job	2026-12-13T11:34:21.9111756Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+frontend-cd	Set up job	2026-12-13T11:34:21.9112292Z Build Date: 2026-11-11T01:49:01Z
+frontend-cd	Set up job	2026-12-13T11:34:21.9112786Z Worker ID: {241ee079-10d0-47fc-ba20-4181871f0170}
+frontend-cd	Set up job	2026-12-13T11:34:21.9113291Z Region: us-west-2
+frontend-cd	Set up job	2026-12-13T11:34:21.9113669Z Cloud: AWS
+frontend-cd	Set up job	2026-12-13T11:34:21.9114044Z ##[endgroup]
+frontend-cd	Set up job	2026-12-13T11:34:21.9114910Z ##[group]Operating System
+frontend-cd	Set up job	2026-12-13T11:34:21.9115317Z Ubuntu
+frontend-cd	Set up job	2026-12-13T11:34:21.9115711Z 24.04.5
+frontend-cd	Set up job	2026-12-13T11:34:21.9116068Z LTS
+frontend-cd	Set up job	2026-12-13T11:34:21.9116424Z ##[endgroup]
+frontend-cd	Set up job	2026-12-13T11:34:21.9117086Z ##[group]Runner Image
+frontend-cd	Set up job	2026-12-13T11:34:21.9117532Z Image: ubuntu-24.04
+frontend-cd	Set up job	2026-12-13T11:34:21.9117949Z Version: 20261129.29.1
+frontend-cd	Set up job	2026-12-13T11:34:21.9118729Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+frontend-cd	Set up job	2026-12-13T11:34:21.9119963Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+frontend-cd	Set up job	2026-12-13T11:34:21.9120638Z ##[endgroup]
+frontend-cd	Set up job	2026-12-13T11:34:21.9121427Z ##[group]GITHUB_TOKEN Permissions
+frontend-cd	Set up job	2026-12-13T11:34:21.9123098Z Contents: read
+frontend-cd	Set up job	2026-12-13T11:34:21.9123536Z Metadata: read
+frontend-cd	Set up job	2026-12-13T11:34:21.9123917Z ##[endgroup]
+frontend-cd	Set up job	2026-12-13T11:34:21.9125420Z Secret source: Actions
+frontend-cd	Set up job	2026-12-13T11:34:21.9126078Z Cache mode: write
+frontend-cd	Set up job	2026-12-13T11:34:21.9126547Z Prepare workflow directory
+frontend-cd	Set up job	2026-12-13T11:34:21.9353570Z Prepare all required actions
+frontend-cd	Set up job	2026-12-13T11:34:21.9403448Z Getting action download info
+frontend-cd	Set up job	2026-12-13T11:34:22.3842133Z Download action repository 'actions/checkout@v7.0.1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+frontend-cd	Set up job	2026-12-13T11:34:23.6052334Z Download action repository 'actions/setup-python@v7.0.0' (SHA:5fda3b95a4ea91299a34e894583c3862153e4b97)
+frontend-cd	Set up job	2026-12-13T11:34:23.8588855Z Complete job name: frontend-cd
+frontend-cd	Run actions/checkout@v7.0.1	﻿2026-12-13T11:34:23.9213356Z ##[group]Run actions/checkout@v7.0.1
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:23.9214152Z with:
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:23.9214566Z   persist-credentials: false
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:23.9215068Z   repository: SE2026-21-1/dao-budget-simulator
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:23.9218540Z   token: ***
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:23.9218988Z   ssh-strict: true
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:23.9219418Z   ssh-user: git
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:23.9219867Z   clean: true
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:23.9220273Z   sparse-checkout-cone-mode: true
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:23.9220797Z   fetch-depth: 1
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:23.9221198Z   fetch-tags: false
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:23.9221611Z   show-progress: true
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:23.9222039Z   lfs: false
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:23.9222441Z   submodules: false
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:23.9222886Z   set-safe-directory: true
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:23.9223385Z   allow-unsafe-pr-checkout: false
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:23.9224021Z ##[endgroup]
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:27.8160454Z Syncing repository: SE2026-21-1/dao-budget-simulator
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:27.8161936Z ##[group]Getting Git version info
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:27.8162391Z Working directory is '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:27.8163297Z [command]/usr/bin/git version
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.1149701Z git version 2.56.1
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.1163351Z ##[endgroup]
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.1171695Z Temporarily overriding HOME='/home/runner/work/_temp/79350138-f779-4319-a774-3e712ca2d2fb' before making global git config changes
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.1172658Z Adding repository directory to the temporary git global config as a safe directory
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.1175844Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.1509903Z Deleting the contents of '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.1512740Z ##[group]Determining repository object format
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.1513625Z ##[endgroup]
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.1514097Z ##[group]Initializing the repository
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.1517204Z [command]/usr/bin/git init /home/runner/work/dao-budget-simulator/dao-budget-simulator
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.2025161Z hint: Using 'master' as the name for the initial branch. This default branch name
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.2025983Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.2026528Z hint: to use in all of your new repositories, which will suppress this warning,
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.2027324Z hint: call:
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.2027606Z hint:
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.2028013Z hint: 	git config --global init.defaultBranch <name>
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.2028422Z hint:
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.2028911Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.2029361Z hint: 'development'. The just-created branch can be renamed via this command:
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.2029785Z hint:
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.2030160Z hint: 	git branch -m <name>
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.2030507Z hint:
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.2030883Z hint: Disable this message with "git config set advice.defaultBranchName false"
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.2034282Z Initialized empty Git repository in /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.2041555Z [command]/usr/bin/git remote add origin https://github.com/SE2026-21-1/dao-budget-simulator
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.2086238Z ##[endgroup]
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.2087185Z ##[group]Disabling automatic garbage collection
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.2089133Z [command]/usr/bin/git config --local gc.auto 0
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.2111666Z ##[endgroup]
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.2112238Z ##[group]Setting up auth
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.2112934Z Removing SSH command configuration
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.2116291Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.2143974Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.5289600Z Removing HTTP extra header
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.5294261Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.5320301Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.5467779Z Removing includeIf entries pointing to credentials config files
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.5471096Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.5493683Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.5641541Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-4bcba4c9-dda0-4327-aa67-ec2de6732504.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.5667950Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path /home/runner/work/_temp/git-credentials-4bcba4c9-dda0-4327-aa67-ec2de6732504.config
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.5691097Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-4bcba4c9-dda0-4327-aa67-ec2de6732504.config
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.5714249Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-4bcba4c9-dda0-4327-aa67-ec2de6732504.config
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.5735776Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-4bcba4c9-dda0-4327-aa67-ec2de6732504.config
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.5755508Z ##[endgroup]
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.5755906Z ##[group]Fetching the repository
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:28.5760569Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7a53daeee60d66cbb9f4b117ccd311888e525bb1:refs/remotes/pull/52/merge
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:31.7612507Z From https://github.com/SE2026-21-1/dao-budget-simulator
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:31.7613159Z  * [new ref]         7a53daeee60d66cbb9f4b117ccd311888e525bb1 -> pull/52/merge
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:31.7616422Z ##[endgroup]
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:31.7617035Z ##[group]Determining the checkout info
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:31.7617591Z ##[endgroup]
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:31.7622353Z [command]/usr/bin/git sparse-checkout disable
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:31.7690377Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:31.7714120Z ##[group]Checking out the ref
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:31.7717151Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/52/merge
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3194561Z Note: switching to 'refs/remotes/pull/52/merge'.
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3195113Z 
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3195632Z You are in 'detached HEAD' state. You can look around, make experimental
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3196315Z changes and commit them, and you can discard any commits you make in this
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3196930Z state without impacting any branches by switching back to a branch.
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3197165Z 
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3197392Z If you want to create a new branch to retain commits you create, you may
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3197787Z do so (now or later) by using -c with the switch command. Example:
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3198014Z 
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3198155Z   git switch -c <new-branch-name>
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3198365Z 
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3198499Z Or undo this operation with:
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3198638Z 
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3198748Z   git switch -
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3198899Z 
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3199087Z Turn off this advice by setting config variable advice.detachedHead to false
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3199362Z 
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3200590Z HEAD is now at 7a53dae Merge c597d1e89a7e965a2145a4616d80ea722df82d3c into ad8c6cf17cced35c8ced5d6fcc5178b3f65892e4
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3231392Z ##[endgroup]
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3272316Z [command]/usr/bin/git log -1 --format=%H
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3293838Z 7a53daeee60d66cbb9f4b117ccd311888e525bb1
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3300562Z ##[group]Removing auth
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3300986Z Removing SSH command configuration
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3303794Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3327769Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3484964Z Removing HTTP extra header
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3485550Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3508333Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3655279Z Removing includeIf entries pointing to credentials config files
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3658118Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3679922Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3680918Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3681740Z includeif.gitdir:/github/workspace/.git.path
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3682339Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3685343Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3702515Z /home/runner/work/_temp/git-credentials-4bcba4c9-dda0-4327-aa67-ec2de6732504.config
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3710250Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-4bcba4c9\-dda0\-4327\-aa67\-ec2de6732504\.config
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3738863Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3755672Z /home/runner/work/_temp/git-credentials-4bcba4c9-dda0-4327-aa67-ec2de6732504.config
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3760867Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-4bcba4c9\-dda0\-4327\-aa67\-ec2de6732504\.config
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3783439Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3800593Z /github/runner_temp/git-credentials-4bcba4c9-dda0-4327-aa67-ec2de6732504.config
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3805286Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-4bcba4c9\-dda0\-4327\-aa67\-ec2de6732504\.config
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3831084Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3850053Z /github/runner_temp/git-credentials-4bcba4c9-dda0-4327-aa67-ec2de6732504.config
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3855382Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-4bcba4c9\-dda0\-4327\-aa67\-ec2de6732504\.config
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.3878972Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.4024698Z Removing credentials config '/home/runner/work/_temp/git-credentials-4bcba4c9-dda0-4327-aa67-ec2de6732504.config'
+frontend-cd	Run actions/checkout@v7.0.1	2026-12-13T11:34:32.4030619Z ##[endgroup]
+frontend-cd	Run actions/setup-python@v7.0.0	﻿2026-12-13T11:34:32.4227574Z ##[group]Run actions/setup-python@v7.0.0
+frontend-cd	Run actions/setup-python@v7.0.0	2026-12-13T11:34:32.4227923Z with:
+frontend-cd	Run actions/setup-python@v7.0.0	2026-12-13T11:34:32.4228140Z   python-version: 3.12
+frontend-cd	Run actions/setup-python@v7.0.0	2026-12-13T11:34:32.4228413Z   check-latest: false
+frontend-cd	Run actions/setup-python@v7.0.0	2026-12-13T11:34:32.4230282Z   token: ***
+frontend-cd	Run actions/setup-python@v7.0.0	2026-12-13T11:34:32.4230496Z   update-environment: true
+frontend-cd	Run actions/setup-python@v7.0.0	2026-12-13T11:34:32.4230790Z   allow-prereleases: false
+frontend-cd	Run actions/setup-python@v7.0.0	2026-12-13T11:34:32.4231024Z   freethreaded: false
+frontend-cd	Run actions/setup-python@v7.0.0	2026-12-13T11:34:32.4231264Z ##[endgroup]
+frontend-cd	Run actions/setup-python@v7.0.0	2026-12-13T11:34:32.5141060Z ##[group]Installed versions
+frontend-cd	Run actions/setup-python@v7.0.0	2026-12-13T11:34:32.6672015Z Successfully set up CPython (3.12.16)
+frontend-cd	Run actions/setup-python@v7.0.0	2026-12-13T11:34:32.6672790Z ##[endgroup]
+frontend-cd	Install distro Nginx for isolated HTTP tests	﻿2026-12-13T11:34:32.6806171Z ##[group]Run sudo apt-get update -qq && sudo apt-get install --no-install-recommends -y nginx
+frontend-cd	Install distro Nginx for isolated HTTP tests	2026-12-13T11:34:32.6807434Z [36;1msudo apt-get update -qq && sudo apt-get install --no-install-recommends -y nginx[0m
+frontend-cd	Install distro Nginx for isolated HTTP tests	2026-12-13T11:34:33.2033195Z shell: /usr/bin/bash -e {0}
+frontend-cd	Install distro Nginx for isolated HTTP tests	2026-12-13T11:34:33.2033843Z env:
+frontend-cd	Install distro Nginx for isolated HTTP tests	2026-12-13T11:34:33.2034241Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+frontend-cd	Install distro Nginx for isolated HTTP tests	2026-12-13T11:34:33.2034880Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+frontend-cd	Install distro Nginx for isolated HTTP tests	2026-12-13T11:34:33.2035452Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+frontend-cd	Install distro Nginx for isolated HTTP tests	2026-12-13T11:34:33.2035969Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+frontend-cd	Install distro Nginx for isolated HTTP tests	2026-12-13T11:34:33.2036539Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+frontend-cd	Install distro Nginx for isolated HTTP tests	2026-12-13T11:34:33.2037320Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+frontend-cd	Install distro Nginx for isolated HTTP tests	2026-12-13T11:34:33.2037749Z ##[endgroup]
+frontend-cd	Install distro Nginx for isolated HTTP tests	2026-12-13T11:34:43.7026181Z Reading package lists...
+frontend-cd	Install distro Nginx for isolated HTTP tests	2026-12-13T11:34:43.9210867Z Building dependency tree...
+frontend-cd	Install distro Nginx for isolated HTTP tests	2026-12-13T11:34:43.9214725Z Reading state information...
+frontend-cd	Install distro Nginx for isolated HTTP tests	2026-12-13T11:34:44.1047847Z nginx is already the newest version (1.24.0-2ubuntu7.21).
+frontend-cd	Install distro Nginx for isolated HTTP tests	2026-12-13T11:34:44.1048431Z 0 upgraded, 0 newly installed, 0 to remove and 165 not upgraded.
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	﻿2026-12-13T11:34:44.1095888Z ##[group]Run python3 -B -m unittest discover -s deploy/frontend/cd -p 'test_*.py' -v
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:44.1096410Z [36;1mpython3 -B -m unittest discover -s deploy/frontend/cd -p 'test_*.py' -v[0m
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:44.1124508Z shell: /usr/bin/bash -e {0}
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:44.1124843Z env:
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:44.1125124Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:44.1125627Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:44.1126054Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:44.1126395Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:44.1126943Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:44.1127296Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:44.1127604Z ##[endgroup]
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:46.6510228Z test_archive_file_member_expansion_and_disk_limits (test_agent.ArchiveTests.test_archive_file_member_expansion_and_disk_limits) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:46.6627324Z test_runtime_fixture_is_explicit_and_head_module_is_valid (test_agent.ArchiveTests.test_runtime_fixture_is_explicit_and_head_module_is_valid) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:46.6636954Z test_symlinks_and_special_files (test_agent.ArchiveTests.test_symlinks_and_special_files) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:46.6690254Z test_tamper_and_missing_commit_or_asset (test_agent.ArchiveTests.test_tamper_and_missing_commit_or_asset) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:46.6727666Z test_traversal_absolute_backslash_and_duplicate_paths (test_agent.ArchiveTests.test_traversal_absolute_backslash_and_duplicate_paths) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:47.2594186Z test_check_does_not_activate_or_persist_approval (test_agent.DeploymentTests.test_check_does_not_activate_or_persist_approval) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:47.7909476Z test_cleanup_never_follows_symlink (test_agent.DeploymentTests.test_cleanup_never_follows_symlink) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:48.2925535Z test_concurrent_invocation_is_rejected (test_agent.DeploymentTests.test_concurrent_invocation_is_rejected) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:48.8198997Z test_crash_journal_recovers_last_known_links (test_agent.DeploymentTests.test_crash_journal_recovers_last_known_links) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:49.3847660Z test_failed_smoke_restores_links_state_and_old_assets (test_agent.DeploymentTests.test_failed_smoke_restores_links_state_and_old_assets) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:50.1085172Z test_hostile_worker_cannot_choose_identity_or_poison_high_water (test_agent.DeploymentTests.test_hostile_worker_cannot_choose_identity_or_poison_high_water) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:50.6332602Z test_matching_worker_identity_cannot_substitute_archive_bytes (test_agent.DeploymentTests.test_matching_worker_identity_cannot_substitute_archive_bytes) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:51.1588763Z test_missing_assets_must_not_spa_fallback (test_agent.DeploymentTests.test_missing_assets_must_not_spa_fallback) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:51.7293014Z test_repeated_pin_skips_network_and_rollback_stays_rolled_back (test_agent.DeploymentTests.test_repeated_pin_skips_network_and_rollback_stays_rolled_back) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:52.2570596Z test_safe_downgrade_rejection (test_agent.DeploymentTests.test_safe_downgrade_rejection) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:52.8053572Z test_tampered_previous_is_not_rollbackable (test_agent.DeploymentTests.test_tampered_previous_is_not_rollbackable) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:53.3309331Z test_timeout_disk_or_download_failure_preserves_current (test_agent.DeploymentTests.test_timeout_disk_or_download_failure_preserves_current) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:53.8509633Z test_worker_cannot_unlock_inherited_supervisor_descriptor (test_agent.DeploymentTests.test_worker_cannot_unlock_inherited_supervisor_descriptor) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:54.3755411Z test_worker_deadline_terminates_child (test_agent.DeploymentTests.test_worker_deadline_terminates_child) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:54.5191627Z test_artifact_membership_digest_size_expiry (test_agent.PolicyAndTrustTests.test_artifact_membership_digest_size_expiry) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:54.7097478Z test_dev_run_and_gate_rejections (test_agent.PolicyAndTrustTests.test_dev_run_and_gate_rejections) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:54.7232398Z test_download_enforces_exact_bytes_and_sha (test_agent.PolicyAndTrustTests.test_download_enforces_exact_bytes_and_sha) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:54.7242889Z test_explicit_pin_schema_and_sha_digest (test_agent.PolicyAndTrustTests.test_explicit_pin_schema_and_sha_digest) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:54.7372642Z test_explicit_pinned_dev_source_only (test_agent.PolicyAndTrustTests.test_explicit_pinned_dev_source_only) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:54.7554402Z test_incomplete_api_page_fails_closed (test_agent.PolicyAndTrustTests.test_incomplete_api_page_fails_closed) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:54.7684680Z test_push_associated_with_pr_is_not_a_pr_event (test_agent.PolicyAndTrustTests.test_push_associated_with_pr_is_not_a_pr_event) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:54.7815352Z test_signed_download_redirect_strips_token (test_agent.PolicyAndTrustTests.test_signed_download_redirect_strips_token) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:54.8201164Z test_source_blobs_and_workflow_identity_never_auto_update (test_agent.PolicyAndTrustTests.test_source_blobs_and_workflow_identity_never_auto_update) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:54.8331291Z test_source_history_downgrade_or_divergence_is_rejected (test_agent.PolicyAndTrustTests.test_source_history_downgrade_or_divergence_is_rejected) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:54.8493194Z test_timeouts_rate_limits_and_no_credential_redirect (test_agent.PolicyAndTrustTests.test_timeouts_rate_limits_and_no_credential_redirect) ... ok
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:54.8493817Z 
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:54.8494027Z ----------------------------------------------------------------------
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:54.8494353Z Ran 30 tests in 8.233s
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:54.8494481Z 
+frontend-cd	Exercise artifact rejection, atomic activation and rollback	2026-12-13T11:34:54.8494642Z OK
+frontend-cd	Exercise real Nginx routing and cache policy	﻿2026-12-13T11:34:54.8749687Z ##[group]Run python3 -B deploy/frontend/test_nginx.py --nginx /usr/sbin/nginx --mime-types /etc/nginx/mime.types
+frontend-cd	Exercise real Nginx routing and cache policy	2026-12-13T11:34:54.8750312Z [36;1mpython3 -B deploy/frontend/test_nginx.py --nginx /usr/sbin/nginx --mime-types /etc/nginx/mime.types[0m
+frontend-cd	Exercise real Nginx routing and cache policy	2026-12-13T11:34:54.8778861Z shell: /usr/bin/bash -e {0}
+frontend-cd	Exercise real Nginx routing and cache policy	2026-12-13T11:34:54.8779209Z env:
+frontend-cd	Exercise real Nginx routing and cache policy	2026-12-13T11:34:54.8779506Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+frontend-cd	Exercise real Nginx routing and cache policy	2026-12-13T11:34:54.8779896Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+frontend-cd	Exercise real Nginx routing and cache policy	2026-12-13T11:34:54.8780291Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+frontend-cd	Exercise real Nginx routing and cache policy	2026-12-13T11:34:54.8780624Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+frontend-cd	Exercise real Nginx routing and cache policy	2026-12-13T11:34:54.8780992Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+frontend-cd	Exercise real Nginx routing and cache policy	2026-12-13T11:34:54.8781337Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+frontend-cd	Exercise real Nginx routing and cache policy	2026-12-13T11:34:54.8781638Z ##[endgroup]
+frontend-cd	Exercise real Nginx routing and cache policy	2026-12-13T11:34:55.0509379Z test_hashed_assets_are_immutable (__main__.PreviewNginx.test_hashed_assets_are_immutable) ... ok
+frontend-cd	Exercise real Nginx routing and cache policy	2026-12-13T11:34:55.0670710Z test_invalid_configuration_is_rejected_before_reload (__main__.PreviewNginx.test_invalid_configuration_is_rejected_before_reload) ... ok
+frontend-cd	Exercise real Nginx routing and cache policy	2026-12-13T11:34:55.2271422Z test_missing_assets_and_private_paths_are_not_spa (__main__.PreviewNginx.test_missing_assets_and_private_paths_are_not_spa) ... ok
+frontend-cd	Exercise real Nginx routing and cache policy	2026-12-13T11:34:55.2403650Z test_runtime_no_store_and_security_headers (__main__.PreviewNginx.test_runtime_no_store_and_security_headers) ... ok
+frontend-cd	Exercise real Nginx routing and cache policy	2026-12-13T11:34:55.2800956Z test_spa_route_and_no_store (__main__.PreviewNginx.test_spa_route_and_no_store) ... ok
+frontend-cd	Exercise real Nginx routing and cache policy	2026-12-13T11:34:55.2964695Z test_write_methods_are_rejected (__main__.PreviewNginx.test_write_methods_are_rejected) ... ok
+frontend-cd	Exercise real Nginx routing and cache policy	2026-12-13T11:34:55.3004992Z 
+frontend-cd	Exercise real Nginx routing and cache policy	2026-12-13T11:34:55.3005441Z ----------------------------------------------------------------------
+frontend-cd	Exercise real Nginx routing and cache policy	2026-12-13T11:34:55.3005839Z Ran 6 tests in 0.315s
+frontend-cd	Exercise real Nginx routing and cache policy	2026-12-13T11:34:55.3005966Z 
+frontend-cd	Exercise real Nginx routing and cache policy	2026-12-13T11:34:55.3006059Z OK
+frontend-cd	Validate installer and sandbox units	﻿2026-12-13T11:34:55.3155584Z ##[group]Run for script in deploy/frontend/cd/*.sh; do bash -n "$script"; done
+frontend-cd	Validate installer and sandbox units	2026-12-13T11:34:55.3156040Z [36;1mfor script in deploy/frontend/cd/*.sh; do bash -n "$script"; done[0m
+frontend-cd	Validate installer and sandbox units	2026-12-13T11:34:55.3156583Z [36;1msystemd-analyze verify deploy/frontend/cd/dao-frontend-cd.service deploy/frontend/cd/dao-frontend-cd.timer[0m
+frontend-cd	Validate installer and sandbox units	2026-12-13T11:34:55.3184347Z shell: /usr/bin/bash -e {0}
+frontend-cd	Validate installer and sandbox units	2026-12-13T11:34:55.3184613Z env:
+frontend-cd	Validate installer and sandbox units	2026-12-13T11:34:55.3184927Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+frontend-cd	Validate installer and sandbox units	2026-12-13T11:34:55.3185315Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+frontend-cd	Validate installer and sandbox units	2026-12-13T11:34:55.3185794Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+frontend-cd	Validate installer and sandbox units	2026-12-13T11:34:55.3186144Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+frontend-cd	Validate installer and sandbox units	2026-12-13T11:34:55.3186498Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+frontend-cd	Validate installer and sandbox units	2026-12-13T11:34:55.3187055Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+frontend-cd	Validate installer and sandbox units	2026-12-13T11:34:55.3187367Z ##[endgroup]
+frontend-cd	Post Run actions/setup-python@v7.0.0	﻿2026-12-13T11:34:55.3788482Z Post job cleanup.
+frontend-cd	Post Run actions/checkout@v7.0.1	﻿2026-12-13T11:34:55.4801894Z Post job cleanup.
+frontend-cd	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:55.5479081Z [command]/usr/bin/git version
+frontend-cd	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:55.5511851Z git version 2.56.1
+frontend-cd	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:55.5540458Z Temporarily overriding HOME='/home/runner/work/_temp/d8e9d10b-6ef7-478a-82a7-f1abd06a2243' before making global git config changes
+frontend-cd	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:55.5541137Z Adding repository directory to the temporary git global config as a safe directory
+frontend-cd	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:55.5545236Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+frontend-cd	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:55.5568094Z Removing SSH command configuration
+frontend-cd	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:55.5573059Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+frontend-cd	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:55.5597586Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+frontend-cd	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:55.5793828Z Removing HTTP extra header
+frontend-cd	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:55.5798307Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+frontend-cd	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:55.5859702Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+frontend-cd	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:55.6087419Z Removing includeIf entries pointing to credentials config files
+frontend-cd	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:55.6092362Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+frontend-cd	Post Run actions/checkout@v7.0.1	2026-12-13T11:34:55.6112808Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+frontend-cd	Complete job	﻿2026-12-13T11:34:55.6363956Z Cleaning up orphan processes

@@ -1,0 +1,71 @@
+{
+  "checks": [
+    {
+      "PR": 80,
+      "kind": "approvedHead",
+      "sha": "aa0e3da0035493c3e0898bf06b186dc0ab607dbb",
+      "descendant": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+      "exitCode": 0
+    },
+    {
+      "PR": 80,
+      "kind": "actualMerge",
+      "sha": "780ff84a30db1a85a5c699931341ce99d12122f9",
+      "descendant": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+      "exitCode": 0
+    },
+    {
+      "PR": 85,
+      "kind": "approvedHead",
+      "sha": "919e3acef03e5f2a3db6ea01b9aed58d922f3a09",
+      "descendant": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+      "exitCode": 0
+    },
+    {
+      "PR": 85,
+      "kind": "actualMerge",
+      "sha": "1295e8c2e24a9fed638a52064448f5fd5b61be51",
+      "descendant": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+      "exitCode": 0
+    },
+    {
+      "PR": 86,
+      "kind": "approvedHead",
+      "sha": "a4a5caba94804b28bd3280b5704eb1e313f70263",
+      "descendant": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+      "exitCode": 0
+    },
+    {
+      "PR": 86,
+      "kind": "actualMerge",
+      "sha": "9248e6eabbe1556b8b5d61f27b1c20b42473dcb0",
+      "descendant": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+      "exitCode": 0
+    },
+    {
+      "PR": 87,
+      "kind": "approvedHead",
+      "sha": "f3b53ae0370ec74108b3643a92a3a0a89c321390",
+      "descendant": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+      "exitCode": 0
+    },
+    {
+      "PR": 87,
+      "kind": "actualMerge",
+      "sha": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+      "descendant": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+      "exitCode": 0
+    }
+  ],
+  "actualTree": "40bfc2643f48c8295c4a5358d07fff57930fb98c",
+  "equalsReviewedTree": true,
+  "rangeEvidenceReused": {
+    "commit": "b3dbfa69cbb98b3f43e633b7a107de247c51ad1f",
+    "file": "docs/evidence/tv4-ttl720-20261210/d1-final-20261213T083923Z-87827f51/pr87-approved-range-entry-preservation.json",
+    "approvedEntries": 255,
+    "DevDeltaEntries": 999,
+    "overlap": 0,
+    "manualResolution": 0
+  },
+  "proof": "Exacttreeidentitypreservesallreviewedmode/type/objectentries;allfourapprovedheadsandactualmergesareancestors"
+}

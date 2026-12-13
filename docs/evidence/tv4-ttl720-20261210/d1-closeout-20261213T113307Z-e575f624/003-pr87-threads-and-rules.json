@@ -1,0 +1,10 @@
+{
+  "startUTC": "2026-12-13T11:33:26.717965+00:00",
+  "endUTC": "2026-12-13T11:33:27.677261+00:00",
+  "elapsed": 0.9593940259946976,
+  "endpoint": "graphql",
+  "method": "POST",
+  "exitCode": 0,
+  "stdout": "{\"data\":{\"repository\":{\"pullRequest\":{\"id\":\"PR_kwDOU8BATM8AAAABUiLn4Q\",\"reviewDecision\":\"APPROVED\",\"mergeStateStatus\":\"CLEAN\",\"reviewThreads\":{\"pageInfo\":{\"hasNextPage\":false},\"nodes\":[]}},\"branchProtectionRules\":{\"nodes\":[]}}}}",
+  "stderr": ""
+}

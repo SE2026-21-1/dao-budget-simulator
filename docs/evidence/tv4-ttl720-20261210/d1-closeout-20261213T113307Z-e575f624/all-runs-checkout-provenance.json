@@ -1,0 +1,359 @@
+{
+  "runs": [
+    {
+      "run": 49104485074,
+      "workflow": "Frontend pull CD security checks",
+      "event": "pull_request",
+      "actualPrimaryCheckouts": {
+        "frontend-cd": "7a53daeee60d66cbb9f4b117ccd311888e525bb1"
+      },
+      "tree": "b03615af539e5589ae106967f736fff9ab5fb5b6",
+      "conclusion": "success",
+      "attempt": 1,
+      "classification": "PR52_CONTEXT_NOT_DEV_PUSH"
+    },
+    {
+      "run": 49104485072,
+      "workflow": "Verify public Foundry fallback",
+      "event": "pull_request",
+      "actualPrimaryCheckouts": {
+        "Anonymous attestation, extraction and contract gates": "7a53daeee60d66cbb9f4b117ccd311888e525bb1"
+      },
+      "tree": "b03615af539e5589ae106967f736fff9ab5fb5b6",
+      "conclusion": "success",
+      "attempt": 1,
+      "classification": "PR52_CONTEXT_NOT_DEV_PUSH"
+    },
+    {
+      "run": 49104485096,
+      "workflow": "Anvil demo infrastructure validation",
+      "event": "pull_request",
+      "actualPrimaryCheckouts": {
+        "validate": "7a53daeee60d66cbb9f4b117ccd311888e525bb1"
+      },
+      "tree": "b03615af539e5589ae106967f736fff9ab5fb5b6",
+      "conclusion": "success",
+      "attempt": 1,
+      "classification": "PR52_CONTEXT_NOT_DEV_PUSH"
+    },
+    {
+      "run": 49104485163,
+      "workflow": "SC10 funding read latency and HUMAN wiring",
+      "event": "pull_request",
+      "actualPrimaryCheckouts": {
+        "latency-and-wiring": "7a53daeee60d66cbb9f4b117ccd311888e525bb1"
+      },
+      "tree": "b03615af539e5589ae106967f736fff9ab5fb5b6",
+      "conclusion": "success",
+      "attempt": 1,
+      "classification": "PR52_CONTEXT_NOT_DEV_PUSH"
+    },
+    {
+      "run": 49104485091,
+      "workflow": "SC10 funding continuation",
+      "event": "pull_request",
+      "actualPrimaryCheckouts": {
+        "funding-continuation": "7a53daeee60d66cbb9f4b117ccd311888e525bb1"
+      },
+      "tree": "b03615af539e5589ae106967f736fff9ab5fb5b6",
+      "conclusion": "success",
+      "attempt": 1,
+      "classification": "PR52_CONTEXT_NOT_DEV_PUSH"
+    },
+    {
+      "run": 49104485129,
+      "workflow": "SC10 new-case adapter",
+      "event": "pull_request",
+      "actualPrimaryCheckouts": {
+        "synthetic-adapter": "7a53daeee60d66cbb9f4b117ccd311888e525bb1"
+      },
+      "tree": "b03615af539e5589ae106967f736fff9ab5fb5b6",
+      "conclusion": "success",
+      "attempt": 1,
+      "classification": "PR52_CONTEXT_NOT_DEV_PUSH"
+    },
+    {
+      "run": 49104485068,
+      "workflow": "SC10 bootstrap continuation",
+      "event": "pull_request",
+      "actualPrimaryCheckouts": {
+        "continuation": "7a53daeee60d66cbb9f4b117ccd311888e525bb1"
+      },
+      "tree": "b03615af539e5589ae106967f736fff9ab5fb5b6",
+      "conclusion": "success",
+      "attempt": 1,
+      "classification": "PR52_CONTEXT_NOT_DEV_PUSH"
+    },
+    {
+      "run": 49104485089,
+      "workflow": "TV4 CI",
+      "event": "pull_request",
+      "actualPrimaryCheckouts": {
+        "BE05 HTTP API and immutable PostgreSQL snapshots": "7a53daeee60d66cbb9f4b117ccd311888e525bb1",
+        "BE01 fixtures and PostgreSQL constraints": "7a53daeee60d66cbb9f4b117ccd311888e525bb1",
+        "Frontend lint and production build": "7a53daeee60d66cbb9f4b117ccd311888e525bb1",
+        "BE02 TypeScript and isolated PostgreSQL storage": "7a53daeee60d66cbb9f4b117ccd311888e525bb1",
+        "BE04 projection semantics and atomic PostgreSQL publication": "7a53daeee60d66cbb9f4b117ccd311888e525bb1",
+        "BE06 pinned-H rebuild and normalized compare": "7a53daeee60d66cbb9f4b117ccd311888e525bb1",
+        "BE07 recovery, RPC failures and native database regressions": "7a53daeee60d66cbb9f4b117ccd311888e525bb1",
+        "Foundry, governance invariants and live PostgreSQL acceptance": "7a53daeee60d66cbb9f4b117ccd311888e525bb1",
+        "Container build, release validation and Compose smoke": "7a53daeee60d66cbb9f4b117ccd311888e525bb1"
+      },
+      "tree": "b03615af539e5589ae106967f736fff9ab5fb5b6",
+      "conclusion": "success",
+      "attempt": 1,
+      "classification": "PR52_CONTEXT_NOT_DEV_PUSH"
+    },
+    {
+      "run": 49104481600,
+      "workflow": "Verify public Foundry fallback",
+      "event": "push",
+      "actualPrimaryCheckouts": {
+        "Anonymous attestation, extraction and contract gates": "c597d1e89a7e965a2145a4616d80ea722df82d3c"
+      },
+      "tree": "40bfc2643f48c8295c4a5358d07fff57930fb98c",
+      "conclusion": "success",
+      "attempt": 1,
+      "classification": "ACTUAL_DEV_PUSH"
+    },
+    {
+      "run": 49104481587,
+      "workflow": "TV4 CI",
+      "event": "push",
+      "actualPrimaryCheckouts": {
+        "BE01 fixtures and PostgreSQL constraints": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+        "BE07 recovery, RPC failures and native database regressions": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+        "Frontend lint and production build": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+        "Container build, release validation and Compose smoke": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+        "BE02 TypeScript and isolated PostgreSQL storage": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+        "Foundry, governance invariants and live PostgreSQL acceptance": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+        "BE05 HTTP API and immutable PostgreSQL snapshots": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+        "BE06 pinned-H rebuild and normalized compare": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+        "BE04 projection semantics and atomic PostgreSQL publication": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+        "Publish tested release image set": "c597d1e89a7e965a2145a4616d80ea722df82d3c"
+      },
+      "tree": "40bfc2643f48c8295c4a5358d07fff57930fb98c",
+      "conclusion": "success",
+      "attempt": 1,
+      "classification": "ACTUAL_DEV_PUSH"
+    }
+  ],
+  "jobs": [
+    {
+      "run": 49104485074,
+      "event": "pull_request",
+      "jobs": [
+        {
+          "id": 151049848623,
+          "name": "frontend-cd",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "run": 49104485072,
+      "event": "pull_request",
+      "jobs": [
+        {
+          "id": 151049848443,
+          "name": "Anonymous attestation, extraction and contract gates",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "run": 49104485096,
+      "event": "pull_request",
+      "jobs": [
+        {
+          "id": 151049848777,
+          "name": "validate",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "run": 49104485163,
+      "event": "pull_request",
+      "jobs": [
+        {
+          "id": 151049848977,
+          "name": "latency-and-wiring",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "run": 49104485091,
+      "event": "pull_request",
+      "jobs": [
+        {
+          "id": 151049848461,
+          "name": "funding-continuation",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "run": 49104485129,
+      "event": "pull_request",
+      "jobs": [
+        {
+          "id": 151049848936,
+          "name": "synthetic-adapter",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "run": 49104485068,
+      "event": "pull_request",
+      "jobs": [
+        {
+          "id": 151049848430,
+          "name": "continuation",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "run": 49104485089,
+      "event": "pull_request",
+      "jobs": [
+        {
+          "id": 151049848681,
+          "name": "BE05 HTTP API and immutable PostgreSQL snapshots",
+          "conclusion": "success"
+        },
+        {
+          "id": 151049848876,
+          "name": "BE01 fixtures and PostgreSQL constraints",
+          "conclusion": "success"
+        },
+        {
+          "id": 151049848913,
+          "name": "Frontend lint and production build",
+          "conclusion": "success"
+        },
+        {
+          "id": 151049848942,
+          "name": "BE02 TypeScript and isolated PostgreSQL storage",
+          "conclusion": "success"
+        },
+        {
+          "id": 151049848949,
+          "name": "BE04 projection semantics and atomic PostgreSQL publication",
+          "conclusion": "success"
+        },
+        {
+          "id": 151049848963,
+          "name": "BE06 pinned-H rebuild and normalized compare",
+          "conclusion": "success"
+        },
+        {
+          "id": 151049848985,
+          "name": "BE07 recovery, RPC failures and native database regressions",
+          "conclusion": "success"
+        },
+        {
+          "id": 151049849058,
+          "name": "Foundry, governance invariants and live PostgreSQL acceptance",
+          "conclusion": "success"
+        },
+        {
+          "id": 151049849074,
+          "name": "be08-release-gate / be08",
+          "conclusion": "success"
+        },
+        {
+          "id": 151049849076,
+          "name": "Container build, release validation and Compose smoke",
+          "conclusion": "success"
+        },
+        {
+          "id": 151051829439,
+          "name": "Publish tested release image set",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "run": 49104481600,
+      "event": "push",
+      "jobs": [
+        {
+          "id": 151049837503,
+          "name": "Anonymous attestation, extraction and contract gates",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "run": 49104481587,
+      "event": "push",
+      "jobs": [
+        {
+          "id": 151049837868,
+          "name": "BE01 fixtures and PostgreSQL constraints",
+          "conclusion": "success"
+        },
+        {
+          "id": 151049837944,
+          "name": "BE07 recovery, RPC failures and native database regressions",
+          "conclusion": "success"
+        },
+        {
+          "id": 151049837959,
+          "name": "Frontend lint and production build",
+          "conclusion": "success"
+        },
+        {
+          "id": 151049837965,
+          "name": "Container build, release validation and Compose smoke",
+          "conclusion": "success"
+        },
+        {
+          "id": 151049838009,
+          "name": "BE02 TypeScript and isolated PostgreSQL storage",
+          "conclusion": "success"
+        },
+        {
+          "id": 151049838037,
+          "name": "Foundry, governance invariants and live PostgreSQL acceptance",
+          "conclusion": "success"
+        },
+        {
+          "id": 151049838041,
+          "name": "BE05 HTTP API and immutable PostgreSQL snapshots",
+          "conclusion": "success"
+        },
+        {
+          "id": 151049838084,
+          "name": "BE06 pinned-H rebuild and normalized compare",
+          "conclusion": "success"
+        },
+        {
+          "id": 151049838087,
+          "name": "BE04 projection semantics and atomic PostgreSQL publication",
+          "conclusion": "success"
+        },
+        {
+          "id": 151049838092,
+          "name": "be08-release-gate / be08",
+          "conclusion": "success"
+        },
+        {
+          "id": 151051694317,
+          "name": "Publish tested release image set",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "actualDevPushRunIDs": [
+    49104481600,
+    49104481587
+  ],
+  "otherRuns": "EightPR52contextworkflows,synthetic7a53daee/treeb03615af;notDevtreenorDev-pushacceptance",
+  "noUniqueTestCountAggregation": true
+}

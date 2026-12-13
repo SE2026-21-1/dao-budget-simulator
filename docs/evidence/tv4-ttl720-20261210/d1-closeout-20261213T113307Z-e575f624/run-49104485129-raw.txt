@@ -1,0 +1,814 @@
+synthetic-adapter	Set up job	﻿2026-12-13T11:34:54.0041210Z Current runner version: '2.338.2'
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0057933Z ##[group]Runner Image Provisioner
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0058580Z Hosted Compute Agent
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0059053Z Version: 20261111.635
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0059499Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0060049Z Build Date: 2026-11-11T01:49:01Z
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0060564Z Worker ID: {a9930ae0-f5ba-463b-a916-f66c87a8fe2d}
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0061047Z Region: us-east-1
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0061453Z Cloud: AWS
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0061820Z ##[endgroup]
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0062914Z ##[group]Operating System
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0063365Z Ubuntu
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0063733Z 24.04.5
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0064295Z LTS
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0064656Z ##[endgroup]
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0065067Z ##[group]Runner Image
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0065504Z Image: ubuntu-24.04
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0065899Z Version: 20261129.29.1
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0066707Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0068242Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0068934Z ##[endgroup]
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0069709Z ##[group]GITHUB_TOKEN Permissions
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0071364Z Contents: read
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0071774Z Metadata: read
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0072186Z ##[endgroup]
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0073632Z Secret source: Actions
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0074292Z Cache mode: write
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0074769Z Prepare workflow directory
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0293177Z Prepare all required actions
+synthetic-adapter	Set up job	2026-12-13T11:34:54.0343439Z Getting action download info
+synthetic-adapter	Set up job	2026-12-13T11:34:54.3166125Z Download action repository 'actions/checkout@v7.0.1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+synthetic-adapter	Set up job	2026-12-13T11:34:55.6962869Z Download action repository 'actions/setup-node@v7.1.0' (SHA:949feb2413d6458794dcd2491c4babbbce0c15c1)
+synthetic-adapter	Set up job	2026-12-13T11:34:55.8955647Z Download action repository 'actions/upload-artifact@v7.0.2' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+synthetic-adapter	Set up job	2026-12-13T11:34:56.2410805Z Complete job name: synthetic-adapter
+synthetic-adapter	Run actions/checkout@v7.0.1	﻿2026-12-13T11:34:56.3175585Z ##[group]Run actions/checkout@v7.0.1
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:56.3177097Z with:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:56.3177935Z   persist-credentials: false
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:56.3178900Z   repository: SE2026-21-1/dao-budget-simulator
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:56.3185347Z   token: ***
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:56.3186074Z   ssh-strict: true
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:56.3187022Z   ssh-user: git
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:56.3187777Z   clean: true
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:56.3188585Z   sparse-checkout-cone-mode: true
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:56.3189493Z   fetch-depth: 1
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:56.3190239Z   fetch-tags: false
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:56.3191028Z   show-progress: true
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:56.3191805Z   lfs: false
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:56.3192517Z   submodules: false
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:56.3193354Z   set-safe-directory: true
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:56.3194219Z   allow-unsafe-pr-checkout: false
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:56.3195294Z ##[endgroup]
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.4937652Z Syncing repository: SE2026-21-1/dao-budget-simulator
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.4939170Z ##[group]Getting Git version info
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.4939645Z Working directory is '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.4940407Z [command]/usr/bin/git version
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.7841135Z git version 2.56.1
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.7855734Z ##[endgroup]
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.7864956Z Temporarily overriding HOME='/home/runner/work/_temp/9b291650-4e13-4d51-8aac-4a608e2bb546' before making global git config changes
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.7865970Z Adding repository directory to the temporary git global config as a safe directory
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.7870246Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8295316Z Deleting the contents of '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8298979Z ##[group]Determining repository object format
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8300126Z ##[endgroup]
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8300859Z ##[group]Initializing the repository
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8304168Z [command]/usr/bin/git init /home/runner/work/dao-budget-simulator/dao-budget-simulator
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8682345Z hint: Using 'master' as the name for the initial branch. This default branch name
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8683126Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8683765Z hint: to use in all of your new repositories, which will suppress this warning,
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8684294Z hint: call:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8684562Z hint:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8684866Z hint: 	git config --global init.defaultBranch <name>
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8685158Z hint:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8685467Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8685888Z hint: 'development'. The just-created branch can be renamed via this command:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8686232Z hint:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8686510Z hint: 	git branch -m <name>
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8686761Z hint:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8687319Z hint: Disable this message with "git config set advice.defaultBranchName false"
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8688591Z Initialized empty Git repository in /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8695517Z [command]/usr/bin/git remote add origin https://github.com/SE2026-21-1/dao-budget-simulator
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8738346Z ##[endgroup]
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8738854Z ##[group]Disabling automatic garbage collection
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8740543Z [command]/usr/bin/git config --local gc.auto 0
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8763410Z ##[endgroup]
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8763854Z ##[group]Setting up auth
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8764338Z Removing SSH command configuration
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8767890Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:34:59.8793650Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:00.2829362Z Removing HTTP extra header
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:00.2834117Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:00.2858947Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:00.3002922Z Removing includeIf entries pointing to credentials config files
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:00.3007347Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:00.3030171Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:00.3177758Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-a0d51d28-0d7b-4631-a1a1-b3e7e6081687.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:00.3204358Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path /home/runner/work/_temp/git-credentials-a0d51d28-0d7b-4631-a1a1-b3e7e6081687.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:00.3228206Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-a0d51d28-0d7b-4631-a1a1-b3e7e6081687.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:00.3250227Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-a0d51d28-0d7b-4631-a1a1-b3e7e6081687.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:00.3272189Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-a0d51d28-0d7b-4631-a1a1-b3e7e6081687.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:00.3293356Z ##[endgroup]
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:00.3293742Z ##[group]Fetching the repository
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:00.3298008Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7a53daeee60d66cbb9f4b117ccd311888e525bb1:refs/remotes/pull/52/merge
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:01.6019297Z From https://github.com/SE2026-21-1/dao-budget-simulator
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:01.6019888Z  * [new ref]         7a53daeee60d66cbb9f4b117ccd311888e525bb1 -> pull/52/merge
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:01.6022672Z ##[endgroup]
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:01.6023286Z ##[group]Determining the checkout info
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:01.6023874Z ##[endgroup]
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:01.6048105Z [command]/usr/bin/git sparse-checkout disable
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:01.6088073Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:01.6119881Z ##[group]Checking out the ref
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:01.6122807Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/52/merge
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1599400Z Note: switching to 'refs/remotes/pull/52/merge'.
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1599819Z 
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1600021Z You are in 'detached HEAD' state. You can look around, make experimental
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1600685Z changes and commit them, and you can discard any commits you make in this
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1601207Z state without impacting any branches by switching back to a branch.
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1601423Z 
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1601612Z If you want to create a new branch to retain commits you create, you may
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1602057Z do so (now or later) by using -c with the switch command. Example:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1602284Z 
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1602390Z   git switch -c <new-branch-name>
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1602587Z 
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1602702Z Or undo this operation with:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1602879Z 
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1602988Z   git switch -
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1603121Z 
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1603308Z Turn off this advice by setting config variable advice.detachedHead to false
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1603547Z 
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1603973Z HEAD is now at 7a53dae Merge c597d1e89a7e965a2145a4616d80ea722df82d3c into ad8c6cf17cced35c8ced5d6fcc5178b3f65892e4
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1628604Z ##[endgroup]
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1671060Z [command]/usr/bin/git log -1 --format=%H
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1691391Z 7a53daeee60d66cbb9f4b117ccd311888e525bb1
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1699539Z ##[group]Removing auth
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1699912Z Removing SSH command configuration
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1700590Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1722969Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1874665Z Removing HTTP extra header
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1876756Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.1899320Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.2046440Z Removing includeIf entries pointing to credentials config files
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.2049470Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.2072361Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.2073266Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.2073840Z includeif.gitdir:/github/workspace/.git.path
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.2074314Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.2087215Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.2096611Z /home/runner/work/_temp/git-credentials-a0d51d28-0d7b-4631-a1a1-b3e7e6081687.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.2103952Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-a0d51d28\-0d7b\-4631\-a1a1\-b3e7e6081687\.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.2133698Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.2150405Z /home/runner/work/_temp/git-credentials-a0d51d28-0d7b-4631-a1a1-b3e7e6081687.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.2156220Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-a0d51d28\-0d7b\-4631\-a1a1\-b3e7e6081687\.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.2179365Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.2195843Z /github/runner_temp/git-credentials-a0d51d28-0d7b-4631-a1a1-b3e7e6081687.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.2200666Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-a0d51d28\-0d7b\-4631\-a1a1\-b3e7e6081687\.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.2224838Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.2241748Z /github/runner_temp/git-credentials-a0d51d28-0d7b-4631-a1a1-b3e7e6081687.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.2246661Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-a0d51d28\-0d7b\-4631\-a1a1\-b3e7e6081687\.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.2270022Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.2417246Z Removing credentials config '/home/runner/work/_temp/git-credentials-a0d51d28-0d7b-4631-a1a1-b3e7e6081687.config'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:02.2429414Z ##[endgroup]
+synthetic-adapter	Record event and actual checkout	﻿2026-12-13T11:35:02.2600913Z ##[group]Run printf 'event=%s\nassociated_head=%s\ntrigger=%s\nactual_checkout=%s\n' "$EVENT" "$HEAD" "$TRIGGER" "$(git rev-parse HEAD)"
+synthetic-adapter	Record event and actual checkout	2026-12-13T11:35:02.2601708Z [36;1mprintf 'event=%s\nassociated_head=%s\ntrigger=%s\nactual_checkout=%s\n' "$EVENT" "$HEAD" "$TRIGGER" "$(git rev-parse HEAD)"[0m
+synthetic-adapter	Record event and actual checkout	2026-12-13T11:35:02.8565215Z shell: /usr/bin/bash -e {0}
+synthetic-adapter	Record event and actual checkout	2026-12-13T11:35:02.8565567Z env:
+synthetic-adapter	Record event and actual checkout	2026-12-13T11:35:02.8565812Z   EVENT: pull_request
+synthetic-adapter	Record event and actual checkout	2026-12-13T11:35:02.8566106Z   TRIGGER: 7a53daeee60d66cbb9f4b117ccd311888e525bb1
+synthetic-adapter	Record event and actual checkout	2026-12-13T11:35:02.8566418Z   HEAD: c597d1e89a7e965a2145a4616d80ea722df82d3c
+synthetic-adapter	Record event and actual checkout	2026-12-13T11:35:02.8566688Z ##[endgroup]
+synthetic-adapter	Record event and actual checkout	2026-12-13T11:35:02.8646697Z event=pull_request
+synthetic-adapter	Record event and actual checkout	2026-12-13T11:35:02.8647295Z associated_head=c597d1e89a7e965a2145a4616d80ea722df82d3c
+synthetic-adapter	Record event and actual checkout	2026-12-13T11:35:02.8647856Z trigger=7a53daeee60d66cbb9f4b117ccd311888e525bb1
+synthetic-adapter	Record event and actual checkout	2026-12-13T11:35:02.8648262Z actual_checkout=7a53daeee60d66cbb9f4b117ccd311888e525bb1
+synthetic-adapter	Run actions/setup-node@v7.1.0	﻿2026-12-13T11:35:02.8723794Z ##[group]Run actions/setup-node@v7.1.0
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:02.8724296Z with:
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:02.8724540Z   node-version: 24.15.0
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:02.8724786Z   cache: npm
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:02.8724992Z   check-latest: false
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:02.8727229Z   token: ***
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:02.8727480Z   package-manager-cache: true
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:02.8727767Z ##[endgroup]
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:02.9676624Z Attempting to download 24.15.0...
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:03.4971297Z Acquiring 24.15.0 - x64 from https://github.com/actions/node-versions/releases/download/24.15.0-24511264946/node-24.15.0-linux-x64.tar.gz
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:03.9569056Z Extracting ...
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:03.9739514Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/eed810c6-c402-4fcd-bea7-3d1a67dc1667 -f /home/runner/work/_temp/cd738bbc-a9ab-42f1-9841-980a1d5d9dd0
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:04.9858424Z Adding to the cache ...
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:05.9458705Z ##[group]Environment details
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:06.3435860Z node: v24.15.0
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:06.3436293Z npm: 11.12.1
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:06.3436640Z yarn: 1.22.22
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:06.3437537Z ##[endgroup]
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:06.3447841Z [command]/opt/hostedtoolcache/node/24.15.0/x64/bin/npm config get cache
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:06.4116307Z /home/runner/.npm
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:06.4609974Z Cache hit for: node-cache-Linux-x64-npm-d7cbb43fe4583678a93236466be0d6a9f831d9a56d85cc2b7cf6ae053f7029eb
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:06.7823731Z Received 18656538 of 18656538 (100.0%), 82.0 MBs/sec
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:06.7824625Z Cache Size: ~18 MB (18656538 B)
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:06.7859775Z [command]/usr/bin/tar -xf /home/runner/work/_temp/08d1e238-e2c8-4ca5-8f4b-81d09254c010/cache.tzst -P -C /home/runner/work/dao-budget-simulator/dao-budget-simulator --use-compress-program unzstd
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:06.8054794Z Cache restored successfully
+synthetic-adapter	Run actions/setup-node@v7.1.0	2026-12-13T11:35:06.8062481Z Cache restored from key: node-cache-Linux-x64-npm-d7cbb43fe4583678a93236466be0d6a9f831d9a56d85cc2b7cf6ae053f7029eb
+synthetic-adapter	Run npm ci --ignore-scripts --no-audit --no-fund	﻿2026-12-13T11:35:06.8173649Z ##[group]Run npm ci --ignore-scripts --no-audit --no-fund
+synthetic-adapter	Run npm ci --ignore-scripts --no-audit --no-fund	2026-12-13T11:35:06.8174058Z [36;1mnpm ci --ignore-scripts --no-audit --no-fund[0m
+synthetic-adapter	Run npm ci --ignore-scripts --no-audit --no-fund	2026-12-13T11:35:06.8204337Z shell: /usr/bin/bash -e {0}
+synthetic-adapter	Run npm ci --ignore-scripts --no-audit --no-fund	2026-12-13T11:35:06.8204635Z ##[endgroup]
+synthetic-adapter	Run npm ci --ignore-scripts --no-audit --no-fund	2026-12-13T11:35:07.6264986Z 
+synthetic-adapter	Run npm ci --ignore-scripts --no-audit --no-fund	2026-12-13T11:35:07.6271383Z added 48 packages in 767ms
+synthetic-adapter	Run actions/checkout@v7.0.1	﻿2026-12-13T11:35:07.6538121Z ##[group]Run actions/checkout@v7.0.1
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.6538470Z with:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.6538727Z   ref: e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.6539063Z   path: deployment-source
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.6539342Z   submodules: recursive
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.6539629Z   persist-credentials: false
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.6539933Z   repository: SE2026-21-1/dao-budget-simulator
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.6541866Z   token: ***
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.6542084Z   ssh-strict: true
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.6542323Z   ssh-user: git
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.6542539Z   clean: true
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.6542823Z   sparse-checkout-cone-mode: true
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.6543079Z   fetch-depth: 1
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.6543302Z   fetch-tags: false
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.6543529Z   show-progress: true
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.6543777Z   lfs: false
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.6544032Z   set-safe-directory: true
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.6544285Z   allow-unsafe-pr-checkout: false
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.6544537Z ##[endgroup]
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7220724Z Syncing repository: SE2026-21-1/dao-budget-simulator
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7221715Z ##[group]Getting Git version info
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7222596Z Working directory is '/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7247903Z [command]/usr/bin/git version
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7275110Z git version 2.56.1
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7289013Z ##[endgroup]
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7295893Z Temporarily overriding HOME='/home/runner/work/_temp/8b5b9feb-7079-41fe-a49f-d0b36a751383' before making global git config changes
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7297245Z Adding repository directory to the temporary git global config as a safe directory
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7301193Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7324352Z ##[group]Determining repository object format
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7325718Z ##[endgroup]
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7326414Z ##[group]Initializing the repository
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7330463Z [command]/usr/bin/git init /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7356163Z hint: Using 'master' as the name for the initial branch. This default branch name
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7357294Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7359871Z hint: to use in all of your new repositories, which will suppress this warning,
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7360511Z hint: call:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7360891Z hint:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7361863Z hint: 	git config --global init.defaultBranch <name>
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7362373Z hint:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7363040Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7363748Z hint: 'development'. The just-created branch can be renamed via this command:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7364676Z hint:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7365016Z hint: 	git branch -m <name>
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7365421Z hint:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7365932Z hint: Disable this message with "git config set advice.defaultBranchName false"
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7367221Z Initialized empty Git repository in /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7368392Z [command]/usr/bin/git remote add origin https://github.com/SE2026-21-1/dao-budget-simulator
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7391395Z ##[endgroup]
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7392046Z ##[group]Disabling automatic garbage collection
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7393969Z [command]/usr/bin/git config --local gc.auto 0
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7416271Z ##[endgroup]
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7417090Z ##[group]Setting up auth
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7417710Z Removing SSH command configuration
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7420762Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7442229Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7613499Z Removing HTTP extra header
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7617635Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7641577Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7795576Z Removing includeIf entries pointing to credentials config files
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7797150Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7819028Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.7987061Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-3a7bf604-ae37-4ee5-a0e9-824e960ae0e7.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.8016247Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git.path /home/runner/work/_temp/git-credentials-3a7bf604-ae37-4ee5-a0e9-824e960ae0e7.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.8042931Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-3a7bf604-ae37-4ee5-a0e9-824e960ae0e7.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.8065329Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/deployment-source/.git.path /github/runner_temp/git-credentials-3a7bf604-ae37-4ee5-a0e9-824e960ae0e7.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.8087402Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/deployment-source/.git/worktrees/*.path /github/runner_temp/git-credentials-3a7bf604-ae37-4ee5-a0e9-824e960ae0e7.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.8107288Z ##[endgroup]
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.8107711Z ##[group]Fetching the repository
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:07.8112177Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.5660427Z From https://github.com/SE2026-21-1/dao-budget-simulator
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.5661117Z  * branch            e17ef61a8a51518005c38b0808cdc06fe7a68bbf -> FETCH_HEAD
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.5668912Z [command]/usr/bin/git rev-parse --verify --quiet e17ef61a8a51518005c38b0808cdc06fe7a68bbf^{object}
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.5692033Z e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.5695044Z ##[endgroup]
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.5695500Z ##[group]Determining the checkout info
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.5695922Z ##[endgroup]
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.5699434Z [command]/usr/bin/git sparse-checkout disable
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.5731277Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.5754233Z ##[group]Checking out the ref
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.5757077Z [command]/usr/bin/git checkout --progress --force e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7504815Z Note: switching to 'e17ef61a8a51518005c38b0808cdc06fe7a68bbf'.
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7505415Z 
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7506525Z You are in 'detached HEAD' state. You can look around, make experimental
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7507925Z changes and commit them, and you can discard any commits you make in this
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7508632Z state without impacting any branches by switching back to a branch.
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7509039Z 
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7509407Z If you want to create a new branch to retain commits you create, you may
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7510083Z do so (now or later) by using -c with the switch command. Example:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7510426Z 
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7510606Z   git switch -c <new-branch-name>
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7510907Z 
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7511106Z Or undo this operation with:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7511307Z 
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7511467Z   git switch -
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7511683Z 
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7512043Z Turn off this advice by setting config variable advice.detachedHead to false
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7512674Z 
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7513103Z HEAD is now at e17ef61 Merge pull request #63 from SE2026-21-1/tv4/integration-20261127-r2
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7521125Z ##[endgroup]
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7521717Z ##[group]Setting up auth for fetching submodules
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7536441Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-3a7bf604-ae37-4ee5-a0e9-824e960ae0e7.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7562594Z [command]/usr/bin/git config --global include.path /home/runner/work/_temp/git-credentials-3a7bf604-ae37-4ee5-a0e9-824e960ae0e7.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7587663Z [command]/usr/bin/git config --global --unset-all url.https://github.com/.insteadOf
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7611640Z [command]/usr/bin/git config --global --add url.https://github.com/.insteadOf git@github.com:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7635394Z [command]/usr/bin/git config --global --add url.https://github.com/.insteadOf org-337942653@github.com:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7656247Z ##[endgroup]
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7657059Z ##[group]Fetching submodules
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7659976Z [command]/usr/bin/git submodule sync --recursive
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7813586Z [command]/usr/bin/git -c protocol.version=2 submodule update --init --force --depth=1 --recursive
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7968291Z Submodule 'lib/forge-std' (https://github.com/foundry-rs/forge-std) registered for path 'lib/forge-std'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7970745Z Submodule 'lib/openzeppelin-contracts' (https://github.com/OpenZeppelin/openzeppelin-contracts) registered for path 'lib/openzeppelin-contracts'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.7990093Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/lib/forge-std'...
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:08.9826080Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/lib/openzeppelin-contracts'...
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:09.6339597Z From https://github.com/foundry-rs/forge-std
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:09.6340463Z  * branch            f3dae6e6ee381f25eb6a246f7da9b85c91a68219 -> FETCH_HEAD
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:09.6425271Z Submodule path 'lib/forge-std': checked out 'f3dae6e6ee381f25eb6a246f7da9b85c91a68219'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:10.2659714Z From https://github.com/OpenZeppelin/openzeppelin-contracts
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:10.2660555Z  * branch            c64a1edb67b6e3f4a15cca8909c9482ad33a02b0 -> FETCH_HEAD
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:10.3291551Z Submodule path 'lib/openzeppelin-contracts': checked out 'c64a1edb67b6e3f4a15cca8909c9482ad33a02b0'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:10.3302940Z Submodule 'lib/erc4626-tests' (https://github.com/a16z/erc4626-tests.git) registered for path 'lib/openzeppelin-contracts/lib/erc4626-tests'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:10.3305742Z Submodule 'lib/forge-std' (https://github.com/foundry-rs/forge-std) registered for path 'lib/openzeppelin-contracts/lib/forge-std'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:10.3307614Z Submodule 'lib/halmos-cheatcodes' (https://github.com/a16z/halmos-cheatcodes) registered for path 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:10.3328329Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/lib/openzeppelin-contracts/lib/erc4626-tests'...
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:10.5159420Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/lib/openzeppelin-contracts/lib/forge-std'...
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:10.6980296Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/lib/openzeppelin-contracts/lib/halmos-cheatcodes'...
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:11.2754867Z From https://github.com/a16z/erc4626-tests
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:11.2755519Z  * branch            232ff9ba8194e406967f52ecc5cb52ed764209e9 -> FETCH_HEAD
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:11.2798946Z Submodule path 'lib/openzeppelin-contracts/lib/erc4626-tests': checked out '232ff9ba8194e406967f52ecc5cb52ed764209e9'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:11.7051763Z From https://github.com/foundry-rs/forge-std
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:11.7052450Z  * branch            3b20d60d14b343ee4f908cb8079495c07f5e8981 -> FETCH_HEAD
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:11.7119619Z Submodule path 'lib/openzeppelin-contracts/lib/forge-std': checked out '3b20d60d14b343ee4f908cb8079495c07f5e8981'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.0773997Z From https://github.com/a16z/halmos-cheatcodes
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.0774516Z  * branch            7328abe100445fc53885c21d0e713b95293cf14c -> FETCH_HEAD
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.0814985Z Submodule path 'lib/openzeppelin-contracts/lib/halmos-cheatcodes': checked out '7328abe100445fc53885c21d0e713b95293cf14c'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.0844671Z [command]/usr/bin/git submodule foreach --recursive git config --local gc.auto 0
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.0995579Z Entering 'lib/forge-std'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1036347Z Entering 'lib/openzeppelin-contracts'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1063422Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1090692Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1115327Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1148474Z ##[endgroup]
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1177972Z [command]/usr/bin/git log -1 --format=%H
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1197629Z e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1204538Z ##[group]Removing auth
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1204951Z Removing SSH command configuration
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1208589Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1231832Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1372944Z Entering 'lib/forge-std'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1407854Z Entering 'lib/openzeppelin-contracts'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1438547Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1468708Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1499250Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1534898Z Removing HTTP extra header
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1538157Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1561548Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1703192Z Entering 'lib/forge-std'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1732856Z Entering 'lib/openzeppelin-contracts'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1762310Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1792126Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1821836Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1858237Z Removing includeIf entries pointing to credentials config files
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1861305Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1879776Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git.path
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1880807Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/worktrees/*.path
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1881642Z includeif.gitdir:/github/workspace/deployment-source/.git.path
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1882262Z includeif.gitdir:/github/workspace/deployment-source/.git/worktrees/*.path
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1888100Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git.path
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1905371Z /home/runner/work/_temp/git-credentials-3a7bf604-ae37-4ee5-a0e9-824e960ae0e7.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1912775Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-3a7bf604\-ae37\-4ee5\-a0e9\-824e960ae0e7\.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1936739Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/worktrees/*.path
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1954136Z /home/runner/work/_temp/git-credentials-3a7bf604-ae37-4ee5-a0e9-824e960ae0e7.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1961606Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-3a7bf604\-ae37\-4ee5\-a0e9\-824e960ae0e7\.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.1985620Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/deployment-source/.git.path
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.2003504Z /github/runner_temp/git-credentials-3a7bf604-ae37-4ee5-a0e9-824e960ae0e7.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.2008922Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/deployment-source/.git.path \/github\/runner_temp\/git\-credentials\-3a7bf604\-ae37\-4ee5\-a0e9\-824e960ae0e7\.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.2032583Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/deployment-source/.git/worktrees/*.path
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.2050714Z /github/runner_temp/git-credentials-3a7bf604-ae37-4ee5-a0e9-824e960ae0e7.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.2055466Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/deployment-source/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-3a7bf604\-ae37\-4ee5\-a0e9\-824e960ae0e7\.config
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.2079720Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.2220384Z Entering 'lib/forge-std'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.2242549Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/forge-std/config	remote.origin.url
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.2255105Z Entering 'lib/openzeppelin-contracts'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.2269236Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/config	remote.origin.url
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.2280573Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.2294405Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config	remote.origin.url
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.2306324Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.2319713Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config	remote.origin.url
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.2331888Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.2345899Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config	remote.origin.url
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.2367368Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.2388232Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/config --name-only --get-regexp ^includeIf\.gitdir:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.2410601Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config --name-only --get-regexp ^includeIf\.gitdir:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.2432064Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.2454046Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config --name-only --get-regexp ^includeIf\.gitdir:
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.2472398Z Removing credentials config '/home/runner/work/_temp/git-credentials-3a7bf604-ae37-4ee5-a0e9-824e960ae0e7.config'
+synthetic-adapter	Run actions/checkout@v7.0.1	2026-12-13T11:35:12.2478808Z ##[endgroup]
+synthetic-adapter	Run ./.github/actions/install-foundry	﻿2026-12-13T11:35:12.2658945Z Prepare all required actions
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:12.2659552Z Getting action download info
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:12.4009861Z Download action repository 'foundry-rs/foundry-toolchain@v1' (SHA:dba66c27052e63476d886f22216e119ba7e615bf)
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:12.5598689Z ##[group]Run ./.github/actions/install-foundry
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:12.5599041Z with:
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:12.5599270Z   force-fallback: false
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:12.5599505Z ##[endgroup]
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:12.5879576Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=__self.first]
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:12.5931375Z ##[group]Run foundry-rs/foundry-toolchain@v1
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:12.5931593Z with:
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:12.5931748Z   version: v1.8.5
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:12.5931905Z   cache: false
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:12.5932055Z   network: ethereum
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:12.5932296Z   cache-key: synthetic-adapter-7a53daeee60d66cbb9f4b117ccd311888e525bb1
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:12.5932598Z   cache-restore-keys: synthetic-adapter-
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:12.5932793Z ##[endgroup]
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:12.6870042Z Installing Foundry (version: v1.8.5)
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:12.6871884Z Downloading foundryup installer from foundry-rs/foundryup@a27902ef04dcb43061fabf343365cb5afc95fc48...
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:12.7080393Z Running foundryup installer...
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:12.9075344Z Running: foundryup --install 1.8.5
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6348783Z Added /home/runner/.foundry/bin to PATH
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6349263Z Cache not requested, not restoring cache
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6349675Z Running: forge --version
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6399965Z forge Version: 1.8.5
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6400530Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6401068Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6401502Z Build Profile: dist
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6403747Z Running: cast --version
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6472868Z cast Version: 1.8.5
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6473358Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6473855Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6474248Z Build Profile: dist
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6477452Z Running: anvil --version
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6505203Z anvil Version: 1.8.5
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6505760Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6506215Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6506509Z Build Profile: dist
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6506803Z Running: chisel --version
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6535141Z chisel Version: 1.8.5
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6535633Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6536051Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6536326Z Build Profile: dist
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6604944Z ##[end-action id=__self.first;outcome=success;conclusion=success;duration_ms=2072]
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6609945Z ##[start-action display=Run sleep 20;id=__self.__run]
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6615294Z ##[end-action id=__self.__run;outcome=skipped;conclusion=skipped;duration_ms=0]
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6616712Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=__self.second]
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6620383Z ##[end-action id=__self.second;outcome=skipped;conclusion=skipped;duration_ms=0]
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6621630Z ##[start-action display=Run sleep 60;id=__self.__run_2]
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6624195Z ##[end-action id=__self.__run_2;outcome=skipped;conclusion=skipped;duration_ms=0]
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6625357Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=__self.third]
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6628097Z ##[end-action id=__self.third;outcome=skipped;conclusion=skipped;duration_ms=0]
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6629300Z ##[start-action display=Verify and extract pinned official image;id=__self.fallback]
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6632933Z ##[end-action id=__self.fallback;outcome=skipped;conclusion=skipped;duration_ms=0]
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6634042Z ##[start-action display=Verify installed versions;id=__self.__run_3]
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6650404Z ##[group]Run bash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6651228Z [36;1mbash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"[0m
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6681843Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6682110Z ##[endgroup]
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6774932Z forge Version: 1.8.5
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6775414Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6775882Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6776303Z Build Profile: dist
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6836210Z cast Version: 1.8.5
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6836581Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6837191Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6837545Z Build Profile: dist
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6855559Z anvil Version: 1.8.5
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6855903Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6856383Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6856633Z Build Profile: dist
+synthetic-adapter	Run ./.github/actions/install-foundry	2026-12-13T11:35:14.6862137Z ##[end-action id=__self.__run_3;outcome=success;conclusion=success;duration_ms=22]
+synthetic-adapter	Build only the pinned deployment artifacts	﻿2026-12-13T11:35:14.6905145Z ##[group]Run ln -s "$GITHUB_WORKSPACE/node_modules" deployment-source/node_modules
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:14.6905611Z [36;1mln -s "$GITHUB_WORKSPACE/node_modules" deployment-source/node_modules[0m
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:14.6905961Z [36;1mforge build --root deployment-source[0m
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:14.6927222Z shell: /usr/bin/bash -e {0}
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:14.6927440Z ##[endgroup]
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:14.9457802Z Compiling 84 files with Solc 0.8.37
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.2857161Z Solc 0.8.37 finished in 4.34s
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3016765Z Compiler run successful with warnings:
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3017782Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3018439Z   --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:92:29:
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3018817Z    |
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3019166Z 92 |         (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, signature);
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3019523Z    |                             ^^^^^^^^^^^^^^^^^^
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3019751Z 
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3020047Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3020833Z    --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:119:29:
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3021124Z     |
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3021451Z 119 |         (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, r, vs);
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3021806Z     |                             ^^^^^^^^^^^^^^^^^^
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3021943Z 
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3022241Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3022714Z    --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:161:29:
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3023002Z     |
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3023327Z 161 |         (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, v, r, s);
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3023689Z     |                             ^^^^^^^^^^^^^^^^^^
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3023822Z 
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3024116Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3024584Z    --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:169:26:
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3024866Z     |
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3025150Z 169 |     function _throwError(RecoverError error, bytes32 errorArg) private pure {
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3025468Z     |                          ^^^^^^^^^^^^^^^^^^
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3025612Z 
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3025895Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3026372Z    --> lib/openzeppelin-contracts/contracts/utils/structs/DoubleEndedQueue.sol:122:5:
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3026676Z     |
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3027222Z 122 |     function at(Bytes32Deque storage deque, uint256 index) internal view returns (bytes32 value) {
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3027663Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3027875Z 
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3028150Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3028620Z    --> lib/openzeppelin-contracts/contracts/utils/structs/Checkpoints.sol:126:5:
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3028901Z     |
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3029251Z 126 |     function at(Trace224 storage self, uint32 pos) internal view returns (Checkpoint224 memory) {
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3029678Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3029888Z 
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3030166Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3030622Z    --> lib/openzeppelin-contracts/contracts/utils/structs/Checkpoints.sol:329:5:
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3030907Z     |
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3031403Z 329 |     function at(Trace208 storage self, uint32 pos) internal view returns (Checkpoint208 memory) {
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3031826Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3032027Z 
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3032298Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3032764Z    --> lib/openzeppelin-contracts/contracts/utils/structs/Checkpoints.sol:532:5:
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3033047Z     |
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3033380Z 532 |     function at(Trace160 storage self, uint32 pos) internal view returns (Checkpoint160 memory) {
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3033844Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3034042Z 
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3498394Z warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3528026Z    ╭▸ deployment-source/contracts/BudgetGovernor.sol:57:20
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3557516Z    │
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3558208Z 57 │                 || IERC6372(gov).clock() != block.timestamp
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3587635Z    │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3588026Z    │
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3588459Z    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3588746Z 
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3588993Z warning[unsafe-typecast]: typecast can truncate values
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3617647Z    ╭▸ deployment-source/contracts/BudgetGovernor.sol:76:38
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3618083Z    │
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3618782Z 76 │         if (payload.length != 100 || bytes4(payload) != ITreasury.disburse.selector) revert InvalidCalldata();
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3619446Z    │                                      ━━━━━━━━━━━━━━━
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3619776Z    │
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3620208Z    ├ note: consider disabling this lint if you're certain the cast is safe
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3620642Z    │       
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3621061Z    │       // casting to 'bytes4' is safe because [explain why]
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3621578Z    │       // forge-lint: disable-next-line(unsafe-typecast)
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3621973Z    │       
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3622208Z    │       
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3622605Z    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.3622899Z 
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4797694Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4798525Z     ╭▸ deployment-source/tests/invariant/GovernanceInvariant.t.sol:165:13
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4798849Z     │
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4799267Z 165 │         if (block.timestamp <= p.snapshot) return IGovernor.ProposalState.Pending;
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4799675Z     │             ━━━━━━━━━━━━━━━
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4799881Z     ‡
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4800171Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4800590Z     │                                          ────────────────── `vm.warp` changes this environment here
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4800894Z     │
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4801152Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4801615Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4801851Z 
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4802140Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4802634Z     ╭▸ deployment-source/tests/invariant/GovernanceInvariant.t.sol:166:13
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4802913Z     │
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4803294Z 166 │         if (block.timestamp <= p.deadline) return IGovernor.ProposalState.Active;
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4803679Z     │             ━━━━━━━━━━━━━━━
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4804000Z     ‡
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4804326Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4804742Z     │                                          ────────────────── `vm.warp` changes this environment here
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4805344Z     │
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4805609Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4806074Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4806309Z 
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4806578Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4807213Z     ╭▸ deployment-source/tests/invariant/GovernanceInvariant.t.sol:209:18
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4807495Z     │
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4807828Z 209 │         _advance(block.timestamp + bound(secondsSeed, 0, 600));
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4808135Z     │                  ━━━━━━━━━━━━━━━
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4808327Z     ‡
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4808631Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4809028Z     │                                          ────────────────── `vm.warp` changes this environment here
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4809289Z     │
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4809539Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4809945Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4810402Z 
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4810667Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4811139Z     ╭▸ deployment-source/tests/invariant/GovernanceInvariant.t.sol:393:25
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4811418Z     │
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4811743Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4812179Z     │                         ━━━━━━━━━━━━━━━  ────────────────── `vm.warp` changes this environment here
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4812473Z     │
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4812741Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4813161Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4813402Z 
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4974534Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4975242Z     ╭▸ deployment-source/tests/integration/TimelockGovernance.t.sol:101:17
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4975551Z     │
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4975793Z 101 │         vm.warp(block.timestamp + 1);
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4976158Z     │         ────────━━━━━━━━━━━━━━━───── `vm.warp` changes this environment here
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4976422Z     │
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4976688Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4977314Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+synthetic-adapter	Build only the pinned deployment artifacts	2026-12-13T11:35:19.4977551Z 
+synthetic-adapter	Syntax and focused fixtures	﻿2026-12-13T11:35:19.5452978Z ##[group]Run for file in scripts/sc10_case_*.mjs; do node --check "$file"; done
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:19.5453399Z [36;1mfor file in scripts/sc10_case_*.mjs; do node --check "$file"; done[0m
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:19.5453971Z [36;1mnode --test tests/sc10-case-profile.test.mjs tests/sc10-case-execution.test.mjs tests/sc10-case-bootstrap.test.mjs tests/sc10-case-signers.test.mjs[0m
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:19.5483615Z shell: /usr/bin/bash -e {0}
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:19.5483830Z env:
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:19.5484252Z   SC10_SOURCE_ROOT: /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:19.5484616Z ##[endgroup]
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:20.5303422Z ✔ prefix 0 proves only its source stage, never suffix authority (208.684705ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:20.7811340Z ✔ prefix 1 proves only its source stage, never suffix authority (251.130642ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:21.0360171Z ✔ prefix 2 proves only its source stage, never suffix authority (255.241329ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:21.2691937Z ✔ prefix 3 proves only its source stage, never suffix authority (232.390514ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:21.5414014Z ✔ prefix 4 proves only its source stage, never suffix authority (271.638623ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:21.9108329Z ✔ prefix 5 proves only its source stage, never suffix authority (370.508854ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:22.1418883Z ✔ prefix 6 proves only its source stage, never suffix authority (231.016712ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:22.3910557Z ✔ prefix 7 proves only its source stage, never suffix authority (249.031585ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:22.6259007Z ✔ prefix 8 proves only its source stage, never suffix authority (234.520323ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:22.8901805Z ✔ prefix 9 proves only its source stage, never suffix authority (264.519558ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:23.5158542Z ✔ prefix 10 proves only its source stage, never suffix authority (625.57237ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:24.1600983Z ✔ prefix 11 proves only its source stage, never suffix authority (644.231966ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:25.2642695Z ✔ prefix 12 proves only its source stage, never suffix authority (1103.879753ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:26.4840276Z ✔ prefix 13 proves only its source stage, never suffix authority (1219.750703ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:27.4516162Z ✔ prefix 14 proves only its source stage, never suffix authority (967.600802ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:28.4334093Z ✔ prefix 15 proves only its source stage, never suffix authority (981.415994ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:29.4322215Z ✔ prefix 16 proves only its source stage, never suffix authority (998.95552ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:30.4709969Z ✔ prefix 17 proves only its source stage, never suffix authority (1038.765183ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:31.3553973Z ✔ all constructor and subsequent call data are checked even at prefix zero (884.503673ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:31.6478498Z ✔ wrong predicted or actual CREATE identities and signed deployment input fail closed (292.449083ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:32.5699208Z ✔ unexpected code, runtime edits, internal links, and actor nonce/code drift block (921.820206ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:32.8810400Z ✔ immutable normalization does not mask a changed linked-contract getter (310.384528ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:33.5591045Z ✔ extra grant, premature renounce, missing grant and filtered-history omission block (678.516007ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:34.0985225Z ✔ receipt, signature, canonical membership, journal gaps and confirmation drift block (539.330058ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:34.9867225Z ✔ delegation/seed current state and complete transfer history are stage exact (888.071042ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:35.2395887Z ✔ a missing K=2 source bootstrap boundary before renounce is not a skipped successful gate (253.039575ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:35.5427135Z ✔ reobserved receipts and canonical anchors fail closed on a reorg mid-audit (303.082764ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:35.8669644Z ✔ source/artifact/config approval mismatch is blocked, never an audit skip (324.241483ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:35.9896544Z ✔ durable signed pre-send tail cannot become a reviewable remaining-operation proposal (122.668761ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3749763Z ✔ creation-time quorum uses the initialized historical checkpoint, never a permissive zero fallback (386.12657ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3958051Z ✔ profile-driven nonzero nonces, variable values/gas and full funding K2; readonly complete never quotes (359.030099ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3958741Z ▶ F85-TV2-01 post-loading persistence rechecks expiry and public state before private load
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3959129Z   ✔ exact-expiry (42.810966ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3959426Z   ✔ after-expiry (35.608327ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3959739Z   ✔ anchor (49.924948ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3960024Z   ✔ actor (32.636922ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3960301Z   ✔ async-gate-expiry (31.784207ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3960788Z ✔ F85-TV2-01 post-loading persistence rechecks expiry and public state before private load (193.725899ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3961350Z ▶ F85-TV2-02 final authorized funding receipt crosses expiry and persists factual completion
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3961687Z   ✔ 300000 (726.807738ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3961893Z   ✔ 300001 (727.641749ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3962324Z ✔ F85-TV2-02 final authorized funding receipt crosses expiry and persists factual completion (1454.948253ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3962861Z ▶ F85 funding completion status never replaces full bootstrap prerequisite proof
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3963180Z   ✔ partial (169.659659ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3963379Z   ✔ pending (162.24643ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3963569Z   ✔ unknown (161.32591ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3963784Z   ✔ missing-identity (142.237028ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3964195Z   ✔ wrong-identity (137.707102ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3964413Z   ✔ K2 (140.291351ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3964631Z   ✔ reorg (132.431895ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3964872Z   ✔ changed-receipt (144.280577ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3965308Z ✔ F85 funding completion status never replaces full bootstrap prerequisite proof (1191.101606ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3965866Z ✔ F85 whole BOOTSTRAP retains terminal expiry guard after its final K2 receipt (625.577966ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3966406Z ✔ strict raw approvals and duplicate keys fail before attempt, RPC or signer (31.476272ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3967196Z ✔ attempt population failure and journal reservation failure never load signer (20.378535ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3967830Z ✔ expiry after journal, signature and signed persistence freezes fail-stop state with no send (56.722671ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3968406Z ✔ post-sign drift, fee and gas budgets fail before submission without replacements (88.47416ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3968899Z ✔ raw signed identity substitution is rejected and never persisted (22.585859ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3969754Z ✔ unknown and accepted/lost submission are never retried; canonical partial prefix is reviewable only (67.741866ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3970379Z ✔ unsigned intents block suffix proposals even with unchanged nonce and a confirmed prefix (48.375826ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3970956Z ✔ clean confirmed-prefix suffix proposals bind original approvals and cannot spend (38.332605ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3971581Z ✔ reorg, wrong signature, nonce drift, receipt budget excess and journal gaps block readonly reconciliation (707.235685ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3972378Z ✔ noncanonical RPC quantity, expired authority, and missing bootstrap prerequisite fail closed (31.069666ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3973175Z ✔ durable case/stage lock survives alternate output/profile and retains populated failure metadata (20.206199ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3973837Z ✔ path aliases/symlinks/overwrites reject before ledger creation; production root cannot be overridden (7.060114ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3974478Z ✔ attempt-only inspection is proof-bound, cannot reset guard, and rejects any private capability flag (49.818133ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3975069Z ✔ pending and included-not-K2 identities are readonly holds, never suffix authority (91.755458ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3975746Z ✔ 17 bootstrap actions require separate authority, funding proof and prefix callbacks; no funding authority crossover (503.463094ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3976371Z ✔ post-sign failure retains signed hash and monotonic actual send flag remains false (25.913663ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3977056Z ✔ unsigned-persistence nonce drift and attempt-write expiry never invoke signer (36.581211ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3977752Z ✔ durable journal inode replacement cannot be overwritten by a later persistence (8.610316ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3978384Z ✔ caller buffer mutations after reservation cannot alter owned profile, map or authority (138.538093ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3979110Z ✔ signature computed then callback throws is a signing-unknown hold, including stale durable intent and failed failure-persistence (92.927777ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3979786Z ✔ cached bootstrap state cannot hide a new head or pending-state change after signing (408.384701ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3980329Z ✔ actual public new-case basis binds complete source plan without creating authority (53.88553ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3980897Z ✔ wrong constructor bytecode and arguments are rejected despite recomputed approval hash (58.569448ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3981509Z ✔ role escalation, missing demo costs and funding cap drift cannot hide behind raw checksums (107.07998ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3982027Z ✔ duplicate JSON fields fail before trusting hash-bound approval (23.95827ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3982536Z ✔ offset byte views preserve approved bytes and returned contexts resist mutation (24.31824ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3983058Z ✔ mixed-map source/manifest bindings and a stripped bootstrap record fail intake (12.91369ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3983522Z ✔ canonical quantities and uint256 boundaries stay exact (0.212527ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3984068Z ✔ new profiles explicitly bind TTL480 while historical profiles retain their exact TTL300 policy (68.625173ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3984616Z ✔ SYNTHETIC funding decrypts only the bound deployer through anonymous FD3 (267.365339ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3985156Z ✔ SYNTHETIC bootstrap loads all six bound encrypted signers and signs the selected role (226.021847ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3985662Z ✔ SYNTHETIC wrong password fails closed with sanitized output (182.821734ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3986172Z ✔ SYNTHETIC wrong address, unsafe modes and excessive KDF are rejected before decryption (520.52409ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3986721Z ✔ SYNTHETIC non-anonymous FD and mismatched case binding never yield a signer (295.137652ms)
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3987320Z ℹ tests 84
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3987488Z ℹ suites 0
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3987645Z ℹ pass 84
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3987806Z ℹ fail 0
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3987962Z ℹ cancelled 0
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3988126Z ℹ skipped 0
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3988279Z ℹ todo 0
+synthetic-adapter	Syntax and focused fixtures	2026-12-13T11:35:36.3988541Z ℹ duration_ms 16722.779464
+synthetic-adapter	Operational synthetic transactions on an owned loopback fork only	﻿2026-12-13T11:35:36.4016047Z ##[group]Run export SC10_CASE_ANVIL="$(command -v anvil)"
+synthetic-adapter	Operational synthetic transactions on an owned loopback fork only	2026-12-13T11:35:36.4016375Z [36;1mexport SC10_CASE_ANVIL="$(command -v anvil)"[0m
+synthetic-adapter	Operational synthetic transactions on an owned loopback fork only	2026-12-13T11:35:36.4016641Z [36;1mnode --test tests/sc10-case-fork.test.mjs[0m
+synthetic-adapter	Operational synthetic transactions on an owned loopback fork only	2026-12-13T11:35:36.4044604Z shell: /usr/bin/bash -e {0}
+synthetic-adapter	Operational synthetic transactions on an owned loopback fork only	2026-12-13T11:35:36.4044861Z env:
+synthetic-adapter	Operational synthetic transactions on an owned loopback fork only	2026-12-13T11:35:36.4045047Z   SC10_CASE_FORK_ALLOW_RPC_READ_ONLY: 1
+synthetic-adapter	Operational synthetic transactions on an owned loopback fork only	2026-12-13T11:35:36.4045405Z   SC10_CASE_SOURCE_ROOT: /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source
+synthetic-adapter	Operational synthetic transactions on an owned loopback fork only	2026-12-13T11:35:36.4045753Z ##[endgroup]
+synthetic-adapter	Operational synthetic transactions on an owned loopback fork only	2026-12-13T11:35:36.5540430Z ✔ owned case fork requires explicit test-only read permission before any I/O (1.526696ms)
+synthetic-adapter	Operational synthetic transactions on an owned loopback fork only	2026-12-13T11:35:38.4447641Z ✔ F85-TV2-01 owned fork expires during LOADING_SIGNER persistence before private entry (1892.262351ms)
+synthetic-adapter	Operational synthetic transactions on an owned loopback fork only	2026-12-13T11:35:38.4448272Z ℹ Owned synthetic evidence: /tmp/sc10-case-fork-evidence-Uuq72Z
+synthetic-adapter	Operational synthetic transactions on an owned loopback fork only	2026-12-13T11:35:42.8104813Z ✔ F85-TV2-02 owned fork finalizes funding at sixth real receipt expiry but requires fresh bootstrap authority (4365.864405ms)
+synthetic-adapter	Operational synthetic transactions on an owned loopback fork only	2026-12-13T11:35:42.8105550Z ℹ Owned synthetic evidence: /tmp/sc10-case-fork-evidence-6XNIex
+synthetic-adapter	Operational synthetic transactions on an owned loopback fork only	2026-12-13T11:36:20.1732157Z ✔ synthetic operational six funding + seventeen bootstrap on an OS-owned Sepolia fork (37362.738529ms)
+synthetic-adapter	Operational synthetic transactions on an owned loopback fork only	2026-12-13T11:36:20.1732943Z ℹ Owned synthetic evidence: /tmp/sc10-case-fork-evidence-X0Go92
+synthetic-adapter	Operational synthetic transactions on an owned loopback fork only	2026-12-13T11:36:23.2048035Z ℹ tests 4
+synthetic-adapter	Operational synthetic transactions on an owned loopback fork only	2026-12-13T11:36:23.2048380Z ℹ suites 0
+synthetic-adapter	Operational synthetic transactions on an owned loopback fork only	2026-12-13T11:36:23.2048581Z ℹ pass 4
+synthetic-adapter	Operational synthetic transactions on an owned loopback fork only	2026-12-13T11:36:23.2048772Z ℹ fail 0
+synthetic-adapter	Operational synthetic transactions on an owned loopback fork only	2026-12-13T11:36:23.2048982Z ℹ cancelled 0
+synthetic-adapter	Operational synthetic transactions on an owned loopback fork only	2026-12-13T11:36:23.2049197Z ℹ skipped 0
+synthetic-adapter	Operational synthetic transactions on an owned loopback fork only	2026-12-13T11:36:23.2049392Z ℹ todo 0
+synthetic-adapter	Operational synthetic transactions on an owned loopback fork only	2026-12-13T11:36:23.2049640Z ℹ duration_ms 46771.999248
+synthetic-adapter	Run actions/upload-artifact@v7.0.2	﻿2026-12-13T11:36:23.2117605Z ##[group]Run actions/upload-artifact@v7.0.2
+synthetic-adapter	Run actions/upload-artifact@v7.0.2	2026-12-13T11:36:23.2117841Z with:
+synthetic-adapter	Run actions/upload-artifact@v7.0.2	2026-12-13T11:36:23.2118078Z   name: sc10-case-fork-7a53daeee60d66cbb9f4b117ccd311888e525bb1
+synthetic-adapter	Run actions/upload-artifact@v7.0.2	2026-12-13T11:36:23.2118370Z   path: /tmp/sc10-case-fork-evidence-*/
+synthetic-adapter	Run actions/upload-artifact@v7.0.2	2026-12-13T11:36:23.2118600Z   retention-days: 14
+synthetic-adapter	Run actions/upload-artifact@v7.0.2	2026-12-13T11:36:23.2118778Z   if-no-files-found: warn
+synthetic-adapter	Run actions/upload-artifact@v7.0.2	2026-12-13T11:36:23.2118962Z   compression-level: 6
+synthetic-adapter	Run actions/upload-artifact@v7.0.2	2026-12-13T11:36:23.2119136Z   overwrite: false
+synthetic-adapter	Run actions/upload-artifact@v7.0.2	2026-12-13T11:36:23.2119308Z   include-hidden-files: false
+synthetic-adapter	Run actions/upload-artifact@v7.0.2	2026-12-13T11:36:23.2119492Z   archive: true
+synthetic-adapter	Run actions/upload-artifact@v7.0.2	2026-12-13T11:36:23.2119649Z ##[endgroup]
+synthetic-adapter	Run actions/upload-artifact@v7.0.2	2026-12-13T11:36:23.3301972Z With the provided path, there will be 88 files uploaded
+synthetic-adapter	Run actions/upload-artifact@v7.0.2	2026-12-13T11:36:23.3302458Z Artifact name is valid!
+synthetic-adapter	Run actions/upload-artifact@v7.0.2	2026-12-13T11:36:23.3302684Z Root directory input is valid!
+synthetic-adapter	Run actions/upload-artifact@v7.0.2	2026-12-13T11:36:23.6385388Z Uploading artifact: sc10-case-fork-7a53daeee60d66cbb9f4b117ccd311888e525bb1.zip
+synthetic-adapter	Run actions/upload-artifact@v7.0.2	2026-12-13T11:36:23.6410861Z Beginning upload of artifact content to blob storage
+synthetic-adapter	Run actions/upload-artifact@v7.0.2	2026-12-13T11:36:23.8432704Z Uploaded bytes 716385
+synthetic-adapter	Run actions/upload-artifact@v7.0.2	2026-12-13T11:36:23.8602416Z Finished uploading artifact content to blob storage!
+synthetic-adapter	Run actions/upload-artifact@v7.0.2	2026-12-13T11:36:23.8603103Z SHA256 digest of uploaded artifact is c86d3ad38f457c971ffbdb22f966482d5c3aab5d18bca29bec20508a2e76036d
+synthetic-adapter	Run actions/upload-artifact@v7.0.2	2026-12-13T11:36:23.8603567Z Finalizing artifact upload
+synthetic-adapter	Run actions/upload-artifact@v7.0.2	2026-12-13T11:36:24.1653004Z Artifact sc10-case-fork-7a53daeee60d66cbb9f4b117ccd311888e525bb1 successfully finalized. Artifact ID 16672440862
+synthetic-adapter	Run actions/upload-artifact@v7.0.2	2026-12-13T11:36:24.1654316Z Artifact sc10-case-fork-7a53daeee60d66cbb9f4b117ccd311888e525bb1 has been successfully uploaded! Final size is 716385 bytes. Artifact ID is 16672440862
+synthetic-adapter	Run actions/upload-artifact@v7.0.2	2026-12-13T11:36:24.1655729Z Artifact download URL: https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/49104485129/artifacts/16672440862
+synthetic-adapter	Post Run ./.github/actions/install-foundry	﻿2026-12-13T11:36:24.1805610Z Post job cleanup.
+synthetic-adapter	Post Run ./.github/actions/install-foundry	2026-12-13T11:36:24.1809221Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=__660d7701-f4e2-4d91-8635-853130f91986.first]
+synthetic-adapter	Post Run ./.github/actions/install-foundry	2026-12-13T11:36:24.1832391Z Post job cleanup.
+synthetic-adapter	Post Run ./.github/actions/install-foundry	2026-12-13T11:36:24.2757468Z Cache not requested, not saving cache
+synthetic-adapter	Post Run ./.github/actions/install-foundry	2026-12-13T11:36:24.2793026Z ##[end-action id=__660d7701-f4e2-4d91-8635-853130f91986.first;outcome=success;conclusion=success;duration_ms=98]
+synthetic-adapter	Post Run actions/checkout@v7.0.1	﻿2026-12-13T11:36:24.2852273Z Post job cleanup.
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.3468179Z [command]/usr/bin/git version
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.3498271Z git version 2.56.1
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.3521937Z Temporarily overriding HOME='/home/runner/work/_temp/1922eed4-1735-42a1-8a6d-1eb12f7a7113' before making global git config changes
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.3522947Z Adding repository directory to the temporary git global config as a safe directory
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.3525927Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.3549775Z Removing SSH command configuration
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.3554574Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.3581755Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.3745862Z Entering 'lib/forge-std'
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.3774853Z Entering 'lib/openzeppelin-contracts'
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.3811432Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.3851385Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.3881430Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.3918769Z Removing HTTP extra header
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.3922427Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.3945866Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.4103937Z Entering 'lib/forge-std'
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.4131110Z Entering 'lib/openzeppelin-contracts'
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.4158272Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.4185710Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.4224726Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.4258237Z Removing includeIf entries pointing to credentials config files
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.4262518Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.4286382Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.4427726Z Entering 'lib/forge-std'
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.4441437Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/forge-std/config	remote.origin.url
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.4454062Z Entering 'lib/openzeppelin-contracts'
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.4466752Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/config	remote.origin.url
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.4479027Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.4492449Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config	remote.origin.url
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.4502605Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.4516277Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config	remote.origin.url
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.4527491Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.4541007Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config	remote.origin.url
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.4578373Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.4612678Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/config --name-only --get-regexp ^includeIf\.gitdir:
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.4636245Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config --name-only --get-regexp ^includeIf\.gitdir:
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.4658916Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.4679090Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/deployment-source/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config --name-only --get-regexp ^includeIf\.gitdir:
+synthetic-adapter	Post Run actions/setup-node@v7.1.0	﻿2026-12-13T11:36:24.4811849Z Post job cleanup.
+synthetic-adapter	Post Run actions/setup-node@v7.1.0	2026-12-13T11:36:24.5641500Z Cache hit occurred on the primary key node-cache-Linux-x64-npm-d7cbb43fe4583678a93236466be0d6a9f831d9a56d85cc2b7cf6ae053f7029eb, not saving cache.
+synthetic-adapter	Post Run actions/checkout@v7.0.1	﻿2026-12-13T11:36:24.5727803Z Post job cleanup.
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.6376655Z [command]/usr/bin/git version
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.6412056Z git version 2.56.1
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.6479068Z Temporarily overriding HOME='/home/runner/work/_temp/755f74f0-71d8-4970-a256-c0436109aa01' before making global git config changes
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.6479965Z Adding repository directory to the temporary git global config as a safe directory
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.6480821Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.6481816Z Removing SSH command configuration
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.6487082Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.6517880Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.6681182Z Removing HTTP extra header
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.6684854Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.6707780Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.6879640Z Removing includeIf entries pointing to credentials config files
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.6883336Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+synthetic-adapter	Post Run actions/checkout@v7.0.1	2026-12-13T11:36:24.6904824Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+synthetic-adapter	Complete job	﻿2026-12-13T11:36:24.7172208Z Cleaning up orphan processes

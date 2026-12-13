@@ -1,0 +1,40 @@
+{
+  "scope": "Researchartifactacceptanceonly",
+  "rows": [
+    {
+      "criterion": "Exactreleases/sourcecommits",
+      "status": "PASS",
+      "evidence": "external-revision-manifest.json"
+    },
+    {
+      "criterion": "ActualsourceandtestsnotREADMEalone",
+      "status": "PASS",
+      "evidence": "source-references.json;26inspectedsourcefiles"
+    },
+    {
+      "criterion": "Compatibilityandnonequivalentguaranteesexplicit",
+      "status": "PASS",
+      "evidence": "assessment.vi.md\u00a7B\u2013E;findings.json"
+    },
+    {
+      "criterion": "Currentpermittedinterfacesinspected",
+      "status": "PASS",
+      "evidence": "numberedcurrentGitshows;currentpinrecords"
+    },
+    {
+      "criterion": "Singlerecommendation/effort/approvalboundaries",
+      "status": "PASS",
+      "evidence": "assessment.vi.md\u00a7F\u2013G"
+    },
+    {
+      "criterion": "Frameworkruntime/DAOendtoendqualification",
+      "status": "NOT_RUN_NOT_CLAIMED",
+      "evidence": "No install/build/test/operation"
+    },
+    {
+      "criterion": "Historicalcontinuity/currenttimingclearance",
+      "status": "NOT_ESTABLISHED",
+      "evidence": "Frameworkdoesnotcreatemissingfactsorintendedpathbounds"
+    }
+  ]
+}

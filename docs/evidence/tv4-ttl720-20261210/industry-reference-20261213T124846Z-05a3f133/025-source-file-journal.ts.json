@@ -1,0 +1,14 @@
+{
+  "command": [
+    "gh",
+    "api",
+    "repos/NomicFoundation/hardhat/contents/packages/ignition-core/src/internal/journal/file-journal.ts?ref=6895b64cbdcd9b60dd9e1233605a5782e50562d7",
+    "-H",
+    "Accept: application/vnd.github.raw+json"
+  ],
+  "startUTC": "2026-12-13T12:50:00.945096+00:00",
+  "endUTC": "2026-12-13T12:50:01.707445+00:00",
+  "exitCode": 0,
+  "stdout": "/* eslint-disable no-bitwise -- we are intentionally working with to work with the file-system API */\nimport type { Journal } from \"./types/index.js\";\nimport type { ExecutionEventListener } from \"../../types/execution-events.js\";\nimport type { JournalMessage } from \"../execution/types/messages.js\";\n\nimport fs, { closeSync, constants, openSync, writeFileSync } from \"node:fs\";\n\nimport { parse } from \"ndjson\";\n\nimport { deserializeReplacer } from \"./utils/deserialize-replacer.js\";\nimport { emitExecutionEvent } from \"./utils/emitExecutionEvent.js\";\nimport { serializeReplacer } from \"./utils/serialize-replacer.js\";\n\n/**\n * A file-based journal.\n *\n * @public\n */\nexport class FileJournal implements Journal {\n  constructor(\n    private readonly _filePath: string,\n    private readonly _executionEventListener?:\n      ExecutionEventListener | undefined,\n  ) {}\n\n  public async record(message: JournalMessage): Promise<void> {\n    // Synchronously save the message first\n    this._appendJsonLine(this._filePath, message);\n\n    await this._log(message);\n  }\n\n  public async *read(): AsyncGenerator<JournalMessage> {\n    if (!fs.existsSync(this._filePath)) {\n      return;\n    }\n\n    const stream = fs.createReadStream(this._filePath).pipe(parse());\n\n    for await (const chunk of stream) {\n      const json = JSON.stringify(chunk);\n\n      const deserializedChunk = JSON.parse(\n        json,\n        deserializeReplacer.bind(this),\n      );\n\n      yield deserializedChunk as JournalMessage;\n    }\n  }\n\n  private _appendJsonLine(path: string, value: JournalMessage) {\n    const flags =\n      constants.O_CREAT |\n      constants.O_WRONLY | // Write only\n      constants.O_APPEND | // Append\n      constants.O_DSYNC; // Synchronous I/O waiting for writes of content and metadata\n\n    const fd = openSync(path, flags);\n\n    writeFileSync(\n      fd,\n      `\\n${JSON.stringify(value, serializeReplacer.bind(this))}`,\n      \"utf-8\",\n    );\n    closeSync(fd);\n  }\n\n  private async _log(message: JournalMessage): Promise<void> {\n    if (this._executionEventListener !== undefined) {\n      await emitExecutionEvent(message, this._executionEventListener);\n    }\n  }\n}\n",
+  "stderr": ""
+}

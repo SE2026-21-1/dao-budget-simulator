@@ -1,0 +1,265 @@
+{
+  "references": [
+    {
+      "repository": "NomicFoundation/hardhat",
+      "tag": "hardhat@3.25.0",
+      "commit": "6895b64cbdcd9b60dd9e1233605a5782e50562d7",
+      "path": "packages/ignition-core/src/internal/journal/file-journal.ts",
+      "url": "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/src/internal/journal/file-journal.ts",
+      "lines": 74,
+      "sha256": "5c806f2812cbfab27f0eb84077d0a0d9c6d9e81dff780429d9ba86498f9bb422",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "NomicFoundation/hardhat",
+      "tag": "hardhat@3.25.0",
+      "commit": "6895b64cbdcd9b60dd9e1233605a5782e50562d7",
+      "path": "packages/ignition-core/src/internal/reconciliation/helpers/reconcile-artifacts.ts",
+      "url": "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/src/internal/reconciliation/helpers/reconcile-artifacts.ts",
+      "lines": 55,
+      "sha256": "cfb76cf8bb9562b8f65cc54835483c2ad62630453c0d8cc0bca9db5595e1f934",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "NomicFoundation/hardhat",
+      "tag": "hardhat@3.25.0",
+      "commit": "6895b64cbdcd9b60dd9e1233605a5782e50562d7",
+      "path": "packages/ignition-core/src/internal/batcher.ts",
+      "url": "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/src/internal/batcher.ts",
+      "lines": 159,
+      "sha256": "7b2313fd6567c0c5fc3e20ae20a4c27aad6004d532236582c7e9991b6deec8cb",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "NomicFoundation/hardhat",
+      "tag": "hardhat@3.25.0",
+      "commit": "6895b64cbdcd9b60dd9e1233605a5782e50562d7",
+      "path": "packages/ignition-core/src/internal/execution/future-processor/handlers/send-transaction.ts",
+      "url": "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/src/internal/execution/future-processor/handlers/send-transaction.ts",
+      "lines": 119,
+      "sha256": "ac22224af63997bc5e6484f57436002771e0e140cd523e90e148c746f02078b1",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "NomicFoundation/hardhat",
+      "tag": "hardhat@3.25.0",
+      "commit": "6895b64cbdcd9b60dd9e1233605a5782e50562d7",
+      "path": "packages/hardhat-ignition/test/deploy/nonce-checks/rerun-with-dropped-ignition-transaction.ts",
+      "url": "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/hardhat-ignition/test/deploy/nonce-checks/rerun-with-dropped-ignition-transaction.ts",
+      "lines": 62,
+      "sha256": "80480c07076a361002593d050a9c39c6275833b1b2bd007a30647879ebee9aae",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "NomicFoundation/hardhat",
+      "tag": "hardhat@3.25.0",
+      "commit": "6895b64cbdcd9b60dd9e1233605a5782e50562d7",
+      "path": "packages/hardhat-ignition/test/deploy/nonce-checks/error-on-rerun-with-replaced-pending-user-transaction.ts",
+      "url": "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/hardhat-ignition/test/deploy/nonce-checks/error-on-rerun-with-replaced-pending-user-transaction.ts",
+      "lines": 88,
+      "sha256": "eda46d8daf7ab6609b67d395f2fb7e90317b23cd655e98314deb90d88e812e4b",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "safe-global/safe-smart-account",
+      "tag": "v1.5.0",
+      "commit": "dc437e8fba8b4805d76bcbd1c668c9fd3d1e83be",
+      "path": "contracts/Safe.sol",
+      "url": "https://github.com/safe-global/safe-smart-account/blob/dc437e8fba8b4805d76bcbd1c668c9fd3d1e83be/contracts/Safe.sol",
+      "lines": 494,
+      "sha256": "4b54dce0ad9d9c1264ecd5c146c82b7bc17d24f981bd42525487be3bf6a40366",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "safe-global/safe-smart-account",
+      "tag": "v1.5.0",
+      "commit": "dc437e8fba8b4805d76bcbd1c668c9fd3d1e83be",
+      "path": "contracts/base/OwnerManager.sol",
+      "url": "https://github.com/safe-global/safe-smart-account/blob/dc437e8fba8b4805d76bcbd1c668c9fd3d1e83be/contracts/base/OwnerManager.sol",
+      "lines": 147,
+      "sha256": "cb5f04371f1918129d9b175bde7f346376b53cdcc94e67f427bccea6e2659a6a",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "safe-global/safe-smart-account",
+      "tag": "v1.5.0",
+      "commit": "dc437e8fba8b4805d76bcbd1c668c9fd3d1e83be",
+      "path": "test/core/Safe.Execution.spec.ts",
+      "url": "https://github.com/safe-global/safe-smart-account/blob/dc437e8fba8b4805d76bcbd1c668c9fd3d1e83be/test/core/Safe.Execution.spec.ts",
+      "lines": 351,
+      "sha256": "7059e00b4c5e1184709e6bcd2de0680437f1630dbfa62ec1465b174795b16a87",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "safe-global/safe-smart-account",
+      "tag": "v1.5.0",
+      "commit": "dc437e8fba8b4805d76bcbd1c668c9fd3d1e83be",
+      "path": "test/core/Safe.Signatures.spec.ts",
+      "url": "https://github.com/safe-global/safe-smart-account/blob/dc437e8fba8b4805d76bcbd1c668c9fd3d1e83be/test/core/Safe.Signatures.spec.ts",
+      "lines": 1113,
+      "sha256": "9f6e8292216f68ea91c2c28ac65a5006febcbeec0ab741b7d4fa6eec1d483ffe",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "safe-global/safe-transaction-service",
+      "tag": "v6.16.0",
+      "commit": "6177c7aa094f7cb53a02d8db3b1758b3efe03ba6",
+      "path": "safe_transaction_service/history/services/reorg_service.py",
+      "url": "https://github.com/safe-global/safe-transaction-service/blob/6177c7aa094f7cb53a02d8db3b1758b3efe03ba6/safe_transaction_service/history/services/reorg_service.py",
+      "lines": 199,
+      "sha256": "b07bd700dc8a27b52e8a76b07c84f134ba9bb26bf0d0133ee46cfcc9d256a779",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "safe-global/safe-transaction-service",
+      "tag": "v6.16.0",
+      "commit": "6177c7aa094f7cb53a02d8db3b1758b3efe03ba6",
+      "path": "safe_transaction_service/history/services/transaction_service.py",
+      "url": "https://github.com/safe-global/safe-transaction-service/blob/6177c7aa094f7cb53a02d8db3b1758b3efe03ba6/safe_transaction_service/history/services/transaction_service.py",
+      "lines": 725,
+      "sha256": "466d10394853f5b716064c1c18ca0222b42a8e705eb084c3abcc37cec2647743",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "safe-global/safe-transaction-service",
+      "tag": "v6.16.0",
+      "commit": "6177c7aa094f7cb53a02d8db3b1758b3efe03ba6",
+      "path": "safe_transaction_service/history/tests/test_reorg_service.py",
+      "url": "https://github.com/safe-global/safe-transaction-service/blob/6177c7aa094f7cb53a02d8db3b1758b3efe03ba6/safe_transaction_service/history/tests/test_reorg_service.py",
+      "lines": 175,
+      "sha256": "84f02b410fd35742e2037b37c89daf11122c10ca1b55827df665732e0a628d88",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "OpenZeppelin/openzeppelin-contracts",
+      "tag": "v5.7.0",
+      "commit": "cab19933c33c2ad1d4c7a84864a3601dddfd16f3",
+      "path": "contracts/governance/TimelockController.sol",
+      "url": "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/cab19933c33c2ad1d4c7a84864a3601dddfd16f3/contracts/governance/TimelockController.sol",
+      "lines": 470,
+      "sha256": "50265193f9ded275033a7b87cd4f6d883f77154b000bf1c5ca7b805052b855c4",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "OpenZeppelin/openzeppelin-contracts",
+      "tag": "v5.7.0",
+      "commit": "cab19933c33c2ad1d4c7a84864a3601dddfd16f3",
+      "path": "contracts/governance/Governor.sol",
+      "url": "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/cab19933c33c2ad1d4c7a84864a3601dddfd16f3/contracts/governance/Governor.sol",
+      "lines": 825,
+      "sha256": "13829371c4148716c4e072e14a2702f6ae26996d19baa4d70b8964c9b654c853",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "OpenZeppelin/openzeppelin-contracts",
+      "tag": "v5.7.0",
+      "commit": "cab19933c33c2ad1d4c7a84864a3601dddfd16f3",
+      "path": "contracts/access/AccessControl.sol",
+      "url": "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/cab19933c33c2ad1d4c7a84864a3601dddfd16f3/contracts/access/AccessControl.sol",
+      "lines": 206,
+      "sha256": "a6893a46a6270c2016db590e3e597c32b004052dad63ccc929ad23ee2ec85473",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "OpenZeppelin/openzeppelin-contracts",
+      "tag": "v5.7.0",
+      "commit": "cab19933c33c2ad1d4c7a84864a3601dddfd16f3",
+      "path": "test/governance/TimelockController.test.js",
+      "url": "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/cab19933c33c2ad1d4c7a84864a3601dddfd16f3/test/governance/TimelockController.test.js",
+      "lines": 1279,
+      "sha256": "7ab571a4eb25e4b2016e1ab188094753f5cfc32a11e9fad37040e9972f66523a",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "OpenZeppelin/openzeppelin-relayer",
+      "tag": "v1.10.0",
+      "commit": "e9b13408733f56f32440559d00febd3f9abd24ac",
+      "path": "src/domain/transaction/evm/status.rs",
+      "url": "https://github.com/OpenZeppelin/openzeppelin-relayer/blob/e9b13408733f56f32440559d00febd3f9abd24ac/src/domain/transaction/evm/status.rs",
+      "lines": 5050,
+      "sha256": "9d197f60a9245efbf1bba686851218ef2d0d6850682f883dc431f0e1f6540f94",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "OpenZeppelin/openzeppelin-relayer",
+      "tag": "v1.10.0",
+      "commit": "e9b13408733f56f32440559d00febd3f9abd24ac",
+      "path": "src/domain/transaction/evm/replacement.rs",
+      "url": "https://github.com/OpenZeppelin/openzeppelin-relayer/blob/e9b13408733f56f32440559d00febd3f9abd24ac/src/domain/transaction/evm/replacement.rs",
+      "lines": 1035,
+      "sha256": "266ab3b5e5b193636f9a108932a38f077a93229af75391d134c42f92240528bd",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "OpenZeppelin/openzeppelin-relayer",
+      "tag": "v1.10.0",
+      "commit": "e9b13408733f56f32440559d00febd3f9abd24ac",
+      "path": "src/repositories/transaction/transaction_redis.rs",
+      "url": "https://github.com/OpenZeppelin/openzeppelin-relayer/blob/e9b13408733f56f32440559d00febd3f9abd24ac/src/repositories/transaction/transaction_redis.rs",
+      "lines": 5477,
+      "sha256": "720b0474f4a2d8ffca1d03fce0c3aa410d2fda2d8aceb9c7533f30457c1d0de2",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "OpenZeppelin/openzeppelin-relayer",
+      "tag": "v1.10.0",
+      "commit": "e9b13408733f56f32440559d00febd3f9abd24ac",
+      "path": "src/domain/relayer/evm/nonce.rs",
+      "url": "https://github.com/OpenZeppelin/openzeppelin-relayer/blob/e9b13408733f56f32440559d00febd3f9abd24ac/src/domain/relayer/evm/nonce.rs",
+      "lines": 1931,
+      "sha256": "5da2e28b1ccc6f06e9e8498da852afdd595ea74a7641da5961c179ab60f2e66a",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "NomicFoundation/hardhat",
+      "tag": "hardhat@3.25.0",
+      "commit": "6895b64cbdcd9b60dd9e1233605a5782e50562d7",
+      "path": "packages/ignition-core/src/internal/deployment-loader/file-deployment-loader.ts",
+      "url": "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/src/internal/deployment-loader/file-deployment-loader.ts",
+      "lines": 174,
+      "sha256": "e66be569e2852e3bdf8fe32bf94e2093df147c23ed761e1713d50c964b820cff",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "NomicFoundation/hardhat",
+      "tag": "hardhat@3.25.0",
+      "commit": "6895b64cbdcd9b60dd9e1233605a5782e50562d7",
+      "path": "packages/ignition-core/src/internal/execution/transaction-tracking-timer.ts",
+      "url": "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/src/internal/execution/transaction-tracking-timer.ts",
+      "lines": 31,
+      "sha256": "7f9bf2ba5712ff902d723770c6dab69143b1e60f175f3813d3b1ce3086d920dd",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "NomicFoundation/hardhat",
+      "tag": "hardhat@3.25.0",
+      "commit": "6895b64cbdcd9b60dd9e1233605a5782e50562d7",
+      "path": "packages/ignition-core/test/reconciliation/futures/reconcileArtifactContractDeployment.ts",
+      "url": "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/test/reconciliation/futures/reconcileArtifactContractDeployment.ts",
+      "lines": 404,
+      "sha256": "d54cfe6f1f192a6aa63f9b2311fc7c147ecbbf32a4b9e23a6e240f4d0627aa83",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "safe-global/safe-transaction-service",
+      "tag": "v6.16.0",
+      "commit": "6177c7aa094f7cb53a02d8db3b1758b3efe03ba6",
+      "path": "safe_transaction_service/history/serializers.py",
+      "url": "https://github.com/safe-global/safe-transaction-service/blob/6177c7aa094f7cb53a02d8db3b1758b3efe03ba6/safe_transaction_service/history/serializers.py",
+      "lines": 1458,
+      "sha256": "b4fe258b6a2ca405c56c6b3c7ee6d4a79af8c53841d8861779752306668fdf2c",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    },
+    {
+      "repository": "safe-global/safe-transaction-service",
+      "tag": "v6.16.0",
+      "commit": "6177c7aa094f7cb53a02d8db3b1758b3efe03ba6",
+      "path": "docker-compose.yml",
+      "url": "https://github.com/safe-global/safe-transaction-service/blob/6177c7aa094f7cb53a02d8db3b1758b3efe03ba6/docker-compose.yml",
+      "lines": 111,
+      "sha256": "5db58362325d46065726d375cff098529692d7a6c324fb199eedd2229252b1e9",
+      "verification": "SOURCE_INSPECTED_NOT_EXECUTED"
+    }
+  ],
+  "testExecution": "NONE;upstreamtestsourceinspectiononly"
+}

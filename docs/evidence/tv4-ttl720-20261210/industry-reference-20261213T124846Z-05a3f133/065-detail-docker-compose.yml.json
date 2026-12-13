@@ -1,0 +1,14 @@
+{
+  "command": [
+    "gh",
+    "api",
+    "repos/safe-global/safe-transaction-service/contents/docker-compose.yml?ref=6177c7aa094f7cb53a02d8db3b1758b3efe03ba6",
+    "-H",
+    "Accept: application/vnd.github.raw+json"
+  ],
+  "startUTC": "2026-12-13T12:51:39.516810+00:00",
+  "endUTC": "2026-12-13T12:51:40.118186+00:00",
+  "exitCode": 0,
+  "stdout": "volumes:\n  nginx-shared:\n\nservices:\n  nginx:\n    image: nginx:alpine\n    hostname: nginx\n    ports:\n      - \"8000:8000\"\n    volumes:\n      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro\n      - nginx-shared:/nginx\n    depends_on:\n      - web\n\n  redis:\n    image: redis:alpine\n    ports:\n      - \"6379:6379\"\n    healthcheck:\n      test: [ \"CMD\", \"redis-cli\", \"ping\"]\n      timeout: 5s\n      retries: 3\n\n\n  rabbitmq:\n    image: rabbitmq:alpine\n    ports:\n      - \"5672:5672\"\n    healthcheck:\n      test: rabbitmq-diagnostics -q ping\n      interval: 30s\n      timeout: 30s\n      retries: 3\n\n  db:\n    image: postgres:18-alpine\n    ports:\n      - \"5432:5432\"\n    environment:\n      POSTGRES_USER: postgres\n      POSTGRES_PASSWORD: postgres\n    healthcheck:\n      test: [\"CMD\", \"pg_isready\"]\n      timeout: 5s\n      retries: 3\n\n  web:\n    build:\n      context: .\n      dockerfile: docker/web/Dockerfile\n    env_file:\n      - .env\n    depends_on:\n      - db\n      - redis\n    working_dir: /app\n    ports:\n      - \"8888:8888\"\n    volumes:\n      - nginx-shared:/nginx\n    command: docker/web/run_web.sh\n\n  indexer-worker: &worker\n    build:\n      context: .\n      dockerfile: docker/web/Dockerfile\n    env_file:\n      - .env\n    environment:\n      RUN_MIGRATIONS: 1\n      WORKER_QUEUES: \"default,indexing,processing\"\n    depends_on:\n      - db\n      - redis\n      - rabbitmq\n    command: docker/web/celery/worker/run.sh\n\n  contracts-tokens-worker:\n    <<: *worker\n    environment:\n      WORKER_QUEUES: \"contracts,tokens\"\n\n  scheduler:\n    <<: *worker\n    command: docker/web/celery/scheduler/run.sh\n\n  anvil:\n    image: ghcr.io/foundry-rs/foundry:v1.9.0\n    ports:\n      - \"8545:8545\"\n    command: >-\n      \"anvil --host 0.0.0.0 --chain-id 1337 --accounts 10 --balance 10000\n      --gas-limit 200000000\n      --mnemonic 'myth like bonus scare over problem client lizard pioneer submit female collect'\"\n    healthcheck:\n      test: [\"CMD\", \"cast\", \"block-number\"]\n      interval: 1s\n      timeout: 5s\n      retries: 10\n      start_period: 5s\n    profiles:\n      - develop\n\n  flower:\n    <<: *worker\n    command: docker/web/celery/flower/run.sh\n    ports:\n      - \"5555:5555\"\n    profiles:\n      - debug\n",
+  "stderr": ""
+}

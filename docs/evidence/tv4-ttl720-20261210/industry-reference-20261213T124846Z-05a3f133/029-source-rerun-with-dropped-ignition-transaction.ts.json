@@ -1,0 +1,14 @@
+{
+  "command": [
+    "gh",
+    "api",
+    "repos/NomicFoundation/hardhat/contents/packages/hardhat-ignition/test/deploy/nonce-checks/rerun-with-dropped-ignition-transaction.ts?ref=6895b64cbdcd9b60dd9e1233605a5782e50562d7",
+    "-H",
+    "Accept: application/vnd.github.raw+json"
+  ],
+  "startUTC": "2026-12-13T12:50:03.973867+00:00",
+  "endUTC": "2026-12-13T12:50:04.630659+00:00",
+  "exitCode": 0,
+  "stdout": "import type { TestChainHelper } from \"../../test-helpers/use-ignition-project.js\";\n\nimport assert from \"node:assert/strict\";\nimport { describe, it } from \"node:test\";\n\nimport { buildModule } from \"@nomicfoundation/ignition-core\";\n\nimport { clearPendingTransactionsFromMemoryPool } from \"../../test-helpers/clear-pending-transactions-from-memory-pool.js\";\nimport { mineBlock } from \"../../test-helpers/mine-block.js\";\nimport { useFileIgnitionProject } from \"../../test-helpers/use-ignition-project.js\";\n\n/**\n * Run an initial deploy, that starts but does not finish an on-chain\n * transaction. The transaction is dropped from the memory pool. On rerun\n * the transaction should be resubmitted.\n */\ndescribe(\"execution - rerun with dropped ignition transactions\", () => {\n  const project = useFileIgnitionProject(\n    \"minimal\",\n    \"rerun-with-dropped-ignition-transactions\",\n  );\n\n  it(\"should deploy successfully on second run\", async function () {\n    const moduleDefinition = buildModule(\"FooModule\", (m) => {\n      const foo = m.contract(\"Foo\", []);\n\n      return {\n        foo,\n      };\n    });\n\n    // Start the deploy\n    await project.runControlledDeploy(\n      moduleDefinition,\n      async (c: TestChainHelper) => {\n        // Wait for the submission of foo to mempool\n        await c.waitForPendingTxs(1);\n\n        // kill the deployment before confirming foo\n        c.exitDeploy();\n      },\n    );\n\n    // remove the submitted foo deploy from mempool\n    await clearPendingTransactionsFromMemoryPool(project.connection);\n\n    // Further blocks with no pending transactions\n    await mineBlock(project.connection);\n    await mineBlock(project.connection);\n\n    // Rerun the deployment\n    const result = await project.runControlledDeploy(\n      moduleDefinition,\n      async (c: TestChainHelper) => {\n        // this block should include deployment of foo via resend\n        await c.mineBlock(1);\n      },\n    );\n\n    assert.equal(await result.foo.read.x(), 1n);\n  });\n});\n",
+  "stderr": ""
+}

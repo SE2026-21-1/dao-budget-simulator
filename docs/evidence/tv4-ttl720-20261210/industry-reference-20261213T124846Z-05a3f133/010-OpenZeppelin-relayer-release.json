@@ -1,0 +1,12 @@
+{
+  "command": [
+    "gh",
+    "api",
+    "repos/OpenZeppelin/relayer/releases/latest"
+  ],
+  "startUTC": "2026-12-13T12:48:51.772890+00:00",
+  "endUTC": "2026-12-13T12:48:52.343837+00:00",
+  "exitCode": 1,
+  "stdout": "{\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/releases/releases#get-the-latest-release\",\"status\":\"404\"}",
+  "stderr": "gh: Not Found (HTTP 404)\n"
+}

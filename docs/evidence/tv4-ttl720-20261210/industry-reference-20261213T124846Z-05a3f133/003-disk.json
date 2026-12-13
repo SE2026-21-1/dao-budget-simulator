@@ -1,0 +1,12 @@
+{
+  "command": [
+    "df",
+    "-Pk",
+    "/home/ptdung/solidity-projects/dao-tv4-d2-continuation-docs/docs/evidence/tv4-ttl720-20261210/industry-reference-20261213T124846Z-05a3f133"
+  ],
+  "startUTC": "2026-12-13T12:48:46.298563+00:00",
+  "endUTC": "2026-12-13T12:48:46.319217+00:00",
+  "exitCode": 0,
+  "stdout": "Filesystem     1024-blocks     Used Available Capacity Mounted on\n/dev/sda6        102626232 92837752   4529216      96% /\n",
+  "stderr": ""
+}

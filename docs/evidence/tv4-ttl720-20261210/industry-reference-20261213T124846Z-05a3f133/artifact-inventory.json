@@ -1,0 +1,403 @@
+{
+  "excludes": [
+    "artifact-inventory.json",
+    "SHA256SUMS"
+  ],
+  "files": [
+    {
+      "path": "001-tools.json",
+      "bytes": 217,
+      "sha256": "c38c69ef3281c1e11004093a9afb4baf24e66a36bee26460f9b4ca6b35d9a9b1"
+    },
+    {
+      "path": "002-node.json",
+      "bytes": 208,
+      "sha256": "d9a714452c111b75e3a44cab4ee7b0c01d1d6abf725805b9f2637629b2faf6c0"
+    },
+    {
+      "path": "003-disk.json",
+      "bytes": 461,
+      "sha256": "8433ddd224e5b71b75e14b82d85493afe0475aa78319870b78501e06790f76aa"
+    },
+    {
+      "path": "004-docs-head.json",
+      "bytes": 328,
+      "sha256": "58a2a6183fd800b4c5ddf4cc395974c49ece34a1ba63d2e3ffc7d2cbe7e959ed"
+    },
+    {
+      "path": "005-NomicFoundation-hardhat-release.json",
+      "bytes": 5923,
+      "sha256": "e943375cf7f228d08ac34deaa16d4662799fbb312bd77bdcd6548c76b928cdfa"
+    },
+    {
+      "path": "006-NomicFoundation-hardhat-ignition-release.json",
+      "bytes": 3646,
+      "sha256": "634f7f7fddb7b02a7ee0d4b82c100132c6460e1e33597f089d1f63663ba88dd4"
+    },
+    {
+      "path": "007-safe-global-safe-smart-account-release.json",
+      "bytes": 3943,
+      "sha256": "05798790970c081cf9b38fbba14078aaf63fe1a8f5ff5dc1f83e780ba49a5a12"
+    },
+    {
+      "path": "008-safe-global-safe-transaction-service-release.json",
+      "bytes": 2862,
+      "sha256": "387866954f6e9b55a2ae57ba567895f076f0dc7385532d6418b57d74b63f42b6"
+    },
+    {
+      "path": "009-OpenZeppelin-openzeppelin-contracts-release.json",
+      "bytes": 14235,
+      "sha256": "b0681e47da3bc418418ec479bdccda86ac0e2a5f22b221e9bcb1225420b26617"
+    },
+    {
+      "path": "010-OpenZeppelin-relayer-release.json",
+      "bytes": 408,
+      "sha256": "9398cd09605982fa331ac0ee30b1bd703c35f07eab409f4c354fcddedbce137a"
+    },
+    {
+      "path": "011-NomicFoundation-hardhat-commit.json",
+      "bytes": 65827,
+      "sha256": "f60f12121e3bb7cab560847e6d253ab830b6c9ab91129b8daf14a5f3e9da8d84"
+    },
+    {
+      "path": "012-NomicFoundation-hardhat-tree.json",
+      "bytes": 1151044,
+      "sha256": "df9eadb77e841ab63486e0d91a9d43c97af03d4be1dbb54d71a6e4ef863c1160"
+    },
+    {
+      "path": "013-NomicFoundation-hardhat-ignition-commit.json",
+      "bytes": 19610,
+      "sha256": "5b2d1887f81602a849e75fe2a01e4e7fb2785b0d4d683d73b628ddc8f1e3c6d8"
+    },
+    {
+      "path": "014-NomicFoundation-hardhat-ignition-tree.json",
+      "bytes": 273167,
+      "sha256": "fcc6e2d309ed2b33407244b3dff09979709449644ba7a0c514474aa1fab4d9c0"
+    },
+    {
+      "path": "015-safe-global-safe-smart-account-commit.json",
+      "bytes": 7699,
+      "sha256": "62e4a5510ad54238c576e779c8cbf2cdf82643f88243e642f6915e5a0795e99a"
+    },
+    {
+      "path": "016-safe-global-safe-smart-account-tree.json",
+      "bytes": 74274,
+      "sha256": "df770cc7d18adbbf460274ac5f8498c68236ee11f1ef87d6947b0ecc6dca40eb"
+    },
+    {
+      "path": "017-safe-global-safe-transaction-service-commit.json",
+      "bytes": 5980,
+      "sha256": "974fcb3b635a8bbc7109cf1ecfcebe81a31fcc5d1a6ea0e5e3428475fee8e833"
+    },
+    {
+      "path": "018-safe-global-safe-transaction-service-tree.json",
+      "bytes": 171419,
+      "sha256": "1cfcf45b6821359d7e90d208f80d2e6122b5046814e3b7ce2ce6f626855cfb35"
+    },
+    {
+      "path": "019-OpenZeppelin-openzeppelin-contracts-commit.json",
+      "bytes": 144446,
+      "sha256": "e851d4a7969c9fe04ae3e4493a1614e1fb7fcfed3ca81229a0baf800d6c2d150"
+    },
+    {
+      "path": "020-OpenZeppelin-openzeppelin-contracts-tree.json",
+      "bytes": 296816,
+      "sha256": "3770df2440f965f6e622b45d7d1950fbed5e6d1adc3afbeb9cba7345361a5dfd"
+    },
+    {
+      "path": "021-relayer-official-metadata.json",
+      "bytes": 380,
+      "sha256": "fdb5877d8c66e2ba2e067faf377564e033a5af3c68e1dd35e6790258af7be12b"
+    },
+    {
+      "path": "022-correct-relayer-release.json",
+      "bytes": 61727,
+      "sha256": "5ee6fe64c6107d47b83274678875fe6a3c0adb01f5a470666a171636c598486f"
+    },
+    {
+      "path": "023-correct-relayer-commit.json",
+      "bytes": 10226,
+      "sha256": "21c8a503d69b1fc623b9ce9b7346b97c2b818c422234e483360859539cff6689"
+    },
+    {
+      "path": "024-correct-relayer-tree.json",
+      "bytes": 426292,
+      "sha256": "39b2108a982ff3d0c7fc5f3a7b6ae7f0ae60f21a33cee2d8765e88936e7a068e"
+    },
+    {
+      "path": "025-source-file-journal.ts.json",
+      "bytes": 2647,
+      "sha256": "370292e6cc6eed379613e840ef43ffbbc4cf1de1e6d674f015d9f897cc04e424"
+    },
+    {
+      "path": "026-source-reconcile-artifacts.ts.json",
+      "bytes": 2115,
+      "sha256": "c7be7bba5805359cb85c95c73eb0c233e4221ab23700b9b95bdb1f5f6f3709c8"
+    },
+    {
+      "path": "027-source-batcher.ts.json",
+      "bytes": 5171,
+      "sha256": "cfcad8a7ab3035d3aa53a8c4d375ade42f1e106295ab40ce47b1f2c0e81585a1"
+    },
+    {
+      "path": "028-source-send-transaction.ts.json",
+      "bytes": 5286,
+      "sha256": "9e9a0a41d66ffea228feb45cb632f75498118918381bc7862702380a4cc71c6d"
+    },
+    {
+      "path": "029-source-rerun-with-dropped-ignition-transaction.ts.json",
+      "bytes": 2505,
+      "sha256": "5ab918a6bc238f1d6ed17f2edd1b02b3870cdfd403fe65852d61c5a637ce0b2c"
+    },
+    {
+      "path": "030-source-error-on-rerun-with-replaced-pending-user-transaction.ts.json",
+      "bytes": 3580,
+      "sha256": "9664056aab553919006762b73113f14697b13b7923523c1f01f6ba586e938dd8"
+    },
+    {
+      "path": "031-source-Safe.sol.json",
+      "bytes": 25838,
+      "sha256": "bf9e68be0ded1328104af1e9e44df7e674a43875cc6e96589fed89c30118cb9e"
+    },
+    {
+      "path": "032-source-OwnerManager.sol.json",
+      "bytes": 6806,
+      "sha256": "0d4f32caae6cdab178b255c7d42462617a14c24b49aa360ed15f64ae286acf0f"
+    },
+    {
+      "path": "033-source-Safe.Execution.spec.ts.json",
+      "bytes": 17397,
+      "sha256": "894bcc9d75345df313c93baf2714fe1cd93e1dd0adff9b67a602e049bb2e7614"
+    },
+    {
+      "path": "034-source-Safe.Signatures.spec.ts.json",
+      "bytes": 56516,
+      "sha256": "67f305780f778b5e4e1c852cf1ee71ed186442eb50fc0332ca50f57ea4f4b67a"
+    },
+    {
+      "path": "035-source-reorg_service.py.json",
+      "bytes": 8132,
+      "sha256": "3a850e44077cb83acebea32cc5c9fc15708686fba61e98ce0cd09c34ff2a366a"
+    },
+    {
+      "path": "036-source-transaction_service.py.json",
+      "bytes": 31889,
+      "sha256": "ec8014dbae982c51ab876ab2b270e8167d467d62cac40c393fc57925102b8897"
+    },
+    {
+      "path": "037-source-test_reorg_service.py.json",
+      "bytes": 7350,
+      "sha256": "140b57ee4f4e3dd141298e5678e595e2a3e27a5c4f89a2ab3d716524465bb9d8"
+    },
+    {
+      "path": "038-source-TimelockController.sol.json",
+      "bytes": 17146,
+      "sha256": "c37b95a71fb93404cfca520db9a19c0b210828ce54f780fdef6355602435ba82"
+    },
+    {
+      "path": "039-source-Governor.sol.json",
+      "bytes": 33431,
+      "sha256": "1182e3d40401543b065278ca486fc25204e05f6015dba01215935ddc2e0f7a7d"
+    },
+    {
+      "path": "040-source-AccessControl.sol.json",
+      "bytes": 7634,
+      "sha256": "67a7c33d11e1099d4ffb0adc29fd2f7210a1848bc578cbdec0105bb7ffbb2dc3"
+    },
+    {
+      "path": "041-source-TimelockController.test.js.json",
+      "bytes": 48143,
+      "sha256": "c69fe7d6ca5fd475ee87053282c64659f3058973c1747e081fd564a87e06431f"
+    },
+    {
+      "path": "042-relayer-status.json",
+      "bytes": 215025,
+      "sha256": "1483188ec44ccd8619721a1df7bd1af119b259fd7e1a9b977b44d0eb795c1afc"
+    },
+    {
+      "path": "043-relayer-replacement.json",
+      "bytes": 41778,
+      "sha256": "35aa720aa6d8fe2efd9b72cc10f9c024f35a3e58c64f3f03209b5ecb5e3ec954"
+    },
+    {
+      "path": "044-relayer-transaction_redis.json",
+      "bytes": 210372,
+      "sha256": "d2682e2e47190b40d49eec515d6d5c4b40d33761e7f1910d9b45fcd914d350bc"
+    },
+    {
+      "path": "045-relayer-nonce.json",
+      "bytes": 72707,
+      "sha256": "454b8f0f062fbed251e6f23eb6a1893131bf0e76c992ba8e81f4c99fe3ab8cee"
+    },
+    {
+      "path": "046-current-permitted-path-inventory.json",
+      "bytes": 135690,
+      "sha256": "107a991fc8811a2f765835b949da02c9055e18a9eb4fa521bedc7df1a2ba749f"
+    },
+    {
+      "path": "047-ignition-docs.json",
+      "bytes": 178925,
+      "sha256": "a68a9dec55d52ebb8d12787686f5486d561af5d6073b8e9c31d30aa9735d65b8"
+    },
+    {
+      "path": "048-oz-governance-docs.json",
+      "bytes": 1946469,
+      "sha256": "3edf548989e7b7deae426435ea8f3450ec3d838e7e4e6fab1205112d7fa58afa"
+    },
+    {
+      "path": "049-oz-relayer-stable-docs.json",
+      "bytes": 273641,
+      "sha256": "847a3555d6d523ec81a587f3d44f12dd530390eb8906efd317277481cbc0f957"
+    },
+    {
+      "path": "050-current-package.json.json",
+      "bytes": 3146,
+      "sha256": "63c010b389dddc82fed2ca8e4f9c17e43f5d237092c58c2f692196b1695f52c6"
+    },
+    {
+      "path": "051-current-.gitmodules.json",
+      "bytes": 501,
+      "sha256": "5a283098cf4c615acdb16d75c6c45587c90cfbaf8e5533b99f85021391b2220e"
+    },
+    {
+      "path": "052-current-BudgetGovernor.sol.json",
+      "bytes": 6913,
+      "sha256": "840118083d93e450d6441ff3459513f214cbf471529857586757f1684e3a1be4"
+    },
+    {
+      "path": "053-current-Treasury.sol.json",
+      "bytes": 2446,
+      "sha256": "29272676fda30011384845165a18ee00c09fad20ae4fba08094f4f61c36ea4de"
+    },
+    {
+      "path": "054-current-manifest.ts.json",
+      "bytes": 15617,
+      "sha256": "f8acc12f2836023abc76826a5dd60351083f77addf0e7ebe39a163d733a80fc5"
+    },
+    {
+      "path": "055-current-bundle.ts.json",
+      "bytes": 23403,
+      "sha256": "6fc79c14088a990d1137091c5df84493c3185294d2e82c030735ed1bdfe21d14"
+    },
+    {
+      "path": "056-current-sepolia-deployment.md.json",
+      "bytes": 16618,
+      "sha256": "d22a49c2216081ccd784c39cc8f9a1160cd3e4bb056ca48a95f680ea1ea604ab"
+    },
+    {
+      "path": "057-package-hardhat-ignition.json",
+      "bytes": 4303,
+      "sha256": "2604e422bb76da4fc1616b6defc4eef84d77e64191a382a7b0f348bde7e68765"
+    },
+    {
+      "path": "058-package-ignition-core.json",
+      "bytes": 4241,
+      "sha256": "c35a29f79018ab06b1d65039d1a42739b196a67dcce15663f7b43b7ac96b1db3"
+    },
+    {
+      "path": "059-approved-current-oz-pin.json",
+      "bytes": 361,
+      "sha256": "ff3c95cb1271bd01d5449f39c867ef588fca4fe0e5443bfffa01ee200830de33"
+    },
+    {
+      "path": "060-approved-e17-oz-pin.json",
+      "bytes": 361,
+      "sha256": "b13067fa01200280cc34b7daf0c3160182cec53a42085cd11a44e320927409e4"
+    },
+    {
+      "path": "061-detail-file-deployment-loader.ts.json",
+      "bytes": 5376,
+      "sha256": "6b7059cb2b70aee1fc9a5fc7896285a085bee50104ae2b93d40626e3f4536bc0"
+    },
+    {
+      "path": "062-detail-transaction-tracking-timer.ts.json",
+      "bytes": 1363,
+      "sha256": "94588f78c9fc536368b56a3984de03314c3f92062c2c3a4ae854424a5fd1bc00"
+    },
+    {
+      "path": "063-detail-reconcileArtifactContractDeployment.ts.json",
+      "bytes": 12894,
+      "sha256": "9f552fa0a10c277be0b9fd518f50d7dc8079bf166d6dbd84ce63cf62a9f19c82"
+    },
+    {
+      "path": "064-detail-serializers.py.json",
+      "bytes": 58069,
+      "sha256": "3dba9109a9507e7859f0204571ba7aa1e226d95f7a59de34b7b313bd0ea87f45"
+    },
+    {
+      "path": "065-detail-docker-compose.yml.json",
+      "bytes": 2717,
+      "sha256": "eef754ab770797b6242642afaf5d37471872ea33e0a72043e71a6c46e3391da0"
+    },
+    {
+      "path": "066-ignition-docs-markdown.json",
+      "bytes": 5911,
+      "sha256": "91aedc8177c480991d2be8c9bc0967294eb8eae55e2643ad5478770d6ccf3228"
+    },
+    {
+      "path": "acceptance-criteria.json",
+      "bytes": 397,
+      "sha256": "986d75754cebc5588e97843f2cb9d423477f4750322f15b69325646a00125111"
+    },
+    {
+      "path": "acceptance-matrix.json",
+      "bytes": 1206,
+      "sha256": "4cb8e7883f82b7ab0f72e90f56a67f1eb4ed9e46f1c7ced7b6a5f0598961862a"
+    },
+    {
+      "path": "assessment.vi.md",
+      "bytes": 21350,
+      "sha256": "77d0258a5f88eef24b475d01cb988f452538fd3e0a38342e7d223db6f95e7f8f"
+    },
+    {
+      "path": "comparison-matrix.json",
+      "bytes": 889,
+      "sha256": "1b9bd1d076152c24cbe820d67c0f804c536a4ceed952da95a6e2cbecdff96ea7"
+    },
+    {
+      "path": "docs-preservation.json",
+      "bytes": 136,
+      "sha256": "cd0284b4c5bd021e18aa0c76aa31f117df4e084c54100fb8db9423f70350c503"
+    },
+    {
+      "path": "environment.json",
+      "bytes": 557,
+      "sha256": "58da9bce6fd85d0d69858229ae8c0c44554f37f7ee9bdbc444a63f52a5bbfe6b"
+    },
+    {
+      "path": "external-revision-manifest.json",
+      "bytes": 2102,
+      "sha256": "a8cbcf44e634e7d6b056ce3d26f5c6182840d97bb3082f7bf702e2ae8ea7bd6e"
+    },
+    {
+      "path": "findings.json",
+      "bytes": 6002,
+      "sha256": "50b4068aa114d04c3d019ffea60b0e9e1f4cc70dea7043f065f604d71a47397b"
+    },
+    {
+      "path": "manifest.json",
+      "bytes": 422,
+      "sha256": "e07b9756f090106f17216bc01d39a78941f9ab601cc0e2d8837ace51d914362d"
+    },
+    {
+      "path": "original-preservation.json",
+      "bytes": 52,
+      "sha256": "6d620d1c454a90e41ee536109b1fee6ba5177ac2ee9d3aeb3a9f1e108bf3f044"
+    },
+    {
+      "path": "result.json",
+      "bytes": 1322,
+      "sha256": "c86708b7ed7962a46976bee5a4741ad8c3d9c6f40394b5febc4fa7041735debb"
+    },
+    {
+      "path": "source-references.json",
+      "bytes": 14360,
+      "sha256": "5e85596fc52f2b59bb6767cac4461b4c9b433276b68cbc47511a6335f15e5be2"
+    },
+    {
+      "path": "verification.json",
+      "bytes": 537,
+      "sha256": "24ef518556d6301b1dc2918099653270839036a8bb3291554b719500b20a35ff"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "command": [
+    "git",
+    "show",
+    "c597d1e89a7e965a2145a4616d80ea722df82d3c:contracts/Treasury.sol"
+  ],
+  "startUTC": "2026-12-13T12:51:05.579543+00:00",
+  "endUTC": "2026-12-13T12:51:05.585814+00:00",
+  "exitCode": 0,
+  "stdout": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\nimport {AccessControl} from \"@openzeppelin/contracts/access/AccessControl.sol\";\nimport {IERC20} from \"@openzeppelin/contracts/token/ERC20/IERC20.sol\";\nimport {SafeERC20} from \"@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol\";\nimport {ITreasury} from \"./interfaces/ITreasury.sol\";\n\n/// @notice Holds a single configured BUD token and pays each request at most once.\ncontract Treasury is ITreasury, AccessControl {\n    using SafeERC20 for IERC20;\n\n    bytes32 public constant SPENDER_ROLE = keccak256(\"SPENDER_ROLE\");\n    IERC20 public immutable budgetToken;\n    mapping(bytes32 requestId => bool paid) public paidRequests;\n\n    error InvalidBudgetToken(address token);\n    error InvalidAdmin(address admin);\n    error InvalidRecipient(address recipient);\n    error InvalidAmount(uint256 amount);\n    error RequestAlreadyPaid(bytes32 requestId);\n    error InsufficientBudget(uint256 available, uint256 required);\n\n    /// @param token Deployed BUD contract; immutable for this Treasury.\n    /// @param initialAdmin Bootstrap administrator, without automatic spending authority.\n    constructor(address token, address initialAdmin) {\n        if (token.code.length == 0) revert InvalidBudgetToken(token);\n        if (initialAdmin == address(0)) revert InvalidAdmin(initialAdmin);\n        budgetToken = IERC20(token);\n        _grantRole(DEFAULT_ADMIN_ROLE, initialAdmin);\n    }\n\n    /// @inheritdoc ITreasury\n    function disburse(bytes32 requestId, address recipient, uint256 amount) external override onlyRole(SPENDER_ROLE) {\n        if (recipient == address(0) || recipient == address(this)) revert InvalidRecipient(recipient);\n        if (amount == 0) revert InvalidAmount(amount);\n        if (paidRequests[requestId]) revert RequestAlreadyPaid(requestId);\n        uint256 available = budgetToken.balanceOf(address(this));\n        if (available < amount) revert InsufficientBudget(available, amount);\n\n        paidRequests[requestId] = true;\n        budgetToken.safeTransfer(recipient, amount);\n        emit BudgetDisbursed(requestId, recipient, amount);\n    }\n}\n",
+  "stderr": ""
+}

@@ -1,0 +1,12 @@
+{
+  "command": [
+    "git",
+    "show",
+    "c597d1e89a7e965a2145a4616d80ea722df82d3c:.gitmodules"
+  ],
+  "startUTC": "2026-12-13T12:51:05.565153+00:00",
+  "endUTC": "2026-12-13T12:51:05.569509+00:00",
+  "exitCode": 0,
+  "stdout": "[submodule \"lib/forge-std\"]\n\tpath = lib/forge-std\n\turl = https://github.com/foundry-rs/forge-std\n[submodule \"lib/openzeppelin-contracts\"]\n\tpath = lib/openzeppelin-contracts\n\turl = https://github.com/OpenZeppelin/openzeppelin-contracts\n",
+  "stderr": ""
+}

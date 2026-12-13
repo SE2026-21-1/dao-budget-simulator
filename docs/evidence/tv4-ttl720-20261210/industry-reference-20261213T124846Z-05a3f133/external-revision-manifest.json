@@ -1,0 +1,45 @@
+{
+  "repositories": {
+    "NomicFoundation/hardhat": {
+      "tag": "hardhat@3.25.0",
+      "sha": "6895b64cbdcd9b60dd9e1233605a5782e50562d7",
+      "url": "https://github.com/NomicFoundation/hardhat/releases/tag/hardhat%403.25.0"
+    },
+    "NomicFoundation/hardhat-ignition": {
+      "tag": "v0.15.9",
+      "sha": "c041b33f1ecf84fbde8f59d1821ebb7f46565a97",
+      "url": "https://github.com/NomicFoundation/hardhat-ignition/releases/tag/v0.15.9"
+    },
+    "safe-global/safe-smart-account": {
+      "tag": "v1.5.0",
+      "sha": "dc437e8fba8b4805d76bcbd1c668c9fd3d1e83be",
+      "url": "https://github.com/safe-fndn/safe-smart-account/releases/tag/v1.5.0"
+    },
+    "safe-global/safe-transaction-service": {
+      "tag": "v6.16.0",
+      "sha": "6177c7aa094f7cb53a02d8db3b1758b3efe03ba6",
+      "url": "https://github.com/safe-global/safe-transaction-service/releases/tag/v6.16.0"
+    },
+    "OpenZeppelin/openzeppelin-contracts": {
+      "tag": "v5.7.0",
+      "sha": "cab19933c33c2ad1d4c7a84864a3601dddfd16f3",
+      "url": "https://github.com/OpenZeppelin/openzeppelin-contracts/releases/tag/v5.7.0"
+    },
+    "OpenZeppelin/openzeppelin-relayer": {
+      "tag": "v1.10.0",
+      "sha": "e9b13408733f56f32440559d00febd3f9abd24ac",
+      "url": "https://github.com/OpenZeppelin/openzeppelin-relayer/releases/tag/v1.10.0"
+    }
+  },
+  "primaryIgnition": "Hardhatmonorepohardhat@3.25.0;plugin3.1.11/core3.1.13",
+  "legacyIgnition": "Separatev0.15.9repositoryisnotprimarycandidate",
+  "relayerURLCorrection": "OpenZeppelin/relayer404retained;officialdocslinkOpenZeppelin/openzeppelin-relayer,v1.10.0used",
+  "officialDocs": [
+    "https://hardhat.org/docs/guides/deployment/using-ignition",
+    "https://docs.openzeppelin.com/contracts/5.x/api/governance",
+    "https://docs.openzeppelin.com/relayer/1.10.x/evm"
+  ],
+  "docsLimits": "Livewebdocsarenotpinnedsource;immutablecodeisprimary.Versionlessrelayerdocsdeclareunreleasedmain;stable1.10.xcapturedinstead",
+  "currentSource": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+  "approvedDeploymentSource": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf"
+}

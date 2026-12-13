@@ -1,0 +1,14 @@
+{
+  "command": [
+    "gh",
+    "api",
+    "repos/NomicFoundation/hardhat/contents/packages/ignition-core/src/internal/execution/transaction-tracking-timer.ts?ref=6895b64cbdcd9b60dd9e1233605a5782e50562d7",
+    "-H",
+    "Accept: application/vnd.github.raw+json"
+  ],
+  "startUTC": "2026-12-13T12:51:37.361400+00:00",
+  "endUTC": "2026-12-13T12:51:38.034175+00:00",
+  "exitCode": 0,
+  "stdout": "/**\n * This class is used to track the time that we have been waiting for\n * a transaction to confirm since it was either sent, or since Ignition started\n * and it was already sent.\n *\n * Note: This class doesn't have a method to clear the timer for a transaction\n * but it shouldn't be problematic.\n */\nexport class TransactionTrackingTimer {\n  private readonly _defaultStart: number = Date.now();\n\n  private readonly _transactionTrackingTimes: {\n    [txHash: string]: number;\n  } = {};\n\n  /**\n   * Adds a new transaction to track.\n   */\n  public addTransaction(txHash: string): void {\n    this._transactionTrackingTimes[txHash] = Date.now();\n  }\n\n  /**\n   * Returns the time that we have been waiting for a transaction to confirm\n   */\n  public getTransactionTrackingTime(txHash: string): number {\n    const start = this._transactionTrackingTimes[txHash] ?? this._defaultStart;\n\n    return Date.now() - start;\n  }\n}\n",
+  "stderr": ""
+}

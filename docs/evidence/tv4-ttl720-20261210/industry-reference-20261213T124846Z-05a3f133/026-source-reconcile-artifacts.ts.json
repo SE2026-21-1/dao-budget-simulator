@@ -1,0 +1,14 @@
+{
+  "command": [
+    "gh",
+    "api",
+    "repos/NomicFoundation/hardhat/contents/packages/ignition-core/src/internal/reconciliation/helpers/reconcile-artifacts.ts?ref=6895b64cbdcd9b60dd9e1233605a5782e50562d7",
+    "-H",
+    "Accept: application/vnd.github.raw+json"
+  ],
+  "startUTC": "2026-12-13T12:50:01.718071+00:00",
+  "endUTC": "2026-12-13T12:50:02.411328+00:00",
+  "exitCode": 0,
+  "stdout": "import type {\n  ContractAtFuture,\n  ContractDeploymentFuture,\n  LibraryDeploymentFuture,\n  NamedArtifactContractAtFuture,\n  NamedArtifactContractDeploymentFuture,\n  NamedArtifactLibraryDeploymentFuture,\n} from \"../../../types/module.js\";\nimport type {\n  ReconciliationContext,\n  ReconciliationFutureResultFailure,\n} from \"../types.js\";\n\nimport {\n  ExecutionStatus,\n  type ContractAtExecutionState,\n  type DeploymentExecutionState,\n} from \"../../execution/types/execution-state.js\";\nimport { fail, getBytecodeWithoutMetadata } from \"../utils.js\";\n\nexport async function reconcileArtifacts(\n  future:\n    | NamedArtifactContractDeploymentFuture<string>\n    | ContractDeploymentFuture\n    | NamedArtifactLibraryDeploymentFuture<string>\n    | LibraryDeploymentFuture\n    | NamedArtifactContractAtFuture<string>\n    | ContractAtFuture,\n  exState: DeploymentExecutionState | ContractAtExecutionState,\n  context: ReconciliationContext,\n): Promise<ReconciliationFutureResultFailure | undefined> {\n  if (exState.status === ExecutionStatus.SUCCESS) {\n    return;\n  }\n\n  const moduleArtifact =\n    \"artifact\" in future\n      ? future.artifact\n      : await context.artifactResolver.loadArtifact(future.contractName);\n\n  const storedArtifact = await context.deploymentLoader.loadArtifact(\n    exState.artifactId,\n  );\n\n  const moduleArtifactBytecode = getBytecodeWithoutMetadata(\n    moduleArtifact.bytecode,\n  );\n  const storedArtifactBytecode = getBytecodeWithoutMetadata(\n    storedArtifact.bytecode,\n  );\n\n  if (moduleArtifactBytecode !== storedArtifactBytecode) {\n    return fail(future, \"Artifact bytecodes have been changed\");\n  }\n}\n",
+  "stderr": ""
+}

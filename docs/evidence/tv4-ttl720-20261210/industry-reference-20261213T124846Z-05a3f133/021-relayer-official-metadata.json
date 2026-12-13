@@ -1,0 +1,12 @@
+{
+  "command": [
+    "gh",
+    "api",
+    "repos/OpenZeppelin/relayer"
+  ],
+  "startUTC": "2026-12-13T12:49:21.163877+00:00",
+  "endUTC": "2026-12-13T12:49:21.937175+00:00",
+  "exitCode": 1,
+  "stdout": "{\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/repos/repos#get-a-repository\",\"status\":\"404\"}",
+  "stderr": "gh: Not Found (HTTP 404)\n"
+}

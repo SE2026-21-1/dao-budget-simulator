@@ -1,0 +1,29 @@
+{
+  "originalHead": "1f504d613c30d3f20fe96364a74251538328354e",
+  "oldActualBase": "919e3acef03e5f2a3db6ea01b9aed58d922f3a09",
+  "newDevBase": "1295e8c2e24a9fed638a52064448f5fd5b61be51",
+  "oldAndNewCombinedTree": "189f71b870507ff32fa6e591477082315d6c91be",
+  "tripleDotRawDeltaIdentical": true,
+  "approvedRangeRaw": ":000000 100644 0000000 6b166f2 A\t.github/workflows/sc10-bootstrap-continuation.yml\n:000000 100644 0000000 4845062 A\tdocs/evidence/f85-pr86-prerequisite-20261206/README.md\n:000000 100644 0000000 4462b50 A\tdocs/evidence/f85-pr86-prerequisite-20261206/SHA256SUMS\n:000000 100644 0000000 5119790 A\tdocs/evidence/f85-pr86-prerequisite-20261206/affected-unit.tap\n:000000 100644 0000000 c8c59cf A\tdocs/evidence/f85-pr86-prerequisite-20261206/focused-fork.tap\n:000000 100644 0000000 c033735 A\tdocs/evidence/f85-pr86-prerequisite-20261206/owned-fork/F85-expired-funding-dispatch-proof.json\n:000000 100644 0000000 57f0677 A\tdocs/evidence/f85-pr86-prerequisite-20261206/owned-fork/F85-fresh-continuation-prefix5.json\n:000000 100644 0000000 7fbc322 A\tdocs/evidence/f85-pr86-prerequisite-20261206/owned-fork/report.json\n:000000 100644 0000000 774dac2 A\tdocs/evidence/f85-pr86-prerequisite-20261206/verification.json\n:000000 100644 0000000 9cabfc7 A\tdocs/evidence/sc10-bootstrap-continuation-20261205/README.md\n:000000 100644 0000000 6a86834 A\tdocs/evidence/sc10-bootstrap-continuation-20261205/SHA256SUMS\n:000000 100644 0000000 b36931a A\tdocs/evidence/sc10-bootstrap-continuation-20261205/cli-help.txt\n:000000 100644 0000000 8ffe1e3 A\tdocs/evidence/sc10-bootstrap-continuation-20261205/completion/continuation-expired-prefix2.json\n:000000 100644 0000000 6c854fe A\tdocs/evidence/sc10-bootstrap-continuation-20261205/completion/continuation-prefix-10.json\n:000000 100644 0000000 d28bfa8 A\tdocs/evidence/sc10-bootstrap-continuation-20261205/completion/continuation-prefix-15.json\n:000000 100644 0000000 07facb8 A\tdocs/evidence/sc10-bootstrap-continuation-20261205/completion/continuation-prefix-17.json\n:000000 100644 0000000 ab89af4 A\tdocs/evidence/sc10-bootstrap-continuation-20261205/completion/continuation-prefix-5.json\n:000000 100644 0000000 4fe4b25 A\tdocs/evidence/sc10-bootstrap-continuation-20261205/completion/continuation-reorg-hold.json\n:000000 100644 0000000 7893d5f A\tdocs/evidence/sc10-bootstrap-continuation-20261205/completion/report.json\n:000000 100644 0000000 2adf317 A\tdocs/evidence/sc10-bootstrap-continuation-20261205/diagnostics/combined-timeout.tap\n:000000 100644 0000000 f6a723c A\tdocs/evidence/sc10-bootstrap-continuation-20261205/diagnostics/duplicate-final-reconciliation.tap\n:000000 100644 0000000 4e6e0d6 A\tdocs/evidence/sc10-bootstrap-continuation-20261205/diagnostics/split-before-signature-reuse.tap\n:000000 100644 0000000 20122b3 A\tdocs/evidence/sc10-bootstrap-continuation-20261205/faults/continuation-after-signed-persist.json\n:000000 100644 0000000 92827bb A\tdocs/evidence/sc10-bootstrap-continuation-20261205/faults/continuation-ambiguous-submission.json\n:000000 100644 0000000 3abd5fc A\tdocs/evidence/sc10-bootstrap-continuation-20261205/faults/continuation-before-journal.json\n:000000 100644 0000000 3abd5fc A\tdocs/evidence/sc10-bootstrap-continuation-20261205/faults/continuation-hard-crash-after-claim.json\n:000000 100644 0000000 65aa8ed A\tdocs/evidence/sc10-bootstrap-continuation-20261205/faults/continuation-lost-response.json\n:000000 100644 0000000 26b0315 A\tdocs/evidence/sc10-bootstrap-continuation-20261205/faults/continuation-signature-then-throw.json\n:000000 100644 0000000 268fc5b A\tdocs/evidence/sc10-bootstrap-continuation-20261205/faults/report.json\n:000000 100644 0000000 2d3d98f A\tdocs/evidence/sc10-bootstrap-continuation-20261205/fixtures.tap\n:000000 100644 0000000 f6b8715 A\tdocs/evidence/sc10-bootstrap-continuation-20261205/operational-fork.tap\n:000000 100644 0000000 10ae98f A\tdocs/evidence/sc10-bootstrap-continuation-20261205/verification.json\n:000000 100644 0000000 477bb7e A\tdocs/sc10-bootstrap-continuation.md\n:000000 100755 0000000 0ff2e23 A\tscripts/sc10_bootstrap_continuation_cli.mjs\n:100755 100755 c5b4562 83b0ef6 M\tscripts/sc10_case_cli.mjs\n:100644 100644 6a197cc f8097ea M\tscripts/sc10_case_execution.mjs\n:100644 100644 d602c5b a178e1d M\tscripts/sc10_case_journal.mjs\n:000000 100644 0000000 88d80b6 A\ttests/sc10-bootstrap-continuation-fork.test.mjs\n:000000 100644 0000000 b30da19 A\ttests/sc10-bootstrap-continuation-ledger.test.mjs\n:000000 100644 0000000 28b7af9 A\ttests/sc10-bootstrap-continuation.test.mjs\n",
+  "upstreamActualPushCI": [
+    {
+      "id": 49083300644,
+      "conclusion": "success",
+      "head": "1295e8c2e24a9fed638a52064448f5fd5b61be51",
+      "event": "push"
+    },
+    {
+      "id": 49083300741,
+      "conclusion": "success",
+      "head": "1295e8c2e24a9fed638a52064448f5fd5b61be51",
+      "event": "push"
+    }
+  ],
+  "historicalReviewsRemainScoped": [
+    6294523675,
+    6206879480
+  ],
+  "newCombinedAcceptanceRequired": true,
+  "workflowAudit": "Additionalbootstrapcontinuationworkflowisolatedfixtures/ownedloopback/pinnede17only; noV7oroperationalroute; normalCIunchanged",
+  "authorization": "Delegated D1 permits one justified repository-only candidate/base update, not blanket retarget or approval transfer"
+}

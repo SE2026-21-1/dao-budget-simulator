@@ -1,0 +1,125 @@
+{
+  "runId": "d1-downstream-20261213T074204Z-417e01f1",
+  "startedAt": "2026-12-13T07:42:04.699632+00:00",
+  "completedAt": "2026-12-13T08:06:00.626379+00:00",
+  "PR85": {
+    "reviewedHead": "919e3acef03e5f2a3db6ea01b9aed58d922f3a09",
+    "Ready": true,
+    "Merged": true,
+    "mergeSHA": "1295e8c2e24a9fed638a52064448f5fd5b61be51",
+    "parents": [
+      "780ff84a30db1a85a5c699931341ce99d12122f9",
+      "919e3acef03e5f2a3db6ea01b9aed58d922f3a09"
+    ],
+    "tree": "6417915b8f5f2079bf590b15d4570ee8f88b0b2d",
+    "newExactIndependentReviews": [
+      6317670685,
+      6318282827
+    ],
+    "actualDevPushCI": [
+      {
+        "id": 49083300644,
+        "event": "push",
+        "head": "1295e8c2e24a9fed638a52064448f5fd5b61be51",
+        "attempt": 1,
+        "conclusion": "success"
+      },
+      {
+        "id": 49083300741,
+        "event": "push",
+        "head": "1295e8c2e24a9fed638a52064448f5fd5b61be51",
+        "attempt": 1,
+        "conclusion": "success"
+      }
+    ],
+    "classification": "DONE_AND_MERGED_ACTUAL_DEV_PUSH_CI_PASS",
+    "authorityComment": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/85#issuecomment-7668389959",
+    "BE07Qualification": "Historical candidate attempt1FAILED/attempt2SUCCESS retained by prior immutable7033211 and new reviewer qualifications; new actualDev-pushattempt1SUCCESSisnotproofpermanentfix"
+  },
+  "PR86": {
+    "head": "a4a5caba94804b28bd3280b5704eb1e313f70263",
+    "base": "Dev",
+    "baseSHA": "1295e8c2e24a9fed638a52064448f5fd5b61be51",
+    "parents": [
+      "1f504d613c30d3f20fe96364a74251538328354e",
+      "1295e8c2e24a9fed638a52064448f5fd5b61be51"
+    ],
+    "tree": "189f71b870507ff32fa6e591477082315d6c91be",
+    "Ready": false,
+    "Merged": false,
+    "currentBase": "One justified retarget+expected-head merge-update; no conflict or manual source resolution; same range and merge-tree versus old actual parent/currentDev",
+    "candidateCI": [
+      {
+        "id": 49084152609,
+        "event": "pull_request",
+        "head": "a4a5caba94804b28bd3280b5704eb1e313f70263",
+        "attempt": 1,
+        "conclusion": "success"
+      },
+      {
+        "id": 49084152636,
+        "event": "pull_request",
+        "head": "a4a5caba94804b28bd3280b5704eb1e313f70263",
+        "attempt": 1,
+        "conclusion": "success"
+      },
+      {
+        "id": 49084152998,
+        "event": "push",
+        "head": "a4a5caba94804b28bd3280b5704eb1e313f70263",
+        "attempt": 1,
+        "conclusion": "success"
+      },
+      {
+        "id": 49084152663,
+        "event": "pull_request",
+        "head": "a4a5caba94804b28bd3280b5704eb1e313f70263",
+        "attempt": 1,
+        "conclusion": "success"
+      },
+      {
+        "id": 49084152727,
+        "event": "pull_request",
+        "head": "a4a5caba94804b28bd3280b5704eb1e313f70263",
+        "attempt": 1,
+        "conclusion": "success"
+      }
+    ],
+    "actualCheckoutVerdict": "PASS_exact_push_and_synthetic_parent_tree_correspondence",
+    "genuineNewIndependentReviews": 0,
+    "historicalApprovalScope": "1f504d6/baseba411af remainshistorical; not auto-transferred evenifAPIcommit_idshifts",
+    "focusedRequest": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/86#issuecomment-7668536883",
+    "classification": "CURRENT_BASE_CI_PASS_BLOCKED_BY_INDEPENDENT_ACCEPTANCE"
+  },
+  "PR87": {
+    "head": "b052797190524e1ca864fe3e18cce695a5438766",
+    "base": "feat/sc10-bootstrap-continuation-20261205",
+    "Ready": false,
+    "Merged": false,
+    "sourceOrBaseChangedThisRun": false,
+    "classification": "BLOCKED_BY_PR86_UPSTREAM_NOT_MERGED",
+    "historicalReviewsNotTransferred": true
+  },
+  "LimitedC": {
+    "TV4": "SELECTED scoped requirements feasibility, unchanged",
+    "TV2": "ACCEPT7667376657_scope_only",
+    "TV3": "AGREE7664449013_productimpact_only",
+    "TV1NewFocusedDispositionInIssue20And44": [],
+    "groupAdoptionCustodyRiskAcceptance": "NOT_ESTABLISHED",
+    "canonicalHandoffUpdated": true,
+    "noRepeatedAcknowledgementRequested": true
+  },
+  "rawFailureHandling": "No newCI failure; initial quoted-checkout parser assertion failed and correction retained separately; no raw log modified, no code/workflow/test/timeout change or CI rerun",
+  "Dev": "1295e8c2e24a9fed638a52064448f5fd5b61be51",
+  "main": "ad8c6cf17cced35c8ced5d6fcc5178b3f65892e4",
+  "actualNewPRsMergedThisRun": [
+    85
+  ],
+  "D1TotalMergedIncludingPriorPR80": [
+    80,
+    85
+  ],
+  "operations": "NONE_no_frozen_worktree_access_wallet_signing_installation_runtime_infra_DB_DNS_timer_cleanup",
+  "preservedHolds": "D2/V7STOPPED,F97OPEN,TIMING_NO_GO,RUNKNOWN,marginsUNQUALIFIED,continuityHOLD,prefixnull,TTL720inactive,LIVE_EXECUTION_NOT_VERIFIED,PR52Draft,releaseHOLD",
+  "publication": "Normalpush+remoteGitblob/inventoryverificationfollowscommit; public final handoff binds immutable commit"
+}

@@ -1,0 +1,9 @@
+{
+  "stage": "Public log interpretation only",
+  "initialFailure": "pr86-checkout-parser-initial-failure.json",
+  "initialExitCode": 1,
+  "correctedCriterion": "Read single40hex value from next line of actual git log output; quotation marks not required. Still require exact expected parents, source and tree.",
+  "result": "PASS_5_CI_CHECKOUTS",
+  "noSourceWorkflowAssertionTimeoutChange": true,
+  "noCIOrTestRerun": true
+}

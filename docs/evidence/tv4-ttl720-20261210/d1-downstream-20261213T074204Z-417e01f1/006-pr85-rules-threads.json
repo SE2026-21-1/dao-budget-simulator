@@ -1,0 +1,10 @@
+{
+  "startedAt": "2026-12-13T07:42:38.456187+00:00",
+  "completedAt": "2026-12-13T07:42:39.370794+00:00",
+  "elapsedSeconds": 0.9146400979952887,
+  "endpoint": "graphql",
+  "method": "POST",
+  "exitCode": 0,
+  "stdout": "{\"data\":{\"repository\":{\"pullRequest\":{\"id\":\"PR_kwDOU8BATM8AAAABUZcM3Q\",\"reviewDecision\":\"APPROVED\",\"headRefOid\":\"919e3acef03e5f2a3db6ea01b9aed58d922f3a09\",\"baseRefOid\":\"780ff84a30db1a85a5c699931341ce99d12122f9\",\"mergeStateStatus\":\"CLEAN\",\"reviewThreads\":{\"nodes\":[{\"id\":\"PRRT_kwDOU8BATM7AIq1C\",\"isResolved\":true},{\"id\":\"PRRT_kwDOU8BATM7AIq1G\",\"isResolved\":true}],\"pageInfo\":{\"hasNextPage\":false}},\"baseRef\":{\"branchProtectionRule\":null}}}}}",
+  "stderr": ""
+}

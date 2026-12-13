@@ -1,0 +1,8 @@
+{
+  "stage": "Public CI log interpretation, not test execution",
+  "status": "FAIL_ASSERTION_QUOTED_SHA_ASSUMPTION",
+  "run": 49084152609,
+  "errorClass": "AssertionError",
+  "rawLogRetained": "pr86-candidate-49084152609-attempt1-raw.txt",
+  "explanation": "Parser assumed quotation marks around git log output. Inspect retained snippet, then require exact unquoted-or-quoted 40hex source with the same parent/tree invariants. No CI/test/source/runtime changes or rerun."
+}

@@ -1,0 +1,77 @@
+{
+  "result": "PASS_CANDIDATE_CI_ONLY",
+  "source": "a4a5caba94804b28bd3280b5704eb1e313f70263",
+  "base": "1295e8c2e24a9fed638a52064448f5fd5b61be51",
+  "tree": "189f71b870507ff32fa6e591477082315d6c91be",
+  "runs": [
+    {
+      "run": 49084152609,
+      "event": "pull_request",
+      "attempt": 1,
+      "conclusion": "success",
+      "actualCheckout": "c2749c123e7e114f90237726124a311d38dd9596",
+      "tree": "189f71b870507ff32fa6e591477082315d6c91be",
+      "checkoutSnippets": [
+        "Anonymous attestation, extraction and contract gates\tCheckout with pinned submodules\t2026-12-13T07:53:52.1885584Z [command]/usr/bin/git log -1 --format=%H\nAnonymous attestation, extraction and contract gates\tCheckout with pinned submodules\t2026-12-13T07:53:52.1912636Z c2749c123e7e114f90237726124a311d38dd9596\nAnonymous attestation, extraction and contract gates\tCheckout with pinned submodules\t2026-12-13T07:53:52.1922027Z ##[group]Removing auth\nAnonymous attestation, extraction and contract gates\tCheckout with pinned submodules\t2026-12-13T07:53:52.1922317Z Removing SSH command configuration"
+      ]
+    },
+    {
+      "run": 49084152636,
+      "event": "pull_request",
+      "attempt": 1,
+      "conclusion": "success",
+      "actualCheckout": "c2749c123e7e114f90237726124a311d38dd9596",
+      "tree": "189f71b870507ff32fa6e591477082315d6c91be",
+      "checkoutSnippets": [
+        "synthetic-adapter\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:46.0204437Z [command]/usr/bin/git log -1 --format=%H\nsynthetic-adapter\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:46.0227194Z c2749c123e7e114f90237726124a311d38dd9596\nsynthetic-adapter\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:46.0237212Z ##[group]Removing auth\nsynthetic-adapter\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:46.0237564Z Removing SSH command configuration",
+        "synthetic-adapter\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:55.8828162Z [command]/usr/bin/git log -1 --format=%H\nsynthetic-adapter\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:55.8847683Z e17ef61a8a51518005c38b0808cdc06fe7a68bbf\nsynthetic-adapter\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:55.8854342Z ##[group]Removing auth\nsynthetic-adapter\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:55.8854893Z Removing SSH command configuration"
+      ]
+    },
+    {
+      "run": 49084152998,
+      "event": "push",
+      "attempt": 1,
+      "conclusion": "success",
+      "actualCheckout": "a4a5caba94804b28bd3280b5704eb1e313f70263",
+      "tree": "189f71b870507ff32fa6e591477082315d6c91be",
+      "checkoutSnippets": [
+        "continuation\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:43.4518621Z [command]/usr/bin/git log -1 --format=%H\ncontinuation\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:43.4547908Z a4a5caba94804b28bd3280b5704eb1e313f70263\ncontinuation\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:43.4557691Z ##[group]Removing auth\ncontinuation\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:43.4558575Z Removing SSH command configuration",
+        "continuation\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:56.8153597Z [command]/usr/bin/git log -1 --format=%H\ncontinuation\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:56.8179508Z e17ef61a8a51518005c38b0808cdc06fe7a68bbf\ncontinuation\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:56.8187894Z ##[group]Removing auth\ncontinuation\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:56.8188477Z Removing SSH command configuration"
+      ]
+    },
+    {
+      "run": 49084152663,
+      "event": "pull_request",
+      "attempt": 1,
+      "conclusion": "success",
+      "actualCheckout": "c2749c123e7e114f90237726124a311d38dd9596",
+      "tree": "189f71b870507ff32fa6e591477082315d6c91be",
+      "checkoutSnippets": [
+        "continuation\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:42.7883927Z [command]/usr/bin/git log -1 --format=%H\ncontinuation\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:42.7926292Z c2749c123e7e114f90237726124a311d38dd9596\ncontinuation\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:42.7938216Z ##[group]Removing auth\ncontinuation\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:42.7938773Z Removing SSH command configuration",
+        "continuation\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:54.5980811Z [command]/usr/bin/git log -1 --format=%H\ncontinuation\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:54.6024110Z e17ef61a8a51518005c38b0808cdc06fe7a68bbf\ncontinuation\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:54.6035253Z ##[group]Removing auth\ncontinuation\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:54.6035895Z Removing SSH command configuration"
+      ]
+    },
+    {
+      "run": 49084152727,
+      "event": "pull_request",
+      "attempt": 1,
+      "conclusion": "success",
+      "actualCheckout": "c2749c123e7e114f90237726124a311d38dd9596",
+      "tree": "189f71b870507ff32fa6e591477082315d6c91be",
+      "checkoutSnippets": [
+        "Foundry, governance invariants and live PostgreSQL acceptance\tCheckout with pinned submodules\t2026-12-13T07:53:48.3081680Z [command]/usr/bin/git log -1 --format=%H\nFoundry, governance invariants and live PostgreSQL acceptance\tCheckout with pinned submodules\t2026-12-13T07:53:48.3101438Z c2749c123e7e114f90237726124a311d38dd9596\nFoundry, governance invariants and live PostgreSQL acceptance\tCheckout with pinned submodules\t2026-12-13T07:53:48.3107626Z ##[group]Removing auth\nFoundry, governance invariants and live PostgreSQL acceptance\tCheckout with pinned submodules\t2026-12-13T07:53:48.3108039Z Removing SSH command configuration",
+        "BE02 TypeScript and isolated PostgreSQL storage\tCheckout BE02 implementation\t2026-12-13T07:53:45.2188836Z [command]/usr/bin/git log -1 --format=%H\nBE02 TypeScript and isolated PostgreSQL storage\tCheckout BE02 implementation\t2026-12-13T07:53:45.2227305Z c2749c123e7e114f90237726124a311d38dd9596\nBE02 TypeScript and isolated PostgreSQL storage\tCheckout BE02 implementation\t2026-12-13T07:53:45.2237118Z ##[group]Removing auth\nBE02 TypeScript and isolated PostgreSQL storage\tCheckout BE02 implementation\t2026-12-13T07:53:45.2237863Z Removing SSH command configuration",
+        "BE04 projection semantics and atomic PostgreSQL publication\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:42.5862447Z [command]/usr/bin/git log -1 --format=%H\nBE04 projection semantics and atomic PostgreSQL publication\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:42.5901685Z c2749c123e7e114f90237726124a311d38dd9596\nBE04 projection semantics and atomic PostgreSQL publication\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:42.5911178Z ##[group]Removing auth\nBE04 projection semantics and atomic PostgreSQL publication\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:42.5911644Z Removing SSH command configuration",
+        "BE07 recovery, RPC failures and native database regressions\tRun actions/checkout@v7.0.1\t2026-12-13T07:54:07.1364311Z [command]/usr/bin/git log -1 --format=%H\nBE07 recovery, RPC failures and native database regressions\tRun actions/checkout@v7.0.1\t2026-12-13T07:54:07.1388565Z c2749c123e7e114f90237726124a311d38dd9596\nBE07 recovery, RPC failures and native database regressions\tRun actions/checkout@v7.0.1\t2026-12-13T07:54:07.1397257Z ##[group]Removing auth\nBE07 recovery, RPC failures and native database regressions\tRun actions/checkout@v7.0.1\t2026-12-13T07:54:07.1398428Z Removing SSH command configuration",
+        "BE05 HTTP API and immutable PostgreSQL snapshots\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:48.9112403Z [command]/usr/bin/git log -1 --format=%H\nBE05 HTTP API and immutable PostgreSQL snapshots\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:48.9131205Z c2749c123e7e114f90237726124a311d38dd9596\nBE05 HTTP API and immutable PostgreSQL snapshots\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:48.9139105Z ##[group]Removing auth\nBE05 HTTP API and immutable PostgreSQL snapshots\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:48.9139472Z Removing SSH command configuration",
+        "BE06 pinned-H rebuild and normalized compare\tCheckout with pinned submodules\t2026-12-13T07:54:05.2412064Z [command]/usr/bin/git log -1 --format=%H\nBE06 pinned-H rebuild and normalized compare\tCheckout with pinned submodules\t2026-12-13T07:54:05.2456173Z c2749c123e7e114f90237726124a311d38dd9596\nBE06 pinned-H rebuild and normalized compare\tCheckout with pinned submodules\t2026-12-13T07:54:05.2466660Z ##[group]Removing auth\nBE06 pinned-H rebuild and normalized compare\tCheckout with pinned submodules\t2026-12-13T07:54:05.2467130Z Removing SSH command configuration",
+        "Frontend lint and production build\tCheckout integrated frontend and canonical BE01 fixtures\t2026-12-13T07:53:46.0277241Z [command]/usr/bin/git log -1 --format=%H\nFrontend lint and production build\tCheckout integrated frontend and canonical BE01 fixtures\t2026-12-13T07:53:46.0295294Z c2749c123e7e114f90237726124a311d38dd9596\nFrontend lint and production build\tCheckout integrated frontend and canonical BE01 fixtures\t2026-12-13T07:53:46.0302099Z ##[group]Removing auth\nFrontend lint and production build\tCheckout integrated frontend and canonical BE01 fixtures\t2026-12-13T07:53:46.0302634Z Removing SSH command configuration",
+        "BE01 fixtures and PostgreSQL constraints\tCheckout BE01 schema and fixtures\t2026-12-13T07:53:42.7174705Z [command]/usr/bin/git log -1 --format=%H\nBE01 fixtures and PostgreSQL constraints\tCheckout BE01 schema and fixtures\t2026-12-13T07:53:42.7212670Z c2749c123e7e114f90237726124a311d38dd9596\nBE01 fixtures and PostgreSQL constraints\tCheckout BE01 schema and fixtures\t2026-12-13T07:53:42.7223318Z ##[group]Removing auth\nBE01 fixtures and PostgreSQL constraints\tCheckout BE01 schema and fixtures\t2026-12-13T07:53:42.7223785Z Removing SSH command configuration",
+        "Container build, release validation and Compose smoke\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:47.5122702Z [command]/usr/bin/git log -1 --format=%H\nContainer build, release validation and Compose smoke\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:47.5154318Z c2749c123e7e114f90237726124a311d38dd9596\nContainer build, release validation and Compose smoke\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:47.5161871Z ##[group]Removing auth\nContainer build, release validation and Compose smoke\tRun actions/checkout@v7.0.1\t2026-12-13T07:53:47.5162223Z Removing SSH command configuration"
+      ]
+    }
+  ],
+  "populationCounts": "Not aggregated across overlapping workflows",
+  "notDevPushCI": true,
+  "parserCorrection": "Only quoted-output assumption corrected after retained failure; exact parent/tree invariants unchanged; no workflow/source/test rerun"
+}

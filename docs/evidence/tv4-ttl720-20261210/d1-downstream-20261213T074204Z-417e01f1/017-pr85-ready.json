@@ -1,0 +1,10 @@
+{
+  "startedAt": "2026-12-13T07:43:34.472712+00:00",
+  "completedAt": "2026-12-13T07:43:35.632198+00:00",
+  "elapsedSeconds": 1.15951644499728,
+  "endpoint": "graphql",
+  "method": "POST",
+  "exitCode": 0,
+  "stdout": "{\"data\":{\"markPullRequestReadyForReview\":{\"pullRequest\":{\"id\":\"PR_kwDOU8BATM8AAAABUZcM3Q\",\"isDraft\":false,\"headRefOid\":\"919e3acef03e5f2a3db6ea01b9aed58d922f3a09\",\"baseRefOid\":\"780ff84a30db1a85a5c699931341ce99d12122f9\"}}}}",
+  "stderr": ""
+}

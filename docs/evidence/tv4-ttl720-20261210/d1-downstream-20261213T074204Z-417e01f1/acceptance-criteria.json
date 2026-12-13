@@ -1,0 +1,26 @@
+{
+  "preflight": [
+    "Exact head/base/tree",
+    "Substantive new independent approvals at expected result, not shifted historical review IDs",
+    "No unresolved blocking objection",
+    "All required checks/rules met",
+    "Ready/group scope authorized",
+    "No stopped work imported/no operational workflow side effects"
+  ],
+  "merge": [
+    "Expected-head merge commit preserves history",
+    "Expected parents and reviewed resulting tree",
+    "Actual base ref includes merge",
+    "Actual Dev-push CI successful before next downstream"
+  ],
+  "newCandidate": [
+    "Only one justified base transition at a time",
+    "Old actual parent and Dev combined tree/source-range correspondence",
+    "New result must receive focused acceptance if historical approval scope insufficient"
+  ],
+  "publication": [
+    "Complete raw API/CI/failure/exit/timestamp evidence",
+    "SHA256 inventory",
+    "Normal push and remote artifact identity verification"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "result": "PASS_EVIDENCE_NOT_OPERATIONAL_OR_UNRECEIVED_REVIEW",
+  "checkedAt": "2026-12-13T08:06:00.728597+00:00",
+  "preflightBeforeMutation": "PASS_durable_manifest_env_config_criteria_identity_and_numbered_API",
+  "allJSONJSONL": "PASS",
+  "PR85expectedHeadParentsTreeAndActualPushCI": "PASS_2attempt1workflows_checkout_verified",
+  "PR86candidateParentsTreeAndCI": "PASS_5attempt1workflows_exactpush_and_syntheticcheckout_verified",
+  "newPR86IndependentAcceptance": "NOT_RECEIVED_no_transfer",
+  "initialParserFailure": "Retained_separately_exact40hex_parent_tree_checks_after_correction_no_rerun",
+  "workflowSideEffectAudit": "Prior7033211_byte_correspondence_plusisolatedbootstrapworkflow;nooperationalstep",
+  "priorEvidence": "Notmodifiedordeleted",
+  "localTests": "NOT_RUN_no_manual_campaignreplay",
+  "originalCheckout": "Unchanged57e8cba_clean",
+  "frozenWorktree": "Not_accessed",
+  "publication": "Normalpushandremoteverificationaftercommit"
+}

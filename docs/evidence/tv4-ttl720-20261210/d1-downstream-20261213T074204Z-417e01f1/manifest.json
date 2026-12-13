@@ -1,0 +1,13 @@
+{
+  "runId": "d1-downstream-20261213T074204Z-417e01f1",
+  "startedAt": "2026-12-13T07:42:04.699632+00:00",
+  "parentEvidenceCommit": "703321151f452edad27b951424d927c0b3bfb5a0",
+  "expectedPR85": {
+    "head": "919e3acef03e5f2a3db6ea01b9aed58d922f3a09",
+    "base": "780ff84a30db1a85a5c699931341ce99d12122f9",
+    "tree": "6417915b8f5f2079bf590b15d4570ee8f88b0b2d"
+  },
+  "authorization": "User dung0611 confirms delegated repository-only D1 authority across80→85→86→87; recorded at PR80comment7665043021. No reconfirmation needed. Each exact candidate/review/CI gate remains independent.",
+  "scope": "No V7/frozen worktree/private wallet/history/credentials/operational/runtime/infrastructure/cleanup action",
+  "retention": "Unique persistent directory; numbered API responses keep errors and timestamps; raw public CI logs retained by attempt; never overwrite prior campaign"
+}

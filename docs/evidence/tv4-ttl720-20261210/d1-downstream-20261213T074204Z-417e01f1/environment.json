@@ -1,0 +1,8 @@
+{
+  "python": "3.12.3",
+  "kernel": "7.0.0-44-generic",
+  "machine": "x86_64",
+  "localHeavyTests": false,
+  "CIEnvironment": "Existing workflows pinned Ubuntu24.04,Node24.15.0,PostgreSQL18.4,Foundry1.8.5; exact source workflow correspondence checked before integration",
+  "environmentVariablesRead": false
+}

@@ -121,6 +121,30 @@ test('exporter v1 output passes the real BE06 offline consumer without granting 
   assert.equal(summary.canSign || summary.canSend || summary.canResume, false);
 });
 
+test('current Dev profile-v2 TTL480 retains the same v1 export/intake wire without activating TTL720', async t => {
+  const c = await campaignFixture(17, profile => {
+    profile.format = 'dao-budget-sc10-case-profile-v2';
+    profile.policy.ttlSeconds = 480;
+  });
+  const parent = await directory(t), output = join(parent, 'v2-profile-bundle');
+  const funding = JSON.parse(c.options.fundingJournalBytes);
+  assert.equal(JSON.parse(funding.authorityRaw).format, 'dao-budget-sc10-case-authority-v2');
+  for (const entry of c.history) {
+    const authority = JSON.parse(JSON.parse(entry.journalBytes).authorityRaw);
+    assert.equal(authority.format, 'dao-budget-sc10-bootstrap-segment-authority-v2');
+    assert.equal(authority.maxAgeSeconds, 480);
+    assert.equal(authority.expiresAt, '2026-12-05T10:08:00.000Z');
+  }
+  const summary = await exportBootstrapManifest({ ...c.options, output });
+  const loaded = await loadBe06ManifestBundle(output, summary.provenanceSha256, consumerUrl, '58');
+  assertBe06ManifestIntake(loaded);
+  const provenance = JSON.parse(await readFile(join(output, 'provenance.json')));
+  assert.equal(provenance.format, 'dao-budget-sc10-manifest-export-v1');
+  const { chainProof } = await readVerifiedManifestBundle(output, summary.provenanceSha256);
+  assert.equal(chainProof.receipts.length, 17);
+  await verifyBe06ManifestChain(loaded, syntheticConsumerRpc(c.options, chainProof));
+});
+
 test('BE06 rejects damaged, incomplete and semantically invalid actual exporter output', async t => {
   const c = await campaignFixture(), parent = await directory(t), original = join(parent, 'original');
   const summary = await exportBootstrapManifest({ ...c.options, output: original });

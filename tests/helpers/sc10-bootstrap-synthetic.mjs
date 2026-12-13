@@ -235,13 +235,15 @@ export async function campaignFixture(prefix = 17, alterProfile = () => {}) {
   const profileBytes = encode(profile), approvedProfileSha256 = sha256(profileBytes);
   const input = { profileBytes, accountsBytes, approvedProfileSha256, approvedAccountsSha256: accountsSha256 };
   validateCaseProfile(input);
+  const ttlSeconds = profile.policy.ttlSeconds, authorityVersion = ttlSeconds === 480 ? 2 : 1;
   const helperSha = '7'.repeat(40), campaignId = 'SYNTHETIC-NOT-REAL';
   const anchor = { number: '0', hash: SEPOLIA.genesisHash };
   const authorityBase = { caseId: profile.caseId, profileSha256: approvedProfileSha256, accountsSha256, deploymentSource: SOURCE,
     helperSha, owner: profile.owner, stage: 'FUNDING', sessionId: 'synthetic', createdAt: '2026-12-05T10:00:00.000Z',
-    expiresAt: '2026-12-05T10:05:00.000Z', maxAgeSeconds: 300, feeCapWei: String(cap), fundingOutflowCapWei: String(outflow), totalBudgetWei: String(total),
+    expiresAt: new Date(Date.parse('2026-12-05T10:00:00.000Z') + ttlSeconds * 1000).toISOString(),
+    maxAgeSeconds: ttlSeconds, feeCapWei: String(cap), fundingOutflowCapWei: String(outflow), totalBudgetWei: String(total),
     anchor, custodyExclusiveUse: 'CONFIRMED_BY_OWNER', backup: 'CONFIRMED_BY_OWNER' };
-  const authorityRaw = encode({ format: 'dao-budget-sc10-case-authority-v1', ...authorityBase, prerequisiteJournalSha256: null }).toString();
+  const authorityRaw = encode({ format: `dao-budget-sc10-case-authority-v${authorityVersion}`, ...authorityBase, prerequisiteJournalSha256: null }).toString();
   const balances = Object.fromEntries(ROLES.map(role => [role, BigInt(initialBalancesWei[role])])), fundingRecords = [];
   const fundingTransactions = new Map();
   for (const [i, op] of funding.entries()) {
@@ -277,7 +279,7 @@ export async function campaignFixture(prefix = 17, alterProfile = () => {}) {
     const prefixProofSha256 = sha256(JSON.stringify({ profileSha256: approvedProfileSha256, accountsSha256,
       fundingJournalSha256: approvedFundingJournalSha256, records: records.slice(0, start), initialBalancesWei: baseline }));
     const { stage, ...base } = authorityBase;
-    const authorityRaw = encode({ format: 'dao-budget-sc10-bootstrap-segment-authority-v1', ...base, stage: 'BOOTSTRAP', campaignId,
+    const authorityRaw = encode({ format: `dao-budget-sc10-bootstrap-segment-authority-v${authorityVersion}`, ...base, stage: 'BOOTSTRAP', campaignId,
       sessionId: `segment-${ordinal}`, sixSignerTrust: 'CONFIRMED_BY_OWNER', fundingJournalSha256: approvedFundingJournalSha256,
       fromPrefix: start, toPrefix, historySha256, prefixProofSha256 }).toString();
     const claim = { format: 'dao-budget-sc10-bootstrap-segment-claim-v1', ...binding, ordinal, fromPrefix: start, toPrefix, historySha256,

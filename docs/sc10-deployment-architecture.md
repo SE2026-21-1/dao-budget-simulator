@@ -319,7 +319,7 @@ not a clean final helper commit or actual Sepolia deployment.
 |Check after its final code edit|Observed result|
 |---|---|
 |Read-only coordinator|14/14; six original funding operations on fake RPC, immutable plan, no-authority, timeout/disconnect/drift/reorg/revert/pending guards|
-|Exporter → unchanged production BE06|9/9; actual exporter bytes, all five ABIs,17 records/receipts/audits/complete marker, digest/length/missing/source/role/identity/canonical/tail rejection|
+|Exporter → unchanged production BE06|10/10; historical profile-v1/300 and current Dev profile-v2/480 retain the same v1 bundle wire; actual exporter bytes, all five ABIs,17 records/receipts/audits/complete marker and corruption/tail rejection|
 |Existing bootstrap audit|30/30; all prefixes0–17 and negative source/role/receipt/runtime cases|
 |Funding continuation + case execution|63/63; expiry before/after signing/send, ambiguous/lost responses, duplicate requests, nonce/canonical/accounting, persistence failures|
 |Actual retained filesystem ledgers|38/38; exclusive claims, crashes/seals/inodes/fences, no identity reset/adoption|

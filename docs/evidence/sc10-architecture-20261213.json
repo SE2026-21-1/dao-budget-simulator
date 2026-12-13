@@ -16,9 +16,9 @@
     },
     {
       "command": "node --import tsx --test tests/sc10-manifest-export.test.mjs",
-      "pass": 9,
+      "pass": 10,
       "fail": 0,
-      "scope": "Actual exporter bytes through unchanged BE06 consumer; synthetic RPC only"
+      "scope": "Actual exporter bytes through unchanged BE06 consumer; synthetic RPC only; historical profile-v1/300 and existing Dev profile-v2/480 share unchanged v1 bundle format"
     },
     {
       "command": "node --test tests/sc10-case-bootstrap.test.mjs",
@@ -79,7 +79,7 @@
     }
   ],
   "originalAttempts": [
-    "Initial combined architecture run reached its60s command deadline; a frozen synthetic receipt mutation was corrected in test only. Final coordinator14 and exporter9 passed separately.",
+    "Initial combined architecture run reached its60s command deadline; a frozen synthetic receipt mutation was corrected in test only. Coordinator14 and exporter9 passed separately; additional existing profile-v2/480 coverage subsequently brought the final exporter file to10 PASS.",
     "Initial local run stopped honestly on uninitialized recursive submodules; initialized own worktree only.",
     "Initial PG runtime lacked packaged symlinks after ignore-scripts install; ran package-specific hydration in owned temporary tools, reflected in CI.",
     "Initial keyboard attempt reused connected-wallet form helper while deliberately disconnected. It could not reach disabled fields; runner now explicitly verifies native read-only navigation, not wallet-form acceptance.",

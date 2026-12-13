@@ -1,0 +1,112 @@
+{
+  "userAcknowledgements": {
+    "source": "DirectuserATT22",
+    "walletManager": {
+      "party": "dung0611/TV4",
+      "status": "CURRENT_NINE_WALLET_MANAGER_ACKNOWLEDGED",
+      "limits": [
+        "Notexclusive-lifetimecustody",
+        "Notkeypossessionverification",
+        "Nohistoricalcontinuityinference",
+        "Notfinancialownershipforothers"
+      ]
+    },
+    "historicalRecordCustody": {
+      "status": "UNKNOWN",
+      "materials": "Historicallogs,attemptrecords,backups",
+      "noRepeatedMemoryRequest": true
+    },
+    "ownTechnicalEvidence": {
+      "party": "dung0611/TV4",
+      "status": "PROVISION_AND_PRESERVATION_ACKNOWLEDGED",
+      "scope": "TechnicalevidencecreatedbyTV4;notguaranteeofmissinghistoricaloriginalsorothersrecords"
+    },
+    "projectResidualRiskDecisionAuthority": {
+      "party": "dung0611/TV4",
+      "status": "AUTHORITY_ACKNOWLEDGED",
+      "perExposureDisposition": "NOT_IMPLIED_BY_AUTHORITY",
+      "noBlanketFinancialRiskAcceptance": true
+    }
+  },
+  "technicalBlockers": [
+    {
+      "id": "F97",
+      "root": "Publishedoriginal-authority-lifetimeenforcementviolationacrossdelayedstartup;affectedPR97head7e2fd65067733dd70792ceda125fa55135f06110",
+      "source": "PR97finding7625662952/intake7643049440/7643454726",
+      "current": "OPEN_ACTIVATION_BLOCKER_STOPPED",
+      "action": "Readpublicfinding/scopeonly;noimplementationorreproduction",
+      "externalPrerequisites": [
+        "Definedscopelegitimatelypermittedunderapplicablesafetyrules;generalSupportguidanceisnotanoverride",
+        "AppropriateoperatorSTOPdispositionforthatpermittedscope;ATT22explicitlykeepsSTOP",
+        "Namedimplementeracknowledgespermittedscope;TV1triage/reviewerACKisnotimplementationownership"
+      ],
+      "closure": "Permittedfinalexact-sourcefix/regressionthatcatchesoriginalfailure,CIandindependentfindingresolution;notclaimed",
+      "noNewSupportCase": "Existingguidancereceived;noduplicatesubmissionorinventedunblockpermission"
+    },
+    {
+      "id": "Q95",
+      "root": "TTL720fundinghistoryboundtoprofileV3;reviewedbootstrapTTL300/480cannotconsumeitbyswitchingtoprofileV2withoutbreakingretainedprofilehashbindings",
+      "source": "TV1review6274374969andlatestaccepted6352c3f-review6294068970",
+      "current": "UNRESOLVED_E2E_ACTIVATION_PREREQUISITE",
+      "candidate": "PR97publishedbodyclaimsbootstrapauthorityV3/profileV3compatibilityandsynthetic3-caseevidence;noformalPR97revieworQ95resolutionreturned",
+      "action": "Identifiedexactcompatibilityclaimandseparateacceptanceproperty;nocode/testexecution",
+      "closure": "Independentexact-sourceacceptanceofcompatiblefundinghistory\u2192bootstrapprerequisite/campaignproof\u2192exportbindingsandversionedauthoritywithoutprofiledowncast/historyrewrite/reset;preservee17sourceandallinvariants",
+      "F97Dependency": "Compatibilityandoriginallifetimearelogicallyseparate;currentclaimedfixisintheSTOPPEDPR97scopeandcannotbeinspected/implemented/testedhere;activationrequiresbothacceptedproperties",
+      "independentPermittedRemediationIdentified": false,
+      "reason": "Newpatchwouldrequirestoppedintendedimplementationoranalternativeequivalentroute;nosupportedindependentdefectoutsideitidentified"
+    },
+    {
+      "id": "TIMING_NO_GO",
+      "root": "Conditionaladmissionhorizonisnotmeasuredwhole-pathp95/physicalcompletionbound;residualcostandqualifieduncertainty/margin/intendedpathproofmissing",
+      "baseline": {
+        "TTL": 720,
+        "active": false,
+        "H": 611.037706,
+        "U": 27.277786,
+        "remainingBeforeRMargin": 81.684508,
+        "R": "UNKNOWN",
+        "margins30and60": "UNQUALIFIED"
+      },
+      "action": "Reusedacceptedaccounting;nonewbenchmark/surrogate/duplicateKDF/HUMAN",
+      "qualificationMissing": [
+        "Acceptedintendedoriginal-lifetimedeadlinecorrectness/F97andcompatibility/Q95",
+        "NonoverlapRcoverage/uncertaintyallocationforvariablecontroller/process/physicalhistory-publicationIO/scheduling/storetails/RPCcorrelation-retry/receipt-canonical-K2/postgrantcostsnotalreadyincluded",
+        "Evidence-backedadmissionversuscompletion/drain/outcome/marginproposalwithindependentacceptance",
+        "SpecificTV4project-riskACCEPT/REJECTonlyafterexposure/scope/limitsaredefined;notbydefaultorpositiveslack",
+        "Reviewedinstallation/environment-equivalenceproofwhenpermitted;separateactivationauthority"
+      ],
+      "newQualificationCriterionMet": false
+    },
+    {
+      "id": "CONTINUITY",
+      "root": "Originalhistoricalsigning/attempt/retained-recordcoveragecannotbeestablishedfromavailablepublicdataset;currentmanagementdoesnotexcludeearliersigned-but-unsent/removed/alternatehistory",
+      "current": "UNKNOWN_HOLD_PREFIX_NULL",
+      "action": "Recordedcurrentmanagerandown-evidenceprovidernames;honestlypreservedhistoricallogs/attempts/backupsUNKNOWN;nohistorysearch",
+      "boundedNewEvidence": "Directhuman-reportedcurrentwalletmanagement/providerresponsibilityonly",
+      "missing": "Genuinelynewadmissibleoriginalsourcewithconcretelocator,provenance,case/actor/intervalcoverageandapplicableindependentacceptance",
+      "codeOrTestCanCreateMissingHistoricalFacts": false,
+      "reopen": "Onlygenuinelynewadmissiblesourceorappropriateformallyauthorizedreview;noreset/identityreplacement/alternatepath",
+      "newHistoricalContinuityCriterionMet": false
+    }
+  ],
+  "riskDecisionConditions": [
+    {
+      "id": "D3-specific-exposure",
+      "exposure": "Incomplete/ambiguous/unsealedoutcomeandpossiblelatephysicalwork/inclusionundercorrelatedtails;completionwithin720snotguaranteed",
+      "consequence": "Mustnotclaimsuccess/noeffectorautomaticretry;mayremainpartial/unsealedHOLD",
+      "decisionMaker": "TV4projectriskauthorityestablished",
+      "choiceWhenQualified": "ACCEPTorREJECTthespecificdefinedprojectexposure/consequencewithsource/environment/outcome/qualifiedmarginandlimits",
+      "currentDecisionRequest": "NOT_READY_NOT_REQUESTED_NOW:mandatoryF97/Q95andevidenceprerequisitesunmet;donotaskforarbitrary30/60orblanketacceptance"
+    },
+    {
+      "id": "D4-missing-historical-facts",
+      "exposure": "Unaccountedpossibleoffline/prioractivityandmissingrecordcoverage",
+      "consequence": "Currentcasecannotclearfunding/activation/deploymentwithunmetcontinuitycriteria",
+      "validCurrentDisposition": "CONTINUE_HOLDalreadyaccepted",
+      "invalidDecision": "Riskvote/authoritycannotestablishno-priorsigning,manufactureoriginalsorwaivecontinuity",
+      "newUserConfirmationRequired": false
+    }
+  ],
+  "technicalBlockersResolved": 0,
+  "newTestCampaigns": 0
+}

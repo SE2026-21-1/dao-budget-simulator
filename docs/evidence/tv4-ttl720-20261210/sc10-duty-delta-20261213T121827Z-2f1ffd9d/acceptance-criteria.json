@@ -1,0 +1,31 @@
+{
+  "recordedUTC": "2026-12-13T12:27:10.931691+00:00",
+  "origin": "UserATT22criteria;nocampaign/testsrun",
+  "criteria": [
+    {
+      "id": "DUTY",
+      "expected": "Fourdirectacknowledgementsrecordedwithlimits,nohistorical/exclusivity/blanketriskinference",
+      "result": "RECORDED_NOT_TECHNICAL_CLEARANCE"
+    },
+    {
+      "id": "F97",
+      "expected": "Externalpermitted-scope/STOP/ownershipdependenciesidentifiedfrompublishedrecords",
+      "result": "IDENTIFIED_NOT_REMEDIATED"
+    },
+    {
+      "id": "Q95",
+      "expected": "Rootcompatibilityproperty/closurecriteria/F97relationandallowedworkboundaryidentified",
+      "result": "IDENTIFIED_NO_INDEPENDENT_PERMITTED_CODE_SLICE"
+    },
+    {
+      "id": "TIMING",
+      "expected": "Acceptedcurrentaccountingpreserved;onlycriterion-changingtestsallowed",
+      "result": "NO_NEW_QUALIFICATION_NO_USELESS_TEST"
+    },
+    {
+      "id": "CONTINUITY",
+      "expected": "HistoricalUNKNOWNpreserved;newlocatorrequired;noreconstructedfacts",
+      "result": "HOLD_REQUIRED_NO_NEW_ORIGINAL"
+    }
+  ]
+}

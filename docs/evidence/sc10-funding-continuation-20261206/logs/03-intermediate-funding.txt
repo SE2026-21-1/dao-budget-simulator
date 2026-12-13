@@ -1,0 +1,30 @@
+✔ funding 2-row boundaries retain original six identities, raw attempts and full-budget reserves (1701.369808ms)
+✔ funding 3-row boundaries retain original six identities, raw attempts and full-budget reserves (1103.678421ms)
+✔ funding 6-row boundaries retain original six identities, raw attempts and full-budget reserves (977.886259ms)
+✔ clean expiry at original row1 requires fresh authority and continues only to original boundary2 (468.145696ms)
+✔ post-LOADING_SIGNER durable write is followed by complete public and expiry gates before private callback (936.335482ms)
+✔ expiry across intent/signature/signed persistence/send gates never dispatches a replacement (1006.805966ms)
+✔ late final factual K2 completes a segment and all6 without any late sign/send or fee selection (1365.58965ms)
+✔ a signature computed before a throwing callback remains a real signing-unknown HOLD with no resend (297.633503ms)
+✔ unknown, pending and included tails HOLD; accepted lost response joins only independent canonical K2 and is never resent (1498.823098ms)
+✔ actual persistence and one-shot sealing failures retain an unsealed HOLD, never fabricated empty evidence (942.341467ms)
+✔ concurrent claim and duplicate old grant cannot sign duplicate funding identities (419.962226ms)
+✔ authority, schedule, budget, full profile and retained history cannot be substituted before a fresh claim (2011.003871ms)
+✔ original cumulative gross cap, remaining full30-row reserve, nonce and canonical receipts remain binding (2710.64032ms)
+✔ impossible private telemetry with empty records cannot manufacture a clean continuation prefix (185.373737ms)
+✔ approval bytes and retained raw history are owned across asynchronous public/private gates (515.869266ms)
+✔ strict public bundle checker rejects duplicate/private/malformed raw evidence and never accepts a partial export (536.024456ms)
+✔ completed raw bundle is public proof only: fresh separate bootstrap authority and all6 fresh chain proofs remain mandatory (3088.509745ms)
+✔ retained bootstrap segment consumes all6 raw funding histories only with its own fresh exact grant (2086.465194ms)
+✔ bundle bootstrap consumer rejects lowK2, source receipt drift, identity substitutions and missing actual attempts before signer (3110.902473ms)
+✔ a final accepted lost response exports only after fresh all6 K2 proof, retaining its actual SIGNED raw tail (664.47516ms)
+✔ an empty funding prefix still binds Sepolia chain and genesis before it can be reviewed (127.642775ms)
+✔ protocol-native receipt logs survive funding export and bootstrap proof without becoming a credit source (1190.385017ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27588.542327

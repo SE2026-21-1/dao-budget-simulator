@@ -440,3 +440,35 @@ test('F85 expired funding status cannot bypass partial, unknown, K2, identity or
     assert.equal(c.m.saved.sends, c.fundingSends, fault); assert.equal(c.ledger.state.claims, 0, fault);
   }
 });
+
+test('bootstrap second-pass receipt proofs retain the whole-prefix barrier and ordered output under reverse completion', async () => {
+  const c = await campaign();
+  await executeBootstrapSegment(await c.grant());
+  const hashes = JSON.parse(c.ledger.entries[0].journalBytes).records.map(record => record.transactionHash);
+  const known = new Set(hashes), visits = new Map(), classified = new Set(), pending = [];
+  const original = c.options.rpc, turn = () => new Promise(resolve => setImmediate(resolve));
+  let firstHash, active = 0, peak = 0;
+  const result = reconcileBootstrapCampaign({ ...c.options, rpc: async (method, params = []) => {
+    if (method === 'eth_getTransactionByHash' && known.has(params[0])) {
+      const visit = (visits.get(params[0]) ?? 0) + 1; visits.set(params[0], visit);
+      if (visit === 1) firstHash = params[0];
+      if (visit === 2) {
+        assert.equal(classified.size, 5, 'bootstrap second pass crossed first-pass K2 classification');
+        active++; peak = Math.max(peak, active);
+        await new Promise(resolve => pending.push(resolve)); active--;
+      }
+    }
+    const value = await original(method, params);
+    if (method === 'eth_blockNumber' && firstHash) { classified.add(firstHash); firstHash = undefined; }
+    return value;
+  } });
+  for (let turns = 0; pending.length < 4 && turns < 1000; turns++) await turn();
+  assert.equal(pending.length, 4);
+  for (const release of pending.splice(0).reverse()) { release(); await turn(); }
+  for (let turns = 0; pending.length < 1 && turns < 1000; turns++) await turn();
+  assert.equal(pending.length, 1); pending[0]();
+  const proof = await result;
+  assert.equal(proof.status, 'PREFIX_K2_REVIEWABLE', proof.errorCode); assert.equal(proof.confirmedPrefix, 5);
+  assert.equal(peak, 4); assert.deepEqual(proof.records.map(record => record.transactionHash), hashes);
+  assert.equal(c.m.saved.sends, c.fundingSends + 5); assert.equal(proof.canSend, false);
+});

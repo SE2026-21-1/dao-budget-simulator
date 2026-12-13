@@ -1,0 +1,20 @@
+...............E..................................................
+======================================================================
+ERROR: test_real_prompt_delivers_once_or_cleanup_failure_delivers_nothing (__main__.BrokerTests.test_real_prompt_delivers_once_or_cleanup_failure_delivers_nothing) (fail_cleanup=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dao-pr88-fix/handoff/sc10-funding-222/dao-sc10-funding-222-human.test.py", line 875, in test_real_prompt_delivers_once_or_cleanup_failure_delivers_nothing
+    self.engine('normal', prompt=prompt)
+  File "/tmp/dao-pr88-fix/handoff/sc10-funding-222/dao-sc10-funding-222-human.test.py", line 708, in engine
+    return c.broker([sys.executable, '-I', '-c', FAKE_CHILD, str(self.root), mode],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/dao-pr88-fix/handoff/sc10-funding-222/dao-sc10-funding-222-controller.py", line 428, in broker
+    require(alive(), 'Grant/engine/consumer changed before password prompt')
+  File "/tmp/dao-pr88-fix/handoff/sc10-funding-222/dao-sc10-funding-222-controller.py", line 60, in require
+    raise Halt(message)
+human_controller.Halt: Grant/engine/consumer changed before password prompt
+
+----------------------------------------------------------------------
+Ran 66 tests in 7.963s
+
+FAILED (errors=1)

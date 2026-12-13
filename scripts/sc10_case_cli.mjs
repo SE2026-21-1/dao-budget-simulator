@@ -6,7 +6,7 @@ import {execFileSync} from 'node:child_process';
 import {dirname,isAbsolute,join,parse,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildCaseProfile,validateCaseProfile,sha256,CaseError,SOURCE,ENDPOINT} from './sc10_case_profile.mjs';
-import {executeCaseStage,reconcileCaseStage,proposeCaseStageSuffix,inspectCaseAttempt} from './sc10_case_execution.mjs';
+import {executeCaseStage,reconcileCaseStage,proposeCaseStageSuffix,inspectCaseAttempt,copyFundingCampaignEvidenceBytes} from './sc10_case_execution.mjs';
 import {createCaseReservations,CASE_ATTEMPT_LEDGER_DIRECTORY} from './sc10_case_journal.mjs';
 import {auditCaseBootstrapPrefix} from './sc10_case_bootstrap.mjs';
 import {loadCaseSigner,readCasePrivateFile} from './sc10_case_signers.mjs';
@@ -42,13 +42,15 @@ const commonFlags=['--profile','--accounts','--approve-profile-sha256','--approv
 function readonlyRpc(){const transport=createRpc(ENDPOINT);return(method,params=[])=>{if(!readMethods.has(method))throw new CaseError('READ_ONLY_METHOD_DENIED');return transport(method,params);};}
 function executionRpc(){const transport=createRpc(ENDPOINT);return(method,params=[])=>{if(!readMethods.has(method)&&!['eth_gasPrice','eth_estimateGas','eth_sendRawTransaction'].includes(method))throw new CaseError('EXECUTION_METHOD_DENIED');return transport(method,params);};}
 function publicJournal(bytes){
- const j=parsePublicJson(bytes);assert.equal(j.format,'dao-budget-sc10-case-journal-v1');const allowed=new Set(['format','caseId','stage','profileSha256','accountsSha256','authoritySha256','authorityRaw','helperSha','deploymentSource','chainId','confirmations','prerequisiteJournalSha256','prerequisiteJournalRaw','initialBalancesWei','records','receipts','status','failure']);assert(Object.keys(j).every(k=>allowed.has(k)));assert.equal(j.deploymentSource,SOURCE);assert(Array.isArray(j.records)&&Array.isArray(j.receipts));
+ const j=parsePublicJson(bytes);
+ if(j.format==='dao-budget-sc10-funding-campaign-evidence-v1')return copyFundingCampaignEvidenceBytes(bytes);
+ assert.equal(j.format,'dao-budget-sc10-case-journal-v1');const allowed=new Set(['format','caseId','stage','profileSha256','accountsSha256','authoritySha256','authorityRaw','helperSha','deploymentSource','chainId','confirmations','prerequisiteJournalSha256','prerequisiteJournalRaw','initialBalancesWei','records','receipts','status','failure']);assert(Object.keys(j).every(k=>allowed.has(k)));assert.equal(j.deploymentSource,SOURCE);assert(Array.isArray(j.records)&&Array.isArray(j.receipts));
  function scan(v){if(v&&typeof v==='object')for(const [k,x]of Object.entries(v)){assert(!['password','privatekey','mnemonic','seed','keystore','signedraw','rawtransaction'].includes(k.toLowerCase()));scan(x);}}
  scan(j);for(const key of ['authorityRaw','prerequisiteJournalRaw'])if(j[key])scan(parsePublicJson(j[key]));return bytes;
 }
 export async function main(argv){
  try{
-  if(argv.length===1&&argv[0]==='--help'){console.log('SC10 case-profile adapter candidate; NO authority from this CLI. Commands: profile, validate, execute, reconcile, inspect-attempt, propose-suffix, export-journal. profile/validate never sign or connect to RPC. execute needs separate exact profile/map/authority/helper approvals, stage FUNDING or BOOTSTRAP, source-root e17, NEW journal and fixed per-user durable attempt ledger; BOOTSTRAP additionally needs approved complete funding journal and six-signer trust. Password ONLY anonymous pipe FD3, read after durable attempt+execution journal. No ledger override, retry/resume/replacement or DEMO execution. Public readonly reconciliation never unlocks/signs/sends; suffix output is NOT authority. Candidate review required before HUMAN use.');return 0;}
+  if(argv.length===1&&argv[0]==='--help'){console.log('SC10 case-profile adapter candidate; NO authority from this CLI. Commands: profile, validate, execute, reconcile, inspect-attempt, propose-suffix, export-journal. profile builds new profile-v2/TTL480; validate retains historical profile-v1/TTL300 support. No accepted profile/hash/helper/campaign is migrated. profile/validate never sign or connect to RPC. execute needs exact profile/map/authority/helper approvals, stage FUNDING or BOOTSTRAP, source-root e17, NEW journal and fixed durable attempt ledger; BOOTSTRAP additionally needs approved complete funding evidence and six-signer trust. New case-authority-v2 binds TTL480; historical case-authority-v1 stays TTL300 without extension. Password ONLY anonymous pipe FD3 after durable attempt+journal. No ledger override, retry/resume/replacement or DEMO execution. Readonly reconciliation never unlocks/signs/sends; suffix output is NOT authority. TIMING_NO_GO; no installation or real execution authority.');return 0;}
   const [command,...rest]=argv;
   if(command==='profile'){
    const names=['--case-id','--accounts','--basis','--provenance','--manifest','--approve-accounts-sha256','--approve-basis-sha256','--approve-provenance-sha256','--approve-manifest-sha256','--source-root','--output'];const a=flags(rest,names);

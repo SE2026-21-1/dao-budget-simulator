@@ -1,0 +1,31 @@
+{
+  "format": "pr88-public-profile-candidate-v1",
+  "status": "PREPARED_NOT_ACCEPTED_NOT_INSTALLED_NOT_AUTHORITY",
+  "timingStatus": "TIMING_NO_GO",
+  "reviewedBuilderHead": "b90853f3abdcd925846c36ef93dfb14b3f1a353d",
+  "deploymentSource": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "caseId": "sc10-new-20261205t083534z",
+  "owner": "dung0611",
+  "campaignId": "sc10-new-20261205t083534z-funding-222",
+  "previousProfileSha256": "8c15c49b01317807b904ffdb54db76af9ecca898b6314783d1bcc4c2c498184d",
+  "candidateProfileSha256": "71fb2ae71ff4cb23e1ea1cd7cdacaec578c6ca8ef36792633d865a9587ef6a5a",
+  "publicInputs": {
+    "docs/evidence/sc10-new-case-adapter-20261205/case-profile.json": "8c15c49b01317807b904ffdb54db76af9ecca898b6314783d1bcc4c2c498184d",
+    "docs/evidence/sc10-new-case-adapter-20261205/accounts.json": "9a4fa2624c20d2ff8213428e59a93020dd3ef26e2a1bfb87ace3401d2f2f24ac",
+    "docs/evidence/sc10-new-case-adapter-20261205/basis-report.json": "a73c161636a4a2f277560e13fe60a8b6f78900f1982e1e1917c78deec4209c8e",
+    "docs/evidence/sc10-new-case-adapter-20261205/artifact-provenance.json": "db0807805ee4746bf040c55cc114788201f77937d7227b28b23b4d285b8bc773",
+    "docs/evidence/sc10-new-case-adapter-20261205/simulation-manifest.json": "40371e32af1b2f1da962ae54dd4ef8ad1d2afded39ba9f5cf7ffc53fd613fee5"
+  },
+  "dependentDigests": {
+    "accountsSha256": "9a4fa2624c20d2ff8213428e59a93020dd3ef26e2a1bfb87ace3401d2f2f24ac",
+    "basisSha256": "a73c161636a4a2f277560e13fe60a8b6f78900f1982e1e1917c78deec4209c8e",
+    "provenanceSha256": "db0807805ee4746bf040c55cc114788201f77937d7227b28b23b4d285b8bc773",
+    "manifestSha256": "40371e32af1b2f1da962ae54dd4ef8ad1d2afded39ba9f5cf7ffc53fd613fee5"
+  },
+  "sourceBindingsSha256": "84fe1422962e9102a6d65c5910b96dfbcadbfaac6da76eda54b09124911b4756",
+  "transactionPlanSha256": "2914f97b44f3ba077afe5ceccf816c994dffeecc7636e6c841b43f2d4037edf6",
+  "actualStateAssumedEmpty": false,
+  "acceptedBindingsChanged": false,
+  "estimatesRegenerated": false,
+  "manifestClassification": "UNCHANGED_IN_PROGRESS_TEMPLATE_NOT_ACTUAL_DEPLOYMENT"
+}

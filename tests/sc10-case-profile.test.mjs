@@ -18,3 +18,15 @@ test('duplicate JSON fields fail before trusting hash-bound approval',()=>{const
 test('offset byte views preserve approved bytes and returned contexts resist mutation',()=>{const p=make(),bytes=Buffer.from(JSON.stringify(p)),wrapped=Buffer.concat([Buffer.from('prefix'),bytes,Buffer.from('suffix')]),view=new Uint8Array(wrapped.buffer,wrapped.byteOffset+6,bytes.length);const c=validate(p,view);assert.equal(c.profileSha256,sha256(bytes));assert.throws(()=>{c.profile.owner='changed';},TypeError);assert.throws(()=>{c.profile.funding[0].valueWei='1';},TypeError);wrapped.fill(0);assert.equal(c.profile.owner,'dung0611');});
 test('mixed-map source/manifest bindings and a stripped bootstrap record fail intake',()=>{const manifest=JSON.parse(manifestBytes);manifest.manifest.roleMap.signerOwner='other';const altered=Buffer.from(JSON.stringify(manifest));assert.throws(()=>buildCaseProfile({...inputs,manifestBytes:altered,approvedManifestSha256:sha256(altered)}));const basis=JSON.parse(basisBytes);basis.steps[6].localTransaction.nonce='0x7';const alteredBasis=Buffer.from(JSON.stringify(basis));assert.throws(()=>buildCaseProfile({...inputs,basisBytes:alteredBasis,approvedBasisSha256:sha256(alteredBasis)}));});
 test('canonical quantities and uint256 boundaries stay exact',()=>{assert.equal(uint(((1n<<256n)-1n).toString()),(1n<<256n)-1n);for(const x of ['01','-1',(1n<<256n).toString()])assert.throws(()=>uint(x));for(const x of ['','0x','0x00','0X1','1','0x+1','0x01'])assert.throws(()=>quantity(x));assert.equal(quantity('0x0'),0n);});
+test('new profiles explicitly bind TTL480 while historical profiles retain their exact TTL300 policy',()=>{
+ const current=make(),legacy=buildCaseProfile({...inputs,profileFormat:'dao-budget-sc10-case-profile-v1'});
+ assert.equal(current.format,'dao-budget-sc10-case-profile-v2');assert.equal(current.policy.ttlSeconds,480);
+ assert.equal(legacy.policy.ttlSeconds,300);assert.notEqual(validate(current).profileSha256,validate(legacy).profileSha256);
+ const historical=structuredClone(current);historical.format=legacy.format;historical.policy=structuredClone(legacy.policy);
+ assert.deepEqual(historical,legacy);
+ for(const p of [current,legacy])for(const ttl of [299,300,480,481]){
+  if(ttl===p.policy.ttlSeconds)continue;
+  const changed=structuredClone(p);changed.policy.ttlSeconds=ttl;assert.throws(()=>validate(changed),/INVALID_CASE_PROFILE/);
+ }
+ const unknown=structuredClone(current);unknown.format='dao-budget-sc10-case-profile-v3';assert.throws(()=>validate(unknown),/INVALID_CASE_PROFILE/);
+});

@@ -1,0 +1,7 @@
+Error: ENOENT: no such file or directory, open '/home/ptdung/dao-sc10-reviewed-funding-222/scripts/sc10_independent_reads.mjs'
+    at async open (node:internal/fs/promises:640:25)
+    at async readFile (node:internal/fs/promises:1287:14)
+    at async source (file:///tmp/dao-sc10-funding-latency-20261206/scripts/sc10_measure_funding_latency.mjs:61:54)
+    at async measureSyntheticBoundary (file:///tmp/dao-sc10-funding-latency-20261206/scripts/sc10_measure_funding_latency.mjs:75:26)
+    at async measureSyntheticMatrix (file:///tmp/dao-sc10-funding-latency-20261206/scripts/sc10_measure_funding_latency.mjs:157:19)
+    at async main (file:///tmp/dao-sc10-funding-latency-20261206/scripts/sc10_measure_funding_latency.mjs:262:14)

@@ -372,7 +372,8 @@ export async function buildSyntheticCase(fork) {
   manifest.transactions=steps.slice(6,23).map(row=>({label:row.label,estimate:row.remoteEstimate,gasLimit:row.paddedGas,transaction:{...row.request,nonce:row.localTransaction.nonce}}));
   const basisBytes = encode(basis), provenanceBytes = encode(source.provenance);
   const manifestBytes = encode({ classification: 'OWNED_FORK_ONLY_NOT_ACTUAL_SEPOLIA_MANIFEST', manifest });
-  const profile = buildCaseProfile({ caseId, accountsBytes, basisBytes, provenanceBytes, manifestBytes,
+  // This inherited campaign fixture intentionally reproduces the historical TTL300 profile.
+  const profile = buildCaseProfile({ profileFormat: 'dao-budget-sc10-case-profile-v1', caseId, accountsBytes, basisBytes, provenanceBytes, manifestBytes,
     approvedAccountsSha256: sha256(accountsBytes), approvedBasisSha256: sha256(basisBytes),
     approvedProvenanceSha256: sha256(provenanceBytes), approvedManifestSha256: sha256(manifestBytes) });
   const profileBytes = encode(profile);

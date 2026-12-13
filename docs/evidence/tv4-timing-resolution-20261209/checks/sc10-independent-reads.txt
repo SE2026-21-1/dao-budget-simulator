@@ -1,0 +1,15 @@
+✔ fixed four singleton workers preserve input order under reverse completions (29.531675ms)
+✔ all descriptors are owned before first dispatch and RPC receives immutable params (11.606027ms)
+✔ invalid or mutating descriptors anywhere reject before any RPC starts (14.276518ms)
+✔ SYNTHETIC_RPC_FAILURE stops queued reads, drains all started reads and never retries (12.419041ms)
+✔ ETIMEDOUT stops queued reads, drains all started reads and never retries (3.915077ms)
+✔ synchronous throws and even undefined rejection are failures, not missing successes (3.410509ms)
+✔ existing transport keeps singleton IDs and rejects batch-shaped, missing, duplicate and mismatched responses without fallback (30.683348ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 894.376129

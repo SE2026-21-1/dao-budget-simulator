@@ -1,0 +1,38 @@
+✔ four fresh grants retain global operations, original budget and complete no-quote reconciliation (6293.977139ms)
+✔ expiry cleanly between operations needs a new exact grant to the same boundary (1691.909282ms)
+✔ expiry before/after durable intent, signature, and send gate never retries or hides ambiguity (6133.086948ms)
+✔ accepted/lost response resolves only through actual K2; UNKNOWN, pending and included remain holds (5604.775748ms)
+✔ malformed fresh bindings fail before claims and cannot reset budgets or accept an old proof (10021.919433ms)
+✔ retained receipt drift, reorg, cap excess, sender balance and nonce drift fail closed without signing (8882.110468ms)
+✔ attempt or journal persistence failure cannot load signer; post-claim proof drift seals real failure (2282.711199ms)
+✔ approval bytes and store history are owned before asynchronous mutations (1176.318043ms)
+✔ execution audit cache invalidates on pending changes and never caches public reconciliation (2288.822042ms)
+✔ source audit changing pending state fails before signer capability (738.827445ms)
+✔ retained store bytes, claims and seals are independently snapshotted before RPC (1268.061081ms)
+✔ pure signature reuse never accepts changed r/s/v or unsigned identity after the first proof (7437.403882ms)
+✔ F85 completed funding after expiry needs fresh segment authority and full prerequisite proof (1850.309063ms)
+✖ F85 expired funding status cannot bypass partial, unknown, K2, identity or canonical receipt proof (1245.798014ms)
+✔ bootstrap second-pass receipt proofs retain the whole-prefix barrier and ordered output under reverse completion (1850.499151ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 14
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59345.6896
+
+✖ failing tests:
+
+test at tests/sc10-bootstrap-continuation.test.mjs:414:1
+✖ F85 expired funding status cannot bypass partial, unknown, K2, identity or canonical receipt proof (1245.798014ms)
+  Error: CASE_OPERATION_FAILED
+      at safe (file:///tmp/dao-pr88-fix/scripts/sc10_case_execution.mjs:14:68)
+      at executeCaseStage (file:///tmp/dao-pr88-fix/scripts/sc10_case_execution.mjs:407:21)
+      at async campaign (file:///tmp/dao-pr88-fix/tests/sc10-bootstrap-continuation.test.mjs:180:19)
+      at async TestContext.<anonymous> (file:///tmp/dao-pr88-fix/tests/sc10-bootstrap-continuation.test.mjs:416:15)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    code: 'CASE_OPERATION_FAILED',
+    failureEvidence: { format: 'dao-budget-sc10-case-failure-v1', phase: 'CONFIRMING', errorCode: 'CASE_OPERATION_FAILED', caseId: 'sc10-unit-continuation', stage: 'FUNDING', deploymentSource: 'e17ef61a8a51518005c38b0808cdc06fe7a68bbf', chainId: '11155111', deployer: '0x60073fF5Fef1BcAFa693D6A390A4f4d90e7b929b', profileSha256: '640d6e682d3e3cd87c0feb538296758936ddf5436e3c6074b72e21e6a1c10e53', accountsSha256: '27268ad5aef2e0ac83816d11410be0b59a699ba2ec51d277cf43a136d8d82730', authoritySha256: 'caa73810a187dedd6dee4c0d469d13af5662a7b9ba33f2bd696ece1a37ae70e8', helperSha: '7777777777777777777777777777777777777777', attemptReservationAttempted: true, attemptPopulated: true, publicRpcAttempted: true, journalReservationAttempted: true, journalPopulated: true, signerLoadAttempted: true, signAttempted: true, signedIdentityPersisted: true, submitAttempted: true, signCapabilityEntered: true, submitCapabilityEntered: true, canSign: false, canSend: false, canResume: false }
+  }

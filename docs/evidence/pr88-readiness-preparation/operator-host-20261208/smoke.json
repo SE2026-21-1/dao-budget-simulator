@@ -1,0 +1,209 @@
+{
+  "format": "dao-budget-sc10-public-fake-overhead-v1",
+  "disposition": "TIMING_NO_GO",
+  "classification": "FAKE_ONLY_PREPARATION_NOT_AUTHORITY_OR_ACCEPTANCE",
+  "targetHostEquivalence": "UNCONFIRMED_REQUIRES_OPERATOR_RUN_AND_REVIEW",
+  "profile": "smoke",
+  "parameters": {
+    "samplesPerStage": 1,
+    "scrypt": {
+      "N": 1024,
+      "r": 8,
+      "p": 1
+    }
+  },
+  "clock": "process.hrtime.bigint monotonic milliseconds",
+  "resourceBounds": {
+    "sequentialWorkers": 1,
+    "workerTimeoutSeconds": 120,
+    "workerStdoutLimitBytes": 65536,
+    "maxKeystoresPerWorker": 6,
+    "maxScryptCoreMemoryBytes": 1048576,
+    "scryptCoreMemoryIsNotProcessRssBound": true,
+    "persistencePayloadBytes": [
+      4096,
+      65536
+    ]
+  },
+  "exclusions": [
+    "human prompt/review/local selection",
+    "FD3 password delivery/read/wait",
+    "authority time",
+    "RPC/inclusion/K2/polling",
+    "production fixed-root store",
+    "full loader wall time/import/validation CPU"
+  ],
+  "persistenceEquivalence": "NON_EQUIVALENT_OWNED_SCRATCH_SURROGATE_NOT_PRODUCTION_STORE",
+  "kdfLimits": "Chosen public-fake scrypt profiles only; neither loader-supported maximum nor actual-wallet KDF bound or equivalence",
+  "provenance": {
+    "node": "24.15.0",
+    "ethers": "6.17.0",
+    "v8": "13.6.233.17-node.48",
+    "openssl": "3.5.5",
+    "libuv": "1.51.0",
+    "platform": "linux",
+    "architecture": "x64",
+    "kernelRelease": "7.0.0-44-generic",
+    "cpuModel": "Intel(R) Core(TM) i3-4030U CPU @ 1.90GHz",
+    "availableParallelism": 4,
+    "childEnvironment": {
+      "PATH": "/usr/bin:/bin",
+      "LANG": "C",
+      "LC_ALL": "C",
+      "TZ": "UTC",
+      "nodeOptions": "absent",
+      "threadpool": "Node default"
+    },
+    "sourceHashes": {
+      "scripts/sc10_measure_fake_overhead.mjs": "c6bdc6eaaa0613c36dcff9387b4cba66e8ea4323c0bd26f73f8f83f31e97211e",
+      "scripts/sc10_case_signers.mjs": "34f361c45a44609f38b3833b695024003d56aca61b8d44d5a4cc3e0c2ec6277b",
+      "scripts/sc10_case_profile.mjs": "b2129806b00bf6ef2356530e7964105ae9d72ee87749c8a1e7785a2fb7a14e55",
+      "scripts/sepolia_public_json.mjs": "066a37b15d57b340851468b9c9b339d926d9a71f267df67dd2085b09895a6376",
+      "scripts/governance_local.mjs": "1347135bf5ec891a8b8685b6f1b67f5be526683e7d8e05c15d0ffeb556e9b87c",
+      "scripts/governance_sepolia.mjs": "8324abad84f0d2df35459f865a10049c65183fc01f93ccfd5bf12c71c3e64fe0",
+      "package.json": "6305afb34c78b38ac94bd943435077b63382196007dfc331899c26f2662f42c4",
+      "package-lock.json": "d94981e7893c37325fc636eef749fad984bf163f24d38b6c776644af4af90c68"
+    }
+  },
+  "samples": [
+    {
+      "stage": "FUNDING1",
+      "preparationMs": 190.655046,
+      "privateIoAndDecrypt": {
+        "metadataMs": 1.3391140000000001,
+        "openMs": 0.25272700000000003,
+        "statMs": 0.37151700000000004,
+        "readMs": 0.650276,
+        "closeMs": 0.099534,
+        "filesRead": 2,
+        "decryptMs": 27.866461,
+        "decryptCount": 1
+      },
+      "signatures": [
+        {
+          "role": "deployer",
+          "from": "0xE6b3367318C5e11a6eED3Cd0D850eC06A02E9b90",
+          "chainId": "31337",
+          "signMs": 8.748656,
+          "verified": true
+        }
+      ],
+      "persistenceSurrogate": [
+        {
+          "byteLength": 4096,
+          "openMs": 0.237827,
+          "writeMs": 0.289858,
+          "fileFsyncMs": 3.697877,
+          "closeMs": 0.188751,
+          "renameMs": 0.332778,
+          "directoryFsyncMs": 1.278138,
+          "totalMs": 6.480094
+        },
+        {
+          "byteLength": 65536,
+          "openMs": 0.20142,
+          "writeMs": 0.151139,
+          "fileFsyncMs": 1.503845,
+          "closeMs": 0.0801,
+          "renameMs": 0.158661,
+          "directoryFsyncMs": 1.136907,
+          "totalMs": 3.450102
+        }
+      ],
+      "scratchFilesystem": {
+        "typeHex": "0xef53",
+        "blockSize": 4096,
+        "directoryMode": "0700",
+        "fileMode": "0600"
+      },
+      "scratchRemoved": true
+    },
+    {
+      "stage": "BOOTSTRAP6",
+      "preparationMs": 270.456011,
+      "privateIoAndDecrypt": {
+        "metadataMs": 12.417853999999997,
+        "openMs": 1.008084,
+        "statMs": 1.3145250000000002,
+        "readMs": 2.309265,
+        "closeMs": 0.468229,
+        "filesRead": 7,
+        "decryptMs": 99.36619,
+        "decryptCount": 6
+      },
+      "signatures": [
+        {
+          "role": "deployer",
+          "from": "0xE6b3367318C5e11a6eED3Cd0D850eC06A02E9b90",
+          "chainId": "31337",
+          "signMs": 10.250785,
+          "verified": true
+        },
+        {
+          "role": "funding",
+          "from": "0x88C0e901bd1fd1a77BdA342f0d2210fDC71Cef6B",
+          "chainId": "31337",
+          "signMs": 3.55344,
+          "verified": true
+        },
+        {
+          "role": "A",
+          "from": "0x7231C364597f3BfDB72Cf52b197cc59111e71794",
+          "chainId": "31337",
+          "signMs": 3.531848,
+          "verified": true
+        },
+        {
+          "role": "B",
+          "from": "0x043aEd06383F290Ee28FA02794Ec7215CA099683",
+          "chainId": "31337",
+          "signMs": 4.080809,
+          "verified": true
+        },
+        {
+          "role": "C",
+          "from": "0x0c95931d95694B3ef74071241827C09f25d40620",
+          "chainId": "31337",
+          "signMs": 3.747498,
+          "verified": true
+        },
+        {
+          "role": "D",
+          "from": "0x417f3b59eF57C641283C2300fae0f27fe98D518C",
+          "chainId": "31337",
+          "signMs": 2.187123,
+          "verified": true
+        }
+      ],
+      "persistenceSurrogate": [
+        {
+          "byteLength": 4096,
+          "openMs": 0.184749,
+          "writeMs": 0.40668,
+          "fileFsyncMs": 4.370745,
+          "closeMs": 0.151766,
+          "renameMs": 0.262139,
+          "directoryFsyncMs": 1.18679,
+          "totalMs": 6.953311
+        },
+        {
+          "byteLength": 65536,
+          "openMs": 0.134146,
+          "writeMs": 0.166273,
+          "fileFsyncMs": 1.926782,
+          "closeMs": 0.107454,
+          "renameMs": 0.208708,
+          "directoryFsyncMs": 1.098293,
+          "totalMs": 3.870366
+        }
+      ],
+      "scratchFilesystem": {
+        "typeHex": "0xef53",
+        "blockSize": 4096,
+        "directoryMode": "0700",
+        "fileMode": "0600"
+      },
+      "scratchRemoved": true
+    }
+  ]
+}

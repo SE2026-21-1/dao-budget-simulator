@@ -1,0 +1,322 @@
+{
+  "classification": "OBSERVED_SYNTHETIC_ACTUAL_STORE_IMPLEMENTATION_NOT_PRODUCTION_STATE_OR_UPPER_BOUND",
+  "node": "24.15.0",
+  "filesystemTypeHex": "0xef53",
+  "rows": [
+    {
+      "prefix": 0,
+      "status": "SEGMENT_K2",
+      "elapsedMs": 670.9492329999999,
+      "operations": [
+        {
+          "kind": "claim",
+          "elapsedMs": 48.83622700000001
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 21.696547999999893
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 19.013719000000037
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 14.897397999999953
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 19.786956999999916
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 18.94595199999992
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 15.644781999999964
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 18.50384699999995
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 17.300032999999985
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 18.54123400000003
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 15.589623000000074
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 18.640126999999893
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 17.673094999999876
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 15.058017000000063
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 17.08205699999985
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 19.309551000000056
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 15.259049999999888
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 16.950657999999976
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 18.920160000000124
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 21.60041299999989
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 16.263239999999996
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 17.954786000000013
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 15.832875999999942
+        },
+        {
+          "kind": "seal",
+          "elapsedMs": 17.87066700000014
+        }
+      ]
+    },
+    {
+      "prefix": 2,
+      "status": "SEGMENT_K2",
+      "elapsedMs": 714.5842960000002,
+      "operations": [
+        {
+          "kind": "claim",
+          "elapsedMs": 30.747393999999986
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 25.05948699999999
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 16.694357000000082
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 22.873223999999936
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 18.71803799999998
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 16.176111999999875
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 23.393209999999954
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 18.530634999999847
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 22.451945999999907
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 19.863792999999987
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 28.502887999999984
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 19.289174999999886
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 19.03717400000005
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 19.689762999999857
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 21.412207999999964
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 20.69948599999975
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 21.869098000000122
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 15.747425000000021
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 18.267692000000352
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 14.96916599999986
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 19.595494000000144
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 18.763641000000007
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 20.95533000000023
+        },
+        {
+          "kind": "seal",
+          "elapsedMs": 15.522715000000062
+        }
+      ]
+    },
+    {
+      "prefix": 4,
+      "status": "FUNDING_K2",
+      "elapsedMs": 876.3773729999998,
+      "operations": [
+        {
+          "kind": "claim",
+          "elapsedMs": 18.15781599999991
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 24.045556000000033
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 17.153400000000147
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 14.51062499999989
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 27.74982799999998
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 27.651233000000047
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 23.8406930000001
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 22.7808399999999
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 23.278246999999737
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 24.16227099999969
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 26.60061399999995
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 28.339026000000104
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 27.809026999999787
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 47.393446999999924
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 41.76853399999982
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 19.25595599999997
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 20.10754599999973
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 20.52247499999976
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 19.05895099999998
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 24.911505000000034
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 20.116541000000325
+        },
+        {
+          "kind": "journal",
+          "elapsedMs": 20.13367700000026
+        },
+        {
+          "kind": "attempt",
+          "elapsedMs": 22.30417699999998
+        },
+        {
+          "kind": "seal",
+          "elapsedMs": 18.17553500000031
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Known-fake wallets and in-memory RPC; not real signer or inclusion timing",
+    "Real claim/attempt/journal/seal validation and fsync implementation, but disposable /tmp paths",
+    "No HUMAN, real FD3, real wallet KDF or installation equivalence",
+    "Observed values are not upper bounds; not permission to lower approved3000ms allowance"
+  ]
+}

@@ -1,0 +1,16 @@
+.........F.....
+======================================================================
+FAIL: test_original_policy_is_byte_exact_no_go_not_runtime_helper_approval (__main__.InstallationTests.test_original_policy_is_byte_exact_no_go_not_runtime_helper_approval)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dao-pr88-fix/handoff/sc10-funding-222/installation.test.py", line 222, in test_original_policy_is_byte_exact_no_go_not_runtime_helper_approval
+    self.assertEqual(c.digest(raw), '3cf22f0d7716319c1b2a60a55b91229265ef0950bc0f13fe8c91c0007273553e')
+AssertionError: 'd94c8bb31848c93359c263280c25596163833a824eb2ab8cc4e535445174eb15' != '3cf22f0d7716319c1b2a60a55b91229265ef0950bc0f13fe8c91c0007273553e'
+- d94c8bb31848c93359c263280c25596163833a824eb2ab8cc4e535445174eb15
++ 3cf22f0d7716319c1b2a60a55b91229265ef0950bc0f13fe8c91c0007273553e
+
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.071s
+
+FAILED (failures=1)

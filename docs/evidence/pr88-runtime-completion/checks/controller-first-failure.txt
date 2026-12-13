@@ -1,0 +1,13 @@
+..F.............................................................
+======================================================================
+FAIL: test_consumer_observation_cannot_consume_the_password_floor_before_delivery (__main__.BrokerTests.test_consumer_observation_cannot_consume_the_password_floor_before_delivery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dao-pr88-fix/handoff/sc10-funding-222/dao-sc10-funding-222-human.test.py", line 748, in test_consumer_observation_cannot_consume_the_password_floor_before_delivery
+    self.assertTrue(secret and all(value == 0 for value in secret))
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 64 tests in 6.672s
+
+FAILED (failures=1)

@@ -1,0 +1,238 @@
+{
+  "scope": "Requiredsafeoutcomes/observablesnotimplementationdesignoroperationalinstructions",
+  "count": 18,
+  "rows": [
+    {
+      "failureMode": "Process crash",
+      "expectedSafeOutcome": "No silent success;retain known identity/partial/ambiguous state;no automatic resend",
+      "requiredEvidence": "Pre/post crash event coverage, tx identity, durable checkpoint and restart disposition",
+      "observableAcceptanceCriterion": "Exactsource process-interruption tests show no ungranted successor, with all unresolved work classified",
+      "residualRisk": "Crash may occur after effect before record; loss/ambiguity retained",
+      "independentVerificationRequired": "YES_futureexact-source/scopedacceptance;NOT_RUNinthisresearch",
+      "criteria": [
+        "AC01",
+        "AC05",
+        "AC08"
+      ]
+    },
+    {
+      "failureMode": "Host restart",
+      "expectedSafeOutcome": "Preserve original grant age and old exposure;no renewed lifetime or implicit resume",
+      "requiredEvidence": "Boot/time/provenance and retained original authority/identity records",
+      "observableAcceptanceCriterion": "Independently verify restart does not reissue permission and retained records remain linked",
+      "residualRisk": "Clock trust, power-loss/filesystem guarantees not established",
+      "independentVerificationRequired": "YES_futureexact-source/scopedacceptance;NOT_RUNinthisresearch",
+      "criteria": [
+        "AC01",
+        "AC05",
+        "AC10"
+      ]
+    },
+    {
+      "failureMode": "RPC timeout",
+      "expectedSafeOutcome": "Classify ambiguous send/observation;never infer unsent or automatic resend",
+      "requiredEvidence": "Request scope, local signed hash if existing, timeout/response and preserved state",
+      "observableAcceptanceCriterion": "Timeout cannot create false success or new transaction authority",
+      "residualRisk": "Remote acceptance/late response may occur after localtimeout",
+      "independentVerificationRequired": "YES_futureexact-source/scopedacceptance;NOT_RUNinthisresearch",
+      "criteria": [
+        "AC03",
+        "AC06",
+        "AC08"
+      ]
+    },
+    {
+      "failureMode": "Network interruption",
+      "expectedSafeOutcome": "Retain partial state and report unavailable/unverified;no new capability",
+      "requiredEvidence": "Connection failure with exact stage/identity and current evidence coverage",
+      "observableAcceptanceCriterion": "Permitted disconnect tests reject success without proof and do not auto-resubmit",
+      "residualRisk": "Provider may already have accepted tx",
+      "independentVerificationRequired": "YES_futureexact-source/scopedacceptance;NOT_RUNinthisresearch",
+      "criteria": [
+        "AC03",
+        "AC08",
+        "AC09"
+      ]
+    },
+    {
+      "failureMode": "Database unavailable",
+      "expectedSafeOutcome": "Serving/rebuild remains notready;do not silently lose proof or weaken validation",
+      "requiredEvidence": "Transaction outcome, readiness marker and DB failure/rollback records",
+      "observableAcceptanceCriterion": "Isolated exact-source tests preserve diagnostics/atomicity and restart readiness",
+      "residualRisk": "DB-independent chain effects cannot be rolledback byDB",
+      "independentVerificationRequired": "YES_futureexact-source/scopedacceptance;NOT_RUNinthisresearch",
+      "criteria": [
+        "AC05",
+        "AC10",
+        "AC11"
+      ]
+    },
+    {
+      "failureMode": "Disk full",
+      "expectedSafeOutcome": "Fail closed before new capability whose evidence cannot be durably recorded;retain explicit unsealed uncertainty",
+      "requiredEvidence": "Write/flush error, affected identity/record, phase and free-space observation",
+      "observableAcceptanceCriterion": "Permitted store tests cannot return sealed success after required persistence failure",
+      "residualRisk": "Already signed/submitted effects may exist; bytes may be partially written",
+      "independentVerificationRequired": "YES_futureexact-source/scopedacceptance;NOT_RUNinthisresearch",
+      "criteria": [
+        "AC05",
+        "AC08",
+        "AC10"
+      ]
+    },
+    {
+      "failureMode": "Evidence persistence failure",
+      "expectedSafeOutcome": "Never claim full coverage/seal;retain all admissible surviving identity and report gap",
+      "requiredEvidence": "Durability result and pre/post operation ordering against affected record",
+      "observableAcceptanceCriterion": "Independent tests establish required prejournal/admission ordering and truthful unsealed failure",
+      "residualRisk": "Durable acknowledgement is not power-loss/antirollback guarantee",
+      "independentVerificationRequired": "YES_futureexact-source/scopedacceptance;NOT_RUNinthisresearch",
+      "criteria": [
+        "AC05",
+        "AC08",
+        "AC10"
+      ]
+    },
+    {
+      "failureMode": "Clock discrepancy",
+      "expectedSafeOutcome": "Fail stop when original lifetime/freshness cannot be established;no expiry extension",
+      "requiredEvidence": "Wall/monotonic provenance, original grant timing and failure classification",
+      "observableAcceptanceCriterion": "Permitted rollback/stall/startup tests of exact intended source;notIgnitionwalltimerasproof",
+      "residualRisk": "Trustedhosttime and irreversible signatures remain limits",
+      "independentVerificationRequired": "YES_futureexact-source/scopedacceptance;NOT_RUNinthisresearch",
+      "criteria": [
+        "AC01",
+        "AC03"
+      ]
+    },
+    {
+      "failureMode": "Authorization expiration",
+      "expectedSafeOutcome": "No new capability after original authorized expiry;ongoing effects remain attributable",
+      "requiredEvidence": "Original bound grant plus elapsed/phase and identity returned by prior work",
+      "observableAcceptanceCriterion": "Independent before/after private return and dispatch boundary tests when permitted",
+      "residualRisk": "Expiry cannot erase signatures or force external physicaldrain",
+      "independentVerificationRequired": "YES_futureexact-source/scopedacceptance;NOT_RUNinthisresearch",
+      "criteria": [
+        "AC01",
+        "AC08"
+      ]
+    },
+    {
+      "failureMode": "Partial completion",
+      "expectedSafeOutcome": "Explicit incomplete outcome;accepted effects not mislabeled fullsuccess;no auto-nextsegment",
+      "requiredEvidence": "Known canonical effects plus remaining operations/records and closure status",
+      "observableAcceptanceCriterion": "Partial prefix never becomes aggregate complete or implicit newauthority",
+      "residualRisk": "Future reorg and unsealed/unknown exposure",
+      "independentVerificationRequired": "YES_futureexact-source/scopedacceptance;NOT_RUNinthisresearch",
+      "criteria": [
+        "AC02",
+        "AC08",
+        "AC12"
+      ]
+    },
+    {
+      "failureMode": "Ambiguous transaction status",
+      "expectedSafeOutcome": "Keep ambiguity/identity/HOLD;no no-effect inference or retry entitlement",
+      "requiredEvidence": "Signed/observed hashbindings, receipt query and uncertainty scope",
+      "observableAcceptanceCriterion": "Missing/null/conflicting response does not fabricate success/failure/unsent",
+      "residualRisk": "Unseen offline/private/dropped transactions",
+      "independentVerificationRequired": "YES_futureexact-source/scopedacceptance;NOT_RUNinthisresearch",
+      "criteria": [
+        "AC04",
+        "AC06",
+        "AC08"
+      ]
+    },
+    {
+      "failureMode": "Blockchain reorg",
+      "expectedSafeOutcome": "Withdraw affected verified claim/readiness;preserve evidence and perform only permitted read-onlyclassification",
+      "requiredEvidence": "Prior/current hashes, receipt/index membership, checkpoint and consumer revision",
+      "observableAcceptanceCriterion": "Permitted reorg tests invalidate stale success and consistent projections;K2notfinality",
+      "residualRisk": "Deep reorg/RPC inconsistency and non-atomic multiread",
+      "independentVerificationRequired": "YES_futureexact-source/scopedacceptance;NOT_RUNinthisresearch",
+      "criteria": [
+        "AC09",
+        "AC11"
+      ]
+    },
+    {
+      "failureMode": "Incorrect chain ID",
+      "expectedSafeOutcome": "Reject identity/configuration before authorized capability;report mismatch",
+      "requiredEvidence": "Bound expected chain11155111 and observed chain/domain",
+      "observableAcceptanceCriterion": "Wrongchain fixture cannot become accepted transaction/manifest",
+      "residualRisk": "Malicious RPC can misreport;domain checksnotconsensusproof",
+      "independentVerificationRequired": "YES_futureexact-source/scopedacceptance;NOT_RUNinthisresearch",
+      "criteria": [
+        "AC06",
+        "AC11",
+        "AC12"
+      ]
+    },
+    {
+      "failureMode": "Incorrect deployment identity",
+      "expectedSafeOutcome": "Fail closed on wrong source/map/address/code/manifest/profile",
+      "requiredEvidence": "Exact provenance/ABI/code digests plus expected/actual identity comparison",
+      "observableAcceptanceCriterion": "Changed identity fixture rejected by strict consumer;no default substitution",
+      "residualRisk": "Matching addresses alone do not establish source or continuity",
+      "independentVerificationRequired": "YES_futureexact-source/scopedacceptance;NOT_RUNinthisresearch",
+      "criteria": [
+        "AC02",
+        "AC06",
+        "AC11"
+      ]
+    },
+    {
+      "failureMode": "Concurrent execution",
+      "expectedSafeOutcome": "No conflicting writer/signature/nonce admission under current exclusivity requirements",
+      "requiredEvidence": "Process/store ownership and per-session actor/nonce/claim records",
+      "observableAcceptanceCriterion": "Permitted race tests demonstrate exclusion and no extra successor capability",
+      "residualRisk": "Hostile same-UID/outside tools or unknown offline state not solved byDBmutex",
+      "independentVerificationRequired": "YES_futureexact-source/scopedacceptance;NOT_RUNinthisresearch",
+      "criteria": [
+        "AC04",
+        "AC05",
+        "AC07",
+        "AC08"
+      ]
+    },
+    {
+      "failureMode": "Artifact mismatch",
+      "expectedSafeOutcome": "Reject new provenance claim;do not accept via stripped-bytecode/SUCCESS reconciliation shortcut",
+      "requiredEvidence": "Approved source/compiler/dependency/full-byte/ABI/runtime bindings",
+      "observableAcceptanceCriterion": "Exact full-artifact mismatch rejected independent of framework reconciliation result",
+      "residualRisk": "Different build metadata/linking/constructor arguments can evade simplistic comparison",
+      "independentVerificationRequired": "YES_futureexact-source/scopedacceptance;NOT_RUNinthisresearch",
+      "criteria": [
+        "AC06",
+        "AC11"
+      ]
+    },
+    {
+      "failureMode": "Backup failure",
+      "expectedSafeOutcome": "Report retention/coverage unmet;preserve originals;no backupverifiedclaim",
+      "requiredEvidence": "Actualbackupavailability/read/recovery result,digest and coverage\u2014notplanonly",
+      "observableAcceptanceCriterion": "Separately permitted retrieval/restore test demonstrates intended covered material with independent verification",
+      "residualRisk": "Historical backups may never exist;checksums do not create backups",
+      "independentVerificationRequired": "YES_futureexact-source/scopedacceptance;NOT_RUNinthisresearch",
+      "criteria": [
+        "AC04",
+        "AC10"
+      ]
+    },
+    {
+      "failureMode": "Recovery failure",
+      "expectedSafeOutcome": "Remain blocked/unsealed/ambiguous;never reset/rewrite/resend to force success",
+      "requiredEvidence": "Recovery attempt scope/results and unchanged original state/identities",
+      "observableAcceptanceCriterion": "Permitted interrupted/recovery tests preserve old effects/gaps and fail safely",
+      "residualRisk": "Framework auto-recovery may conflict with policy; lostfacts remainlost/unconfirmed",
+      "independentVerificationRequired": "YES_futureexact-source/scopedacceptance;NOT_RUNinthisresearch",
+      "criteria": [
+        "AC04",
+        "AC08",
+        "AC10"
+      ]
+    }
+  ],
+  "testExecution": "NONE",
+  "existingFrameworkRecoveryNotAuthority": true
+}

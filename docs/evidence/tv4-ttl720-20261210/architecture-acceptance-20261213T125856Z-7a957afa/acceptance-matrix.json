@@ -1,0 +1,214 @@
+{
+  "scope": "Proposedframeworkadoption/currentcase\u2014notgeneralblockchainfeasibility",
+  "statusesAllowed": [
+    "SUPPORTED_BY_SOURCE",
+    "DESIGN_FEASIBLE",
+    "VERIFIED",
+    "CONDITIONAL",
+    "UNKNOWN",
+    "NOT_SATISFIED",
+    "BLOCKED"
+  ],
+  "rows": [
+    {
+      "id": "AC01",
+      "requirement": "Original authorization lifetime correctness",
+      "status": "BLOCKED",
+      "assuranceArgument": "No capability after original grant expiry across delayed startup/restart/rollback; clocks must not create renewed lifetime",
+      "sourceSupport": "Ignition TransactionTrackingTimer uses process-local Date.now; SafeTx has no generic expiry; neither proves this property",
+      "implementationEvidence": "F97 published7e2fd650 affected; no independently accepted final fix",
+      "verificationMethod": "Only future permitted exact-source delayed-start/rollback/expiry regressions and independent review",
+      "acceptance": "F97 owner resolves exact final revision; lifetime and floors preserved",
+      "externalDependency": "Legitimately permitted scope, applicable operator STOP disposition, acknowledged implementer",
+      "remainingRisk": "Existing signatures/physical work can outlive logical authority; no activation",
+      "sourceReferences": [
+        "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/src/internal/execution/transaction-tracking-timer.ts#L1-L31",
+        "https://github.com/safe-global/safe-smart-account/blob/dc437e8fba8b4805d76bcbd1c668c9fd3d1e83be/contracts/Safe.sol#L413-L478"
+      ]
+    },
+    {
+      "id": "AC02",
+      "requirement": "Funding/bootstrap compatibility and history binding",
+      "status": "BLOCKED",
+      "assuranceArgument": "Same immutable case/profile/history bindings through funding\u2192bootstrap\u2192fully proved export; no downcast/reset/adoption",
+      "sourceSupport": "Ignition stable future IDs/reconciliation do not provide SC10 profileV3 or prefix17 proof",
+      "implementationEvidence": "Q95 unresolved; claimed compatible path belongs to STOPPEDPR97, not accepted",
+      "verificationMethod": "Future permitted end-to-end fixture/intake tests at exact source plus independent compatibility acceptance",
+      "acceptance": "Funding/history/bootstrap/export bindings accepted without changing old records or sourcee17",
+      "externalDependency": "Permitted implementation scope and TV1/TV2 acceptance; F97 property separate but same stopped candidate",
+      "remainingRisk": "Producer may emit outputs rejected by strict BE06 or reinterpret history",
+      "sourceReferences": [
+        "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/src/internal/reconciliation/helpers/reconcile-artifacts.ts#L31-L53",
+        "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/test/reconciliation/futures/reconcileArtifactContractDeployment.ts#L366-L402"
+      ]
+    },
+    {
+      "id": "AC03",
+      "requirement": "Intended-path timing qualification",
+      "status": "NOT_SATISFIED",
+      "assuranceArgument": "Bound admitted capabilities and truthfully classify completion/incomplete/drain within explicit accepted uncertainty scope",
+      "sourceSupport": "Framework wait/confirmation timers and monitoring are not whole-path hard bounds",
+      "implementationEvidence": "H611.037706/U27.277786/RUNKNOWN/budget81.684508/margins30and60UNQUALIFIED/TTL720inactive",
+      "verificationMethod": "No new surrogate; only permitted accepted intended-path nonoverlap measurements/deadline/drain and risk/margin qualification",
+      "acceptance": "Explicit endpoint/coverage/uncertainties; independent qualification and exposure-specific decision; no p95-as-bound",
+      "externalDependency": "AC01/AC02, actual environment evidence and permitted qualification",
+      "remainingRisk": "Correlated tails/scheduling/inclusion/physical persistence may exceed budget; completion not guaranteed",
+      "sourceReferences": [
+        "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/src/internal/execution/transaction-tracking-timer.ts#L1-L31",
+        "https://github.com/OpenZeppelin/openzeppelin-relayer/blob/e9b13408733f56f32440559d00febd3f9abd24ac/src/domain/transaction/evm/status.rs#L398-L399"
+      ]
+    },
+    {
+      "id": "AC04",
+      "requirement": "Required historical continuity claims",
+      "status": "NOT_SATISFIED",
+      "assuranceArgument": "Admissible case/actor/interval coverage supports complete relevant prior signing/attempt/retained-state history including signed-but-unsent exposure",
+      "sourceSupport": "No inspected framework observes signatures never submitted to it or recovers lost originals",
+      "implementationEvidence": "Decision-v1 ten-claim matrix: no-prior-NEW-signing and full original/retained-history coverage not demonstrable; custody of historical recordsUNKNOWN; no new locator",
+      "verificationMethod": "Claim-specific original provenance/coverage and independent admissibility; not code/test/nonce/current custody",
+      "acceptance": "Required interval/actor/source coverage closes unaccounted exposure under current accepted criteria",
+      "externalDependency": "Genuinely new admissible original source with concrete locator; existence/recoverability unconfirmed",
+      "remainingRisk": "Private/offline activity and deleted/alternate history remain indistinguishable; HOLD mandatory",
+      "sourceReferences": [
+        "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/src/internal/journal/file-journal.ts#L26-L66",
+        "https://github.com/safe-global/safe-transaction-service/blob/6177c7aa094f7cb53a02d8db3b1758b3efe03ba6/safe_transaction_service/history/serializers.py#L188-L195"
+      ]
+    },
+    {
+      "id": "AC05",
+      "requirement": "Forward continuity and durable evidence coverage",
+      "status": "CONDITIONAL",
+      "assuranceArgument": "Every relevant in-scope transition has attributable durable records, defined coverage boundaries and observable gap/failure disposition",
+      "sourceSupport": "Ignition append O_DSYNC and saved artifacts; service records submitted/indexed data",
+      "implementationEvidence": "Features inspected, not tested on intended DAO environment; out-of-tool capture and retention not established",
+      "verificationMethod": "Future permitted crash/gap/write-failure/coverage tests on exact environment, independent review",
+      "acceptance": "Recorded scope/producer/custodian/retention; no unrecorded capability; missing coverage remains explicit",
+      "externalDependency": "Defined permitted scope, actual retention/custody/equivalence and AC01/AC02",
+      "remainingRisk": "Filesystem/process/host failure or outside-tool activity escapes capture; no retrofit of AC04",
+      "sourceReferences": [
+        "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/src/internal/journal/file-journal.ts#L26-L66",
+        "https://github.com/safe-global/safe-transaction-service/blob/6177c7aa094f7cb53a02d8db3b1758b3efe03ba6/safe_transaction_service/history/serializers.py#L188-L195",
+        "https://github.com/safe-global/safe-transaction-service/blob/6177c7aa094f7cb53a02d8db3b1758b3efe03ba6/safe_transaction_service/history/services/reorg_service.py#L89-L199"
+      ]
+    },
+    {
+      "id": "AC06",
+      "requirement": "Transaction identity integrity",
+      "status": "SUPPORTED_BY_SOURCE",
+      "assuranceArgument": "Bind intended payload/domain/nonce and distinguish signed transaction hash, SafeTxHash, receipt and actual effect",
+      "sourceSupport": "Safe EIP712 domain/nonce/signature verification; current DAO exact receipt/bundle bindings",
+      "implementationEvidence": "Source support only for proposed adoption; Safe is not same actor model",
+      "verificationMethod": "Permitted exact-source wrongchain/payload/nonce/hash/receipt rejection tests and independent acceptance",
+      "acceptance": "All relevant identities agree without using response hash to replace signed identity",
+      "externalDependency": "Approved source/actors and adapter/interface acceptance if changed",
+      "remainingRisk": "Outer success can contain failed inner Safe call; chain data requires trusted proof scope",
+      "sourceReferences": [
+        "https://github.com/safe-global/safe-smart-account/blob/dc437e8fba8b4805d76bcbd1c668c9fd3d1e83be/contracts/Safe.sol#L117-L200",
+        "https://github.com/safe-global/safe-smart-account/blob/dc437e8fba8b4805d76bcbd1c668c9fd3d1e83be/contracts/Safe.sol#L413-L478"
+      ]
+    },
+    {
+      "id": "AC07",
+      "requirement": "Duplicate execution and unauthorized spending prevention",
+      "status": "SUPPORTED_BY_SOURCE",
+      "assuranceArgument": "Separate replay/role checks from session caps/exclusive use; preserve business paidRequests and atomic transfer failure",
+      "sourceSupport": "Current Treasury paidRequests/onlyRole and BudgetGovernor restricted calldata; Safe nonce/threshold and OZ roles",
+      "implementationEvidence": "Existing source behavior, not adopted engine/session guarantee or actual Sepolia acceptance",
+      "verificationMethod": "Reuse accepted unchanged business tests; future permitted integration tests for any changed boundary",
+      "acceptance": "No duplicate canonical business payment, no unauthorized capability, correct fee/outflow/reserve/exclusive controls",
+      "externalDependency": "Exact approved source, final roles, current-case clearance and adapter review",
+      "remainingRisk": "Nonce prevents certain replays, not duplicate economic intent across identities or untracked signatures",
+      "sourceReferences": [
+        "https://github.com/safe-global/safe-smart-account/blob/dc437e8fba8b4805d76bcbd1c668c9fd3d1e83be/contracts/Safe.sol#L117-L200",
+        "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/cab19933c33c2ad1d4c7a84864a3601dddfd16f3/contracts/governance/TimelockController.sol#L203-L219"
+      ]
+    },
+    {
+      "id": "AC08",
+      "requirement": "Safe interruption/recovery semantics",
+      "status": "NOT_SATISFIED",
+      "assuranceArgument": "Ambiguous/partial work preserves identity/evidence and cannot automatically retry/resume/resend under current policy",
+      "sourceSupport": "Default Ignition dropped-tx resend; Relayer replacement/NOOP/retry are explicitly different semantics",
+      "implementationEvidence": "No accepted invariant-equivalent framework adoption; previous hybrid is reference only",
+      "verificationMethod": "Future permitted failure-path acceptance of exact proposed scope; no restricted reproductions now",
+      "acceptance": "Every interrupted state has truthful disposition and no additional capability without exact separate authority",
+      "externalDependency": "Allowed design scope and independent safety acceptance; not a new workaround implementation",
+      "remainingRisk": "Automatic framework recovery can broadcast after restart or create replacement signatures",
+      "sourceReferences": [
+        "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/hardhat-ignition/test/deploy/nonce-checks/rerun-with-dropped-ignition-transaction.ts#L23-L55",
+        "https://github.com/OpenZeppelin/openzeppelin-relayer/blob/e9b13408733f56f32440559d00febd3f9abd24ac/src/domain/transaction/evm/status.rs#L398-L399",
+        "https://github.com/OpenZeppelin/openzeppelin-relayer/blob/e9b13408733f56f32440559d00febd3f9abd24ac/src/domain/relayer/evm/nonce.rs#L140-L153"
+      ]
+    },
+    {
+      "id": "AC09",
+      "requirement": "Receipt canonical membership and reorg correctness",
+      "status": "CONDITIONAL",
+      "assuranceArgument": "Verify exact tx/receipt/index/block membership and revalidate canonicality; classify reorg/insufficient evidence truthfully",
+      "sourceSupport": "SafeService reorg hash checks/atomic rewind; current BE06 revalidates anchors/receipts/K2",
+      "implementationEvidence": "Source/testing references do not establish a single atomic chain snapshot or indefinite finality",
+      "verificationMethod": "Existing accepted reorg tests reused; future changed-boundary fixtures and live read-only acceptance when permitted",
+      "acceptance": "Mismatch/null/changed anchor cannot yield verified success; K2 labeled separately from consensus finality",
+      "externalDependency": "Actual manifest/receipts and accepted RPC trust boundary",
+      "remainingRisk": "Deep reorg/provider inconsistency/changes between reads; owner confirmations not block confirmations",
+      "sourceReferences": [
+        "https://github.com/safe-global/safe-transaction-service/blob/6177c7aa094f7cb53a02d8db3b1758b3efe03ba6/safe_transaction_service/history/services/reorg_service.py#L89-L199",
+        "https://github.com/safe-global/safe-smart-account/blob/dc437e8fba8b4805d76bcbd1c668c9fd3d1e83be/contracts/Safe.sol#L117-L200"
+      ]
+    },
+    {
+      "id": "AC10",
+      "requirement": "Evidence retention integrity and backup",
+      "status": "UNKNOWN",
+      "assuranceArgument": "Authentic complete retained covered evidence remains retrievable with tested backups and disclosed incidents",
+      "sourceSupport": "File/DB persistence is not backup, immutable authenticity or full retention verification",
+      "implementationEvidence": "Public researchGitblobs verified; private historical backup/custody remainsUNKNOWN; no backuprestore tested",
+      "verificationMethod": "Only separately permitted store/retention/backup retrieval and failure tests with acknowledged duties",
+      "acceptance": "Actual accessible retained originals/backups meet specific claim coverage and restoration/integrity criteria",
+      "externalDependency": "Actual material/source/custodian availability and scoped backup permission",
+      "remainingRisk": "Disk loss/corruption/tampering/retention loss; checksum alone not backup/authenticity",
+      "sourceReferences": [
+        "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/src/internal/journal/file-journal.ts#L26-L66",
+        "https://github.com/safe-global/safe-transaction-service/blob/6177c7aa094f7cb53a02d8db3b1758b3efe03ba6/safe_transaction_service/history/serializers.py#L188-L195"
+      ]
+    },
+    {
+      "id": "AC11",
+      "requirement": "SC FE BE Indexer PostgreSQL Infrastructure compatibility",
+      "status": "CONDITIONAL",
+      "assuranceArgument": "Preserve approved e17 artifacts and strict manifest/projection/API/FE contracts across toolchain/environment changes",
+      "sourceSupport": "Current bundle requires source/profile/history/funding/prefix17 proofs, not just framework addresses",
+      "implementationEvidence": "Current Dev/e17OZpinc64a1edb; referenceOZ5.7notinstalled; no Hardhatdependency in current package.json",
+      "verificationMethod": "Future separately approved artifact equality/intake/ABI/schema/API and environment compatibility tests; no rebuild now",
+      "acceptance": "No loss of existing source/interface security checks and exact consumer behavior",
+      "externalDependency": "Toolchain/adapter scope approval and module-owner independent acceptance",
+      "remainingRisk": "Silent artifact metadata/version divergence or incompatibility hidden by reconciliation",
+      "sourceReferences": [
+        "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/src/internal/reconciliation/helpers/reconcile-artifacts.ts#L31-L53",
+        "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/test/reconciliation/futures/reconcileArtifactContractDeployment.ts#L366-L402"
+      ]
+    },
+    {
+      "id": "AC12",
+      "requirement": "Actual Sepolia product acceptance",
+      "status": "NOT_SATISFIED",
+      "assuranceArgument": "Actualchain11155111 deployment, five-contract manifest/finalroles/receipts/K2, realExecuted+Defeated and same-H Chain\u2192Indexer\u2192PG\u2192API\u2192UI with human assessment",
+      "sourceSupport": "Framework deployment/monitoring features do not constitute DAO live product evidence",
+      "implementationEvidence": "D1 complete and localCI not actualdeployment; no new live evidence",
+      "verificationMethod": "Only later separately authorized actualproductacceptance after all technicalgates",
+      "acceptance": "All mandatory core requirements demonstrated on actualSepolia, noAnvil/fixture substitution",
+      "externalDependency": "AC01\u2013AC11 applicable clearance, operationalauthority, actualartifact/runtime readiness and productreview",
+      "remainingRisk": "Source/build/HTTPsuccess may be mistaken for live/readiness; no releaseclearance",
+      "sourceReferences": [
+        "https://github.com/safe-global/safe-smart-account/blob/dc437e8fba8b4805d76bcbd1c668c9fd3d1e83be/contracts/Safe.sol#L117-L200",
+        "https://github.com/safe-global/safe-transaction-service/blob/6177c7aa094f7cb53a02d8db3b1758b3efe03ba6/safe_transaction_service/history/services/reorg_service.py#L89-L199",
+        "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/cab19933c33c2ad1d4c7a84864a3601dddfd16f3/contracts/governance/TimelockController.sol#L203-L219"
+      ]
+    }
+  ],
+  "VERIFIEDCount": 0,
+  "criteriaSatisfiedMerelyByFrameworkPopularity": 0,
+  "mandatoryGateVerdict": "DESIGN_NOT_FEASIBLE",
+  "decisiveCriterion": "AC04undercurrentdatasetandunchangedrequirements",
+  "notClaimed": "NoimpossibilityofEthereum/DAOgenerally;noassertionoriginalevidencepermanentlylost"
+}

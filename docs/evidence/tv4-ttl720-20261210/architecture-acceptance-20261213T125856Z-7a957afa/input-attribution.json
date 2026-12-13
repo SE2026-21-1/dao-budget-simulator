@@ -1,0 +1,127 @@
+{
+  "researchCommit": "644cae9b91a91d964c0a0464b906f855129d11c0",
+  "researchPath": "docs/evidence/tv4-ttl720-20261210/industry-reference-20261213T124846Z-05a3f133",
+  "exactSourceReferences": [
+    {
+      "id": "I1",
+      "claim": "Ignition file journal append-before-event usesO_DSYNC;notcompletehistoricalcoverage",
+      "repo": "NomicFoundation/hardhat",
+      "path": "packages/ignition-core/src/internal/journal/file-journal.ts",
+      "lines": "26-66",
+      "commit": "6895b64cbdcd9b60dd9e1233605a5782e50562d7",
+      "url": "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/src/internal/journal/file-journal.ts#L26-L66"
+    },
+    {
+      "id": "I2",
+      "claim": "ArtifactreconciliationSUCCESSskipandmetadata-strippedcomparisonareweakerthanexactprovenance",
+      "repo": "NomicFoundation/hardhat",
+      "path": "packages/ignition-core/src/internal/reconciliation/helpers/reconcile-artifacts.ts",
+      "lines": "31-53",
+      "commit": "6895b64cbdcd9b60dd9e1233605a5782e50562d7",
+      "url": "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/src/internal/reconciliation/helpers/reconcile-artifacts.ts#L31-L53"
+    },
+    {
+      "id": "I3",
+      "claim": "UpstreamtestexplicitlyacceptschangedartifactafterSUCCESS",
+      "repo": "NomicFoundation/hardhat",
+      "path": "packages/ignition-core/test/reconciliation/futures/reconcileArtifactContractDeployment.ts",
+      "lines": "366-402",
+      "commit": "6895b64cbdcd9b60dd9e1233605a5782e50562d7",
+      "url": "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/test/reconciliation/futures/reconcileArtifactContractDeployment.ts#L366-L402"
+    },
+    {
+      "id": "I4",
+      "claim": "DroppedIgnitiontransactionrecoveryusesresend",
+      "repo": "NomicFoundation/hardhat",
+      "path": "packages/hardhat-ignition/test/deploy/nonce-checks/rerun-with-dropped-ignition-transaction.ts",
+      "lines": "23-55",
+      "commit": "6895b64cbdcd9b60dd9e1233605a5782e50562d7",
+      "url": "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/hardhat-ignition/test/deploy/nonce-checks/rerun-with-dropped-ignition-transaction.ts#L23-L55"
+    },
+    {
+      "id": "I5",
+      "claim": "TrackingtimerisDate.nowprocess-localwaitingnotoriginalauthorityclock",
+      "repo": "NomicFoundation/hardhat",
+      "path": "packages/ignition-core/src/internal/execution/transaction-tracking-timer.ts",
+      "lines": "1-31",
+      "commit": "6895b64cbdcd9b60dd9e1233605a5782e50562d7",
+      "url": "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/src/internal/execution/transaction-tracking-timer.ts#L1-L31"
+    },
+    {
+      "id": "S1",
+      "claim": "SafeTxpayloadnonce/thresholdidentityandExecutionFailureeventdifferentfromouterreceipt",
+      "repo": "safe-global/safe-smart-account",
+      "path": "contracts/Safe.sol",
+      "lines": "117-200",
+      "commit": "dc437e8fba8b4805d76bcbd1c668c9fd3d1e83be",
+      "url": "https://github.com/safe-global/safe-smart-account/blob/dc437e8fba8b4805d76bcbd1c668c9fd3d1e83be/contracts/Safe.sol#L117-L200"
+    },
+    {
+      "id": "S2",
+      "claim": "StandardSafeTxhashfieldscontainnogenericexpiry",
+      "repo": "safe-global/safe-smart-account",
+      "path": "contracts/Safe.sol",
+      "lines": "413-478",
+      "commit": "dc437e8fba8b4805d76bcbd1c668c9fd3d1e83be",
+      "url": "https://github.com/safe-global/safe-smart-account/blob/dc437e8fba8b4805d76bcbd1c668c9fd3d1e83be/contracts/Safe.sol#L413-L478"
+    },
+    {
+      "id": "T1",
+      "claim": "Offchainserviceproposalssignatureoptionalnotexhaustiveauthorizationhistory",
+      "repo": "safe-global/safe-transaction-service",
+      "path": "safe_transaction_service/history/serializers.py",
+      "lines": "188-195",
+      "commit": "6177c7aa094f7cb53a02d8db3b1758b3efe03ba6",
+      "url": "https://github.com/safe-global/safe-transaction-service/blob/6177c7aa094f7cb53a02d8db3b1758b3efe03ba6/safe_transaction_service/history/serializers.py#L188-L195"
+    },
+    {
+      "id": "T2",
+      "claim": "Servicehashcheckandatomicreorgrewindreindex",
+      "repo": "safe-global/safe-transaction-service",
+      "path": "safe_transaction_service/history/services/reorg_service.py",
+      "lines": "89-199",
+      "commit": "6177c7aa094f7cb53a02d8db3b1758b3efe03ba6",
+      "url": "https://github.com/safe-global/safe-transaction-service/blob/6177c7aa094f7cb53a02d8db3b1758b3efe03ba6/safe_transaction_service/history/services/reorg_service.py#L89-L199"
+    },
+    {
+      "id": "O1",
+      "claim": "TimelockminimumdelayReadyisnotlatestexpiry",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "path": "contracts/governance/TimelockController.sol",
+      "lines": "203-219",
+      "commit": "cab19933c33c2ad1d4c7a84864a3601dddfd16f3",
+      "url": "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/cab19933c33c2ad1d4c7a84864a3601dddfd16f3/contracts/governance/TimelockController.sol#L203-L219"
+    },
+    {
+      "id": "R1",
+      "claim": "RelayerexpiredtransactioncantriggerNOOPreplacement",
+      "repo": "OpenZeppelin/openzeppelin-relayer",
+      "path": "src/domain/transaction/evm/status.rs",
+      "lines": "398-399",
+      "commit": "e9b13408733f56f32440559d00febd3f9abd24ac",
+      "url": "https://github.com/OpenZeppelin/openzeppelin-relayer/blob/e9b13408733f56f32440559d00febd3f9abd24ac/src/domain/transaction/evm/status.rs#L398-L399"
+    },
+    {
+      "id": "R2",
+      "claim": "Relayernoncehealthdocumentsresidualpreparepersistcollisionmodel",
+      "repo": "OpenZeppelin/openzeppelin-relayer",
+      "path": "src/domain/relayer/evm/nonce.rs",
+      "lines": "140-153",
+      "commit": "e9b13408733f56f32440559d00febd3f9abd24ac",
+      "url": "https://github.com/OpenZeppelin/openzeppelin-relayer/blob/e9b13408733f56f32440559d00febd3f9abd24ac/src/domain/relayer/evm/nonce.rs#L140-L153"
+    }
+  ],
+  "currentSource": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+  "Decision-v1": "2071073d677f06711879ce3ed28a5f7ec4c1d37f",
+  "acceptedContinuityTable": "continuity-proof-current.md\u00a72",
+  "F97": [
+    "https://github.com/SE2026-21-1/dao-budget-simulator/pull/97#issuecomment-7625662952",
+    "https://github.com/SE2026-21-1/dao-budget-simulator/pull/97#issuecomment-7643454726",
+    "https://github.com/SE2026-21-1/dao-budget-simulator/pull/97#issuecomment-7643049440"
+  ],
+  "Q95": [
+    "https://github.com/SE2026-21-1/dao-budget-simulator/pull/95#pullrequestreview-6274374969",
+    "https://github.com/SE2026-21-1/dao-budget-simulator/pull/95#pullrequestreview-6294068970"
+  ],
+  "evidenceLimit": "Onlypriorcapturedpinnedsourcereferencesandacceptedclaims,notnewsource/testcampaign"
+}

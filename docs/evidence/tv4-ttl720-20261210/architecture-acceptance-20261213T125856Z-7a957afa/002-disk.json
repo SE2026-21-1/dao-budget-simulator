@@ -1,0 +1,12 @@
+{
+  "command": [
+    "df",
+    "-Pk",
+    "/home/ptdung/solidity-projects/dao-tv4-d2-continuation-docs/docs/evidence/tv4-ttl720-20261210/architecture-acceptance-20261213T125856Z-7a957afa"
+  ],
+  "startUTC": "2026-12-13T12:58:56.801016+00:00",
+  "endUTC": "2026-12-13T12:58:56.804011+00:00",
+  "exitCode": 0,
+  "stdout": "Filesystem     1024-blocks     Used Available Capacity Mounted on\n/dev/sda6        102626232 92823404   4543564      96% /\n",
+  "stderr": ""
+}

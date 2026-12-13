@@ -1,0 +1,16 @@
+{
+  "command": [
+    "git",
+    "-C",
+    "/home/ptdung/solidity-projects/dao-tv4-d2-continuation-docs",
+    "diff",
+    "--check",
+    "--",
+    "docs/evidence/tv4-ttl720-20261210/architecture-acceptance-20261213T125856Z-7a957afa"
+  ],
+  "startUTC": "2026-12-13T13:02:59.093717+00:00",
+  "endUTC": "2026-12-13T13:02:59.098495+00:00",
+  "exitCode": 0,
+  "stdout": "",
+  "stderr": ""
+}

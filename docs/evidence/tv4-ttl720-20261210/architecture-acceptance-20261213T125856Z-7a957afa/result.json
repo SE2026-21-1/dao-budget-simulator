@@ -1,0 +1,23 @@
+{
+  "run": "architecture-acceptance-20261213T125856Z-7a957afa",
+  "endedUTC": "2026-12-13T13:02:28.117624+00:00",
+  "verdict": "DESIGN_NOT_FEASIBLE",
+  "scope": "Currentcase/dataset/unchangedmandatorycriteria\u2014notEthereumgenerally",
+  "decisiveRequirement": "AC04_NOT_SATISFIED",
+  "otherUnmet": [
+    "AC01",
+    "AC02",
+    "AC03",
+    "AC08",
+    "AC12"
+  ],
+  "implementationAuthorized": false,
+  "previousHybridRecommendation": "SUPERSEDED_AS_IMPLEMENTABLE_SOLUTION_REFERENCE_ONLY",
+  "frameworkFeatureDoesNotEqualVerifiedImplementation": true,
+  "VERIFIEDCriteriaCount": 0,
+  "technicalBlockersClosed": 0,
+  "newTestsBuildsBenchmarks": 0,
+  "backupVerified": false,
+  "changeCondition": "Newgenuinelyadmissibleoriginalevidencewithlocator/provenance/coverageandindependentacceptance;othercorrectness/permitted-scopegatesseparate",
+  "effort": "Do notbudgetcompleteimplementationfrompriorconditionaltoolingestimate;historicalfactgapnotengineeringduration"
+}

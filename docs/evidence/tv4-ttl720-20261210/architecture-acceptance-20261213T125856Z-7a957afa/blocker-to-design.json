@@ -1,0 +1,271 @@
+{
+  "rows": [
+    {
+      "blocker": "F97",
+      "confirmedRootCause": "Published original-lifetime behavior violation at7e2fd650;notindependentlyresolved",
+      "requirements": [
+        {
+          "id": "AC01",
+          "text": "Original authorization lifetime correctness"
+        },
+        {
+          "id": "AC08",
+          "text": "Safe interruption/recovery semantics"
+        }
+      ],
+      "industryReferences": [
+        "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/hardhat-ignition/test/deploy/nonce-checks/rerun-with-dropped-ignition-transaction.ts#L23-L55",
+        "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/src/internal/execution/transaction-tracking-timer.ts#L1-L31",
+        "https://github.com/OpenZeppelin/openzeppelin-relayer/blob/e9b13408733f56f32440559d00febd3f9abd24ac/src/domain/relayer/evm/nonce.rs#L140-L153",
+        "https://github.com/OpenZeppelin/openzeppelin-relayer/blob/e9b13408733f56f32440559d00febd3f9abd24ac/src/domain/transaction/evm/status.rs#L398-L399",
+        "https://github.com/safe-global/safe-smart-account/blob/dc437e8fba8b4805d76bcbd1c668c9fd3d1e83be/contracts/Safe.sol#L413-L478"
+      ],
+      "candidateDesignProperty": [
+        "No capability after original grant expiry across delayed startup/restart/rollback; clocks must not create renewed lifetime",
+        "Ambiguous/partial work preserves identity/evidence and cannot automatically retry/resume/resend under current policy"
+      ],
+      "sourceLevelEvidence": [
+        "Ignition TransactionTrackingTimer uses process-local Date.now; SafeTx has no generic expiry; neither proves this property",
+        "Default Ignition dropped-tx resend; Relayer replacement/NOOP/retry are explicitly different semantics"
+      ],
+      "assumptions": [
+        "Unchangedcurrentcase/actors/approvedsource/securitycriteria",
+        "Onlypublishedsource/recordcoverage;nohosttrustororiginalcompletenessinferred",
+        "Noallowedimplementationoroperationinthisresearch"
+      ],
+      "limitations": [
+        "Existing signatures/physical work can outlive logical authority; no activation",
+        "Automatic framework recovery can broadcast after restart or create replacement signatures"
+      ],
+      "verificationMethod": [
+        "Only future permitted exact-source delayed-start/rollback/expiry regressions and independent review",
+        "Future permitted failure-path acceptance of exact proposed scope; no restricted reproductions now"
+      ],
+      "acceptanceCriteria": [
+        "F97 owner resolves exact final revision; lifetime and floors preserved",
+        "Every interrupted state has truthful disposition and no additional capability without exact separate authority"
+      ],
+      "externalDependencies": [
+        "Legitimately permitted scope, applicable operator STOP disposition, acknowledged implementer",
+        "Allowed design scope and independent safety acceptance; not a new workaround implementation"
+      ],
+      "problemNotDisplaced": "NotmovedtoIgnitiontimer,Safe,relayerorRPC;noinspectedframeworksuppliestheoriginalgrantclockproof",
+      "frameworkFeature": "Somepresent;notrequirementparity",
+      "designMeetsAllMandatoryCriteria": false,
+      "implementationVerified": false,
+      "blockerClosed": false,
+      "remainingRisk": [
+        "Existing signatures/physical work can outlive logical authority; no activation",
+        "Automatic framework recovery can broadcast after restart or create replacement signatures"
+      ]
+    },
+    {
+      "blocker": "Q95",
+      "confirmedRootCause": "ProfileV3TTL720fundinghistorycannotbedowncasttoreviewedTTL300/480bootstrapwithoutbreakingbinding",
+      "requirements": [
+        {
+          "id": "AC02",
+          "text": "Funding/bootstrap compatibility and history binding"
+        },
+        {
+          "id": "AC11",
+          "text": "SC FE BE Indexer PostgreSQL Infrastructure compatibility"
+        }
+      ],
+      "industryReferences": [
+        "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/src/internal/reconciliation/helpers/reconcile-artifacts.ts#L31-L53",
+        "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/test/reconciliation/futures/reconcileArtifactContractDeployment.ts#L366-L402"
+      ],
+      "candidateDesignProperty": [
+        "Same immutable case/profile/history bindings through funding\u2192bootstrap\u2192fully proved export; no downcast/reset/adoption",
+        "Preserve approved e17 artifacts and strict manifest/projection/API/FE contracts across toolchain/environment changes"
+      ],
+      "sourceLevelEvidence": [
+        "Ignition stable future IDs/reconciliation do not provide SC10 profileV3 or prefix17 proof",
+        "Current bundle requires source/profile/history/funding/prefix17 proofs, not just framework addresses"
+      ],
+      "assumptions": [
+        "Unchangedcurrentcase/actors/approvedsource/securitycriteria",
+        "Onlypublishedsource/recordcoverage;nohosttrustororiginalcompletenessinferred",
+        "Noallowedimplementationoroperationinthisresearch"
+      ],
+      "limitations": [
+        "Producer may emit outputs rejected by strict BE06 or reinterpret history",
+        "Silent artifact metadata/version divergence or incompatibility hidden by reconciliation"
+      ],
+      "verificationMethod": [
+        "Future permitted end-to-end fixture/intake tests at exact source plus independent compatibility acceptance",
+        "Future separately approved artifact equality/intake/ABI/schema/API and environment compatibility tests; no rebuild now"
+      ],
+      "acceptanceCriteria": [
+        "Funding/history/bootstrap/export bindings accepted without changing old records or sourcee17",
+        "No loss of existing source/interface security checks and exact consumer behavior"
+      ],
+      "externalDependencies": [
+        "Permitted implementation scope and TV1/TV2 acceptance; F97 property separate but same stopped candidate",
+        "Toolchain/adapter scope approval and module-owner independent acceptance"
+      ],
+      "problemNotDisplaced": "Graphreconciliationcannotreplacecase/profile/historybinding;strictBE06consumerremainsblocking",
+      "frameworkFeature": "Somepresent;notrequirementparity",
+      "designMeetsAllMandatoryCriteria": false,
+      "implementationVerified": false,
+      "blockerClosed": false,
+      "remainingRisk": [
+        "Producer may emit outputs rejected by strict BE06 or reinterpret history",
+        "Silent artifact metadata/version divergence or incompatibility hidden by reconciliation"
+      ]
+    },
+    {
+      "blocker": "TIMING_NO_GO",
+      "confirmedRootCause": "Conditionaladmissionhorizonplusunknownresidual/physicaltailsisnotwholepathcompletionqualification",
+      "requirements": [
+        {
+          "id": "AC03",
+          "text": "Intended-path timing qualification"
+        },
+        {
+          "id": "AC05",
+          "text": "Forward continuity and durable evidence coverage"
+        },
+        {
+          "id": "AC08",
+          "text": "Safe interruption/recovery semantics"
+        },
+        {
+          "id": "AC09",
+          "text": "Receipt canonical membership and reorg correctness"
+        }
+      ],
+      "industryReferences": [
+        "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/hardhat-ignition/test/deploy/nonce-checks/rerun-with-dropped-ignition-transaction.ts#L23-L55",
+        "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/src/internal/execution/transaction-tracking-timer.ts#L1-L31",
+        "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/src/internal/journal/file-journal.ts#L26-L66",
+        "https://github.com/OpenZeppelin/openzeppelin-relayer/blob/e9b13408733f56f32440559d00febd3f9abd24ac/src/domain/relayer/evm/nonce.rs#L140-L153",
+        "https://github.com/OpenZeppelin/openzeppelin-relayer/blob/e9b13408733f56f32440559d00febd3f9abd24ac/src/domain/transaction/evm/status.rs#L398-L399",
+        "https://github.com/safe-global/safe-smart-account/blob/dc437e8fba8b4805d76bcbd1c668c9fd3d1e83be/contracts/Safe.sol#L117-L200",
+        "https://github.com/safe-global/safe-transaction-service/blob/6177c7aa094f7cb53a02d8db3b1758b3efe03ba6/safe_transaction_service/history/serializers.py#L188-L195",
+        "https://github.com/safe-global/safe-transaction-service/blob/6177c7aa094f7cb53a02d8db3b1758b3efe03ba6/safe_transaction_service/history/services/reorg_service.py#L89-L199"
+      ],
+      "candidateDesignProperty": [
+        "Bound admitted capabilities and truthfully classify completion/incomplete/drain within explicit accepted uncertainty scope",
+        "Every relevant in-scope transition has attributable durable records, defined coverage boundaries and observable gap/failure disposition",
+        "Ambiguous/partial work preserves identity/evidence and cannot automatically retry/resume/resend under current policy",
+        "Verify exact tx/receipt/index/block membership and revalidate canonicality; classify reorg/insufficient evidence truthfully"
+      ],
+      "sourceLevelEvidence": [
+        "Framework wait/confirmation timers and monitoring are not whole-path hard bounds",
+        "Ignition append O_DSYNC and saved artifacts; service records submitted/indexed data",
+        "Default Ignition dropped-tx resend; Relayer replacement/NOOP/retry are explicitly different semantics",
+        "SafeService reorg hash checks/atomic rewind; current BE06 revalidates anchors/receipts/K2"
+      ],
+      "assumptions": [
+        "Unchangedcurrentcase/actors/approvedsource/securitycriteria",
+        "Onlypublishedsource/recordcoverage;nohosttrustororiginalcompletenessinferred",
+        "Noallowedimplementationoroperationinthisresearch"
+      ],
+      "limitations": [
+        "Correlated tails/scheduling/inclusion/physical persistence may exceed budget; completion not guaranteed",
+        "Filesystem/process/host failure or outside-tool activity escapes capture; no retrofit of AC04",
+        "Automatic framework recovery can broadcast after restart or create replacement signatures",
+        "Deep reorg/provider inconsistency/changes between reads; owner confirmations not block confirmations"
+      ],
+      "verificationMethod": [
+        "No new surrogate; only permitted accepted intended-path nonoverlap measurements/deadline/drain and risk/margin qualification",
+        "Future permitted crash/gap/write-failure/coverage tests on exact environment, independent review",
+        "Future permitted failure-path acceptance of exact proposed scope; no restricted reproductions now",
+        "Existing accepted reorg tests reused; future changed-boundary fixtures and live read-only acceptance when permitted"
+      ],
+      "acceptanceCriteria": [
+        "Explicit endpoint/coverage/uncertainties; independent qualification and exposure-specific decision; no p95-as-bound",
+        "Recorded scope/producer/custodian/retention; no unrecorded capability; missing coverage remains explicit",
+        "Every interrupted state has truthful disposition and no additional capability without exact separate authority",
+        "Mismatch/null/changed anchor cannot yield verified success; K2 labeled separately from consensus finality"
+      ],
+      "externalDependencies": [
+        "AC01/AC02, actual environment evidence and permitted qualification",
+        "Defined permitted scope, actual retention/custody/equivalence and AC01/AC02",
+        "Allowed design scope and independent safety acceptance; not a new workaround implementation",
+        "Actual manifest/receipts and accepted RPC trust boundary"
+      ],
+      "problemNotDisplaced": "Monitoringandbackgroundworkersmovewaitsnotboundthem;database/RPC/hostcostsstillrequired",
+      "frameworkFeature": "Somepresent;notrequirementparity",
+      "designMeetsAllMandatoryCriteria": false,
+      "implementationVerified": false,
+      "blockerClosed": false,
+      "remainingRisk": [
+        "Correlated tails/scheduling/inclusion/physical persistence may exceed budget; completion not guaranteed",
+        "Filesystem/process/host failure or outside-tool activity escapes capture; no retrofit of AC04",
+        "Automatic framework recovery can broadcast after restart or create replacement signatures",
+        "Deep reorg/provider inconsistency/changes between reads; owner confirmations not block confirmations"
+      ]
+    },
+    {
+      "blocker": "Continuity",
+      "confirmedRootCause": "Originalrelevanthistoricalsigning/attempt/retainedstatecoverageunproven;nocurrentlocator",
+      "requirements": [
+        {
+          "id": "AC04",
+          "text": "Required historical continuity claims"
+        },
+        {
+          "id": "AC05",
+          "text": "Forward continuity and durable evidence coverage"
+        },
+        {
+          "id": "AC10",
+          "text": "Evidence retention integrity and backup"
+        }
+      ],
+      "industryReferences": [
+        "https://github.com/NomicFoundation/hardhat/blob/6895b64cbdcd9b60dd9e1233605a5782e50562d7/packages/ignition-core/src/internal/journal/file-journal.ts#L26-L66",
+        "https://github.com/safe-global/safe-transaction-service/blob/6177c7aa094f7cb53a02d8db3b1758b3efe03ba6/safe_transaction_service/history/serializers.py#L188-L195",
+        "https://github.com/safe-global/safe-transaction-service/blob/6177c7aa094f7cb53a02d8db3b1758b3efe03ba6/safe_transaction_service/history/services/reorg_service.py#L89-L199"
+      ],
+      "candidateDesignProperty": [
+        "Admissible case/actor/interval coverage supports complete relevant prior signing/attempt/retained-state history including signed-but-unsent exposure",
+        "Every relevant in-scope transition has attributable durable records, defined coverage boundaries and observable gap/failure disposition",
+        "Authentic complete retained covered evidence remains retrievable with tested backups and disclosed incidents"
+      ],
+      "sourceLevelEvidence": [
+        "No inspected framework observes signatures never submitted to it or recovers lost originals",
+        "Ignition append O_DSYNC and saved artifacts; service records submitted/indexed data",
+        "File/DB persistence is not backup, immutable authenticity or full retention verification"
+      ],
+      "assumptions": [
+        "Unchangedcurrentcase/actors/approvedsource/securitycriteria",
+        "Onlypublishedsource/recordcoverage;nohosttrustororiginalcompletenessinferred",
+        "Noallowedimplementationoroperationinthisresearch"
+      ],
+      "limitations": [
+        "Private/offline activity and deleted/alternate history remain indistinguishable; HOLD mandatory",
+        "Filesystem/process/host failure or outside-tool activity escapes capture; no retrofit of AC04",
+        "Disk loss/corruption/tampering/retention loss; checksum alone not backup/authenticity"
+      ],
+      "verificationMethod": [
+        "Claim-specific original provenance/coverage and independent admissibility; not code/test/nonce/current custody",
+        "Future permitted crash/gap/write-failure/coverage tests on exact environment, independent review",
+        "Only separately permitted store/retention/backup retrieval and failure tests with acknowledged duties"
+      ],
+      "acceptanceCriteria": [
+        "Required interval/actor/source coverage closes unaccounted exposure under current accepted criteria",
+        "Recorded scope/producer/custodian/retention; no unrecorded capability; missing coverage remains explicit",
+        "Actual accessible retained originals/backups meet specific claim coverage and restoration/integrity criteria"
+      ],
+      "externalDependencies": [
+        "Genuinely new admissible original source with concrete locator; existence/recoverability unconfirmed",
+        "Defined permitted scope, actual retention/custody/equivalence and AC01/AC02",
+        "Actual material/source/custodian availability and scoped backup permission"
+      ],
+      "problemNotDisplaced": "Persistentjournalorserviceonlyrecordscoveredfuture/submittedevents;nohistoricalfactreplacement",
+      "frameworkFeature": "Somepresent;notrequirementparity",
+      "designMeetsAllMandatoryCriteria": false,
+      "implementationVerified": false,
+      "blockerClosed": false,
+      "remainingRisk": [
+        "Private/offline activity and deleted/alternate history remain indistinguishable; HOLD mandatory",
+        "Filesystem/process/host failure or outside-tool activity escapes capture; no retrofit of AC04",
+        "Disk loss/corruption/tampering/retention loss; checksum alone not backup/authenticity"
+      ]
+    }
+  ]
+}

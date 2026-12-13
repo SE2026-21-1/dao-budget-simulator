@@ -1,0 +1,14 @@
+{
+  "command": [
+    "git",
+    "-C",
+    "/home/ptdung/solidity-projects/dao-tv4-d2-continuation-docs",
+    "show",
+    "644cae9b91a91d964c0a0464b906f855129d11c0:docs/evidence/tv4-ttl720-20261210/industry-reference-20261213T124846Z-05a3f133/result.json"
+  ],
+  "startUTC": "2026-12-13T13:02:28.099221+00:00",
+  "endUTC": "2026-12-13T13:02:28.104567+00:00",
+  "exitCode": 0,
+  "stdout": "{\n  \"run\": \"industry-reference-20261213T124846Z-05a3f133\",\n  \"endedUTC\": \"2026-12-13T12:55:37.642253+00:00\",\n  \"status\": \"COMPARATIVE_RESEARCH_COMPLETE_NOT_IMPLEMENTATION_ACCEPTANCE\",\n  \"recommendation\": \"Boundedhybrid;Ignitionbestcandidatefordeclarativegraph/artifactorganization,notdefaultengine;retainapprovedOZbusinesscontractsandDAOconsumers/verifier\",\n  \"substantiveDeltas\": [\n    \"Ignitiondefaultresendviolatescurrentnoresendcontract\",\n    \"IgnitionSUCCESSartifactreconciliationskipandmetadata-strippedcomparecannotreplaceexactprovenance\",\n    \"Ignitiontrackingtimerisprocess-localDate.nowwaitnotoriginalauthoritylifetime\",\n    \"SafenoimplicitSafeTxexpiry;outerreceiptmaynotmeaninnercallsuccess\",\n    \"SafeServiceoffchainproposalsnotexhaustivesignatureinventory\",\n    \"Relayerexpiry/recoverymayNOOP/replacetransactionsandhasexplicitnonce-racelimits\",\n    \"CurrentBE06proofbundlecouplestoSC10case/history/prefix17notframeworkaddressoutput\"\n  ],\n  \"sourcesInspected\": 26,\n  \"upstreamTestsExecuted\": 0,\n  \"DAOCompatibilityTestsExecuted\": 0,\n  \"productionMutations\": 0,\n  \"technicalBlockersResolved\": 0,\n  \"historicalContinuity\": \"Notrecoverablefromframework;noneworiginalevidence\",\n  \"timing\": \"NOQUALIFICATION;keepTTL720inactive/Runknown/marginsunqualified\",\n  \"allHoldsPreserved\": true,\n  \"backup\": \"NOT_VERIFIED\"\n}\n",
+  "stderr": ""
+}

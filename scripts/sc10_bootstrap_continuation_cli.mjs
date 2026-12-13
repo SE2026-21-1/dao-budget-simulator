@@ -1,0 +1,56 @@
+#!/usr/bin/env node
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { common, commonFlags, flags, verifyHelper, readPublic, outputNew, readonlyRpc, executionRpc } from './sc10_case_cli.mjs';
+import { SOURCE, CaseError } from './sc10_case_profile.mjs';
+import { createBootstrapContinuationStore } from './sc10_case_journal.mjs';
+import { executeBootstrapSegment, reconcileBootstrapCampaign } from './sc10_case_execution.mjs';
+import { auditCaseBootstrapPrefix } from './sc10_case_bootstrap.mjs';
+import { loadCaseSigner } from './sc10_case_signers.mjs';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const encode = value => Buffer.from(JSON.stringify(value, null, 2) + '\n');
+
+/** No packet generation, automatic successor, arbitrary ledger or recovery/reset command. */
+export async function main(argv) {
+  try {
+    if (argv.length === 1 && argv[0] === '--help') {
+      console.log('SC10 bootstrap continuation REVIEW CANDIDATE. Commands: reconcile, execute-segment. All commands require --profile --accounts --approve-profile-sha256 --approve-accounts-sha256 --source-root --funding-journal --approve-funding-journal-sha256 --campaign-id --approve-helper-head. reconcile additionally requires --output and never unlocks/signs/sends. execute-segment additionally requires --authority --approve-authority-sha256 --signer-config and exact new segment authority; password only anonymous FD3 after durable attempt+journal. Fixed per-user retained campaign ledger, schedule5/5/5/2, source e17, K2 and300s per authority. Unknown/pending/unsealed/reorg states HOLD. Never auto-resume, retry, resend, replace, clear fences or create a funding/deployment authority. Real execution is not approved by this CLI.');
+      return 0;
+    }
+    const [command, ...rest] = argv;
+    assert(command === 'reconcile' || command === 'execute-segment');
+    const a = flags(rest, [...commonFlags, '--funding-journal', '--approve-funding-journal-sha256', '--campaign-id', '--approve-helper-head',
+      ...(command === 'reconcile' ? ['--output'] : ['--authority', '--approve-authority-sha256', '--signer-config'])]);
+    const { input, context } = await common(a);
+    verifyHelper(a['--approve-helper-head']);
+    execFileSync('git', ['ls-files', '--error-unmatch', 'scripts/sc10_bootstrap_continuation_cli.mjs'], { cwd: root, stdio: ['ignore', 'ignore', 'ignore'] });
+    const fundingJournalBytes = await readPublic(a['--funding-journal']);
+    const authorityBytes = command === 'execute-segment' ? await readPublic(a['--authority']) : undefined;
+    const store = await createBootstrapContinuationStore({ caseId: context.profile.caseId, profileSha256: context.profileSha256,
+      accountsSha256: context.accountsSha256, deploymentSource: SOURCE, helperSha: a['--approve-helper-head'], deployer: context.accounts.deployer,
+      fundingJournalSha256: a['--approve-funding-journal-sha256'], campaignId: a['--campaign-id'],
+      inputPaths: [a['--profile'], a['--accounts'], a['--funding-journal'], ...(authorityBytes ? [a['--authority']] : [])] });
+    const options = { ...input, fundingJournalBytes, approvedFundingJournalSha256: a['--approve-funding-journal-sha256'],
+      helperSha: a['--approve-helper-head'], campaignId: a['--campaign-id'], store,
+      bootstrapAudit: value => auditCaseBootstrapPrefix({ ...value, root: a['--source-root'] }) };
+    if (command === 'reconcile') {
+      const result = await reconcileBootstrapCampaign({ ...options, rpc: readonlyRpc() });
+      await outputNew(a['--output'], encode(result));
+      console.log(JSON.stringify({ status: result.status, confirmedPrefix: result.confirmedPrefix, canSign: false, canSend: false, canResume: false }));
+      return result.status === 'BLOCKED' || result.status.endsWith('_HOLD') ? 1 : 0;
+    }
+    const result = await executeBootstrapSegment({ ...options, authorityBytes, approvedAuthoritySha256: a['--approve-authority-sha256'],
+      rpc: executionRpc(), loadSigner: context => loadCaseSigner({ context, stage: 'BOOTSTRAP', configPath: a['--signer-config'] }) });
+    console.log(JSON.stringify({ status: result.status, confirmedPrefix: result.confirmedPrefix, recovery: 'Preserve all claims, attempts, journals and seals. New segment requires explicit reconciliation and a separate exact fresh authority. No automatic successor.' }));
+    return 0;
+  } catch (error) {
+    console.error(JSON.stringify({ status: 'FAIL_STOP', error: error instanceof CaseError ? error.code : 'CONTINUATION_CLI_FAILED',
+      failureEvidence: error instanceof CaseError ? error.failureEvidence ?? null : null,
+      recovery: 'Preserve retained campaign/fences/journals. Never rerun, resend, reset, delete or manufacture a seal. Unsealed claims require separate reviewed disposition.' }));
+    return 1;
+  }
+}
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = await main(process.argv.slice(2));

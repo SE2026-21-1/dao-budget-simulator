@@ -145,27 +145,32 @@ function signedIdentity(raw, unsigned) {
     && tx.value === unsigned.value && tx.nonce === unsigned.nonce && tx.gasLimit === unsigned.gasLimit
     && tx.gasPrice === unsigned.gasPrice, 'SIGNED_TRANSACTION_MISMATCH');
 }
-function rpcIdentity(tx, record, hashValue) {
+function rpcIdentity(tx, record, hashValue, verifiedSignatures) {
   const unsigned = record.unsigned;
   check(tx && same(tx.hash, hashValue) && quantity(tx.chainId) === 11155111n && quantity(tx.type) === 0n
     && same(tx.from, unsigned.from) && (unsigned.to === null ? tx.to === null : same(tx.to, unsigned.to))
     && tx.input === unsigned.data && quantity(tx.value) === uint(unsigned.valueWei)
     && quantity(tx.nonce) === uint(unsigned.nonce) && quantity(tx.gas) === uint(unsigned.gasLimit)
     && quantity(tx.gasPrice) === uint(unsigned.gasPriceWei), 'RPC_TRANSACTION_IDENTITY_MISMATCH');
+  // Only memoize the pure signature recovery for identical signed bytes/identity.
+  // Every caller still re-reads and validates transaction, receipt, block membership and K2.
+  const signatureKey = verifiedSignatures && JSON.stringify([unsigned, hashValue, tx.r, tx.s, tx.v]);
+  if (verifiedSignatures?.has(signatureKey)) return;
   let decoded;
   try {
     decoded = Transaction.from({ ...unsignedTransaction(unsigned), signature: { r: tx.r, s: tx.s, v: quantity(tx.v) } });
   } catch { throw new CaseError('RPC_TRANSACTION_SIGNATURE_MISMATCH'); }
   check(same(decoded.hash, hashValue) && same(decoded.from, unsigned.from), 'RPC_TRANSACTION_SIGNATURE_MISMATCH');
+  verifiedSignatures?.add(signatureKey);
 }
-async function receiptProof(rpc, record, operation) {
+async function receiptProof(rpc, record, operation, verifiedSignatures) {
   const hashValue = record.transactionHash;
   const tx = await rpc('eth_getTransactionByHash', [hashValue]);
   const receipt = await rpc('eth_getTransactionReceipt', [hashValue]);
   check(!record.receipt || receipt, 'JOURNAL_RECEIPT_MISSING');
   check(record.status !== 'CONFIRMED_K2' || record.receipt, 'CONFIRMED_RECEIPT_REQUIRED');
   if (!tx && !receipt) return { state: 'UNKNOWN' };
-  rpcIdentity(tx, record, hashValue);
+  rpcIdentity(tx, record, hashValue, verifiedSignatures);
   if (!receipt) { check(tx.blockHash === null && tx.blockNumber === null, 'MISSING_INCLUDED_RECEIPT'); return { state: 'PENDING' }; }
   check(same(receipt.transactionHash, hashValue) && same(receipt.from, operation.from)
     && (operation.to === null ? receipt.to === null : same(receipt.to, operation.to))
@@ -475,5 +480,318 @@ export function inspectCaseAttempt(options) {
       canSign: false, canSend: false, canResume: false, guardMayBeReset: false });
   } catch (error) {
     return freeze({ status: 'HOLD', errorCode: safe(error).code, canSign: false, canSend: false, canResume: false, guardMayBeReset: false });
+  }
+}
+
+const SEGMENT_ENDS = Object.freeze([5, 10, 15, 17]);
+const segmentHistorySha = history => sha256(JSON.stringify(history.map(({ claimSha256, journalSha256 }) => ({ claimSha256, journalSha256 }))));
+const segmentProofSha = (context, fundingJournalSha256, records, initialBalancesWei) => sha256(JSON.stringify({
+  profileSha256: context.profileSha256, accountsSha256: context.accountsSha256, fundingJournalSha256, records, initialBalancesWei }));
+function segmentInputs(options) {
+  const own = { ...options, profileBytes: copyPublicJsonBytes(options.profileBytes), accountsBytes: copyPublicJsonBytes(options.accountsBytes),
+    fundingJournalBytes: approved(options.fundingJournalBytes, options.approvedFundingJournalSha256, 'FUNDING_JOURNAL_SHA_MISMATCH') };
+  if (options.authorityBytes !== undefined) own.authorityBytes = copyPublicJsonBytes(options.authorityBytes);
+  const context = validateCaseProfile(own);
+  stageBudget(context, 'FUNDING'); stageBudget(context, 'BOOTSTRAP');
+  check(typeof own.campaignId === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(own.campaignId)
+    && typeof own.helperSha === 'string' && /^[0-9a-f]{40,64}$/.test(own.helperSha), 'INVALID_CAMPAIGN_BINDING');
+  check(own.store && typeof own.store.readHistory === 'function' && typeof own.store.claim === 'function', 'CONTINUATION_STORE_REQUIRED');
+  check(typeof own.bootstrapAudit === 'function', 'BOOTSTRAP_AUDIT_REQUIRED');
+  return { own, context };
+}
+function campaignBinding(context, options) {
+  return { caseId: context.profile.caseId, campaignId: options.campaignId, profileSha256: context.profileSha256,
+    accountsSha256: context.accountsSha256, deploymentSource: SOURCE, helperSha: options.helperSha,
+    deployer: context.accounts.deployer, fundingJournalSha256: options.approvedFundingJournalSha256, stage: 'BOOTSTRAP', chainId: '11155111' };
+}
+function checkCampaignBinding(value, context, options) {
+  for (const [key, expected] of Object.entries(campaignBinding(context, options)))
+    check(value?.[key] === expected, 'CAMPAIGN_BINDING_MISMATCH');
+}
+function segmentRange(from, to) {
+  check(Number.isInteger(from) && from >= 0 && from < 17 && to === SEGMENT_ENDS.find(end => end > from), 'INVALID_SEGMENT_RANGE');
+}
+function segmentAuthority(context, options, bytes, digest) {
+  const authority = parsePublicJson(approved(bytes, digest, 'AUTHORITY_SHA_MISMATCH'));
+  keys(authority, ['format', 'caseId', 'campaignId', 'profileSha256', 'accountsSha256', 'deploymentSource', 'helperSha',
+    'owner', 'stage', 'sessionId', 'createdAt', 'expiresAt', 'maxAgeSeconds', 'feeCapWei', 'fundingOutflowCapWei',
+    'totalBudgetWei', 'anchor', 'custodyExclusiveUse', 'backup', 'sixSignerTrust', 'fundingJournalSha256',
+    'fromPrefix', 'toPrefix', 'historySha256', 'prefixProofSha256'], 'INVALID_SEGMENT_AUTHORITY_SCHEMA');
+  for (const [key, expected] of Object.entries(campaignBinding(context, options))) {
+    if (!['deployer', 'chainId'].includes(key)) check(authority[key] === expected, 'AUTHORITY_BINDING_MISMATCH');
+  }
+  check(authority.format === 'dao-budget-sc10-bootstrap-segment-authority-v1' && authority.owner === context.profile.owner
+    && typeof authority.sessionId === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(authority.sessionId)
+    && authority.feeCapWei === context.profile.policy.feeCapWei
+    && authority.fundingOutflowCapWei === context.profile.fundingOutflowCapWei && authority.totalBudgetWei === context.profile.totalBudgetWei
+    && authority.custodyExclusiveUse === 'CONFIRMED_BY_OWNER' && authority.backup === 'CONFIRMED_BY_OWNER'
+    && authority.sixSignerTrust === 'CONFIRMED_BY_OWNER' && hash(authority.historySha256) && hash(authority.prefixProofSha256), 'AUTHORITY_BINDING_MISMATCH');
+  check(authority.maxAgeSeconds === 300 && iso(authority.expiresAt) > iso(authority.createdAt)
+    && iso(authority.expiresAt) - iso(authority.createdAt) <= 300000, 'INVALID_AUTHORITY_TIME');
+  keys(authority.anchor, ['number', 'hash'], 'INVALID_AUTHORITY_ANCHOR'); uint(authority.anchor.number);
+  check(/^0x[0-9a-fA-F]{64}$/.test(authority.anchor.hash), 'INVALID_AUTHORITY_ANCHOR');
+  segmentRange(authority.fromPrefix, authority.toPrefix);
+  return freeze(authority);
+}
+function checkedSegmentRecord(context, record, index) {
+  const operation = context.profile.bootstrap[index];
+  check(operation && record?.operationId === operation.id
+    && ['AWAITING_SIGNER', 'SIGNED', 'SUBMITTED', 'CONFIRMED_K2'].includes(record.status), 'INVALID_JOURNAL_RECORD');
+  keys(record.unsigned, ['from', 'to', 'data', 'valueWei', 'nonce', 'gasLimit', 'gasPriceWei'], 'INVALID_UNSIGNED_RECORD');
+  const price = uint(record.unsigned.gasPriceWei);
+  check(price > 0n && price <= uint(context.profile.policy.feeCapWei)
+    && JSON.stringify(record.unsigned) === JSON.stringify(unsignedRecord(operation, price)), 'JOURNAL_UNSIGNED_MISMATCH');
+  return { ...operation, ...(operation.createdRole
+    ? { createdAddress: context.profile.creates.find(item => item.role === operation.createdRole).address } : {}) };
+}
+function segmentAggregate(context, initialBalancesWei, records) {
+  return { format: 'dao-budget-sc10-bootstrap-campaign-proof-v1', caseId: context.profile.caseId, stage: 'BOOTSTRAP',
+    profileSha256: context.profileSha256, accountsSha256: context.accountsSha256, initialBalancesWei, records };
+}
+function campaignAccounting(context, funding, aggregate, prefix) {
+  const { profile } = context, cap = uint(profile.policy.feeCapWei);
+  const actual = record => quantity(record.receipt.gasUsed) * quantity(record.receipt.effectiveGasPrice);
+  const fundingOutflow = funding.records.reduce((sum, record, i) => sum + uint(profile.funding[i].valueWei) + actual(record), 0n);
+  check(fundingOutflow <= uint(profile.fundingOutflowCapWei), 'FUNDING_OUTFLOW_CAP_EXCEEDED');
+  const balances = expectedBalances(context, aggregate, prefix), spentWei = {}, remainingReserveWei = {};
+  for (const role of ROLES) {
+    const all = [...profile.funding, ...profile.bootstrap, ...profile.demo].filter(op => op.role === role);
+    // Prefunding is an internal allocation, not a second charge when its recipient uses it.
+    const gasAllocation = all.reduce((sum, op) => sum + uint(op.gasLimit) * cap, 0n);
+    const buffer = (gasAllocation + 19n) / 20n;
+    const spent = funding.records.reduce((sum, record, i) => sum + (profile.funding[i].role === role ? actual(record) : 0n), 0n)
+      + aggregate.records.slice(0, prefix).reduce((sum, record, i) => sum + (profile.bootstrap[i].role === role ? actual(record) + uint(profile.bootstrap[i].valueWei) : 0n), 0n);
+    const remaining = [...profile.bootstrap.slice(prefix), ...profile.demo].filter(op => op.role === role)
+      .reduce((sum, op) => sum + uint(op.valueWei) + uint(op.gasLimit) * cap, 0n);
+    check(spent + remaining + buffer <= gasAllocation + buffer, 'SENDER_ALLOCATION_EXCEEDED');
+    check(balances[role] >= remaining + buffer, 'INSUFFICIENT_PRESERVED_RESERVE');
+    spentWei[role] = String(spent); remainingReserveWei[role] = String(remaining + buffer);
+  }
+  const deployerRetained = uint(spentWei.deployer) - funding.records.reduce((sum, record) => sum + actual(record), 0n)
+    + uint(remainingReserveWei.deployer);
+  check(fundingOutflow + deployerRetained <= uint(profile.totalBudgetWei), 'TOTAL_BUDGET_EXCEEDED');
+  return { fundingOutflowWei: String(fundingOutflow), spentWei, remainingReserveWei };
+}
+async function campaignProof(options, context, history, activeRecords = [], verifiedSignatures = new Set()) {
+  const rpc = checkedRpc(options.rpc), funding = parsePublicJson(options.fundingJournalBytes);
+  binding(context, 'FUNDING', funding);
+  check(funding.status === 'FUNDED_K2' && funding.records.length === 6, 'FUNDING_PREREQUISITE_NOT_COMPLETE');
+  await chainGate(rpc, parsePublicJson(funding.authorityRaw).anchor);
+  for (const [index, operation] of context.profile.funding.entries()) {
+    const record = funding.records[index];
+    check(record.operationId === operation.id && record.status === 'CONFIRMED_K2', 'INVALID_FUNDING_PREREQUISITE');
+    keys(record.unsigned, ['from', 'to', 'data', 'valueWei', 'nonce', 'gasLimit', 'gasPriceWei'], 'INVALID_UNSIGNED_RECORD');
+    const price = uint(record.unsigned.gasPriceWei);
+    check(price > 0n && price <= uint(context.profile.policy.feeCapWei)
+      && JSON.stringify(record.unsigned) === JSON.stringify(unsignedRecord(operation, price)), 'INVALID_FUNDING_PREREQUISITE');
+    check(/^0x[0-9a-f]{64}$/.test(record.transactionHash) && (await receiptProof(rpc, record, operation, verifiedSignatures)).state === 'K2', 'FUNDING_PREREQUISITE_NOT_COMPLETE');
+  }
+  const initialBalancesWei = Object.fromEntries(Object.entries(expectedBalances(context, funding, 6)).map(([role, value]) => [role, String(value)]));
+  const records = [], anchors = [];
+  for (const [ordinal, entry] of history.entries()) {
+    const { claim, seal } = entry;
+    checkCampaignBinding(claim, context, options); checkCampaignBinding(seal, context, options);
+    check(claim.format === 'dao-budget-sc10-bootstrap-segment-claim-v1'
+      && seal.format === 'dao-budget-sc10-bootstrap-segment-seal-v1'
+      && claim.ordinal === ordinal && seal.ordinal === ordinal
+      && hash(entry.claimSha256) && sha256(JSON.stringify(claim) + '\n') === entry.claimSha256
+      && seal.claimSha256 === entry.claimSha256
+      && hash(entry.journalSha256) && sha256(entry.journalBytes) === entry.journalSha256
+      && seal.journalSha256 === entry.journalSha256, 'SEGMENT_SEAL_BINDING_MISMATCH');
+    segmentRange(claim.fromPrefix, claim.toPrefix);
+    check(claim.fromPrefix === records.length && claim.historySha256 === segmentHistorySha(history.slice(0, ordinal)), 'SEGMENT_HISTORY_GAP');
+    const journal = entry.journal;
+    checkCampaignBinding(journal, context, options);
+    check(journal.format === 'dao-budget-sc10-bootstrap-segment-journal-v1' && journal.confirmations === '2'
+      && journal.ordinal === ordinal && journal.claimSha256 === entry.claimSha256 && Array.isArray(journal.records)
+      && ['SEGMENT_K2', 'BOOTSTRAP_K2', 'FAIL_STOP'].includes(journal.status), 'INVALID_SEGMENT_JOURNAL');
+    for (const key of ['fromPrefix', 'toPrefix', 'historySha256', 'authoritySha256', 'prefixProofSha256'])
+      check(journal[key] === claim[key], 'SEGMENT_CLAIM_BINDING_MISMATCH');
+    const authority = segmentAuthority(context, options, journal.authorityRaw, journal.authoritySha256);
+    for (const key of ['fromPrefix', 'toPrefix', 'historySha256', 'prefixProofSha256'])
+      check(authority[key] === claim[key], 'SEGMENT_AUTHORITY_BINDING_MISMATCH');
+    check(JSON.stringify(journal.initialBalancesWei) === JSON.stringify(initialBalancesWei), 'FUNDING_BASELINE_MISMATCH');
+    check(journal.prefixProofSha256 === segmentProofSha(context, options.approvedFundingJournalSha256, records, initialBalancesWei), 'PREFIX_PROOF_MISMATCH');
+    check(journal.records.length <= claim.toPrefix - claim.fromPrefix, 'EXTRA_SEGMENT_RECORDS');
+    if (journal.status !== 'FAIL_STOP') check(journal.records.length === claim.toPrefix - claim.fromPrefix
+      && journal.status === (claim.toPrefix === 17 ? 'BOOTSTRAP_K2' : 'SEGMENT_K2'), 'SEGMENT_BOUNDARY_MISMATCH');
+    anchors.push(authority.anchor);
+    // No previous ambiguous intent can be discarded to manufacture the next prefix.
+    for (const record of journal.records) {
+      const operation = checkedSegmentRecord(context, record, records.length);
+      if (!record.transactionHash) return { status: 'SIGNING_UNKNOWN_HOLD', confirmedPrefix: records.length, records: [...records, record], initialBalancesWei };
+      check(/^0x[0-9a-f]{64}$/.test(record.transactionHash), 'INVALID_TRANSACTION_HASH');
+      const observed = await receiptProof(rpc, record, operation, verifiedSignatures);
+      if (observed.state !== 'K2') return { status: observed.state === 'UNKNOWN' ? 'SIGNED_SUBMISSION_UNKNOWN_HOLD'
+        : observed.state === 'PENDING' ? 'PENDING_HOLD' : 'INCLUDED_NOT_K2_HOLD', confirmedPrefix: records.length, records: [...records, record], initialBalancesWei };
+      records.push({ ...record, status: 'CONFIRMED_K2', receipt: observed.receipt });
+    }
+  }
+  for (const record of activeRecords) {
+    checkedSegmentRecord(context, record, records.length);
+    check(record.status === 'CONFIRMED_K2' && record.receipt && record.transactionHash, 'ACTIVE_PREFIX_NOT_K2');
+    records.push(clone(record));
+  }
+  const aggregate = segmentAggregate(context, initialBalancesWei, records);
+  // Reobserve every retained signed identity after the entire history has been inspected.
+  for (const [index, record] of records.entries())
+    check((await receiptProof(rpc, record, checkedSegmentRecord(context, record, index), verifiedSignatures)).state === 'K2', 'PREFIX_REOBSERVATION_DRIFT');
+  const accounting = campaignAccounting(context, funding, aggregate, records.length);
+  const balancesWei = await actors(rpc, context, 'BOOTSTRAP', records.length, aggregate);
+  const bootstrapProof = await audit(options.bootstrapAudit, context, aggregate, rpc, records.length);
+  for (const anchor of anchors) await chainGate(rpc, anchor);
+  await chainGate(rpc, parsePublicJson(funding.authorityRaw).anchor);
+  return { status: records.length === 17 ? 'COMPLETE_K2' : 'PREFIX_K2_REVIEWABLE', confirmedPrefix: records.length, records,
+    initialBalancesWei, prefixProofSha256: segmentProofSha(context, options.approvedFundingJournalSha256, records, initialBalancesWei),
+    proof: { balancesWei, accounting, bootstrapProof } };
+}
+async function ownedSegmentHistory(store) {
+  const history = await store.readHistory();
+  check(Array.isArray(history), 'INVALID_CAMPAIGN_HISTORY');
+  return history.map(entry => {
+    const journalBytes = copyPublicJsonBytes(entry.journalBytes);
+    return { claim: clone(entry.claim), claimSha256: entry.claimSha256, journalBytes,
+      journal: freeze(parsePublicJson(journalBytes)), journalSha256: entry.journalSha256, seal: clone(entry.seal) };
+  });
+}
+
+/** Read-only: a proven prefix is reviewable, never a signature or continuation grant. */
+export async function reconcileBootstrapCampaign(options) {
+  try {
+    const { own, context } = segmentInputs(options), history = await ownedSegmentHistory(own.store);
+    const result = await campaignProof(own, context, history);
+    return freeze({ ...result, historySha256: segmentHistorySha(history), canSign: false, canSend: false, canResume: false });
+  } catch (error) {
+    return freeze({ status: 'BLOCKED', confirmedPrefix: 0, errorCode: safe(error).code, canSign: false, canSend: false, canResume: false });
+  }
+}
+
+/** One exact newly authorized boundary. Never retries, resumes, resets or invokes its successor. */
+export async function executeBootstrapSegment(options) {
+  let own, context, authority, lease, journal, phase = 'VALIDATING', authoritySha256 = null;
+  const flags = { attemptReservationAttempted: false, attemptPopulated: false, publicRpcAttempted: false,
+    journalReservationAttempted: false, journalPopulated: false, signerLoadAttempted: false, signAttempted: false,
+    signedIdentityPersisted: false, submitAttempted: false, signCapabilityEntered: false, submitCapabilityEntered: false };
+  let attempt;
+  try {
+    ({ own, context } = segmentInputs(options));
+    authoritySha256 = sha256(own.authorityBytes);
+    authority = segmentAuthority(context, own, own.authorityBytes, own.approvedAuthoritySha256);
+    const clock = own.clock ?? Date.now;
+    unexpired(authority, clock);
+    const history = await ownedSegmentHistory(own.store), historySha256 = segmentHistorySha(history);
+    const verifiedSignatures = new Set();
+    check(authority.historySha256 === historySha256, 'HISTORY_SHA_MISMATCH');
+    // Public proof cannot itself confer authority; claim compares the same retained history atomically.
+    phase = 'PUBLIC_GATE'; flags.publicRpcAttempted = true;
+    const predecessor = await campaignProof(own, context, history, [], verifiedSignatures);
+    check(predecessor.status === 'PREFIX_K2_REVIEWABLE' && predecessor.confirmedPrefix === authority.fromPrefix
+      && predecessor.prefixProofSha256 === authority.prefixProofSha256, 'PREFIX_NOT_AUTHORIZED');
+    unexpired(authority, clock);
+    phase = 'RESERVING_ATTEMPT'; flags.attemptReservationAttempted = true;
+    lease = await own.store.claim({ fromPrefix: authority.fromPrefix, toPrefix: authority.toPrefix, historySha256,
+      authoritySha256, prefixProofSha256: authority.prefixProofSha256 });
+    check(lease && Number.isInteger(lease.ordinal) && lease.ordinal === history.length && hash(lease.claimSha256)
+      && ['persistAttempt', 'persistJournal', 'finish'].every(key => typeof lease[key] === 'function'), 'INVALID_SEGMENT_LEASE');
+    attempt = () => freeze({ format: 'dao-budget-sc10-case-attempt-v1', ...campaignBinding(context, own),
+      authoritySha256, ordinal: lease.ordinal, claimSha256: lease.claimSha256, phase, ...flags });
+    await lease.persistAttempt(attempt()); flags.attemptPopulated = true; await lease.persistAttempt(attempt());
+    journal = { format: 'dao-budget-sc10-bootstrap-segment-journal-v1', ...campaignBinding(context, own), confirmations: '2',
+      ordinal: lease.ordinal, claimSha256: lease.claimSha256, authorityRaw: own.authorityBytes.toString('utf8'), authoritySha256,
+      historySha256, prefixProofSha256: authority.prefixProofSha256, fromPrefix: authority.fromPrefix, toPrefix: authority.toPrefix,
+      initialBalancesWei: predecessor.initialBalancesWei, records: [], status: 'RESERVED_BEFORE_SIGNER' };
+    phase = 'RESERVING_JOURNAL'; flags.journalReservationAttempted = true; await lease.persistAttempt(attempt());
+    await lease.persistJournal(freeze(clone(journal))); flags.journalPopulated = true; await lease.persistAttempt(attempt());
+    const rpc = checkedRpc(own.rpc);
+    // Match the legacy execution optimization: canonical state is immutable, but
+    // never cache receipt/actor reconciliation or a public campaign proof.
+    let auditedKey, auditedProof;
+    const executionAudit = async request => {
+      const stateKey = async () => {
+        const [tip, pending] = await Promise.all([rpc('eth_getBlockByNumber', ['latest', false]), rpc('eth_getBlockByNumber', ['pending', false])]);
+        check(/^0x[0-9a-f]{64}$/i.test(tip?.hash), 'INVALID_BOOTSTRAP_HEAD');
+        return sha256(JSON.stringify({ prefix: request.confirmedPrefix, profile: context.profileSha256, records: request.journal.records,
+          tip: [tip.number, tip.hash, tip.stateRoot, tip.transactions],
+          pending: [pending.number, pending.parentHash, pending.stateRoot, pending.transactions] }));
+      };
+      const key = await stateKey();
+      if (key !== auditedKey) {
+        const proof = await own.bootstrapAudit(request);
+        check(await stateKey() === key, 'BOOTSTRAP_AUDIT_STATE_CHANGED');
+        auditedKey = key; auditedProof = proof;
+      }
+      return auditedProof;
+    };
+    const gate = async () => {
+      unexpired(authority, clock); await chainGate(rpc, authority.anchor);
+      const confirmed = journal.records.filter(record => record.status === 'CONFIRMED_K2');
+      const proof = await campaignProof({ ...own, bootstrapAudit: executionAudit }, context, history, confirmed, verifiedSignatures);
+      check(['PREFIX_K2_REVIEWABLE', 'COMPLETE_K2'].includes(proof.status)
+        && proof.confirmedPrefix === authority.fromPrefix + confirmed.length, 'PREFIX_REOBSERVATION_DRIFT');
+      if (!confirmed.length) check(proof.prefixProofSha256 === authority.prefixProofSha256, 'PREFIX_PROOF_MISMATCH');
+      const tail = journal.records[confirmed.length];
+      if (tail) {
+        checkedSegmentRecord(context, tail, proof.confirmedPrefix);
+        check(journal.records.length === confirmed.length + 1 && ['AWAITING_SIGNER', 'SIGNED'].includes(tail.status)
+          && !tail.receipt, 'BOOTSTRAP_INTENT_DRIFT');
+        if (tail.transactionHash) check(await rpc('eth_getTransactionByHash', [tail.transactionHash]) === null
+          && await rpc('eth_getTransactionReceipt', [tail.transactionHash]) === null, 'BOOTSTRAP_SIGNED_TAIL_OBSERVED');
+      }
+      unexpired(authority, clock);
+      return proof;
+    };
+    phase = 'RESERVED_GATE'; await gate(); unexpired(authority, clock);
+    phase = 'LOADING_SIGNER'; flags.signerLoadAttempted = true; await lease.persistAttempt(attempt());
+    // Persistence is an asynchronous boundary, so recheck before entering the private callback.
+    await gate(); unexpired(authority, clock); check(typeof own.loadSigner === 'function', 'SIGNER_REQUIRED');
+    const signer = await own.loadSigner(freeze({ ...context, stage: 'BOOTSTRAP', authority, journal: clone(journal) }));
+    check(typeof signer === 'function', 'SIGNER_REQUIRED');
+    for (let index = authority.fromPrefix; index < authority.toPrefix; index++) {
+      const operation = context.profile.bootstrap[index];
+      phase = 'PRE_SIGN_GATE'; await gate();
+      const price = await fee(rpc, context, 'BOOTSTRAP'); await estimate(rpc, context, operation, price); unexpired(authority, clock);
+      const unsigned = unsignedRecord(operation, price), transaction = unsignedTransaction(unsigned);
+      const record = { operationId: operation.id, status: 'AWAITING_SIGNER', unsigned, signAttempted: false };
+      journal.records.push(record); await lease.persistJournal(freeze(clone(journal)));
+      phase = 'PRE_SIGN_PERSISTED_GATE'; flags.signCapabilityEntered = true; await lease.persistAttempt(attempt());
+      await gate(); await estimate(rpc, context, operation, price); unexpired(authority, clock);
+      phase = 'SIGNING'; flags.signAttempted = true; record.signAttempted = true;
+      let raw = await signer(transaction); signedIdentity(raw, transaction);
+      const hashValue = await submitSignedTransaction(async (method, params) => {
+        check(method === 'eth_sendRawTransaction', 'UNEXPECTED_SUBMISSION_METHOD');
+        phase = 'SUBMISSION_GATE'; flags.submitCapabilityEntered = true; await lease.persistAttempt(attempt());
+        await gate(); await estimate(rpc, context, operation, price); unexpired(authority, clock);
+        phase = 'SUBMITTING'; flags.submitAttempted = true; return rpc(method, params);
+      }, raw, async expectedHash => {
+        record.transactionHash = expectedHash; record.status = 'SIGNED'; await lease.persistJournal(freeze(clone(journal)));
+        flags.signedIdentityPersisted = true; phase = 'SIGNED_PERSISTED_GATE'; await lease.persistAttempt(attempt());
+        await gate(); await estimate(rpc, context, operation, price); unexpired(authority, clock);
+      });
+      raw = undefined;
+      record.status = 'SUBMITTED'; await lease.persistJournal(freeze(clone(journal)));
+      phase = 'CONFIRMING'; record.receipt = await waitConfirmed(rpc, hashValue, own.confirmationOptions);
+      record.status = 'CONFIRMED_K2'; await lease.persistJournal(freeze(clone(journal)));
+    }
+    phase = 'FINAL_RECONCILIATION';
+    // Reconciliation never chooses a fee, and a mined K2 result remains evidence after grant expiry.
+    const final = await campaignProof(own, context, history, journal.records, verifiedSignatures);
+    check(final.confirmedPrefix === authority.toPrefix && ['PREFIX_K2_REVIEWABLE', 'COMPLETE_K2'].includes(final.status), 'FINAL_RECONCILIATION_FAILED');
+    await chainGate(rpc, authority.anchor);
+    journal.status = authority.toPrefix === 17 ? 'BOOTSTRAP_K2' : 'SEGMENT_K2'; await lease.persistJournal(freeze(clone(journal)));
+    phase = 'COMPLETE'; await lease.persistAttempt(attempt()); await lease.finish();
+    return freeze({ ...clone(journal), confirmedPrefix: authority.toPrefix });
+  } catch (error) {
+    const failure = safe(error);
+    failure.failureEvidence = freeze({ format: 'dao-budget-sc10-case-failure-v1', ...(context && own ? campaignBinding(context, own) : {}),
+      authoritySha256, phase, errorCode: failure.code, ...flags, canSign: false, canSend: false, canResume: false });
+    if (lease && attempt) {
+      try { await lease.persistAttempt(failure.failureEvidence); } catch { /* Preserve the last durable capability evidence. */ }
+      if (journal && flags.journalPopulated) {
+        journal.status = 'FAIL_STOP'; journal.failure = failure.failureEvidence;
+        try { await lease.persistJournal(freeze(clone(journal))); await lease.finish(); }
+        catch { /* An unsealed claim remains an explicit non-resumable HOLD. */ }
+      }
+    }
+    throw failure;
   }
 }

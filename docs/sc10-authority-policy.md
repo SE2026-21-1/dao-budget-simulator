@@ -13,6 +13,17 @@ cannot be migrated, adopted or cleared through a new plan/helper/campaign.
 The current-implementation SHA below identifies its historical reviewed revision,
 not a newly selected operational installation.
 
+**Governance attribution14/12/2026:** [PR100-R2-20261214 decision r2](sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2)
+and governing/assurance registry §6/§10 distinguish authorized TV4 ACCEPT of
+Decision-v1 exact `2071073d677f06711879ce3ed28a5f7ec4c1d37f` and completed individual
+dispositions from PR100's **PROPOSED — TV4 proposes ACCEPT**, awaiting its own
+authorized exact-revision disposition; one-row policy stays PROPOSED / NOT_EXECUTABLE. TV4's current nine-wallet management, own-evidence
+duty and project residual-risk decision authority are acknowledged, not pending
+naming/ACK. Historical-record custody/coverage remains UNKNOWN; risk authority is
+not a concrete exposure ACCEPT or operational grant. Earlier dated pending-duty
+wording retains historical scope only. No policy installation, feasibility,
+continuity or technical clearance follows from either documentation decision.
+
 **Current implementation:** code candidate `cca70ce59c83874a080185448410d8a6d2411aa8`, based on independently approved `9939d52a769cbd912557655a1676e1c8dfe18573`. New clock/measurement changes require delta review; old approvals are not transferred. See [current timing and installation evidence](evidence/tv4-timing-resolution-20261209/README.md). `TIMING_NO_GO` remains operationally; no active installation or live authority is supplied.
 
 Owner selected480seconds and FUNDING2/2/2. The separate V2/480 public profile candidate and V4 raw-bound remaining-path model are implemented, not automatically installed or operationally accepted. Historical V1/300 profile bytes, custody/accounting decisions and retained fences are not migrated. Technical review is not timing-risk acceptance, signing/send/funding/bootstrap/deploy authority or a deadline guarantee.

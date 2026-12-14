@@ -180,6 +180,18 @@ Acceptance. Source/test/ABI sẵn sàng không chứng minh đã deploy hoặc h
 Mỗi gate cần bằng chứng đúng source/môi trường và scoped independent review;
 không chuyển approval lịch sử sang helper/policy/application mới.
 
+**Governance attribution 14/12/2026:** [PR100-R2-20261214 decision r2](../sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2)
+và governing/assurance registry §6/§10 ghi riêng accepted Decision-v1 exact
+`2071073d677f06711879ce3ed28a5f7ec4c1d37f` và completed individual dispositions
+với PR100 **PROPOSED — TV4 proposes ACCEPT**, còn chờ separate authorized
+exact-revision disposition; one-row policy vẫn PROPOSED / NOT_EXECUTABLE. TV1 CONDITIONAL_ACCEPT
+là requirements proposal, không APPROVE implementation hay đóng F97/Q95.
+TV4 D3/D4 authority, current nine-wallet management, own-evidence duty và
+residual-risk decision authority đã ACK; historical-record custody/coverage còn
+UNKNOWN, concrete exposure ACCEPT không được suy ra. Không yêu cầu ACK lại;
+SC10-A không đóng SC10, current-case ATT25 verdict và mọi STOP/HOLD vẫn giữ,
+revised-requirements feasibility chưa demonstrated.
+
 **Phối hợp:** TV4 tổng hợp bản nộp; TV2/TV3 cập nhật địa chỉ theo manifest.
 
 # 5 Tiến độ phối hợp và nghiệm thu

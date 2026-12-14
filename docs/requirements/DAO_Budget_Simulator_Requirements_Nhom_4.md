@@ -9,7 +9,23 @@ r1 tách contract release readiness, deployment Sepolia thực và nghiệm thu 
 không thay FR01–FR16, BR01–BR07, NFR01–NFR08, TC01–TC14 hoặc INV01–INV04.
 Sản phẩm phải triển khai đúng, kiểm chứng được, dừng an toàn và phản ánh trung thực
 incomplete/unverified/HOLD; không cam kết blockchain hoàn thành chiến dịch trong
-một thời hạn cố định. Policy một-giao-dịch/mỗi-grant chưa được duyệt hoặc triển khai.
+một thời hạn cố định. Policy một-giao-dịch/mỗi-grant của PR100 chưa được adopt
+bằng authorized exact-revision disposition riêng hoặc triển khai.
+
+**Đối chiếu governance 14/12/2026:** [PR100-R2-20261214 / revision r2](../sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2)
+là current decision proposal, với governing/assurance registry ở §6/§10.
+Tách Decision-v1 exact `2071073d677f06711879ce3ed28a5f7ec4c1d37f` đã được
+authorized TV4 ACCEPT và individual dispositions đã hoàn tất, khỏi delta PR100:
+**PROPOSED — TV4 proposes ACCEPT** rows1–6,8–9; row7 giữ one-transaction policy
+**PROPOSED / NOT_EXECUTABLE**. Còn chờ separate authorized exact-revision disposition. TV1/TV3 CONDITIONAL_ACCEPT chỉ là requirements/product proposal,
+không là APPROVE hoặc adoption. TV4 authority, current nine-wallet management,
+own-generated-evidence duty và project residual-risk decision authority đã ACK;
+không yêu cầu lại. Historical-record custody/coverage vẫn UNKNOWN; authority không
+là ACCEPT exposure cụ thể, fulfillment hoặc operational clearance.
+ATT25 DESIGN_NOT_FEASIBLE giữ binding current-case/unchanged-criteria scope;
+revised PR100 requirements là FEASIBILITY_NOT_DEMONSTRATED, không bị kết luận
+intrinsically impossible. Không sửa disposition/evidence lịch sử hoặc thêm yêu cầu
+FR/BR/NFR/TC/INV; separate technical, actual Sepolia và release gates vẫn áp dụng.
 
 Tài liệu xác định sản phẩm cần xây dựng, quy tắc nghiệp vụ, tiêu chí nghiệm thu và trách nhiệm của bốn thành viên. Hệ thống mô phỏng việc sử dụng ngân sách của một DAO trên mạng thử nghiệm và cho phép kiểm chứng toàn bộ quá trình từ đề xuất đến giải ngân.
 

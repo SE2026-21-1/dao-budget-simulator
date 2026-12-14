@@ -1,13 +1,19 @@
 # TV4 — Kế hoạch kiểm thử và ma trận nghiệm thu
 
-> **SC10 update13/12/2026 — architecture IMPLEMENTATION_PARTIAL, operational HOLD.**
-> [Canonical ADR/draft A/B/C r1](sc10-deployment-architecture.md): A Contract Release
+> **PR100 review revision r2 —14/12/2026: documentation/evidence applicability only.**
+> [Exact-revision decision proposal](sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2)
+> is separate from accepted Decision-v1 and completed individual dispositions;
+> no repeated authority/current-wallet/own-evidence/risk-decision ACK is required.
+> Architecture remains IMPLEMENTATION_PARTIAL, operational HOLD.
+> [Canonical retained A/B/C scope](sc10-deployment-architecture.md): A Contract Release
 > Readiness, B actual Sepolia Deployment Verification, C End-to-End Acceptance.
 > D1 integration PR80/85/86/87 is complete at Dev c597d1e89; source integration
 > does not close actual deployment, application or release acceptance. Read-only
 > coordinator/export compatibility is separate from the proposed **NOT_EXECUTABLE**
 > transaction-scoped policy. F97 OPEN/V7 STOP, D4 UNKNOWN/HOLD/prefix=null,
-> TIMING_NO_GO, Q95 separate and TTL720 inactive remain.
+> TIMING_NO_GO, Q95 separate and TTL720 inactive remain. Historical continuity
+> UNKNOWN/HOLD/prefix=null, recoverability UNCONFIRMED,
+> LIVE_EXECUTION_NOT_VERIFIED, PR52 Draft and release HOLD are unchanged.
 >
 > **QA08 criteria unchanged:** NFR02 100proposal/1000vote,10clients/60s,p95<1s;
 > NFR03 confirmed event→publication/API within30s under normal RPC; NFR06
@@ -28,7 +34,8 @@
 > #19/#40/#41/#42/#43 CLOSED/completed đúng scope; không còn receiver/consumer-review/integration blocker cũ.
 > #20 actual Sepolia và #44 selected-release/scope/manifest/acceptance vẫn thiếu; PR52 chưa là release approval.
 
-Ngày đối chiếu hiện hành: **09/12/2026**; không chạy lại campaign/tests trong lượt đối chiếu tài liệu này.
+Ngày snapshot tích hợp được giữ nguyên: **09/12/2026**; r2 cập nhật mapping/attribution,
+không chạy lại campaign/tests hoặc chuyển evidence cũ thành selected-release PASS.
 §6 là disposition hiện hành FR01–16/BR01–07/NFR01–08 → TC01–14/INV01–04.
 [Inventory 80 nhóm tiêu chí](evidence/tv4-followup-20261129/qa/inventory.md) không phải80 testcases phải chạy lại.
 Historical **188 PASS /10 N/A** giữ đúng hai source gốc; Ready(single) production-unreachable luôn **N/A**, không PASS.
@@ -250,6 +257,37 @@ Các bài dưới đây bổ sung TC, không đổi mã yêu cầu và không t�
 
 ## 6. Traceability đầy đủ FR/BR/NFR → TC/INV → evidence
 
+**Đối chiếu PR100 ngày14/12/2026: product PARTIAL / final human acceptance
+NOT_ESTABLISHED; actual Sepolia NOT_VERIFIED, bắt buộc.** Ma trận cuối mục này
+là nơi duy nhất disposition theo từng ID: **16 FR +7 BR +8 NFR +14 TC +4 INV =49**.
+§3–5 giữ case shape/oracle và nguồn lịch sử, không là bảng PASS cạnh tranh.
+
+**Authority I/T/A:** [đặc tả gốc §1/§10](requirements/DAO_Budget_Simulator_Requirements_Nhom_4.md)
+ghi nhóm instructor core **I**: proposal, voting, quorum, treasury mock, timelock,
+roles, dashboard, event indexer; contract/invariant tests, attack scenarios,
+scripts và reconstruction. **Mỗi ID trong ma trận dưới là T — chi tiết/cam kết
+nhóm đã ghi trong đặc tả**, phục vụ các core I đó; không gán mọi số demo, ID,
+100×50, API/UX threshold hoặc actual Sepolia cho instructor. Actual Sepolia là
+**T bắt buộc hiện hữu**, không optional. SC10-A/B/C tổ chức lại bằng chứng,
+không giảm49 ID. Registry authority **I01–I09/T01–T05/A01–A08** chỉ ở
+[ADR §10](sc10-deployment-architecture.md#10-canonical-requirement-authority-and-assurance-traceability);
+đoạn này chỉ là quy tắc đọc, không registry authority thứ hai.
+[ADR §11 decision revision r2](sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2)
+ghi exact-revision TV4 ACCEPT proposal9items, vẫn cần recorded authorized
+disposition riêng, không group adoption. Không tạo tám yêu cầu sản phẩm mới.
+TV1/TV3 CONDITIONAL_ACCEPT PR100
+là requirements proposal, không policy adoption/implementation APPROVE.
+
+**Quy tắc đọc từng hàng:** cột evidence là observed/accepted **đúng source và
+scenario**, không final selected-release PASS. Cột kết luận/gap là kiểm tra
+**reuse applicability** còn cần khi nhóm chọn release SHA/runtime/manifest:
+map unchanged và materially changed consumers tới evidence, ghi rõ covered,
+not-covered hoặc no evidence; chỉ bổ sung claim thực sự thiếu nếu được phép,
+không tự động rerun campaign/review/receiver/benchmark. Mọi hàng còn chung
+**human/group final acceptance chưa có** và **actual Sepolia chưa có**; hàng
+không tương tác trực tiếp vẫn cần applicability trong bộ evidence release,
+không ép49 live campaign riêng. Evidence absence không là defect hoặc feature mới.
+
 ### Revision và nguồn evidence hiện hành
 
 **D09 — current integration, không selected release.** Dev
@@ -308,6 +346,40 @@ U là payment/snapshot/preflight rendering, không responsive/fullQA; title/load
 Newhealthok/rawtrue/ignored16 không upgrade #40degraded/unknown16/rawfalse.
 Z29 source498fcf5 receipt-only giữ API/UI SKIP; failed/successful harness iterations không là thêm case.
 
+**L13 — local SC10 corroboration, chưa product acceptance.**
+[Compact observation](evidence/sc10-architecture-20261213.json) và
+[provenance/limits canonical §9](sc10-deployment-architecture.md#9-observed-verification-and-remaining-prerequisites-13122026):
+base Dev`c597d1e89a7e965a2145a4616d80ea722df82d3c` **plus working-source
+hashes**, deployment source`e17ef61a8a51518005c38b0808cdc06fe7a68bbf`,
+unforked Anvil31337, PostgreSQL18.4. Script-driven17bootstrap+7demo;
+TC01 A+B700/quorum200/1000BUD/treasury9000/recipient1000 Executed,
+TC02 D100 Defeated/no payout. Same-deployment worker/API restart, browser
+transport error/recovery, read-only390/1366 navigation and fresh DB H31 equality
+corroborate local consistency. **Not connected-wallet form/MetaMask acceptance**,
+not actual Sepolia, not clean final-head observation, not NFR02 benchmark or
+NFR03>30s outage rerun. Six funding sends→17bootstrap→SC10 exporter→BE06→app
+on that same deployment remains **PARTIAL / NOT_RUN for funding+export intake**;
+separate synthetic pieces do not join it. Local182/182 used8×16, not CI100×50.
+
+**R90/R91 — accepted documentation/source review, not installed/live product.**
+[PR90 TV2 APPROVE6257043926](https://github.com/SE2026-21-1/dao-budget-simulator/pull/90#pullrequestreview-6257043926)
+and [TV3 APPROVE6310272671](https://github.com/SE2026-21-1/dao-budget-simulator/pull/90#pullrequestreview-6310272671)
+at`e21284ed7b2940f73a67c05f72f4506b9af7c9bb` accept the five-file
+QA/evidence reconciliation; dated public API-unavailable observation leaves
+deployed SHA/root cause unknown. PR90 same-machine clone/install/build proof
+is not other-machine/full demo acceptance.
+[PR91 TV1 APPROVE6263802998](https://github.com/SE2026-21-1/dao-budget-simulator/pull/91#pullrequestreview-6263802998)
+and [TV3 APPROVE6310272367](https://github.com/SE2026-21-1/dao-budget-simulator/pull/91#pullrequestreview-6310272367)
+at`c012aa91567ce818c7689bbfe6f5b958310517ea` accept source remediation/
+frontend-CD compatibility; TV2 [6256827981](https://github.com/SE2026-21-1/dao-budget-simulator/pull/91#pullrequestreview-6256827981)
+is scoped COMMENT, not formal APPROVE. Both security findings are source-resolved,
+not reopened. Historical fixture preview locks transactions; approved source
+is not installed-agent/policy migration, live API/CORS/same-H, actual Sepolia
+or human acceptance. PR90 merge`07a4e7c38083361c2de82ac8657bc739a97b84c8`
+and PR91 merge`f94410d80ff3160acf3e8a523f5ca07d0b950bc7` have reported actual
+Dev-push CI success in their PR descriptions; that adds source provenance,
+not a new product/runtime result.
+
 **H188 — immutable historical acceptance, không current-source campaign.**
 H-a source **`3d539f141c5deca3ba3c3b2369fe8c891fcb64d7`**:184 independentF0cases/958scenario receipts/
 422liveUIcheckpoints/13textvectors. H-b source **`03b86960e692ccbb87f265ca07ba84fe90864ff1`**:
@@ -324,18 +396,10 @@ không productFAIL hoặc lệnh chạy lại80groups/H188. Setup/reset/actor/or
 K = accepted clean contract/integration40/40 scope qua PR63, không raw Anvil/API/UI proof;
 H-a/H-b = hai exact historical sources H188; I78 không chuyển source của chúng sang D09.
 
-| TC / INV | Accepted, không mở lại | Claim còn thiếu nếu nghiệm thu full selected release |
-|---|---|---|
-| TC01 | Contractdemo1000/K; B/U/W/H local pipeline | Exactform+700For+1000BUD same-H R/A/U; W400For/11000 khác case |
-| TC02–TC04 | Contract/H-a quorum/tie/loss/window/duplicate scope | Exact support/actor/reset/time-boundary R/A/U; một success không thay tất cả branches |
-| TC05–TC08 | Contract peer/H-a attacks/final roles/ETA/whitelist; I78 consumer guards | Selected-source per-vector/actor/state R/A/U; TC06tenReady(single) luôn N/A |
-| TC09 | K/smoke7000+6000/retry; B/U/W/H local retry | Exact7000+6000/topup3000 R/A/U, không W11000/topup2000 |
-| TC10 | K40/40; H-bfourorders; Z30zero/P2-firstR/A/U; I78 retry/title consumer delta | Clean selected-release hashed/P1,hashed/P2,zero/P1 R/A/U và explicit mapping/continuity cho selected consumers; không rerun H-b |
-| TC11 | B/U/T/P/F29 recovery/reorg/K2/503/409/finaltrace; #18accepted | Exact additional phase×failure×UI claim, không mở lại accepted backend campaigns |
-| TC12 | B/BE06 same-H rebuild; #42 accepted distinct receiver sources | Exact8states/allboundaries/historicalRPCfailure selected-release claim |
-| TC13 | U/V/W public/live/adapter/extension; #19/#36closed; I78 and owner visual candidate | Universal action×actor×session×network/validation claim, real cancel where required, selected-release human demo; not new blanket wallet campaign |
-| TC14 | Contract/H-a deployer/Pending-only cancellation | Exact actor×state×boundary R/A/U/canceled history and rendered cancel; popupCancel≠Governor.cancel |
-| INV01–INV04 | Accepted bounded100×50/shared5000calls, successful executes/independent oracle (§4) | No new model/campaign requested; backend/UI/testnet/unbounded/signature assurance not claimed |
+Disposition từng TC/INV được hợp nhất vào ma trận49 ID cuối mục này; đọc
+§3–4 cho đúng actor/reset/boundary và bounded oracle. Không yêu cầu chứng minh
+universal action×actor×session hay mở rộng invariant model: chỉ những claim
+đã cam kết nhưng chưa được accepted evidence bao phủ.
 
 **Actionable independent gaps:** no remaining frontend-Vitest wiring or unchanged-consumer peer blocker after I78/CI09.
 Missing coverage is the precisely named selected-release/channel claims above, not a demonstrated production defect.
@@ -396,10 +460,12 @@ giữ đúng scope/source. Kết quả test nguồn bên dưới không phải c
 - **P** = [native bottleneck fix/raw proof](evidence/be08-native-performance-20261124/report.md), PR61 `a672fd229ed4ec1912fe11141d307fd0b1b9abaa` → PR60 `7141d731c10d1e64c81cc1736d21ba8dac16e2ea`: topic index + set-based publication, giữ raw replay/canonical/K/recovery và transaction rollback. Native PR61 sourcea672fd2:13suites PASS,20freshness PASS,9850HTTP/0lỗi,p95 235,910ms,load max16.161,502ms. Không đổi30s/10clients/60s/100+1000; CI45403269468 của PR60 source7141d73 SUCCESS. PR61 clock follow-upcba8b6c giữ đúng fix96e4601; code-head và delivery-head CI ghi riêng trong review.
 - **P verification** = Native PR60 source7141d73:13suites/20freshness PASS,9830HTTP/0lỗi,p95 244,665ms,load max16.082,377ms; cả hai owned clusters đã cleanup. PR61 final code-headcba8b6c CI45403578782 SUCCESS. Các service-mode CI, local native và old diagnostic được tách trong P; không claim rerun H52 hoặc whole-release acceptance.
 
-### Ma trận FR/BR/NFR — disposition hiện hành, evidence giữ source riêng
+### Ma trận49 ID — authority T, accepted source/scenario và selected-release gap
 
-Các hàng sau đọc cùng D09/I78/Z30 và reconciliation TC/INV ở trên; nguồn B/C/U/V/W
-vẫn là các run lịch sử đã accepted, không được gọi là Dev09/12 rerun.
+Các hàng sau đọc cùng D09/I78/Z30/L13/R90/R91 và source ledger ở trên;
+nguồn B/C/U/V/W vẫn là các run lịch sử đã accepted, không được gọi là
+Dev09/12 hoặc PR100 rerun. Tất cả49 ID thuộc detailed commitments T01–T05
+trong ADR §10; core I01–I09 là outcome, không49 instructor requirements.
 
 | Requirement | TC / INV → test hiện có | Evidence / SHA | Kết luận đúng phạm vi |
 |---|---|---|---|
@@ -433,7 +499,25 @@ vẫn là các run lịch sử đã accepted, không được gọi là Dev09/12
 | NFR05 | Q-CLONE → separate worktree/install, receiver | R/Q; #42closure7235592526; #40actualpacket0426eb9 accepted | Independent scoped rebuild/API/lifecycle handoffs completed, không receiver blocker/rerun. Full selected-release other-machine clone/demo còn riêng, không suy từ Linux worktree. |
 | NFR06 | TC13,Q-UI → V live views, U keyboard, W real wallet; I78 | U/V/W/R sources riêng; PR70loaded-font geometry; owner visual candidate | Observed390/1366/focus/form traversal và changed consumers accepted đúng scope; owner visual không bịa details. Không all-action/session/physical-mobile/screen-reader/human selected-release rehearsal PASS. |
 | NFR07 | Contract/invariant/backend/frontend CI, safety negatives | B/C/T/P +I78/CI09 actualD09 | Existing frontend Vitest834PASS/1liveSKIP đã integrated; independent affected-scope dispositions complete. Historical PR52 BE08FAIL giữ nguyên; greenCI không thay release-risk/all-channel/whole-release acceptance. |
-| NFR08 | TC06/14,Q-CONFIG → deploy/check-roles, S/S2/S3 | C/S/S2/S3; [#20 current disposition](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20); exactsource scopes riêng | TV1securityb186844/local final-role/readiness accepted; PR60security/release51PASS là historical. Publicmap/currentprofile, ownerTTL480/FUNDING2/2/2, allocation/reserve/incoming accounting và backup/custody/exclusive-use đã accepted đúng scope, không request lại. ActualUNKNOWN_NOT_READ_HOLD; technicalpeer delta, guarded-model assumptions/human timing, separately authorized actual-state disposition, installation/cutover và distinct live funding/bootstrap/actualSepolia/same-H còn thiếu (§8). Selected-release artifact/history secret-risk disposition riêng; CI không cấp signing/broadcast permission. |
+| NFR08 | TC06/14,Q-CONFIG → deploy/check-roles, S/S2/S3 | C/S/S2/S3; [#20 current disposition](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20); R91 source-only; L13 local roles | Accepted public map/profile/custody/allocation and source security scopes unchanged, no repeat ACK. Selected-release artifact/history secret-risk disposition, installed-policy verification and separately authorized actual Sepolia manifest/final roles still absent; CI/planning cannot authorize signing/broadcast. |
+| TC01 | FR02–09/11–13/16; §3 exact flow | K/E-SC04-L demo1000; U/W/H; L13 script700/1000/H31 | Reuse contract and local same-H proof; no evidence of selected-release connected-form exact700/1000 flow or actual Sepolia. W400/11000 is different. |
+| TC02 | FR05–07; BR01–02/07; §3 quorum | H-a/contract; L13 D100 Defeated/no payout | Low-quorum local corroborated; map remaining specified Abstain/Against branches and rendered tally, not all support/session combinations. |
+| TC03 | FR05–08; BR02/07; §3 tie/loss | E-GOV-INV tie/loss; E-SC04-L400=400; H-a | Reuse exact contract/historical branches; selected-release rendered tie/loss applicability unestablished. |
+| TC04 | FR02/05–07; BR01–02; §3 windows | E-SC04-L S/D/duplicate/zero-weight; E-GOV-INV/H-a | Map required S/S+1/D/D+1 receipts and consumer guards; no blanket new boundary campaign. |
+| TC05 | FR02/05–06; INV04; §3 attack | E-SC04-L snapshot attack; GovernanceAttacks direct/approved transferFrom; H-a | Bounded attack accepted; selected-source consumer/snapshot applicability remains, not arbitrary strategy assurance. |
+| TC06 | FR07–09; INV02; §3 direct calls | E-SC04-L/E-SC04-ROLE final-role denial +positive Governor; H-a | Reuse final-role/actor scope;10 Ready(single) N/A, never manufactured by extra grants; live final roles absent. |
+| TC07 | FR07–09/12; INV01–02; §3 ETA/replay | E-SC04-L E−1/E/replay/hash tampering; H-a | Map exact early/replay/tampering consumer claims; W insufficient-funds revert is not these vectors. |
+| TC08 | FR03/07–08; INV02; §3 payload | E-SC04-L10 malformed; Governor82 threshold49/50; H-a/I78 | Reuse validator/form guards; distinguish no evidence for selected-release uncovered input rendering from new restrictions; zero request remains allowed. |
+| TC09 | FR07–09/11–13; INV03; §3 competing budget | K/E-SC04-L7000+6000/topup3000; U/W/H retry | Exact selected-release7000/6000 same-H rendered linkage unestablished; W11000/topup2000 accepted but distinct. |
+| TC10 | FR03/08–09/13; INV01; §3 shared request | K40/40; H-bfourorders; Z30zero/P2-first R/A/U; I78 | Map selected-source hashed/P1, hashed/P2, zero/P1 claims to accepted sources; zero/P2 evidence not all four new-release channels. |
+| TC11 | FR09/11/13–14/16; §3 recovery | B/U/T/P/F29; BE07 run-7 PG18.4/H67; L13 restart/short recovery | Reuse accepted reorg/K2/503/409/final trace; short browser outage not30s freshness/all phase proof. |
+| TC12 | FR04/06–09/11/13–16; §3 fresh DB | BE06 e4c3ce4/H67 six proposals/nine votes/two payouts; B/#42; L13 H31 equal | Reuse source-bound rebuild; exact eight-state/boundary set applicability still separate; actual Sepolia reconstruction absent. |
+| TC13 | FR01–05/07–08/10–12/16; §3 wallet/forms | U adapter/W MetaMask/V live views/I78; #19/#36 closed | New L13 navigation is read-only; retain accepted interactive scopes. Only uncovered required network/rejection/validation/HTML/form claims need closure; human selected-release verdict absent. |
+| TC14 | FR03/07–10/13; INV02; §3 cancellation | E-SC04-L/E-SC04-ROLE/H-a Pending creator/deployer denial | No selected-release rendered Governor.cancel/history acceptance established; popup Cancel and I78 are not this action. |
+| INV01 | TC07/09/10; §4 independent paid-request oracle | E-GOV-INV fb7d5c5 bounded shared100×50; K/H-b/Z30 corroboration | Accepted bounded once-only payment; selected-source applicability, not a new unbounded campaign/backend/testnet guarantee. |
+| INV02 | TC06–08/14; §4 valid proposal→Timelock→Treasury | Same E-GOV-INV shared campaign +final-role/attack traces | Accepted bounded authorization/ETA oracle; actual deployment final-role/payment chain absent; no physical-drain assurance inferred. |
+| INV03 | TC01/09/11/12; §4 Transfer ledger oracle | Same E-GOV-INV; E-RAWSQL-22/H52/Z30/L13 separate ledgers | Reuse each same-H ledger separately; no merged ledger/current-release proof; actual Sepolia in−out equality absent. |
+| INV04 | TC04–05; §4 per-voter checkpoint oracle | Same E-GOV-INV; snapshot/allowance attack regression | Accepted bounded weight/supply oracle; no signatures/ERC1271/unbounded strategy claim; L13 local8×16 does not replace CI100×50. |
 
 **Disposition giữ nguyên:** mười `TC06/{A,B,C,D,funding,deployer,caller,recipient,outsider,recipient2}/execute/Ready(single)` là **N/A — production-unreachable**, không phải PASS, theo [TV1 review](https://github.com/SE2026-21-1/dao-budget-simulator/pull/21#pullrequestreview-5901055037). Governor chỉ scheduleBatch trong audited role graph; single ID vẫn Unset. Giữ Ready(batch), ETA, replay và bootstrap negatives; không nhập source/evidence cá nhân của #21 hoặc gán campaign đó cho source sạch.
 
@@ -446,6 +530,15 @@ On-chain local/testnet evidence luôn có chainId, addresses, deployment blocks,
 TV4 chỉ đổi trạng thái một TC/INV/Q thành **ĐẠT đúng scope** khi có actual evidence tái lập gắn đúng source, đủ positive/negative và oracle độc lập; accepted bounded INV/backend/consumer/receiver scopes không bị mở lại vì thiếu claim rộng hơn. Nghiệm thu cuối vẫn cần mọi FR/BR/NFR đủ evidence theo selected release, không lỗi chi sai/bypass mở, full selected-release clean clone/demo, actual authorized Sepolia ít nhất một Executed và một Defeated, same-H rebuild và valid human/group release decision. Không giảm Core hoặc suy whole acceptance từ CI/fixtures/owner visual candidate.
 
 ## 8. Phụ thuộc nghiệm thu hiện hành — 09/12/2026
+
+**Supersession authority14/12/2026:** các hàng dưới giữ snapshot09/12 và
+source/gap lịch sử. Áp dụng [ADR§6](sc10-deployment-architecture.md#6-recorded-authority-duties-and-independent-gates)
+cho trách nhiệm hiện hành: TV4 D3/D4 authority/Decision-v1 ACCEPT, individual
+dispositions, current nine-wallet manager, own-generated evidence duties và project
+residual-risk decision authority đã ACK. “Risk disposition PENDING” chỉ là
+proposal/exposure cụ thể chưa được qualified/disposed, không thiếu tên decision-maker.
+Historical-record custody/coverage còn UNKNOWN; không gán reviewer làm custodian,
+không hỏi lại các ACK hoặc mở lại receiver/unchanged evidence review.
 
 | Owner | Disposition / việc thực sự còn thiếu |
 |---|---|

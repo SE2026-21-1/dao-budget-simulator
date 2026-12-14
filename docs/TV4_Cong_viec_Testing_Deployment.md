@@ -151,6 +151,18 @@ B Sepolia Deployment Verification và C End-to-End Acceptance là ba draft scope
 khác nhau; transaction-scoped policy chỉ PROPOSED/NOT_EXECUTABLE. F97 OPEN/V7 STOP,
 D4 HOLD và TIMING_NO_GO không được đổi bởi cập nhật phân công này.
 
+**Governance attribution 14/12/2026:** [PR100-R2-20261214 decision r2](sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2),
+với governing/assurance registry §6/§10, ghi TV4 D3/D4 authority và ACCEPT Decision-v1 exact
+`2071073d677f06711879ce3ed28a5f7ec4c1d37f`, individual dispositions, current
+nine-wallet management, own-generated-evidence duty và residual-risk decision
+authority đã ghi nhận; không hỏi lại. Historical-record custody/coverage còn
+UNKNOWN; authority không là ACCEPT từng exposure hoặc fulfilled evidence.
+PR100 SC10/QA08 delta vẫn **PROPOSED — TV4 proposes ACCEPT**, one-row policy giữ
+PROPOSED / NOT_EXECUTABLE; cần separate authorized exact-revision disposition; Decision-v1 và TV1/TV3 conditional
+proposal acceptance không tự adopt nó. QA08 không biến local/CI thành actual
+Sepolia hoặc selected-release human acceptance; revised feasibility chưa
+demonstrated, không là universal product impossibility.
+
 ### QA09 Tổng hợp GitHub evidence và tài liệu
 
 Tuần 7–8 \| Đối chiếu NFR05, NFR07; yêu cầu bài nộp

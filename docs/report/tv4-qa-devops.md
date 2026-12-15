@@ -1,10 +1,44 @@
 # TV4 — QA/DevOps và nghiệm thu tích hợp
 
-Cập nhật30/11/2026. Baseline inventory498fcf5; Dev **cdc4a313392e3694f67bec87d051c46772a733ea** không tự thành release pin. [Disposition/source/gates](../evidence/tv4-followup-20261129/acceptance.md), [inventory80group](../evidence/tv4-followup-20261129/qa/inventory.md), [scope/hashes](../evidence/tv4-followup-20261129/qa/scope.json). **Không full-release ready.**
+**15/12/2026 — Nghiệm thu sản phẩm PARTIAL; chưa đủ điều kiện phát hành.**
+[Đối chiếu nguồn, issue và hướng dẫn máy độc lập](../evidence/tv4-20261215-closeout/qa.md)
+đọc cùng [ma trận duy nhất §6](../test-plan.md#6-traceability-đầy-đủ-frbrnfr--tcinv--evidence)
+và [phân loại yêu cầu §10](../sc10-deployment-architecture.md#10-canonical-requirement-authority-and-assurance-traceability).
+49 mã là cam kết sản phẩm của nhóm, không phải 49 ca đã PASS. Phân biệt source/CI,
+local hoặc mô phỏng, triển khai thật, ứng dụng trên cùng dữ liệu và nghiệm thu của người dùng/nhóm.
 
 ## Phương pháp và evidence đã nhận
 
-TV1 contract; TV2 indexer/SQL/API; TV3 wallet/UI; TV4 acceptance/CI/traceability theo [assignment](../TV4_Cong_viec_Testing_Deployment.md), [matrix](../test-plan.md). Ghi source/tooling/artifact/manifest, actors/reset/order/H/hash/revision và actual receipts. Success đi EOA→Governor→Timelock→Treasury; receipt0 giữ state/logs0. BUD Transfer là ledger; BudgetDisbursed không debit lần hai. F0/reset và S/S+1/D/D+1/E−1/E theo matrix; Ready là operation state.
+TV1 kiểm contract, TV2 kiểm indexer/SQL/API, TV3 kiểm ví/UI. [TV4](../TV4_Cong_viec_Testing_Deployment.md)
+đối chiếu độc lập kết quả sau giao dịch, kiểm quyền cuối, chống chi lặp, CI và khả năng
+dựng lại dữ liệu. Mỗi kết luận gắn với phiên bản, môi trường, người thao tác và dữ liệu ban đầu.
+Dùng `requestId` để kiểm một khoản chi, `proposalId` để theo dõi biểu quyết và
+`operationId` để kiểm thời điểm thực thi. Cố định nguyên văn description khi tính hash.
+Chỉ `Transfer` của BUD thay đổi sổ quỹ; `BudgetDisbursed` liên kết khoản chi, không ghi nợ lần hai.
+
+- **Governance:** [L13](../evidence/sc10-architecture-20261213.json) trên Anvil 31337
+  dùng script cho 17 bước bootstrap và 7 giao dịch demo. Kiểm cả hai kết quả:
+  700 For → Executed, chi 1.000 BUD; 100 For → Defeated, không chi.
+  Worker, API, UI chỉ đọc và DB dựng mới khớp tại H31. Không suy ra đã thao tác
+  form qua ví, đã chạy sáu giao dịch funding và nhập bundle Sepolia trên cùng deployment,
+  hoặc SQL bất biến qua restart chỉ vì HTTP và H/hash khớp.
+- **Chất lượng:** [BE08 native](../evidence/be08-native-performance-20261124/report.md)
+  tại `7141d73` đo p95 tổng 244,665 ms, 9.830 HTTP thành công, 0 lỗi;
+  thời gian công bố lớn nhất dưới tải 16.082,377 ms. Chỉ áp dụng cấu hình local đã đo.
+  [Lỗi cảnh báo trễ F29](../evidence/tv4-20261129/freshness.md) thuộc lượt thử
+  ngắt RPC khác; kết quả sửa lỗi không thay cho đo tải mới.
+- **Con người:** [MetaMask lịch sử](../evidence/tv4-20261123-real-extension.json)
+  có từ chối ký, thiếu tiền và thử lại; [form bằng bàn phím](../evidence/tv4-20261123-approved-ui.json)
+  dùng adapter, không phải cùng một phiên MetaMask. CI Dev đã chạy Vitest;
+  phần chưa chứng minh là tính áp dụng cho bản được chọn, không phải thiếu job frontend.
+
+## Dữ liệu đối chứng ngày 30/11/2026
+
+Các mục đến hết bảng ngày 30/11 và ca P2 dưới đây giữ nguyên nguồn lịch sử.
+Baseline inventory `498fcf5`; Dev `cdc4a313392e3694f67bec87d051c46772a733ea` không phải release pin.
+[Disposition/source/gates](../evidence/tv4-followup-20261129/acceptance.md),
+[inventory 80 nhóm](../evidence/tv4-followup-20261129/qa/inventory.md),
+[scope/hashes](../evidence/tv4-followup-20261129/qa/scope.json).
 
 | Scope | Accepted/observed | Giới hạn |
 |---|---|---|
@@ -24,28 +58,99 @@ Health **ok/synced/rawDecodeComplete=true/ignoredAncillary16** chỉ newCDC, kh�
 
 ## Phần còn thiếu
 
-- Matrix/boundary/reset-plan delivery accepted;80group không phải80case bắt rerun. Accepted contract/backend/browser/receiver scopes không bị thu hồi vì chưa chọn release.
-- QA01CI gap thật: currentDev frontend chỉlint/build; candidate thêm existing `npm run test --prefix frontend`, log/accurate summary, giữ jobname/timeout/guards.
-- Q05-10z2 mới R/A/U PASS mộtcase;10Ready(single) vẫnN/A. Full#6/#7/#16 OPEN/PARTIAL: cần exact remainingcase/channel/changedconsumer disposition, không wholesale historicalcampaign.
-- #20map/custody/funder/actualfees/grants/testnet, PR62narrowremediation/productionconsumer/livepolicy/groupinclusion và #44exactsource/manifest/report/demo/video/groupdecision còn riêng. TV2/TV3 PR62 COMMENT/PARTIAL đã có.
+Checklist chốt bản nộp dưới đây cập nhật [bàn giao ngày 09/12](../tv4-checklist.md).
+Chỉ đánh dấu khi có người xác nhận và đường dẫn bằng chứng đúng bản được chọn.
+
+- [ ] **Nhóm / #44:** chốt phạm vi, SHA và tree của ứng dụng, helper, cấu hình,
+  artifact frontend, digest image API/worker và bằng chứng xuất xứ CI. Phân biệt
+  source contract đã duyệt `e17ef61a8a51518005c38b0808cdc06fe7a68bbf` với các bản trên.
+  Không đưa What-if vào bản nộp nếu nhóm chưa chọn.
+- [ ] **TV1 + TV4:** xác nhận build/ABI/role, test âm, attack, invariant đúng source;
+  đủ review và CI đúng SHA; xử lý lỗi chi sai, bỏ qua voting, delay, quyền hoặc trả trùng.
+  Rà soát cấu hình, secret và rủi ro phụ thuộc trước khi công bố artifact.
+- [ ] **TV4 + người vận hành / #20:** giữ STOP khi chưa qua các điều kiện
+  [triển khai](../sc10-deployment-architecture.md#7-runbook-and-acceptance-handoff).
+  Chỉ sau khi được phép mới dùng bằng chứng Sepolia 11155111: hash manifest, 5 contract,
+  receipt tạo, code và quyền cuối, K=2, Explorer, Executed và Defeated theo thời gian thực.
+- [ ] **TV2 + TV3:** đối chiếu bundle được xác minh → BE06 → worker → PostgreSQL →
+  API → UI; cùng deployment, H/hash, revision công bố; rebuild DB mới bằng dữ liệu chain.
+  Kiểm khôi phục, cảnh báo dữ liệu trễ, cấu hình mạng và đường rollback trước chuyển dịch vụ.
+- [ ] **TV4 + thành viên độc lập / #6, #7, #16:** gắn bằng chứng còn áp dụng cho từng mã;
+  chỉ bổ sung kênh thực sự thiếu. Hoàn thành clone sạch, test và demo trên máy khác,
+  thao tác ví/form, giao diện, chất lượng API theo [hướng dẫn](../evidence/tv4-20261215-closeout/qa.md).
+- [ ] **Bốn thành viên / #44:** đối chiếu báo cáo, slide, video, README, đóng góp,
+  SHA256SUMS và hạn chế với cùng bản nộp; mỗi người diễn tập và giải thích được quyền chi.
+  Nhóm xác nhận kết quả và rủi ro còn lại trước mọi đề nghị Ready PR52, merge, tag hoặc phát hành.
+
+## Slide TV4 — nội dung và lời dẫn
+
+### Slide 1 — Khi nào quỹ thực sự chi tiền?
+
+- Biểu quyết thành công chưa làm giảm quỹ. Governor → Timelock → Treasury.
+- Ba định danh khác nhau; một `requestId` chỉ được chi thành công một lần.
+- Hình: [hai kết quả TC01 và TC02](../evidence/sc10-architecture-20261213.json).
+
+**Lời dẫn:** “Tôi đối chiếu receipt với số dư người nhận. Đếm cả Transfer và
+BudgetDisbursed là ghi nợ hai lần. Ready chỉ mô tả operation của proposal Queued.”
+
+---
+
+### Slide 2 — Phân biệt lỗi tạm thời với yêu cầu đã trả
+
+- Thiếu tiền: revert, chưa paid; nạp thêm rồi thử lại đúng operation.
+- Đã trả: proposal khác dùng lại request bị từ chối, kể cả khi còn đủ tiền.
+- Hình: [H52 thử lại](../evidence/tv4-20261124-h52/provenance.md) và
+  [H29 chống trả trùng](../evidence/tv4-followup-20261129/qa-zero-reverse-apiui/summary.json).
+
+**Lời dẫn:** “Đây là hai thí nghiệm độc lập. Kiểm cả số dư lẫn trạng thái sau
+revert. Bốn invariant dùng chung chiến dịch 100 × 50 có execute thành công;
+đó là kiểm thử hữu hạn, không phải chứng minh mọi đường chạy.”
+
+---
+
+### Slide 3 — Dashboard có khớp với chain?
+
+- Cố định H/hash; so sánh DB dựng mới, bản công bố của worker, API và UI.
+- Tách độ trễ đọc p95 khỏi thời gian từ đủ K đến lúc giao dịch xuất hiện trên API.
+- Hình: [đối chiếu rebuild](../evidence/be06-20261024/summary.md) và
+  [phép đo BE08](../be08.md) với nguồn riêng.
+
+**Lời dẫn:** “HTTP 200 không đủ nếu đọc sai deployment hay dữ liệu cũ. Tại
+`7141d73`, p95 tổng khoảng 245 ms dưới 10 client. Không dùng con số local này
+để mô tả tốc độ Sepolia.”
+
+---
+
+### Slide 4 — Điều gì còn chặn bàn giao?
+
+- Source đã tích hợp không tương đương triển khai thật.
+- Cần manifest Sepolia, giao dịch thật, dữ liệu khớp và diễn tập bản được chọn.
+- Hình: [các mức nghiệm thu](../sc10-deployment-architecture.md#7-runbook-and-acceptance-handoff).
+
+**Lời dẫn:** “Tôi giữ riêng kết quả script, trình duyệt, ví thật và người dùng.
+Khi chưa xác minh được lịch sử giao dịch hoặc quyền vận hành, nhóm phải dừng;
+không phát lại giao dịch để hoàn tất demo.”
 
 ## Demo/video checklist — planned, không phải đã quay
 
-| Mục | Nội dung cần thể hiện | Trạng thái |
-|---|---|---|
-| [ ] Provenance/setup | Fullsource/tooling/artifact/manifest hashes, UTC/run/operator/versions/pins/chain/K/finalroles/ownedresources | Chờ groupselectedrelease; không secrets |
-| [ ] Public/read/UI | List/detail/create/Treasury, BigInt/cursor/text/H/hash/revision, fixture≠live, keyboard390/1366 | Acceptedscopes có; không rehearsal/video mới |
-| [ ] TC01 | Freshreset, A400+B300/1000BUD/S/D/ETA/receipt1/Treasury9000/R1000/sameH | Không dùng11000retry thay exactscenario |
-| [ ] Archivedretry |6766/H52 reject/draft/vote/queue/receipt0/topup2000/sameoperationreceipt1 | Ghi đúngngày/source/adapter hay actualextension; không rerun chỉđể quay |
-| [ ] Attack/recovery | Scoped negatives/bounded100×50/shared5000calls/sameH rebuild/reorg503/cursor409 | Accepted; singleReadyN/A, không formal/unrestrictedproof |
-| [ ] NewTC10 | Winner/loser/paid/receipts/SQL/API/UI/no-send/cleanup | Actualboundedproof có; không tự nhậnclip/fullQA |
-| [ ] Sepolia nếu required |11155111/preparatione17ef61/map9/custody6/caller/nativefunder/budget/grants/roles/explorerExecuted+Defeated | BLOCKED#20; localwarp≠testnet |
-| [ ] What-if nếu selected | Hypothetical≠receipt/authority; approvedendpoint/runtimekeccak/H/hash/numericpolicy/grant | DraftPR62, compilerfix632/currentbase0dde, productionbridge absent |
-| [ ] Signoff/cleanup | Exactinventory/checksums/source/FAIL-SKIP-N/A-UNKNOWN/scopedpeers/groupdecision | Main/tag/releasehold |
+Kịch bản dựng khoảng **5 phút**, không phải thời lượng chạy chain. Dùng đoạn ghi
+đã được phép hoặc bằng chứng lưu trữ, ghi rõ **nguồn, ngày, mạng, SHA, H** trên từng cảnh.
+Chuyển nguồn phải đổi nhãn; không ghép hai ledger thành một. Không quay màn hình
+chứa thông tin xác thực, kho ví, URL riêng hay thông báo cá nhân.
 
-Thiếu live prerequisites dừng đúngbước; archived evidence ghi ngày/source, không stagedUI/synthetic thành runtime/testnet. [Project handoff](../evidence/tv4-followup-20261129/project-handoff.md): NOT UPDATED BY TV4; thiếu read:project/authenticatedsession, không mở lại owner-confirmed#43Done.
+| Mốc dựng | Người trình bày và thao tác trên hình | Đối chiếu / lời dẫn |
+|---|---|---|
+| 00:00–00:30 | TV4 mở thông tin bản chạy, manifest và ảnh quỹ ban đầu | Hiện chain, deployment, K, 10.000 BUD; phân biệt fixture, local và Sepolia. Nếu thiếu manifest thật, ghi “chưa xác minh” ngay từ đầu. |
+| 00:30–01:15 | TV3 trình bày danh sách, chi tiết, form và Treasury tại 390/1366; cho thấy focus, sai mạng và từ chối ký | Không gửi khi sai mạng; từ chối giữ draft. Chỉ gọi là thao tác ví khi có bằng chứng ví; Cancel ở popup không phải Governor.cancel. |
+| 01:15–02:15 | TV1 chỉ receipt đề xuất, snapshot, tally A400+B300, queue, ETA và execute; chuyển sang đề xuất D100 | Quorum 200; sau delay mới chi 1.000, quỹ 9.000, người nhận 1.000. D100 Defeated không có payout. Ghi rõ L13 là **script local** nếu dùng cảnh lưu trữ; cắt khoảng chờ chỉ khi dựng phim. |
+| 02:15–03:10 | TV4 đặt cạnh nhau receipt 0 → nạp 2.000 → receipt 1 của khoản 11.000 ở H52; chuyển nhãn sang ca H29 | Chỉ ra operation giữ nguyên khi thử lại. Ở H29 hai proposal khác nhau, cùng request, chỉ một khoản 2.000. Không dựng giao dịch trả trùng trên testnet. |
+| 03:10–04:10 | TV2 mở hash block, số dư, API summary và kết quả so sánh DB mới; TV3 trình bày mất mạng/Thử lại | Dữ liệu chỉ khớp khi cùng deployment và block. Thấy lỗi thật, không đổi sang fixture. Cảnh phục hồi ngắn không phải phép đo 30 giây. |
+| 04:10–05:00 | TV4 trình bày CI, invariant và chỉ mục evidence; mỗi người nêu phần phụ trách | Với bản cuối bắt buộc có Explorer, hai kết quả Sepolia và bằng chứng cùng H. Thiếu thì dừng ở video minh họa local, công khai mục chưa đạt; không gọi là video nghiệm thu. |
 
 ## Kiểm chứng tài liệu
 
-[Checker](../evidence/tv4-followup-20261129/qa/verify_docs.py), [result](../evidence/tv4-followup-20261129/qa/verification.json), [stdout](../evidence/tv4-followup-20261129/qa/verification.stdout.txt): links/anchors/80rowstatuses/14pinnedhashes/namedtests/rawreceipts/cleanup. Không producttest/externalURL/secret-historyaudit. Initial docchecker bindingfailure giữ riêng; rawpackets không sửa.
+[Checker](../evidence/tv4-followup-20261129/qa/verify_docs.py),
+[kết quả](../evidence/tv4-followup-20261129/qa/verification.json) và
+[stdout](../evidence/tv4-followup-20261129/qa/verification.stdout.txt) thuộc hồ sơ
+29–30/11, không kiểm chứng bản báo cáo này hoặc lịch sử secret.
 

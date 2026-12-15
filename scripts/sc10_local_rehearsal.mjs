@@ -29,6 +29,37 @@ const steps = ['sourcePin11155111', 'sc10Plan', 'sc10SixFunding', 'sc10FundingEv
   'indexer', 'api', 'apiRestart', 'workerRestart', 'frontend', 'frontendTransportFailure',
   'sameHFreshDatabaseRebuild', 'rebuildRefusesNonemptyTarget', 'longRpcOutage'];
 
+// One SELECT = one MVCC snapshot across the entire owned reference DB.
+// API pagination caches are not indexed state. Keep all worker state except
+// the live heartbeat; sort canonical JSON bytes, retaining duplicate rows.
+const indexedRelations = ['deployments', 'deployment_contracts', 'indexed_blocks', 'raw_events',
+  'checkpoints', 'projection_checkpoints', 'proposals', 'proposal_states', 'votes',
+  'operations', 'transfers', 'disbursements', 'treasury_totals'];
+const snapshotSql = indexedRelations.map(table => {
+  const row = {
+    deployments: "to_jsonb(t) #- '{indexer_state,lastCheckedAt}'",
+    checkpoints: "to_jsonb(t) - 'updated_at'",
+    projection_checkpoints: "to_jsonb(t) - 'published_at'",
+  }[table] ?? 'to_jsonb(t)';
+  return `SELECT '${table}' AS relation, count(*)::text AS rows,
+    encode(sha256(convert_to(coalesce(json_agg(data ORDER BY data COLLATE "C")::text, '[]'), 'UTF8')), 'hex') AS sha256
+    FROM (SELECT (${row})::text AS data FROM ${table} t) AS records`;
+}).join(' UNION ALL ');
+
+export async function readIndexedState(db) {
+  const { rows } = await db.query(snapshotSql);
+  return Object.fromEntries(rows.map(({ relation, ...value }) => [relation, value]));
+}
+
+export function verifyRestart(before, after, sqlBefore, sqlAfter) {
+  for (const key of ['chainId', 'deploymentId', 'asOfBlock', 'asOfBlockHash', 'snapshotRevision'])
+    assert.equal(after[key], before[key], `Restart changed ${key}`);
+  assert.equal(after.sync.status, 'synced');
+  for (const table of indexedRelations)
+    assert.deepEqual(sqlAfter[table], sqlBefore[table], `Restart changed indexed state: ${table}`);
+  return { recovered: after, indexedStateUnchanged: true, sqlBefore, sqlAfter };
+}
+
 export function createRehearsalReport() {
   const report = { format: 'dao-budget-sc10-local-rehearsal-v1', status: 'RUNNING',
     classification: 'OWNED_LOCAL_31337_ONLY_NOT_SC10_OR_TESTNET_ACCEPTANCE',
@@ -361,16 +392,18 @@ export async function runLocalRehearsal({ output, postgresBin, browserModule, ch
       return { summary, successful, unsuccessful, sql };
     });
     await step('apiRestart', async () => {
+      const before = await readIndexedState(sourcePool);
       await closeServer(api);
       await assert.rejects(get('/summary'));
       api = startApi(apiPort); await once(api, 'listening');
       const after = await get('/summary'); assert.equal(after.status, 200);
-      assert.equal(after.body.context.asOfBlockHash, H.hash);
-      return { transportFailedWhileStopped: true, recovered: after.body.context, databaseUnchanged: true };
+      return { transportFailedWhileStopped: true,
+        ...verifyRestart(summary.context, after.body.context, before, await readIndexedState(sourcePool)) };
     });
     await step('workerRestart', async () => {
       await stop(worker);
-      const before = (await sourcePool.query('SELECT count(*)::text AS n FROM raw_events')).rows[0].n;
+      const before = await readIndexedState(sourcePool);
+      const context = summary.context;
       const oldHeartbeat = (await sourcePool.query('SELECT indexer_state FROM deployments WHERE deployment_id=$1', [rebuilt.target.deploymentId])).rows[0].indexer_state.lastCheckedAt;
       worker = startWorker('worker-restarted');
       await until('restarted real CLI heartbeat', async () => {
@@ -378,8 +411,8 @@ export async function runLocalRehearsal({ output, postgresBin, browserModule, ch
         const state = (await sourcePool.query('SELECT indexer_state FROM deployments WHERE deployment_id=$1', [rebuilt.target.deploymentId])).rows[0].indexer_state;
         return state.lastCheckedAt && state.lastCheckedAt !== oldHeartbeat && await publication();
       });
-      assert.equal((await sourcePool.query('SELECT count(*)::text AS n FROM raw_events')).rows[0].n, before);
-      return { rawEvents: before, recovered: summary.context, worker: 'Actual CLI stop/start; no re-deployment or new chain history' };
+      return { rawEvents: before.raw_events.rows, worker: 'Actual CLI stop/start; no re-deployment or new chain history',
+        ...verifyRestart(context, summary.context, before, await readIndexedState(sourcePool)) };
     });
     if (browserModule) {
       let offline = false;

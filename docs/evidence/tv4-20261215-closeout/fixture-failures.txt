@@ -1,0 +1,8 @@
+db exit=1
+✖ restart rejects a changed indexed block despite identical successful publication and row counts (519.554598ms)
+  AssertionError [ERR_ASSERTION]: {"context":{"chainId":"31337","deploymentId":"reference-deployment","snapshotRevision":"1e5cbaf5-16a8-4a94-aa3e-fafe0fdcf39c","asOfBlock":null,"asOfBlockHash":null,"asOfTimestamp":null,"dataKind":"chain","sync":{"status":"synced","headBlock":"12","confirmedBlock":"10","indexedBlock":"10","lagBlocks":"0","lagSeconds":"0","confirmations":"2","lastIndexedAt":"2026-12-15T09:05:24.159Z"}},"error":{"code":"DATA_NOT_READY","message":"Chưa có publication BE04 đáng tin cậy.","details":{},"retryable":true}}
+  503 !== 200
+db2 exit=1
+✖ restart rejects a changed indexed block despite identical successful publication and row counts (638.278636ms)
+  AssertionError [ERR_ASSERTION]: {"context":null,"error":{"code":"DATA_NOT_READY","message":"Không thể đọc publication PostgreSQL nhất quán.","details":{},"retryable":true}}
+  503 !== 200

@@ -456,17 +456,16 @@ Lượt mới không bổ sung hồi tố exit code hoặc PID audit cho run cũ
 
 ### API-only restart
 
-Checklist này dành cho phần còn lại của **#42**, không phải lifecycle teardown
+Checklist lịch sử: [#42 đã nghiệm thu COMPLETED](https://github.com/SE2026-21-1/dao-budget-simulator/issues/42#issuecomment-7235592526),
+không phải yêu cầu chạy lại, nghiệm thu release mới hay lifecycle teardown
 của #40. [BE06 lịch sử đã nhận](be06.md#nghiệm-thu-receiver-42--cập-nhật-26112026)
 không mở lại. [TV2 7155554436](https://github.com/SE2026-21-1/dao-budget-simulator/issues/42#issuecomment-7155554436)
 đã duyệt source **`896f93ea282d76fa72339a97ea12339240c16da4`** và phép so
 snapshot bên dưới; source khác cần TV2 kiểm lại đúng full SHA.
 
-**Readiness là điều kiện riêng, chưa đạt:** theo
-[TV3 7158743785](https://github.com/SE2026-21-1/dao-budget-simulator/issues/42#issuecomment-7158743785),
-chưa có receiver local phù hợp với manifest/database/worker/proposal cần thiết.
-TV2 cần chỉ rõ receiver hiện có, còn sống, TV3 sở hữu, worker chạy đúng source
-đã duyệt và có proposal tại snapshot. Nếu không có, nhóm phải chốt phương án
+**Nếu áp dụng cho một lượt mới được phép:** chỉ dùng receiver do người chạy
+sở hữu, worker chạy đúng source đã duyệt và có proposal tại snapshot.
+Nếu không có, nhóm phải chốt phương án
 bootstrap và ownership trước; dựng Anvil mới/deploy contract mới là thay đổi
 deployment, **không nằm trong no-redeploy/no-BE06-rebuild đã duyệt**. Không
 ngầm chạy BE09 `up`/`serve`/`verify`/`down` cũ: chúng có thể deploy, restart
@@ -536,5 +535,5 @@ không tự phê duyệt bootstrap/redeploy cho #42.
    không nới TTL hoặc restart worker/PG để che lỗi. Gửi raw commands/logs,
    actual exits, sáu cặp responses, năm cặp digest/context, process/listener
    audit và SHA-256 inventory đã redact. TV2 đối chiếu backend; TV4 kiểm bytes
-   và nghiệm thu riêng API restart. #42 giữ PARTIAL/In review khi readiness
-   hoặc evidence còn thiếu; không yêu cầu rerun rebuild đã nhận.
+   và nghiệm thu riêng API restart. Thiếu readiness hoặc evidence thì lượt
+   mới giữ PARTIAL; không thay đổi kết quả #42.

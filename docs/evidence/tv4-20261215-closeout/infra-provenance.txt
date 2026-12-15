@@ -1,0 +1,157 @@
+[Dev push ZIP + manifest validation]
+$ python3 -IB - <<'PY'
+import hashlib, json, datetime, io, re, subprocess, runpy, sys
+print(datetime.datetime.now(datetime.timezone.utc),sys.version.split()[0])
+be=runpy.run_path('deploy/anvil-demo/cd/agent.py');fe=runpy.run_path('deploy/frontend/cd/agent.py')
+def run(*cmd):return subprocess.check_output(cmd,stderr=subprocess.DEVNULL,timeout=10)
+def gh(sub,binary=False):
+ data=run('gh','api','repos/'+fe['REPOSITORY']+'/actions/'+sub)
+ return data if binary else json.loads(data)
+def git(*args): return run('git',*args).decode().strip()
+def sha(data):return hashlib.sha256(data).hexdigest()
+print('HEAD',git('rev-parse','HEAD','HEAD^{tree}'))
+for rid,ref,parts in ((45783460691,'d63842ae50dc9a29a42529ce7cd08ca7c569759e',['release']),(48207926863,'64477556074863d5122dfe76452fbc1b6ba17849',['tv4-frontend']),(49104481587,'origin/Dev',['release','tv4-frontend'])):
+ src=git('rev-parse',ref);path=f'runs/{rid}';r=gh(path);wf=git('rev-parse',src+':.github/workflows/ci.yml');runtime=git('rev-parse',src+':frontend/src/chain/config.ts')
+ print('run',rid,r['run_number'],r['run_attempt'],r['workflow_id'],r['path'],r['event'],r['head_branch'],r['conclusion'],'sha',src,'tree',git('rev-parse',src+'^{tree}'),'workflow',wf,'runtime',runtime)
+ assert r['id']==rid and r['head_sha']==src and r['workflow_id']==390525997 and r['path']==fe['WORKFLOW'] and r['event']=='push' and r['head_branch']=='Dev' and r['conclusion']=='success' and r['status']=='completed' and r['repository']['full_name']==r['head_repository']['full_name']==fe['REPOSITORY']
+ jobs=gh(path+f"/attempts/{r['run_attempt']}/jobs?per_page=100");print('jobs',[(j['id'],j['conclusion']) for j in jobs['jobs']]);assert jobs['total_count']==len(jobs['jobs']) and all(j['conclusion']=='success' for j in jobs['jobs']) and sum(j['name']=='Publish tested release image set' for j in jobs['jobs'])==1
+ aa=gh(path+'/artifacts?per_page=100');assert len(aa['artifacts'])==aa['total_count']
+ for kind in parts:
+  a,=[a for a in aa['artifacts'] if a['name']==kind+'-'+src];assert not a['expired'] and a['size_in_bytes']<=fe['MAX_ARCHIVE'];raw=gh(f"artifacts/{a['id']}/zip",True);print(kind,a['id'],len(raw),sha(raw),'expires',a['expires_at']);assert len(raw)==a['size_in_bytes'] and 'sha256:'+sha(raw)==a['digest']
+  if kind=='release':
+   m=be['decode_artifact'](raw,a['digest'],src,rid);print(json.dumps(m,separators=(',',':')))
+   files=sorted(p for p in git('ls-tree','--name-only',src+':database/migrations').splitlines() if p.endswith('.sql'))
+   fp=sha(''.join(f+':'+sha(run('git','show',src+':database/migrations/'+f))+'\n' for f in files).encode());print('migrationSet',fp,'files',len(files));assert files and fp==m['migrationSet']
+  else:
+   z,files,total=fe['archive_members'](io.BytesIO(raw),dict(sha=src,size=len(raw),digest=a['digest']));assert z.testzip() is None;print('verified reports/commit + event-sha; crc ok; bytes',total,'runtime pin match',runtime==fe['RUNTIME_BLOB'])
+   for f in re.findall(r'"(/assets/[^" ]+\.(?:css|js))"',z.read('frontend/dist/index.html').decode()):print(f,sha(z.read('frontend/dist'+f)))
+PY
+2026-12-15 09:05:28.347176+00:00 3.12.3
+HEAD 78f93b4ba7e68d3bba515f5fb9f81e29f67b26f9
+a73b34c6e0980745b38fa57d40ac48b03160cbfe
+run 45783460691 321 1 390525997 .github/workflows/ci.yml push Dev success sha d63842ae50dc9a29a42529ce7cd08ca7c569759e tree 89d1451192fb4a82c31327c8588096dbab78797e workflow e97ca24b6d91a8898cc7c949a201ea73ca26b237 runtime b71f0d148c3691057ab028aefa56265258a6f431
+jobs [(139784295930, 'success'), (139784296241, 'success'), (139784296251, 'success'), (139784296252, 'success'), (139784296277, 'success'), (139784296324, 'success'), (139784296340, 'success'), (139784296358, 'success'), (139784296445, 'success'), (139784296478, 'success'), (139787456018, 'success')]
+release 15099033370 513 64c2cdc6e9f8e3735ced991c2ee5e3658909b20aedb4244200983ac877c3cc9f expires 2027-02-24T08:28:32Z
+{"schemaVersion":1,"repository":"SE2026-21-1/dao-budget-simulator","sha":"d63842ae50dc9a29a42529ce7cd08ca7c569759e","runId":"45783460691","images":{"frontend":"ghcr.io/se2026-21-1/dao-budget-simulator/frontend@sha256:a9c23678c55ebebb58882fe1b18c8cf5d7b491b97d3e2b5f526b2de585966acb","api":"ghcr.io/se2026-21-1/dao-budget-simulator/api@sha256:abb9286f0f284b12257423630621f0949a71248882c20a00df1b4f6fe8d10665","indexer":"ghcr.io/se2026-21-1/dao-budget-simulator/indexer@sha256:976415b7cc14e6d0ed04f1e2c8862329c50503cc0b6e200aef5a69e2d35dc157"},"migrationSet":"610bfb5f26eee799dcc81347c4da84fc02515b6a9800880688511982e445a8d3"}
+migrationSet 610bfb5f26eee799dcc81347c4da84fc02515b6a9800880688511982e445a8d3 files 5
+run 48207926863 463 1 390525997 .github/workflows/ci.yml push Dev success sha 64477556074863d5122dfe76452fbc1b6ba17849 tree 3aede00fa9424fb0fd051baa971762f03a51303a workflow 211ec772c2cec6410bdfebeb89196b228ebef4ae runtime b71f0d148c3691057ab028aefa56265258a6f431
+jobs [(147976450179, 'success'), (147976450467, 'success'), (147976450502, 'success'), (147976450682, 'success'), (147976450797, 'success'), (147976450809, 'success'), (147976450834, 'success'), (147976450873, 'success'), (147976450961, 'success'), (147976450979, 'success'), (147979440823, 'success')]
+[traceback frames omitted] subprocess.TimeoutExpired: Command '('gh', 'api', 'repos/SE2026-21-1/dao-budget-simulator/actions/artifacts/16238857261/zip')' timed out after 10 seconds
+rc=1
+
+[after ZIP timeout: remaining preview + candidate]
+$ python3 -IB - <<'PY'
+# Same script as [Dev push ZIP + manifest validation] above, ONLY: timeout=32 instead of 10; omit completed tuple (45783460691) from loop.
+PY
+2026-12-15 09:06:08.833675+00:00 3.12.3
+HEAD 78f93b4ba7e68d3bba515f5fb9f81e29f67b26f9
+a73b34c6e0980745b38fa57d40ac48b03160cbfe
+run 48207926863 463 1 390525997 .github/workflows/ci.yml push Dev success sha 64477556074863d5122dfe76452fbc1b6ba17849 tree 3aede00fa9424fb0fd051baa971762f03a51303a workflow 211ec772c2cec6410bdfebeb89196b228ebef4ae runtime b71f0d148c3691057ab028aefa56265258a6f431
+jobs [(147976450179, 'success'), (147976450467, 'success'), (147976450502, 'success'), (147976450682, 'success'), (147976450797, 'success'), (147976450809, 'success'), (147976450834, 'success'), (147976450873, 'success'), (147976450961, 'success'), (147976450979, 'success'), (147979440823, 'success')]
+tv4-frontend 16238857261 638656 ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64 expires 2026-12-23T01:49:11Z
+verified reports/commit + event-sha; crc ok; bytes 1372860 runtime pin match True
+/assets/index-CaeEBpnC.js 1ede897c89c6ce3adf2efb8a08002da845ae7ed7da7f6ebeaf3d08ef901c556d
+/assets/index-C4A-smNh.css 1f6d502b42cb23a8da02772139672e4ab8f6f25ec6f77eed76c50a9bccdf1a93
+run 49104481587 530 1 390525997 .github/workflows/ci.yml push Dev success sha c597d1e89a7e965a2145a4616d80ea722df82d3c tree 40bfc2643f48c8295c4a5358d07fff57930fb98c workflow 211ec772c2cec6410bdfebeb89196b228ebef4ae runtime b71f0d148c3691057ab028aefa56265258a6f431
+jobs [(151049837868, 'success'), (151049837944, 'success'), (151049837959, 'success'), (151049837965, 'success'), (151049838009, 'success'), (151049838037, 'success'), (151049838041, 'success'), (151049838084, 'success'), (151049838087, 'success'), (151049838092, 'success'), (151051694317, 'success')]
+release 16672641759 514 35e40f2a6f2e25f2568953b8fc24f931e45d9286dd19e91c031cc407bd90c260 expires 2027-03-13T11:34:15Z
+{"schemaVersion":1,"repository":"SE2026-21-1/dao-budget-simulator","sha":"c597d1e89a7e965a2145a4616d80ea722df82d3c","runId":"49104481587","images":{"frontend":"ghcr.io/se2026-21-1/dao-budget-simulator/frontend@sha256:c95ce532fe1a9a320cbb018d8a4f3820b60727f56f3a8af6eea713ecf780067e","api":"ghcr.io/se2026-21-1/dao-budget-simulator/api@sha256:5ea4dacf09ace2b9fd739903ef6f3490969b72a24c91d2b210fb6ff4dbc6f76b","indexer":"ghcr.io/se2026-21-1/dao-budget-simulator/indexer@sha256:97daa89414dc3a7ea2d93cb0bc9a379cd3335ba26b3678f56dfd0763faeb1eea"},"migrationSet":"610bfb5f26eee799dcc81347c4da84fc02515b6a9800880688511982e445a8d3"}
+migrationSet 610bfb5f26eee799dcc81347c4da84fc02515b6a9800880688511982e445a8d3 files 5
+tv4-frontend 16671734900 638646 07ed5f2a807bbbf17aaeebe561b970aeaf458e62429e7234a770ba7a9c8d112c expires 2026-12-27T11:34:45Z
+verified reports/commit + event-sha; crc ok; bytes 1372861 runtime pin match True
+/assets/index-CaeEBpnC.js 1ede897c89c6ce3adf2efb8a08002da845ae7ed7da7f6ebeaf3d08ef901c556d
+/assets/index-C4A-smNh.css 1f6d502b42cb23a8da02772139672e4ab8f6f25ec6f77eed76c50a9bccdf1a93
+rc=0
+
+[release files and host estimates] host
+$ date -u +%FT%TZ
+2026-12-15T09:07:00Z
+rc=0
+$ gh --version | head -1
+gh version 2.45.0 (2025-07-18 Ubuntu 2.45.0-1ubuntu0.3)
+rc=0
+$ git rev-parse origin/Dev:.github/workflows/ci.yml HEAD:.github/workflows/ci.yml
+211ec772c2cec6410bdfebeb89196b228ebef4ae
+211ec772c2cec6410bdfebeb89196b228ebef4ae
+rc=0
+$ sha256sum deploy/anvil-demo/cd/agent.py deploy/anvil-demo/compose.yml deploy/frontend/cd/agent.py
+ecc01fd3ac47cf9c193fda402d5f19d627812e2f44cd438cb4bdd23287c605a3  deploy/anvil-demo/cd/agent.py
+e3dac6eac45cb0b28f636816a0262aea1a5104f1a19ac65e25d7f8fa04a83316  deploy/anvil-demo/compose.yml
+d6a0349d4aa325c4a9373402b65a66a7f1e1cd0d091c43f18489655575807295  deploy/frontend/cd/agent.py
+rc=0
+$ git diff --stat d63842ae50dc9a29a42529ce7cd08ca7c569759e..origin/Dev -- .github/workflows/ci.yml deploy/anvil-demo
+ .github/workflows/ci.yml | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+rc=0
+$ for rev in $(git rev-list --max-count=8 origin/Dev -- deploy/anvil-demo/compose.yml); do echo "$rev"; git show "$rev:deploy/anvil-demo/compose.yml" | sha256sum; done
+50a9a9025e2d3a656394df67578b046d50a119ce
+e3dac6eac45cb0b28f636816a0262aea1a5104f1a19ac65e25d7f8fa04a83316  -
+3d0f6ca3f971ae6861b1a18160329bdfabe7ab8e
+75b4d91b58c76a19b3280b5a3918a945d0db23f2b0775618cf03d65eb68e48b7  -
+rc=0
+$ virsh -r -c qemu:///system nodeinfo
+CPU model:           x86_64
+CPU(s):              4
+CPU frequency:       1795 MHz
+CPU socket(s):       1
+Core(s) per socket:  2
+Thread(s) per core:  2
+NUMA cell(s):        1
+Memory size:         8021704 KiB
+
+rc=0
+$ find /var/lib/apt/lists -maxdepth 1 -type f -printf '%s\n' | awk '{s+=$1}END{print "apt_lists_bytes="s+0}'
+apt_lists_bytes=238907725
+rc=0
+$ du -sB1 out cache dist frontend/dist
+7127040	out
+1490944	cache
+495616	dist
+1388544	frontend/dist
+rc=0
+$ command -v kolla-ansible
+rc=1
+$ ip -o link show br-ex | awk '{print $2,$3}'
+br-ex: <BROADCAST,MULTICAST,UP,LOWER_UP>
+rc=0
+transport_rc=0
+
+[pin delta + GHCR package metadata] host
+$ date -u +%FT%TZ
+2026-12-15T09:07:12Z
+rc=0
+$ git diff --unified=0 d63842ae50dc9a29a42529ce7cd08ca7c569759e..origin/Dev -- .github/workflows/ci.yml
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index e97ca24..211ec77 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -49 +49 @@ jobs:
+-        run: node --test tests/smoke/bootstrap.test.mjs tests/smoke/dependency-provenance.test.mjs
++        run: node --test tests/smoke/bootstrap.test.mjs tests/smoke/dependency-provenance.test.mjs tests/smoke/sepolia.test.mjs tests/smoke/qa07-snapshot.test.mjs
+@@ -214,0 +215 @@ jobs:
++      - run: npm run test:api:docs
+@@ -358,0 +360,4 @@ jobs:
++      - name: Run frontend unit and component tests
++        shell: bash
++        run: |
++          npm run test --prefix frontend 2>&1 | tee reports/frontend-test.log
+@@ -377 +382 @@ jobs:
+-          echo 'Frontend lint/typecheck/build only. Browser evidence is recorded separately; no wallet/API/chain E2E is claimed.' >> "$GITHUB_STEP_SUMMARY"
++          echo 'Frontend unit/component tests, lint/typecheck/build. Browser evidence is recorded separately; no wallet/API/chain E2E is claimed.' >> "$GITHUB_STEP_SUMMARY"
+rc=0
+$ git diff --stat 3d0f6ca3f971ae6861b1a18160329bdfabe7ab8e..origin/Dev -- deploy/anvil-demo/compose.yml
+ deploy/anvil-demo/compose.yml | 21 +++++++++++++++++++++
+ 1 file changed, 21 insertions(+)
+rc=0
+$ for svc in api indexer frontend; do echo "$svc"; gh api "orgs/SE2026-21-1/packages/container/dao-budget-simulator%2F$svc/versions?per_page=50" --jq '.[] | select(.metadata.container.tags | index("c597d1e89a7e965a2145a4616d80ea722df82d3c") or index("d63842ae50dc9a29a42529ce7cd08ca7c569759e")) | [.id,.name,.metadata.container.tags[]] | @tsv' 2>&1 | grep -Eo '^[0-9]+[[:space:]]+sha256:[0-9a-f]{64}[[:space:]]+[0-9a-f]{40}|HTTP [0-9]{3}'; echo "gh/grep rc=${PIPESTATUS[*]}"; done
+api
+HTTP 403
+gh/grep rc=1 0
+indexer
+HTTP 403
+gh/grep rc=1 0
+frontend
+HTTP 403
+gh/grep rc=1 0
+rc=0
+transport_rc=0

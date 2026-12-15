@@ -1,0 +1,430 @@
+[host] host
+$ date -u +%FT%TZ
+2026-12-15T09:03:40Z
+rc=0
+$ uname -srmo; nproc; uptime
+Linux 7.0.0-44-generic x86_64 GNU/Linux
+4
+ 16:03:40  up  8:52,  load average: 2.63, 3.47, 2.66
+rc=0
+$ free -b
+               total        used        free      shared  buff/cache   available
+Mem:      8214224896  6830010368   232833024   331296768  1794424832  1384214528
+Swap:    17179860992  6528643072 10651217920
+rc=0
+$ df -B1 --output=size,used,avail,pcent,target . /var/lib/docker
+   1B-blocks        Used      Avail Use% Mounted on
+105089261568 95396171776 4307603456  96% /
+105089261568 95396171776 4307603456  96% /
+rc=0
+$ df -i .
+Filesystem      Inodes  IUsed   IFree IUse% Mounted on
+[root-device]      6553600 896285 5657315   14% /
+rc=0
+$ grep -H 'avg10' /proc/pressure/{memory,io,cpu}
+/proc/pressure/memory:some avg10=0.18 avg60=0.50 avg300=0.86 total=17883932
+/proc/pressure/memory:full avg10=0.10 avg60=0.33 avg300=0.48 total=11760400
+/proc/pressure/io:some avg10=4.07 avg60=4.43 avg300=3.97 total=88377622
+/proc/pressure/io:full avg10=2.82 avg60=2.84 avg300=2.13 total=45338677
+/proc/pressure/cpu:some avg10=10.30 avg60=11.93 avg300=14.62 total=597422812
+/proc/pressure/cpu:full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+rc=0
+$ vmstat 1 3
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+ 1  0 6375628 223892  40196 1712264   61  219   335   357 1050   27 22  7 70  1  0  1
+ 1  1 6375628 222076  40252 1712260  348    0   356   484 5032 6843 22  5 69  4  0  1
+ 3  0 6375628 222352  40292 1712312   36    0    36   160 4286 4817 23  4 68  4  0  1
+rc=0
+$ ip -brief -4 addr show br-ex
+br-ex            UNKNOWN        [provider-interface]
+rc=0
+$ ip neigh show dev br-ex | awk '$1 ~ /<provider-scope-regex>/ {print $1,$NF}'
+${FRONTEND_FIP} REACHABLE
+${BACKEND_FIP} REACHABLE
+rc=0
+$ virsh -r -c qemu:///system version
+Compiled against library: libvirt 10.0.0
+Using library: libvirt 10.0.0
+Using API: QEMU 10.0.0
+Running hypervisor: QEMU 8.2.2
+
+rc=0
+$ virsh -r -c qemu:///system list --all
+ Id   Name                State
+-----------------------------------
+ 1    [domain-FE]   running
+ 2    [domain-BE]   running
+
+rc=0
+$ virsh -r -c qemu:///system domstats --state --vcpu --balloon | grep -E 'Domain|state[.]state|balloon[.](current|maximum)|vcpu[.]current'
+Domain: '[domain-BE]'
+  state.state=1
+  balloon.current=2097152
+  balloon.maximum=2097152
+  vcpu.current=2
+Domain: '[domain-FE]'
+  state.state=1
+  balloon.current=524288
+  balloon.maximum=524288
+  vcpu.current=1
+rc=0
+$ for d in [domain-BE] [domain-FE]; do virsh -r -c qemu:///system domblkinfo "$d" vda; echo domblk_rc=$?; virsh -r -c qemu:///system domiflist "$d" | awk '$1~/^tap/{print $2,$3,$4}'; echo domif_rc=$?; done
+Capacity:       21474836480
+Allocation:     18615676928
+Physical:       18615631872
+
+domblk_rc=0
+bridge [tenant-bridge] virtio
+domif_rc=0
+Capacity:       5368709120
+Allocation:     3734814720
+Physical:       3734831104
+
+domblk_rc=0
+bridge [tenant-bridge] virtio
+domif_rc=0
+rc=0
+$ command -v openstack
+rc=1
+$ docker --version
+Docker version 29.8.1, build 4a63305
+rc=0
+$ docker system df
+permission denied while trying to connect to the docker API at unix:///var/run/docker.sock
+rc=1
+$ sudo -n docker system df
+sudo: a password is required
+rc=1
+$ journalctl --disk-usage 2>/dev/null
+Archived and active journals take up 520.8M in the file system.
+rc=0
+$ stat -c '%a %U:%G %n' /var/lib/docker /var/lib/containerd
+710 root:root /var/lib/docker
+700 root:root /var/lib/containerd
+rc=0
+$ find /var/cache/apt/archives -maxdepth 1 -name '*.deb' -printf '%s\n' | awk '{s+=$1}END{print "apt_debs_bytes="s+0}'
+apt_debs_bytes=0
+rc=0
+transport_rc=0
+
+[backend] ssh -F /dev/null -o BatchMode=yes -o IdentityFile=none -o PreferredAuthentications=publickey -o StrictHostKeyChecking=yes -o UpdateHostKeys=no -o ForwardAgent=no -o ConnectTimeout=4 ${VM_USER}@${BACKEND_FIP} bash -s
+$ date -u +%FT%TZ
+2026-12-15T09:04:06Z
+rc=0
+$ hostname
+[backend-guest]
+rc=0
+$ uptime
+ 09:04:06 up 6 min,  load average: 0.72, 0.47, 0.27
+rc=0
+$ free -b
+               total        used        free      shared  buff/cache   available
+Mem:      2058948608   351502336   971681792    23830528   735764480  1521270784
+Swap:              0           0           0
+rc=0
+$ df -B1 --output=size,used,avail,pcent,target /
+  1B-blocks       Used       Avail Use% Mounted on
+20617822208 7736492032 12864552960  38% /
+rc=0
+$ ip -o -4 address show scope global | awk '$4 ~ /<tenant-scope-regex>/ {print $2,$4}'
+[tenant-iface] [backend-tenant-address]
+rc=0
+$ ss -H -ltun | awk '$5 ~ /:(80|443|3000|5432|8545|20242)$/ {print $1,$5}'
+tcp 127.0.0.1:3000
+tcp 127.0.0.1:20242
+rc=0
+$ systemctl show -p Id,LoadState,ActiveState,SubState,UnitFileState,Result,ExecMainStatus,ExecMainExitTimestamp docker.service dao-demo-cd.service dao-demo-cd.timer dao-demo-rpc.service
+Result=success
+ExecMainExitTimestamp=n/a
+ExecMainStatus=0
+Id=docker.service
+LoadState=loaded
+ActiveState=active
+SubState=running
+UnitFileState=enabled
+
+Result=success
+ExecMainExitTimestamp=n/a
+ExecMainStatus=0
+Id=dao-demo-cd.service
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+Result=success
+Id=dao-demo-cd.timer
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+
+Result=success
+ExecMainExitTimestamp=n/a
+ExecMainStatus=0
+Id=dao-demo-rpc.service
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+rc=0
+$ sudo -n docker version --format '{{.Server.Version}}'
+29.10.1
+rc=0
+$ sudo -n docker compose version
+Docker Compose version v5.8.0
+rc=0
+$ sudo -n docker compose ls --format json | python3 -c 'import sys,json;print([(x["Name"],x["Status"]) for x in json.load(sys.stdin) if "dao" in x["Name"]])'
+[('dao-demo', 'running(2)')]
+rc=0
+$ sudo -n docker ps -a --filter name=dao-demo --format '{{.Names}} {{.State}} {{.Status}} {{.Ports}}'
+dao-demo-named-tunnel running Up 6 minutes
+dao-demo-api running Up 6 minutes (healthy) 127.0.0.1:3000->3000/tcp
+dao-demo-indexer exited Exited (0) 6 days ago
+dao-demo-tunnel running Up 6 minutes
+dao-demo-api-before-compose exited Exited (0) 2 weeks ago
+dao-demo-indexer-before-compose exited Exited (0) 2 weeks ago
+dao-demo-postgres running Up 6 minutes (healthy) 5432/tcp
+dao-demo-anvil exited Exited (2) 6 days ago
+rc=0
+$ sudo -n docker inspect --format '{{.Name}} restart={{.HostConfig.RestartPolicy.Name}} project={{index .Config.Labels "com.docker.compose.project"}} image={{.Config.Image}} created={{.Created}}' dao-demo-api dao-demo-indexer dao-demo-postgres dao-demo-anvil dao-demo-named-tunnel dao-demo-tunnel
+/dao-demo-api restart=unless-stopped project=dao-demo image=ghcr.io/se2026-21-1/dao-budget-simulator/api@sha256:abb9286f0f284b12257423630621f0949a71248882c20a00df1b4f6fe8d10665 created=2026-11-26T08:38:48.84207734Z
+/dao-demo-indexer restart=no project=dao-demo image=ghcr.io/se2026-21-1/dao-budget-simulator/indexer@sha256:976415b7cc14e6d0ed04f1e2c8862329c50503cc0b6e200aef5a69e2d35dc157 created=2026-11-26T08:38:48.202516887Z
+/dao-demo-postgres restart=unless-stopped project= image=postgres:18.4-bookworm created=2026-11-25T09:38:16.349462547Z
+/dao-demo-anvil restart=no project= image=ghcr.io/foundry-rs/foundry@sha256:32c8ea9ef052a440cb1620175987a3f49eff8b068a0c6a3d09ebf7f5f9a0e043 created=2026-11-25T09:29:39.05227153Z
+/dao-demo-named-tunnel restart=unless-stopped project=dao-demo image=cloudflare/cloudflared@sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6 created=2026-11-26T08:57:51.940861419Z
+/dao-demo-tunnel restart=unless-stopped project= image=cloudflare/cloudflared@sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6 created=2026-11-25T09:49:01.380694853Z
+rc=0
+$ sudo -n docker inspect --format '{{range .Mounts}}{{if eq .Type "volume"}}{{.Name}} {{.Destination}} rw={{.RW}}{{end}}{{end}}' dao-demo-postgres
+dao-demo-postgres-data /var/lib/postgresql rw=true
+rc=0
+$ sudo -n docker system df
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          13        7         3.705GB   1.636GB (44%)
+Containers      8         4         143.4kB   81.92kB (57%)
+Local Volumes   1         1         67.26MB   0B (0%)
+Build Cache     21        0         510.7MB   157.5MB
+rc=0
+$ sudo -n docker ps -aq --filter name=dao-demo | xargs -r sudo -n docker inspect --format '{{.LogPath}}' | grep '^/var/lib/docker/containers/' | xargs -r sudo -n stat -c '%s' | awk '{s+=$1}END{print "active_dao_log_files=" NR,"bytes="s+0}'
+active_dao_log_files=0 bytes=0
+rc=1
+$ sha256sum /opt/dao-demo-cd/agent.py /opt/dao-demo-cd/compose.yml
+ecc01fd3ac47cf9c193fda402d5f19d627812e2f44cd438cb4bdd23287c605a3  /opt/dao-demo-cd/agent.py
+75b4d91b58c76a19b3280b5a3918a945d0db23f2b0775618cf03d65eb68e48b7  /opt/dao-demo-cd/compose.yml
+rc=0
+$ grep '^TRUSTED_WORKFLOW_BLOB =' /opt/dao-demo-cd/agent.py
+TRUSTED_WORKFLOW_BLOB = "e97ca24b6d91a8898cc7c949a201ea73ca26b237"
+rc=0
+$ sudo -n journalctl -u dao-demo-cd.service --no-pager --utc --grep='^CD_FAILED: CI workflow changed; operator review required$' -n 2 -o short-iso | sed -nE 's/^([^ ]+) .*CD_FAILED: CI workflow changed; operator review required$/\1 CD_FAILED: CI workflow changed; operator review required/p'
+rc=1
+$ for p in health summary; do curl -q -sSf --max-time 4 -H 'Origin: https://dao-budget-simulator.xyz' "http://127.0.0.1:3000/api/$p?chainId=31337&deploymentId=dao-demo-anvil" | python3 -c 'import sys,json;r=json.load(sys.stdin);print(r["context"]);print({k:r["data"][k] for k in ("database","publication","indexer","status","rawDecodeComplete") if k in r["data"]})'; echo "$p rc=$?"; done
+{'chainId': '31337', 'deploymentId': 'dao-demo-anvil', 'asOfBlock': '19', 'asOfBlockHash': '0x25aaef1a0a1f9811aeb0bef2a6f9fb211214b515d0c676545628a4cfd7d43585', 'asOfTimestamp': '1795599309', 'snapshotRevision': 'f6a85b70-b30d-4b15-9432-f7a364b71915', 'dataKind': 'chain', 'sync': {'status': 'lagging', 'headBlock': '19', 'confirmedBlock': '19', 'indexedBlock': '19', 'publicationBlock': '19', 'lagBlocks': '0', 'lagSeconds': '1292151', 'confirmations': '0', 'lastIndexedAt': '2026-11-30T10:08:20.419Z', 'lastRpcCheckAt': '2026-11-30T10:08:20.422+00:00', 'recoveryStatus': 'ready'}}
+{'database': 'up', 'publication': 'ready', 'indexer': 'lagging', 'status': 'degraded', 'rawDecodeComplete': True}
+health rc=0
+{'chainId': '31337', 'deploymentId': 'dao-demo-anvil', 'asOfBlock': '19', 'asOfBlockHash': '0x25aaef1a0a1f9811aeb0bef2a6f9fb211214b515d0c676545628a4cfd7d43585', 'asOfTimestamp': '1795599309', 'snapshotRevision': 'f6a85b70-b30d-4b15-9432-f7a364b71915', 'dataKind': 'chain', 'sync': {'status': 'lagging', 'headBlock': '19', 'confirmedBlock': '19', 'indexedBlock': '19', 'publicationBlock': '19', 'lagBlocks': '0', 'lagSeconds': '1292151', 'confirmations': '0', 'lastIndexedAt': '2026-11-30T10:08:20.419Z', 'lastRpcCheckAt': '2026-11-30T10:08:20.422+00:00', 'recoveryStatus': 'ready'}}
+{}
+summary rc=0
+rc=0
+transport_rc=0
+
+[frontend] ssh -F /dev/null -o BatchMode=yes -o IdentityFile=none -o PreferredAuthentications=publickey -o StrictHostKeyChecking=yes -o UpdateHostKeys=no -o ForwardAgent=no -o ConnectTimeout=4 ${VM_USER}@${FRONTEND_FIP} bash -s
+$ date -u +%FT%TZ
+2026-12-15T09:04:14Z
+rc=0
+$ hostname
+[frontend-guest]
+rc=0
+$ uptime
+ 09:04:14 up 7 min,  load average: 0.05, 0.32, 0.23
+rc=0
+$ free -b
+               total        used        free      shared  buff/cache   available
+Mem:       476123136   157609984    47878144     5103616   270635008   291848192
+Swap:      536866816    10465280   526401536
+rc=0
+$ df -B1 --output=size,used,avail,pcent,target /
+ 1B-blocks       Used      Avail Use% Mounted on
+5011288064 3258818560 1735692288  66% /
+rc=0
+$ ip -o -4 address show scope global | awk '$4 ~ /<tenant-scope-regex>/ {print $2,$4}'
+[tenant-iface] [frontend-tenant-address]
+rc=0
+$ ss -H -ltun | awk '$5 ~ /:(80|443|3000|5432|8545|20242)$/ {print $1,$5}'
+tcp 0.0.0.0:80
+tcp [::]:80
+rc=0
+$ systemctl show -p Id,LoadState,ActiveState,SubState,UnitFileState,Result,ExecMainStatus nginx.service cloudflared.service dao-frontend-cd.service dao-frontend-cd.timer
+Result=success
+ExecMainStatus=0
+Id=nginx.service
+LoadState=loaded
+ActiveState=active
+SubState=running
+UnitFileState=enabled
+
+Result=success
+ExecMainStatus=0
+Id=cloudflared.service
+LoadState=loaded
+ActiveState=active
+SubState=running
+UnitFileState=enabled
+
+Result=success
+ExecMainStatus=0
+Id=dao-frontend-cd.service
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=static
+
+Result=success
+Id=dao-frontend-cd.timer
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+rc=0
+$ nginx -v
+nginx version: nginx/1.18.0 (Ubuntu)
+rc=0
+$ cloudflared --version
+cloudflared version 2026.12.0 (built 2026-12-03-14:52 UTC)
+rc=0
+$ sha256sum /opt/dao-frontend-cd/agent.py
+6efdecdbfed325b0718e0b1d51798dd8df91a106c7da064efc1a982406a4822b  /opt/dao-frontend-cd/agent.py
+rc=0
+$ for p in release.json runtime-config.js; do curl -q -sSf --max-time 4 -H 'Host: fe-preview.dao-budget-simulator.xyz' "http://127.0.0.1/$p"; echo "$p rc=$?"; done
+{"artifact_id":16238857261,"digest":"sha256:ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64","mode":"fixture-preview","run_id":48207926863,"run_number":463,"schema":1,"sha":"64477556074863d5122dfe76452fbc1b6ba17849","size":638656}
+release.json rc=0
+globalThis.__DAO_PUBLIC_CONFIG__=Object.freeze({"VITE_DATA_SOURCE":"fixture"});
+runtime-config.js rc=0
+rc=0
+$ for p in current previous; do readlink /opt/dao-frontend/$p; echo "$p rc=$?"; done
+releases/64477556074863d5122dfe76452fbc1b6ba17849-ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64
+current rc=0
+releases/94100c333ca7f0c134ec8e1aff20c920e3f263b2-192fc13be4774eb0b2dbdf3c41a3aa31fa633e686acc998ee742717e80591be8
+previous rc=0
+rc=0
+transport_rc=0
+
+[backend provenance + tunnel] ssh -F /dev/null -o BatchMode=yes -o IdentityFile=none -o PreferredAuthentications=publickey -o StrictHostKeyChecking=yes -o UpdateHostKeys=no -o ForwardAgent=no -o ConnectTimeout=4 ${VM_USER}@${BACKEND_FIP} bash -s
+$ date -u +%FT%TZ
+2026-12-15T09:04:43Z
+rc=0
+$ for c in dao-demo-api dao-demo-indexer; do i=$(sudo -n docker inspect --format '{{.Image}}' "$c") && sudo -n docker image inspect --format '{{.Id}} {{.RepoDigests}}' "$i"; echo "$c rc=$?"; done
+sha256:abb9286f0f284b12257423630621f0949a71248882c20a00df1b4f6fe8d10665 [ghcr.io/se2026-21-1/dao-budget-simulator/api@sha256:abb9286f0f284b12257423630621f0949a71248882c20a00df1b4f6fe8d10665]
+dao-demo-api rc=0
+sha256:976415b7cc14e6d0ed04f1e2c8862329c50503cc0b6e200aef5a69e2d35dc157 [ghcr.io/se2026-21-1/dao-budget-simulator/indexer@sha256:976415b7cc14e6d0ed04f1e2c8862329c50503cc0b6e200aef5a69e2d35dc157]
+dao-demo-indexer rc=0
+rc=0
+$ sudo -n docker info --format '{{.LoggingDriver}}'
+json-file
+rc=0
+$ sudo -n docker ps -aq --filter name=dao-demo | xargs -r sudo -n docker inspect --format '{{.Name}} {{.HostConfig.LogConfig.Type}} {{if .LogPath}}nonempty{{else}}empty{{end}}'
+/dao-demo-named-tunnel local empty
+/dao-demo-api local empty
+/dao-demo-indexer local empty
+/dao-demo-tunnel local empty
+/dao-demo-api-before-compose local empty
+/dao-demo-indexer-before-compose local empty
+/dao-demo-postgres local empty
+/dao-demo-anvil local empty
+rc=0
+$ sudo -n journalctl --disk-usage
+Archived and active journals take up 368.0M in the file system.
+rc=0
+$ sudo -n journalctl -u dao-demo-cd.service --no-pager --utc --grep='CI workflow changed; operator review required' -o short-iso | awk '/CI workflow changed; operator review required/{n++; last=$1}END{print "pin_rejections="n+0,"last="last}'
+pin_rejections=1593 last=2026-12-10T03:06:59+0000
+rc=0
+$ curl -q -sS --max-time 4 -o /dev/null -w 'named_connector_ready_status=%{http_code}\n' http://127.0.0.1:20242/ready
+named_connector_ready_status=200
+rc=0
+transport_rc=0
+
+[frontend route selection] ssh -F /dev/null -o BatchMode=yes -o IdentityFile=none -o PreferredAuthentications=publickey -o StrictHostKeyChecking=yes -o UpdateHostKeys=no -o ForwardAgent=no -o ConnectTimeout=4 ${VM_USER}@${FRONTEND_FIP} bash -s
+$ date -u +%FT%TZ
+2026-12-15T09:04:48Z
+rc=0
+$ for addr in 127.0.0.1 ${FRONTEND_TENANT_ADDR}; do curl -q -sS --max-time 4 -o /dev/null -w "$addr release_status=%{http_code} type=%{content_type}\n" -H 'Host: fe-preview.dao-budget-simulator.xyz' "http://$addr/release.json"; echo "$addr rc=$?"; done
+127.0.0.1 release_status=200 type=application/json
+127.0.0.1 rc=0
+${FRONTEND_TENANT_ADDR} release_status=404 type=text/html
+${FRONTEND_TENANT_ADDR} rc=0
+rc=0
+transport_rc=0
+
+[backend Docker local log size only] ssh -F /dev/null -o BatchMode=yes -o IdentityFile=none -o PreferredAuthentications=publickey -o StrictHostKeyChecking=yes -o UpdateHostKeys=no -o ForwardAgent=no -o ConnectTimeout=4 ${VM_USER}@${BACKEND_FIP} bash -s
+$ date -u +%FT%TZ
+2026-12-15T09:06:10Z
+rc=0
+$ sudo -n docker ps -aq --no-trunc --filter name=dao-demo | grep -E '^[a-f0-9]{64}$' | xargs -r -I{} sudo -n du -sB1 /var/lib/docker/containers/{}/local-logs 2>/dev/null | awk '{s+=$1}END{print "local_log_directories=" NR,"allocated_bytes="s+0}'
+local_log_directories=8 allocated_bytes=5730304
+rc=0
+transport_rc=0
+
+[public HTTPS]
+$ python3 -IB - <<'PY'
+import datetime, hashlib, json, re, subprocess
+print(datetime.datetime.now(datetime.timezone.utc))
+print(subprocess.check_output(['curl','--version'],text=True).splitlines()[0])
+apex='https://dao-budget-simulator.xyz';preview='https://fe-preview.dao-budget-simulator.xyz';api='https://api.dao-budget-simulator.xyz';q='?chainId=31337&deploymentId=dao-demo-anvil'
+def get(url,origin=apex,options=False):
+ a=['curl','-q','-sS','--max-time','7','--max-filesize','4194304','-i','-H','Origin: '+origin,'-w','\n%{http_code} %{ssl_verify_result}']
+ if options:a+=['-X','OPTIONS','-H','Access-Control-Request-Method: GET']
+ p=subprocess.run(a+[url],stdout=subprocess.PIPE);print('OPTIONS' if options else 'GET',url,origin,'rc',p.returncode,end=' ');p.check_returncode();raw,status=p.stdout.rsplit(b'\n',1);h,b=raw.split(b'\r\n\r\n',1)
+ print('HTTP/TLSverify',status.decode(),len(b),'bytes',hashlib.sha256(b).hexdigest());print('; '.join(x for x in h.decode('latin1').splitlines() if x.lower().startswith(('content-type:','server:','cache-control:','access-control-allow-origin:','access-control-allow-methods:'))));return b
+for base in (apex,preview):
+ html=get(base+'/').decode();runtime=get(base+'/runtime-config.js');meta=get(base+'/release.json')
+ if base==preview:
+  print('preview release',json.loads(meta),'fixture runtime exact',runtime==b'globalThis.__DAO_PUBLIC_CONFIG__=Object.freeze({"VITE_DATA_SOURCE":"fixture"});\n')
+ else: print('runtime comment only',all(s.startswith(b'//') for s in runtime.splitlines()))
+ for f in re.findall(r'"(/assets/[a-zA-Z0-9_-]+\.(?:css|js))"',html):
+  b=get(base+f)
+  if base==apex and f.endswith('.js'):print('compiled public markers',[k for k in ['https://api.dao-budget-simulator.xyz','31337','dao-demo-anvil','DAO Anvil Demo'] if k.encode() in b])
+get(api+'/');health=api+'/api/health'+q
+for p in [health,api+'/api/summary'+q]:
+ r=json.loads(get(p));print(r['context']);
+ if p==health:print(r['data'])
+get(health,options=True);get(health,origin=preview,options=True)
+PY
+2026-12-15 09:06:08.841293+00:00
+curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10
+GET https://dao-budget-simulator.xyz/ https://dao-budget-simulator.xyz rc 0 HTTP/TLSverify 200 0 776 bytes d2b1791bfb9b15019005b7a806feb1c83e5ff49804430ceb320e8ac0d988327f
+cache-control: public,max-age=0,must-revalidate; content-type: text/html; charset=UTF-8; server: Netlify
+GET https://dao-budget-simulator.xyz/runtime-config.js https://dao-budget-simulator.xyz rc 0 HTTP/TLSverify 200 0 144 bytes 53a639dde4a6dc2538b7ed03cf551dee1b6a42203eac063eccc5362b24cbb0ac
+cache-control: public,max-age=0,must-revalidate; content-type: application/javascript; charset=UTF-8; server: Netlify
+GET https://dao-budget-simulator.xyz/release.json https://dao-budget-simulator.xyz rc 0 HTTP/TLSverify 404 0 3658 bytes d99c474e2353553036ef6478b084b5b6c01d09661388924e40dbe0a012da82b2
+cache-control: public,max-age=0,must-revalidate; content-type: text/html; charset=utf-8; server: Netlify
+runtime comment only True
+GET https://dao-budget-simulator.xyz/assets/index-CaVv8qTx.js https://dao-budget-simulator.xyz rc 0 HTTP/TLSverify 200 0 754376 bytes 27699878c92ad5a378490969d016814ff854bc39beecf690f2cd94daf19a1c9a
+cache-control: public,max-age=0,must-revalidate; content-type: application/javascript; charset=UTF-8; server: Netlify
+compiled public markers ['https://api.dao-budget-simulator.xyz', '31337', 'dao-demo-anvil', 'DAO Anvil Demo']
+GET https://dao-budget-simulator.xyz/assets/index-B3X_CqH-.css https://dao-budget-simulator.xyz rc 0 HTTP/TLSverify 200 0 70828 bytes 14ae9cdd67cd66bd865ee9c2b4ac2e3d529b6bb914b15e14ff4f792c0f4496e3
+cache-control: public,max-age=0,must-revalidate; content-type: text/css; charset=UTF-8; server: Netlify
+GET https://fe-preview.dao-budget-simulator.xyz/ https://dao-budget-simulator.xyz rc 0 HTTP/TLSverify 200 0 577 bytes 6571f5e9d6ad1f2d5a3dba783f08928ac0392251b58db4664ad68457cffb2c68
+content-type: text/html; cache-control: no-store; server: cloudflare
+GET https://fe-preview.dao-budget-simulator.xyz/runtime-config.js https://dao-budget-simulator.xyz rc 0 HTTP/TLSverify 200 0 80 bytes 908fc1f06c3b7e286e7a316bacbf2ab46fe4c222a39e61981d523b0a554c44f7
+content-type: application/javascript; cache-control: no-store; server: cloudflare
+GET https://fe-preview.dao-budget-simulator.xyz/release.json https://dao-budget-simulator.xyz rc 0 HTTP/TLSverify 200 0 248 bytes 1bdefb1c83779e1ba8c4edd19f1aeb833bebf4b91c321c6d96aac5ea0b80034d
+content-type: application/json; cache-control: no-store; server: cloudflare
+preview release {'artifact_id': 16238857261, 'digest': 'sha256:ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64', 'mode': 'fixture-preview', 'run_id': 48207926863, 'run_number': 463, 'schema': 1, 'sha': '64477556074863d5122dfe76452fbc1b6ba17849', 'size': 638656} fixture runtime exact True
+GET https://fe-preview.dao-budget-simulator.xyz/assets/index-CaeEBpnC.js https://dao-budget-simulator.xyz rc 0 HTTP/TLSverify 200 0 886700 bytes 1ede897c89c6ce3adf2efb8a08002da845ae7ed7da7f6ebeaf3d08ef901c556d
+content-type: application/javascript; cache-control: public, max-age=31536000, immutable; server: cloudflare
+GET https://fe-preview.dao-budget-simulator.xyz/assets/index-C4A-smNh.css https://dao-budget-simulator.xyz rc 0 HTTP/TLSverify 200 0 92728 bytes 1f6d502b42cb23a8da02772139672e4ab8f6f25ec6f77eed76c50a9bccdf1a93
+content-type: text/css; cache-control: public, max-age=31536000, immutable; server: cloudflare
+GET https://api.dao-budget-simulator.xyz/ https://dao-budget-simulator.xyz rc 0 HTTP/TLSverify 404 0 124 bytes 9510a0abc2dd8b8278928491fc2a67b49d1ee0292ad43c4bd3b9c1af6986e66e
+content-type: application/json; charset=utf-8; access-control-allow-methods: GET, OPTIONS; access-control-allow-origin: https://dao-budget-simulator.xyz; cache-control: no-store; server: cloudflare
+GET https://api.dao-budget-simulator.xyz/api/health?chainId=31337&deploymentId=dao-demo-anvil https://dao-budget-simulator.xyz rc 0 HTTP/TLSverify 200 0 857 bytes 922dff7b90be7634aff38551fb5ca706efa55a73eced42f8609178430077ed15
+content-type: application/json; charset=utf-8; access-control-allow-methods: GET, OPTIONS; access-control-allow-origin: https://dao-budget-simulator.xyz; cache-control: no-store; server: cloudflare
+{'chainId': '31337', 'deploymentId': 'dao-demo-anvil', 'asOfBlock': '19', 'asOfBlockHash': '0x25aaef1a0a1f9811aeb0bef2a6f9fb211214b515d0c676545628a4cfd7d43585', 'asOfTimestamp': '1795599309', 'snapshotRevision': 'f6a85b70-b30d-4b15-9432-f7a364b71915', 'dataKind': 'chain', 'sync': {'status': 'lagging', 'headBlock': '19', 'confirmedBlock': '19', 'indexedBlock': '19', 'publicationBlock': '19', 'lagBlocks': '0', 'lagSeconds': '1292280', 'confirmations': '0', 'lastIndexedAt': '2026-11-30T10:08:20.419Z', 'lastRpcCheckAt': '2026-11-30T10:08:20.422+00:00', 'recoveryStatus': 'ready'}}
+{'status': 'degraded', 'database': 'up', 'indexer': 'lagging', 'publication': 'ready', 'recoveryStatus': 'ready', 'projectionStatus': 'current', 'publicationBlock': '19', 'projectionLagBlocks': '0', 'rawDecodeComplete': True, 'rawDecodeIssues': {'unknownTopics': 0, 'decodeErrors': 0}, 'ignoredAncillaryEvents': 16}
+GET https://api.dao-budget-simulator.xyz/api/summary?chainId=31337&deploymentId=dao-demo-anvil https://dao-budget-simulator.xyz rc 0 HTTP/TLSverify 200 0 1896 bytes 619efb394d35cb24cf7c6dd244ff8f2e76f2279dd93ae1fc9fa4edf50cf7fbde
+content-type: application/json; charset=utf-8; access-control-allow-methods: GET, OPTIONS; access-control-allow-origin: https://dao-budget-simulator.xyz; cache-control: no-store; server: cloudflare
+{'chainId': '31337', 'deploymentId': 'dao-demo-anvil', 'asOfBlock': '19', 'asOfBlockHash': '0x25aaef1a0a1f9811aeb0bef2a6f9fb211214b515d0c676545628a4cfd7d43585', 'asOfTimestamp': '1795599309', 'snapshotRevision': 'f6a85b70-b30d-4b15-9432-f7a364b71915', 'dataKind': 'chain', 'sync': {'status': 'lagging', 'headBlock': '19', 'confirmedBlock': '19', 'indexedBlock': '19', 'publicationBlock': '19', 'lagBlocks': '0', 'lagSeconds': '1292281', 'confirmations': '0', 'lastIndexedAt': '2026-11-30T10:08:20.419Z', 'lastRpcCheckAt': '2026-11-30T10:08:20.422+00:00', 'recoveryStatus': 'ready'}}
+OPTIONS https://api.dao-budget-simulator.xyz/api/health?chainId=31337&deploymentId=dao-demo-anvil https://dao-budget-simulator.xyz rc 0 HTTP/TLSverify 204 0 0 bytes e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+access-control-allow-methods: GET, OPTIONS; access-control-allow-origin: https://dao-budget-simulator.xyz; server: cloudflare
+OPTIONS https://api.dao-budget-simulator.xyz/api/health?chainId=31337&deploymentId=dao-demo-anvil https://fe-preview.dao-budget-simulator.xyz rc 0 HTTP/TLSverify 403 0 131 bytes 6b4734d243f99808df2ea7384accadec79a59107c14b08a94d8cfe4f9bb4f68b
+content-type: application/json; charset=utf-8; cache-control: no-store; server: cloudflare
+rc=0

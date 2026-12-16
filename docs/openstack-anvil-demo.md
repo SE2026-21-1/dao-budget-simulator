@@ -1,4 +1,4 @@
-# Demo Netlify + OpenStack/Kolla-Ansible + Anvil
+# Diễn tập backend Anvil trên OpenStack/Kolla-Ansible
 
 ## Kiến trúc và phạm vi
 
@@ -11,8 +11,8 @@ inventory hay globals.yml chưa được cung cấp.
 | Cloud | Kolla-Ansible chạy các dịch vụ OpenStack trong container trên host lab |
 | Tài nguyên tenant | [Terraform](../infra/openstack/README.md): VM, Neutron network/subnet/router, SG, keypair, port, floating IP |
 | Backend demo | [Compose](../deploy/anvil-demo/compose.yml): Anvil, PostgreSQL, indexer, API; tunnel tùy chọn |
-| Frontend | Netlify, repository chung, production branch `Dev` |
-| DNS | P.A Việt Nam; giữ bản ghi website Netlify đang hoạt động |
+| Frontend tách biệt | [VM `dao-demo-fe-01`, Nginx và tunnel FE](../deploy/frontend/README.md); không nằm trong Compose này |
+| Truy cập API | [Tunnel API riêng](stable-api-tunnel.md) tới `dao-demo-01`; không qua frontend |
 
 Đây là Anvil demo riêng chain `31337`, **không phải Sepolia** và không khôi phục
 hạ tầng staging cũ. Chỉ đọc API qua HTTPS; chưa công khai RPC để giao dịch ví.
@@ -75,7 +75,8 @@ thư mục host vẫn riêng tư. Compose giữ nguyên manifest và config hi�
 - `CHAIN_ID=31337`, `DEPLOYMENT_ID=dao-demo-anvil` (tên công khai, không phải SQL ID).
 - `RPC_URL=http://dao-demo-anvil:8545`.
 - `API_HOST=0.0.0.0`, `API_PORT=3000` (bên trong container).
-- `API_CORS_ORIGINS=https://dao-budget-simulator.xyz`.
+- `API_CORS_ORIGINS` chỉ chứa origin HTTPS đã duyệt cho bài diễn tập; không tự
+  cấp quyền đọc từ apex hoặc dùng `*`. Xem [kiểm tra CORS](stable-api-tunnel.md).
 
 ## Chuẩn bị Compose cho deployment đã có
 
@@ -162,36 +163,20 @@ Nếu chain trở về block 0, dừng indexer/API và kiểm tra state mount; k
 Publication/worker phải ready, nhưng vẫn báo `degraded` nếu còn unknown topics.
 Chưa chạy nghiệm thu restart/restore trên cloud chỉ bằng cách commit file này.
 
-## Netlify, HTTPS và DNS
+## Giới hạn diễn tập
 
-Netlify dùng repo `SE2026-21-1/dao-budget-simulator`, branch `Dev`, base directory
-trống, build `npm ci --prefix frontend && npm run build --prefix frontend`, publish
-`frontend/dist`, Node `24.15.0`. Production env:
-
-```dotenv
-VITE_DATA_SOURCE=live
-VITE_API_BASE_URL=https://YOUR-CURRENT-TUNNEL.trycloudflare.com
-VITE_CHAIN_ID=31337
-VITE_DEPLOYMENT_ID=dao-demo-anvil
-VITE_CHAIN_NAME=DAO Anvil Demo
-```
-
-URL trên là placeholder, thay bằng URL thực. Không thêm `/api` cuối API base.
-Không đặt `VITE_RPC_URL` ở demo chỉ đọc và không đặt `VITE_CONTAINER_RUNTIME=1`
-cho static Vite build. Không đưa secret backend vào biến VITE. Thay env phải
-build/deploy lại. Kiểm tra browser Network: request đúng chain/name, `dataKind=chain`,
-Treasury 10.000 BUD khi chưa có giao dịch mới; dữ liệu fixture không phải nghiệm thu.
-
-Quick Tunnel chỉ phục vụ HTTP API, không public Anvil unlocked RPC/PostgreSQL.
-URL có thể đổi khi tunnel restart/recreate; không có uptime guarantee. Endpoint
-ổn định/named tunnel là việc tiếp theo, chưa được triển khai bởi tài liệu này.
-DNS P.A Việt Nam giữ `@ A 75.2.60.5` và `www CNAME dao-budget-simulator.netlify.app`
-như đầu ra đã cung cấp; không trỏ DNS public vào IP RFC1918 của VM.
+Quick Tunnel chỉ dùng tạm để kiểm tra HTTP API khi được phép. URL có thể đổi
+sau restart; không cấu hình URL đó vào frontend, không public RPC Anvil hoặc
+PostgreSQL. Kiểm tra loopback với `chainId=31337&deploymentId=dao-demo-anvil`
+không xác nhận runtime live của website. Nếu cần diễn tập tích hợp, xác minh
+[hostname API và CORS](stable-api-tunnel.md) cùng [policy FE](../deploy/frontend/README.md)
+trước; không đổi apex, không trỏ endpoint đang phục vụ Sepolia về Anvil.
+Xem [kiến trúc và điều kiện cutover](cicd.md).
 
 ## Còn cần hoàn thiện
 
 - [Backfill bootstrap topics bằng decoder đã bổ sung](bootstrap-topic-backfill.md).
-- [Chuyển sang hostname HTTPS cố định bằng named tunnel](stable-api-tunnel.md).
+- [Đối chiếu hostname HTTPS của API với đúng connector và deployment](stable-api-tunnel.md).
 
 Đã có [công cụ pull CD và systemd timer](../deploy/anvil-demo/cd/README.md)
 để VM nhận release từ CI và chỉ cập nhật API/indexer. Cần cài, kiểm tra một lần
@@ -201,7 +186,7 @@ và bật timer trên VM; commit file không tự kích hoạt CD. Rollout thủ
 
 - Đối chiếu ABI cho 16 bootstrap unknown topics; giữ health degraded cho tới khi có bằng chứng.
 - Kiểm tra restart/restore thực tế trong thời gian bảo trì.
-- Thay Quick Tunnel bằng endpoint HTTPS ổn định.
+- Xác nhận không còn consumer trước khi dừng tunnel tạm trong cửa sổ bảo trì.
 - Thu thập release/inventory/globals Kolla đã redact nếu cần tái dựng toàn bộ cloud.
 
 Không coi Terraform validate, Compose render hay CI syntax checks là bằng chứng

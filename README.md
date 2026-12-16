@@ -559,21 +559,22 @@ Xem [hướng dẫn vận hành, manifest mẫu và kiểm thử live](docs/be06
 
 Xem [BE07](docs/be07.md) để áp dụng migration 005, chạy worker polling và nghiệm thu reorg/RPC trên PostgreSQL/Anvil local cô lập. Native acceptance: `npm run test:be07:native`.
 
-## Anvil demo trên OpenStack/Kolla-Ansible
+## Triển khai trên OpenStack/Kolla-Ansible
 
-Cloud lab được dựng bằng **Kolla-Ansible**; VM demo chạy Anvil, PostgreSQL,
-indexer và read API, frontend giữ trên Netlify. Khai báo và hướng dẫn:
+**Đích triển khai duy nhất của frontend là VM `dao-demo-fe-01`.** GitHub Actions
+test/build theo SHA; VM kéo artifact được duyệt, kiểm digest rồi Nginx phục vụ
+qua Cloudflare Tunnel hiện có. `fe-preview.dao-budget-simulator.xyz` là staging;
+`https://dao-budget-simulator.xyz/` là đích chính, **chưa xác nhận cutover**.
+Hai hostname cùng origin Nginx không phải hai môi trường phát hành độc lập.
 
-- [Lớp cloud Kolla-Ansible và các thông số đã quan sát](infra/kolla/README.md).
-- [Terraform tạo/import VM, mạng, router, security group và floating IP](infra/openstack/README.md).
-- [Compose cho backend demo có lưu state/volume](deploy/anvil-demo/compose.yml).
-- [Runbook nhận quản lý deployment hiện tại, backup, kiểm tra và cấu hình Netlify](docs/openstack-anvil-demo.md).
+Ở chế độ live, trình duyệt gọi thẳng `https://api.dao-budget-simulator.xyz`
+qua tunnel backend tới VM `dao-demo-01` (Docker Compose: API, indexer,
+PostgreSQL). Không proxy qua frontend. Sepolia `11155111` cần manifest và
+phê duyệt riêng; fixture preview không chứng minh live. Anvil `31337` chỉ
+dùng cho phát triển, kiểm thử local và diễn tập.
 
-Import tài nguyên đã tạo tay trước khi apply Terraform; chuyển container sang
-Compose trong thời gian bảo trì có backup, không chạy tự động khi pull Git.
-Đây là chain Anvil 31337 riêng, chưa bật giao dịch ví công khai; Quick Tunnel
-hiện là tạm thời và 16 unknown topics vẫn được báo `degraded`.
-
-[Pull CD cho VM](deploy/anvil-demo/cd/README.md) nhận release đã qua CI và cập nhật
-riêng API/indexer theo digest, preflight, health/data checks và rollback. Cần cài
-agent và bật systemd timer trên VM sau khi kiểm tra; commit file không tự bật CD.
+- [Quyết định kiến trúc, sơ đồ và hướng dẫn chuyển domain](docs/cicd.md).
+- [Runbook frontend: policy, triển khai, smoke và rollback](deploy/frontend/README.md).
+- [Tunnel API và CORS](docs/stable-api-tunnel.md) · [Checklist phát hành](docs/tv4-checklist.md).
+- [Cloud Kolla-Ansible](infra/kolla/README.md) · [Terraform cho VM backend demo](infra/openstack/README.md).
+- [Diễn tập Anvil, backup và restore](docs/openstack-anvil-demo.md) · [Pull CD API/indexer demo](deploy/anvil-demo/cd/README.md).

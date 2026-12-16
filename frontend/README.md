@@ -130,15 +130,16 @@ Ngắt phiên ứng dụng không hủy yêu cầu ký đã chuyển tới ví v
 đã broadcast. Bảng ví vẫn giữ hash và tiếp tục chờ/xác minh receipt; hãy kiểm tra
 yêu cầu ký còn chờ trong tiện ích ví.
 
-## Container và kiểm tra
+## Triển khai và kiểm tra
 
-Container build đặt `VITE_CONTAINER_RUNTIME=1`. `index.html` nạp
-`/runtime-config.js` trước bundle; script do server container sinh đặt
-`globalThis.__DAO_PUBLIC_CONFIG__` với cấu hình public live và proxy API `/backend`.
-Thiếu script runtime thì frontend dừng, không quay về fixture. File trong
-`public/runtime-config.js` chỉ là route rỗng cho Vite local, không phải cấu hình
-triển khai. Host production phải phục vụ asset thật và rewrite các route UI
-khác về `index.html`.
+[Pull CD OpenStack](../deploy/frontend/README.md) dùng artifact do GitHub Actions
+build với `VITE_CONTAINER_RUNTIME=1`. Agent tạo `/runtime-config.js` trước khi
+chuyển release. `index.html` nạp `globalThis.__DAO_PUBLIC_CONFIG__` trước khi
+module chạy; thiếu cấu hình thì dừng, không tự chuyển sang fixture. Nginx phục
+vụ file tĩnh và fallback route UI về `index.html`. Chế độ live gọi thẳng
+`https://api.dao-budget-simulator.xyz`; `/backend` chỉ thuộc bài kiểm tra
+container riêng. `public/runtime-config.js` là file rỗng về chức năng cho Vite
+local; không đặt secret hoặc cấu hình production vào đó.
 
 ```sh
 npm --prefix frontend test

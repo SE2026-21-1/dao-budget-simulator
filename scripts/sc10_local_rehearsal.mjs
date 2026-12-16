@@ -143,6 +143,14 @@ async function closeServer(server) {
   await new Promise((done, reject) => server.close(error => error ? reject(error) : done()));
 }
 
+// Keep the identity probe and both writes on one checked-out session.
+export async function createRehearsalDatabases(client, clusterName) {
+  const { rows } = await client.query('SHOW cluster_name');
+  assert.equal(rows[0].cluster_name, clusterName, 'PostgreSQL cluster is not owned by this rehearsal');
+  await client.query('CREATE DATABASE sc10_reference');
+  await client.query('CREATE DATABASE sc10_rebuild');
+}
+
 export async function runLocalRehearsal({ output, postgresBin, browserModule, chromeBin }) {
   assert.ok(isAbsolute(output), 'Output must be absolute');
   // Refuse existing evidence before acquiring any process, port or database.
@@ -351,21 +359,39 @@ export async function runLocalRehearsal({ output, postgresBin, browserModule, ch
     const { HttpRpc } = await import('../indexer/rpc.ts');
     const { createApiServer } = await import('../indexer/api/server.ts');
     const directory = await lifecycle.temporaryDirectory(join(tmpdir(), 'sc10-local-rehearsal-'));
-    const pgPort = await freePort();
-    let admin, sourcePool, targetPool;
+    // All pools and worker restarts use the same private mkdtemp socket, never a reusable TCP port.
+    const databaseUrl = database => `postgresql://sc10_test@${encodeURIComponent(directory)}:5432/${database}`;
+    let sourcePool, targetPool;
     await step('postgres', async () => {
       assert.notEqual(process.getuid(), 0, 'Native PostgreSQL requires an unprivileged user');
       const version = execFileSync(join(postgresBin, 'postgres'), ['--version'], { encoding: 'utf8', env }).trim();
       assert.match(version, /\b18\.4\b/, 'This rehearsal pins PostgreSQL18.4');
       const init = execFileSync(join(postgresBin, 'initdb'), ['-D', join(directory, 'pg'), '-U', 'sc10_test', '--auth=trust', '--no-locale', '--encoding=UTF8'], { encoding: 'utf8', env });
       await writeFile(join(output, 'initdb.log'), init);
-      const postgres = start('postgres', join(postgresBin, 'postgres'), ['-D', join(directory, 'pg'), '-h', '127.0.0.1', '-p', String(pgPort), '-k', directory]);
-      const pool = database => { const p = new pg.Pool({ connectionString: `postgresql://sc10_test@127.0.0.1:${pgPort}/${database}`, max: 5, connectionTimeoutMillis: 1000 }); pools.push(p); return p; };
-      admin = pool('postgres');
-      await until('owned PostgreSQL', async () => { alive(postgres); try { await admin.query('SELECT 1'); return true; } catch { return false; } });
-      await admin.query('CREATE DATABASE sc10_reference'); await admin.query('CREATE DATABASE sc10_rebuild');
+      const clusterName = `sc10_${randomBytes(16).toString('hex')}`;
+      const postgres = start('postgres', join(postgresBin, 'postgres'), ['-D', join(directory, 'pg'),
+        '-h', '', '-p', '5432', '-k', directory, '-c', `cluster_name=${clusterName}`]);
+      const pool = database => {
+        const p = new pg.Pool({ connectionString: databaseUrl(database), max: 5, connectionTimeoutMillis: 1000 });
+        pools.push(p);
+        return p;
+      };
+      const admin = pool('postgres');
+      let client;
+      await until('owned PostgreSQL', async () => {
+        alive(postgres);
+        try { client = await admin.connect(); return true; }
+        catch (error) {
+          if (['ENOENT', 'ECONNREFUSED', '57P03'].includes(error.code)) return false;
+          throw error;
+        }
+      });
+      try {
+        alive(postgres);
+        await createRehearsalDatabases(client, clusterName);
+      } finally { client.release(); }
       sourcePool = pool('sc10_reference'); targetPool = pool('sc10_rebuild');
-      return { version, ownership: 'Fresh owned cluster, trust-auth loopback only, two fresh databases; no inherited DATABASE_URL' };
+      return { version, ownership: 'Private Unix socket only; invocation cluster name verified before database creation; no inherited DATABASE_URL' };
     });
     let loaded, rebuilt;
     await step('localBe06Intake', async () => {
@@ -383,8 +409,7 @@ export async function runLocalRehearsal({ output, postgresBin, browserModule, ch
     await writeFile(configPath, serialize({ rpcUrl, chainId: '31337', deploymentId: rebuilt.target.deploymentId,
       fromBlock: String(loaded.config.fromBlock), toBlock: 'latest', batchSize: '100', confirmations: 2, reorgWindow: 128, pollIntervalMs: 100,
       contracts: loaded.config.contracts }));
-    const databaseUrl = `postgresql://sc10_test@127.0.0.1:${pgPort}/sc10_reference`;
-    const startWorker = label => start(label, process.execPath, ['--import', 'tsx', 'indexer/cli.ts', '--config', configPath, '--worker'], { DATABASE_URL: databaseUrl });
+    const startWorker = label => start(label, process.execPath, ['--import', 'tsx', 'indexer/cli.ts', '--config', configPath, '--worker'], { DATABASE_URL: databaseUrl('sc10_reference') });
     worker = startWorker('worker');
     const vitePort = await freePort();
     const cursorSecret = randomBytes(32).toString('hex');

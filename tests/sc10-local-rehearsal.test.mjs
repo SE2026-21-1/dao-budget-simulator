@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { createRehearsalReport, finishRehearsalReport, parseRehearsalArguments, runLocalRehearsal, verifyFrontendHandoff } from '../scripts/sc10_local_rehearsal.mjs';
+import { createRehearsalDatabases, createRehearsalReport, finishRehearsalReport, parseRehearsalArguments, runLocalRehearsal, verifyFrontendHandoff } from '../scripts/sc10_local_rehearsal.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 
@@ -41,6 +41,18 @@ test('browser configuration cannot select relative executable/module or run with
     ['--output', '/tmp/new', '--browser-module', '/tmp/playwright/index.mjs', '--chrome-bin', '/usr/bin/chrome'],
     ['--output', '/tmp/new', '--postgres-bin', '/tmp/pg/bin', '--browser-module', 'relative/index.mjs', '--chrome-bin', '/usr/bin/chrome'],
   ]) assert.throws(() => parseRehearsalArguments(args));
+});
+
+test('a responsive foreign PostgreSQL session is rejected before either database is created', async () => {
+  const statements = [];
+  const foreign = {
+    async query(sql) {
+      statements.push(sql);
+      return { rows: [{ cluster_name: 'sc10_other_invocation' }] };
+    },
+  };
+  await assert.rejects(createRehearsalDatabases(foreign, 'sc10_this_invocation'), /not owned/);
+  assert.deepEqual(statements, ['SHOW cluster_name']);
 });
 
 function localPublication() {

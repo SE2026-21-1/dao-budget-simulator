@@ -27,6 +27,19 @@ WORKFLOW = ".github/workflows/ci.yml"
 RUNTIME_BLOB = "b71f0d148c3691057ab028aefa56265258a6f431"
 RUNTIME_PATH = "frontend/src/chain/config.ts"
 RUNTIME = b'globalThis.__DAO_PUBLIC_CONFIG__=Object.freeze({"VITE_DATA_SOURCE":"fixture"});\n'
+API_ORIGIN = "https://api.dao-budget-simulator.xyz"
+RPC_ORIGINS = {"31337": "https://rpc.dao-budget-simulator.xyz",
+               "11155111": "https://ethereum-sepolia-rpc.publicnode.com"}
+PUBLIC_ORIGINS = ("https://fe-preview.dao-budget-simulator.xyz", "https://dao-budget-simulator.xyz")
+ADDRESS_PATHS = {
+    "VITE_GOVERNOR_ADDRESS": ("governance", "governor"),
+    "VITE_TIMELOCK_ADDRESS": ("governance", "timelock"),
+    "VITE_GOV_TOKEN_ADDRESS": ("governance", "govToken", "address"),
+    "VITE_TREASURY_ADDRESS": ("treasury", "address"),
+    "VITE_BUD_TOKEN_ADDRESS": ("treasury", "token", "address"),
+}
+LIVE_FIELDS = {"VITE_DATA_SOURCE", "VITE_API_BASE_URL", "VITE_CHAIN_ID",
+               "VITE_CHAIN_NAME", "VITE_DEPLOYMENT_ID", *ADDRESS_PATHS}
 SHA = re.compile(r"[0-9a-f]{40}")
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
 MAX_ARCHIVE = 8 * 1024 * 1024
@@ -96,8 +109,56 @@ def read_private(path, limit):
     return data
 
 
+def validate_runtime(runtime):
+    # Omitting RPC keeps the existing wallet deployment disabled. The optional
+    # wallet-capable configuration permits only reviewed, credential-free URLs.
+    require(type(runtime) is dict and LIVE_FIELDS <= runtime.keys() <= LIVE_FIELDS | {"VITE_RPC_URL", "VITE_EXPLORER_URL"} and
+            all(isinstance(item, str) for item in runtime.values()), "Invalid live runtime fields")
+    require(runtime["VITE_DATA_SOURCE"] == "live" and runtime["VITE_API_BASE_URL"] == API_ORIGIN,
+            "Unapproved live API")
+    chain, name = runtime["VITE_CHAIN_ID"], runtime["VITE_CHAIN_NAME"]
+    deployment = runtime["VITE_DEPLOYMENT_ID"]
+    require((chain == "31337" and name == "Anvil" and deployment == "dao-demo-anvil") or
+            (chain == "11155111" and name == "Sepolia" and deployment != "dao-demo-anvil" and
+             re.fullmatch(r"[A-Za-z][A-Za-z0-9_.-]{0,127}", deployment)), "Invalid chain or deployment")
+    if "VITE_EXPLORER_URL" in runtime:
+        require(chain == "11155111" and runtime["VITE_EXPLORER_URL"] == "https://sepolia.etherscan.io",
+                "Unapproved explorer")
+    if "VITE_RPC_URL" in runtime:
+        require(runtime["VITE_RPC_URL"] == RPC_ORIGINS[chain] and
+                (chain == "31337" or "VITE_EXPLORER_URL" in runtime), "Unapproved wallet network")
+    addresses = {runtime[key] for key in ADDRESS_PATHS}
+    require(len(addresses) == len(ADDRESS_PATHS) and
+            all(re.fullmatch(r"0x[0-9a-f]{40}", address) and int(address, 16) for address in addresses),
+            "Expected five distinct nonzero lowercase contract addresses")
+
+
+def runtime_script(identity):
+    if "approved_runtime" not in identity:
+        return RUNTIME
+    runtime = identity["approved_runtime"]
+    validate_runtime(runtime)
+    return b"globalThis.__DAO_PUBLIC_CONFIG__=Object.freeze(" + json_bytes(runtime).rstrip() + b");\n"
+
+
+def public_release(identity, runtime):
+    public = {"schema": 1, "mode": "fixture-preview", **identity}
+    if "approved_runtime" in public:
+        del public["approved_runtime"]
+        public.update(mode="live", runtime_digest="sha256:" + hashlib.sha256(runtime).hexdigest())
+    return public
+
+
 def validate_policy(value):
-    require(type(value) is dict and set(value) == POLICY_FIELDS, "Unexpected policy fields")
+    require(type(value) is dict and value.get("runtime_mode") in ("fixture-preview", "live"), "Invalid runtime mode")
+    fields = POLICY_FIELDS
+    if value["runtime_mode"] == "live":
+        fields = fields | {"approved_runtime", "public_url"}
+        validate_runtime(value.get("approved_runtime"))
+    if "public_url" in value:
+        fields = fields | {"public_url"}
+        require(value["public_url"] in PUBLIC_ORIGINS, "Invalid public frontend origin")
+    require(set(value) == fields, "Unexpected policy fields")
     require(value["repository"] == REPOSITORY and value["workflow_path"] == WORKFLOW, "Untrusted repository or workflow")
     for key in ("workflow_id", "approved_run_id", "approved_artifact_id", "approved_run_number", "approved_size", "download_uid"):
         require(positive(value[key]), "Invalid numeric policy identity")
@@ -106,7 +167,6 @@ def validate_policy(value):
     require(isinstance(value["approved_digest"], str) and DIGEST.fullmatch(value["approved_digest"]), "Invalid approved digest")
     require(value["approved_size"] <= MAX_ARCHIVE, "Approved artifact exceeds download limit")
     require(type(value["allow_pinned_source"]) is bool, "Explicit pinned-source policy required")
-    require(value["runtime_mode"] == "fixture-preview", "Only fixture preview is approved")
     for key in ("root", "token_file"):
         require(isinstance(value[key], str) and Path(value[key]).is_absolute() and ".." not in Path(value[key]).parts,
                 "Absolute canonical policy path required")
@@ -297,51 +357,139 @@ class GitHub:
         handle.flush()
 
 
-def fetch_isolated(policy, archive, baseline_sha=None):
-    """Only the non-root child contacts GitHub; inherited unlinked fd is its sole output file."""
-    credential_info = protected(policy["token_file"]).stat()
-    require(not credential_info.st_mode & 0o077, "GitHub credential must be root-private")
-    token = read_private(policy["token_file"], 8192).decode("ascii").strip()
-    require(token and not any(c.isspace() for c in token), "Invalid GitHub credential")
+def run_isolated(policy, operation, *, archive=None, timeout=40):
+    """Run remote I/O without root privileges or inherited supervisor locks."""
     read_fd, write_fd = os.pipe()
     pid = os.fork()
     if pid == 0:
-        close_worker_descriptors(archive.fileno(), write_fd)
         try:
+            close_worker_descriptors(archive.fileno() if archive is not None else None, write_fd)
             os.setgroups([])
             os.setgid(policy["download_uid"])
             os.setuid(policy["download_uid"])
             os.umask(0o077)
-            client = GitHub(token)
-            identity = client.verify(policy, baseline_sha)
-            client.download(identity, archive)
-            result = {"identity": identity}
+            result = {"result": operation()}
         except BaseException:
             # Never serialize exception text: URLs, tokens, response bodies are secret.
-            result = {"error": "Authenticated artifact verification/download failed"}
+            result = {}
         try:
             os.write(write_fd, json_bytes(result))
         finally:
             os._exit(0)
     os.close(write_fd)
-    token = None
     try:
-        ready, _, _ = select.select([read_fd], [], [], FETCH_TIMEOUT)
-        require(ready, "Artifact verification/download timed out")
+        ready, _, _ = select.select([read_fd], [], [], timeout)
+        require(ready, "Remote verification timed out")
         result = strict_json(os.read(read_fd, 8193))
-        require(type(result) is dict and set(result) == {"identity"} and len(json_bytes(result)) <= 8192,
-                "Authenticated artifact verification/download failed")
+        require(type(result) is dict and set(result) == {"result"} and type(result["result"]) is dict and
+                len(json_bytes(result)) <= 8192, "Remote verification failed")
         _, status = os.waitpid(pid, 0)
         pid = None
-        require(os.waitstatus_to_exitcode(status) == 0, "Download worker failed")
-        archive.seek(0)
-        return result["identity"]
+        require(os.waitstatus_to_exitcode(status) == 0, "Remote worker failed")
+        return result["result"]
     finally:
         os.close(read_fd)
         if pid is not None:
             with contextlib.suppress(ProcessLookupError):
                 os.kill(pid, signal.SIGKILL)
             os.waitpid(pid, 0)
+
+
+def fetch_isolated(policy, archive, baseline_sha=None):
+    credential_info = protected(policy["token_file"]).stat()
+    require(not credential_info.st_mode & 0o077, "GitHub credential must be root-private")
+    token = read_private(policy["token_file"], 8192).decode("ascii").strip()
+    require(token and not any(c.isspace() for c in token), "Invalid GitHub credential")
+
+    def download():
+        client = GitHub(token)
+        identity = client.verify(policy, baseline_sha)
+        client.download(identity, archive)
+        return {"identity": identity}
+
+    result = run_isolated(policy, download, archive=archive, timeout=FETCH_TIMEOUT)
+    require(set(result) == {"identity"}, "Invalid artifact verification response")
+    archive.seek(0)
+    return result["identity"]
+
+
+def probe_opener():
+    opener = urllib.request.build_opener(NoRedirect(), urllib.request.ProxyHandler({}))
+    # Identify the service consistently on tunnel requests, including OPTIONS.
+    # Ask for raw resources, not a browser-specific HTML representation with
+    # edge analytics injected. API requests override Accept with application/json.
+    opener.addheaders = [("User-Agent", "dao-frontend-pull-cd"), ("Accept", "*/*")]
+    return opener
+
+
+def verify_api(origin, runtime):
+    """Check the same simple cross-origin GETs and snapshot scope used by the browser."""
+    opener = probe_opener()
+    scope = {"chainId": runtime["VITE_CHAIN_ID"], "deploymentId": runtime["VITE_DEPLOYMENT_ID"]}
+
+    def check_cors(response, url):
+        allowed = response.headers.get_all("Access-Control-Allow-Origin")
+        require(allowed == [origin] or (url == RPC_ORIGINS["11155111"] and allowed == ["*"]),
+                "Browser origin rejected")
+
+    def request_json(url, payload=None):
+        headers = {"Origin": origin, "Accept": "application/json"}
+        if payload is not None:
+            headers["Content-Type"] = "application/json"
+        request = urllib.request.Request(url, data=payload, headers=headers)
+        with opener.open(request, timeout=NETWORK_TIMEOUT) as response:
+            require(response.status == 200 and response.headers.get_content_type() == "application/json",
+                    "Invalid remote response")
+            check_cors(response, url)
+            raw = response.read(API_LIMIT + 1)
+        require(len(raw) <= API_LIMIT, "API response exceeds limit")
+        return strict_json(raw)
+
+    def get(endpoint, **snapshot):
+        url = API_ORIGIN + "/api/" + endpoint + "?" + urllib.parse.urlencode({**scope, **snapshot})
+        body = request_json(url)
+        require(type(body) is dict and type(body.get("context")) is dict and type(body.get("data")) is dict,
+                "Invalid API envelope")
+        context = body["context"]
+        require(all(context.get(key) == value for key, value in scope.items()) and
+                context.get("dataKind") == "chain" and type(context.get("sync")) is dict and
+                context["sync"].get("status") == "synced", "API deployment or sync mismatch")
+        return context, body["data"]
+
+    context, health = get("health")
+    block, block_hash = context.get("asOfBlock"), context.get("asOfBlockHash")
+    require(isinstance(block, str) and re.fullmatch(r"0|[1-9][0-9]*", block) and
+            isinstance(block_hash, str) and re.fullmatch(r"0x[0-9a-fA-F]{64}", block_hash) and
+            isinstance(context.get("snapshotRevision"), str) and context["snapshotRevision"], "Invalid API snapshot")
+    require(health.get("status") == "ok" and health.get("database") == "up" and
+            health.get("indexer") == "synced" and health.get("publication") == "ready" and
+            health.get("publicationBlock") == block and health.get("projectionStatus") == "current" and
+            health.get("projectionLagBlocks") == "0" and health.get("rawDecodeComplete") is True, "API not ready")
+    pinned, summary = get("summary", asOfBlock=block, asOfBlockHash=block_hash)
+    require(all(pinned.get(key) == context[key] for key in ("asOfBlock", "asOfBlockHash", "snapshotRevision")),
+            "API snapshot changed")
+    for role, path in ADDRESS_PATHS.items():
+        value = summary
+        for key in path:
+            require(type(value) is dict and key in value, "Incomplete API contract identity")
+            value = value[key]
+        require(isinstance(value, str) and value.lower() == runtime[role], "API contract identity mismatch")
+
+    if "VITE_RPC_URL" in runtime:
+        # Browser JSON-RPC POSTs preflight their non-safelisted Content-Type.
+        url = runtime["VITE_RPC_URL"]
+        options = urllib.request.Request(url, method="OPTIONS", headers={
+            "Origin": origin, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type"})
+        with opener.open(options, timeout=NETWORK_TIMEOUT) as response:
+            check_cors(response, url)
+            headers = {item.strip().lower() for item in response.headers.get("Access-Control-Allow-Headers", "").split(",")}
+            require(response.status in (200, 204) and headers.intersection({"content-type", "*"}),
+                    "RPC preflight rejected")
+        rpc = request_json(url, json_bytes({"jsonrpc": "2.0", "method": "eth_chainId", "params": [], "id": 1}))
+        require(type(rpc) is dict and rpc.get("jsonrpc") == "2.0" and type(rpc.get("id")) is int and
+                rpc["id"] == 1 and "error" not in rpc and rpc.get("result") == hex(int(scope["chainId"])),
+                "RPC network mismatch")
+    return {}
 
 
 def archive_members(archive, identity):
@@ -384,6 +532,10 @@ def archive_members(archive, identity):
     for report in ("reports/commit.txt", "reports/event-sha.txt"):
         require(report in files and files[report].file_size <= 128 and
                 zf.read(files[report]).decode("ascii").strip() == identity["sha"], "Artifact commit evidence mismatch")
+    if "approved_runtime" in identity:
+        marker = files.get("reports/runtime-mode.txt")
+        require(marker and marker.file_size <= 32 and zf.read(marker).strip() == b"required",
+                "Live release requires a mandatory-runtime build")
     return zf, files, total
 
 
@@ -408,7 +560,7 @@ def local_asset(value):
     return value[1:]
 
 
-def validate_dist(directory):
+def validate_dist(directory, runtime):
     directory = Path(directory)
     index = directory / "index.html"
     require(index.is_file() and 0 < index.stat().st_size <= 1024 * 1024, "Invalid frontend index")
@@ -421,7 +573,7 @@ def validate_dist(directory):
             "Exactly one blocking runtime script and deferred modules required")
     modules = [src for src, kind in parser.scripts if kind == "module"]
     require(modules and all(src.endswith(".js") for src in modules) and any(p.endswith(".css") for p in parser.styles), "Missing frontend JS or CSS")
-    require((directory / "runtime-config.js").read_bytes() == RUNTIME, "Unsafe runtime configuration")
+    require((directory / "runtime-config.js").read_bytes() == runtime, "Unsafe runtime configuration")
     assets = {local_asset(src) for src, _ in parser.scripts} | {local_asset(src) for src in parser.styles}
     require(len(assets) <= 64, "Too many index assets")
     for name in assets:
@@ -460,9 +612,10 @@ def build_release(archive, identity, destination, free_bytes=None):
                 with zf.open(item) as source:
                     while source.read(64 * 1024):
                         pass
-        atomic_write(destination / "runtime-config.js", RUNTIME, 0o644)
-        assets = validate_dist(destination)
-        public = {"schema": 1, "mode": "fixture-preview", **identity}
+        runtime = runtime_script(identity)
+        atomic_write(destination / "runtime-config.js", runtime, 0o644)
+        assets = validate_dist(destination, runtime)
+        public = public_release(identity, runtime)
         atomic_write(destination / "release.json", json_bytes(public), 0o644)
         hashes = {str(p.relative_to(destination)): file_hash(p) for p in sorted(destination.rglob("*")) if p.is_file()}
         atomic_write(destination / ".release.json", json_bytes({"identity": identity, "hashes": hashes, "assets": assets}))
@@ -485,13 +638,17 @@ def verify_release(path, identity):
             actual.add(relative)
             require(hashes.get(relative) == file_hash(item), "Release file integrity mismatch")
     require(actual == set(hashes), "Missing release file")
-    require(validate_dist(path) == manifest["assets"], "Release asset manifest mismatch")
+    runtime = runtime_script(identity)
+    require(validate_dist(path, runtime) == manifest["assets"], "Release asset manifest mismatch")
+    require((path / "release.json").read_bytes() == json_bytes(public_release(identity, runtime)),
+            "Release metadata differs from approved identity")
     return manifest
 
 
-def smoke(origin, release):
-    manifest = strict_json((release / ".release.json").read_bytes())
-    opener = urllib.request.build_opener(NoRedirect(), urllib.request.ProxyHandler({}))
+def smoke(origin, release, manifest=None):
+    if manifest is None:
+        manifest = strict_json((release / ".release.json").read_bytes())
+    opener = probe_opener()
     deadline = time.monotonic() + 30
     def get(route, expected=None):
         require(time.monotonic() < deadline, "Smoke deadline exceeded")
@@ -512,9 +669,11 @@ def smoke(origin, release):
     index = (release / "index.html").read_bytes()
     get("/", index)
     get("/proposals", index)
-    get("/runtime-config.js", RUNTIME)
+    get("/proposals/123", index)
     for asset in manifest["assets"]:
         body, content_type = get("/" + asset)
+        if asset == "runtime-config.js":
+            require(body == runtime_script(manifest["identity"]), "Smoke runtime identity mismatch")
         require(hashlib.sha256(body).hexdigest() == manifest["hashes"][asset], "Smoke asset digest mismatch")
         require((not asset.endswith(".js") or "javascript" in content_type) and
                 (not asset.endswith(".css") or "text/css" in content_type), "Smoke asset MIME mismatch")
@@ -524,6 +683,7 @@ def smoke(origin, release):
         require(isinstance(error.__cause__, urllib.error.HTTPError) and error.__cause__.code == 404, "Missing asset must return 404")
     else:
         raise Rejected("Missing asset was rewritten to index")
+    return {}
 
 
 class Agent:
@@ -602,12 +762,28 @@ class Agent:
         if state["current"]:
             verify_release(self.releases / state["current"], state["identities"][state["current"]])
 
+    def preflight(self, identity):
+        if "approved_runtime" in identity:
+            require("public_url" in self.policy, "Live release requires an approved public frontend origin")
+            origin = self.policy["public_url"]
+            require(run_isolated(self.policy, lambda: verify_api(origin, identity["approved_runtime"])) == {},
+                    "Unexpected API verification result")
+
     def activate(self, state, updated):
+        # Rollback uses the retained root-approved identity, not a candidate's
+        # runtime, and must pass the same live API gate before touching any link.
+        self.preflight(updated["identities"][updated["current"]])
+        release = self.releases / updated["current"]
         atomic_write(self.journal_path, json_bytes(state))
         try:
             self.link("previous", updated["previous"])
             self.link("current", updated["current"])
-            smoke(self.policy["smoke_url"], self.releases / updated["current"])
+            # The worker can read Nginx's public files, not the 0600 manifest.
+            manifest = strict_json((release / ".release.json").read_bytes())
+            smoke(self.policy["smoke_url"], release, manifest)
+            if "public_url" in self.policy:
+                require(run_isolated(self.policy, lambda: smoke(self.policy["public_url"], release, manifest)) == {},
+                        "Unexpected public verification result")
             atomic_write(self.state_path, json_bytes(updated))
             self.journal_path.unlink()
             sync_directory(self.root)
@@ -637,6 +813,9 @@ class Agent:
                 self.activate(state, updated)
                 return "rolled back to approved previous release"
             pin = {key: self.policy[key] for key in ("approved_sha", "approved_run_id", "approved_artifact_id", "approved_digest")}
+            for key in ("approved_runtime", "public_url"):
+                if key in self.policy:
+                    pin[key] = self.policy[key]
             self.cleanup(state)
             if state["last_pin"] == pin and not check:
                 return "approved pin already applied; unchanged (including explicit rollback)"
@@ -644,6 +823,8 @@ class Agent:
             with tempfile.TemporaryFile(dir=self.root) as archive:
                 baseline_sha = state["last_pin"]["approved_sha"] if state["last_pin"] else None
                 identity = approved_identity(self.policy, fetch_isolated(self.policy, archive, baseline_sha))
+                if "approved_runtime" in self.policy:
+                    identity["approved_runtime"] = self.policy["approved_runtime"]
                 require(identity["run_number"] > state["high_water"] or
                         (check and state["last_pin"] == pin and identity["run_number"] == state["high_water"]),
                         "Automatic downgrade or reused run rejected")
@@ -654,7 +835,9 @@ class Agent:
                 try:
                     build_release(archive, identity, temporary)
                     if check:
-                        return "approved artifact and fixture runtime verified; not activated"
+                        self.preflight(identity)
+                        return "approved artifact and %s runtime verified; not activated" % (
+                            "live" if "approved_runtime" in identity else "fixture")
                     require(not target.exists(), "Release path already exists; explicit operator review required")
                     os.replace(temporary, target)
                     sync_directory(self.releases)
@@ -662,7 +845,7 @@ class Agent:
                                    identities={name: identity, **({state["current"]: state["identities"][state["current"]]} if state["current"] else {})})
                     self.activate(state, updated)
                     self.cleanup(updated)
-                    return "approved fixture-preview release activated"
+                    return "approved %s release activated" % self.policy["runtime_mode"]
                 finally:
                     if temporary.exists():
                         shutil.rmtree(temporary)

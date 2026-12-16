@@ -1,6 +1,7 @@
 """Isolated failure fixtures, not a substitute for the real GitHub/Nginx deployment."""
 import contextlib
 import copy
+from email.message import Message
 import fcntl
 import hashlib
 import http.server
@@ -64,6 +65,52 @@ def policy(root="/opt/dao-frontend", ident=None):
             "approved_size": ident["size"], "allow_pinned_source": False,
             "runtime_mode": "fixture-preview", "root": str(root), "smoke_url": "http://127.0.0.1:8080",
             "token_file": "/etc/dao-frontend-cd/github-token", "download_uid": 65534}
+
+
+ORIGIN = "https://dao-budget-simulator.xyz"
+PREVIEW = "https://fe-preview.dao-budget-simulator.xyz"
+
+
+def live_runtime(sepolia=False, wallet=False):
+    runtime = {"VITE_DATA_SOURCE": "live", "VITE_API_BASE_URL": "https://api.dao-budget-simulator.xyz",
+               "VITE_CHAIN_ID": "11155111" if sepolia else "31337",
+               "VITE_CHAIN_NAME": "Sepolia" if sepolia else "Anvil",
+               "VITE_DEPLOYMENT_ID": "test-sepolia-v1" if sepolia else "dao-demo-anvil",
+               "VITE_GOVERNOR_ADDRESS": "0x" + "a" * 40, "VITE_TIMELOCK_ADDRESS": "0x" + "b" * 40,
+               "VITE_GOV_TOKEN_ADDRESS": "0x" + "c" * 40, "VITE_TREASURY_ADDRESS": "0x" + "d" * 40,
+               "VITE_BUD_TOKEN_ADDRESS": "0x" + "e" * 40}
+    if wallet:
+        if sepolia:
+            runtime.update(VITE_RPC_URL="https://ethereum-sepolia-rpc.publicnode.com",
+                           VITE_EXPLORER_URL="https://sepolia.etherscan.io")
+        else:
+            runtime["VITE_RPC_URL"] = "https://rpc.dao-budget-simulator.xyz"
+    return runtime
+
+
+def api_payloads(runtime):
+    context = {"chainId": runtime["VITE_CHAIN_ID"], "deploymentId": runtime["VITE_DEPLOYMENT_ID"],
+               "dataKind": "chain", "sync": {"status": "synced", "confirmations": "2"}, "asOfBlock": "19",
+               "asOfBlockHash": "0x" + "f" * 64, "asOfTimestamp": "1792300000",
+               "snapshotRevision": "a530b6f7-ce29-49db-a212-8dbb472dd747"}
+    health = {"status": "ok", "database": "up", "indexer": "synced", "publication": "ready",
+              "publicationBlock": "19", "projectionStatus": "current", "projectionLagBlocks": "0",
+              "rawDecodeComplete": True}
+    summary = {"governance": {"governor": runtime["VITE_GOVERNOR_ADDRESS"], "timelock": runtime["VITE_TIMELOCK_ADDRESS"],
+                              "govToken": {"address": runtime["VITE_GOV_TOKEN_ADDRESS"]}},
+               "treasury": {"address": runtime["VITE_TREASURY_ADDRESS"],
+                            "token": {"address": runtime["VITE_BUD_TOKEN_ADDRESS"]}}}
+    return {"context": context, "data": health}, {"context": copy.deepcopy(context), "data": summary}
+
+
+def response(payload, origin=ORIGIN, status=200):
+    stream = io.BytesIO(agent.json_bytes(payload))
+    stream.status = status
+    stream.headers = Message()
+    stream.headers["Content-Type"] = "application/json; charset=utf-8"
+    if origin is not None:
+        stream.headers["Access-Control-Allow-Origin"] = origin
+    return stream
 
 
 class FixtureGitHub(agent.GitHub):
@@ -242,6 +289,155 @@ class PolicyAndTrustTests(unittest.TestCase):
                 github.download(ident, io.BytesIO())
 
 
+class LiveRuntimeTests(unittest.TestCase):
+    def test_explicit_policy_and_public_url(self):
+        live = dict(policy(), runtime_mode="live", approved_runtime=live_runtime(sepolia=True), public_url=ORIGIN)
+        agent.validate_policy(live)
+        agent.validate_policy(dict(policy(), public_url=PREVIEW))
+        agent.validate_policy(dict(live, public_url=PREVIEW, approved_runtime=live_runtime()))
+        for bad in (dict(policy(), public_url=ORIGIN), dict(live, approved_runtime=live_runtime()),
+                    dict(live, runtime_mode="fixture-preview"),
+                    {key: item for key, item in live.items() if key != "public_url"},
+                    {key: item for key, item in live.items() if key != "approved_runtime"},
+                    dict(live, approved_runtime=None), dict(live, public_url=ORIGIN + "/"),
+                    dict(live, public_url=ORIGIN + ".invalid"), dict(live, public_url="http://dao-budget-simulator.xyz"),
+                    dict(policy(), public_url=PREVIEW + "?key=secret")):
+            with self.assertRaises(agent.Rejected):
+                agent.validate_policy(bad)
+
+    def test_reject_mixed_scope_credentials_and_incomplete_identity(self):
+        runtime = live_runtime()
+        for key in runtime:
+            with self.subTest(missing=key), self.assertRaises(agent.Rejected):
+                agent.validate_runtime({k: v for k, v in runtime.items() if k != key})
+        for key, value in (("VITE_API_BASE_URL", "https://api.dao-budget-simulator.xyz/api"),
+                           ("VITE_API_BASE_URL", "https://api.dao-budget-simulator.xyz?token=private"),
+                           ("VITE_API_BASE_URL", "https://api.dao-budget-simulator.xyz.invalid"),
+                           ("VITE_CHAIN_ID", 31337), ("VITE_CHAIN_ID", "1"), ("VITE_CHAIN_NAME", "Sepolia"),
+                           ("VITE_DATA_SOURCE", "fixture"), ("VITE_DEPLOYMENT_ID", "other"),
+                           ("VITE_PRIVATE_KEY", "private"), ("VITE_RPC_URL", "https://rpc.dao-budget-simulator.xyz/key"),
+                           ("VITE_RPC_URL", "https://user:pass@rpc.dao-budget-simulator.xyz"),
+                           ("VITE_RPC_URL", "https://ethereum-sepolia-rpc.publicnode.com"),
+                           ("VITE_EXPLORER_URL", "https://sepolia.etherscan.io"),
+                           ("VITE_GOV_TOKEN_ADDRESS", runtime["VITE_BUD_TOKEN_ADDRESS"]),
+                           ("VITE_GOVERNOR_ADDRESS", "0x" + "0" * 40), ("VITE_TIMELOCK_ADDRESS", "0x123"),
+                           ("VITE_TREASURY_ADDRESS", "0x" + "Z" * 40)):
+            with self.subTest(field=key), self.assertRaises(agent.Rejected):
+                agent.validate_runtime({**runtime, key: value})
+        sepolia = live_runtime(sepolia=True)
+        for name in ("dao-demo-anvil", "1", "", "x\n", "a" * 129, "x?token=private", "x</script>"):
+            with self.assertRaises(agent.Rejected):
+                agent.validate_runtime(dict(sepolia, VITE_DEPLOYMENT_ID=name))
+        with self.assertRaises(agent.Rejected):
+            agent.validate_runtime(dict(sepolia, VITE_RPC_URL="https://ethereum-sepolia-rpc.publicnode.com"))
+        with self.assertRaises(agent.Rejected):
+            agent.validate_runtime(dict(sepolia, VITE_EXPLORER_URL="https://sepolia.etherscan.io/?token=secret"))
+
+    def test_api_scope_cors_pinned_summary_and_optional_rpc(self):
+        for sepolia in (False, True):
+            for wallet in (False, True):
+                runtime = live_runtime(sepolia, wallet)
+                agent.validate_runtime(runtime)
+                responses = [response(data) for data in api_payloads(runtime)]
+                if wallet:
+                    origin = "*" if sepolia else ORIGIN
+                    options = response(None, origin, 204)
+                    options.headers["Access-Control-Allow-Headers"] = "Content-Type"
+                    responses.extend([options, response({"jsonrpc": "2.0", "id": 1,
+                                      "result": "0xaa36a7" if sepolia else "0x7a69"}, origin)])
+                with patch.object(agent.urllib.request.OpenerDirector, "open", side_effect=responses) as opened:
+                    agent.verify_api(ORIGIN, runtime)
+                requests = [call.args[0] for call in opened.call_args_list]
+                self.assertEqual(len(requests), 4 if wallet else 2)
+                for request in requests:
+                    self.assertEqual(request.get_header("Origin"), ORIGIN)
+                    self.assertNotIn("Authorization", request.headers)
+                query = "?chainId=%s&deploymentId=%s" % (runtime["VITE_CHAIN_ID"], runtime["VITE_DEPLOYMENT_ID"])
+                self.assertEqual(requests[0].full_url, runtime["VITE_API_BASE_URL"] + "/api/health" + query)
+                self.assertEqual(requests[1].full_url, runtime["VITE_API_BASE_URL"] + "/api/summary" + query +
+                                 "&asOfBlock=19&asOfBlockHash=0x" + "f" * 64)
+                if wallet:
+                    self.assertEqual(requests[2].get_method(), "OPTIONS")
+                    self.assertEqual(requests[3].full_url, runtime["VITE_RPC_URL"])
+                    self.assertEqual(json.loads(requests[3].data),
+                                     {"jsonrpc": "2.0", "method": "eth_chainId", "params": [], "id": 1})
+
+    def test_wrong_network_or_rpc_cors(self):
+        runtime = live_runtime(wallet=True)
+        for allow, chain in (("Content-Type", "0x1"), ("X-Other", "0x7a69")):
+            options = response(None, status=204)
+            options.headers["Access-Control-Allow-Headers"] = allow
+            replies = [response(data) for data in api_payloads(runtime)]
+            replies += [options, response({"jsonrpc": "2.0", "id": 1, "result": chain})]
+            with patch.object(agent.urllib.request.OpenerDirector, "open", side_effect=replies), self.assertRaises(agent.Rejected):
+                agent.verify_api(ORIGIN, runtime)
+
+    def test_api_health_or_summary_must_match_real_chain_snapshot(self):
+        runtime = live_runtime()
+        for index in (0, 1):
+            for key, value in (("chainId", 31337), ("deploymentId", "other"), ("dataKind", "synthetic"),
+                               ("sync", {"status": "lagging"}), ("asOfBlockHash", "0x" + "1" * 64),
+                               ("snapshotRevision", "other")):
+                replies = api_payloads(runtime)
+                replies[index]["context"][key] = value
+                with self.subTest(endpoint=index, key=key), patch.object(
+                        agent.urllib.request.OpenerDirector, "open", side_effect=[response(data) for data in replies]), \
+                        self.assertRaises(agent.Rejected):
+                    agent.verify_api(ORIGIN, runtime)
+            for cors in (None, "*", ORIGIN + ".invalid", "duplicate"):
+                replies = [response(data) for data in api_payloads(runtime)]
+                if cors == "duplicate":
+                    replies[index].headers["Access-Control-Allow-Origin"] = ORIGIN
+                else:
+                    replies[index] = response(api_payloads(runtime)[index], cors)
+                with self.subTest(cors=cors), patch.object(agent.urllib.request.OpenerDirector, "open", side_effect=replies), \
+                        self.assertRaises(agent.Rejected):
+                    agent.verify_api(ORIGIN, runtime)
+        for key, value in (("status", "degraded"), ("database", "down"), ("indexer", "lagging"),
+                           ("publication", "not_ready"), ("publicationBlock", "18"), ("projectionStatus", "lagging"),
+                           ("projectionLagBlocks", "1"), ("rawDecodeComplete", False)):
+            health, _ = api_payloads(runtime)
+            health["data"][key] = value
+            with self.subTest(key=key), patch.object(agent.urllib.request.OpenerDirector, "open", side_effect=[response(health)]), \
+                    self.assertRaises(agent.Rejected):
+                agent.verify_api(ORIGIN, runtime)
+
+    def test_each_contract_role_is_checked(self):
+        runtime = live_runtime()
+        for key in ("VITE_GOVERNOR_ADDRESS", "VITE_TIMELOCK_ADDRESS", "VITE_TREASURY_ADDRESS",
+                    "VITE_GOV_TOKEN_ADDRESS", "VITE_BUD_TOKEN_ADDRESS"):
+            actual = {**runtime, key: "0x" + "1" * 40}
+            replies = [response(data) for data in api_payloads(actual)]
+            with self.subTest(key=key), patch.object(agent.urllib.request.OpenerDirector, "open", side_effect=replies), \
+                    self.assertRaises(agent.Rejected):
+                agent.verify_api(ORIGIN, runtime)
+
+    def test_live_requires_guarded_build_and_detects_rehashed_runtime_substitution(self):
+        runtime = live_runtime()
+        for marker in (None, b"optional", b"required\n"):
+            data = zip_bytes({"reports/runtime-mode.txt": marker})
+            approval = dict(identity(data), approved_runtime=runtime)
+            with tempfile.TemporaryDirectory() as root:
+                target = Path(root) / "release"
+                if marker != b"required\n":
+                    with self.assertRaises(agent.Rejected):
+                        agent.build_release(io.BytesIO(data), approval, target)
+                    continue
+                agent.build_release(io.BytesIO(data), approval, target)
+                script = (target / "runtime-config.js").read_bytes()
+                self.assertEqual(script, b"globalThis.__DAO_PUBLIC_CONFIG__=Object.freeze(" +
+                                 json.dumps(runtime, separators=(",", ":"), sort_keys=True).encode() + b");\n")
+                self.assertEqual(json.loads((target / "release.json").read_bytes()),
+                                 dict(identity(data), mode="live", schema=1,
+                                      runtime_digest="sha256:" + hashlib.sha256(script).hexdigest()))
+                manifest = agent.verify_release(target, approval)
+                (target / "runtime-config.js").write_bytes(agent.RUNTIME)
+                manifest["hashes"]["runtime-config.js"] = hashlib.sha256(agent.RUNTIME).hexdigest()
+                (target / ".release.json").write_bytes(agent.json_bytes(manifest))
+                with self.assertRaises(agent.Rejected):
+                    agent.verify_release(target, approval)
+
+
 class ArchiveTests(unittest.TestCase):
     def rejected(self, data, ident=None):
         with tempfile.TemporaryDirectory() as root:
@@ -323,7 +519,7 @@ class PreviewHandler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(b'{"wrong":"release"}')
             return
-        if self.path == "/proposals" or (self.server.missing_fallback and self.path == "/assets/__dao_cd_missing__.js"):
+        if self.path in ("/proposals", "/proposals/123") or (self.server.missing_fallback and self.path == "/assets/__dao_cd_missing__.js"):
             self.path = "/index.html"
         super().do_GET()
 
@@ -467,6 +663,151 @@ class DeploymentTests(unittest.TestCase):
         self.ident = identity(self.data, 2)
         self.config.update(policy(self.root, self.ident))
         self.config["smoke_url"] = "http://127.0.0.1:%d" % self.server.server_port
+
+    def choose_live(self, number, runtime, origin=PREVIEW):
+        self.data = zip_bytes({"reports/runtime-mode.txt": b"required\n",
+                               "frontend/dist/assets/index.js": b"console.log(%d);" % number})
+        self.ident = identity(self.data, number)
+        self.config = dict(policy(self.root, self.ident), runtime_mode="live", approved_runtime=runtime,
+                           smoke_url=self.config["smoke_url"], public_url=origin)
+        self.instance = agent.Agent(self.config)
+
+    def isolated_probes(self):
+        # No fork with the HTTP fixture running. Keep the real local smoke and
+        # direct public probes to that same loopback server, never the Internet.
+        self.guards.enter_context(patch.object(agent, "run_isolated", side_effect=lambda config, operation: operation()))
+        api = self.guards.enter_context(patch.object(agent, "verify_api", return_value={}))
+        smoke = agent.smoke
+        self.public_releases = []
+        self.reject_public = False
+
+        def probe(origin, release, manifest):
+            if origin == self.config["public_url"]:
+                self.assertEqual((self.root / "current").resolve(), release)
+                self.assertTrue((self.root / "transaction.json").exists())
+                self.public_releases.append(manifest["identity"])
+                if self.reject_public:
+                    raise agent.Rejected("Public smoke failed")
+            else:
+                self.assertEqual(origin, self.config["smoke_url"])
+            return smoke(self.config["smoke_url"], release, manifest)
+
+        self.guards.enter_context(patch.object(agent, "smoke", side_effect=probe))
+        return api
+
+    def test_live_activation_requires_exact_backend_depth_on_both_endpoints(self):
+        self.apply()
+        original = self.instance.state()
+        runtime = live_runtime(sepolia=True)
+        self.choose_live(2, runtime)
+        verify = agent.verify_api
+        api = self.isolated_probes()
+        def check(origin, approved):
+            with patch.object(agent.urllib.request.OpenerDirector, "open",
+                              side_effect=[response(data, origin) for data in replies]):
+                return verify(origin, approved)
+
+        api.side_effect = check
+        invalid = [{}] + [{"confirmations": value} for value in (None, 2, True, "1", "3", "02")]
+        for endpoints in ((0,), (1,), (0, 1)):
+            for fields in invalid:
+                replies = api_payloads(runtime)
+                for index in endpoints:
+                    replies[index]["context"]["sync"] = {"status": "synced", **fields}
+                with self.subTest(endpoints=endpoints, fields=fields), self.assertRaisesRegex(
+                        agent.Rejected, "confirmation depth"):
+                    self.apply()
+                self.assertEqual(self.instance.state(), original)
+                self.assertEqual(os.readlink(self.root / "current"), "releases/" + original["current"])
+                self.assertFalse((self.root / "transaction.json").exists())
+                self.assertEqual(self.public_releases, [])
+
+        replies = api_payloads(runtime)
+        self.apply()
+        self.assertEqual(self.public_releases[-1]["approved_runtime"], runtime)
+        self.assertEqual(self.instance.state()["previous"], original["current"])
+
+    def test_live_preflight_blocks_check_and_switch_before_transaction(self):
+        self.apply()
+        original = self.instance.state()
+        self.choose_live(2, live_runtime())
+        api = self.isolated_probes()
+
+        def unavailable(origin, runtime):
+            self.assertEqual(os.readlink(self.root / "current"), "releases/" + original["current"])
+            self.assertFalse((self.root / "transaction.json").exists())
+            raise agent.Rejected("API unavailable")
+
+        api.side_effect = unavailable
+        for check in (True, False):
+            with self.assertRaisesRegex(agent.Rejected, "API unavailable"):
+                self.apply(check=check)
+            self.assertEqual(self.instance.state(), original)
+            self.assertEqual(self.public_releases, [])
+        api.side_effect = None
+        self.apply(check=True)
+        api.assert_called_with(PREVIEW, live_runtime())
+        self.assertEqual(self.instance.state(), original)
+        self.assertEqual(self.public_releases, [])
+        self.apply()
+        self.assertEqual(self.public_releases[-1]["approved_runtime"], live_runtime())
+        self.assertEqual(self.instance.state()["previous"], original["current"])
+        self.config["approved_runtime"] = live_runtime(sepolia=True)
+        self.instance = agent.Agent(self.config)
+        with self.assertRaisesRegex(agent.Rejected, "reused run"):
+            self.apply()
+        self.assertEqual(self.instance.state()["high_water"], 2)
+
+    def test_public_failure_and_live_rollback_recheck_retained_approval(self):
+        api = self.isolated_probes()
+        rehearsal = live_runtime()
+        self.choose_live(1, rehearsal)
+        self.apply()
+        original = self.instance.state()
+        self.choose_live(2, live_runtime(sepolia=True))
+        self.reject_public = True
+        with self.assertRaisesRegex(agent.Rejected, "Public smoke failed"):
+            self.apply()
+        self.assertEqual(self.instance.state(), original)
+        self.assertEqual(os.readlink(self.root / "current"), "releases/" + original["current"])
+        self.reject_public = False
+        self.apply()
+        newest = self.instance.state()
+        api.side_effect = agent.Rejected("API mismatch")
+        with self.assertRaisesRegex(agent.Rejected, "API mismatch"):
+            self.instance.run(rollback=True)
+        api.assert_called_with(PREVIEW, rehearsal)
+        self.assertEqual(self.instance.state(), newest)
+        api.side_effect = None
+        self.reject_public = True
+        with self.assertRaisesRegex(agent.Rejected, "Public smoke failed"):
+            self.instance.run(rollback=True)
+        self.assertEqual(self.instance.state(), newest)
+        self.assertEqual(os.readlink(self.root / "current"), "releases/" + newest["current"])
+        self.assertEqual(os.readlink(self.root / "previous"), "releases/" + original["current"])
+        self.reject_public = False
+        self.instance.run(rollback=True)
+        self.assertEqual(self.public_releases[-1]["approved_runtime"], rehearsal)
+        self.assertEqual(self.instance.state()["high_water"], 2)
+        self.assertIn("already applied", self.instance.run())
+        self.assertEqual(os.readlink(self.root / "current"), "releases/" + original["current"])
+
+    def test_apex_rejects_rehearsal_rollback_and_preview_reenrollment(self):
+        api = self.isolated_probes()
+        self.choose_live(1, live_runtime())
+        self.apply()
+        self.choose_live(2, live_runtime(sepolia=True), ORIGIN)
+        self.apply()
+        api.assert_called_with(ORIGIN, live_runtime(sepolia=True))
+        current = self.instance.state()
+        with self.assertRaisesRegex(agent.Rejected, "Apex requires"):
+            self.instance.run(rollback=True)
+        self.choose_live(3, live_runtime())
+        with self.assertRaisesRegex(agent.Rejected, "Apex enrollment"):
+            self.apply()
+        self.assertEqual(self.instance.state(), current)
+        self.assertEqual(os.readlink(self.root / "current"), "releases/" + current["current"])
+        self.assertFalse((self.root / "transaction.json").exists())
 
     def test_check_does_not_activate_or_persist_approval(self):
         self.apply(check=True)

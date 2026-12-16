@@ -1,48 +1,24 @@
 # Endpoint API cố định: api.dao-budget-simulator.xyz
 
-Mục tiêu: named Cloudflare Tunnel tới `http://127.0.0.1:3000` trên VM.
-Tên miền vẫn đăng ký tại P.A Việt Nam; frontend vẫn chạy trên Netlify.
-Không public Anvil RPC, PostgreSQL hoặc metrics. Quick Tunnel cũ chạy song song
-đến khi endpoint mới đã kiểm tra và Netlify chuyển thành công.
+Trình duyệt ở chế độ live gọi trực tiếp `https://api.dao-budget-simulator.xyz`
+(không thêm `/api` vào `VITE_API_BASE_URL`). Tunnel API dẫn tới
+`http://127.0.0.1:3000` trên **`dao-demo-01`**, không qua Nginx của `dao-demo-fe-01`.
+Không public RPC Anvil, PostgreSQL hoặc metrics. [Cutover frontend](cicd.md)
+không cần thay route backend, nameserver hay credential tunnel.
 
-## 1. Chuẩn bị DNS và tài khoản
+## 1. Đối chiếu route trước khi thao tác
 
-Cần quyền quản trị domain và tài khoản Cloudflare. Với Full DNS setup, thêm
-`dao-budget-simulator.xyz` vào Cloudflare, chọn gói phù hợp và review toàn bộ
-bản ghi trước khi thay nameserver tại nhà đăng ký. Không tự giả định DNS scan
-đã tìm đủ MX/TXT/CAA hoặc bản ghi xác minh dịch vụ.
+Kiểm tra chỉ đọc trong zone `dao-budget-simulator.xyz`: hostname `api`, tunnel,
+connector đang kết nối và đích loopback trên đúng VM. Đối chiếu API loopback
+với public HTTPS theo mục 4. Nếu đã hoạt động thì không cài lại hoặc restart.
+Không tạo connector trùng, không trỏ DNS tới IP lab hay nhập UUID giả. Nếu route
+thiếu hoặc sai, dừng cutover và chuyển cho owner quản lý tunnel.
 
-Giữ nguyên nội dung các bản ghi website đang dùng và đặt **DNS only**:
+Mục 2–3 **chỉ dùng để phục hồi connector diễn tập đã được duyệt** theo
+[Compose Anvil](openstack-anvil-demo.md). Không dùng để chuyển API live sang
+Anvil. Giữ riêng token FE và BE; không đổi DNS apex hoặc `www` trong quy trình này.
 
-| Host | Loại | Giá trị đã quan sát |
-| --- | --- | --- |
-| @ | A | 75.2.60.5 |
-| www | CNAME | dao-budget-simulator.netlify.app |
-
-Xuất/sao lưu toàn bộ DNS từ P.A Việt Nam. Nếu có DNSSEC/DS ở nhà đăng ký, làm
-theo quy trình migration DNSSEC của Cloudflare trước khi đổi NS để tránh SERVFAIL.
-Sau khi bản ghi đã đối chiếu đầy đủ, thay NS tại P.A Việt Nam bằng chính hai NS
-Cloudflare cấp cho zone, không dùng NS mẫu. Chờ zone Active và website vẫn lên
-bình thường. Đây là đổi nơi quản lý DNS, không transfer registrar.
-
-Nếu đang giữ DNS ở P.A Việt Nam và chưa có Cloudflare zone phù hợp, không chỉ
-thêm một CNAME api vào UUID.cfargotunnel.com rồi coi như xong: published tunnel
-phải được gắn domain/zone đúng mô hình Cloudflare hỗ trợ.
-
-## 2. Tạo remotely-managed named tunnel
-
-Trong dashboard Cloudflare, vào khu vực Tunnels/Cloudflare One, tạo tunnel
-Cloudflared tên `dao-demo-api`. Thêm published application route:
-
-- Hostname: `api.dao-budget-simulator.xyz`.
-- Service: HTTP, `127.0.0.1:3000` (connector chạy host network của VM).
-- Không trỏ service tới 8545 hoặc 5432.
-
-Dashboard tạo bản ghi DNS cho tunnel. Không nhập UUID giả hoặc tự đổi apex/www.
-Không bật trang đăng nhập Cloudflare Access cho endpoint này khi frontend public
-chưa có cơ chế xác thực tương ứng. API hiện chỉ hỗ trợ đọc GET/OPTIONS.
-
-## 3. Lưu token trên VM, không đưa vào Git/chát
+## 2. Lưu token trên VM, không đưa vào Git/chát
 
 Token tunnel khác với GitHub PAT. Lấy riêng giá trị token từ bước cài connector
 trong dashboard, không dán toàn bộ lệnh install. Lưu file ngoài repo:
@@ -67,7 +43,7 @@ token không nằm trong command line hay environment của container. Không gh
 file cũ nếu chưa review rotation. `--token-file` yêu cầu cloudflared >=2025.4.0;
 image đã quan sát 2026.11.2 đáp ứng, tiếp tục dùng digest đã ghim.
 
-## 4. Chạy connector mới song song
+## 3. Khởi chạy connector diễn tập khi cần phục hồi
 
 Checkout bản source có profile `named-tunnel`; kiểm tra Git sạch trước khi đổi
 commit. Dùng Compose trong repo, không thay bản `/opt/dao-demo-cd/compose.yml`
@@ -83,33 +59,39 @@ sudo -n docker logs --tail 40 dao-demo-named-tunnel
 Metrics bind loopback 20242 để tránh xung đột connector cũ. Không stop/recreate
 Quick Tunnel, API, indexer, Anvil hay PostgreSQL trong bước này.
 
-## 5. Kiểm tra và chuyển frontend
+## 4. Kiểm tra API, CORS và runtime
+
+Dùng `CHAIN_ID` và `DEPLOYMENT_ID` từ manifest được duyệt; ID là tên đăng ký
+công khai, không phải khóa SQL. Sepolia `11155111` chỉ sau [gate riêng](sepolia-deployment.md);
+`31337` / `dao-demo-anvil` chỉ cho diễn tập. Ví dụ từ máy kiểm thử:
 
 ```bash
-curl --fail-with-body --silent --show-error --include \
-  -H 'Origin: https://dao-budget-simulator.xyz' \
-  'https://api.dao-budget-simulator.xyz/api/health?chainId=31337&deploymentId=dao-demo-anvil'
-curl --fail-with-body --silent --show-error \
-  'https://api.dao-budget-simulator.xyz/api/summary?chainId=31337&deploymentId=dao-demo-anvil'
+(
+: "${CHAIN_ID:?Thiếu chain ID}" "${DEPLOYMENT_ID:?Thiếu deployment ID}"
+origin=https://dao-budget-simulator.xyz
+for endpoint in health summary; do
+  curl --fail-with-body --silent --show-error --include --max-time 15 \
+    -H "Origin: $origin" --get \
+    --data-urlencode "chainId=$CHAIN_ID" --data-urlencode "deploymentId=$DEPLOYMENT_ID" \
+    "https://api.dao-budget-simulator.xyz/api/$endpoint" || exit 1
+done
+)
 ```
 
-Yêu cầu HTTPS hợp lệ, HTTP 200, đúng chain/name/H/hash, số dư và header
-`Access-Control-Allow-Origin` đúng website. So sánh với API loopback và tunnel cũ.
-Không hạ yêu cầu TLS hoặc dùng `curl -k` để vượt lỗi certificate.
-
-Chỉ sau khi đạt, đặt Production Netlify:
-`VITE_API_BASE_URL=https://api.dao-budget-simulator.xyz` (không thêm /api),
-build/deploy lại và kiểm tra browser Network thực sự gọi host mới. Giữ các biến
-chain/deployment hiện có. Đọc dữ liệu đúng, không fallback fixture khi API lỗi.
-
-Kiểm tra restart riêng named connector vẫn giữ hostname và API hoạt động, trong
-khi Quick Tunnel còn dự phòng. Khi đã nghiệm thu, dừng Quick Tunnel cũ:
-`sudo -n docker stop --timeout 30 dao-demo-tunnel`. Chưa xóa container cũ cho
-đến khi hoàn tất rollback window. Nếu chuyển Netlify lỗi, đổi API base về URL
-Quick Tunnel còn chạy và build lại; không đổi database/chain để xử lý lỗi DNS.
-
-Named tunnel giữ hostname qua restart nhưng không thay thế uptime của VM/host
-lab. Hồ sơ này chưa chứng minh domain/zone, named tunnel hay DNS đã được đổi.
+- Yêu cầu TLS hợp lệ, HTTP 200 và JSON đúng scope, không phải trang đăng nhập
+  hoặc HTML lỗi. Đối chiếu chain/name, publication H/hash, dữ liệu và năm địa
+  chỉ GOV, BUD, Governor, Timelock, Treasury với API loopback, manifest và
+  [runtime đã duyệt](../deploy/frontend/README.md). Ghi đúng trạng thái
+  `degraded` nếu có; không suy readiness từ HTTP 200.
+- `API_CORS_ORIGINS` phía API phải giới hạn ở các origin được phép. Header
+  `Access-Control-Allow-Origin` phải đúng origin vừa gửi, không phải `*`.
+  Lặp với `https://fe-preview.dao-budget-simulator.xyz` nếu staging được duyệt
+  gọi live; origin ngoài danh sách như `https://example.invalid` không được
+  cấp quyền đọc. Không thêm origin chỉ để vượt lỗi smoke.
+- Kiểm trong Network của trình duyệt: request tới đúng host, chain và deployment,
+  không fallback fixture khi lỗi. Fixture preview không cần API, không chứng minh
+  CORS. Nếu TLS/CORS/identity sai, dừng promotion; không dùng `curl -k`, proxy,
+  Quick Tunnel hoặc đổi database/chain để vượt kiểm tra.
 
 Nguồn chính thức:
 - https://developers.cloudflare.com/tunnel/get-started/

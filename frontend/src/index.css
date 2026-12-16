@@ -27,6 +27,9 @@
 * { box-sizing: border-box; }
 html { font-family: var(--font-sans); font-size: 16px; font-synthesis: none; background: var(--color-bg); color: var(--color-text); scroll-padding-top: 88px; }
 body { margin: 0; min-width: 320px; font-size: 15px; font-weight: 400; line-height: 1.5; }
+#runtime-error { max-width: 34rem; margin: 12vh auto; padding: 24px; }
+#runtime-error h1 { margin-bottom: 12px; }
+#runtime-error p { margin-bottom: 20px; color: var(--color-text-secondary); }
 button,input,select,textarea { font: inherit; }
 button,summary { cursor: pointer; }
 button:disabled { cursor: not-allowed; color: #475569; background: #f1f5f9; border-color: var(--color-border); }

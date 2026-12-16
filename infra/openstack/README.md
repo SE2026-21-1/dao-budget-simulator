@@ -2,7 +2,11 @@
 
 Cloud được triển khai bằng **Kolla-Ansible**; xem [hồ sơ lớp cloud](../kolla/README.md).
 Module Terraform này khai báo tài nguyên tenant, không triển khai lại OpenStack.
-Runbook ứng dụng: [Netlify + OpenStack + Anvil](../../docs/openstack-anvil-demo.md).
+Phạm vi module là **VM backend demo `dao-demo-01`** dùng để
+[diễn tập Anvil](../../docs/openstack-anvil-demo.md), không quản lý frontend.
+Không tạo thêm VM hoặc import `dao-demo-fe-01` vào state này. Frontend dùng
+[Nginx và tunnel hiện có](../../deploy/frontend/README.md) trên VM riêng;
+[kiến trúc và cutover](../../docs/cicd.md) không cần mở ingress mới.
 
 ## Phạm vi
 
@@ -88,6 +92,6 @@ Không dùng quy trình tạo mới cho VM đã có dữ liệu.
 
 Provider network `public` trong lab là RFC1918. Floating IP `192.168.248.217`
 không phải IP Internet; không trỏ bản ghi A public vào đó. Không quản lý/xóa
-public network, lab Terraform cũ, Signify, Docker volumes Kolla hay DNS Netlify.
+public network, lab Terraform cũ, Signify, Docker volumes Kolla, DNS hay tunnel.
 
 Tham chiếu: https://registry.terraform.io/providers/terraform-provider-openstack/openstack/latest/docs

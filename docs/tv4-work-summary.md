@@ -15,6 +15,17 @@ Tài liệu này giải thích các thay đổi đã thực hiện, giá trị c
 chứng đã kiểm tra. Không dùng tài liệu hoặc CI xanh để thay cho nghiệm thu các
 thành phần chưa được triển khai.
 
+## Quyết định hosting — 16/12/2026
+
+TV4 chọn một đường phát hành: GitHub Actions → artifact đã kiểm → VM OpenStack
+`dao-demo-fe-01` → Nginx → Cloudflare Tunnel. [ADR và hướng dẫn](cicd.md)
+thay gate hosting cũ (**SUPERSEDED**), không thay các review hoặc kết quả QA
+theo SHA. API trên `dao-demo-01` có tunnel riêng; frontend không proxy API.
+[Bằng chứng ngày 09/12](evidence/frontend-openstack-20261209/README.md) chỉ
+nghiệm thu fixture preview. [Checklist mới](tv4-checklist.md) tách xác minh
+apex, rollback và việc owner gỡ tích hợp cũ khỏi nghiệm thu Sepolia và #44.
+Chưa suy ra cutover, decommission hoặc live acceptance từ tài liệu này.
+
 ## Bàn giao hiện hành — Dev970ef sau PR78
 
 ### Đóng góp kỹ thuật QA01–QA10

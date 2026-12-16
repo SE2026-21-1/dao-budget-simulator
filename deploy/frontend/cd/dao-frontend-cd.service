@@ -1,5 +1,5 @@
 [Unit]
-Description=Pull one approved DAO frontend preview artifact
+Description=Pull one approved DAO frontend artifact
 Wants=network-online.target
 After=network-online.target nginx.service
 ConditionPathExists=/etc/dao-frontend-cd/policy.json

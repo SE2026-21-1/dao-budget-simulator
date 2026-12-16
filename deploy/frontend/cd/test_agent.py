@@ -90,7 +90,7 @@ def live_runtime(sepolia=False, wallet=False):
 
 def api_payloads(runtime):
     context = {"chainId": runtime["VITE_CHAIN_ID"], "deploymentId": runtime["VITE_DEPLOYMENT_ID"],
-               "dataKind": "chain", "sync": {"status": "synced"}, "asOfBlock": "19",
+               "dataKind": "chain", "sync": {"status": "synced", "confirmations": "2"}, "asOfBlock": "19",
                "asOfBlockHash": "0x" + "f" * 64, "asOfTimestamp": "1792300000",
                "snapshotRevision": "a530b6f7-ce29-49db-a212-8dbb472dd747"}
     health = {"status": "ok", "database": "up", "indexer": "synced", "publication": "ready",
@@ -694,6 +694,38 @@ class DeploymentTests(unittest.TestCase):
 
         self.guards.enter_context(patch.object(agent, "smoke", side_effect=probe))
         return api
+
+    def test_live_activation_requires_exact_backend_depth_on_both_endpoints(self):
+        self.apply()
+        original = self.instance.state()
+        runtime = live_runtime(sepolia=True)
+        self.choose_live(2, runtime)
+        verify = agent.verify_api
+        api = self.isolated_probes()
+        def check(origin, approved):
+            with patch.object(agent.urllib.request.OpenerDirector, "open",
+                              side_effect=[response(data, origin) for data in replies]):
+                return verify(origin, approved)
+
+        api.side_effect = check
+        invalid = [{}] + [{"confirmations": value} for value in (None, 2, True, "1", "3", "02")]
+        for endpoints in ((0,), (1,), (0, 1)):
+            for fields in invalid:
+                replies = api_payloads(runtime)
+                for index in endpoints:
+                    replies[index]["context"]["sync"] = {"status": "synced", **fields}
+                with self.subTest(endpoints=endpoints, fields=fields), self.assertRaisesRegex(
+                        agent.Rejected, "confirmation depth"):
+                    self.apply()
+                self.assertEqual(self.instance.state(), original)
+                self.assertEqual(os.readlink(self.root / "current"), "releases/" + original["current"])
+                self.assertFalse((self.root / "transaction.json").exists())
+                self.assertEqual(self.public_releases, [])
+
+        replies = api_payloads(runtime)
+        self.apply()
+        self.assertEqual(self.public_releases[-1]["approved_runtime"], runtime)
+        self.assertEqual(self.instance.state()["previous"], original["current"])
 
     def test_live_preflight_blocks_check_and_switch_before_transaction(self):
         self.apply()

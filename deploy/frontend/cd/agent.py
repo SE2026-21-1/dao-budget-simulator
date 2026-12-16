@@ -462,6 +462,8 @@ def verify_api(origin, runtime):
         require(all(context.get(key) == value for key, value in scope.items()) and
                 context.get("dataKind") == "chain" and type(context.get("sync")) is dict and
                 context["sync"].get("status") == "synced", "API deployment or sync mismatch")
+        # Backend K=2 is serialized as a decimal string on both endpoints.
+        require(context["sync"].get("confirmations") == "2", "API confirmation depth mismatch")
         return context, body["data"]
 
     context, health = get("health")

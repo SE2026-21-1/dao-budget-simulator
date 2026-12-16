@@ -28,4 +28,6 @@ EXPOSE 3000
 CMD ["node", "dist/indexer/api/main.js"]
 
 FROM runtime AS indexer
+# BE06 resolves the canonical ABI files relative to dist/indexer/be06.
+COPY shared/abi ./dist/shared/abi
 CMD ["node", "dist/indexer/cli.js", "--config", "/run/dao/indexer.json", "--worker"]

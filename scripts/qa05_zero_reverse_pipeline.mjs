@@ -1,4 +1,4 @@
-// Separate PG16.15 API/UI channel for the existing single zero-request/P2-first case.
+// Separate PG16.15 API/UI channel for a single TC10 payment order.
 // Does not invoke or weaken the PG18.4 QA07 campaign wrapper.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -10,15 +10,18 @@ import { createServer as reserveServer } from 'node:net';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import pg from 'pg';
-import { ZeroHash } from 'ethers';
 import { assertRenderedSnapshot, readReconciledSnapshot } from './qa07_snapshot.mjs';
 import { installProviderObserver } from './qa07_provider_observer.mjs';
 
 export async function reconcileZeroReversePipeline({ root, output, pgBin, lifecycle, report, rpc, rpcUrl, accounts, abi, address, one, winner, loser }) {
   assert.equal(process.getuid() === 0, false, 'Use an unprivileged user');
   const directory = dirname(output);
+  const { requestId, firstProposal } = report;
+  const { payment, payee } = report.final;
+  const winnerAmount = firstProposal === 1 ? '1.000 BUD' : '2.000 BUD';
+  const loserAmount = firstProposal === 1 ? '2.000 BUD' : '1.000 BUD';
   const run = report.pipeline = { status: 'RUNNING', startedAt: new Date().toISOString(),
-    scope: 'One QA05 zero-request/P2-first case; R receipts/state, A actual CLI worker/SQL/API, U actual Chrome rendering and local adapter preflight. PG16.15 bounded compatibility proof, NOT PG18.4 QA07, historical campaign, MetaMask or receiver acceptance.',
+    scope: `QA05 ${report.scenario}: R receipts/state, A CLI worker/SQL/API, U Chrome rendering and local adapter preflight. PostgreSQL16.15; NOT MetaMask or receiver acceptance.`,
     confirmations: 2, commands: [], processes: [], sourceHashes: {}, toolingHashes: {}, screenshots: [], browserErrors: [], providerEntries: [], publicRpc: [], browserTransactions: [], apiReads: [],
     limits: ['sync health may be unknown; rawDecodeComplete=false is not complete ABI/topic coverage', 'U covers rendered payment/snapshot/preflight, NOT responsive-layout acceptance; fallback-ID title overflow is measured separately', 'No personal campaign, external wallet/signature, testnet, receiver or main promotion', 'No new browser transaction intended; browser caller is an owned unlocked Anvil adapter, NOT MetaMask'] };
   const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -101,7 +104,7 @@ export async function reconcileZeroReversePipeline({ root, output, pgBin, lifecy
     }
     const roleNames = { budget_token: 'BUD', treasury: 'Treasury', timelock: 'Timelock', governor: 'Governor' };
     const startBlock = Object.values(roleNames).map(name => BigInt(report.manifest.contracts[name].deploymentBlock)).reduce((a, b) => a < b ? a : b);
-    const deploymentName = 'qa05-zero-reverse';
+    const deploymentName = `qa05-${report.scenario}`;
     const deploymentId = (await pool.query(`INSERT INTO deployments(chain_id,deployment_name,deployment_block,abi_version,governance_config)
       VALUES(31337,$1,$2,'qa05-zero-reverse',$3::jsonb) RETURNING deployment_id::text`, [deploymentName, String(startBlock), JSON.stringify(report.manifest.config)])).rows[0].deployment_id;
     run.deployment = { name: deploymentName, id: deploymentId, chainId: '31337', fromBlock: String(startBlock) };
@@ -137,7 +140,7 @@ export async function reconcileZeroReversePipeline({ root, output, pgBin, lifecy
     assert.equal(context.dataKind, 'chain');
     assert.equal(summary.body.data.treasury.balance, report.final.balances.Treasury);
     assert.equal(summary.body.data.treasury.totalIn, '10000000000000000000000');
-    assert.equal(summary.body.data.treasury.totalOut, '2000000000000000000000');
+    assert.equal(summary.body.data.treasury.totalOut, payment);
     run.sqlCheckpoint = (await pool.query('SELECT block_number::text AS h,block_hash AS hash FROM projection_checkpoints WHERE deployment_id=$1', [deploymentId])).rows[0];
     assert.deepEqual(run.sqlCheckpoint, { h: context.asOfBlock, hash: context.asOfBlockHash });
     run.sqlDeployment = (await pool.query('SELECT snapshot_revision::text,confirmation_depth,indexer_state FROM deployments WHERE deployment_id=$1', [deploymentId])).rows[0];
@@ -146,24 +149,24 @@ export async function reconcileZeroReversePipeline({ root, output, pgBin, lifecy
     for (const [label, proposalId, state, operation] of [['winner', report.final.winner, 'Executed', 'Done'], ['loser', report.final.loser, 'Queued', 'Ready']]) {
       const result = await readReconciledSnapshot(get, context, proposalId); run.reconciliation[label] = result;
       const detail = result.detail.body.data;
-      assert.equal(detail.requestId, ZeroHash); assert.equal(detail.state, state); assert.equal(detail.operation.status, operation);
+      assert.equal(detail.requestId, requestId); assert.equal(detail.state, state); assert.equal(detail.operation.status, operation);
       assert.equal(detail.operation.operationId, label === 'winner' ? report.final.winnerOperation : report.final.loserOperation);
-      assert.equal(detail.transactions.created, report.receipts[label === 'winner' ? 1 : 0].transactionHash);
+      assert.equal(detail.transactions.created, report.receipts[label === 'winner' ? firstProposal - 1 : 2 - firstProposal].transactionHash);
       if (label === 'winner') {
         assert.equal(detail.transactions.executed, winner.transactionHash);
         assert.equal(result.transfers.body.data.length, 1);
         const transfer = result.transfers.body.data[0];
-        assert.equal(transfer.transactionHash, winner.transactionHash); assert.equal(transfer.requestId, ZeroHash);
-        assert.equal(transfer.proposalId, proposalId); assert.equal(transfer.amount, '2000000000000000000000');
-        assert.equal(transfer.to.toLowerCase(), report.recipient2.toLowerCase());
+        assert.equal(transfer.transactionHash, winner.transactionHash); assert.equal(transfer.requestId, requestId);
+        assert.equal(transfer.proposalId, proposalId); assert.equal(transfer.amount, payment);
+        assert.equal(transfer.to.toLowerCase(), payee.toLowerCase());
       } else { assert.ok(!detail.transactions.executed); assert.equal(result.transfers.body.data.length, 0); }
     }
     run.treasuryTransfers = await get('/treasury/transfers', run.reconciliation.winner.pin);
     assert.equal(run.treasuryTransfers.status, 200); assert.equal(run.treasuryTransfers.body.data.length, 2);
     run.sqlDisbursements = (await pool.query(`SELECT d.request_id,d.proposal_id::text,d.operation_id,d.recipient,d.amount::text,r.transaction_hash,r.block_hash
       FROM disbursements d JOIN raw_events r ON r.deployment_id=d.deployment_id AND r.raw_event_id=d.source_event_id WHERE d.deployment_id=$1`, [deploymentId])).rows;
-    assert.deepEqual(run.sqlDisbursements, [{ request_id: ZeroHash, proposal_id: report.final.winner, operation_id: report.final.winnerOperation,
-      recipient: report.recipient2.toLowerCase(), amount: '2000000000000000000000', transaction_hash: winner.transactionHash, block_hash: winner.blockHash }]);
+    assert.deepEqual(run.sqlDisbursements, [{ request_id: requestId, proposal_id: report.final.winner, operation_id: report.final.winnerOperation,
+      recipient: payee.toLowerCase(), amount: payment, transaction_hash: winner.transactionHash, block_hash: winner.blockHash }]);
     run.sqlOperations = (await pool.query('SELECT proposal_id::text,operation_id,executed_event_id::text,canceled_event_id::text FROM operations WHERE deployment_id=$1 ORDER BY proposal_id', [deploymentId])).rows;
     assert.equal(run.sqlOperations.length, 2);
     for (const row of run.sqlOperations) { assert.equal(Boolean(row.executed_event_id), row.proposal_id === report.final.winner); assert.equal(row.canceled_event_id, null); }
@@ -178,7 +181,7 @@ export async function reconcileZeroReversePipeline({ root, output, pgBin, lifecy
       assert.deepEqual(stored.topics, log.topics);
     }
     const atHash = { blockHash: context.asOfBlockHash, requireCanonical: true };
-    run.pinnedState = { paid: await one('Treasury', 'paidRequests', [ZeroHash], atHash),
+    run.pinnedState = { paid: await one('Treasury', 'paidRequests', [requestId], atHash),
       winnerState: String(await one('Governor', 'state', [report.final.winner], atHash)), loserState: String(await one('Governor', 'state', [report.final.loser], atHash)),
       winnerDone: await one('Timelock', 'isOperationDone', [report.final.winnerOperation], atHash), loserReady: await one('Timelock', 'isOperationReady', [report.final.loserOperation], atHash), loserDone: await one('Timelock', 'isOperationDone', [report.final.loserOperation], atHash), balances: {} };
     assert.equal(run.pinnedState.paid, true); assert.equal(run.pinnedState.winnerState, '7'); assert.equal(run.pinnedState.loserState, '5');
@@ -251,20 +254,20 @@ export async function reconcileZeroReversePipeline({ root, output, pgBin, lifecy
       window.addEventListener('eip6963:requestProvider', announce);
       // Observer and adapter are installed together so ordering cannot miss the provider.
       (0, eval)(`(${observer})`)(settings);
-    }, { account: accounts.A, observer: installProviderObserver.toString(), settings: { runId: 'qa05-zero-reverse', sourceCommit: report.sourceCommit, origin: uiBase } });
+    }, { account: accounts.A, observer: installProviderObserver.toString(), settings: { runId: deploymentName, sourceCommit: report.sourceCommit, origin: uiBase } });
     run.rendered = {};
     await page.goto(`${uiBase}/proposals/${report.final.winner}`);
     await page.locator('.status-pill--executed').waitFor();
-    assert.equal(await page.locator('.detail-amount').innerText(), '2.000 BUD');
-    assert.ok((await page.locator('body').innerText()).includes(report.recipient2.toLowerCase()));
+    assert.equal(await page.locator('.proposal-amount .token-amount').innerText(), winnerAmount);
+    assert.equal(await page.locator(`.proposal-overview [title="${payee}" i]`).count(), 1);
     run.rendered.winner = await capture(page, '01-winner-executed', context);
     await page.getByRole('link', { name: '← Danh sách đề xuất', exact: true }).click();
     await page.locator(`a[href="/proposals/${report.final.loser}"]`).click();
     await page.locator('.status-pill--queued').waitFor();
-    assert.equal(await page.locator('.detail-amount').innerText(), '1.000 BUD');
+    assert.equal(await page.locator('.proposal-amount .token-amount').innerText(), loserAmount);
     await page.getByRole('button', { name: 'Kết nối ví', exact: true }).first().click();
     await page.getByText('Đã kết nối', { exact: true }).waitFor();
-    const execute = page.getByRole('button', { name: 'Execute', exact: true });
+    const execute = page.getByRole('button', { name: 'Thực thi', exact: true });
     assert.equal(await execute.isEnabled(), true, 'Queued/Ready loser permits actual preflight');
     const interval = run.noSendInterval = { startedAt: new Date().toISOString(), providerStart: run.providerEntries.length, publicRpcStart: run.publicRpc.length,
       nonceBefore: await rpc('eth_getTransactionCount', [accounts.A, 'latest']), blockBefore: await rpc('eth_blockNumber'), buttonBefore: 'Execute enabled: Queued/Ready; paid check occurs in preflight' };
@@ -287,20 +290,21 @@ export async function reconcileZeroReversePipeline({ root, output, pgBin, lifecy
       return requests.map(request => ({ request, response: responses.find(response => response.id === request.id) }));
     });
     assert.equal(publicRequests.filter(({ request }) => prohibited.test(request.method)).length, 0);
-    const paidData = abi.Treasury.encodeFunctionData('paidRequests', [ZeroHash]);
+    const paidData = abi.Treasury.encodeFunctionData('paidRequests', [requestId]);
     interval.actualPaidReads = publicRequests.filter(({ request }) => request.method === 'eth_call'
       && request.params[0].to.toLowerCase() === address.Treasury.toLowerCase()
       && request.params[0].data.toLowerCase() === paidData.toLowerCase());
-    assert.ok(interval.actualPaidReads.length > 0, 'Actual browser preflight must read paidRequests(ZeroHash)');
+    assert.ok(interval.actualPaidReads.length > 0, 'Actual browser preflight must read paidRequests(requestId)');
     for (const { response } of interval.actualPaidReads) assert.equal(abi.Treasury.decodeFunctionResult('paidRequests', response.result)[0], true);
     run.rendered.loser = await capture(page, '02-loser-paid-preflight-no-send', context);
     await page.locator('a[href="/treasury"]').first().click();
     await page.locator('.treasury-stats').waitFor();
     run.rendered.treasuryStats = await page.locator('.treasury-stats').innerText();
-    const titles = await page.locator('.treasury-stats strong').evaluateAll(elements => elements.map(element => element.title));
-    assert.deepEqual(titles, ['8.000 BUD', '10.000 BUD', '2.000 BUD']);
-    assert.equal(await page.locator('.treasury-history__list > div').count(), 2);
-    run.rendered.treasury = await capture(page, '03-treasury-8000-2000', context);
+    assert.deepEqual(await page.locator('.treasury-stats .token-amount').allInnerTexts(),
+      [firstProposal === 1 ? '9.000 BUD' : '8.000 BUD', '10.000 BUD', winnerAmount]);
+    assert.equal(await page.locator('.treasury-history__list tbody tr').count(), 2);
+    assert.equal(await page.locator(`.treasury-proposal-link[href="/proposals/${report.final.winner}"]`).count(), 1);
+    run.rendered.treasury = await capture(page, '03-treasury', context);
     assert.deepEqual(run.browserErrors, []);
     assert.equal((await rpc('eth_getBlockByNumber', [`0x${BigInt(context.asOfBlock).toString(16)}`, false])).hash, context.asOfBlockHash);
     run.status = 'PASS'; report.status = 'PASS'; report.channels = { R: 'PASS', A: 'PASS', U: 'PASS', fullQaAcceptance: 'NOT_CLAIMED' };

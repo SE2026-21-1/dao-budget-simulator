@@ -8,18 +8,18 @@ TV4 đã chạy [browser governance cùng proposal bằng adapter Anvil](docs/qa
 không phải MetaMask Extension. [Nghiệm thu theo SHA và giới hạn](docs/evidence/tv4-20261123-acceptance.md)
 tách backend, evidence máy nhận lịch sử, E2E adapter, testnet và release.
 [Sepolia preparation](docs/sepolia-deployment.md) không cấp quyền ví/ký/gửi.
-[SC10 architecture / proposal r2](docs/sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2) tách Contract
+[SC10 architecture / yêu cầu R2](docs/sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2) tách Contract
 Release Readiness (A), actual Sepolia Verification (B), End-to-End Acceptance (C)
 và QA08. Read-only plan/coordinator và exporter/BE06 không là executor mới:
-transaction-scoped policy của PR100 **PROPOSED / NOT_EXECUTABLE**, chưa có
-authorized exact-revision disposition riêng cho delta này.
+[nhóm đã chốt yêu cầu R2](https://github.com/SE2026-21-1/dao-budget-simulator/pull/100#issuecomment-7774090517),
+trong đó transaction-scoped policy vẫn **PROPOSED / NOT_EXECUTABLE**.
 [Canonical governance record](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7649222885)
 đã ghi nhận TV4 D3/D4 decision authority, ACCEPT Decision-v1 exact
 `2071073d677f06711879ce3ed28a5f7ec4c1d37f` và đủ individual dispositions.
 Current nine-wallet management, own-generated-evidence duty và project residual-risk
 decision authority của TV4 đã ACK; không hỏi lại. Historical-record custody/coverage
 vẫn UNKNOWN; risk authority không là ACCEPT từng exposure, và Decision-v1 không
-tự adopt PR100. Xem [PR100-R2-20261214 decision proposal](docs/sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2)
+tự adopt PR100. Xem [quyết định PR100-R2-20261214](docs/sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2)
 và governing/assurance registry §6/§10; yêu cầu bổ sung PR100 vẫn
 FEASIBILITY_NOT_DEMONSTRATED, không là kết luận
 DAO/Sepolia bất khả thi.

@@ -1,7 +1,7 @@
 # SC10 deployment architecture — ADR / revisions r1–r2
 
 **Revision r2 —14/12/2026: documentation/governance corrections; PR100 requirements
-proposal prepared / separate disposition pending / IMPLEMENTATION_PARTIAL.**
+ACCEPTED 16/12/2026 (§11) / IMPLEMENTATION_PARTIAL.**
 The accepted D3/D4 Decision-v1 and acknowledged duties in §6 are not pending again.
 The separate PR100 delta is recorded in §11; its proposal is not inherited adoption.
 This is the canonical implementation-oriented architecture proposal, not another D4
@@ -120,8 +120,8 @@ Its TV1/TV2 acceptance is requirements/attribution only, not group policy approv
 
 ## 4. SC10-A/B/C — draft revision r1
 
-These work packages reorganize existing obligations; the separate r2 adoption
-proposal is in §11, not an execution authority or a claim that SC10 is complete.
+These work packages reorganize existing obligations; the r2 requirements decision
+in §11 is not execution authority or a claim that SC10 is complete.
 Actual Sepolia remains unmet. r1 at `6c80bbcd` and its evidence are retained as the
 reviewed implementation baseline; r2 changes documentation/governance only.
 
@@ -519,9 +519,13 @@ introduced by this registry.
 
 ## 11. PR100 requirements decision — revision r2
 
-**Record ID: PR100-R2-20261214. Status: TV4_PROPOSAL_PREPARED /
-SEPARATE_AUTHORIZED_DISPOSITION_PENDING.** This is the concrete PR100 decision
-proposal, not another Decision-v1/PR98/PR99 or Limited Option C adoption request.
+**PR100-R2-20261214 — REQUIREMENTS ACCEPTED, 16 December 2026.**
+[TV4 dung0611 records the group's decision](https://github.com/SE2026-21-1/dao-budget-simulator/pull/100#issuecomment-7774090517)
+on [78f93b4ba7e68d3bba515f5fb9f81e29f67b26f9, §§10–11 and linked matrix](https://github.com/SE2026-21-1/dao-budget-simulator/tree/78f93b4ba7e68d3bba515f5fb9f81e29f67b26f9/docs).
+The group confirmation reported by dung0611, not D1, ATT21/22 or an inferred
+review vote, adopts R2-01 through R2-09 with every boundary below. R2-07 retains
+a proposal only. No implementation, operational or release acceptance follows.
+The original proposal below is historical; its pending disposition is superseded.
 
 **Revision binding:** assessed implementation baseline and reviewer comments are
 at `6c80bbcd88918ff0e364a2f9fb065e039e130d48`, base Dev

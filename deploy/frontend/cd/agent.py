@@ -30,7 +30,8 @@ RUNTIME = b'globalThis.__DAO_PUBLIC_CONFIG__=Object.freeze({"VITE_DATA_SOURCE":"
 API_ORIGIN = "https://api.dao-budget-simulator.xyz"
 RPC_ORIGINS = {"31337": "https://rpc.dao-budget-simulator.xyz",
                "11155111": "https://ethereum-sepolia-rpc.publicnode.com"}
-PUBLIC_ORIGINS = ("https://fe-preview.dao-budget-simulator.xyz", "https://dao-budget-simulator.xyz")
+APEX = "https://dao-budget-simulator.xyz"
+PUBLIC_ORIGINS = ("https://fe-preview.dao-budget-simulator.xyz", APEX)
 ADDRESS_PATHS = {
     "VITE_GOVERNOR_ADDRESS": ("governance", "governor"),
     "VITE_TIMELOCK_ADDRESS": ("governance", "timelock"),
@@ -149,6 +150,11 @@ def public_release(identity, runtime):
     return public
 
 
+def require_apex_runtime(identity):
+    runtime = identity.get("approved_runtime")
+    require(runtime and runtime["VITE_CHAIN_ID"] == "11155111", "Apex requires a live Sepolia release")
+
+
 def validate_policy(value):
     require(type(value) is dict and value.get("runtime_mode") in ("fixture-preview", "live"), "Invalid runtime mode")
     fields = POLICY_FIELDS
@@ -159,6 +165,8 @@ def validate_policy(value):
         fields = fields | {"public_url"}
         require(value["public_url"] in PUBLIC_ORIGINS, "Invalid public frontend origin")
     require(set(value) == fields, "Unexpected policy fields")
+    if value.get("public_url") == APEX:
+        require_apex_runtime(value)
     require(value["repository"] == REPOSITORY and value["workflow_path"] == WORKFLOW, "Untrusted repository or workflow")
     for key in ("workflow_id", "approved_run_id", "approved_artifact_id", "approved_run_number", "approved_size", "download_uid"):
         require(positive(value[key]), "Invalid numeric policy identity")
@@ -763,6 +771,8 @@ class Agent:
             verify_release(self.releases / state["current"], state["identities"][state["current"]])
 
     def preflight(self, identity):
+        if self.policy.get("public_url") == APEX:
+            require_apex_runtime(identity)
         if "approved_runtime" in identity:
             require("public_url" in self.policy, "Live release requires an approved public frontend origin")
             origin = self.policy["public_url"]
@@ -806,6 +816,10 @@ class Agent:
         with self.locked():
             state = self.state()
             self.consistent(state)
+            # Both hosts serve the same symlink. Once enrolled, a preview pin
+            # cannot silently bypass the apex probe or publish rehearsal data.
+            if state["last_pin"] and state["last_pin"].get("public_url") == APEX:
+                require(self.policy.get("public_url") == APEX, "Apex enrollment cannot revert to preview")
             if rollback:
                 require(not check and state["previous"], "No approved previous release")
                 verify_release(self.releases / state["previous"], state["identities"][state["previous"]])

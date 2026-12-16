@@ -68,6 +68,7 @@ def policy(root="/opt/dao-frontend", ident=None):
 
 
 ORIGIN = "https://dao-budget-simulator.xyz"
+PREVIEW = "https://fe-preview.dao-budget-simulator.xyz"
 
 
 def live_runtime(sepolia=False, wallet=False):
@@ -290,16 +291,17 @@ class PolicyAndTrustTests(unittest.TestCase):
 
 class LiveRuntimeTests(unittest.TestCase):
     def test_explicit_policy_and_public_url(self):
-        live = dict(policy(), runtime_mode="live", approved_runtime=live_runtime(), public_url=ORIGIN)
+        live = dict(policy(), runtime_mode="live", approved_runtime=live_runtime(sepolia=True), public_url=ORIGIN)
         agent.validate_policy(live)
-        preview = "https://fe-preview.dao-budget-simulator.xyz"
-        agent.validate_policy(dict(policy(), public_url=preview))
-        for bad in (dict(live, runtime_mode="fixture-preview"),
+        agent.validate_policy(dict(policy(), public_url=PREVIEW))
+        agent.validate_policy(dict(live, public_url=PREVIEW, approved_runtime=live_runtime()))
+        for bad in (dict(policy(), public_url=ORIGIN), dict(live, approved_runtime=live_runtime()),
+                    dict(live, runtime_mode="fixture-preview"),
                     {key: item for key, item in live.items() if key != "public_url"},
                     {key: item for key, item in live.items() if key != "approved_runtime"},
                     dict(live, approved_runtime=None), dict(live, public_url=ORIGIN + "/"),
                     dict(live, public_url=ORIGIN + ".invalid"), dict(live, public_url="http://dao-budget-simulator.xyz"),
-                    dict(policy(), public_url=preview + "?key=secret")):
+                    dict(policy(), public_url=PREVIEW + "?key=secret")):
             with self.assertRaises(agent.Rejected):
                 agent.validate_policy(bad)
 
@@ -662,12 +664,12 @@ class DeploymentTests(unittest.TestCase):
         self.config.update(policy(self.root, self.ident))
         self.config["smoke_url"] = "http://127.0.0.1:%d" % self.server.server_port
 
-    def choose_live(self, number, runtime):
+    def choose_live(self, number, runtime, origin=PREVIEW):
         self.data = zip_bytes({"reports/runtime-mode.txt": b"required\n",
                                "frontend/dist/assets/index.js": b"console.log(%d);" % number})
         self.ident = identity(self.data, number)
         self.config = dict(policy(self.root, self.ident), runtime_mode="live", approved_runtime=runtime,
-                           smoke_url=self.config["smoke_url"], public_url=ORIGIN)
+                           smoke_url=self.config["smoke_url"], public_url=origin)
         self.instance = agent.Agent(self.config)
 
     def isolated_probes(self):
@@ -680,7 +682,7 @@ class DeploymentTests(unittest.TestCase):
         self.reject_public = False
 
         def probe(origin, release, manifest):
-            if origin == ORIGIN:
+            if origin == self.config["public_url"]:
                 self.assertEqual((self.root / "current").resolve(), release)
                 self.assertTrue((self.root / "transaction.json").exists())
                 self.public_releases.append(manifest["identity"])
@@ -712,7 +714,7 @@ class DeploymentTests(unittest.TestCase):
             self.assertEqual(self.public_releases, [])
         api.side_effect = None
         self.apply(check=True)
-        api.assert_called_with(ORIGIN, live_runtime())
+        api.assert_called_with(PREVIEW, live_runtime())
         self.assertEqual(self.instance.state(), original)
         self.assertEqual(self.public_releases, [])
         self.apply()
@@ -742,7 +744,7 @@ class DeploymentTests(unittest.TestCase):
         api.side_effect = agent.Rejected("API mismatch")
         with self.assertRaisesRegex(agent.Rejected, "API mismatch"):
             self.instance.run(rollback=True)
-        api.assert_called_with(ORIGIN, rehearsal)
+        api.assert_called_with(PREVIEW, rehearsal)
         self.assertEqual(self.instance.state(), newest)
         api.side_effect = None
         self.reject_public = True
@@ -757,6 +759,23 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual(self.instance.state()["high_water"], 2)
         self.assertIn("already applied", self.instance.run())
         self.assertEqual(os.readlink(self.root / "current"), "releases/" + original["current"])
+
+    def test_apex_rejects_rehearsal_rollback_and_preview_reenrollment(self):
+        api = self.isolated_probes()
+        self.choose_live(1, live_runtime())
+        self.apply()
+        self.choose_live(2, live_runtime(sepolia=True), ORIGIN)
+        self.apply()
+        api.assert_called_with(ORIGIN, live_runtime(sepolia=True))
+        current = self.instance.state()
+        with self.assertRaisesRegex(agent.Rejected, "Apex requires"):
+            self.instance.run(rollback=True)
+        self.choose_live(3, live_runtime())
+        with self.assertRaisesRegex(agent.Rejected, "Apex enrollment"):
+            self.apply()
+        self.assertEqual(self.instance.state(), current)
+        self.assertEqual(os.readlink(self.root / "current"), "releases/" + current["current"])
+        self.assertFalse((self.root / "transaction.json").exists())
 
     def test_check_does_not_activate_or_persist_approval(self):
         self.apply(check=True)

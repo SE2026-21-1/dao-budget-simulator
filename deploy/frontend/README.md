@@ -166,8 +166,12 @@ exact API origin temporarily if needed). Preserve a working previous live
 release and DNS rollback until apex checks pass. Point the existing tunnel at
 loopback with unchanged Host for apex and `www`; compare apex `/release.json`,
 runtime, nested route, JS/CSS and API to the origin before retiring old routing.
-For subsequent deployments set `public_url` to the apex. Treat runtime or origin
-changes as a fresh pin, not an edit to `current`. Public smoke follows local
+For subsequent deployments set `public_url` to the apex. Apex policies require
+live Sepolia, including manual rollback targets. Once an apex pin succeeds a
+preview or legacy pin cannot take over the shared symlink. A staging hostname
+does not isolate releases: freeze staging automation before the DNS switch.
+Keep a verified Sepolia rollback target, not Anvil or a fixture, before cutover.
+Treat runtime or origin changes as a fresh pin, not an edit to `current`. Public smoke follows local
 smoke inside the activation transaction. Disable edge HTML/script transforms
 and caching of HTML, runtime and release metadata; stale bytes must fail smoke.
 The agent compares raw resources (`Accept: */*`) byte-for-byte. Also check a

@@ -1,19 +1,85 @@
-# TV4 — CI, GHCR và xác minh release
+# TV4 — CI/CD OpenStack, GHCR và xác minh release
 
-## Phạm vi hiện hành
+## ADR — Một đường triển khai frontend trên OpenStack (16/12/2026)
 
-Hạ tầng staging cũ đã được rút khỏi phạm vi theo [issue #56](https://github.com/SE2026-21-1/dao-budget-simulator/issues/56),
-đóng ngày 23/11/2026; không khôi phục staging đó.
-Frontend preview OpenStack được cấp phạm vi riêng ngày 09/12/2026:
-xem [kiến trúc, policy và runbook](../deploy/frontend/README.md) và
-[evidence](evidence/frontend-openstack-20261209/README.md).
-Luồng này tái sử dụng artifact CI, chỉ phục vụ static preview qua Nginx/Tunnel;
-không đổi domain chính thức/Netlify hoặc bật backend/Sepolia.
-Workflow `.github/workflows/verify-release.yml` vẫn chỉ xác minh release.
+**Quyết định TV4:** dùng VM `dao-demo-fe-01` (Ubuntu 22.04), Nginx và Cloudflare
+Tunnel đã có. GitHub Actions build một lần; VM 1 GiB chỉ kéo và kiểm artifact,
+không cần runner, Node, Docker hoặc SSH public. Hai hệ thống build/hosting sẽ
+khiến source, runtime, cache và rollback có thể khác nhau cho cùng một release.
 
-GHCR, Compose CI và Sepolia [#20](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20)
-là các phạm vi riêng. Không xóa package, database, volume hoặc cấu hình
-production/static hosting khi dọn phần server không còn dùng.
+**SUPERSEDED — Netlify:** không còn yêu cầu deploy/preview, sửa repository
+access/ref preparation hoặc dùng kết quả build của dịch vụ này làm release gate.
+Không giữ đường dự phòng trên dịch vụ cũ. Giữ các kiểm tra source, test, build,
+bảo mật và peer review độc lập. Với [PR76](https://github.com/SE2026-21-1/dao-budget-simulator/pull/76),
+disposition chỉ áp dụng cho check hosting cũ, không thay kết luận review bảo mật
+của TV1, không đóng PR hay tự gỡ required check trên GitHub.
+
+[Nghiệm thu 09/12](evidence/frontend-openstack-20261209/README.md) chỉ chứng minh
+fixture preview tại revision đã ghi. Staging này không khôi phục hạ tầng đã nghỉ
+theo [#56](https://github.com/SE2026-21-1/dao-budget-simulator/issues/56).
+**Sơ đồ là mục tiêu, không xác nhận apex đã chuyển hay Sepolia đã chạy.**
+
+```mermaid
+flowchart LR
+  CI["GitHub Actions: Dev push"] --> ZIP["Artifact frontend theo SHA + SHA-256"]
+  subgraph FE["OpenStack · dao-demo-fe-01"]
+    CD["Pull agent"] --> N["Nginx · current / previous"]
+  end
+  ZIP -->|VM kéo theo policy| CD
+  U["Trình duyệt"] -->|HTTPS apex hoặc fe-preview| FT["Tunnel FE hiện có"]
+  FT --> N
+  U -->|HTTPS trực tiếp khi live| BT["Tunnel API · api.dao-budget-simulator.xyz"]
+  subgraph BE["OpenStack · dao-demo-01 · Docker Compose"]
+    API["Read API"] --> DB[("PostgreSQL")]
+    I["Indexer"] --> DB
+  end
+  BT --> API
+  I -->|RPC sau phê duyệt| S["Sepolia · 11155111"]
+```
+
+## Hướng dẫn triển khai và chuyển domain
+
+1. **Kiểm tra chỉ đọc.** Đối chiếu VM, dung lượng, dịch vụ, connector, hostname,
+   DNS/TLS, release hiện tại và cấu hình runtime thực tế. Ghi lại route, TTL và
+   cấu hình trước thay đổi ở nơi riêng; xác định người có quyền và cửa sổ rollback.
+   Không tạo VM/tunnel mới hay thay nameserver. Nếu apex còn trả nội dung từ
+   hosting cũ, ghi trạng thái chờ chuyển, không coi HTTP 200 là đạt.
+2. **Chọn bản.** Theo [runbook frontend](../deploy/frontend/README.md), đối chiếu
+   commit, workflow đã review, run `Dev` push thành công, các job bắt buộc,
+   artifact `tv4-frontend-<SHA>` còn hạn, ID, kích thước và SHA-256. Artifact
+   tồn tại không chứng minh test đạt. Chỉ cập nhật policy sau khi được duyệt;
+   không chọn `latest`, PR build hoặc coi mọi push là lệnh deploy.
+3. **Xác minh origin và staging.** Kiểm archive, runtime công khai, `nginx -t`
+   trước reload khi đổi cấu hình, chuyển release atomic, smoke loopback với Host
+   đích rồi HTTPS `fe-preview.dao-budget-simulator.xyz`. Hai hostname dùng cùng
+   `current`: sau cutover, đổi release cũng đổi apex; không thử fixture trên
+   origin đang phục vụ live. Không dùng fixture thay cho app live hiện hữu.
+4. **Chặn nếu chưa đủ điều kiện live.** Kiểm [API và CORS](stable-api-tunnel.md)
+   từ đúng origin, dữ liệu và manifest. Không có proxy `/backend` hoặc `/api`
+   trên FE. Anvil `31337` chỉ cho development/local/rehearsal. Sepolia cần
+   [#20 và phê duyệt riêng](sepolia-deployment.md); CI/CD không cấp quyền ký,
+   chi gas hoặc broadcast.
+5. **Chỉ khi owner duyệt cutover** và bản thay thế đạt đúng chức năng yêu cầu,
+   gắn `dao-budget-simulator.xyz` vào tunnel FE hiện có tới `localhost:80`.
+   Đối chiếu route/DNS xung đột trong zone trước khi đổi; không động tới `api`,
+   mail hoặc các record khác. Kiểm riêng traffic `www` và giữ hành vi redirect
+   cần thiết đã được duyệt. Lặp [smoke công khai](test-plan.md#9-nghiệm-thu-frontend-openstack)
+   trên apex, so SHA/digest với origin và theo dõi lỗi sau thay đổi.
+6. **Nếu lỗi**, dừng promotion, khôi phục release OpenStack đã kiểm bằng
+   `previous` và smoke lại. Lỗi ingress xử lý bằng bản sao cấu hình route/DNS
+   trong cửa sổ thay đổi được duyệt; rollback file không sửa DNS. Nếu chưa có
+   bản phục hồi đã thử, không cutover. Không build lại từ HEAD để rollback.
+7. **Owner xử lý dịch vụ cũ** sau khi xác nhận đúng VM, HTTPS, không còn traffic
+   hoặc chức năng phụ thuộc và có đường phục hồi. Kiểm riêng site/domain, hooks,
+   GitHub App, environment/secrets và required checks; chỉ vô hiệu hóa phần
+   chuyên dụng đã xác định, không revoke quyền dùng chung hay bypass protection.
+   Ghi bằng chứng đã redact và các mục chưa đủ quyền; sửa repo không tự gỡ
+   tích hợp bên ngoài.
+
+[Checklist release](tv4-checklist.md) tách bàn giao hosting khỏi nghiệm thu nhóm.
+Workflow `.github/workflows/verify-release.yml` chỉ xác minh release GHCR.
+Compose smoke bên dưới kiểm container riêng trong CI; proxy của container đó
+không phải cấu hình Nginx trên VM frontend.
 
 ## CI và phát hành image
 

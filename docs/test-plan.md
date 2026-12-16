@@ -660,3 +660,20 @@ không hỏi lại các ACK hoặc mở lại receiver/unchanged evidence review
 | Nhóm +TV4 | **#44 NOT RELEASE-READY; #6/#7/#16 PARTIAL.** Thiếu finalscope/selectedreleaseSHA/immutablemanifest+digests; map accepted historical and changed-consumer scopes tới exact remaining R/A/U claims (§6), full selected-release other-machine clone/demo/E2E, actual#20, finalreport/slides/rehearsal/video và human/grouprelease approval. Owner visualcandidate không thay các gate này. PR52/main chưa được release approval; Dev/GHCR publication không là main/tag/release/testnet. #18/#36/boundedinvariants giữaccepted; #56retired. |
 
 Các tham số nghiệp vụ, TC01–TC14, INV01–INV04 và chỉ tiêu NFR trong requirements **không phải quyết định mở** để tùy ý giảm phạm vi. Khi đổi cấu hình demo được nhóm duyệt, cập nhật nhất quán requirements/config/deploy/test/evidence, không thêm shim hoặc báo đạt bằng dữ liệu giả.
+
+## 9. Nghiệm thu frontend OpenStack
+
+Áp dụng cho từng release được chọn theo [runbook](../deploy/frontend/README.md).
+Ghi riêng kết quả origin, staging và apex theo thời gian UTC, SHA, workflow/run,
+artifact ID, SHA-256 và runtime; chưa truy cập được thì ghi chưa kiểm, không PASS.
+
+| Ca | Tiêu chí đạt |
+| --- | --- |
+| Provenance | CI checkout đúng SHA, cài theo lockfile, test/lint/typecheck/build đạt. Pin sai digest, run thất bại hoặc artifact hết hạn bị từ chối, không đổi release đang phục vụ. |
+| Origin và HTTPS | `nginx -t` đạt. Đối chiếu `/release.json`, `/runtime-config.js` và bundle với release đã duyệt qua loopback, preview rồi apex sau cutover. TLS hợp lệ, không chuyển hướng lặp; `/healthz` hoặc HTTP 200 đơn lẻ không đủ. |
+| Trình duyệt | Mở `/`, đi tới route lồng, refresh trực tiếp `/proposals/123`: SPA tải được JS/CSS đúng MIME, không lỗi tải module. Asset thiếu, file ẩn, `/api` và `/backend` không trả HTML SPA hoặc chuyển tiếp API. HTML/runtime không cache; asset có hash immutable; kiểm `nosniff`, chống framing và referrer policy. |
+| Runtime | Fixture phải hiển thị dữ liệu mô phỏng và khóa giao dịch. Live gọi thẳng [API HTTPS](stable-api-tunnel.md), khớp CORS, chain/deployment, địa chỉ và dữ liệu manifest. Sai identity, lỗi TLS/API hoặc runtime thiếu không được biến thành kết quả fixture đạt. Không ký giao dịch. |
+| Phục hồi | Diễn tập trên origin cô lập với hai release phân biệt: ép smoke sau switch thất bại, xác minh SHA/runtime/asset cũ được phục hồi; kiểm cả rollback chủ động. Thử lại qua HTTPS khi được phép; không gây lỗi trên apex. |
+
+Không suy #20, TC13 ví thật hoặc #44 từ bài kiểm hosting. Anvil chỉ là rehearsal;
+nghiệm thu Sepolia cần bằng chứng riêng cho chain `11155111`.

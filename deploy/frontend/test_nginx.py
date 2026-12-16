@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the shipped preview server on an isolated high loopback port."""
+"""Exercise the shipped frontend server on an isolated high loopback port."""
 import argparse
 import contextlib
 import pathlib
@@ -48,7 +48,10 @@ class PreviewNginx(unittest.TestCase):
         cls.config = cls.base / "nginx.conf"
         cls.config.write_text(
             f"pid {cls.base}/nginx.pid;\nerror_log stderr;\nevents {{ worker_connections 32; }}\n"
-            f"http {{ include {MIME_TYPES}; access_log off;\n{server}\n}}\n", encoding="utf-8")
+            f"http {{ include {MIME_TYPES}; access_log off;\n"
+            "client_body_temp_path body; proxy_temp_path proxy; fastcgi_temp_path fastcgi;\n"
+            "uwsgi_temp_path uwsgi; scgi_temp_path scgi;\n"
+            f"{server}\n}}\n", encoding="utf-8")
         subprocess.run([NGINX, "-t", "-p", str(cls.base), "-c", str(cls.config)], check=True,
                        stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         cls.log = (cls.base / "stderr.log").open("wb")
@@ -78,15 +81,26 @@ class PreviewNginx(unittest.TestCase):
                 cls.process.wait()
         cls.log.close()
 
-    def request(self, path, method="GET"):
-        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-        request = urllib.request.Request(f"http://127.0.0.1:{self.port}{path}", method=method)
+    def request(self, path, method="GET", host="dao-budget-simulator.xyz"):
+        class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, *args):
+                return None
+
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+        request = urllib.request.Request(f"http://127.0.0.1:{self.port}{path}", method=method, headers={"Host": host})
         try:
             response = opener.open(request, timeout=2)
         except urllib.error.HTTPError as error:
             response = error
         with contextlib.closing(response):
             return response.status, response.headers, response.read()
+
+    def test_canonical_redirect_and_preview(self):
+        path = "/proposals/123?tab=details"
+        status, headers, _ = self.request(path, host="www.dao-budget-simulator.xyz")
+        self.assertEqual(status, 301)
+        self.assertEqual(headers["Location"], "https://dao-budget-simulator.xyz" + path)
+        self.assertEqual(self.request(path, host="fe-preview.dao-budget-simulator.xyz")[0], 200)
 
     def test_spa_route_and_no_store(self):
         for path in ("/", "/proposals/123", "/index.html"):
@@ -95,7 +109,7 @@ class PreviewNginx(unittest.TestCase):
                 self.assertEqual(status, 200)
                 self.assertIn(b"preview fixture", body)
                 self.assertIn("text/html", headers["Content-Type"])
-                self.assertEqual(headers["Cache-Control"], "no-store")
+                self.assertEqual(headers["Cache-Control"], "no-store, no-transform")
 
     def test_runtime_no_store_and_security_headers(self):
         status, headers, body = self.request("/runtime-config.js")
@@ -106,6 +120,7 @@ class PreviewNginx(unittest.TestCase):
         self.assertEqual(headers["X-Content-Type-Options"], "nosniff")
         self.assertEqual(headers["X-Frame-Options"], "DENY")
         self.assertEqual(headers["Referrer-Policy"], "no-referrer")
+        self.assertEqual(headers["Strict-Transport-Security"], "max-age=31536000")
         self.assertNotIn("Content-Security-Policy", headers)
 
     def test_hashed_assets_are_immutable(self):

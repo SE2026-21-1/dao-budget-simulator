@@ -10,6 +10,18 @@ TV4 chịu trách nhiệm chính về invariant/attack/E2E, deploy/seed/demo,
 CI, check-roles và tổng hợp evidence. Mỗi thành viên vẫn viết test/tài liệu phần mình.
 TV1 review deployment; TV4 review logic chi tiền của TV1. Mỗi PR cần người khác review.
 
+## Checklist phát hành frontend OpenStack
+
+[ADR và hướng dẫn](cicd.md) · [runbook](../deploy/frontend/README.md) · [test plan](test-plan.md#9-nghiệm-thu-frontend-openstack).
+Check hosting cũ **SUPERSEDED** theo ADR; checklist này không thay nghiệm thu lịch sử.
+
+- [ ] Owner duyệt source, workflow, actual `Dev` push CI, pin artifact còn hạn và checksum; giữ peer review và các gate bảo mật.
+- [ ] Xác minh VM FE/BE, tài nguyên, Nginx, tunnel, route và quyền thay đổi; lưu cấu hình phục hồi, kiểm rollback trên môi trường cô lập.
+- [ ] Origin và staging đạt đúng SHA/runtime, SPA, asset, cache, headers và HTTPS. Không đánh dấu live bằng fixture hoặc Anvil rehearsal.
+- [ ] Với live: kiểm API trực tiếp, CORS, health, manifest, chain/deployment và địa chỉ; Sepolia `11155111` phải có phê duyệt riêng.
+- [ ] Owner cho phép chuyển apex; xác minh route tới `dao-demo-fe-01`, public HTTPS và browser smoke sau cutover, lưu bằng chứng đã redact.
+- [ ] Xác nhận hết traffic/phụ thuộc cũ, rollback khả dụng; owner xử lý tích hợp bên ngoài theo phạm vi quyền và ghi rõ phần còn chờ.
+
 ## Checklist bàn giao hiện hành — Dev970ef
 
 Checkbox xác nhận delivery/evidence trong phạm vi ghi rõ, không biến QA task có

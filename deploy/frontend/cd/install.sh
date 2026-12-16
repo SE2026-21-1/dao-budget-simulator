@@ -2,9 +2,9 @@
 # Run only after reviewing this checkout. Never enables a service or timer.
 set -euo pipefail
 umask 077
-[[ $(id -u) == 0 ]] || { echo 'Run as root on the authorized preview VM.' >&2; exit 1; }
+[[ $(id -u) == 0 ]] || { echo 'Run as root on the authorized frontend VM.' >&2; exit 1; }
 exec 9>/run/lock/dao-frontend-cd-install.lock
-flock -n 9 || { echo 'Another preview installation is running.' >&2; exit 1; }
+flock -n 9 || { echo 'Another frontend installation is running.' >&2; exit 1; }
 
 target=/etc/nginx/conf.d/dao-frontend-preview.conf
 backup_root=/var/backups/dao-frontend-cd
@@ -43,7 +43,7 @@ systemctl is-active --quiet nginx || { echo 'Nginx must already be installed and
 if systemctl is-active --quiet dao-frontend-cd.service ||
    systemctl is-active --quiet dao-frontend-cd.timer ||
    systemctl is-enabled --quiet dao-frontend-cd.timer 2>/dev/null; then
-    echo 'Stop/disable the reviewed preview timer and service before replacing their files.' >&2
+    echo 'Stop/disable the reviewed frontend timer and service before replacing their files.' >&2
     exit 1
 fi
 [[ -d /etc/nginx/conf.d && ! -L $target ]] || { echo 'Expected regular Nginx conf.d layout.' >&2; exit 1; }
@@ -68,11 +68,13 @@ rollback_on_error() {
     exit "$result"
 }
 trap rollback_on_error ERR
-candidate=$(mktemp /etc/nginx/conf.d/.dao-frontend-candidate.XXXXXX)
-install -o root -g root -m 0644 "$source_dir/../nginx.conf" "$candidate"
-mv -fT -- "$candidate" "$target"
-nginx -t
-systemctl reload nginx
+if ! cmp -s "$source_dir/../nginx.conf" "$target"; then
+    candidate=$(mktemp /etc/nginx/conf.d/.dao-frontend-candidate.XXXXXX)
+    install -o root -g root -m 0644 "$source_dir/../nginx.conf" "$candidate"
+    mv -fT -- "$candidate" "$target"
+    nginx -t
+    systemctl reload nginx
+fi
 # No downloaded artifact or repository checkout is executed by this installation.
 install -d -o root -g root -m 0755 /opt/dao-frontend /opt/dao-frontend-cd
 install -d -o root -g root -m 0700 /etc/dao-frontend-cd

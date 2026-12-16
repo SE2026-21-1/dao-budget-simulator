@@ -1,12 +1,12 @@
-# OpenStack frontend preview pull CD
+# OpenStack frontend pull CD
 
-This deployment is **frontend-only, preview-only**. The sole ingress hostname is
-`fe-preview.dao-budget-simulator.xyz`. It does not move the main/apex site from
-Netlify, change DNS or tunnel credentials/configuration, alter existing `ci.yml`,
-relax the backend trusted-workflow guard, start API/indexer/PostgreSQL, invoke
-Docker/Node on the VM, or perform blockchain operations. Blockchain/gas spending
-budget for this deployment is **zero**. CI success is not peer approval, Sepolia
-acceptance, wallet E2E evidence, or production release approval.
+GitHub Actions builds once. `dao-demo-fe-01` pulls a reviewed Dev artifact;
+Nginx serves it through the existing Cloudflare Tunnel. The target is
+`https://dao-budget-simulator.xyz`, with `www` redirecting to the apex.
+`https://fe-preview.dao-budget-simulator.xyz` is staging on **the same**
+`current` symlink, not an independent release slot. Do not promote a fixture
+when the apex uses this origin. See [cutover gates](../../docs/cicd.md).
+Deployment grants no DNS change, chain transaction, funding or Sepolia approval.
 
 ## Architecture and trust boundaries
 
@@ -24,8 +24,8 @@ acceptance, wallet E2E evidence, or production release approval.
 * Only `frontend/dist/` becomes a release. The complete archive is inspected,
   including report provenance and CRC; unsafe paths, hidden files, symlinks,
   conflicting entries, decompression bombs and invalid bundles are rejected.
-  The agent replaces the comment-only runtime placeholder with deterministic
-  fixture configuration and adds public `release.json` identity metadata plus
+  The agent replaces the comment-only runtime placeholder with approved public
+  configuration and adds public `release.json` identity metadata plus
   private `.release.json` complete-tree hashes. The approved archive digest
   identifies the original downloaded ZIP, not a byte-for-byte unmodified served
   tree; local hashes cover that controlled transform and metadata. No checkout,
@@ -41,10 +41,9 @@ acceptance, wallet E2E evidence, or production release approval.
   Runtime files are public; credentials never belong there.
 
 Nginx serves `/opt/dao-frontend/current`, binds only `127.0.0.1:80` and `[::1]:80`,
-and names the preview host plus `localhost`. The existing distro wildcard/default
-site and its symlink are not modified. Explicit loopback listeners select the
-preview for the existing local tunnel, without publishing a wildcard frontend
-listener. Verify the tunnel hostname before enrollment: this file does not create
+and names apex, preview, `localhost` and a separate `www` redirect server.
+The distro default site is not modified. Preserve the original HTTP Host at the
+tunnel and enforce public HTTPS at the edge. Verify each hostname: this file does not create
 or edit tunnel routes. No new ingress ports/security-group rules are needed.
 
 UI deep links fall back to `index.html`; missing files, assets, hidden paths,
@@ -77,7 +76,9 @@ unknown or duplicate keys:
 | `approved_size` | Exact independently reviewed ZIP byte size, example `638656`, bounded by the compressed archive limit. |
 | `approved_digest` | Exact downloaded archive digest, `sha256:` plus 64 lowercase hexadecimal characters, bound to GitHub metadata. |
 | `allow_pinned_source` | Explicit boolean. Normally `false`: require the approved source to remain current Dev. `true` permits only this deliberately approved older Dev ancestor; never an arbitrary run, PR artifact, or moving latest selection. Upgrades must descend the last approved pin and advance the workflow run number, even after rollback. |
-| `runtime_mode` | Exactly `fixture-preview`; no live/Sepolia mode is implemented or implicitly enabled. |
+| `runtime_mode` | `fixture-preview` for synthetic staging or `live` for explicitly approved API data. |
+| `public_url` | Exact HTTPS origin above, without trailing slash or path. Required for live; include for preview too. Omission on legacy fixture policies means local smoke only. |
+| `approved_runtime` | Only for `live`. Protected object of public strings from one approved manifest; schema below. |
 | `root` | Absolute protected deployment root, `/opt/dao-frontend` for the shipped unit/Nginx. Changing it requires reviewing all three together. |
 | `smoke_url` | Explicit HTTP loopback origin with numeric port, `http://127.0.0.1:80`; no credentials, query, fragment or arbitrary upstream. |
 | `token_file` | Absolute root-private operator-supplied GitHub token file, `/etc/dao-frontend-cd/github-token`. Not embedded in policy JSON. |
@@ -116,107 +117,70 @@ particular it cannot retain or unlock the supervisor/apt maintenance flock.
 Network access still authenticates repository/workflow/run/artifact facts, but
 worker-selected facts cannot expand root promotion authority.
 
-## Why fixture preview works with the existing artifact
+## Selecting a release and runtime
 
-The reviewed runtime chain is `frontend/index.html` (external
-`/runtime-config.js` before the bundle) → `frontend/src/chain/config.ts`
-(`globalThis.__DAO_PUBLIC_CONFIG__ ?? import.meta.env`) → API/deployment selectors.
-The existing frontend CI runs the ordinary production build; it does **not** set
-`VITE_CONTAINER_RUNTIME=1`. Nevertheless the runtime global takes precedence even
-without that flag. The pull agent emits exactly:
+Review the exact Dev push and the separate frontend CD security checks before
+installing any agent change. Inspect `gh run view "$RUN_ID"` and
+`gh api "repos/SE2026-21-1/dao-budget-simulator/actions/runs/$RUN_ID/artifacts"`.
+Match the run head, number, artifact ID, size and digest to the Actions summary
+and policy. Inspect `git rev-parse "$SHA:.github/workflows/ci.yml"` and review
+the workflow **before** updating the frontend trust pin. Never automatically
+repin the backend agent. A PR build, diagnostic upload from a failed job or
+successful unrelated workflow is not eligible.
 
-```js
-globalThis.__DAO_PUBLIC_CONFIG__=Object.freeze({"VITE_DATA_SOURCE":"fixture"});
-```
+For independent verification download the ZIP by artifact ID, compare
+`sha256sum` to the API digest, then in an isolated extraction run
+`(cd frontend/dist && sha256sum -c ../../reports/dist.sha256)`. These are the
+**pre-injection** bytes. The release ZIP includes the source and event SHAs,
+package versions, build/test reports and `reports/runtime-mode.txt` (`required`).
+New CI builds set `VITE_CONTAINER_RUNTIME=1`: the Vite bundle requires the
+blocking `/runtime-config.js` global, not workstation `.env` or implicit defaults.
+Never upload a local build. No secret or RPC token belongs in a `VITE_` field.
 
-Explicit fixture mode empties the API base and prevents a wallet deployment;
-fixtures are already bundled from `fixtures/api`. The existing app banner says
-**“Dữ liệu mô phỏng”** and **“Giao dịch với dữ liệu mô phỏng bị khóa.”** (the
-API-docs route instead displays its existing read-only documentation notice).
-No source/CI change or invented preview banner is necessary. This is synthetic
-read-only UI data, not an operational backend, real Sepolia data or chain receipts.
-A wallet control remaining visible does not authorize signing; deployment-backed
-write paths are unavailable in fixture mode.
+* `fixture-preview` emits only `VITE_DATA_SOURCE=fixture`, disables live scope
+  and shows “Dữ liệu mô phỏng”. It is neither backend nor Sepolia evidence.
+* `live` requires a new approved build, an independently verified deployment
+  manifest (record its SHA-256, source, block, ABI and owner approval), and the
+  following `approved_runtime` fields. Use exact strings; do not copy an old
+  preview policy or invent addresses.
 
-`frontend/public/runtime-config.js` is only a local-development placeholder and
-is replaced by the agent before promotion. Because the ordinary CI build lacks
-the container runtime flag, a missing runtime script is **not** guaranteed to
-throw in the bundle; the pull agent's validation and smoke checks must reject a
-missing/incorrect runtime file. Do not claim the container's fail-closed behavior
-for this artifact. `deploy/Dockerfile.frontend` does set that flag, and
-`scripts/cd/container-frontend.mjs` requires live data, forces the live runtime,
-and implements `/backend` proxying. That separate Node/container path is not this
-stdlib/static preview and cannot be repurposed as a fixture server unchanged.
-
-### Public runtime schema
-
-Values in `__DAO_PUBLIC_CONFIG__` are strings. Runtime replaces, rather than
-merges with, Vite's build-time environment. The only emitted preview field is
-`VITE_DATA_SOURCE="fixture"`; every live-only field below is deliberately absent.
-
-| Field | Consumer and live requirement |
+| Field | Approved value |
 | --- | --- |
-| `VITE_CONTAINER_RUNTIME` | Build-time flag only: `"1"` requires the global to exist before `config.ts` executes. Adding it to the runtime object does not change the compiled guard. |
-| `VITE_DATA_SOURCE` | `"fixture"` forces an empty API base and read-only synthetic data. Live must use an explicitly reviewed non-fixture configuration; no implicit Anvil fallback. |
-| `VITE_API_BASE_URL` | Trimmed base URL, trailing slash removed; no `/api` suffix. Future direct API: `https://api.dao-budget-simulator.xyz` only after readiness/CORS approval; reviewed proxy alternative: `/backend`. |
-| `VITE_CHAIN_ID` | Positive safe integer string for API scope; Sepolia must be `"11155111"`. |
-| `VITE_CHAIN_NAME` | Public chain label; falls back to `Chain <id>` when absent. Use `Sepolia` only for that verified deployment. |
-| `VITE_DEPLOYMENT_ID` | Exact nonempty backend registration name from the approved manifest, not a fabricated ID or internal SQL row ID. |
-| `VITE_RPC_URL` | Trimmed public browser RPC URL; required to enable the wallet deployment. Never include a private RPC credential or URL query token. |
-| `VITE_EXPLORER_URL` | Public explorer base; trailing slash removed; transaction URLs append `/tx/<encoded hash>`. Sepolia candidate: `https://sepolia.etherscan.io`. |
-| `VITE_GOVERNOR_ADDRESS` | Verified nonzero Viem-valid Governor address from the same manifest. |
-| `VITE_TIMELOCK_ADDRESS` | Verified nonzero Viem-valid Timelock address from the same manifest. |
-| `VITE_TREASURY_ADDRESS` | Verified nonzero Viem-valid Treasury address from the same manifest. |
-| `VITE_GOV_TOKEN_ADDRESS` | Verified nonzero Viem-valid GOV address from the same manifest. |
-| `VITE_BUD_TOKEN_ADDRESS` | Verified nonzero Viem-valid BUD address from the same manifest. |
+| `VITE_DATA_SOURCE` | `live` |
+| `VITE_API_BASE_URL` | `https://api.dao-budget-simulator.xyz` (no `/api` suffix) |
+| `VITE_CHAIN_ID`, `VITE_CHAIN_NAME` | `31337`, `Anvil` for rehearsal only; `11155111`, `Sepolia` after explicit cutover approval |
+| `VITE_DEPLOYMENT_ID` | Exact registered name (`dao-demo-anvil` for rehearsal) |
+| `VITE_GOVERNOR_ADDRESS`, `VITE_TIMELOCK_ADDRESS`, `VITE_TREASURY_ADDRESS`, `VITE_GOV_TOKEN_ADDRESS`, `VITE_BUD_TOKEN_ADDRESS` | Five distinct nonzero lowercase 20-byte `0x` addresses from that manifest |
+| `VITE_RPC_URL` | Omit for read-only. With separate wallet approval: `https://rpc.dao-budget-simulator.xyz` for rehearsal or `https://ethereum-sepolia-rpc.publicnode.com` for Sepolia after provider review |
+| `VITE_EXPLORER_URL` | Sepolia only, `https://sepolia.etherscan.io` with Sepolia RPC |
 
-API reads require API base + valid chain ID + deployment ID. Wallet deployment
-additionally requires RPC + all five valid nonzero addresses. These are existing
-consumer requirements, not a claim that the preview agent accepts live inputs;
-its byte-exact fixture runtime intentionally prevents such activation.
+Require scoped `/api/health` and `/api/summary` over HTTPS with exact browser
+CORS for `public_url`, healthy publication/sync/decode and matching deployment
+and five roles. For wallet parity verify RPC `eth_chainId`, browser preflight
+and MetaMask network separately. An unavailable or degraded backend blocks live
+promotion; do not substitute a fixture or silently drop existing wallet support.
+Never transact during a deployment check.
 
-## Future Sepolia gate: not enabled here
-
-Live preview requires a new reviewed policy/runtime implementation, not editing
-`VITE_DATA_SOURCE` on the VM. First approve one deployment manifest and its exact
-source SHA and SHA-256, chain ID **11155111**, registered deployment ID, deployment
-block/ABI identity, Governor, Timelock, Treasury, GOV and BUD addresses, public
-RPC/explorer/API URLs, and owner/readiness evidence. All public fields must refer
-to the same approved deployment. No credentials/private RPC query tokens belong
-in browser configuration. Complete RPC plus all five contract addresses can enable
-existing wallet transactions; a read-only preview must deliberately omit those
-transaction-enabling fields. Never infer broadcast or gas-budget authorization
-from a frontend deployment. Any wallet test needs its own explicit approval and
-numeric gas/fee/custody budget; none is granted here.
-
-Live mode also needs reviewed mandatory-runtime build handling: an absent
-runtime script must not silently select build-time defaults. The ordinary CI
-artifact's missing container flag cannot be relabeled as this protection.
-
-Evaluate API routing before implementing live mode:
-
-* A direct `https://<approved-api-origin>` base needs a live trusted API, exact
-  browser-origin CORS on that API, correct TLS, matching chain/deployment scope,
-  availability/snapshot behavior and a reviewed endpoint-origin/CSP inventory.
-  The API base excludes the `/api` suffix. An unreachable API is not grounds to
-  fall back silently to fixture data.
-* A same-origin `/backend` base needs an explicit Nginx rewrite from
-  `/backend/api/...` to the approved upstream `/api/...`, preserving query scope,
-  bounded timeouts and API error/status semantics. It reduces CORS needs but adds
-  a server-side upstream/security boundary; do not proxy arbitrary URLs or trust
-  unreviewed forwarded headers. The shipped static config intentionally returns
-  404 instead. Neither option authorizes starting a backend.
-
-The current direct API endpoint has returned HTTP 530; that is not accepted
-live readiness, and fixture preview cannot establish API CORS correctness.
-
-Only after manifest, API readiness, security review and separate release/budget
-gates pass should a live-mode change be proposed. Existing technical approvals
-and CI success do not by themselves satisfy those gates.
+For the first apex cutover, verify live through staging first (authorize that
+exact API origin temporarily if needed). Preserve a working previous live
+release and DNS rollback until apex checks pass. Point the existing tunnel at
+loopback with unchanged Host for apex and `www`; compare apex `/release.json`,
+runtime, nested route, JS/CSS and API to the origin before retiring old routing.
+For subsequent deployments set `public_url` to the apex. Apex policies require
+live Sepolia, including manual rollback targets. Once an apex pin succeeds a
+preview or legacy pin cannot take over the shared symlink. A staging hostname
+does not isolate releases: freeze staging automation before the DNS switch.
+Keep a verified Sepolia rollback target, not Anvil or a fixture, before cutover.
+Treat runtime or origin changes as a fresh pin, not an edit to `current`. Public smoke follows local
+smoke inside the activation transaction. Disable edge HTML/script transforms
+and caching of HTML, runtime and release metadata; stale bytes must fail smoke.
+The agent compares raw resources (`Accept: */*`) byte-for-byte. Also check a
+real browser: Cloudflare Web Analytics can inject a beacon only for HTML clients.
+Disable injection for the site if necessary; do not strip scripts in verification.
 
 ## Installation and first enrollment
 
-Run only on the authorized frontend preview VM, using a reviewed checkout and
+Run only on the authorized frontend VM, using a reviewed checkout and
 an already running Nginx. Installation requires root, `/etc/nginx/conf.d/*.conf`
 included inside Nginx's `http {}`, standard MIME types, IPv4/IPv6 loopback and
 systemd. It installs no packages and starts no backend/tunnel services. Ensure
@@ -231,7 +195,7 @@ Example commands (`REPO` is the reviewed checkout on that VM):
 REPO=/path/to/reviewed-checkout
 sudo install -d -o root -g root -m 0700 /etc/dao-frontend-cd
 sudo install -d -o root -g root -m 0755 /opt/dao-frontend
-sudo install -o root -g root -m 0640 "$REPO/deploy/frontend/cd/policy.example.json" /etc/dao-frontend-cd/policy.json
+sudo install -o root -g root -m 0640 "$APPROVED_POLICY" /etc/dao-frontend-cd/policy.json
 sudo install -o root -g root -m 0600 /secure/operator-supplied-actions-read-token /etc/dao-frontend-cd/github-token
 # Authenticated staging validation; does not activate a new release or need Nginx.
 sudo /usr/bin/python3 -I -B "$REPO/deploy/frontend/cd/agent.py" --config /etc/dao-frontend-cd/policy.json --check
@@ -276,7 +240,7 @@ operations; the agent locks its deployment root.
 The shipped timer is **disabled/inactive by default** and runs no deploy until
 an operator acts. Its schedule is every 15 minutes, with no missed-run catch-up.
 Only after reviewing the pin, successful one-shot evidence, credential policy,
-rollback, resource budget and preview-only ingress may an operator intentionally
+rollback, resource budget and approved ingress may an operator intentionally
 provide a durable narrowly scoped token and enable it:
 
 ```sh
@@ -332,13 +296,19 @@ RSS, public latency or deployment success is asserted by this document.
 
 Before accepting enrollment, require exact pin/provenance and workflow review,
 archive rejection tests, root/path ownership review, loopback-only listener
-inspection, local and preview-host smoke, HTML/runtime cache and missing-asset
-checks, explicit fixture banner/no transaction enablement, first-install and
+inspection, local and public-host smoke, HTML/runtime cache and missing-asset
+checks, correct runtime and wallet availability for the selected mode, first-install and
 application rollback evidence, token removal/rotation, and disabled timer unless
 explicit enrollment was approved. Preserve logs with secrets redacted; never
 print tokens, signed artifact-storage URLs or complete environment files.
 
 ## Scoped verification commands
+
+On the build workstation with the existing QA07 Playwright/Chrome setup, run
+`VITE_CONTAINER_RUNTIME=1 npm --prefix frontend run build && node scripts/check_runtime_config_browser.mjs`.
+The isolated check covers a missing runtime and an empty response on a nested
+route. Only reload is available until configuration is restored; the explicit
+fixture used for recovery is not live evidence.
 
 No build or full test suite is needed on the VM. Run the following after all
 changes are joined; these commands are not evidence that they already ran:

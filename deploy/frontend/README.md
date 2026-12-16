@@ -304,6 +304,12 @@ print tokens, signed artifact-storage URLs or complete environment files.
 
 ## Scoped verification commands
 
+On the build workstation with the existing QA07 Playwright/Chrome setup, run
+`VITE_CONTAINER_RUNTIME=1 npm --prefix frontend run build && node scripts/check_runtime_config_browser.mjs`.
+The isolated check covers a missing runtime and an empty response on a nested
+route. Only reload is available until configuration is restored; the explicit
+fixture used for recovery is not live evidence.
+
 No build or full test suite is needed on the VM. Run the following after all
 changes are joined; these commands are not evidence that they already ran:
 

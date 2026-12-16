@@ -1,0 +1,998 @@
+{
+  "scope": "Bounded local checks and public read-only probe. Not release acceptance, a grant or deployment manifest.",
+  "sepolia": {
+    "utc": "2026-12-16T08:42:42.957Z",
+    "url": "https://ethereum-sepolia-rpc.publicnode.com",
+    "chain": 11155111,
+    "head": 12348474,
+    "ageSec": 6,
+    "block": 12348472,
+    "hash": "0xd0ce10a9d531d6f6c08a9b05ba916fe5c995e2b0e412c08972a9eebd808c7c0e",
+    "actors": [
+      {
+        "role": "deployer",
+        "address": "0xf5a9b7d880FF265F074377225e2Ba3457D599a63",
+        "wei": "80000000000000000",
+        "nonce": 0,
+        "pending": 0
+      },
+      {
+        "role": "funding",
+        "address": "0x8E90EDd1bC709fb0ea56Cf0Ef467bbCa932d16bB",
+        "wei": "0",
+        "nonce": 0,
+        "pending": 0
+      },
+      {
+        "role": "A",
+        "address": "0x22DCBec42C8a103Fe0FE8ee6d7Aa43fd6dC186a4",
+        "wei": "0",
+        "nonce": 0,
+        "pending": 0
+      },
+      {
+        "role": "B",
+        "address": "0xc2976998D70A1D5228d96092d5545f1055A7ABd3",
+        "wei": "0",
+        "nonce": 0,
+        "pending": 0
+      },
+      {
+        "role": "C",
+        "address": "0x2eFFE59033e2BCe57d2E1076767e6C19865DF4eC",
+        "wei": "0",
+        "nonce": 0,
+        "pending": 0
+      },
+      {
+        "role": "D",
+        "address": "0x99E8970878Dfc33311e20ceE2cDe31765DB12043",
+        "wei": "0",
+        "nonce": 0,
+        "pending": 0
+      },
+      {
+        "role": "caller",
+        "address": "0xe5A9C78Dba6429Ebc50058c936D2b4CA1262A8d9",
+        "wei": "0",
+        "nonce": 0,
+        "pending": 0
+      },
+      {
+        "role": "recipient",
+        "address": "0xeC8B552e56A9314cCa097B6A55E87B2117dc1773",
+        "wei": "0",
+        "nonce": 0,
+        "pending": 0
+      },
+      {
+        "role": "outsider",
+        "address": "0xFfF3D5B3C6E4Dfb8E4305DA067B3998cE7C1A63c",
+        "wei": "0",
+        "nonce": 0,
+        "pending": 0
+      }
+    ],
+    "contracts": [
+      {
+        "role": "GOV",
+        "address": "0xB30c0dd4F8f9ccC1e1C5A98fD531BBf7f91D4574",
+        "bytes": 0
+      },
+      {
+        "role": "BUD",
+        "address": "0x753CBb45Ee9EdFAa7C4D086281F5ad5828bBA0Be",
+        "bytes": 0
+      },
+      {
+        "role": "Treasury",
+        "address": "0x416c302B9a49f07C27A401327BA4e72E7984717B",
+        "bytes": 0
+      },
+      {
+        "role": "Timelock",
+        "address": "0xEc1c1B7832AE78AbFF1a84992a42ca658e47519d",
+        "bytes": 0
+      },
+      {
+        "role": "Governor",
+        "address": "0x37d928DfAB4Cf3b28eE50195Ebb871aA7Bf9fa71",
+        "bytes": 0
+      }
+    ]
+  },
+  "tc10Tooling": {
+    "check_qa05_zero_reverse.mjs": "7478e93061f282a8f9bc592a0b5732f550774ced10403712b5fddf16a63ff09d",
+    "qa05_zero_reverse_pipeline.mjs": "8653c9a5f804e557641c5217f99e3ffe991993a619cf65b7d459451edc1266da",
+    "qa07_snapshot.mjs": "319d46807661d098a5b578b9a7de2e685116cc329d2880ed023fc7d8991446b9",
+    "qa07_provider_observer.mjs": "d93cad7afa618a7ad6dfb6ea83c7a8755873e56a47e47f07e611ec7fecd12490"
+  },
+  "tc10": [
+    {
+      "scenario": "zero-p1",
+      "sourceCommit": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+      "sourceTree": "40bfc2643f48c8295c4a5358d07fff57930fb98c",
+      "channels": {
+        "R": "PASS",
+        "A": "PASS",
+        "U": "PASS",
+        "fullQaAcceptance": "NOT_CLAIMED"
+      },
+      "requestId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "final": {
+        "block": "29",
+        "hash": "0xfbe6895c17ab085bd0f00945d7b75385b8ec6278acf228a2a370530430c0f36a",
+        "balances": {
+          "Treasury": "9000000000000000000000",
+          "recipient": "1000000000000000000000",
+          "recipient2": "0"
+        },
+        "paid": true,
+        "payee": "0x14dc79964da2c08b23698b3d3cc7ca32193d9955",
+        "payment": "1000000000000000000000",
+        "winner": "112947180991349751077779376070914749281620367575295293119936485342095554793294",
+        "loser": "52558056851741924062661069155927576456208678268386742034053865218432208960691",
+        "winnerOperation": "0x6d1794c5864675e89940a8766c7bf9e3053afa3d4a4225680a37fa68bed7fbb9",
+        "loserOperation": "0xe581ddb0b3f4d7e340acfa85f756040d3cfa096772c393a0576c67a9f0d3d0ee",
+        "loserState": "Queued/Ready/notDone",
+        "winnerState": "Executed/Done"
+      },
+      "loserError": {
+        "name": "RequestAlreadyPaid",
+        "requestId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "rawReturnValue": "0x321801a60000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "receipts": [
+        {
+          "transactionHash": "0xc36a93765f470c36304fd84c13ca366ea6c3cc4c0a3de440ad4292e99653e94c",
+          "blockNumber": "0x1c",
+          "blockHash": "0x05fbac2aa7687c5d4e3d871bccdfe76f1a9d4fe442732dcab245e3bfec0639d6",
+          "status": "0x1",
+          "logCount": 4
+        },
+        {
+          "transactionHash": "0x791ff26d4553f41659a0cb5aeaff6fec34055bf4fbca2ea211e3050ee7d5637f",
+          "blockNumber": "0x1d",
+          "blockHash": "0xfbe6895c17ab085bd0f00945d7b75385b8ec6278acf228a2a370530430c0f36a",
+          "status": "0x0",
+          "logCount": 0
+        }
+      ],
+      "api": {
+        "chainId": "31337",
+        "deploymentId": "qa05-zero-p1",
+        "asOfBlock": "29",
+        "asOfBlockHash": "0xfbe6895c17ab085bd0f00945d7b75385b8ec6278acf228a2a370530430c0f36a",
+        "asOfTimestamp": "1800000498",
+        "snapshotRevision": "474aad58-a30a-47ef-9684-588ceb39deb4",
+        "dataKind": "chain",
+        "sync": {
+          "status": "synced",
+          "headBlock": "31",
+          "confirmedBlock": "29",
+          "indexedBlock": "29",
+          "publicationBlock": "29",
+          "lagBlocks": "0",
+          "lagSeconds": "0",
+          "confirmations": "2",
+          "lastIndexedAt": "2026-12-16T08:43:38.817Z",
+          "lastRpcCheckAt": "2026-12-16T15:43:38.775+07:00",
+          "recoveryStatus": "ready"
+        }
+      },
+      "health": {
+        "status": "ok",
+        "database": "up",
+        "indexer": "synced",
+        "publication": "ready",
+        "recoveryStatus": "ready",
+        "projectionStatus": "current",
+        "publicationBlock": "29",
+        "projectionLagBlocks": "0",
+        "rawDecodeComplete": true,
+        "rawDecodeIssues": {
+          "unknownTopics": 0,
+          "decodeErrors": 0
+        },
+        "ignoredAncillaryEvents": 16
+      },
+      "sql": [
+        {
+          "request_id": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "proposal_id": "112947180991349751077779376070914749281620367575295293119936485342095554793294",
+          "operation_id": "0x6d1794c5864675e89940a8766c7bf9e3053afa3d4a4225680a37fa68bed7fbb9",
+          "recipient": "0x14dc79964da2c08b23698b3d3cc7ca32193d9955",
+          "amount": "1000000000000000000000",
+          "transaction_hash": "0xc36a93765f470c36304fd84c13ca366ea6c3cc4c0a3de440ad4292e99653e94c",
+          "block_hash": "0x05fbac2aa7687c5d4e3d871bccdfe76f1a9d4fe442732dcab245e3bfec0639d6"
+        }
+      ],
+      "ui": {
+        "winner": {
+          "asOfBlockHash": "0xfbe6895c17ab085bd0f00945d7b75385b8ec6278acf228a2a370530430c0f36a",
+          "snapshotRevision": "474aad58-a30a-47ef-9684-588ceb39deb4"
+        },
+        "loser": {
+          "asOfBlockHash": "0xfbe6895c17ab085bd0f00945d7b75385b8ec6278acf228a2a370530430c0f36a",
+          "snapshotRevision": "474aad58-a30a-47ef-9684-588ceb39deb4"
+        },
+        "treasury": {
+          "asOfBlockHash": "0xfbe6895c17ab085bd0f00945d7b75385b8ec6278acf228a2a370530430c0f36a",
+          "snapshotRevision": "474aad58-a30a-47ef-9684-588ceb39deb4"
+        }
+      },
+      "stats": "Số dư ngân quỹ\n9.000 BUD\nTại block 29\nTổng nhận\n10.000 BUD\nTổng Transfer vào\nTổng chi\n1.000 BUD\nTổng Transfer ra",
+      "preflight": {
+        "nonceBefore": "0x5",
+        "nonceAfter": "0x5",
+        "blockBefore": "0x1f",
+        "blockAfter": "0x1f",
+        "actualReason": "Không gửi được giao dịch.\n\nRequest ID đã được Treasury thanh toán.",
+        "paidReads": 1,
+        "transactions": 0
+      },
+      "finishedAt": "2026-12-16T08:43:59.561Z"
+    },
+    {
+      "scenario": "zero-p2",
+      "sourceCommit": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+      "sourceTree": "40bfc2643f48c8295c4a5358d07fff57930fb98c",
+      "channels": {
+        "R": "PASS",
+        "A": "PASS",
+        "U": "PASS",
+        "fullQaAcceptance": "NOT_CLAIMED"
+      },
+      "requestId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "final": {
+        "block": "29",
+        "hash": "0xa69588453df5f8d45e75481bf25fbcfaa24826f6d6bd973347826f427715f5ff",
+        "balances": {
+          "Treasury": "8000000000000000000000",
+          "recipient": "0",
+          "recipient2": "2000000000000000000000"
+        },
+        "paid": true,
+        "payee": "0xa0ee7a142d267c1f36714e4a8f75612f20a79720",
+        "payment": "2000000000000000000000",
+        "winner": "52558056851741924062661069155927576456208678268386742034053865218432208960691",
+        "loser": "112947180991349751077779376070914749281620367575295293119936485342095554793294",
+        "winnerOperation": "0xe581ddb0b3f4d7e340acfa85f756040d3cfa096772c393a0576c67a9f0d3d0ee",
+        "loserOperation": "0x6d1794c5864675e89940a8766c7bf9e3053afa3d4a4225680a37fa68bed7fbb9",
+        "loserState": "Queued/Ready/notDone",
+        "winnerState": "Executed/Done"
+      },
+      "loserError": {
+        "name": "RequestAlreadyPaid",
+        "requestId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "rawReturnValue": "0x321801a60000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "receipts": [
+        {
+          "transactionHash": "0x0839c36ad8347e733f50e98aba0b85019d5e52da73889ee060a1d5bc35cc001f",
+          "blockNumber": "0x1c",
+          "blockHash": "0x9ae1d7f8ed0e8c67b6bb4b5ac9b7ffa7e350b66cfd2c6a7875a00706db326a4f",
+          "status": "0x1",
+          "logCount": 4
+        },
+        {
+          "transactionHash": "0x75b0b8b8feb0ccf28cfdaa7eb7794786075e8d20c885bbddce615576ccb015a9",
+          "blockNumber": "0x1d",
+          "blockHash": "0xa69588453df5f8d45e75481bf25fbcfaa24826f6d6bd973347826f427715f5ff",
+          "status": "0x0",
+          "logCount": 0
+        }
+      ],
+      "api": {
+        "chainId": "31337",
+        "deploymentId": "qa05-zero-p2",
+        "asOfBlock": "29",
+        "asOfBlockHash": "0xa69588453df5f8d45e75481bf25fbcfaa24826f6d6bd973347826f427715f5ff",
+        "asOfTimestamp": "1800000488",
+        "snapshotRevision": "e3298410-04d3-49b7-ab00-d8e7b5f87a20",
+        "dataKind": "chain",
+        "sync": {
+          "status": "synced",
+          "headBlock": "31",
+          "confirmedBlock": "29",
+          "indexedBlock": "29",
+          "publicationBlock": "29",
+          "lagBlocks": "0",
+          "lagSeconds": "0",
+          "confirmations": "2",
+          "lastIndexedAt": "2026-12-16T08:45:14.880Z",
+          "lastRpcCheckAt": "2026-12-16T15:45:14.855+07:00",
+          "recoveryStatus": "ready"
+        }
+      },
+      "health": {
+        "status": "ok",
+        "database": "up",
+        "indexer": "synced",
+        "publication": "ready",
+        "recoveryStatus": "ready",
+        "projectionStatus": "current",
+        "publicationBlock": "29",
+        "projectionLagBlocks": "0",
+        "rawDecodeComplete": true,
+        "rawDecodeIssues": {
+          "unknownTopics": 0,
+          "decodeErrors": 0
+        },
+        "ignoredAncillaryEvents": 16
+      },
+      "sql": [
+        {
+          "request_id": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "proposal_id": "52558056851741924062661069155927576456208678268386742034053865218432208960691",
+          "operation_id": "0xe581ddb0b3f4d7e340acfa85f756040d3cfa096772c393a0576c67a9f0d3d0ee",
+          "recipient": "0xa0ee7a142d267c1f36714e4a8f75612f20a79720",
+          "amount": "2000000000000000000000",
+          "transaction_hash": "0x0839c36ad8347e733f50e98aba0b85019d5e52da73889ee060a1d5bc35cc001f",
+          "block_hash": "0x9ae1d7f8ed0e8c67b6bb4b5ac9b7ffa7e350b66cfd2c6a7875a00706db326a4f"
+        }
+      ],
+      "ui": {
+        "winner": {
+          "asOfBlockHash": "0xa69588453df5f8d45e75481bf25fbcfaa24826f6d6bd973347826f427715f5ff",
+          "snapshotRevision": "e3298410-04d3-49b7-ab00-d8e7b5f87a20"
+        },
+        "loser": {
+          "asOfBlockHash": "0xa69588453df5f8d45e75481bf25fbcfaa24826f6d6bd973347826f427715f5ff",
+          "snapshotRevision": "e3298410-04d3-49b7-ab00-d8e7b5f87a20"
+        },
+        "treasury": {
+          "asOfBlockHash": "0xa69588453df5f8d45e75481bf25fbcfaa24826f6d6bd973347826f427715f5ff",
+          "snapshotRevision": "e3298410-04d3-49b7-ab00-d8e7b5f87a20"
+        }
+      },
+      "stats": "Số dư ngân quỹ\n8.000 BUD\nTại block 29\nTổng nhận\n10.000 BUD\nTổng Transfer vào\nTổng chi\n2.000 BUD\nTổng Transfer ra",
+      "preflight": {
+        "nonceBefore": "0x5",
+        "nonceAfter": "0x5",
+        "blockBefore": "0x1f",
+        "blockAfter": "0x1f",
+        "actualReason": "Không gửi được giao dịch.\n\nRequest ID đã được Treasury thanh toán.",
+        "paidReads": 1,
+        "transactions": 0
+      },
+      "finishedAt": "2026-12-16T08:45:30.313Z"
+    },
+    {
+      "scenario": "hashed-p1",
+      "sourceCommit": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+      "sourceTree": "40bfc2643f48c8295c4a5358d07fff57930fb98c",
+      "channels": {
+        "R": "PASS",
+        "A": "PASS",
+        "U": "PASS",
+        "fullQaAcceptance": "NOT_CLAIMED"
+      },
+      "requestId": "0x86a804d3684960092232787ceed8c753e243a71ccf4f2d7cdd29388939eb6a2a",
+      "final": {
+        "block": "29",
+        "hash": "0x68650fc9a829dac36208628e3b6e219630ddabae76b089ec082063fe5a258a95",
+        "balances": {
+          "Treasury": "9000000000000000000000",
+          "recipient": "1000000000000000000000",
+          "recipient2": "0"
+        },
+        "paid": true,
+        "payee": "0x14dc79964da2c08b23698b3d3cc7ca32193d9955",
+        "payment": "1000000000000000000000",
+        "winner": "95477125281624904220255576557959628629649348914195738200532956673309878152572",
+        "loser": "26024817296931678796665879811162645607929617702825123894504545299660101847118",
+        "winnerOperation": "0x5798e5a3974e5dc69f8a8b338465c97221b06bec82871c722b7826839a8ba095",
+        "loserOperation": "0xfb84810ac18553c2b98eb2213a5e68c4e92c7571a86a95536313d05a27acbefe",
+        "loserState": "Queued/Ready/notDone",
+        "winnerState": "Executed/Done"
+      },
+      "loserError": {
+        "name": "RequestAlreadyPaid",
+        "requestId": "0x86a804d3684960092232787ceed8c753e243a71ccf4f2d7cdd29388939eb6a2a",
+        "rawReturnValue": "0x321801a686a804d3684960092232787ceed8c753e243a71ccf4f2d7cdd29388939eb6a2a"
+      },
+      "receipts": [
+        {
+          "transactionHash": "0xd8ae4f8627621585e49ffe53bb24c616d2c020cdc368c1ed527c9bd73786e607",
+          "blockNumber": "0x1c",
+          "blockHash": "0x83067a91ff70884f8160e7ec098c2517df1c3eeaf49e8479dc6ea7e55be2f7d7",
+          "status": "0x1",
+          "logCount": 4
+        },
+        {
+          "transactionHash": "0x83c7ae34b857912bbe9d42a5774336937df64febfad37de62208d8d39ab57737",
+          "blockNumber": "0x1d",
+          "blockHash": "0x68650fc9a829dac36208628e3b6e219630ddabae76b089ec082063fe5a258a95",
+          "status": "0x0",
+          "logCount": 0
+        }
+      ],
+      "api": {
+        "chainId": "31337",
+        "deploymentId": "qa05-hashed-p1",
+        "asOfBlock": "29",
+        "asOfBlockHash": "0x68650fc9a829dac36208628e3b6e219630ddabae76b089ec082063fe5a258a95",
+        "asOfTimestamp": "1800000492",
+        "snapshotRevision": "c3142ad2-8705-4a72-9bcf-7993844f076a",
+        "dataKind": "chain",
+        "sync": {
+          "status": "synced",
+          "headBlock": "31",
+          "confirmedBlock": "29",
+          "indexedBlock": "29",
+          "publicationBlock": "29",
+          "lagBlocks": "0",
+          "lagSeconds": "0",
+          "confirmations": "2",
+          "lastIndexedAt": "2026-12-16T08:44:16.798Z",
+          "lastRpcCheckAt": "2026-12-16T15:44:16.775+07:00",
+          "recoveryStatus": "ready"
+        }
+      },
+      "health": {
+        "status": "ok",
+        "database": "up",
+        "indexer": "synced",
+        "publication": "ready",
+        "recoveryStatus": "ready",
+        "projectionStatus": "current",
+        "publicationBlock": "29",
+        "projectionLagBlocks": "0",
+        "rawDecodeComplete": true,
+        "rawDecodeIssues": {
+          "unknownTopics": 0,
+          "decodeErrors": 0
+        },
+        "ignoredAncillaryEvents": 16
+      },
+      "sql": [
+        {
+          "request_id": "0x86a804d3684960092232787ceed8c753e243a71ccf4f2d7cdd29388939eb6a2a",
+          "proposal_id": "95477125281624904220255576557959628629649348914195738200532956673309878152572",
+          "operation_id": "0x5798e5a3974e5dc69f8a8b338465c97221b06bec82871c722b7826839a8ba095",
+          "recipient": "0x14dc79964da2c08b23698b3d3cc7ca32193d9955",
+          "amount": "1000000000000000000000",
+          "transaction_hash": "0xd8ae4f8627621585e49ffe53bb24c616d2c020cdc368c1ed527c9bd73786e607",
+          "block_hash": "0x83067a91ff70884f8160e7ec098c2517df1c3eeaf49e8479dc6ea7e55be2f7d7"
+        }
+      ],
+      "ui": {
+        "winner": {
+          "asOfBlockHash": "0x68650fc9a829dac36208628e3b6e219630ddabae76b089ec082063fe5a258a95",
+          "snapshotRevision": "c3142ad2-8705-4a72-9bcf-7993844f076a"
+        },
+        "loser": {
+          "asOfBlockHash": "0x68650fc9a829dac36208628e3b6e219630ddabae76b089ec082063fe5a258a95",
+          "snapshotRevision": "c3142ad2-8705-4a72-9bcf-7993844f076a"
+        },
+        "treasury": {
+          "asOfBlockHash": "0x68650fc9a829dac36208628e3b6e219630ddabae76b089ec082063fe5a258a95",
+          "snapshotRevision": "c3142ad2-8705-4a72-9bcf-7993844f076a"
+        }
+      },
+      "stats": "Số dư ngân quỹ\n9.000 BUD\nTại block 29\nTổng nhận\n10.000 BUD\nTổng Transfer vào\nTổng chi\n1.000 BUD\nTổng Transfer ra",
+      "preflight": {
+        "nonceBefore": "0x5",
+        "nonceAfter": "0x5",
+        "blockBefore": "0x1f",
+        "blockAfter": "0x1f",
+        "actualReason": "Không gửi được giao dịch.\n\nRequest ID đã được Treasury thanh toán.",
+        "paidReads": 1,
+        "transactions": 0
+      },
+      "finishedAt": "2026-12-16T08:44:34.168Z"
+    },
+    {
+      "scenario": "hashed-p2",
+      "sourceCommit": "c597d1e89a7e965a2145a4616d80ea722df82d3c",
+      "sourceTree": "40bfc2643f48c8295c4a5358d07fff57930fb98c",
+      "channels": {
+        "R": "PASS",
+        "A": "PASS",
+        "U": "PASS",
+        "fullQaAcceptance": "NOT_CLAIMED"
+      },
+      "requestId": "0x86a804d3684960092232787ceed8c753e243a71ccf4f2d7cdd29388939eb6a2a",
+      "final": {
+        "block": "29",
+        "hash": "0x79d62219699f7de84c4a95b6d2ae67ea9b4b588586f8c683402807d179855ed6",
+        "balances": {
+          "Treasury": "8000000000000000000000",
+          "recipient": "0",
+          "recipient2": "2000000000000000000000"
+        },
+        "paid": true,
+        "payee": "0xa0ee7a142d267c1f36714e4a8f75612f20a79720",
+        "payment": "2000000000000000000000",
+        "winner": "26024817296931678796665879811162645607929617702825123894504545299660101847118",
+        "loser": "95477125281624904220255576557959628629649348914195738200532956673309878152572",
+        "winnerOperation": "0xfb84810ac18553c2b98eb2213a5e68c4e92c7571a86a95536313d05a27acbefe",
+        "loserOperation": "0x5798e5a3974e5dc69f8a8b338465c97221b06bec82871c722b7826839a8ba095",
+        "loserState": "Queued/Ready/notDone",
+        "winnerState": "Executed/Done"
+      },
+      "loserError": {
+        "name": "RequestAlreadyPaid",
+        "requestId": "0x86a804d3684960092232787ceed8c753e243a71ccf4f2d7cdd29388939eb6a2a",
+        "rawReturnValue": "0x321801a686a804d3684960092232787ceed8c753e243a71ccf4f2d7cdd29388939eb6a2a"
+      },
+      "receipts": [
+        {
+          "transactionHash": "0xe5fdfebab7b2edfe6d8a91c39475c93e82fc45369da4939cbed4c8312497b62e",
+          "blockNumber": "0x1c",
+          "blockHash": "0xe1065f7a4e4d52a0a3301ccd772e78f9d8c2fa57d376f46928addd5c6196ceda",
+          "status": "0x1",
+          "logCount": 4
+        },
+        {
+          "transactionHash": "0x1c19139ea4581560588b47e9068fd2497bf942ae03dbd11388217ce3b5b2da28",
+          "blockNumber": "0x1d",
+          "blockHash": "0x79d62219699f7de84c4a95b6d2ae67ea9b4b588586f8c683402807d179855ed6",
+          "status": "0x0",
+          "logCount": 0
+        }
+      ],
+      "api": {
+        "chainId": "31337",
+        "deploymentId": "qa05-hashed-p2",
+        "asOfBlock": "29",
+        "asOfBlockHash": "0x79d62219699f7de84c4a95b6d2ae67ea9b4b588586f8c683402807d179855ed6",
+        "asOfTimestamp": "1800000490",
+        "snapshotRevision": "29e29355-01fc-4988-9550-59410dfb0163",
+        "dataKind": "chain",
+        "sync": {
+          "status": "synced",
+          "headBlock": "31",
+          "confirmedBlock": "29",
+          "indexedBlock": "29",
+          "publicationBlock": "29",
+          "lagBlocks": "0",
+          "lagSeconds": "0",
+          "confirmations": "2",
+          "lastIndexedAt": "2026-12-16T08:44:49.587Z",
+          "lastRpcCheckAt": "2026-12-16T15:44:49.572+07:00",
+          "recoveryStatus": "ready"
+        }
+      },
+      "health": {
+        "status": "ok",
+        "database": "up",
+        "indexer": "synced",
+        "publication": "ready",
+        "recoveryStatus": "ready",
+        "projectionStatus": "current",
+        "publicationBlock": "29",
+        "projectionLagBlocks": "0",
+        "rawDecodeComplete": true,
+        "rawDecodeIssues": {
+          "unknownTopics": 0,
+          "decodeErrors": 0
+        },
+        "ignoredAncillaryEvents": 16
+      },
+      "sql": [
+        {
+          "request_id": "0x86a804d3684960092232787ceed8c753e243a71ccf4f2d7cdd29388939eb6a2a",
+          "proposal_id": "26024817296931678796665879811162645607929617702825123894504545299660101847118",
+          "operation_id": "0xfb84810ac18553c2b98eb2213a5e68c4e92c7571a86a95536313d05a27acbefe",
+          "recipient": "0xa0ee7a142d267c1f36714e4a8f75612f20a79720",
+          "amount": "2000000000000000000000",
+          "transaction_hash": "0xe5fdfebab7b2edfe6d8a91c39475c93e82fc45369da4939cbed4c8312497b62e",
+          "block_hash": "0xe1065f7a4e4d52a0a3301ccd772e78f9d8c2fa57d376f46928addd5c6196ceda"
+        }
+      ],
+      "ui": {
+        "winner": {
+          "asOfBlockHash": "0x79d62219699f7de84c4a95b6d2ae67ea9b4b588586f8c683402807d179855ed6",
+          "snapshotRevision": "29e29355-01fc-4988-9550-59410dfb0163"
+        },
+        "loser": {
+          "asOfBlockHash": "0x79d62219699f7de84c4a95b6d2ae67ea9b4b588586f8c683402807d179855ed6",
+          "snapshotRevision": "29e29355-01fc-4988-9550-59410dfb0163"
+        },
+        "treasury": {
+          "asOfBlockHash": "0x79d62219699f7de84c4a95b6d2ae67ea9b4b588586f8c683402807d179855ed6",
+          "snapshotRevision": "29e29355-01fc-4988-9550-59410dfb0163"
+        }
+      },
+      "stats": "Số dư ngân quỹ\n8.000 BUD\nTại block 29\nTổng nhận\n10.000 BUD\nTổng Transfer vào\nTổng chi\n2.000 BUD\nTổng Transfer ra",
+      "preflight": {
+        "nonceBefore": "0x5",
+        "nonceAfter": "0x5",
+        "blockBefore": "0x1f",
+        "blockAfter": "0x1f",
+        "actualReason": "Không gửi được giao dịch.\n\nRequest ID đã được Treasury thanh toán.",
+        "paidReads": 1,
+        "transactions": 0
+      },
+      "finishedAt": "2026-12-16T08:45:00.538Z"
+    }
+  ],
+  "rehearsal": {
+    "actual": {
+      "chainId": "31337",
+      "confirmations": 2,
+      "source": "92657258f694cd9864c8853a5ca48636f2250897"
+    },
+    "startedAt": "2026-12-16T08:42:37.264Z",
+    "finishedAt": "2026-12-16T08:43:41.917Z",
+    "sourceHashes": {
+      "scripts/sc10_local_rehearsal.mjs": "330fb8bded0df8ea2a62ed1f3b82b3a1fe82ecd06c5da6499009725cff0dea9a",
+      "scripts/governance_local.mjs": "1347135bf5ec891a8b8685b6f1b67f5be526683e7d8e05c15d0ffeb556e9b87c",
+      "scripts/smoke_lifecycle.mjs": "1de44fa74be2cfed90ce0efebeca93d59fcc9d0a05eed1829155fd14b6544576",
+      "scripts/receipt.mjs": "7ab45e22efc30b5102f69bbf63f60edc931647eb210d0200258967707147c246",
+      "scripts/qa07_snapshot.mjs": "319d46807661d098a5b578b9a7de2e685116cc329d2880ed023fc7d8991446b9",
+      "indexer/be06/manifest.ts": "e79a58b3dbd3812ad659ce01c439f916a841e00ac8284f46dd1c0d60884ef219",
+      "indexer/be06/rebuild.ts": "3a1b616d057d93e8c4bbfd810d42a62d93265cdc5783e431b923184742b0097b",
+      "indexer/be06/compare.ts": "0a58da3c272849a4891f4693fafb2cbce0a919e592896191b1dab7c6e593cf9b",
+      "indexer/worker.ts": "a2206ff5c25fa351c7c5f32ea4c32bc1b7e0252eb6af54fe54d49945b612ee6e",
+      "indexer/api/server.ts": "927c18c669864ef4fb6a836078ae59c80f17b7c0edfe1741b459a08e5e0263b2",
+      "package-lock.json": "d94981e7893c37325fc636eef749fad984bf163f24d38b6c776644af4af90c68",
+      "frontend/package-lock.json": "5c3734850556638b865915bc26a6992a4107e07ee52475f192650675028c0ebe"
+    },
+    "status": "PARTIAL_NOT_ACCEPTANCE",
+    "liveTestnet": "LIVE_TESTNET_NOT_VERIFIED",
+    "cleanup": {
+      "status": "PASS",
+      "scope": "Only children and directories acquired by this invocation"
+    },
+    "finalBlock": {
+      "number": "31",
+      "hash": "0x01d9f1ea79e8b48701b832c1e8c6fbb53fceba20ae3b4ed4d1826a5589bbf3b2"
+    },
+    "attribution": "9265725 + working rehearsal source identified by sourceHashes",
+    "steps": {
+      "sourcePin11155111": "NOT_RUN",
+      "sc10Plan": "NOT_RUN",
+      "sc10SixFunding": "NOT_RUN",
+      "sc10FundingEvidence": "NOT_RUN",
+      "syntheticAccounts": "PASS",
+      "localBootstrap17": "PASS",
+      "rolesBeforeAfterRenounce": "PASS",
+      "delegation": "PASS",
+      "treasurySeed": "PASS",
+      "sc10ExportBundle": "NOT_RUN",
+      "sc10Be06BundleIntake": "NOT_RUN",
+      "TC01": "PASS",
+      "TC02": "PASS",
+      "postgres": "PASS",
+      "localBe06Intake": "PASS",
+      "indexer": "PASS",
+      "api": "PASS",
+      "apiRestart": "PASS",
+      "workerRestart": "PASS",
+      "frontend": "PASS",
+      "frontendTransportFailure": "PASS",
+      "sameHFreshDatabaseRebuild": "PASS",
+      "rebuildRefusesNonemptyTarget": "PASS",
+      "longRpcOutage": "NOT_RUN"
+    },
+    "api": {
+      "context": {
+        "chainId": "31337",
+        "deploymentId": "be06-2ee1062475e87e9b19504aaf",
+        "asOfBlock": "31",
+        "asOfBlockHash": "0x01d9f1ea79e8b48701b832c1e8c6fbb53fceba20ae3b4ed4d1826a5589bbf3b2",
+        "asOfTimestamp": "1800000852",
+        "snapshotRevision": "37348f6b-2982-40a6-9710-c6b396d52083",
+        "dataKind": "chain",
+        "sync": {
+          "status": "synced",
+          "headBlock": "33",
+          "confirmedBlock": "31",
+          "indexedBlock": "31",
+          "publicationBlock": "31",
+          "lagBlocks": "0",
+          "lagSeconds": "0",
+          "confirmations": "2",
+          "lastIndexedAt": "2026-12-16T08:42:57.118Z",
+          "lastRpcCheckAt": "2026-12-16T15:42:57.106+07:00",
+          "recoveryStatus": "ready"
+        }
+      },
+      "data": {
+        "status": "ok",
+        "database": "up",
+        "indexer": "synced",
+        "publication": "ready",
+        "recoveryStatus": "ready",
+        "projectionStatus": "current",
+        "publicationBlock": "31",
+        "projectionLagBlocks": "0",
+        "rawDecodeComplete": true,
+        "rawDecodeIssues": {
+          "unknownTopics": 0,
+          "decodeErrors": 0
+        },
+        "ignoredAncillaryEvents": 16
+      }
+    },
+    "browser": {
+      "rendered": {
+        "chainId": "31337",
+        "deploymentId": "be06-2ee1062475e87e9b19504aaf",
+        "asOfBlock": "31",
+        "asOfBlockHash": "0x01d9f1ea79e8b48701b832c1e8c6fbb53fceba20ae3b4ed4d1826a5589bbf3b2",
+        "snapshotRevision": "37348f6b-2982-40a6-9710-c6b396d52083"
+      },
+      "defeatedRendered": {
+        "chainId": "31337",
+        "deploymentId": "be06-2ee1062475e87e9b19504aaf",
+        "asOfBlock": "31",
+        "asOfBlockHash": "0x01d9f1ea79e8b48701b832c1e8c6fbb53fceba20ae3b4ed4d1826a5589bbf3b2",
+        "snapshotRevision": "37348f6b-2982-40a6-9710-c6b396d52083"
+      }
+    },
+    "apiRestart": {
+      "indexedStateUnchanged": true,
+      "sqlBefore": {
+        "deployments": {
+          "rows": "1",
+          "sha256": "771a2abe6854c53c38a94c984bdc8f88c89053d05bea6799f1f7d905fc009df4"
+        },
+        "deployment_contracts": {
+          "rows": "5",
+          "sha256": "d328082dbffd815d16bea39ae6d018f4dc8c1d951ad6974bbaebbb34acb03d24"
+        },
+        "indexed_blocks": {
+          "rows": "30",
+          "sha256": "b063841875daa54f26a549e2a9177a1d693839b86a49a1c85c969e0bd4351609"
+        },
+        "raw_events": {
+          "rows": "30",
+          "sha256": "a40afad6df0f1d22439e5f9104e3c5fcea48531d490d114738f2c24703cf6ccd"
+        },
+        "checkpoints": {
+          "rows": "1",
+          "sha256": "1f4ce80df7e985646b8307161143bcf7b84a808ed147bad55691b685b64ec565"
+        },
+        "projection_checkpoints": {
+          "rows": "1",
+          "sha256": "1328b9728ca57541bec420b1a8a6f73ff5618ab78766777c7036960ed8a86e1f"
+        },
+        "proposals": {
+          "rows": "2",
+          "sha256": "ff95041fe1f33f69a6fd04fa5f019075937feca18ff8bf9ac3b3d6f5a9ad0061"
+        },
+        "proposal_states": {
+          "rows": "2",
+          "sha256": "6a98099d4efc874d634ee9b55552d8e504003e64bbb9f033a5dbf25bfa676e68"
+        },
+        "votes": {
+          "rows": "3",
+          "sha256": "8c68ff9d85ca8a995147698c218dd8f16c8cd13863847bde2be558d72edbd1a4"
+        },
+        "operations": {
+          "rows": "1",
+          "sha256": "24e48aa583871f2b5c4b096a2a17297d86e81f2be76fe98b372720d115440bfd"
+        },
+        "transfers": {
+          "rows": "2",
+          "sha256": "e94c889f0925b22ed89251923da40181e7eebbe8f6d578ae2db6b75de6469099"
+        },
+        "disbursements": {
+          "rows": "1",
+          "sha256": "9483c250d5cd7e3785bf811f33b4f235bb536d3feead9cca209dddf4270939ed"
+        },
+        "treasury_totals": {
+          "rows": "1",
+          "sha256": "c496330077f0da5d57f9ebc5373980aa4c900e39f2de6bcb86088af6b4b9070e"
+        }
+      },
+      "sqlAfter": {
+        "deployments": {
+          "rows": "1",
+          "sha256": "771a2abe6854c53c38a94c984bdc8f88c89053d05bea6799f1f7d905fc009df4"
+        },
+        "deployment_contracts": {
+          "rows": "5",
+          "sha256": "d328082dbffd815d16bea39ae6d018f4dc8c1d951ad6974bbaebbb34acb03d24"
+        },
+        "indexed_blocks": {
+          "rows": "30",
+          "sha256": "b063841875daa54f26a549e2a9177a1d693839b86a49a1c85c969e0bd4351609"
+        },
+        "raw_events": {
+          "rows": "30",
+          "sha256": "a40afad6df0f1d22439e5f9104e3c5fcea48531d490d114738f2c24703cf6ccd"
+        },
+        "checkpoints": {
+          "rows": "1",
+          "sha256": "1f4ce80df7e985646b8307161143bcf7b84a808ed147bad55691b685b64ec565"
+        },
+        "projection_checkpoints": {
+          "rows": "1",
+          "sha256": "1328b9728ca57541bec420b1a8a6f73ff5618ab78766777c7036960ed8a86e1f"
+        },
+        "proposals": {
+          "rows": "2",
+          "sha256": "ff95041fe1f33f69a6fd04fa5f019075937feca18ff8bf9ac3b3d6f5a9ad0061"
+        },
+        "proposal_states": {
+          "rows": "2",
+          "sha256": "6a98099d4efc874d634ee9b55552d8e504003e64bbb9f033a5dbf25bfa676e68"
+        },
+        "votes": {
+          "rows": "3",
+          "sha256": "8c68ff9d85ca8a995147698c218dd8f16c8cd13863847bde2be558d72edbd1a4"
+        },
+        "operations": {
+          "rows": "1",
+          "sha256": "24e48aa583871f2b5c4b096a2a17297d86e81f2be76fe98b372720d115440bfd"
+        },
+        "transfers": {
+          "rows": "2",
+          "sha256": "e94c889f0925b22ed89251923da40181e7eebbe8f6d578ae2db6b75de6469099"
+        },
+        "disbursements": {
+          "rows": "1",
+          "sha256": "9483c250d5cd7e3785bf811f33b4f235bb536d3feead9cca209dddf4270939ed"
+        },
+        "treasury_totals": {
+          "rows": "1",
+          "sha256": "c496330077f0da5d57f9ebc5373980aa4c900e39f2de6bcb86088af6b4b9070e"
+        }
+      },
+      "recovered": {
+        "chainId": "31337",
+        "deploymentId": "be06-2ee1062475e87e9b19504aaf",
+        "asOfBlock": "31",
+        "asOfBlockHash": "0x01d9f1ea79e8b48701b832c1e8c6fbb53fceba20ae3b4ed4d1826a5589bbf3b2",
+        "asOfTimestamp": "1800000852",
+        "snapshotRevision": "37348f6b-2982-40a6-9710-c6b396d52083",
+        "dataKind": "chain",
+        "sync": {
+          "status": "synced",
+          "headBlock": "33",
+          "confirmedBlock": "31",
+          "indexedBlock": "31",
+          "publicationBlock": "31",
+          "lagBlocks": "0",
+          "lagSeconds": "0",
+          "confirmations": "2",
+          "lastIndexedAt": "2026-12-16T08:42:57.118Z",
+          "lastRpcCheckAt": "2026-12-16T15:42:57.106+07:00",
+          "recoveryStatus": "ready"
+        }
+      }
+    },
+    "workerRestart": {
+      "indexedStateUnchanged": true,
+      "sqlBefore": {
+        "deployments": {
+          "rows": "1",
+          "sha256": "771a2abe6854c53c38a94c984bdc8f88c89053d05bea6799f1f7d905fc009df4"
+        },
+        "deployment_contracts": {
+          "rows": "5",
+          "sha256": "d328082dbffd815d16bea39ae6d018f4dc8c1d951ad6974bbaebbb34acb03d24"
+        },
+        "indexed_blocks": {
+          "rows": "30",
+          "sha256": "b063841875daa54f26a549e2a9177a1d693839b86a49a1c85c969e0bd4351609"
+        },
+        "raw_events": {
+          "rows": "30",
+          "sha256": "a40afad6df0f1d22439e5f9104e3c5fcea48531d490d114738f2c24703cf6ccd"
+        },
+        "checkpoints": {
+          "rows": "1",
+          "sha256": "1f4ce80df7e985646b8307161143bcf7b84a808ed147bad55691b685b64ec565"
+        },
+        "projection_checkpoints": {
+          "rows": "1",
+          "sha256": "1328b9728ca57541bec420b1a8a6f73ff5618ab78766777c7036960ed8a86e1f"
+        },
+        "proposals": {
+          "rows": "2",
+          "sha256": "ff95041fe1f33f69a6fd04fa5f019075937feca18ff8bf9ac3b3d6f5a9ad0061"
+        },
+        "proposal_states": {
+          "rows": "2",
+          "sha256": "6a98099d4efc874d634ee9b55552d8e504003e64bbb9f033a5dbf25bfa676e68"
+        },
+        "votes": {
+          "rows": "3",
+          "sha256": "8c68ff9d85ca8a995147698c218dd8f16c8cd13863847bde2be558d72edbd1a4"
+        },
+        "operations": {
+          "rows": "1",
+          "sha256": "24e48aa583871f2b5c4b096a2a17297d86e81f2be76fe98b372720d115440bfd"
+        },
+        "transfers": {
+          "rows": "2",
+          "sha256": "e94c889f0925b22ed89251923da40181e7eebbe8f6d578ae2db6b75de6469099"
+        },
+        "disbursements": {
+          "rows": "1",
+          "sha256": "9483c250d5cd7e3785bf811f33b4f235bb536d3feead9cca209dddf4270939ed"
+        },
+        "treasury_totals": {
+          "rows": "1",
+          "sha256": "c496330077f0da5d57f9ebc5373980aa4c900e39f2de6bcb86088af6b4b9070e"
+        }
+      },
+      "sqlAfter": {
+        "deployments": {
+          "rows": "1",
+          "sha256": "771a2abe6854c53c38a94c984bdc8f88c89053d05bea6799f1f7d905fc009df4"
+        },
+        "deployment_contracts": {
+          "rows": "5",
+          "sha256": "d328082dbffd815d16bea39ae6d018f4dc8c1d951ad6974bbaebbb34acb03d24"
+        },
+        "indexed_blocks": {
+          "rows": "30",
+          "sha256": "b063841875daa54f26a549e2a9177a1d693839b86a49a1c85c969e0bd4351609"
+        },
+        "raw_events": {
+          "rows": "30",
+          "sha256": "a40afad6df0f1d22439e5f9104e3c5fcea48531d490d114738f2c24703cf6ccd"
+        },
+        "checkpoints": {
+          "rows": "1",
+          "sha256": "1f4ce80df7e985646b8307161143bcf7b84a808ed147bad55691b685b64ec565"
+        },
+        "projection_checkpoints": {
+          "rows": "1",
+          "sha256": "1328b9728ca57541bec420b1a8a6f73ff5618ab78766777c7036960ed8a86e1f"
+        },
+        "proposals": {
+          "rows": "2",
+          "sha256": "ff95041fe1f33f69a6fd04fa5f019075937feca18ff8bf9ac3b3d6f5a9ad0061"
+        },
+        "proposal_states": {
+          "rows": "2",
+          "sha256": "6a98099d4efc874d634ee9b55552d8e504003e64bbb9f033a5dbf25bfa676e68"
+        },
+        "votes": {
+          "rows": "3",
+          "sha256": "8c68ff9d85ca8a995147698c218dd8f16c8cd13863847bde2be558d72edbd1a4"
+        },
+        "operations": {
+          "rows": "1",
+          "sha256": "24e48aa583871f2b5c4b096a2a17297d86e81f2be76fe98b372720d115440bfd"
+        },
+        "transfers": {
+          "rows": "2",
+          "sha256": "e94c889f0925b22ed89251923da40181e7eebbe8f6d578ae2db6b75de6469099"
+        },
+        "disbursements": {
+          "rows": "1",
+          "sha256": "9483c250d5cd7e3785bf811f33b4f235bb536d3feead9cca209dddf4270939ed"
+        },
+        "treasury_totals": {
+          "rows": "1",
+          "sha256": "c496330077f0da5d57f9ebc5373980aa4c900e39f2de6bcb86088af6b4b9070e"
+        }
+      },
+      "recovered": {
+        "chainId": "31337",
+        "deploymentId": "be06-2ee1062475e87e9b19504aaf",
+        "asOfBlock": "31",
+        "asOfBlockHash": "0x01d9f1ea79e8b48701b832c1e8c6fbb53fceba20ae3b4ed4d1826a5589bbf3b2",
+        "asOfTimestamp": "1800000852",
+        "snapshotRevision": "37348f6b-2982-40a6-9710-c6b396d52083",
+        "dataKind": "chain",
+        "sync": {
+          "status": "synced",
+          "headBlock": "33",
+          "confirmedBlock": "31",
+          "indexedBlock": "31",
+          "publicationBlock": "31",
+          "lagBlocks": "0",
+          "lagSeconds": "0",
+          "confirmations": "2",
+          "lastIndexedAt": "2026-12-16T08:43:01.001Z",
+          "lastRpcCheckAt": "2026-12-16T15:43:00.946+07:00",
+          "recoveryStatus": "ready"
+        }
+      }
+    },
+    "rebuild": {
+      "result": "equal",
+      "hash": "0x01d9f1ea79e8b48701b832c1e8c6fbb53fceba20ae3b4ed4d1826a5589bbf3b2"
+    }
+  }
+}

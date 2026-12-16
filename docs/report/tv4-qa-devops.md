@@ -1,11 +1,14 @@
 # TV4 — QA/DevOps và nghiệm thu tích hợp
 
-**15/12/2026 — Nghiệm thu sản phẩm PARTIAL; chưa đủ điều kiện phát hành.**
+**16/12/2026 — BC-03: nghiệm thu sản phẩm PARTIAL; chưa đủ điều kiện phát hành.**
 [Đối chiếu nguồn, issue và hướng dẫn máy độc lập](../evidence/tv4-20261215-closeout/qa.md)
 đọc cùng [ma trận duy nhất §6](../test-plan.md#6-traceability-đầy-đủ-frbrnfr--tcinv--evidence)
 và [phân loại yêu cầu §10](../sc10-deployment-architecture.md#10-canonical-requirement-authority-and-assurance-traceability).
 49 mã là cam kết sản phẩm của nhóm, không phải 49 ca đã PASS. Phân biệt source/CI,
 local hoặc mô phỏng, triển khai thật, ứng dụng trên cùng dữ liệu và nghiệm thu của người dùng/nhóm.
+TV1/TV3 đã nhận phần thay đổi yêu cầu R2; TV2 ACCEPT đúng phạm vi `9265725`
+trên [PR100](https://github.com/SE2026-21-1/dao-budget-simulator/pull/100),
+F100-TV2-01/02/03 đã giải quyết. R2 vẫn là đề xuất, không phải quyền triển khai.
 
 ## Phương pháp và evidence đã nhận
 
@@ -22,6 +25,11 @@ Chỉ `Transfer` của BUD thay đổi sổ quỹ; `BudgetDisbursed` liên kết
   Worker, API, UI chỉ đọc và DB dựng mới khớp tại H31. Không suy ra đã thao tác
   form qua ví, đã chạy sáu giao dịch funding và nhập bundle Sepolia trên cùng deployment,
   hoặc SQL bất biến qua restart chỉ vì HTTP và H/hash khớp.
+- **Khôi phục:** [L15](../evidence/tv4-20261215-closeout/README.md) bổ sung
+  đối chiếu SQL trước/sau từng lần khởi động lại API và worker. Số hàng và
+  hash dữ liệu index đã chuẩn hóa khớp; không so cache phân trang và đồng hồ
+  vận hành. DB mới dựng lại khớp H31 của chính lượt này. Không gộp với H31
+  của L13; [cách kiểm độc lập](../test-plan.md#7-gói-evidence-và-điều-kiện-đóng-acceptance).
 - **Chất lượng:** [BE08 native](../evidence/be08-native-performance-20261124/report.md)
   tại `7141d73` đo p95 tổng 244,665 ms, 9.830 HTTP thành công, 0 lỗi;
   thời gian công bố lớn nhất dưới tải 16.082,377 ms. Chỉ áp dụng cấu hình local đã đo.
@@ -43,7 +51,7 @@ Baseline inventory `498fcf5`; Dev `cdc4a313392e3694f67bec87d051c46772a733ea` kh�
 | Scope | Accepted/observed | Giới hạn |
 |---|---|---|
 | Integration/CI | PR63/64/66/67/65/68 merged; [postmerge65/68 mỗi12actualcheckoutsSUCCESS](../evidence/tv4-followup-20261129/ci/README.md), realDocker/Compose | Merge commits giữ feature history; không PR21/55/personal ancestry; CI/GHCR≠release, localDockerSKIP |
-| F29 | Fix226bcb2/PR68mergedCDC, realTV2approval6101555511,55focused+26privatePG/API PASS0 | HistoricalFAIL46151188754 giữ nguyên;3.367s SQL attribution inference, không measuredprofile hoặc nới30s/31.250s |
+| F29 | Fix `226bcb2`, TV2 approval 6101555511; [tích hợp `4e12beb`](../evidence/tv4-followup-20261129/pr68-current-base/README.md) có 55 PASS (54 hồi quy + 1 tài liệu), riêng 26 DB/API | Không cộng lại 54 lượt trước. Giữ FAIL 46151188754; 3,367 giây chờ SQL là suy luận, không phải số đo hay lý do nới ngưỡng. |
 | QA05/contract | Historical188PASS/10N/A qua3d539f1(184)+03b8696(4); [13commonobjects/source giốngCDC](../evidence/tv4-followup-20261129/qa/common-contract-continuity.json) | Không198PASS/newcampaign; source identity không runtime/artifact/API/UI equivalence; không nhập personalpayload |
 | Local pipeline |6766e5e/H52 actual adapter/extension11000retry/topup2000/workerSQLAPIUI accepted; #41closed | Không thay exact1000/A+B700; SQLqueryH58≠publicationH52; không rerun |
 | Receiver/handoff |#8/#9/#19/#40/#41/#42/#43closed; [actual40](../evidence/tv4-followup-20261129/issue40/README.md) |#40exec7526/packet0426 vẫndegraded/unknown16/rawfalse/Bash143≠Windows−1/Linuxwait255; historical503rootUNKNOWN |
@@ -55,6 +63,11 @@ Old R-only: source498/tooling004, [raw](../evidence/tv4-followup-20261129/qa/zer
 New [R/A/U proof](../evidence/tv4-followup-20261129/qa-zero-reverse-apiui/summary.json), [commands/exits](../evidence/tv4-followup-20261129/qa-zero-reverse-apiui/reproduce.txt): cleanCDC/tree4a6b34fe, Node24.15/Anvil1.8.5/solc0.8.37/privatePG16.15/actualworker/API/Vite/Chrome157, owned unlocked-local adapter **NOT MetaMask**. Final-measured exit0/27.27s. H29/**fa20a3b9fd3224651b2ec1bf4edfdcb76baa87709e2d35515a49e3ceb41db2bd**, sameSQL/API/renderedrevision; winnerreceipt1/loser0+RequestAlreadyPaid(ZeroHash)/logs0; onepayout2000; balances8000/0/2000; winnerExecutedDone/loserQueuedReadyNotDone/paidtrue. Native Execute đọcpaidtrue, đúnglỗi/no signing-send/completeobserver/nonce-blockunchanged.
 
 Health **ok/synced/rawDecodeComplete=true/ignoredAncillary16** chỉ newCDC, không upgrade#40. OwnedAnvil/PG/worker/Chrome exit0, Vite143; cluster removed/PIDs absent. Initial failure và successful harness revisions giữ riêng, không cộngcases/campaign. Separate titleoverflow không làm payment/preflight FAIL hay responsivePASS; candidateCSS được [actualgeometry1366/390 trên static-record replay](../evidence/tv4-followup-20261129/frontend-layout/browser.json), không rerun chain.
+
+**Bổ sung 16/12:** [T16 và rehearsal](../evidence/tv4-20261216.json) tách bốn
+biến thể TC10 trên Dev khỏi kiểm restart/khôi phục PR100 và mẫu đọc Sepolia.
+Khi demo local, chọn một biến thể, đối chiếu `receipts` → `sql` → `api` →
+`ui` → `preflight`; không lấy H29 của lần khác để ghép kết quả.
 
 ## Phần còn thiếu
 
@@ -81,6 +94,52 @@ Chỉ đánh dấu khi có người xác nhận và đường dẫn bằng chứ
 - [ ] **Bốn thành viên / #44:** đối chiếu báo cáo, slide, video, README, đóng góp,
   SHA256SUMS và hạn chế với cùng bản nộp; mỗi người diễn tập và giải thích được quyền chi.
   Nhóm xác nhận kết quả và rủi ro còn lại trước mọi đề nghị Ready PR52, merge, tag hoặc phát hành.
+
+## Sơ đồ dùng khi trình bày
+
+**Ai có quyền chi?** Người dùng gửi giao dịch qua Governor. Mũi tên qua
+Timelock biểu diễn kiểm soát quyền, không phải tác vụ tự chạy khi hết giờ.
+
+```mermaid
+flowchart LR
+  V[Ví người dùng] --> G[Governor]
+  G -->|Thiếu quorum hoặc For không thắng| D[Defeated: không chi]
+  G -->|Đạt và có giao dịch queue| T[Timelock]
+  T -->|Đủ delay và execute qua Governor| Q[Treasury]
+  Q -->|Đủ BUD và chưa trả| R[Transfer cho người nhận]
+  Q -->|Thiếu tiền hoặc đã trả| X[Revert toàn bộ]
+```
+
+**Kiểm dashboard bằng gì?** So dữ liệu phục vụ với DB dựng lại độc lập và
+`eth_call` tại H. Đường đọc không cấp cho API quyền ký.
+
+```mermaid
+flowchart LR
+  C[Chain tại H và hash] --> W[Worker sau K xác nhận]
+  W --> P[SQL đã công bố] --> A[API] --> U[UI]
+  C --> B[BE06 vào DB trống] --> S[So sánh chuẩn hóa]
+  P --> S
+  C -->|Đọc state tại H| S
+```
+
+## Xử lý sự cố khi demo
+
+Theo [quan sát ngày 15/12](../evidence/tv4-20261215-closeout/infra.md), apex
+ở **Netlify**, FE preview là **fixture** không nối ví/API; API công khai trả
+HTTP 200 nhưng là Anvil `31337/dao-demo-anvil`, H19, K0, `degraded/lagging`.
+[PR101 `5b4485c`](https://github.com/SE2026-21-1/dao-budget-simulator/pull/101)
+chỉ là thay đổi trên PR, chưa chứng minh đã chuyển apex sang OpenStack.
+
+1. Trước khi trình bày, đối chiếu nguồn, mạng, deployment, K và thời điểm
+   đồng bộ. Sai mạng, không rõ bản chạy hoặc dữ liệu trễ: dừng phần trực tiếp,
+   giữ ảnh lỗi đã che thông tin riêng. Không đổi sang fixture để báo thành công.
+2. Nếu API và UI lệch, TV3 lưu yêu cầu và phản hồi; TV2 đối chiếu `asOfBlock`,
+   hash và revision với bản công bố. Nếu block đã đổi, không kết luận sai số dư
+   từ hai thời điểm khác nhau. Khi chưa rõ kết quả giao dịch, chỉ tra receipt
+   và trạng thái, không gửi lại.
+3. Khi vẫn chưa đủ căn cứ, TV4 chuyển sang cảnh lưu trữ có nhãn nguồn và
+   nêu phần chưa đạt. [Runbook triển khai](../sc10-deployment-architecture.md#7-runbook-and-acceptance-handoff)
+   áp dụng riêng; demo không cho phép chuyển dịch vụ hoặc thao tác trên Sepolia.
 
 ## Slide TV4 — nội dung và lời dẫn
 
@@ -146,6 +205,31 @@ chứa thông tin xác thực, kho ví, URL riêng hay thông báo cá nhân.
 | 02:15–03:10 | TV4 đặt cạnh nhau receipt 0 → nạp 2.000 → receipt 1 của khoản 11.000 ở H52; chuyển nhãn sang ca H29 | Chỉ ra operation giữ nguyên khi thử lại. Ở H29 hai proposal khác nhau, cùng request, chỉ một khoản 2.000. Không dựng giao dịch trả trùng trên testnet. |
 | 03:10–04:10 | TV2 mở hash block, số dư, API summary và kết quả so sánh DB mới; TV3 trình bày mất mạng/Thử lại | Dữ liệu chỉ khớp khi cùng deployment và block. Thấy lỗi thật, không đổi sang fixture. Cảnh phục hồi ngắn không phải phép đo 30 giây. |
 | 04:10–05:00 | TV4 trình bày CI, invariant và chỉ mục evidence; mỗi người nêu phần phụ trách | Với bản cuối bắt buộc có Explorer, hai kết quả Sepolia và bằng chứng cùng H. Thiếu thì dừng ở video minh họa local, công khai mục chưa đạt; không gọi là video nghiệm thu. |
+
+## Diễn tập bảo vệ BC-03
+
+Mỗi người chọn một proposal, giải thích từ snapshot đến kết quả và ai được
+chi tiền, rồi mở bằng chứng phần mình. Người khác hỏi chéo theo các câu sau:
+
+- **TV1 — D bỏ 100 For, C bỏ 200 Abstain, không có Against thì sao?**
+  Đạt: 300 tính vào quorum, 100 For > 0 Against. Nếu chỉ D bỏ phiếu thì
+  thiếu quorum; nếu A bỏ 400 For, B và D bỏ 400 Against thì đủ quorum
+  nhưng hòa, vẫn Defeated.
+- **TV2 — Tại sao restart thành công chưa chứng minh rebuild?** Restart
+  dùng lại DB cũ. Phải dựng DB trống từ chain đến cùng H/hash và so kết quả
+  chuẩn hóa, bao gồm số dư và lịch sử, không chỉ đếm dòng.
+- **TV3 — Nút Execute sáng có bảo đảm được trả tiền không?** Không. Ready
+  chỉ cho biết operation đã đủ thời gian. Số dư và `requestId` còn có thể
+  đổi trước khi giao dịch được thực thi; phải kiểm receipt và số dư sau đó.
+- **TV4 — Tại sao không báo 198 ca PASS?** Hai nguồn lịch sử cho 188 PASS;
+  10 trường hợp Ready(single) không thể đạt trong sơ đồ quyền cuối vì
+  Governor chỉ lập lịch batch. Không cấp thêm quyền để tạo tình huống giả.
+
+Khi diễn tập, mở lần lượt **test** (CI, seed, số lần execute thành công),
+**attack** (trace từ chối và đối chứng hợp lệ), **script** (manifest, roles,
+receipt) và **reconstruction** (H/hash, diff). Ghi người trình bày, người
+kiểm, nguồn, kết quả và chỗ chưa giải thích được ngay trong hồ sơ bàn giao.
+Đây là câu hỏi dự kiến, chưa phải biên bản bốn người đã đạt.
 
 ## Kiểm chứng tài liệu
 

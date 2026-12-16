@@ -13,6 +13,19 @@ submission path, validator/journal change or activation is supplied. The affecte
 execution implementation remains blocked pending separately permitted work and
 independent acceptance. No claim that F97 is fixed follows from this ADR.
 
+**Review reconciliation — 16 December 2026.** The dated snapshots below are
+historical, including references to TV2 silence or pending documentation fixes.
+[TV1](https://github.com/SE2026-21-1/dao-budget-simulator/pull/100#issuecomment-7686702666)
+and [TV3](https://github.com/SE2026-21-1/dao-budget-simulator/pull/100#issuecomment-7686873322)
+accepted the requirements proposal at `78f93b4` (5/5 and 6/6 corrections).
+[TV2](https://github.com/SE2026-21-1/dao-budget-simulator/pull/100#pullrequestreview-6349698640)
+accepted the `9265725` technical delta: F100-TV2-01/02/03 RESOLVED. SQL equality
+covers the captured relations at the two sampling points, not continuous database
+immutability. These dispositions do not transfer to new code, adopt §11, authorize
+operations or accept a release. Keep the exact [R2 decision text and matrix](https://github.com/SE2026-21-1/dao-budget-simulator/tree/78f93b4ba7e68d3bba515f5fb9f81e29f67b26f9/docs)
+as the decision target, not a moving branch. `TIMING_NO_GO` still blocks the
+stopped batch flow; it is not a ban on isolated product or read-only checks.
+
 ## 1. Invariants and five identities
 
 Keep Foundry/ethers, the existing five contracts and original **30 operations**:

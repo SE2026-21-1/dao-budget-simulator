@@ -1,0 +1,56 @@
+{
+  "status": "FAIL",
+  "startedAt": "2026-12-15T09:07:09.963Z",
+  "finishedAt": "2026-12-15T09:07:30.147Z",
+  "sourceHashes": {
+    "scripts/sc10_local_rehearsal.mjs": "35d1c0bb1bd5fa576517b9776bbed87587884a25c6ff2149fba9ac5d61dc0431",
+    "scripts/governance_local.mjs": "1347135bf5ec891a8b8685b6f1b67f5be526683e7d8e05c15d0ffeb556e9b87c",
+    "scripts/smoke_lifecycle.mjs": "1de44fa74be2cfed90ce0efebeca93d59fcc9d0a05eed1829155fd14b6544576",
+    "scripts/receipt.mjs": "7ab45e22efc30b5102f69bbf63f60edc931647eb210d0200258967707147c246",
+    "scripts/qa07_snapshot.mjs": "319d46807661d098a5b578b9a7de2e685116cc329d2880ed023fc7d8991446b9",
+    "indexer/be06/manifest.ts": "e79a58b3dbd3812ad659ce01c439f916a841e00ac8284f46dd1c0d60884ef219",
+    "indexer/be06/rebuild.ts": "3a1b616d057d93e8c4bbfd810d42a62d93265cdc5783e431b923184742b0097b",
+    "indexer/be06/compare.ts": "0a58da3c272849a4891f4693fafb2cbce0a919e592896191b1dab7c6e593cf9b",
+    "indexer/worker.ts": "a2206ff5c25fa351c7c5f32ea4c32bc1b7e0252eb6af54fe54d49945b612ee6e",
+    "indexer/api/server.ts": "927c18c669864ef4fb6a836078ae59c80f17b7c0edfe1741b459a08e5e0263b2",
+    "package-lock.json": "d94981e7893c37325fc636eef749fad984bf163f24d38b6c776644af4af90c68",
+    "frontend/package-lock.json": "5c3734850556638b865915bc26a6992a4107e07ee52475f192650675028c0ebe"
+  },
+  "cleanup": {
+    "status": "PASS",
+    "scope": "Only children and directories acquired by this invocation"
+  },
+  "steps": {
+    "sourcePin11155111": "NOT_RUN",
+    "sc10Plan": "NOT_RUN",
+    "sc10SixFunding": "NOT_RUN",
+    "sc10FundingEvidence": "NOT_RUN",
+    "syntheticAccounts": "PASS",
+    "localBootstrap17": "PASS",
+    "rolesBeforeAfterRenounce": "PASS",
+    "delegation": "PASS",
+    "treasurySeed": "PASS",
+    "sc10ExportBundle": "NOT_RUN",
+    "sc10Be06BundleIntake": "NOT_RUN",
+    "TC01": "PASS",
+    "TC02": "PASS",
+    "postgres": "PASS",
+    "localBe06Intake": "PASS",
+    "indexer": "PASS",
+    "api": "PASS",
+    "apiRestart": "PASS",
+    "workerRestart": {
+      "status": "FAIL",
+      "error": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "message": "Restart changed indexed state: checkpoints\n+ actual - expected\n\n  {\n    rows: '1',\n+   sha256: 'ca3ed535ae47e7f9e3f529029cbf1751881c805e4813abf9c8086dfb9886dd83'\n-   sha256: '53bf5ea298cfa90c2065cfaf252e8533f083ae3d7e45ea1d9fa0402bf2bce761'\n  }\n"
+      }
+    },
+    "frontend": "NOT_RUN",
+    "frontendTransportFailure": "NOT_RUN",
+    "sameHFreshDatabaseRebuild": "NOT_RUN",
+    "rebuildRefusesNonemptyTarget": "NOT_RUN",
+    "longRpcOutage": "NOT_RUN"
+  }
+}

@@ -105,10 +105,8 @@ campaign, hoặc dùng tài liệu/checklist để ký thay peer/user/nhóm.
 - [x] [PR62 TV4 review](evidence/2026-11-27-pr62-tv4-review.md): exact source
   `d4a0fb563e66be951760167a6f62b246821dc17c`, 144 narrow tests PASS;
   chưa thấy defect có reproduction. Live RPC/archive/finality SKIP, không approval.
-- [ ] [Receiver NOT READY](evidence/2026-11-27-receiver-readiness.md):
-  TV3 báo source4cba99a khác approved896f93e, thiếu proposal/snapshot TTL.
-  TV2/lead chốt receiver hoặc bootstrap ngoại lệ no-redeploy; chưa service action.
-  Thu #42 API-only trước shutdown #40 nếu chung stack; checklist/lệnh so6responses/5digests đã sẵn.
+- [x] [#42 API-only H22 đã nghiệm thu](https://github.com/SE2026-21-1/dao-budget-simulator/issues/42#issuecomment-7235592526);
+  thay thế [readiness ban đầu](evidence/2026-11-27-receiver-readiness.md), không phải PASS release mới.
 - [ ] #20 giữ owner-approved SHA/map/custodians/signing/gas/authorization BLOCKED;
   #44 chưa release/demo-ready. #18/#36/BE06/bounded invariants và approvals đúng scope giữ nguyên.
   [Báo cáo chung](evidence/2026-11-27-tv4-acceptance.md), [bản nháp chưa đăng](evidence/2026-11-27-handoff-drafts.md).

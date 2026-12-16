@@ -1,5 +1,29 @@
 # SC10 funding continuation — isolated review candidate
 
+**13/12/2026 disposition:** PR87, including reviewed PR88 TTL480 ancestry, is
+integrated into Dev c597d1e89; Draft/base/TTL300 descriptions below retain their
+historical scope. [Canonical architecture draft](sc10-deployment-architecture.md)
+reuses this six-row original-budget/reconciliation contract and selected2/2/2,
+without changing its executor or authority. A one-transaction proposal is
+**NOT_EXECUTABLE** and neither selects segmentSize1 in this protocol nor creates
+a new grant. TIMING_NO_GO, F97 OPEN/V7 STOP, D4 UNKNOWN/HOLD/prefix=null,
+legacy expiry/raw bytes, caps/reserves/fences and no-resend remain.
+Accepted allocation/custody/incoming/KDF scope is not requested again; no real
+funding, installation/activation, historical HOLD migration or new test result.
+
+**Governance attribution14/12/2026:** [PR100-R2-20261214 decision r2](sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2)
+and governing/assurance registry §6/§10 record established TV4 D3/D4 authority,
+authorized ACCEPT of Decision-v1 exact `2071073d677f06711879ce3ed28a5f7ec4c1d37f`
+and completed individual dispositions. The group separately accepted the R2
+requirements at `78f93b4` on 16 December. The one-row policy remains
+PROPOSED / NOT_EXECUTABLE.
+TV4 current nine-wallet management, own-generated-evidence duty and residual-risk
+decision authority are ACK, not repeat prerequisites. Historical-record custody/
+coverage remains UNKNOWN; specific exposure acceptance and technical/operational
+clearance do not follow. Schedule/allocation/custody/TTL300 descriptions below are
+dated historical candidate records, superseded only where expressly identified by
+the current matrix; do not resend their already-fulfilled ACK requests.
+
 **Current PR88 policy delta:** owner-selected target TTL480 is implemented only through versioned profile-v2/funding-authority-v3; legacy TTL300 formats and historical timing analysis below retain their old semantics. Accepted profile/helper/campaign bindings are not migrated. See [authority policy](sc10-authority-policy.md) and [TTL480 evidence](evidence/pr88-ttl480/README.md). Funding remains2/2/2; TIMING_NO_GO.
 
 Owner dung0611 chose B: no real FUNDING until an executable funding continuation is implemented, synthetically tested and appropriately reviewed. This grants candidate development only, not key access, signing, funding, bootstrap or deployment. New follow-up is stacked on exact PR86 `1f504d613c30d3f20fe96364a74251538328354e` to reuse its reviewed retained claims/seals and directly verify the bootstrap consumer, without rewriting PR85/PR86 or importing unrelated ancestry. PR85 remains `ba411afc834f6528a5e927bce3c278b6ef758ea1`; operating checkout/e17 deployment preparation remain unchanged.

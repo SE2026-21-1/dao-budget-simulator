@@ -7,8 +7,25 @@ Không cấu hình API thì UI dùng fixture read-only; lỗi live API không fa
 TV4 đã chạy [browser governance cùng proposal bằng adapter Anvil](docs/qa07-e2e.md),
 không phải MetaMask Extension. [Nghiệm thu theo SHA và giới hạn](docs/evidence/tv4-20261123-acceptance.md)
 tách backend, evidence máy nhận lịch sử, E2E adapter, testnet và release.
-[Sepolia preparation](docs/sepolia-deployment.md) chỉ probe read-only khi chưa đủ
-owner/signers/gas/broadcast authorization. Chưa promote `Dev`→`main` hoặc chốt release.
+[Sepolia preparation](docs/sepolia-deployment.md) không cấp quyền ví/ký/gửi.
+[SC10 architecture / yêu cầu R2](docs/sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2) tách Contract
+Release Readiness (A), actual Sepolia Verification (B), End-to-End Acceptance (C)
+và QA08. Read-only plan/coordinator và exporter/BE06 không là executor mới:
+[nhóm đã chốt yêu cầu R2](https://github.com/SE2026-21-1/dao-budget-simulator/pull/100#issuecomment-7774090517),
+trong đó transaction-scoped policy vẫn **PROPOSED / NOT_EXECUTABLE**.
+[Canonical governance record](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7649222885)
+đã ghi nhận TV4 D3/D4 decision authority, ACCEPT Decision-v1 exact
+`2071073d677f06711879ce3ed28a5f7ec4c1d37f` và đủ individual dispositions.
+Current nine-wallet management, own-generated-evidence duty và project residual-risk
+decision authority của TV4 đã ACK; không hỏi lại. Historical-record custody/coverage
+vẫn UNKNOWN; risk authority không là ACCEPT từng exposure, và Decision-v1 không
+tự adopt PR100. Xem [quyết định PR100-R2-20261214](docs/sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2)
+và governing/assurance registry §6/§10; yêu cầu bổ sung PR100 vẫn
+FEASIBILITY_NOT_DEMONSTRATED, không là kết luận
+DAO/Sepolia bất khả thi.
+D1 đã tích hợp tại Dev `c597d1e89a7e965a2145a4616d80ea722df82d3c`; F97 OPEN,
+D4 UNKNOWN/HOLD/prefix=null, TIMING_NO_GO và TTL720 inactive giữ nguyên.
+Chưa promote `Dev`→`main`, actual Sepolia PASS hoặc chốt release.
 
 ## Trạng thái các task TV1
 
@@ -367,6 +384,7 @@ Xem [hướng dẫn frontend](frontend/README.md) và [checklist TV4](docs/tv4-c
 - [Fixture tổng hợp SC01](fixtures/sc01/disbursement-v1.json)
 - [Phân công TV4](docs/TV4_Cong_viec_Testing_Deployment.md)
 - [Test matrix và trạng thái nghiệm thu](docs/test-plan.md)
+- [SC10 architecture — draft A/B/C, dependency matrix và runbook](docs/sc10-deployment-architecture.md)
 - [Review token SC02 và smoke local](docs/sc02-review.md)
 - [Review SC03 độc lập, invariant và receipt smoke](docs/sc03-review.md)
 - [Tổng kết công việc TV4 và tác dụng](docs/tv4-work-summary.md)

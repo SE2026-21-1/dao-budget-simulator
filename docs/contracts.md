@@ -9,6 +9,14 @@ Sepolia preparation pin riêng là `e17ef61a8a51518005c38b0808cdc06fe7a68bbf`,
 Không thay deployment pin bằng latest Dev hoặc commit tài liệu. Evidence lịch sử
 giữ đúng SHA/run/chain riêng; không tự gán chúng cho source mới.
 
+**SC10 architecture13/12:** [ADR/draft r1](sc10-deployment-architecture.md) giữ năm
+contract, e17 pin, 30operation schedule và final roles; tách deployment source,
+helper, policy, application và evidence identity. D1 Dev integration c597d1e89
+không là actual deployment hoặc policy activation. Read-only plan/coordinator và
+exporter/BE06 không thay contract ABI/config, không thêm execution authority;
+one-transaction policy PROPOSED/NOT_EXECUTABLE. F97 OPEN, D4 HOLD và SC10 actual
+Sepolia/E2E acceptance vẫn riêng; snapshot SC09/source/evidence bên dưới giữ SHA cũ.
+
 Full function/event/error signatures (gồm inherited và indexed flags) nằm trong
 [catalog compiler](sc06-abi-reference.md); quy trình kiểm tra/bàn giao ở [SC06](sc06-handoff.md).
 SC06 hiện có archive receipt Anvil và kiểm chứng versioned, không còn chỉ giai đoạn 1.

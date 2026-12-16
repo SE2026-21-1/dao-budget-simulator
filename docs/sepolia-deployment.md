@@ -1,5 +1,54 @@
 # Sepolia — chuẩn bị chung và điều kiện triển khai
 
+## Hiện hành 13/12/2026 — architecture draft, không execution authority
+
+[Canonical SC10 ADR/draft r1](sc10-deployment-architecture.md) cập nhật A Contract
+Release Readiness / B actual Sepolia Deployment Verification / C End-to-End
+Acceptance, năm identity và runbook. PR80/85/86/87 đã MERGED vào Dev
+`c597d1e89a7e965a2145a4616d80ea722df82d3c`; các trạng thái Draft/phụ thuộc cũ
+bên dưới là lịch sử. Deployment source vẫn e17ef61, chain11155111/K2 và
+60/300/120s/final roles không đổi. Không dùng helper/app/docs SHA thay deployment pin.
+
+Thay đổi architecture chỉ public read-only plan/preflight/coordinator và reviewed
+exporter/BE06 compatibility. One-transaction policy **PROPOSED / NOT_EXECUTABLE**;
+chưa có executor/authority format mới, signing/send path hay activation.
+**F97 OPEN/ACTIVATION_BLOCKER, D2/V7 OPERATOR STOP, TIMING_NO_GO,
+D4 UNKNOWN/HOLD/prefix=null, recoverability UNCONFIRMED, TTL720 inactive** giữ nguyên.
+PR95 candidate720 và PR97 compatibility không nằm trong base Dev. PR99 peer approval
+riêng không là adoption hoặc continuity clearance; authorized Decision-v1 ACCEPT
+đã được ghi nhận sau đó, như đối chiếu bên dưới.
+
+**Governance supersession 14/12/2026:** [canonical record7649222885](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7649222885)
+ghi nhận TV4 D3/D4 decision authority, authorized ACCEPT
+[Decision-v1 exact2071073](https://github.com/SE2026-21-1/dao-budget-simulator/blob/2071073d677f06711879ce3ed28a5f7ec4c1d37f/docs/evidence/tv4-ttl720-20261210/continuity-proof-current.md#65-output-5--single-formal-group-decision-proposal-sc10-d4-ar-01decision-v1)
+và completed individual dispositions. ATT22 tiếp tục ghi nhận TV4 current
+nine-wallet manager, own-generated-evidence provision/preservation duty và project
+residual-risk decision authority. Các yêu cầu đặt tên/ACK lại những scope đó trong
+record có ngày cũ được superseded, không sửa lại disposition lịch sử. Historical
+logs/attempts/backups custody, availability và full coverage vẫn UNKNOWN; không
+gán reviewer thành custodian hoặc biến risk authority thành ACCEPT từng exposure.
+Xem [PR100-R2-20261214 decision r2](sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2)
+và governing/assurance registry §6/§10: ngày 16/12 nhóm chốt yêu cầu R2 tại
+`78f93b4` riêng với Decision-v1. One-row policy vẫn PROPOSED / NOT_EXECUTABLE;
+không có quyền kích hoạt hay ký giao dịch từ quyết định này.
+
+[ATT25 exact83934ba](https://github.com/SE2026-21-1/dao-budget-simulator/blob/83934ba87ccefbb8e10d69da329c021961b79d22/docs/evidence/tv4-ttl720-20261210/architecture-acceptance-20261213T125856Z-7a957afa/decision.vi.md)
+giữ DESIGN_NOT_FEASIBLE cho current case/unchanged mandatory criteria (AC04);
+revised PR100 requirements là FEASIBILITY_NOT_DEMONSTRATED, không là proof
+DAO/Ethereum/Sepolia intrinsically impossible. No new admissible original coverage
+hoặc concrete locator đã được xác lập; forward code/current custody không tạo past facts.
+
+Các checklist public map/custody/allocation/incoming/KDF ở section có ngày cũ
+giữ đúng observation; không yêu cầu lặp lại scope đã accepted. Thiếu hiện hành là
+permitted final-path correctness/compatibility, admissible continuity, qualified
+timing/outcome evidence và disposition của exposure cụ thể khi proposal đủ điều kiện,
+exact installation và separate fresh operational grants, rồi actual manifest/roles/
+real-time Executed+Defeated/same-H application và selected-release human acceptance.
+Không còn blanket pending Decision-v1 authority/adoption, wallet-manager,
+own-evidence-provider hoặc risk-authority naming request.
+Hướng dẫn transaction lịch sử dưới đây **không được chạy** từ preparation/ADR này.
+Không có new RPC/wallet/signing/broadcast hoặc testnet result trong cập nhật tài liệu.
+
 ## SC10 native funding — historical PR80 technical baseline
 
 This section records the implementation reviewed at PR80 `732d335f`, not
@@ -164,6 +213,11 @@ Partial renounce không có general recovery guarantee; có thể phải redeplo
 
 ## Checklist công khai trước khi gửi (#20)
 
+**Checklist lịch sử 26/11/2026, không là current request:** các ô map/custody/
+funds chưa tick bên dưới giữ observation lúc đó, không phủ nhận accepted scope
+hoặc current duty ACK đã đối chiếu ở đầu tài liệu. Dùng governing matrix §6 và
+claim-specific current gaps, không gửi lại checklist này để xin ACK trùng.
+
 Owner/operator đã được TV4 `@dung0611` nhận, TV2 `@daongocuong` phối hợp packet;
 **không mặc định TV1/TV2/TV4 đang giữ signer**. Mỗi mục cần người xác nhận + evidence công khai,
 hoặc ghi chưa có + người xử lý; giữ yêu cầu #20 hiện có, không tạo request trùng:
@@ -204,8 +258,9 @@ H/hash, rồi worker/API/UI.
 ## Kết luận
 
 Probe không signer và helper remote chung đã chuẩn bị; security review đúng scope
-đã nhận. Deployment/nghiệm thu #20 vẫn **BLOCKED**: owner checklist chưa đủ,
-actual manifest/constructor/runtime/final roles/bootstrap history và real-time
+đã nhận. Deployment/nghiệm thu #20 vẫn **BLOCKED** bởi các technical/evidence/operational
+gates hiện hành ở đầu tài liệu, không bởi blanket owner/manager ACK thiếu.
+Actual manifest/constructor/runtime/final roles/bootstrap history và real-time
 Executed + Defeated chưa có. Không có broadcast hoặc rehearsal mới trong cập nhật docs.
 SSH/OpenStack ngoài scope: không provision VM/apply Terraform hoặc sửa hạ tầng chung.
 

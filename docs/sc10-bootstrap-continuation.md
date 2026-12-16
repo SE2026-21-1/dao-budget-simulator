@@ -1,5 +1,29 @@
 # SC10 bounded bootstrap continuation — review candidate
 
+**13/12/2026 disposition:** PR86/87 reviewed integration is now in Dev c597d1e89;
+base/Draft decisions below remain historical. [Canonical architecture draft](sc10-deployment-architecture.md)
+keeps all17 original rows, pre/post-renounce/source-role audits, BUD seed,
+delegation and funding-proof boundaries. Read-only planning/export integration
+does not supply a one-row executor, new bootstrap authority or automatic next
+segment. **PROPOSED / NOT_EXECUTABLE**, F97 OPEN/V7 STOP, D4 UNKNOWN/HOLD/prefix=null,
+TIMING_NO_GO and separate Q95 intended-path compatibility remain. PR95/97 candidate
+TTL720 is not activated/imported as Dev policy; no source repin, legacy raw-byte
+migration, actual bootstrap/deployment acceptance or new timing result.
+
+**Governance attribution14/12/2026:** [PR100-R2-20261214 decision r2](sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2)
+and governing/assurance registry §6/§10 record authorized TV4 ACCEPT of Decision-v1
+exact `2071073d677f06711879ce3ed28a5f7ec4c1d37f`, established D3/D4 authority and
+completed individual dispositions. The group separately accepted the R2
+requirements at `78f93b4` on 16 December;
+one-row policy stays PROPOSED / NOT_EXECUTABLE.
+TV4 current nine-wallet management, own-generated-evidence duty and project
+residual-risk decision authority are already ACK. Historical-record custody/
+coverage is UNKNOWN; no concrete exposure ACCEPT, continuity or operational
+clearance is implied. Old pending-allocation/custody/schedule statements below
+retain their dated historical scope, not current repeat-ACK requests. Additional
+PR100 assurance feasibility is not demonstrated; ATT25 current-case verdict and
+all STOP/HOLDs remain, without a universal product-impossibility conclusion.
+
 **Current PR88 policy delta:** owner-selected target TTL480 is implemented through profile-v2/bootstrap-authority-v2 (whole-stage case-authority-v2). Legacy TTL300 formats and historical timing analysis below remain unchanged. No accepted profile/helper/campaign or funding prerequisite is migrated;5/5/5/2 remains separately unproven. See [authority policy](sc10-authority-policy.md) and [TTL480 evidence](evidence/pr88-ttl480/README.md). TIMING_NO_GO remains.
 
 Base PR85 HEAD `70e61db62ea616657dda5e55dddbabe5f9757ace`; deployment source remains `e17ef61a8a51518005c38b0808cdc06fe7a68bbf`. This follow-up is development/synthetic-test authority only. Owner has not selected a real execution schedule or granted signing/funding/bootstrap authority. TV1 review6203761035 was COMMENTED/CONDITIONAL for the unchanged review-only boundary, not operational approval; do not request review again for that unchanged scope. TV2 planning7432416538 remains conditional, not new-case accounting/execution acceptance.

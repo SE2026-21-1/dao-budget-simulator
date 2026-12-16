@@ -2,6 +2,31 @@
 
 Phiên bản 1.0 • Ngày 11 tháng 10 năm 2026
 
+**Lịch sử bản dự thảo:** 1.0 giữ nguyên đặc tả gốc. Bổ sung r1 ngày
+13/12/2026 **PROPOSED / GROUP_REVIEW_REQUIRED**, không tự sửa nghiệm thu đã duyệt:
+[SC10-A/B/C và QA08](../sc10-deployment-architecture.md#4-sc10-abc--draft-revision-r1).
+r1 tách contract release readiness, deployment Sepolia thực và nghiệm thu ứng dụng;
+không thay FR01–FR16, BR01–BR07, NFR01–NFR08, TC01–TC14 hoặc INV01–INV04.
+Sản phẩm phải triển khai đúng, kiểm chứng được, dừng an toàn và phản ánh trung thực
+incomplete/unverified/HOLD; không cam kết blockchain hoàn thành chiến dịch trong
+một thời hạn cố định. Policy một-giao-dịch/mỗi-grant của PR100 chưa được adopt
+bằng authorized exact-revision disposition riêng hoặc triển khai.
+
+**Đối chiếu 16/12/2026:** [PR100-R2-20261214 / revision r2](../sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2)
+là quyết định về yêu cầu, với governing/assurance registry ở §6/§10.
+Tách Decision-v1 exact `2071073d677f06711879ce3ed28a5f7ec4c1d37f` đã được
+authorized TV4 ACCEPT và individual dispositions đã hoàn tất, khỏi delta PR100:
+nhóm chốt R2-01…09 tại `78f93b4`; R2-07 giữ one-transaction policy
+**PROPOSED / NOT_EXECUTABLE**. Không suy ra approval implementation từ review
+yêu cầu. TV4 authority, current nine-wallet management,
+own-generated-evidence duty và project residual-risk decision authority đã ACK;
+không yêu cầu lại. Historical-record custody/coverage vẫn UNKNOWN; authority không
+là ACCEPT exposure cụ thể, fulfillment hoặc operational clearance.
+ATT25 DESIGN_NOT_FEASIBLE giữ binding current-case/unchanged-criteria scope;
+revised PR100 requirements là FEASIBILITY_NOT_DEMONSTRATED, không bị kết luận
+intrinsically impossible. Không sửa disposition/evidence lịch sử hoặc thêm yêu cầu
+FR/BR/NFR/TC/INV; separate technical, actual Sepolia và release gates vẫn áp dụng.
+
 Tài liệu xác định sản phẩm cần xây dựng, quy tắc nghiệp vụ, tiêu chí nghiệm thu và trách nhiệm của bốn thành viên. Hệ thống mô phỏng việc sử dụng ngân sách của một DAO trên mạng thử nghiệm và cho phép kiểm chứng toàn bộ quá trình từ đề xuất đến giải ngân.
 
 # 1 Mục tiêu và phạm vi

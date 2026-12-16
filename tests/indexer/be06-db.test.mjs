@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import pg from 'pg';
+import { readIndexedState, verifyRestart } from '../../scripts/sc10_local_rehearsal.mjs';
 import { loadBe06ManifestBundle, parseBe06Manifest } from '../../indexer/be06/manifest.ts';
 import { compareDatabases, exportNormalizedDatabase } from '../../indexer/be06/compare.ts';
 import { assertDifferentDatabases, assertEmptyDatabase, rebuildDatabase } from '../../indexer/be06/rebuild.ts';
@@ -44,7 +45,7 @@ function databaseUrl(name) {
 }
 
 async function migrate(pool) {
-  for (const file of ['001_initial.sql', '002_be03.sql', '003_be04.sql']) {
+  for (const file of ['001_initial.sql', '002_be03.sql', '003_be04.sql', '004_be05_api.sql']) {
     await pool.query(await readFile(new URL(`../../database/migrations/${file}`, import.meta.url), 'utf8'));
   }
 }
@@ -149,6 +150,44 @@ before(async () => {
 
 after(async () => {
   await Promise.all([referencePool?.end(), targetPool?.end()]);
+});
+
+test('restart rejects a changed indexed block despite identical successful publication and row counts', async () => {
+  const publication = async () => {
+    const api = createApiServer({ pool: referencePool, cursorSecret: 'synthetic-be06-api-test-only-01234567890123456789' });
+    try {
+      await new Promise((resolve, reject) => {
+        api.once('error', reject);
+        api.listen(0, '127.0.0.1', resolve);
+      });
+      const response = await fetch(`http://127.0.0.1:${api.address().port}/api/summary?chainId=31337&deploymentId=reference-deployment`);
+      const body = await response.json();
+      assert.equal(response.status, 200, JSON.stringify(body));
+      return body.context;
+    } finally {
+      if (api.listening) await new Promise(resolve => api.close(resolve));
+    }
+  };
+  // The comparison fixture seeds four ingestion sources. HTTP also needs
+  // the fifth serving role, which is not part of the ingestion scope.
+  await referencePool.query(`INSERT INTO deployment_contracts
+    (deployment_id,chain_id,contract_role,contract_address,deployment_block,abi_version)
+    VALUES ($1,31337,'governance_token',$2,1,'sc02-governance-token-v1')`, [refDeploymentId, addresses.gov]);
+  const setTimestamp = timestamp => referencePool.query(
+    'UPDATE indexed_blocks SET block_timestamp=$2 WHERE deployment_id=$1 AND block_number=1',
+    [refDeploymentId, timestamp.toString()]);
+  try {
+    const context = await publication();
+    const before = await readIndexedState(referencePool);
+    await setTimestamp(BASE_TIME + 2n);
+    const recovered = await publication();
+    const after = await readIndexedState(referencePool);
+    assert.equal(after.indexed_blocks.rows, before.indexed_blocks.rows);
+    assert.throws(() => verifyRestart(context, recovered, before, after), /changed indexed state: indexed_blocks/);
+  } finally {
+    await setTimestamp(BASE_TIME + 1n);
+    await referencePool.query("DELETE FROM deployment_contracts WHERE deployment_id=$1 AND contract_role='governance_token'", [refDeploymentId]);
+  }
 });
 
 test('BE06 PostgreSQL aborts partial registration and deferred COMMIT failures without changing existing metadata', async () => {

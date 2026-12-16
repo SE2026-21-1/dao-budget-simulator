@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// One missing QA05 combination; owns a new unforked loopback Anvil, never accepts RPC URLs or keys.
+// One TC10 combination per owned unforked loopback Anvil. No RPC URLs or keys.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -10,9 +10,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Interface, ZeroHash, id, toQuantity } from 'ethers';
 
 const args = process.argv.slice(2);
+const scenario = args.at(-2) === '--case' ? args.splice(-2)[1] : 'zero-p2';
+assert.match(scenario, /^(zero|hashed)-p[12]$/, 'Expected --case zero-p1|zero-p2|hashed-p1|hashed-p2');
+const requestId = scenario.startsWith('zero-') ? ZeroHash : id('QA05 shared request');
+const first = scenario.endsWith('p1') ? 0 : 1;
 const apiUi = args[1] === '--api-ui';
 assert.ok(args.length === 1 || (apiUi && args.length === 6 && args[2] === '--project-root' && args[4] === '--postgres-bin'),
-  'Usage: node [--import tsx] scripts/check_qa05_zero_reverse.mjs NEW_OUTPUT.json [--api-ui --project-root CLEAN_CHECKOUT --postgres-bin PG16.15_BIN]; forge build first');
+  'Usage: node [--import tsx] scripts/check_qa05_zero_reverse.mjs NEW_OUTPUT.json [--api-ui --project-root CLEAN_CHECKOUT --postgres-bin PG16.15_BIN] [--case zero-p1|zero-p2|hashed-p1|hashed-p2]; forge build first');
 const output = resolve(args[0]);
 const root = apiUi ? resolve(args[3]) : fileURLToPath(new URL('../', import.meta.url));
 const fromProject = path => import(pathToFileURL(resolve(root, path)).href);
@@ -22,9 +26,9 @@ const { assertReceiptStatus, waitForReceipt } = await fromProject('scripts/recei
 if (apiUi) await mkdir(dirname(output), { mode: 0o700 }); // New evidence only.
 const lifecycle = createSmokeLifecycle();
 const U = 10n ** 18n;
-const report = { scope: apiUi
-  ? 'One bounded QA05 zero request/P2-first R/A/U case; owned unforked Anvil + PostgreSQL16.15 + real CLI worker/API/Vite/Chrome. NOT the PG18.4 QA07 campaign, MetaMask, testnet, receiver or full QA acceptance.'
-  : 'QA05 zero request/P2-first: actual local receipts and pinned contract state only. API/UI SKIP; no testnet, receiver, personal campaign or full QA acceptance.',
+const report = { scenario, requestId, firstProposal: first + 1, scope: apiUi
+  ? `QA05 ${scenario} R/A/U: owned Anvil, PostgreSQL16.15, CLI worker/API/Vite/Chrome. Not MetaMask, testnet or release acceptance.`
+  : `QA05 ${scenario}: local receipts and pinned contract state only. API/UI SKIP; no testnet or release acceptance.`,
   receipts: [], sourceCommit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), node: process.version };
 try {
   report.toolingSha256 = createHash('sha256').update(await readFile(fileURLToPath(import.meta.url))).digest('hex');
@@ -72,9 +76,11 @@ try {
     return receipt;
   };
   const proposals = [];
-  for (const [recipient, amount, description] of [[accounts.recipient, 1000n * U, 'QA05 zero request P1'], [recipient2, 2000n * U, 'QA05 zero request P2']]) {
+  const payouts = [[accounts.recipient, 1000n * U], [recipient2, 2000n * U]];
+  for (const [recipient, amount] of payouts) {
+    const description = `QA05 ${scenario.split('-')[0]} request P${proposals.length + 1}`;
     const targets = [address.Treasury], values = ['0'];
-    const calldatas = [abi.Treasury.encodeFunctionData('disburse', [ZeroHash, recipient, amount])];
+    const calldatas = [abi.Treasury.encodeFunctionData('disburse', [requestId, recipient, amount])];
     const receipt = await send('propose', accounts.A, 'propose', [targets, values, calldatas, description]);
     const created = receipt.logs.filter(log => log.address.toLowerCase() === address.Governor.toLowerCase()).map(log => abi.Governor.parseLog(log)).find(event => event?.name === 'ProposalCreated');
     assert.ok(created);
@@ -95,35 +101,39 @@ try {
   }
   assert.notEqual(p1.operationId, p2.operationId);
   const execute = proposal => [proposal.targets, proposal.values, proposal.calldatas, proposal.descriptionHash];
-  const winner = await send('execute P2 first', accounts.caller, 'execute', execute(p2), p1.eta > p2.eta ? p1.eta : p2.eta);
-  const loser = await send('execute P1 already paid', accounts.caller, 'execute', execute(p1), undefined, false);
+  const winning = proposals[first], losing = proposals[1 - first];
+  const [payee, payment] = payouts[first];
+  const winner = await send(`execute P${first + 1} first`, accounts.caller, 'execute', execute(winning), p1.eta > p2.eta ? p1.eta : p2.eta);
+  const loser = await send(`execute P${2 - first} already paid`, accounts.caller, 'execute', execute(losing), undefined, false);
   assert.deepEqual(loser.logs, []);
   const trace = await rpc('debug_traceTransaction', [loser.transactionHash, { disableStorage: true, disableStack: true, enableMemory: false }]);
   const error = abi.Treasury.parseError(trace.returnValue.startsWith('0x') ? trace.returnValue : `0x${trace.returnValue}`);
   assert.equal(error.name, 'RequestAlreadyPaid');
-  assert.equal(error.args[0], ZeroHash);
+  assert.equal(error.args[0], requestId);
   report.loserError = { name: error.name, requestId: error.args[0], rawReturnValue: trace.returnValue };
   const final = await rpc('eth_getBlockByNumber', ['latest', false]);
   const at = final.number;
-  assert.equal(await one('Governor', 'state', [p1.proposalId], at), 5n);
-  assert.equal(await one('Governor', 'state', [p2.proposalId], at), 7n);
-  assert.equal(await one('Timelock', 'isOperationReady', [p1.operationId], at), true);
-  assert.equal(await one('Timelock', 'isOperationDone', [p1.operationId], at), false);
-  assert.equal(await one('Timelock', 'isOperationDone', [p2.operationId], at), true);
-  assert.equal(await one('Treasury', 'paidRequests', [ZeroHash], at), true);
+  assert.equal(await one('Governor', 'state', [losing.proposalId], at), 5n);
+  assert.equal(await one('Governor', 'state', [winning.proposalId], at), 7n);
+  assert.equal(await one('Timelock', 'isOperationReady', [losing.operationId], at), true);
+  assert.equal(await one('Timelock', 'isOperationDone', [losing.operationId], at), false);
+  assert.equal(await one('Timelock', 'isOperationDone', [winning.operationId], at), true);
+  assert.equal(await one('Treasury', 'paidRequests', [requestId], at), true);
   const balances = {};
-  for (const [name, holder, expected] of [['Treasury', address.Treasury, 8000n * U], ['recipient', accounts.recipient, 0n], ['recipient2', recipient2, 2000n * U]]) {
+  for (const [name, holder, expected] of [['Treasury', address.Treasury, 10000n * U - payment], ['recipient', accounts.recipient, first === 0 ? payment : 0n], ['recipient2', recipient2, first === 1 ? payment : 0n]]) {
     const actual = await one('BUD', 'balanceOf', [holder], at);
     assert.equal(actual, expected, name);
     balances[name] = String(actual);
   }
   const transfers = winner.logs.filter(log => log.address.toLowerCase() === address.BUD.toLowerCase()).map(log => abi.BUD.parseLog(log)).filter(event => event?.name === 'Transfer' && event.args.from.toLowerCase() === address.Treasury.toLowerCase());
   assert.equal(transfers.length, 1);
-  assert.equal(transfers[0].args.to.toLowerCase(), recipient2.toLowerCase());
-  assert.equal(transfers[0].args.value, 2000n * U);
+  assert.equal(transfers[0].args.to.toLowerCase(), payee.toLowerCase());
+  assert.equal(transfers[0].args.value, payment);
   assert.equal((await rpc('eth_getBlockByNumber', [at, false])).hash, final.hash);
   report.proposals = proposals.map(proposal => ({ ...proposal, proposalId: String(proposal.proposalId), snapshot: String(proposal.snapshot), deadline: String(proposal.deadline), eta: String(proposal.eta) }));
-  report.final = { block: String(BigInt(at)), hash: final.hash, balances, paid: true, winner: String(p2.proposalId), loser: String(p1.proposalId), winnerOperation: p2.operationId, loserOperation: p1.operationId, loserState: 'Queued/Ready/notDone', winnerState: 'Executed/Done' };
+  report.final = { block: String(BigInt(at)), hash: final.hash, balances, paid: true, payee, payment: String(payment),
+    winner: String(winning.proposalId), loser: String(losing.proposalId), winnerOperation: winning.operationId,
+    loserOperation: losing.operationId, loserState: 'Queued/Ready/notDone', winnerState: 'Executed/Done' };
   if (apiUi) {
     const { reconcileZeroReversePipeline } = await import('./qa05_zero_reverse_pipeline.mjs');
     await reconcileZeroReversePipeline({ root, output, pgBin: resolve(args[5]), lifecycle, report,
@@ -132,8 +142,8 @@ try {
   await lifecycle.stopChildren();
   report.cleanup = { ownedAnvilPid: child.pid, exitCode: child.exitCode, signalCode: child.signalCode };
   await lifecycle.complete(output, report, apiUi
-    ? 'QA05_ZERO_REVERSE R/A/U PASS: one bounded PG16.15 case; actual SQL/API/rendered UI and local no-send preflight; NOT QA07/full acceptance.'
-    : 'QA05_ZERO_REVERSE PASS: one local case; winner receipt1/loser receipt0+RequestAlreadyPaid; pinned state/one BUD transfer; owned cleanup. API/UI SKIP.');
+    ? `QA05 ${scenario} R/A/U PASS: SQL/API/rendered UI and local no-send preflight; NOT full acceptance.`
+    : `QA05 ${scenario} PASS: receipt1/receipt0+RequestAlreadyPaid; one BUD transfer; API/UI SKIP.`);
 } catch (error) {
   if (apiUi) {
     report.status = 'FAIL'; report.error = error.stack;

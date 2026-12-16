@@ -1,0 +1,116 @@
+name: SC10 deployment architecture
+on:
+  push:
+    branches: ['feat/tv4-sc10-deployment-architecture']
+  pull_request:
+    paths:
+      - 'scripts/sc10_deployment_coordinator*.mjs'
+      - 'scripts/sc10_manifest_export.mjs'
+      - 'scripts/sc10_case_bootstrap.mjs'
+      - 'scripts/sc10_local_rehearsal.mjs'
+      - 'scripts/check_qa05_zero_reverse.mjs'
+      - 'scripts/qa05_zero_reverse_pipeline.mjs'
+      - 'tests/smoke/qa05-replay.test.mjs'
+      - 'tests/sc10-deployment-coordinator.test.mjs'
+      - 'tests/sc10-manifest-export.test.mjs'
+      - 'tests/sc10-local-rehearsal.test.mjs'
+      - 'tests/helpers/sc10-bootstrap-synthetic.mjs'
+      - 'indexer/be06/**'
+      - '.github/workflows/sc10-deployment-architecture.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sc10-architecture-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  public-plan-and-bundle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24.15.0'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+          path: deployment-source
+          submodules: recursive
+          persist-credentials: false
+      - uses: ./.github/actions/install-foundry
+      - name: Build immutable contract source, not application HEAD
+        run: |
+          ln -s "$GITHUB_WORKSPACE/node_modules" deployment-source/node_modules
+          forge build --root deployment-source
+      - name: Record actual checkout and contract source separately
+        run: |
+          mkdir -p reports
+          printf 'event=%s\nhelper_checkout=%s\ndeployment_source=%s\n' '${{ github.event_name }}' "$(git rev-parse HEAD)" "$(git -C deployment-source rev-parse HEAD)" | tee reports/identities.txt
+      - name: Public plan, exporter to production BE06, and failure regressions
+        env:
+          SC10_SOURCE_ROOT: ${{ github.workspace }}/deployment-source
+        run: npm run test:sc10:architecture > reports/architecture.tap 2>&1
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: sc10-public-architecture-${{ github.sha }}
+          path: reports/
+          retention-days: 14
+  owned-local-rehearsal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24.15.0'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund --prefix frontend
+      - uses: ./.github/actions/install-foundry
+      - run: forge build
+      - name: Install pinned disposable QA tools outside checkout
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/sc10-tools" --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.56.1 @embedded-postgres/linux-x64@18.4.0-beta.17
+          npm rebuild --prefix "$RUNNER_TEMP/sc10-tools" @embedded-postgres/linux-x64
+      - name: Rehearse real local chain, PostgreSQL, API, browser and same-H rebuild
+        shell: bash
+        run: |
+          set +e
+          npm run sc10:rehearsal -- --output "$RUNNER_TEMP/sc10-rehearsal" \
+            --postgres-bin "$RUNNER_TEMP/sc10-tools/node_modules/@embedded-postgres/linux-x64/native/bin" \
+            --browser-module "$RUNNER_TEMP/sc10-tools/node_modules/playwright/index.mjs" \
+            --chrome-bin "$(command -v google-chrome)"
+          code=$?
+          set -e
+          test "$code" -eq 2
+          node --input-type=module - "$RUNNER_TEMP/sc10-rehearsal/report.json" <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFile } from 'node:fs/promises';
+          const report = JSON.parse(await readFile(process.argv[2]));
+          assert.equal(report.status, 'PARTIAL_NOT_ACCEPTANCE');
+          assert.equal(report.liveTestnet, 'LIVE_TESTNET_NOT_VERIFIED');
+          for (const name of ['localBootstrap17', 'rolesBeforeAfterRenounce', 'delegation', 'treasurySeed', 'TC01', 'TC02',
+            'postgres', 'localBe06Intake', 'indexer', 'api', 'apiRestart', 'workerRestart', 'frontend',
+            'frontendTransportFailure', 'sameHFreshDatabaseRebuild', 'rebuildRefusesNonemptyTarget'])
+            assert.equal(report.steps[name].status, 'PASS', name);
+          assert.equal(report.steps.sc10SixFunding.status, 'NOT_RUN');
+          assert.equal(report.steps.sc10Be06BundleIntake.status, 'NOT_RUN');
+          assert.equal(report.cleanup.status, 'PASS');
+          NODE
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: sc10-owned-local-${{ github.sha }}
+          path: ${{ runner.temp }}/sc10-rehearsal/
+          retention-days: 14

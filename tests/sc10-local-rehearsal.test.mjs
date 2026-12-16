@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { createRehearsalReport, finishRehearsalReport, parseRehearsalArguments, runLocalRehearsal } from '../scripts/sc10_local_rehearsal.mjs';
+import { createRehearsalReport, finishRehearsalReport, parseRehearsalArguments, runLocalRehearsal, verifyFrontendHandoff } from '../scripts/sc10_local_rehearsal.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 
@@ -41,6 +41,59 @@ test('browser configuration cannot select relative executable/module or run with
     ['--output', '/tmp/new', '--browser-module', '/tmp/playwright/index.mjs', '--chrome-bin', '/usr/bin/chrome'],
     ['--output', '/tmp/new', '--postgres-bin', '/tmp/pg/bin', '--browser-module', 'relative/index.mjs', '--chrome-bin', '/usr/bin/chrome'],
   ]) assert.throws(() => parseRehearsalArguments(args));
+});
+
+function localPublication() {
+  const address = digit => `0x${digit.repeat(40)}`;
+  const links = { governor: address('a'), timelock: address('b'), governanceToken: address('c'),
+    treasury: address('d'), budgetToken: address('e') };
+  const target = { deploymentId: '47', deploymentName: 'be06-local-rehearsal' };
+  const context = { chainId: '31337', deploymentId: target.deploymentId, dataKind: 'chain',
+    asOfBlock: '31', asOfBlockHash: `0x${'12'.repeat(32)}`, asOfTimestamp: '1800000901', snapshotRevision: 'local-revision' };
+  const api = () => ({ ...context, deploymentId: target.deploymentName, sync: { status: 'synced' } });
+  const rebuilt = { target, projection: { context }, chainMetadata: { links } };
+  const health = { context: api(), data: { status: 'ok', database: 'up', indexer: 'synced', publication: 'ready',
+    publicationBlock: '31', projectionStatus: 'current', projectionLagBlocks: '0', rawDecodeComplete: true } };
+  const summary = { context: api(), data: {
+    governance: { governor: address('A'), timelock: links.timelock, govToken: { address: links.governanceToken } },
+    treasury: { address: links.treasury, token: { address: links.budgetToken } },
+  } };
+  return { rebuilt, health, summary };
+}
+
+test('frontend uses the registered name, not the SQL key, and all five BE06 roles at one healthy publication', () => {
+  const { rebuilt, health, summary } = localPublication();
+  const { links } = rebuilt.chainMetadata;
+  assert.deepEqual(verifyFrontendHandoff(rebuilt, health, summary), {
+    VITE_CHAIN_ID: '31337', VITE_DEPLOYMENT_ID: rebuilt.target.deploymentName,
+    VITE_GOVERNOR_ADDRESS: links.governor, VITE_TIMELOCK_ADDRESS: links.timelock,
+    VITE_TREASURY_ADDRESS: links.treasury, VITE_GOV_TOKEN_ADDRESS: links.governanceToken, VITE_BUD_TOKEN_ADDRESS: links.budgetToken,
+  });
+  for (const change of [
+    { chainId: '11155111' }, { deploymentId: rebuilt.target.deploymentId }, { dataKind: 'fixture' },
+    { asOfBlock: '32' }, { asOfBlockHash: `0x${'34'.repeat(32)}` }, { snapshotRevision: 'different' },
+    { sync: { status: 'lagging' } },
+  ]) {
+    const wrong = { ...summary.context, ...change };
+    assert.throws(() => verifyFrontendHandoff(rebuilt, { ...health, context: wrong }, summary), /Health differs/);
+    assert.throws(() => verifyFrontendHandoff(rebuilt, health, { ...summary, context: wrong }), /Pinned summary differs/);
+  }
+  for (const change of [{ rawDecodeComplete: false }, { publicationBlock: '30' }, { projectionLagBlocks: '1' }, { status: 'degraded' }])
+    assert.throws(() => verifyFrontendHandoff(rebuilt, { ...health, data: { ...health.data, ...change } }, summary), /not ready/);
+});
+
+test('an otherwise healthy same-H summary cannot substitute or omit a frontend role', () => {
+  const { rebuilt, health, summary } = localPublication();
+  const { governance, treasury } = summary.data;
+  for (const [object, key] of [[governance, 'governor'], [governance, 'timelock'], [governance.govToken, 'address'],
+    [treasury, 'address'], [treasury.token, 'address']]) {
+    const original = object[key];
+    object[key] = `0x${'f'.repeat(40)}`;
+    assert.throws(() => verifyFrontendHandoff(rebuilt, health, summary), /API roles differ/);
+    delete object[key];
+    assert.throws(() => verifyFrontendHandoff(rebuilt, health, summary), /API roles differ/);
+    object[key] = original;
+  }
 });
 
 test('local successes cannot satisfy unexecuted SC10 network/funding/export acceptance', () => {

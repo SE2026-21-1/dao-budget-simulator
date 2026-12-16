@@ -60,6 +60,31 @@ export function verifyRestart(before, after, sqlBefore, sqlAfter) {
   return { recovered: after, indexedStateUnchanged: true, sqlBefore, sqlAfter };
 }
 
+// Use the serving DB's BE06 projection, not the independent comparison DB's
+// revision. The projection identifies the SQL row; HTTP/Vite use its public name.
+export function verifyFrontendHandoff(rebuilt, health, summary) {
+  const { target, projection, chainMetadata: { links } } = rebuilt;
+  assert.equal(projection.context.deploymentId, target.deploymentId, 'BE06 projection SQL deployment mismatch');
+  const expected = { ...projection.context, deploymentId: target.deploymentName, dataKind: 'chain', sync: { status: 'synced' } };
+  assert.partialDeepStrictEqual(health.context, expected, 'Health differs from the BE06 publication');
+  assert.partialDeepStrictEqual(health.data, { status: 'ok', database: 'up', indexer: 'synced', publication: 'ready',
+    publicationBlock: expected.asOfBlock, projectionStatus: 'current', projectionLagBlocks: '0', rawDecodeComplete: true },
+  'API health is not ready for frontend use');
+  assert.partialDeepStrictEqual(summary.context, expected, 'Pinned summary differs from the BE06 publication');
+  const { governance, treasury } = summary.data;
+  assert.deepEqual({
+    governor: governance.governor?.toLowerCase(), timelock: governance.timelock?.toLowerCase(),
+    governanceToken: governance.govToken?.address?.toLowerCase(), treasury: treasury.address?.toLowerCase(),
+    budgetToken: treasury.token?.address?.toLowerCase(),
+  }, links, 'API roles differ from BE06 manifest and chain linkage');
+  return {
+    VITE_CHAIN_ID: expected.chainId, VITE_DEPLOYMENT_ID: target.deploymentName,
+    VITE_GOVERNOR_ADDRESS: links.governor, VITE_TIMELOCK_ADDRESS: links.timelock,
+    VITE_GOV_TOKEN_ADDRESS: links.governanceToken, VITE_TREASURY_ADDRESS: links.treasury,
+    VITE_BUD_TOKEN_ADDRESS: links.budgetToken,
+  };
+}
+
 export function createRehearsalReport() {
   const report = { format: 'dao-budget-sc10-local-rehearsal-v1', status: 'RUNNING',
     classification: 'OWNED_LOCAL_31337_ONLY_NOT_SC10_OR_TESTNET_ACCEPTANCE',
@@ -363,20 +388,29 @@ export async function runLocalRehearsal({ output, postgresBin, browserModule, ch
     worker = startWorker('worker');
     const vitePort = await freePort();
     const cursorSecret = randomBytes(32).toString('hex');
-    const startApi = port => { const server = createApiServer({ pool: sourcePool, cursorSecret, corsOrigins: `http://127.0.0.1:${vitePort}`, snapshotTtlSeconds: 900 }); server.listen(port, '127.0.0.1'); return server; };
+    const uiOrigin = `http://127.0.0.1:${vitePort}`;
+    const startApi = port => { const server = createApiServer({ pool: sourcePool, cursorSecret, corsOrigins: uiOrigin, snapshotTtlSeconds: 900 }); server.listen(port, '127.0.0.1'); return server; };
     api = startApi(0); await once(api, 'listening');
     const apiPort = api.address().port, apiBase = `http://127.0.0.1:${apiPort}`;
     const get = async (path, extra = {}) => {
-      const query = new URLSearchParams({ chainId: '31337', deploymentId: rebuilt.target.deploymentName, ...extra });
-      const response = await fetch(`${apiBase}/api${path}?${query}`, { signal: AbortSignal.timeout(2000) });
+      const query = new URLSearchParams({ chainId: rebuilt.scope.chainId, deploymentId: rebuilt.target.deploymentName, ...extra });
+      const response = await fetch(`${apiBase}/api${path}?${query}`, { headers: { Origin: uiOrigin }, signal: AbortSignal.timeout(2000) });
+      assert.equal(response.headers.get('access-control-allow-origin'), uiOrigin, 'API must allow the owned browser origin');
       return { status: response.status, body: await response.json() };
     };
-    let summary;
+    let health, summary, frontendIdentity;
     const publication = async () => {
       alive(worker);
-      const response = await get('/summary');
-      if (response.status !== 200 || response.body.context.asOfBlockHash !== H.hash || response.body.context.sync.status !== 'synced') return false;
-      summary = response.body; return true;
+      const current = await get('/health');
+      if (current.status === 503 || current.body.context?.sync?.status === 'lagging') return false;
+      assert.equal(current.status, 200);
+      const { asOfBlock, asOfBlockHash } = rebuilt.projection.context;
+      const pinned = await get('/summary', { asOfBlock, asOfBlockHash });
+      assert.equal(pinned.status, 200);
+      health = current.body;
+      summary = pinned.body;
+      frontendIdentity = verifyFrontendHandoff(rebuilt, health, summary);
+      return true;
     };
     await step('api', async () => {
       await until('real worker heartbeat/API', publication);
@@ -389,16 +423,17 @@ export async function runLocalRehearsal({ output, postgresBin, browserModule, ch
       assert.equal(summary.data.treasury.balance, String(9000n * UNIT));
       const sql = (await sourcePool.query('SELECT request_id,proposal_id::text,amount::text FROM disbursements WHERE deployment_id=$1', [rebuilt.target.deploymentId])).rows;
       assert.deepEqual(sql, [{ request_id: executed.requestId, proposal_id: executed.proposalId, amount: String(1000n * UNIT) }]);
-      return { summary, successful, unsuccessful, sql };
+      return { health, summary, frontendIdentity, successful, unsuccessful, sql };
     });
     await step('apiRestart', async () => {
       const before = await readIndexedState(sourcePool);
+      const context = summary.context;
       await closeServer(api);
-      await assert.rejects(get('/summary'));
+      await assert.rejects(get('/summary'), { name: 'TypeError' });
       api = startApi(apiPort); await once(api, 'listening');
-      const after = await get('/summary'); assert.equal(after.status, 200);
+      assert.ok(await publication(), 'Restarted API must serve the existing healthy publication');
       return { transportFailedWhileStopped: true,
-        ...verifyRestart(summary.context, after.body.context, before, await readIndexedState(sourcePool)) };
+        ...verifyRestart(context, summary.context, before, await readIndexedState(sourcePool)) };
     });
     await step('workerRestart', async () => {
       await stop(worker);
@@ -419,35 +454,51 @@ export async function runLocalRehearsal({ output, postgresBin, browserModule, ch
       uiProxy = createServer(async (req, res) => {
         if (offline) { res.destroy(); return; }
         try {
-          const upstream = await fetch(`${apiBase}${req.url}`, { signal: AbortSignal.timeout(3000) });
-          res.writeHead(upstream.status, { 'content-type': 'application/json', 'access-control-allow-origin': `http://127.0.0.1:${vitePort}` });
+          // The transport fault proxy must not manufacture a successful CORS response.
+          const upstream = await fetch(`${apiBase}${req.url}`, { headers: { Origin: req.headers.origin }, signal: AbortSignal.timeout(3000) });
+          for (const name of ['content-type', 'access-control-allow-origin'])
+            if (upstream.headers.has(name)) res.setHeader(name, upstream.headers.get(name));
+          res.writeHead(upstream.status);
           res.end(await upstream.text());
         } catch { res.destroy(); }
       });
       uiProxy.listen(0, '127.0.0.1'); await once(uiProxy, 'listening');
       let page;
+      const readRendered = async () => {
+        const snapshot = page.locator('.snapshot-info');
+        const scope = await snapshot.locator('.snapshot-info__summary').textContent();
+        const rendered = {
+          chainId: scope.match(/Chain ID: ([0-9]+) ·/)?.[1],
+          deploymentId: await snapshot.locator('.snapshot-info__source').getAttribute('title'),
+          asOfBlock: await snapshot.locator('.snapshot-info__block').innerText(),
+          asOfBlockHash: await snapshot.locator('code').nth(0).innerText(),
+          snapshotRevision: await snapshot.locator('code').nth(1).innerText(),
+        };
+        assert.equal(await snapshot.locator('.snapshot-info__source').innerText(), 'API');
+        for (const key of ['chainId', 'deploymentId', 'asOfBlock'])
+          assert.equal(rendered[key], summary.context[key], `Rendered UI ${key} differs from the publication`);
+        assertRenderedSnapshot(rendered, summary.context);
+        return rendered;
+      };
       await step('frontend', async () => {
         await access(join(root, 'frontend/node_modules/vite/bin/vite.js'));
         const vite = start('vite', process.execPath, ['frontend/node_modules/vite/bin/vite.js', 'frontend', '--host', '127.0.0.1', '--port', String(vitePort), '--strictPort'], {
-          VITE_API_BASE_URL: `http://127.0.0.1:${uiProxy.address().port}`, VITE_CHAIN_ID: '31337', VITE_DEPLOYMENT_ID: rebuilt.target.deploymentName,
+          ...frontendIdentity, VITE_DATA_SOURCE: 'live', VITE_API_BASE_URL: `http://127.0.0.1:${uiProxy.address().port}`,
           VITE_RPC_URL: rpcUrl, VITE_CHAIN_NAME: 'SC10 owned local rehearsal (NOT testnet)',
-          VITE_GOVERNOR_ADDRESS: address.Governor, VITE_TREASURY_ADDRESS: address.Treasury, VITE_GOV_TOKEN_ADDRESS: address.GOV,
-          VITE_BUD_TOKEN_ADDRESS: address.BUD, VITE_TIMELOCK_ADDRESS: address.Timelock,
         });
-        const url = `http://127.0.0.1:${vitePort}`;
+        const url = uiOrigin;
         await until('Vite', async () => { alive(vite); try { return (await fetch(url)).ok; } catch { return false; } });
         const driver = await import(pathToFileURL(browserModule).href);
         browser = await driver.chromium.launch({ executablePath: chromeBin, headless: true, args: ['--no-sandbox'] });
         page = await browser.newPage({ viewport: { width: 1366, height: 900 } }); page.setDefaultTimeout(10000);
         await page.goto(`${url}/proposals/${executed.proposalId}`);
         await page.locator('.status-pill--executed').waitFor();
-        const rendered = { asOfBlockHash: await page.locator('.snapshot-info code').nth(0).innerText(),
-          snapshotRevision: await page.locator('.snapshot-info code').nth(1).innerText() };
-        assertRenderedSnapshot(rendered, summary.context);
+        const rendered = await readRendered();
         await page.screenshot({ path: join(output, 'TC01-executed.png'), fullPage: true });
         await writeFile(join(output, 'TC01-executed.txt'), await page.locator('body').innerText());
         await page.goto(`${url}/proposals/${defeated.proposalId}`);
         await page.locator('.status-pill--defeated').waitFor();
+        const defeatedRendered = await readRendered();
         await page.screenshot({ path: join(output, 'TC02-defeated.png'), fullPage: true });
         const responsive = [];
         const screenshot = (surface, name) => surface.screenshot({ path: join(output, `${name}.png`), fullPage: true });
@@ -490,7 +541,7 @@ export async function runLocalRehearsal({ output, postgresBin, browserModule, ch
         }
         await page.goto(`${url}/proposals/${defeated.proposalId}`);
         await page.locator('.status-pill--defeated').waitFor();
-        return { rendered, responsive, browser: browser.version(), wallet: 'No provider injected, no browser signing; rendered read-only reconciliation only' };
+        return { rendered, defeatedRendered, responsive, browser: browser.version(), wallet: 'No provider injected, no browser signing; rendered read-only reconciliation only' };
       });
       await step('frontendTransportFailure', async () => {
         offline = true; await page.reload();
@@ -498,7 +549,7 @@ export async function runLocalRehearsal({ output, postgresBin, browserModule, ch
         await page.screenshot({ path: join(output, 'frontend-transport-failure.png'), fullPage: true });
         offline = false; await page.getByRole('button', { name: 'Thử lại', exact: true }).click();
         await page.locator('.status-pill--defeated').waitFor();
-        return { fault: 'Owned proxy closes actual network transport; no fabricated API envelope or app-state injection', recovered: true };
+        return { fault: 'Owned proxy closes actual network transport; no fabricated API envelope or app-state injection', recovered: true, rendered: await readRendered() };
       });
     } else for (const name of ['frontend', 'frontendTransportFailure']) report.steps[name].reason = 'No explicit Playwright module/Chrome binary supplied; no browser acceptance claimed.';
     await step('sameHFreshDatabaseRebuild', async () => {

@@ -13,7 +13,7 @@
     "build": "tsc -p tsconfig.build.json",
     "sc10:coordinate": "node scripts/sc10_deployment_coordinator_cli.mjs",
     "sc10:rehearsal": "node --import tsx scripts/sc10_local_rehearsal.mjs",
-    "test:sc10:architecture": "node --import tsx --test --test-concurrency=1 tests/sc10-deployment-coordinator.test.mjs tests/sc10-manifest-export.test.mjs tests/sc10-local-rehearsal.test.mjs",
+    "test:sc10:architecture": "node --import tsx --test --test-concurrency=1 tests/sc10-deployment-coordinator.test.mjs tests/sc10-manifest-export.test.mjs tests/sc10-local-rehearsal.test.mjs tests/smoke/qa05-replay.test.mjs",
     "typecheck": "tsc --noEmit",
     "indexer": "tsx indexer/cli.ts",
     "api": "tsx indexer/api/main.ts",

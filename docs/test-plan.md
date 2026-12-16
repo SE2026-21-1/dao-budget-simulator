@@ -3,9 +3,9 @@
 > **Đối chiếu 16/12/2026 — QA04 PARTIAL; QA08/10 chưa nghiệm thu bản nộp.**
 > [PR100](https://github.com/SE2026-21-1/dao-budget-simulator/pull/100): TV1/TV3 nhận
 > phần thay đổi yêu cầu; TV2 ACCEPT đúng phạm vi `9265725`, F100-TV2-01/02/03
-> RESOLVED. Đây không phải quyết định áp dụng R2 hay phê duyệt triển khai.
+> RESOLVED. [Nhóm đã chốt yêu cầu R2](https://github.com/SE2026-21-1/dao-budget-simulator/pull/100#issuecomment-7774090517), không phê duyệt triển khai.
 > Xem §6 (L15) cho bằng chứng SQL mới hơn L13 và §7 cho cách kiểm độc lập.
-> [Exact-revision decision proposal](sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2)
+> [Exact-revision requirements decision](sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2)
 > is separate from accepted Decision-v1 and completed individual dispositions;
 > no repeated authority/current-wallet/own-evidence/risk-decision ACK is required.
 > Architecture remains IMPLEMENTATION_PARTIAL, operational HOLD.
@@ -277,8 +277,8 @@ không giảm49 ID. Registry authority **I01–I09/T01–T05/A01–A08** chỉ �
 [ADR §10](sc10-deployment-architecture.md#10-canonical-requirement-authority-and-assurance-traceability);
 đoạn này chỉ là quy tắc đọc, không registry authority thứ hai.
 [ADR §11 decision revision r2](sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2)
-ghi exact-revision TV4 ACCEPT proposal9items, vẫn cần recorded authorized
-disposition riêng, không group adoption. Không tạo tám yêu cầu sản phẩm mới.
+ghi quyết định nhóm ACCEPT cả 9 mục tại `78f93b4`, gồm giữ R2-07 ở mức
+đề xuất, không thực thi. Không tạo tám yêu cầu sản phẩm mới.
 Các nhận xét có điều kiện trước đó không phải việc còn chờ TV1/TV3 nhận lại
 delta yêu cầu. Không suy rộng kết luận của TV2 cho thay đổi sau `9265725`.
 
@@ -332,6 +332,32 @@ với existingchunk warning; không warning-free hoặc liveAPI PASS.
 Foundry182PASS và ABI2PASS là hai invocation riêng; BE02 synthetic103PASS và isolatedSQL21PASS
 cũng riêng, không cộng các overlapping job populations thành tổng nghiệm thu.
 Các backend/container jobs SUCCESS đúng job scope; CI/GHCR publication không là release/deployment/main approval.
+
+**TC10 replay — [4 cặp SQL/API](evidence/tv4-tc10-replay-20261216.json).**
+Từng ca dùng Anvil riêng, dừng ở head 31, H29/K2. Hai worker đọc cùng chain
+vào hai DB rỗng (DB thứ hai từ `template0`), không copy SQL. So H/hash,
+proposal, votes, operations, treasury, transfer, disbursement và API summary,
+hai detail và transfers. UUID bản xuất chỉ khớp trong từng DB; bỏ UUID,
+thời điểm sync và ID nội bộ khi so kết quả. Mỗi cặp lưu một snapshot chung
+sau so sánh sâu và hai SHA-256 của `JSON.stringify(snapshot)`. Không so hash
+giữa các chain. UI kiểm trên DB đầu; không dùng rehearsal H31 thay TC10.
+
+Tái hiện từ checkout tooling `8025a57` và checkout product sạch `c597d1e`
+(cả hai `npm ci`, product có submodules, `forge build`, `npm --prefix frontend ci`).
+Dùng Node 24, PostgreSQL 16.15 và Chrome/Playwright như QA07; `PRODUCT`,
+`PG16` và `QA07_PLAYWRIGHT_MODULE` là đường dẫn tuyệt đối. Chạy không root:
+
+```bash
+set -eu
+node --test tests/smoke/qa05-replay.test.mjs
+out=$(mktemp -d)
+for variant in zero-p1 zero-p2 hashed-p1 hashed-p2; do
+  node --import tsx scripts/check_qa05_zero_reverse.mjs "$out/$variant/report.json" \
+    --api-ui --project-root "$PRODUCT" --postgres-bin "$PG16" --case "$variant"
+  jq -e '.pipeline.replay | .status=="PASS" and .before==.after and
+    .comparison.original==.comparison.rebuilt' "$out/$variant/report.json"
+done
+```
 
 **T16 — [bản trích ngày 16/12](evidence/tv4-20261216.json), local, không cộng vào H188/Z30.**
 Product Dev `c597d1e` sạch, hash công cụ trong `tc10Tooling`. Chạy riêng từng
@@ -548,7 +574,7 @@ trong ADR §10; core I01–I09 là outcome, không49 instructor requirements.
 | TC07 | FR07–09/12; INV01–02; §3 ETA/replay | E-SC04-L E−1/E/replay/hash tampering; H-a | Map exact early/replay/tampering consumer claims; W insufficient-funds revert is not these vectors. |
 | TC08 | FR03/07–08; INV02; §3 payload | E-SC04-L10 malformed; Governor82 threshold49/50; H-a/I78 | Reuse validator/form guards; distinguish no evidence for selected-release uncovered input rendering from new restrictions; zero request remains allowed. |
 | TC09 | FR07–09/11–13; INV03; §3 competing budget | K/E-SC04-L7000+6000/topup3000; U/W/H retry | Exact selected-release7000/6000 same-H rendered linkage unestablished; W11000/topup2000 accepted but distinct. |
-| TC10 | FR03/08–09/13; INV01; §3 shared request | K40/40; H-bfourorders; Z30zero/P2-first; T16 four local R/A/U combinations; I78 | Link selected release to applicable source and independent evidence; not MetaMask or testnet. |
+| TC10 | FR03/08–09/13; INV01; §3 shared request | K40/40; H-bfourorders; Z30zero/P2-first; T16 four local R/A/U combinations; same-H replay 4/4 (§6); I78 | Link selected release to applicable source and independent evidence; not MetaMask or testnet. |
 | TC11 | FR09/11/13–14/16; §3 recovery | B/U/T/P/F29; BE07 run-7 PG18.4/H67; L13; L15 restart API và worker + SQL | Giữ reorg/K2/503/409/final trace đã nhận. Mất kết nối ngắn không chứng minh cảnh báo >30s hoặc lỗi ở mọi pha. |
 | TC12 | FR04/06–09/11/13–16; §3 fresh DB | BE06 e4c3ce4/H67 sáu proposal/chín vote/hai khoản chi; B/#42; L13 và L15 mỗi lượt H31 riêng | DB mới khớp trong từng lượt; chưa đối chiếu đủ tám trạng thái và biên trên bản chọn, chưa có reconstruction Sepolia. |
 | TC13 | FR01–05/07–08/10–12/16; §3 wallet/forms | U adapter/W MetaMask/V live views/I78; #19/#36 closed | New L13 navigation is read-only; retain accepted interactive scopes. Only uncovered required network/rejection/validation/HTML/form claims need closure; human selected-release verdict absent. |

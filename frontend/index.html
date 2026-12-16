@@ -8,7 +8,13 @@
     <title>DAO Budget Simulator</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main id="runtime-error" role="alert" hidden>
+        <h1>Không tải được cấu hình ứng dụng</h1>
+        <p>Ứng dụng chưa thể hiển thị dữ liệu hoặc gửi giao dịch. Hãy kiểm tra kết nối rồi thử lại.</p>
+        <a class="button-primary" href="">Tải lại trang</a>
+      </main>
+    </div>
     <script src="/runtime-config.js"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>

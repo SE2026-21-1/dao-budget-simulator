@@ -13,8 +13,8 @@ migration, actual bootstrap/deployment acceptance or new timing result.
 **Governance attribution14/12/2026:** [PR100-R2-20261214 decision r2](sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2)
 and governing/assurance registry §6/§10 record authorized TV4 ACCEPT of Decision-v1
 exact `2071073d677f06711879ce3ed28a5f7ec4c1d37f`, established D3/D4 authority and
-completed individual dispositions. PR100 remains **PROPOSED — TV4 proposes ACCEPT**,
-awaiting its own authorized exact-revision disposition, not inherited adoption;
+completed individual dispositions. The group separately accepted the R2
+requirements at `78f93b4` on 16 December;
 one-row policy stays PROPOSED / NOT_EXECUTABLE.
 TV4 current nine-wallet management, own-generated-evidence duty and project
 residual-risk decision authority are already ACK. Historical-record custody/

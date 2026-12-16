@@ -12,13 +12,13 @@ incomplete/unverified/HOLD; không cam kết blockchain hoàn thành chiến d�
 một thời hạn cố định. Policy một-giao-dịch/mỗi-grant của PR100 chưa được adopt
 bằng authorized exact-revision disposition riêng hoặc triển khai.
 
-**Đối chiếu governance 14/12/2026:** [PR100-R2-20261214 / revision r2](../sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2)
-là current decision proposal, với governing/assurance registry ở §6/§10.
+**Đối chiếu 16/12/2026:** [PR100-R2-20261214 / revision r2](../sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2)
+là quyết định về yêu cầu, với governing/assurance registry ở §6/§10.
 Tách Decision-v1 exact `2071073d677f06711879ce3ed28a5f7ec4c1d37f` đã được
 authorized TV4 ACCEPT và individual dispositions đã hoàn tất, khỏi delta PR100:
-**PROPOSED — TV4 proposes ACCEPT** rows1–6,8–9; row7 giữ one-transaction policy
-**PROPOSED / NOT_EXECUTABLE**. Còn chờ separate authorized exact-revision disposition. TV1/TV3 CONDITIONAL_ACCEPT chỉ là requirements/product proposal,
-không là APPROVE hoặc adoption. TV4 authority, current nine-wallet management,
+nhóm chốt R2-01…09 tại `78f93b4`; R2-07 giữ one-transaction policy
+**PROPOSED / NOT_EXECUTABLE**. Không suy ra approval implementation từ review
+yêu cầu. TV4 authority, current nine-wallet management,
 own-generated-evidence duty và project residual-risk decision authority đã ACK;
 không yêu cầu lại. Historical-record custody/coverage vẫn UNKNOWN; authority không
 là ACCEPT exposure cụ thể, fulfillment hoặc operational clearance.

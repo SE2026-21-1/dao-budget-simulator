@@ -175,7 +175,7 @@ success**; use the independently reviewed [PR99 D3 §10 definitions](https://git
 A local authority expiry does not invalidate an Ethereum signature or prove
 physical process termination. Decision-v1's product-outcome definitions and
 safe-to-attempt versus guaranteed-completion distinction were accepted in their
-recorded D3/D4 scope (§6). PR100's separate product-acceptance wording is proposed
+recorded D3/D4 scope (§6). PR100's distinct requirements decision is recorded
 in §11; neither record accepts a particular residual exposure or authorizes operation.
 
 Legacy authority/profile/history raw bytes, hashes, original expiries and

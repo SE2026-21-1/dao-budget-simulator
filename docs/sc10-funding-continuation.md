@@ -14,9 +14,9 @@ funding, installation/activation, historical HOLD migration or new test result.
 **Governance attribution14/12/2026:** [PR100-R2-20261214 decision r2](sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2)
 and governing/assurance registry §6/§10 record established TV4 D3/D4 authority,
 authorized ACCEPT of Decision-v1 exact `2071073d677f06711879ce3ed28a5f7ec4c1d37f`
-and completed individual dispositions. PR100's **PROPOSED — TV4 proposes ACCEPT**
-awaits a separate authorized exact-revision disposition; Decision-v1 does not adopt
-its one-row policy, which remains PROPOSED / NOT_EXECUTABLE.
+and completed individual dispositions. The group separately accepted the R2
+requirements at `78f93b4` on 16 December. The one-row policy remains
+PROPOSED / NOT_EXECUTABLE.
 TV4 current nine-wallet management, own-generated-evidence duty and residual-risk
 decision authority are ACK, not repeat prerequisites. Historical-record custody/
 coverage remains UNKNOWN; specific exposure acceptance and technical/operational

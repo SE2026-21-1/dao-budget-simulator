@@ -16,8 +16,8 @@ not a newly selected operational installation.
 **Governance attribution14/12/2026:** [PR100-R2-20261214 decision r2](sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2)
 and governing/assurance registry §6/§10 distinguish authorized TV4 ACCEPT of
 Decision-v1 exact `2071073d677f06711879ce3ed28a5f7ec4c1d37f` and completed individual
-dispositions from PR100's **PROPOSED — TV4 proposes ACCEPT**, awaiting its own
-authorized exact-revision disposition; one-row policy stays PROPOSED / NOT_EXECUTABLE. TV4's current nine-wallet management, own-evidence
+dispositions from the group's 16 December R2 requirements decision at `78f93b4`.
+The one-row policy stays PROPOSED / NOT_EXECUTABLE. TV4's current nine-wallet management, own-evidence
 duty and project residual-risk decision authority are acknowledged, not pending
 naming/ACK. Historical-record custody/coverage remains UNKNOWN; risk authority is
 not a concrete exposure ACCEPT or operational grant. Earlier dated pending-duty

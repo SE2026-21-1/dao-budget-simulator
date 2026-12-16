@@ -8,7 +8,8 @@ và [phân loại yêu cầu §10](../sc10-deployment-architecture.md#10-canonic
 local hoặc mô phỏng, triển khai thật, ứng dụng trên cùng dữ liệu và nghiệm thu của người dùng/nhóm.
 TV1/TV3 đã nhận phần thay đổi yêu cầu R2; TV2 ACCEPT đúng phạm vi `9265725`
 trên [PR100](https://github.com/SE2026-21-1/dao-budget-simulator/pull/100),
-F100-TV2-01/02/03 đã giải quyết. R2 vẫn là đề xuất, không phải quyền triển khai.
+F100-TV2-01/02/03 đã giải quyết. [Nhóm chốt yêu cầu R2](../sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2),
+không cấp quyền triển khai.
 
 ## Phương pháp và evidence đã nhận
 
@@ -66,6 +67,8 @@ Health **ok/synced/rawDecodeComplete=true/ignoredAncillary16** chỉ newCDC, kh�
 
 **Bổ sung 16/12:** [T16 và rehearsal](../evidence/tv4-20261216.json) tách bốn
 biến thể TC10 trên Dev khỏi kiểm restart/khôi phục PR100 và mẫu đọc Sepolia.
+[Replay từng ca](../evidence/tv4-tc10-replay-20261216.json) giữ hai proposal
+và một giải ngân trên cả hai DB cùng H29/hash, không phải replay testnet.
 Khi demo local, chọn một biến thể, đối chiếu `receipts` → `sql` → `api` →
 `ui` → `preflight`; không lấy H29 của lần khác để ghép kết quả.
 

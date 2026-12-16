@@ -157,9 +157,8 @@ với governing/assurance registry §6/§10, ghi TV4 D3/D4 authority và ACCEPT 
 nine-wallet management, own-generated-evidence duty và residual-risk decision
 authority đã ghi nhận; không hỏi lại. Historical-record custody/coverage còn
 UNKNOWN; authority không là ACCEPT từng exposure hoặc fulfilled evidence.
-PR100 SC10/QA08 delta vẫn **PROPOSED — TV4 proposes ACCEPT**, one-row policy giữ
-PROPOSED / NOT_EXECUTABLE; cần separate authorized exact-revision disposition; Decision-v1 và TV1/TV3 conditional
-proposal acceptance không tự adopt nó. QA08 không biến local/CI thành actual
+Nhóm chốt yêu cầu SC10/QA08 tại `78f93b4` ngày 16/12, độc lập Decision-v1;
+one-row policy vẫn PROPOSED / NOT_EXECUTABLE. QA08 không biến local/CI thành actual
 Sepolia hoặc selected-release human acceptance; revised feasibility chưa
 demonstrated, không là universal product impossibility.
 

@@ -28,9 +28,9 @@ record có ngày cũ được superseded, không sửa lại disposition lịch 
 logs/attempts/backups custody, availability và full coverage vẫn UNKNOWN; không
 gán reviewer thành custodian hoặc biến risk authority thành ACCEPT từng exposure.
 Xem [PR100-R2-20261214 decision r2](sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2)
-và governing/assurance registry §6/§10: PR100 là **PROPOSED — TV4 proposes ACCEPT**,
-one-row policy giữ PROPOSED / NOT_EXECUTABLE; còn chờ separate authorized
-exact-revision disposition. Accepted Decision-v1 không tự adopt delta này.
+và governing/assurance registry §6/§10: ngày 16/12 nhóm chốt yêu cầu R2 tại
+`78f93b4` riêng với Decision-v1. One-row policy vẫn PROPOSED / NOT_EXECUTABLE;
+không có quyền kích hoạt hay ký giao dịch từ quyết định này.
 
 [ATT25 exact83934ba](https://github.com/SE2026-21-1/dao-budget-simulator/blob/83934ba87ccefbb8e10d69da329c021961b79d22/docs/evidence/tv4-ttl720-20261210/architecture-acceptance-20261213T125856Z-7a957afa/decision.vi.md)
 giữ DESIGN_NOT_FEASIBLE cho current case/unchanged mandatory criteria (AC04);

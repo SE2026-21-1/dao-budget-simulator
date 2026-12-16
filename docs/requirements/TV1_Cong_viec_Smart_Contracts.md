@@ -183,9 +183,8 @@ không chuyển approval lịch sử sang helper/policy/application mới.
 **Governance attribution 14/12/2026:** [PR100-R2-20261214 decision r2](../sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2)
 và governing/assurance registry §6/§10 ghi riêng accepted Decision-v1 exact
 `2071073d677f06711879ce3ed28a5f7ec4c1d37f` và completed individual dispositions
-với PR100 **PROPOSED — TV4 proposes ACCEPT**, còn chờ separate authorized
-exact-revision disposition; one-row policy vẫn PROPOSED / NOT_EXECUTABLE. TV1 CONDITIONAL_ACCEPT
-là requirements proposal, không APPROVE implementation hay đóng F97/Q95.
+với quyết định nhóm ngày 16/12 về yêu cầu R2 tại `78f93b4`. One-row policy
+vẫn PROPOSED / NOT_EXECUTABLE; không APPROVE implementation hay đóng F97/Q95.
 TV4 D3/D4 authority, current nine-wallet management, own-evidence duty và
 residual-risk decision authority đã ACK; historical-record custody/coverage còn
 UNKNOWN, concrete exposure ACCEPT không được suy ra. Không yêu cầu ACK lại;

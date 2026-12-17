@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { ContractFactory, Interface, Transaction, ZeroAddress, ZeroHash, getAddress, getCreateAddress, id, toQuantity } from 'ethers';
 import { CaseError, SOURCE, sha256, quantity } from './sc10_case_profile.mjs';
 import { reconcileBootstrapCampaign } from './sc10_case_execution.mjs';
+import { readBootstrapActors } from './sc10_independent_reads.mjs';
 import { copyPublicJsonBytes } from './sepolia_public_json.mjs';
 
 const keys = ['GOV', 'BUD', 'Treasury', 'Timelock', 'Governor'];
@@ -389,22 +390,23 @@ async function auditBootstrapPrefix({ context, journal, rpc, root, confirmedPref
         assert.equal(operation.data, interfaces[key].encodeFunctionData(method, args).toLowerCase(), 'Source call data differs');
       }
     }
-    const actorNonces = {};
+    const actors = Object.entries(manifest.accounts);
+    const addressesByRole = actors.map(([, address]) => address);
     const observeActors = async () => {
       const result = {};
-      for (const [role, address] of Object.entries(manifest.accounts)) {
+      const observations = await readBootstrapActors(rpc, addressesByRole, H);
+      for (const [index, [role, address]] of actors.entries()) {
         const expected = BigInt(profile.initialNonces[role]) + (role === 'deployer' ? 6n : 0n)
           + BigInt(profile.bootstrap.slice(0, confirmedPrefix).filter(operation => operation.role === role).length);
-        const confirmed = await rpc('eth_getTransactionCount', [address, H]);
-        const latest = await rpc('eth_getTransactionCount', [address, 'latest']);
-        const pending = await rpc('eth_getTransactionCount', [address, 'pending']);
+        const offset = index * 6;
+        const confirmed = observations[offset], latest = observations[offset + 1], pending = observations[offset + 2];
         for (const nonce of [confirmed, latest, pending]) assert.equal(q(nonce), expected, `${role}: actor nonce drift`);
-        for (const tag of [H, 'latest', 'pending']) assert.equal(await rpc('eth_getCode', [address, tag]), '0x', `${role}: actor acquired code`);
+        for (let i = 3; i < 6; i++) assert.equal(observations[offset + i], '0x', `${role}: actor acquired code`);
         result[role] = { address, confirmed, latest, pending, expected: expected.toString() };
       }
       return result;
     };
-    Object.assign(actorNonces, await observeActors());
+    const actorNonces = await observeActors();
     const addresses = new Set(profile.creates.map(item => lower(item.address)));
     const history = confirmedPrefix ? await canonicalHistory(rpc, q(receipts[0].blockNumber), tipHeight, addresses,
       new Set(receipts.map(receipt => hash(receipt.transactionHash)))) : { logs: [], headers: [] };

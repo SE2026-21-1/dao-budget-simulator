@@ -211,6 +211,20 @@ for (let prefix = 0; prefix <= 17; prefix++) {
   });
 }
 
+test('the second actor pass rejects a late ownership change even when other actors finish first', async () => {
+  const f = fixture(0);
+  let passes = 0;
+  wrap(f, async (method, params, result) => {
+    if (method === 'eth_getCode' && params[0] === accounts.A && params[1] === 'pending') {
+      await new Promise(resolve => setImmediate(resolve));
+      if (++passes === 2) return '0x6000';
+    }
+    return result;
+  });
+  await blocked(f, /actor acquired code/);
+  assert.equal(passes, 2);
+});
+
 test('all constructor and subsequent call data are checked even at prefix zero', async () => {
   for (const index of [0, 1, 2, 3, 4, 5, 10, 16]) {
     const f = fixture(0);

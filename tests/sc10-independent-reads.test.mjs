@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readIndependent } from '../scripts/sc10_independent_reads.mjs';
+import { readBootstrapActors, readIndependent } from '../scripts/sc10_independent_reads.mjs';
 import { createRpc } from '../scripts/governance_local.mjs';
 
 const turn = () => new Promise(resolve => setImmediate(resolve));
@@ -11,6 +11,27 @@ function deferred() {
   const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
   return { promise, resolve, reject };
 }
+
+test('bootstrap reads preserve H/latest/pending per actor without opening arbitrary historical reads', async () => {
+  const tags = ['0x2a', 'latest', 'pending'];
+  const expected = ['eth_getTransactionCount', 'eth_getCode'].flatMap(method => tags.map(tag => `${method}:${tag}`));
+  const seen = new Map();
+  const rpc = async (method, [actor, tag]) => {
+    const calls = seen.get(actor) ?? [];
+    calls.push(`${method}:${tag}`);
+    seen.set(actor, calls);
+    if (actor === 'first') await turn();
+    return `${actor}:${method}:${tag}`;
+  };
+  for (const tag of ['latest', '0x00', '0xA', undefined, 42])
+    await assert.rejects(readBootstrapActors(rpc, ['first'], tag), /INVALID_CONFIRMED_BLOCK/);
+  await assert.rejects(readIndependent(rpc, [['eth_getCode', ['first', '0x2a']]]), TypeError);
+  assert.equal(seen.size, 0);
+  const actors = ['first', 'second', 'third', 'fourth', 'last'];
+  assert.deepEqual(await readBootstrapActors(rpc, actors, '0x2a'),
+    actors.flatMap(actor => expected.map(call => `${actor}:${call}`)));
+  for (const actor of actors) assert.deepEqual(seen.get(actor), expected);
+});
 
 test('fixed four singleton workers preserve input order under reverse completions', async () => {
   const pending = [], calls = [];

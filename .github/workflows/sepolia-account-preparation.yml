@@ -7,6 +7,7 @@ on:
       - 'scripts/sepolia_account_preparation.mjs'
       - 'scripts/normalize_sepolia_keystores.mjs'
       - 'tests/sepolia-account-preparation.test.mjs'
+      - 'tests/sepolia-fresh-accounts.test.mjs'
       - 'tests/sepolia-keystore-normalization.test.mjs'
       - 'tests/helpers/sepolia-preparation-guard.mjs'
       - 'tests/helpers/sepolia-normalization-write-failure.mjs'
@@ -59,6 +60,7 @@ jobs:
         run: |
           node --check scripts/sepolia_account_preparation.mjs
           node --check scripts/prepare_sepolia_accounts.mjs
+          node --check scripts/prepare_fresh_sepolia_accounts.mjs
           node --check scripts/validate_sepolia_accounts.mjs
           node --check scripts/fund_sepolia_native.mjs
           node --check scripts/prepare_sepolia_native_funding.mjs
@@ -70,6 +72,6 @@ jobs:
           node --check tests/helpers/sepolia-preparation-guard.mjs
           node --check tests/helpers/sepolia-normalization-write-failure.mjs
       - name: Test disposable encrypted wallets with network and signing denied
-        run: node --test tests/sepolia-account-preparation.test.mjs tests/sepolia-keystore-normalization.test.mjs
+        run: node --test tests/sepolia-account-preparation.test.mjs tests/sepolia-keystore-normalization.test.mjs tests/sepolia-fresh-accounts.test.mjs
       - name: Test native funding and reconciliation with synthetic inputs only
         run: node --test tests/sepolia-native-funding.test.mjs tests/sepolia-native-funding-reconciliation.test.mjs tests/sepolia-native-funding-prejournal.test.mjs tests/sepolia-public-json.test.mjs

@@ -5,6 +5,47 @@ Không deployment authorization, không funding/signing/broadcast. Owner/operato
 @dung0611 đã [nhận trách nhiệm và preparation source](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7240590072);
 điều đó không tự xác nhận custody của sáu signer hoặc nguồn native ETH.
 
+## Option C — case độc lập, chưa được cấp phép
+
+Chỉ sau khi phạm vi assurance mới được chấp nhận, người giữ ví cho phép tạo
+và bản công cụ chính xác được review. Không dùng lại case, signer, journal
+hay ETH đang HOLD. Đây không phải lệnh funding. Máy Linux tin cậy offline,
+checkout sạch có Git object e17 và dependency `npm ci` đã chuẩn bị trước,
+Node 24.15.0, ethers 6.17.0, Cast 1.8.5. Không dùng terminal ghi hình, CI,
+agent hoặc thư mục đồng bộ. Hai thư mục tuyệt đối ngoài Git, thuộc operator,
+0700 trên hai thiết bị bền vững đã mã hóa, không phải tmpfs hay hai phân vùng
+cùng ổ; script chỉ kiểm tra khác device ID, không chứng minh độc lập vật lý.
+
+```bash
+(
+  set -euo pipefail
+  set +x +a
+  umask 077
+  ulimit -c 0
+  unset CAST_PASSWORD ETH_PASSWORD NODE_OPTIONS
+  test -t 0 && test -t 1 || exit 1
+  read -r -p 'SHA công cụ đã review: ' reviewed
+  [[ $reviewed =~ ^[0-9a-f]{40}$ && $(git rev-parse HEAD) == "$reviewed" ]]
+  read -r -p 'Thư mục riêng: ' local
+  read -r -p 'Thư mục backup độc lập: ' backup
+  node scripts/prepare_fresh_sepolia_accounts.mjs --private-parent "$local" --backup-parent "$backup"
+)
+```
+
+Người chứng kiến có mặt trước lần tạo đầu tiên, giữ riêng mốc giờ, case ID,
+SHA công cụ, digest map và biên bản đối chiếu. Lời khai trong `custody.jsonl`
+không tự xác minh người khai. Cast tạo từng V3 riêng, cùng mật khẩu mạnh mới
+cho deployer/funding/A–D, mật khẩu khác cho caller/recipient/outsider. Chỉ
+nhập ở prompt ẩn; lưu và thử lấy lại mật khẩu qua kênh độc lập. Tool kiểm tra
+địa chỉ, sao lưu có kiểm chứng, phục hồi từ bản sao và mở khóa lại cả chín.
+Chỉ chia sẻ `recovered/accounts.json` và digest đã đối chiếu; giữ riêng toàn
+bộ thư mục, hai cấu hình signer và log. Lỗi/ngắt: bảo toàn cả hai bộ, không
+chạy lại hoặc dùng phần đã tạo. `OFFLINE_RECOVERY_PASS_NOT_AUTHORIZED` không
+phải quyền sử dụng ví. Đối chiếu lại hash log hai bản, tách thiết bị backup,
+ghi nhận liên tục mọi lần truy cập và mọi khoảng trống. Trước giao dịch phải
+có preflight công khai, simulation riêng, profile mới, ledger và thẩm quyền
+riêng. Không dùng quy trình cũ bên dưới để tiếp tục một case đang HOLD.
+
 ## Phạm vi và source
 
 Deployment source giữ nguyên **e17ef61a8a51518005c38b0808cdc06fe7a68bbf**,

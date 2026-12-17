@@ -15,6 +15,10 @@ on:
       - 'tests/sc10-manifest-export.test.mjs'
       - 'tests/sc10-local-rehearsal.test.mjs'
       - 'tests/helpers/sc10-bootstrap-synthetic.mjs'
+      - 'tests/helpers/sc10-option-c*.mjs'
+      - 'tests/helpers/sc10-case-fork.mjs'
+      - 'tests/helpers/sc10-funding-continuation-fork.mjs'
+      - 'tests/sc10-bootstrap-continuation-fork.test.mjs'
       - 'indexer/be06/**'
       - '.github/workflows/sc10-deployment-architecture.yml'
   workflow_dispatch:
@@ -63,7 +67,7 @@ jobs:
           retention-days: 14
   owned-local-rehearsal:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -83,6 +87,29 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/sc10-tools" --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.56.1 @embedded-postgres/linux-x64@18.4.0-beta.17
           npm rebuild --prefix "$RUNNER_TEMP/sc10-tools" @embedded-postgres/linux-x64
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+          path: deployment-source
+          submodules: recursive
+          persist-credentials: false
+      - name: Offline Option C — retained journals through strict BE06 and Chrome
+        env:
+          SC10_OPTION_C_LOCAL: '1'
+          SC10_CASE_SOURCE_ROOT: ${{ github.workspace }}/deployment-source
+          SC10_PG_BIN: ${{ runner.temp }}/sc10-tools/node_modules/@embedded-postgres/linux-x64/native/bin
+          QA07_PLAYWRIGHT_MODULE: ${{ runner.temp }}/sc10-tools/node_modules/playwright/index.mjs
+        run: |
+          ln -s "$GITHUB_WORKSPACE/node_modules" deployment-source/node_modules
+          forge build --root deployment-source
+          export SC10_CASE_ANVIL="$(command -v anvil)" QA07_CHROME_BIN="$(command -v google-chrome)"
+          node --import tsx --test --test-name-pattern='Option C' tests/sc10-bootstrap-continuation-fork.test.mjs
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: sc10-option-c-local-${{ github.sha }}
+          path: /tmp/sc10-case-fork-evidence-*/option-c.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Rehearse real local chain, PostgreSQL, API, browser and same-H rebuild
         shell: bash
         run: |

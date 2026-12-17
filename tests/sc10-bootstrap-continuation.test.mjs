@@ -310,6 +310,48 @@ test('retained receipt drift, reorg, cap excess, sender balance and nonce drift 
   }
 });
 
+test('admitted sealed prefix still rechecks both passes and drains before private capability', async () => {
+  for (const fault of ['receipt', 'reorg', 'timeout']) {
+    const c = await campaign();
+    await executeBootstrapSegment(await c.grant());
+    const options = await c.grant(), original = options.rpc;
+    const hashes = JSON.parse(c.ledger.entries[0].journalBytes).records.map(row => row.transactionHash);
+    const before = { ...c.m.saved };
+    let reads = 0, active = 0, peak = 0;
+    options.rpc = async (method, params = []) => {
+      if (!c.ledger.state.active) return original(method, params);
+      if (method === 'eth_getTransactionByHash' && hashes.includes(params[0])) {
+        peak = Math.max(peak, ++active);
+        try { await new Promise(resolve => setImmediate(resolve)); } finally { active--; }
+      }
+      const result = await original(method, params);
+      if (method === 'eth_getTransactionReceipt' && params[0] === hashes[0] && ++reads === 3) {
+        if (fault === 'timeout') throw new Error('RPC timeout');
+        if (fault === 'receipt') return { ...result, gasUsed: '0x5209' };
+        c.m.saved.reorg = true;
+      }
+      return result;
+    };
+    await assert.rejects(executeBootstrapSegment(options));
+    assert.equal(peak, 4); assert.equal(active, 0); assert.ok(reads >= 3);
+    for (const field of ['loads', 'signs', 'sends']) assert.equal(c.m.saved[field], before[field]);
+  }
+});
+
+test('tip change during postclaim source proof refuses signer loading', async () => {
+  const c = await campaign(), options = await c.grant();
+  const original = options.rpc;
+  let advanced = false;
+  c.m.saved.onAudit = () => { advanced = c.ledger.state.active; };
+  options.rpc = async (method, params = []) => {
+    const result = await original(method, params);
+    return advanced && method === 'eth_getBlockByNumber' && params[0] === 'latest'
+      ? { ...result, number: '0xd', hash: '0x' + 'dd'.repeat(32) } : result;
+  };
+  await assert.rejects(executeBootstrapSegment(options), { code: 'BOOTSTRAP_AUDIT_STATE_CHANGED' });
+  assert.equal(c.m.saved.loads, c.fundingLoads); assert.equal(c.m.saved.sends, c.fundingSends);
+});
+
 test('attempt or journal persistence failure cannot load signer; post-claim proof drift seals real failure', async () => {
   for (const boundary of ['attempt', 'journal', 'post-claim']) {
     const c = await campaign(), options = await c.grant();

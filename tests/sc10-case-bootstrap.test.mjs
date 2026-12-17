@@ -29,6 +29,23 @@ for (let prefix = 0; prefix <= 17; prefix++) {
   });
 }
 
+test('e17 reads each role matrix afresh even after adapter observation at the same height', async () => {
+  const f = fixture(10), iface = interfaces.Treasury;
+  const [,, treasury,, governor] = f.context.profile.creates;
+  const query = iface.encodeFunctionData('hasRole', [ZeroHash, governor.address]);
+  const heights = new Map();
+  wrap(f, (method, params, result) => {
+    if (method !== 'eth_call' || lower(params[0].to) !== lower(treasury.address) || params[0].data !== query) return result;
+    const height = params[1], occurrence = (heights.get(height) ?? 0) + 1;
+    heights.set(height, occurrence);
+    // The late tip observation contradicts the adapter and confirmed e17 pass.
+    if (occurrence === 2 && height === toQuantity(39)) return iface.encodeFunctionResult('hasRole', [true]);
+    return result;
+  });
+  await blocked(f, /hasRole mismatch/);
+  assert.deepEqual([...heights.values()], [2, 2]);
+});
+
 test('the second actor pass rejects a late ownership change even when other actors finish first', async () => {
   const f = fixture(0);
   let passes = 0;

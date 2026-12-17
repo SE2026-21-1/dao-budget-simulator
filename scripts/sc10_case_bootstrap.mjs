@@ -149,9 +149,39 @@ function expectedRoleEvents(profile, prefix) {
   return expected;
 }
 
-async function observeState({ rpc, profile, artifacts, config, prefix, block, receipts, history }) {
+// e17 reads hasRole for a fixed set, starting with address(0), after replaying
+// the role logs. Fetch only that row together. Each answer is consumed once;
+// any intervening request, different height/role/contract or new pass ends it.
+function sourceRoleReads(rpc, manifest, interfaces, candidates) {
+  const targets = new Map(['Treasury', 'Timelock'].map(key => [manifest.contracts[key].address, interfaces[key]]));
+  let row;
+  return async (method, params = []) => {
+    const [call, height] = params;
+    const iface = method === 'eth_call' && targets.get(call?.to);
+    if (!iface || !/^0x[0-9a-f]+$/.test(height) || !call.data.startsWith(iface.getFunction('hasRole').selector)) {
+      row = undefined;
+      return rpc(method, params);
+    }
+    const identity = JSON.stringify(params);
+    if (row?.has(identity)) {
+      const value = row.get(identity);
+      row.delete(identity);
+      return value;
+    }
+    row = undefined;
+    const [role, account] = iface.decodeFunctionData('hasRole', call.data);
+    if (account !== ZeroAddress) return rpc(method, params);
+    const requests = candidates.map(address => [{ ...call, data: iface.encodeFunctionData('hasRole', [role, address]) }, height]);
+    assert.equal(JSON.stringify(requests[0]), identity, 'Unexpected source role request');
+    const results = await mapProofReads(requests, request => rpc(method, request), 8);
+    row = new Map();
+    for (let i = 1; i < requests.length; i++) row.set(JSON.stringify(requests[i]), results[i]);
+    return results[0];
+  };
+}
+
+async function observeState({ rpc, profile, artifacts, config, prefix, block, receipts, history, interfaces, candidates }) {
   const H = block.number, addresses = Object.fromEntries(profile.creates.map(item => [item.role, item.address]));
-  const interfaces = Object.fromEntries(Object.entries(artifacts).map(([key, artifact]) => [key, new Interface(artifact.abi)]));
   const call = async (key, method, args = []) => interfaces[key].decodeFunctionResult(method,
     await rpc('eth_call', [{ to: addresses[key], data: interfaces[key].encodeFunctionData(method, args) }, H]))[0];
   const identities = {}, roles = {}, accounts = profile.manifestTemplate.accounts;
@@ -196,7 +226,6 @@ async function observeState({ rpc, profile, artifacts, config, prefix, block, re
     const expectedQuorum = expectedSupply * expectedNumerator / BigInt(config.quorumDenominator);
     expect('Governor', 'quorum', [point], expectedQuorum, 'Wrong historical quorum');
   }
-  const candidates = [...new Set([ZeroAddress, ...Object.values(accounts), ...Object.values(addresses)].map(lower))];
   const roleEvents = expectedRoleEvents(profile, prefix);
   for (const key of ['Treasury', 'Timelock']) if (identities[key]) {
     const iface = interfaces[key];
@@ -424,8 +453,10 @@ async function auditBootstrapPrefix({ context, journal, rpc, root, confirmedPref
     const history = confirmedPrefix ? await canonicalHistory(rpc, q(receipts[0].blockNumber), tipHeight, addresses,
       new Set(receipts.map(receipt => hash(receipt.transactionHash)))) : { logs: [], headers: [] };
     const confirmedHistory = { ...history, logs: history.logs.filter(log => q(log.blockNumber) <= height) };
-    const confirmedState = await observeState({ rpc, profile, artifacts, config: CONFIG, prefix: confirmedPrefix, block: anchor, receipts, history: confirmedHistory });
-    const tipState = await observeState({ rpc, profile, artifacts, config: CONFIG, prefix: confirmedPrefix, block: tipAnchor, receipts, history });
+    const candidates = [...new Set([ZeroAddress, ...addressesByRole, ...addresses].map(lower))];
+    const stateInputs = { rpc, profile, artifacts, config: CONFIG, prefix: confirmedPrefix, receipts, interfaces, candidates };
+    const confirmedState = await observeState({ ...stateInputs, block: anchor, history: confirmedHistory });
+    const tipState = await observeState({ ...stateInputs, block: tipAnchor, history });
     assert.deepEqual(confirmedState, tipState, 'Confirmed/tip bootstrap state differs');
     for (const [index, creation] of profile.creates.entries()) assert.equal(
       await rpc('eth_getCode', [creation.address, 'pending']), await rpc('eth_getCode', [creation.address, tip]),
@@ -435,8 +466,9 @@ async function auditBootstrapPrefix({ context, journal, rpc, root, confirmedPref
     manifest.receipts = receipts.map((receipt, index) => ({ ...receipt, label: profile.bootstrap[index].label }));
     if (confirmedPrefix) manifest.scanFromBlock = q(receipts[0].blockNumber).toString();
     const sourceAudits = [];
+    const sourceReads = transport => sourceRoleReads(transport, manifest, interfaces, candidates);
     if (confirmedPrefix >= 10) {
-      if (confirmedPrefix === 10) sourceAudits.push(await checkSepoliaRoles(rpc, manifest, { root, stage: 'bootstrap' }));
+      if (confirmedPrefix === 10) sourceAudits.push(await checkSepoliaRoles(sourceReads(rpc), manifest, { root, stage: 'bootstrap' }));
       else {
         // Re-establish the full original gate at the irreversible boundary, never
         // reinterpret a transitional one-renounce state as a successful final audit.
@@ -446,10 +478,10 @@ async function auditBootstrapPrefix({ context, journal, rpc, root, confirmedPref
           if (method === 'eth_blockNumber') return toQuantity(boundary);
           return rpc(method, params);
         };
-        sourceAudits.push(await checkSepoliaRoles(historical, manifest, { root, stage: 'bootstrap' }));
+        sourceAudits.push(await checkSepoliaRoles(sourceReads(historical), manifest, { root, stage: 'bootstrap' }));
       }
     }
-    if (confirmedPrefix >= 12) sourceAudits.push(await checkSepoliaRoles(rpc, manifest, { root, stage: 'final' }));
+    if (confirmedPrefix >= 12) sourceAudits.push(await checkSepoliaRoles(sourceReads(rpc), manifest, { root, stage: 'final' }));
     // Reobserve every receipt and every scanned header, not merely the end anchor.
     await mapProofReads(receipts, async receipt => assert.deepEqual(
       await rpc('eth_getTransactionReceipt', [receipt.transactionHash]), receipt, 'Receipt changed during prefix audit'));

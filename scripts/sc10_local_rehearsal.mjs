@@ -31,13 +31,14 @@ const steps = ['sourcePin11155111', 'sc10Plan', 'sc10SixFunding', 'sc10FundingEv
 
 // One SELECT = one MVCC snapshot across the entire owned reference DB.
 // API pagination caches are not indexed state. Keep all worker state except
-// the live heartbeat; sort canonical JSON bytes, retaining duplicate rows.
+// the heartbeat and same-H republication time; both advance on worker polls.
+// Sort canonical JSON bytes, retaining duplicate rows.
 const indexedRelations = ['deployments', 'deployment_contracts', 'indexed_blocks', 'raw_events',
   'checkpoints', 'projection_checkpoints', 'proposals', 'proposal_states', 'votes',
   'operations', 'transfers', 'disbursements', 'treasury_totals'];
 const snapshotSql = indexedRelations.map(table => {
   const row = {
-    deployments: "to_jsonb(t) #- '{indexer_state,lastCheckedAt}'",
+    deployments: "to_jsonb(t) #- '{indexer_state,lastCheckedAt}' #- '{indexer_state,lastPublishedAt}'",
     checkpoints: "to_jsonb(t) - 'updated_at'",
     projection_checkpoints: "to_jsonb(t) - 'published_at'",
   }[table] ?? 'to_jsonb(t)';

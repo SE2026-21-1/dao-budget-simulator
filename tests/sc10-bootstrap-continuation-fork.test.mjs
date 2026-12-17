@@ -55,7 +55,8 @@ async function fundingStage(fork, fixture, { expireAtLastReceipt = false } = {})
   return funded;
 }
 
-async function campaign(fork, fixture, funded, name, { grantStartAt = 0 } = {}) {
+async function campaign(fork, fixture, funded, name, { grantStartAt = 0, helperSha = 'b'.repeat(40) } = {}) {
+  const ttl = fixture.profile.policy.ttlSeconds;
   const directory = join(fork.directory, name); await mkdir(directory, { mode: 0o700 });
   const fundingJournalBytes = encode(funded), approvedFundingJournalSha256 = sha256(fundingJournalBytes);
   const campaignId = `synthetic-${name}`;
@@ -71,10 +72,10 @@ async function campaign(fork, fixture, funded, name, { grantStartAt = 0 } = {}) 
     const fromPrefix = proof.confirmedPrefix, toPrefix = [5, 10, 15, 17].find(end => end > fromPrefix);
     const now = Math.max(Date.now(), grantStartAt); clock = now; stats = { loads: 0, signs: 0, sends: 0 }; latestJournal = undefined; latestAttempt = undefined;
     const anchor = await fork.rpc('eth_getBlockByNumber', [toQuantity(BigInt(await fork.rpc('eth_blockNumber')) - 2n), false]);
-    const authorityBytes = encode({ format: 'dao-budget-sc10-bootstrap-segment-authority-v1', caseId: fixture.profile.caseId, campaignId,
+    const authorityBytes = encode({ format: `dao-budget-sc10-bootstrap-segment-authority-v${ttl === 480 ? 2 : 1}`, caseId: fixture.profile.caseId, campaignId,
       profileSha256: fixture.context.profileSha256, accountsSha256: fixture.context.accountsSha256, deploymentSource: SOURCE, helperSha,
       owner: fixture.profile.owner, stage: 'BOOTSTRAP', sessionId: `synthetic-${name}-${fromPrefix}-${now}`, createdAt: new Date(now).toISOString(),
-      expiresAt: new Date(now + 300000).toISOString(), maxAgeSeconds: 300, feeCapWei: fixture.profile.policy.feeCapWei,
+      expiresAt: new Date(now + ttl * 1000).toISOString(), maxAgeSeconds: ttl, feeCapWei: fixture.profile.policy.feeCapWei,
       fundingOutflowCapWei: fixture.profile.fundingOutflowCapWei, totalBudgetWei: fixture.profile.totalBudgetWei,
       anchor: { number: String(BigInt(anchor.number)), hash: anchor.hash }, custodyExclusiveUse: 'CONFIRMED_BY_OWNER', backup: 'CONFIRMED_BY_OWNER',
       sixSignerTrust: 'CONFIRMED_BY_OWNER', fundingJournalSha256: approvedFundingJournalSha256,
@@ -89,8 +90,8 @@ async function campaign(fork, fixture, funded, name, { grantStartAt = 0 } = {}) 
           if (fault === 'before-journal') throw new Error('SIMULATED_JOURNAL_WRITE_FAILURE');
           await lease.persistJournal(value); latestJournal = value;
           const confirmed = value.records.filter(row => row.status === 'CONFIRMED_K2').length;
-          if (fault === 'expiry-between-operations' && confirmed === 2 && !injected) { injected = true; clock = now + 300001; }
-          if (fault === 'after-signed-persist' && value.records.at(-1)?.status === 'SIGNED') clock = now + 300001;
+          if (fault === 'expiry-between-operations' && confirmed === 2 && !injected) { injected = true; clock = now + ttl * 1000 + 1; }
+          if (fault === 'after-signed-persist' && value.records.at(-1)?.status === 'SIGNED') clock = now + ttl * 1000 + 1;
         } };
     } };
     fork.beginScenario(`${name}-prefix-${fromPrefix}`, async signed => {
@@ -123,6 +124,13 @@ async function campaign(fork, fixture, funded, name, { grantStartAt = 0 } = {}) 
   }
   return { base, store, grant, reconcile: () => reconcileBootstrapCampaign(base), directory };
 }
+
+test('Option C: offline retained funding through strict intake and same-H application', {
+  skip: process.env.SC10_OPTION_C_LOCAL !== '1', timeout: 600000,
+}, async t => {
+  const { rehearse } = await import('./helpers/sc10-option-c.mjs');
+  await rehearse(t, campaign);
+});
 
 test('synthetic segmented bootstrap requires explicit owned-fork permission', async () => {
   await assert.rejects(createOwnedCaseFork(), /allowRPCReadOnly/);

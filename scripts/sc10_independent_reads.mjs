@@ -6,6 +6,22 @@ function freeze(value) {
   return value;
 }
 
+// Only for independent reads. Drain started work before propagating the first failure.
+export async function mapProofReads(items, read, limit = 4) {
+  const results = new Array(items.length);
+  let next = 0, failed = false, failure;
+  async function worker() {
+    while (!failed && next < items.length) {
+      const index = next++;
+      try { results[index] = await read(items[index], index); }
+      catch (error) { if (!failed) { failed = true; failure = error; } }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  if (failed) throw failure;
+  return results;
+}
+
 /** Parallelize disjoint addresses only; retain each address's observation order. */
 export async function readIndependent(rpc, requests) {
   return readGroups(rpc, requests);

@@ -1,0 +1,944 @@
+{
+  "baseline": "07882ca370254e0f1da7a6aa395cd0825653ef9d",
+  "node": "24.24.0",
+  "scope": "Synthetic retained-prefix reconciliation only. Identical fields recorded once. No real endpoint, signer or send.",
+  "rows": [
+    {
+      "segment": "F0-2",
+      "calls": 143,
+      "methods": {
+        "eth_getCode": 38,
+        "eth_getTransactionCount": 38,
+        "eth_getBalance": 39,
+        "eth_chainId": 2,
+        "eth_getBlockByNumber": 8,
+        "eth_blockNumber": 6,
+        "eth_getTransactionByHash": 4,
+        "eth_getTransactionReceipt": 8
+      },
+      "repeats": {
+        "eth_getTransactionReceipt": 6,
+        "eth_blockNumber": 5,
+        "eth_getBlockByNumber": 5,
+        "eth_getTransactionByHash": 2,
+        "eth_getCode": 10,
+        "eth_getTransactionCount": 10,
+        "eth_getBalance": 10,
+        "eth_chainId": 1
+      },
+      "byTransaction": [
+        {
+          "eth_getTransactionByHash": 2,
+          "eth_getTransactionReceipt": 4
+        },
+        {
+          "eth_getTransactionByHash": 2,
+          "eth_getTransactionReceipt": 4
+        }
+      ],
+      "sourceAudits": 0,
+      "requestsSha256": "c97a1210e55731704fb1ccc90a666b5cf202225d4a66effbf336e40666b63ff2",
+      "proofSha256": "960509fd7dd1dd45dc5845268253caaf0268b9db01439c964c7228b322b3aca2",
+      "before": {
+        "posts": 143,
+        "waves": 66,
+        "localMs": 105,
+        "modules": {
+          "sc10_independent_reads": 114,
+          "sc10_case_execution": 29
+        },
+        "waveStarts": {
+          "eth_getCode": 14,
+          "eth_getTransactionCount": 14,
+          "eth_getBalance": 15,
+          "eth_chainId": 2,
+          "eth_getBlockByNumber": 7,
+          "eth_blockNumber": 5,
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 6
+        },
+        "modeledRpcMs": {
+          "25": 1650,
+          "50": 3300,
+          "100": 6600,
+          "250": 16500
+        }
+      },
+      "after": {
+        "posts": 143,
+        "waves": 66,
+        "localMs": 114,
+        "modules": {
+          "sc10_independent_reads": 114,
+          "sc10_case_execution": 29
+        },
+        "waveStarts": {
+          "eth_getCode": 14,
+          "eth_getTransactionCount": 14,
+          "eth_getBalance": 15,
+          "eth_chainId": 2,
+          "eth_getBlockByNumber": 7,
+          "eth_blockNumber": 5,
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 6
+        },
+        "modeledRpcMs": {
+          "25": 1650,
+          "50": 3300,
+          "100": 6600,
+          "250": 16500
+        }
+      }
+    },
+    {
+      "segment": "F2-4",
+      "calls": 171,
+      "methods": {
+        "eth_getCode": 38,
+        "eth_getTransactionCount": 38,
+        "eth_getBalance": 39,
+        "eth_chainId": 4,
+        "eth_getBlockByNumber": 16,
+        "eth_blockNumber": 12,
+        "eth_getTransactionByHash": 8,
+        "eth_getTransactionReceipt": 16
+      },
+      "repeats": {
+        "eth_getTransactionReceipt": 12,
+        "eth_blockNumber": 11,
+        "eth_getBlockByNumber": 13,
+        "eth_chainId": 3,
+        "eth_getTransactionByHash": 4,
+        "eth_getCode": 10,
+        "eth_getTransactionCount": 10,
+        "eth_getBalance": 10
+      },
+      "byTransaction": [
+        {
+          "eth_getTransactionByHash": 2,
+          "eth_getTransactionReceipt": 4
+        },
+        {
+          "eth_getTransactionByHash": 2,
+          "eth_getTransactionReceipt": 4
+        },
+        {
+          "eth_getTransactionByHash": 2,
+          "eth_getTransactionReceipt": 4
+        },
+        {
+          "eth_getTransactionByHash": 2,
+          "eth_getTransactionReceipt": 4
+        }
+      ],
+      "sourceAudits": 0,
+      "requestsSha256": "4d1de3cfcd0aaf616a4d97a04c8d8a47ad97799c8add623869dbbf723c7e90b8",
+      "proofSha256": "095701daa95f1402a0d60489e2aa8f669a6a34b6c94b0ff311fe5fb76af3e08b",
+      "before": {
+        "posts": 171,
+        "waves": 84,
+        "localMs": 168,
+        "modules": {
+          "sc10_independent_reads": 114,
+          "sc10_case_execution": 57
+        },
+        "waveStarts": {
+          "eth_getCode": 14,
+          "eth_getTransactionCount": 14,
+          "eth_getBalance": 15,
+          "eth_chainId": 4,
+          "eth_getBlockByNumber": 13,
+          "eth_blockNumber": 9,
+          "eth_getTransactionByHash": 5,
+          "eth_getTransactionReceipt": 10
+        },
+        "modeledRpcMs": {
+          "25": 2100,
+          "50": 4200,
+          "100": 8400,
+          "250": 21000
+        }
+      },
+      "after": {
+        "posts": 171,
+        "waves": 84,
+        "localMs": 146,
+        "modules": {
+          "sc10_independent_reads": 114,
+          "sc10_case_execution": 57
+        },
+        "waveStarts": {
+          "eth_getCode": 14,
+          "eth_getTransactionCount": 14,
+          "eth_getBalance": 15,
+          "eth_chainId": 4,
+          "eth_getBlockByNumber": 13,
+          "eth_blockNumber": 9,
+          "eth_getTransactionByHash": 5,
+          "eth_getTransactionReceipt": 10
+        },
+        "modeledRpcMs": {
+          "25": 2100,
+          "50": 4200,
+          "100": 8400,
+          "250": 21000
+        }
+      }
+    },
+    {
+      "segment": "F4-6",
+      "calls": 199,
+      "methods": {
+        "eth_getCode": 38,
+        "eth_getTransactionCount": 38,
+        "eth_getBalance": 39,
+        "eth_chainId": 6,
+        "eth_getBlockByNumber": 24,
+        "eth_blockNumber": 18,
+        "eth_getTransactionByHash": 12,
+        "eth_getTransactionReceipt": 24
+      },
+      "repeats": {
+        "eth_getTransactionReceipt": 18,
+        "eth_blockNumber": 17,
+        "eth_getBlockByNumber": 21,
+        "eth_chainId": 5,
+        "eth_getTransactionByHash": 6,
+        "eth_getCode": 10,
+        "eth_getTransactionCount": 10,
+        "eth_getBalance": 10
+      },
+      "byTransaction": [
+        {
+          "eth_getTransactionByHash": 2,
+          "eth_getTransactionReceipt": 4
+        },
+        {
+          "eth_getTransactionByHash": 2,
+          "eth_getTransactionReceipt": 4
+        },
+        {
+          "eth_getTransactionByHash": 2,
+          "eth_getTransactionReceipt": 4
+        },
+        {
+          "eth_getTransactionByHash": 2,
+          "eth_getTransactionReceipt": 4
+        },
+        {
+          "eth_getTransactionByHash": 2,
+          "eth_getTransactionReceipt": 4
+        },
+        {
+          "eth_getTransactionByHash": 2,
+          "eth_getTransactionReceipt": 4
+        }
+      ],
+      "sourceAudits": 0,
+      "requestsSha256": "02fa091bb1dec4d1c9cb6bc67686ffe16ffd0a85d91957b9195b9a19483180fb",
+      "proofSha256": "c03e5cc19fe1f2784b30d21a20cb65d7ffecd09af879f34504120a1a57caf7c9",
+      "before": {
+        "posts": 199,
+        "waves": 107,
+        "localMs": 251,
+        "modules": {
+          "sc10_independent_reads": 114,
+          "sc10_case_execution": 85
+        },
+        "waveStarts": {
+          "eth_getCode": 14,
+          "eth_getTransactionCount": 14,
+          "eth_getBalance": 15,
+          "eth_chainId": 6,
+          "eth_getBlockByNumber": 20,
+          "eth_blockNumber": 14,
+          "eth_getTransactionByHash": 8,
+          "eth_getTransactionReceipt": 16
+        },
+        "modeledRpcMs": {
+          "25": 2675,
+          "50": 5350,
+          "100": 10700,
+          "250": 26750
+        }
+      },
+      "after": {
+        "posts": 199,
+        "waves": 107,
+        "localMs": 162,
+        "modules": {
+          "sc10_independent_reads": 114,
+          "sc10_case_execution": 85
+        },
+        "waveStarts": {
+          "eth_getCode": 14,
+          "eth_getTransactionCount": 14,
+          "eth_getBalance": 15,
+          "eth_chainId": 6,
+          "eth_getBlockByNumber": 20,
+          "eth_blockNumber": 14,
+          "eth_getTransactionByHash": 8,
+          "eth_getTransactionReceipt": 16
+        },
+        "modeledRpcMs": {
+          "25": 2675,
+          "50": 5350,
+          "100": 10700,
+          "250": 26750
+        }
+      }
+    },
+    {
+      "segment": "B0-5",
+      "calls": 720,
+      "methods": {
+        "eth_chainId": 4,
+        "eth_getBlockByNumber": 66,
+        "eth_blockNumber": 20,
+        "eth_getTransactionByHash": 21,
+        "eth_getTransactionReceipt": 47,
+        "eth_getCode": 92,
+        "eth_getTransactionCount": 72,
+        "eth_getBalance": 18,
+        "eth_call": 376,
+        "eth_getLogs": 4
+      },
+      "repeats": {
+        "eth_getBlockByNumber": 44,
+        "eth_getTransactionReceipt": 36,
+        "eth_blockNumber": 19,
+        "eth_getTransactionByHash": 10,
+        "eth_chainId": 3,
+        "eth_getTransactionCount": 45,
+        "eth_getCode": 50
+      },
+      "byTransaction": [
+        {
+          "eth_getTransactionByHash": 1,
+          "eth_getTransactionReceipt": 2
+        },
+        {
+          "eth_getTransactionByHash": 1,
+          "eth_getTransactionReceipt": 2
+        },
+        {
+          "eth_getTransactionByHash": 1,
+          "eth_getTransactionReceipt": 2
+        },
+        {
+          "eth_getTransactionByHash": 1,
+          "eth_getTransactionReceipt": 2
+        },
+        {
+          "eth_getTransactionByHash": 1,
+          "eth_getTransactionReceipt": 2
+        },
+        {
+          "eth_getTransactionByHash": 1,
+          "eth_getTransactionReceipt": 2
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 7
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 7
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 7
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 7
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 7
+        }
+      ],
+      "sourceAudits": 0,
+      "requestsSha256": "6d93ca68bfed58bb806a88f6843f146f43e094fce64daa9bc6275314ca0a6e6e",
+      "proofSha256": "1f0f466ff4fa97969f3017b6a44db6584b86cace4e730f942ce3d75326661117",
+      "before": {
+        "posts": 720,
+        "waves": 631,
+        "localMs": 2748,
+        "modules": {
+          "sc10_case_execution": 146,
+          "sc10_case_bootstrap": 466,
+          "sc10_independent_reads": 108
+        },
+        "waveStarts": {
+          "eth_chainId": 4,
+          "eth_getBlockByNumber": 61,
+          "eth_blockNumber": 17,
+          "eth_getTransactionByHash": 18,
+          "eth_getTransactionReceipt": 41,
+          "eth_getCode": 56,
+          "eth_getTransactionCount": 36,
+          "eth_getBalance": 18,
+          "eth_call": 376,
+          "eth_getLogs": 4
+        },
+        "modeledRpcMs": {
+          "25": 15775,
+          "50": 31550,
+          "100": 63100,
+          "250": 157750
+        }
+      },
+      "after": {
+        "posts": 392,
+        "waves": 238,
+        "localMs": 1881,
+        "modules": {
+          "sc10_case_execution": 92,
+          "sc10_independent_reads": 197,
+          "sc10_case_bootstrap": 431
+        },
+        "waveStarts": {
+          "eth_chainId": 4,
+          "eth_getBlockByNumber": 47,
+          "eth_blockNumber": 17,
+          "eth_getTransactionByHash": 15,
+          "eth_getTransactionReceipt": 35,
+          "eth_getCode": 38,
+          "eth_getTransactionCount": 24,
+          "eth_getBalance": 6,
+          "eth_getLogs": 4,
+          "eth_call": 48
+        },
+        "modeledRpcMs": {
+          "25": 5950,
+          "50": 11900,
+          "100": 23800,
+          "250": 59500
+        }
+      }
+    },
+    {
+      "segment": "B5-10",
+      "calls": 1231,
+      "methods": {
+        "eth_chainId": 8,
+        "eth_getBlockByNumber": 190,
+        "eth_blockNumber": 33,
+        "eth_getTransactionByHash": 46,
+        "eth_getTransactionReceipt": 112,
+        "eth_getCode": 102,
+        "eth_getTransactionCount": 72,
+        "eth_getBalance": 18,
+        "eth_call": 640,
+        "eth_getLogs": 10
+      },
+      "repeats": {
+        "eth_getBlockByNumber": 153,
+        "eth_getTransactionReceipt": 96,
+        "eth_blockNumber": 32,
+        "eth_getTransactionByHash": 30,
+        "eth_chainId": 7,
+        "eth_getTransactionCount": 45,
+        "eth_getCode": 60,
+        "eth_call": 264,
+        "eth_getLogs": 4
+      },
+      "byTransaction": [
+        {
+          "eth_getTransactionByHash": 1,
+          "eth_getTransactionReceipt": 2
+        },
+        {
+          "eth_getTransactionByHash": 1,
+          "eth_getTransactionReceipt": 2
+        },
+        {
+          "eth_getTransactionByHash": 1,
+          "eth_getTransactionReceipt": 2
+        },
+        {
+          "eth_getTransactionByHash": 1,
+          "eth_getTransactionReceipt": 2
+        },
+        {
+          "eth_getTransactionByHash": 1,
+          "eth_getTransactionReceipt": 2
+        },
+        {
+          "eth_getTransactionByHash": 1,
+          "eth_getTransactionReceipt": 2
+        },
+        {
+          "eth_getTransactionByHash": 5,
+          "eth_getTransactionReceipt": 11
+        },
+        {
+          "eth_getTransactionByHash": 5,
+          "eth_getTransactionReceipt": 11
+        },
+        {
+          "eth_getTransactionByHash": 5,
+          "eth_getTransactionReceipt": 11
+        },
+        {
+          "eth_getTransactionByHash": 5,
+          "eth_getTransactionReceipt": 11
+        },
+        {
+          "eth_getTransactionByHash": 5,
+          "eth_getTransactionReceipt": 11
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 9
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 9
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 9
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 9
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 9
+        }
+      ],
+      "sourceAudits": 1,
+      "requestsSha256": "48773bbcc2b69e94ec98785067eed1a8c965e8d3a4a4dfde969db69830763b81",
+      "proofSha256": "ee43465d96aef781e08f2afaf9dc865882efecb17cc2c880d3d249f7236c08fd",
+      "before": {
+        "posts": 1231,
+        "waves": 1122,
+        "localMs": 10474,
+        "modules": {
+          "sc10_case_execution": 200,
+          "sc10_case_bootstrap": 521,
+          "sc10_independent_reads": 108,
+          "governance_sepolia": 6,
+          "governance_local": 394,
+          "governance_operations": 2
+        },
+        "waveStarts": {
+          "eth_chainId": 8,
+          "eth_getBlockByNumber": 181,
+          "eth_blockNumber": 26,
+          "eth_getTransactionByHash": 39,
+          "eth_getTransactionReceipt": 98,
+          "eth_getCode": 66,
+          "eth_getTransactionCount": 36,
+          "eth_getBalance": 18,
+          "eth_call": 640,
+          "eth_getLogs": 10
+        },
+        "modeledRpcMs": {
+          "25": 28050,
+          "50": 56100,
+          "100": 112200,
+          "250": 280500
+        }
+      },
+      "after": {
+        "posts": 903,
+        "waves": 702,
+        "localMs": 6471,
+        "modules": {
+          "sc10_case_execution": 146,
+          "sc10_independent_reads": 222,
+          "sc10_case_bootstrap": 461,
+          "governance_sepolia": 6,
+          "governance_local": 394,
+          "governance_operations": 2
+        },
+        "waveStarts": {
+          "eth_chainId": 8,
+          "eth_getBlockByNumber": 152,
+          "eth_blockNumber": 26,
+          "eth_getTransactionByHash": 32,
+          "eth_getTransactionReceipt": 84,
+          "eth_getCode": 48,
+          "eth_getTransactionCount": 24,
+          "eth_getBalance": 6,
+          "eth_getLogs": 10,
+          "eth_call": 312
+        },
+        "modeledRpcMs": {
+          "25": 17550,
+          "50": 35100,
+          "100": 70200,
+          "250": 175500
+        }
+      }
+    },
+    {
+      "segment": "B10-15",
+      "calls": 1780,
+      "methods": {
+        "eth_chainId": 12,
+        "eth_getBlockByNumber": 344,
+        "eth_blockNumber": 44,
+        "eth_getTransactionByHash": 71,
+        "eth_getTransactionReceipt": 187,
+        "eth_getCode": 112,
+        "eth_getTransactionCount": 72,
+        "eth_getBalance": 18,
+        "eth_call": 904,
+        "eth_getLogs": 16
+      },
+      "repeats": {
+        "eth_getBlockByNumber": 292,
+        "eth_getTransactionReceipt": 166,
+        "eth_blockNumber": 43,
+        "eth_getTransactionByHash": 50,
+        "eth_chainId": 11,
+        "eth_getTransactionCount": 45,
+        "eth_getCode": 60,
+        "eth_call": 264,
+        "eth_getLogs": 4
+      },
+      "byTransaction": [
+        {
+          "eth_getTransactionByHash": 1,
+          "eth_getTransactionReceipt": 2
+        },
+        {
+          "eth_getTransactionByHash": 1,
+          "eth_getTransactionReceipt": 2
+        },
+        {
+          "eth_getTransactionByHash": 1,
+          "eth_getTransactionReceipt": 2
+        },
+        {
+          "eth_getTransactionByHash": 1,
+          "eth_getTransactionReceipt": 2
+        },
+        {
+          "eth_getTransactionByHash": 1,
+          "eth_getTransactionReceipt": 2
+        },
+        {
+          "eth_getTransactionByHash": 1,
+          "eth_getTransactionReceipt": 2
+        },
+        {
+          "eth_getTransactionByHash": 7,
+          "eth_getTransactionReceipt": 15
+        },
+        {
+          "eth_getTransactionByHash": 7,
+          "eth_getTransactionReceipt": 15
+        },
+        {
+          "eth_getTransactionByHash": 7,
+          "eth_getTransactionReceipt": 15
+        },
+        {
+          "eth_getTransactionByHash": 7,
+          "eth_getTransactionReceipt": 15
+        },
+        {
+          "eth_getTransactionByHash": 7,
+          "eth_getTransactionReceipt": 15
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 11
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 11
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 11
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 11
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 11
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 9
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 9
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 9
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 9
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 9
+        }
+      ],
+      "sourceAudits": 2,
+      "requestsSha256": "c47d54f63c1db91db0d6aae0562744d06ed9488e096c1b59dde39cc0e5d29942",
+      "proofSha256": "9814c0477108f5415da737a8bde005966ed0408f42b049f1210181f9d1491a45",
+      "before": {
+        "posts": 1780,
+        "waves": 1651,
+        "localMs": 8325,
+        "modules": {
+          "sc10_case_execution": 254,
+          "sc10_case_bootstrap": 976,
+          "sc10_independent_reads": 108,
+          "governance_sepolia": 6,
+          "governance_local": 434,
+          "governance_operations": 2
+        },
+        "waveStarts": {
+          "eth_chainId": 12,
+          "eth_getBlockByNumber": 331,
+          "eth_blockNumber": 33,
+          "eth_getTransactionByHash": 60,
+          "eth_getTransactionReceipt": 165,
+          "eth_getCode": 76,
+          "eth_getTransactionCount": 36,
+          "eth_getBalance": 18,
+          "eth_call": 904,
+          "eth_getLogs": 16
+        },
+        "modeledRpcMs": {
+          "25": 41275,
+          "50": 82550,
+          "100": 165100,
+          "250": 412750
+        }
+      },
+      "after": {
+        "posts": 1452,
+        "waves": 1204,
+        "localMs": 16119,
+        "modules": {
+          "sc10_case_execution": 200,
+          "sc10_independent_reads": 247,
+          "sc10_case_bootstrap": 891,
+          "governance_sepolia": 6,
+          "governance_local": 434,
+          "governance_operations": 2
+        },
+        "waveStarts": {
+          "eth_chainId": 12,
+          "eth_getBlockByNumber": 287,
+          "eth_blockNumber": 33,
+          "eth_getTransactionByHash": 49,
+          "eth_getTransactionReceipt": 143,
+          "eth_getCode": 58,
+          "eth_getTransactionCount": 24,
+          "eth_getBalance": 6,
+          "eth_getLogs": 16,
+          "eth_call": 576
+        },
+        "modeledRpcMs": {
+          "25": 30100,
+          "50": 60200,
+          "100": 120400,
+          "250": 301000
+        }
+      }
+    },
+    {
+      "segment": "B15-17",
+      "calls": 1830,
+      "methods": {
+        "eth_chainId": 13,
+        "eth_getBlockByNumber": 376,
+        "eth_blockNumber": 49,
+        "eth_getTransactionByHash": 77,
+        "eth_getTransactionReceipt": 205,
+        "eth_getCode": 112,
+        "eth_getTransactionCount": 72,
+        "eth_getBalance": 18,
+        "eth_call": 892,
+        "eth_getLogs": 16
+      },
+      "repeats": {
+        "eth_getBlockByNumber": 318,
+        "eth_getTransactionReceipt": 182,
+        "eth_blockNumber": 48,
+        "eth_getTransactionByHash": 54,
+        "eth_chainId": 12,
+        "eth_getTransactionCount": 45,
+        "eth_getCode": 60,
+        "eth_call": 252,
+        "eth_getLogs": 4
+      },
+      "byTransaction": [
+        {
+          "eth_getTransactionByHash": 1,
+          "eth_getTransactionReceipt": 2
+        },
+        {
+          "eth_getTransactionByHash": 1,
+          "eth_getTransactionReceipt": 2
+        },
+        {
+          "eth_getTransactionByHash": 1,
+          "eth_getTransactionReceipt": 2
+        },
+        {
+          "eth_getTransactionByHash": 1,
+          "eth_getTransactionReceipt": 2
+        },
+        {
+          "eth_getTransactionByHash": 1,
+          "eth_getTransactionReceipt": 2
+        },
+        {
+          "eth_getTransactionByHash": 1,
+          "eth_getTransactionReceipt": 2
+        },
+        {
+          "eth_getTransactionByHash": 7,
+          "eth_getTransactionReceipt": 15
+        },
+        {
+          "eth_getTransactionByHash": 7,
+          "eth_getTransactionReceipt": 15
+        },
+        {
+          "eth_getTransactionByHash": 7,
+          "eth_getTransactionReceipt": 15
+        },
+        {
+          "eth_getTransactionByHash": 7,
+          "eth_getTransactionReceipt": 15
+        },
+        {
+          "eth_getTransactionByHash": 7,
+          "eth_getTransactionReceipt": 15
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 11
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 11
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 11
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 11
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 11
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 9
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 9
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 9
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 9
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 9
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 9
+        },
+        {
+          "eth_getTransactionByHash": 3,
+          "eth_getTransactionReceipt": 9
+        }
+      ],
+      "sourceAudits": 2,
+      "requestsSha256": "ca769704e272fda632f532c4cec9eebfc5d771866dca3db4878a98a583d1d842",
+      "proofSha256": "a14b6e14a49434774b36ddeb49bf1adf8f51e435d9a28b5fe7ef7c65a7547c77",
+      "before": {
+        "posts": 1830,
+        "waves": 1696,
+        "localMs": 5646,
+        "modules": {
+          "sc10_case_execution": 278,
+          "sc10_case_bootstrap": 998,
+          "sc10_independent_reads": 108,
+          "governance_sepolia": 6,
+          "governance_local": 438,
+          "governance_operations": 2
+        },
+        "waveStarts": {
+          "eth_chainId": 13,
+          "eth_getBlockByNumber": 362,
+          "eth_blockNumber": 37,
+          "eth_getTransactionByHash": 65,
+          "eth_getTransactionReceipt": 181,
+          "eth_getCode": 76,
+          "eth_getTransactionCount": 36,
+          "eth_getBalance": 18,
+          "eth_call": 892,
+          "eth_getLogs": 16
+        },
+        "modeledRpcMs": {
+          "25": 42400,
+          "50": 84800,
+          "100": 169600,
+          "250": 424000
+        }
+      },
+      "after": {
+        "posts": 1502,
+        "waves": 1240,
+        "localMs": 10618,
+        "modules": {
+          "sc10_case_execution": 224,
+          "sc10_independent_reads": 257,
+          "sc10_case_bootstrap": 903,
+          "governance_sepolia": 6,
+          "governance_local": 438,
+          "governance_operations": 2
+        },
+        "waveStarts": {
+          "eth_chainId": 13,
+          "eth_getBlockByNumber": 312,
+          "eth_blockNumber": 37,
+          "eth_getTransactionByHash": 53,
+          "eth_getTransactionReceipt": 157,
+          "eth_getCode": 58,
+          "eth_getTransactionCount": 24,
+          "eth_getBalance": 6,
+          "eth_getLogs": 16,
+          "eth_call": 564
+        },
+        "modeledRpcMs": {
+          "25": 31000,
+          "50": 62000,
+          "100": 124000,
+          "250": 310000
+        }
+      }
+    }
+  ]
+}

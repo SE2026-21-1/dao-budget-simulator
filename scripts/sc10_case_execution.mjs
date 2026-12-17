@@ -3,7 +3,7 @@ import { Transaction, toQuantity } from 'ethers';
 import { SOURCE, ROLES, CaseError, sha256, quantity, uint, validateCaseProfile } from './sc10_case_profile.mjs';
 import { copyPublicJsonBytes, parsePublicJson } from './sepolia_public_json.mjs';
 import { SEPOLIA, submitSignedTransaction, waitConfirmed } from './governance_sepolia.mjs';
-import { readIndependent } from './sc10_independent_reads.mjs';
+import { mapProofReads, readIndependent } from './sc10_independent_reads.mjs';
 import { authorityLifetimeSeconds, profileLifetimeSeconds, PROFILE_TTL300, PROFILE_TTL480 } from './sc10_authority_policy.mjs';
 import { validateFundingBudget, requiredFundingRemaining } from './sc10_funding_budget.mjs';
 
@@ -146,19 +146,18 @@ async function emptyCreations(rpc, context) {
 }
 async function actors(rpc, context, stage, prefix, journal, { pendingRecord = false, initial = false } = {}) {
   const nonces = expectedNonces(context, stage, prefix), balances = {}, expected = journal?.initialBalancesWei ? expectedBalances(context, journal, prefix) : null;
-  const observations = stage === 'FUNDING' ? await readIndependent(rpc, ROLES.flatMap(role =>
+  const observations = await readIndependent(rpc, ROLES.flatMap(role =>
     ['eth_getCode', 'eth_getTransactionCount', 'eth_getBalance'].flatMap(method =>
-      ['latest', 'pending'].map(tag => [method, [context.accounts[role], tag]])))) : null;
+      ['latest', 'pending'].map(tag => [method, [context.accounts[role], tag]]))));
   for (const [index, role] of ROLES.entries()) {
-    const account = context.accounts[role], offset = index * 6;
-    check((observations ? observations[offset] : await rpc('eth_getCode', [account, 'latest'])) === '0x'
-      && (observations ? observations[offset + 1] : await rpc('eth_getCode', [account, 'pending'])) === '0x', 'ACTOR_CODE_DRIFT');
-    const latest = quantity(observations ? observations[offset + 2] : await rpc('eth_getTransactionCount', [account, 'latest']));
-    const pending = quantity(observations ? observations[offset + 3] : await rpc('eth_getTransactionCount', [account, 'pending']));
+    const offset = index * 6;
+    check(observations[offset] === '0x' && observations[offset + 1] === '0x', 'ACTOR_CODE_DRIFT');
+    const latest = quantity(observations[offset + 2]);
+    const pending = quantity(observations[offset + 3]);
     const pendingDelta = pendingRecord && stageOperations(context, stage)[prefix]?.role === role ? 1n : 0n;
     check(latest === nonces[role] && pending === nonces[role] + pendingDelta, 'ACTOR_NONCE_DRIFT');
-    const balance = quantity(observations ? observations[offset + 4] : await rpc('eth_getBalance', [account, 'latest']));
-    const pendingBalance = quantity(observations ? observations[offset + 5] : await rpc('eth_getBalance', [account, 'pending']));
+    const balance = quantity(observations[offset + 4]);
+    const pendingBalance = quantity(observations[offset + 5]);
     if (!pendingRecord) check(balance === pendingBalance, 'PENDING_BALANCE_DRIFT');
     if (expected && !initial) check(balance === expected[role], 'ACTOR_BALANCE_DRIFT');
     if (initial && stage === 'FUNDING' && role !== 'deployer') check(balance === uint(context.profile.initialBalancesWei[role]), 'INITIAL_ACTOR_BALANCE_DRIFT');
@@ -252,21 +251,9 @@ async function receiptProof(rpc, record, operation, verifiedSignatures) {
 async function reobservePrefix(rpc, records, operationFor, verifiedSignatures) {
   const jobs = freeze(records.map((record, index) =>
     ({ record: clone(record), operation: clone(operationFor(record, index)) })));
-  let next = 0, failed = false, failure;
-  async function worker() {
-    while (!failed && next < jobs.length) {
-      const { record, operation } = jobs[next++];
-      try {
-        check((await receiptProof(rpc, record, operation, verifiedSignatures)).state === 'K2', 'PREFIX_REOBSERVATION_DRIFT');
-      } catch (error) {
-        if (!failed) { failed = true; failure = error; }
-      }
-    }
-  }
-  // Drain complete started proofs, including their dependent RPCs, before the
-  // caller can persist a failure. Workers never append/reorder the prefix.
-  await Promise.all(Array.from({ length: Math.min(4, jobs.length) }, () => worker()));
-  if (failed) throw failure;
+  await mapProofReads(jobs, async ({ record, operation }) => {
+    check((await receiptProof(rpc, record, operation, verifiedSignatures)).state === 'K2', 'PREFIX_REOBSERVATION_DRIFT');
+  });
 }
 function binding(context, stage, journal) {
   check(journal?.format === 'dao-budget-sc10-case-journal-v1' && journal.caseId === context.profile.caseId

@@ -64,8 +64,13 @@ function snapshotQuery(context?: FixtureContext) {
   if (configurationError) throw new Error(configurationError);
   if (!apiScope) throw new Error("Thiếu cấu hình deployment API.");
   const query = new URLSearchParams({ chainId: String(apiScope.chainId), deploymentId: apiScope.deploymentId });
-  if (context) { query.set("asOfBlock", context.asOfBlock); query.set("asOfBlockHash", context.asOfBlockHash); }
+  if (context) pinSnapshot(query, context);
   return query;
+}
+
+function pinSnapshot(query: URLSearchParams, context: FixtureContext) {
+  query.set("asOfBlock", context.asOfBlock);
+  query.set("asOfBlockHash", context.asOfBlockHash);
 }
 
 async function request(path: string, query: URLSearchParams, signal?: AbortSignal): Promise<Response> {
@@ -212,6 +217,49 @@ export async function loadHealth(signal?: AbortSignal): Promise<Health> {
   return body;
 }
 
+// BE05 cursors are scoped to one query and snapshot. Keep pagination local to
+// this read: a retry must acquire a new snapshot, never resume a stale cursor.
+async function readPages<T>(
+  path: string, context: FixtureContext | undefined, signal: AbortSignal | undefined,
+  validate: (item: T) => void, filters?: ProposalFilters | TransferFilters, pageSizes?: number[],
+) {
+  const query = snapshotQuery(context);
+  query.set("limit", "20");
+  if (filters && "state" in filters && filters.state) query.set("state", filters.state);
+  if (filters && "direction" in filters && filters.direction) query.set("direction", filters.direction);
+  if (filters?.proposalId) query.set("proposalId", filters.proposalId);
+  const items: T[] = [];
+  const cursors = new Set<string>();
+  let totalCount: number | undefined;
+  for (;;) {
+    const page = await get(path, query, signal) as {
+      context: FixtureContext; data: T[]; pagination: { totalCount: number; nextCursor: string | null };
+    };
+    assertContext(page.context, context);
+    if (!Array.isArray(page.data) || page.data.length > 20 || !page.pagination ||
+        !Number.isSafeInteger(page.pagination.totalCount) || page.pagination.totalCount < 0)
+      throw new Error(`Trang API ${path} sai cấu trúc.`);
+    totalCount ??= page.pagination.totalCount;
+    if (page.pagination.totalCount !== totalCount) throw new Error(`Tổng số mục ${path} thay đổi giữa các trang.`);
+    page.data.forEach(validate);
+    items.push(...page.data);
+    pageSizes?.push(page.data.length);
+    const { nextCursor } = page.pagination;
+    if (nextCursor === null) {
+      if (items.length !== totalCount) throw new Error(`Dữ liệu ${path} bị trùng, thiếu hoặc vượt tổng số mục.`);
+      return { context: context ?? page.context, items };
+    }
+    if (!nextCursor || typeof nextCursor !== "string" || cursors.has(nextCursor) || !page.data.length || items.length >= totalCount)
+      throw new Error(`Cursor ${path} bị lặp hoặc không tiến tới trang tiếp theo.`);
+    cursors.add(nextCursor);
+    if (!context) {
+      context = page.context;
+      pinSnapshot(query, context);
+    }
+    query.set("cursor", nextCursor);
+  }
+}
+
 export async function loadProposals(signal?: AbortSignal, filters: ProposalFilters = {}): Promise<ProposalCollection> {
   if (filters.proposalId !== undefined) assertProposalId(filters.proposalId);
   if (filters.state !== undefined && !proposalStatuses.includes(filters.state)) throw new Error("State proposal không hợp lệ.");
@@ -222,37 +270,14 @@ export async function loadProposals(signal?: AbortSignal, filters: ProposalFilte
     const proposals = fixture.proposals.filter((item) => (!filters.state || item.state === filters.state) && (!filters.proposalId || item.proposalId === filters.proposalId));
     return { ...fixture, proposals, totalCount: proposals.length, pageSizes: [proposals.length] };
   }
-  const all: ProposalCollection["proposals"] = [];
   const pageSizes: number[] = [];
-  const cursors = new Set<string>();
-  let context: FixtureContext | undefined = filters.context;
-  let cursor: string | null = null;
-  let totalCount: number | undefined;
-  do {
-    const query = snapshotQuery(context);
-    query.set("limit", "20");
-    if (filters.state) query.set("state", filters.state);
-    if (filters.proposalId) query.set("proposalId", filters.proposalId);
-    if (cursor) query.set("cursor", cursor);
-    const page = await get("proposals", query, signal) as { context: FixtureContext; data: ProposalCollection["proposals"]; pagination: { totalCount: number; nextCursor: string | null } };
-    assertContext(page.context, context);
-    if (!Array.isArray(page.data) || !page.pagination || page.data.length > 20 || !Number.isSafeInteger(page.pagination.totalCount) || page.pagination.totalCount < 0) {
-      throw new Error("Trang API proposal sai cấu trúc.");
-    }
-    page.data.forEach(item => assertProposal(item, "chain", "Trang API proposal sai cấu trúc. "));
-    context ??= page.context;
-    totalCount ??= page.pagination.totalCount;
-    if (page.pagination.totalCount !== totalCount) throw new Error("Tổng số proposal thay đổi giữa các trang.");
-    all.push(...page.data);
-    pageSizes.push(page.data.length);
-    cursor = page.pagination.nextCursor;
-    if (cursor && (typeof cursor !== "string" || cursors.has(cursor) || page.data.length === 0)) throw new Error("Cursor proposal bị lặp hoặc không tiến tới trang tiếp theo.");
-    if (cursor) cursors.add(cursor);
-  } while (cursor);
-  if (new Set(all.map((item) => item.proposalId)).size !== all.length || all.length !== totalCount ||
-      all.some((item) => (filters.state && item.state !== filters.state) || (filters.proposalId && item.proposalId !== filters.proposalId)))
+  const { context, items: proposals } = await readPages<ProposalCollection["proposals"][number]>(
+    "proposals", filters.context, signal, item => assertProposal(item, "chain", "Trang API proposal sai cấu trúc. "), filters, pageSizes,
+  );
+  if (new Set(proposals.map((item) => item.proposalId)).size !== proposals.length ||
+      proposals.some((item) => (filters.state && item.state !== filters.state) || (filters.proposalId && item.proposalId !== filters.proposalId)))
     throw new Error("Proposal API bị trùng hoặc thiếu mục hoặc sai bộ lọc.");
-  return { context: context!, proposals: all, totalCount, pageSizes };
+  return { context, proposals, totalCount: proposals.length, pageSizes };
 }
 
 export async function loadProposalDetail(id: string, context: FixtureContext, signal?: AbortSignal): Promise<ProposalCollection["proposals"][number]> {
@@ -274,26 +299,8 @@ export async function loadProposalDetail(id: string, context: FixtureContext, si
 export async function loadVotes(id: string, context: FixtureContext, signal?: AbortSignal): Promise<Vote[]> {
   assertProposalId(id);
   if (!apiBaseUrl) throw new Error("Lịch sử phiếu BE05 chỉ có ở chế độ API.");
-  const votes: Vote[] = [];
-  const cursors = new Set<string>();
-  let cursor: string | null = null;
-  let count: number | undefined;
-  do {
-    const query = snapshotQuery(context);
-    query.set("limit", "20");
-    if (cursor) query.set("cursor", cursor);
-    const page = await get(`proposals/${id}/votes`, query, signal) as { context: FixtureContext; data: Vote[]; pagination: { totalCount: number; nextCursor: string | null } };
-    assertContext(page.context, context);
-    if (!Array.isArray(page.data) || page.data.length > 20 || !page.pagination || !Number.isSafeInteger(page.pagination.totalCount) || page.pagination.totalCount < 0) throw new Error("Trang phiếu API sai cấu trúc.");
-    page.data.forEach((vote) => assertVote(vote, id));
-    count ??= page.pagination.totalCount;
-    if (count !== page.pagination.totalCount) throw new Error("Tổng số phiếu thay đổi giữa các trang.");
-    votes.push(...page.data);
-    cursor = page.pagination.nextCursor;
-    if (cursor && (typeof cursor !== "string" || cursors.has(cursor) || page.data.length === 0)) throw new Error("Cursor phiếu bị lặp hoặc không tiến tới trang tiếp theo.");
-    if (cursor) cursors.add(cursor);
-  } while (cursor);
-  if (votes.length !== count || new Set(votes.map((vote) => `${vote.blockHash}:${vote.logIndex}`)).size !== votes.length ||
+  const { items: votes } = await readPages<Vote>(`proposals/${id}/votes`, context, signal, vote => assertVote(vote, id));
+  if (new Set(votes.map((vote) => `${vote.blockHash}:${vote.logIndex}`)).size !== votes.length ||
       new Set(votes.map((vote) => vote.voter.toLowerCase())).size !== votes.length) throw new Error("Phiếu API bị trùng hoặc thiếu mục.");
   return votes;
 }
@@ -353,30 +360,8 @@ export async function loadTransfers(context?: FixtureContext, signal?: AbortSign
   if (!apiBaseUrl) {
     return [...transfersPage1.data, ...transfersPage2.data].filter((item) => (!filters.direction || item.direction === filters.direction) && (!filters.proposalId || item.proposalId === filters.proposalId));
   }
-  const all: Transfer[] = [];
-  const cursors = new Set<string>();
-  let pinned = context;
-  let cursor: string | null = null;
-  let count: number | undefined;
-  do {
-    const query = snapshotQuery(pinned);
-    query.set("limit", "20");
-    if (filters.direction) query.set("direction", filters.direction);
-    if (filters.proposalId) query.set("proposalId", filters.proposalId);
-    if (cursor) query.set("cursor", cursor);
-    const response = await get("treasury/transfers", query, signal) as { context: FixtureContext; data: Transfer[]; pagination: { totalCount: number; nextCursor: string | null } };
-    assertContext(response.context, pinned);
-    pinned ??= response.context;
-    if (!Array.isArray(response.data) || response.data.length > 20 || !response.pagination || !Number.isSafeInteger(response.pagination.totalCount) || response.pagination.totalCount < 0) throw new Error("Lịch sử Treasury sai cấu trúc.");
-    response.data.forEach(assertTransfer);
-    count ??= response.pagination.totalCount;
-    if (response.pagination.totalCount !== count) throw new Error("Tổng Transfer thay đổi giữa các trang.");
-    all.push(...response.data);
-    cursor = response.pagination.nextCursor;
-    if (cursor && (typeof cursor !== "string" || cursors.has(cursor) || response.data.length === 0)) throw new Error("Cursor Transfer bị lặp hoặc không tiến tới trang tiếp theo.");
-    if (cursor) cursors.add(cursor);
-  } while (cursor);
-  if (new Set(all.map((item) => `${item.blockNumber}:${item.logIndex}`)).size !== all.length || all.length !== count ||
+  const { items: all } = await readPages("treasury/transfers", context, signal, assertTransfer, filters);
+  if (new Set(all.map((item) => `${item.blockNumber}:${item.logIndex}`)).size !== all.length ||
       all.some((item) => (filters.direction && item.direction !== filters.direction) || (filters.proposalId && item.proposalId !== filters.proposalId)))
     throw new Error("Lịch sử Treasury bị trùng, thiếu hoặc sai bộ lọc.");
   return all;

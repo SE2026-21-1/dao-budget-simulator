@@ -195,10 +195,7 @@ async function scopeAndPublication(client: PoolClient, scope: Scope, requireRead
       rb.block_timestamp::text AS raw_timestamp, hb.block_timestamp::text AS head_timestamp,
       to_jsonb(d)->'indexer_state' AS recovery_state,
       (SELECT count(*)::text FROM indexed_blocks ib WHERE ib.deployment_id=d.deployment_id
-        AND ib.block_number BETWEEN (SELECT deployment_block FROM deployments WHERE deployment_id=d.deployment_id)
-        AND COALESCE(p.block_number,0)) AS projection_header_count,
-      (SELECT count(*)::text FROM indexed_blocks ib WHERE ib.deployment_id=d.deployment_id
-        AND ib.block_number BETWEEN d.deployment_block AND COALESCE(c.block_number,0)) AS raw_header_count
+        AND ib.block_number BETWEEN d.deployment_block AND c.block_number) AS raw_header_count
     FROM deployments d
     LEFT JOIN projection_checkpoints p ON p.deployment_id=d.deployment_id
     LEFT JOIN indexed_blocks b ON b.deployment_id=p.deployment_id AND b.block_number=p.block_number AND b.block_hash=p.block_hash
@@ -214,13 +211,15 @@ async function scopeAndPublication(client: PoolClient, scope: Scope, requireRead
   const publication = row.projection_h === null ? null : { h: String(row.projection_h), hash: String(row.projection_hash),
     timestamp: String(row.projection_timestamp), revision: String(row.projection_revision), scope: String(row.projection_scope),
     ignored: Number(row.ignored_ancillary_events) };
-  const prefixComplete = !!publication && BigInt(row.projection_header_count) === BigInt(publication.h) - BigInt(row.deployment_block) + 1n &&
-    !!raw && BigInt(row.raw_header_count) === BigInt(raw.h) - BigInt(row.deployment_block) + 1n;
+  // Integer heights are unique per deployment. A complete raw interval covers
+  // every publication inside it; the join above independently binds its hash.
+  const prefixComplete = !!publication && !!raw && BigInt(publication.h) >= BigInt(row.deployment_block) &&
+    BigInt(raw.h) >= BigInt(publication.h) && BigInt(row.raw_header_count) === BigInt(raw.h) - BigInt(row.deployment_block) + 1n;
   const metadataReady = publication ? await servingMetadataReady(client, String(row.deployment_id), String(row.chain_id),
     publication.h, row.governance_config as Json) : false;
   const recovery = row.recovery_state as Json | null;
   const ready = (!recovery || recovery.phase === 'ready') && !!publication && !!raw && raw.status !== 'rebuild_required' && raw.sourceScope === publication.scope &&
-    publication.revision === String(row.deployment_revision) && BigInt(raw.h) >= BigInt(publication.h) && row.projection_timestamp !== null &&
+    publication.revision === String(row.deployment_revision) && row.projection_timestamp !== null &&
     prefixComplete && metadataReady;
   const sync = recovery ? freshness(raw, publication?.h ?? null, recovery) : buildSync(raw, publication);
   const context: Context | null = ready && publication ? { chainId: String(row.chain_id), deploymentId: String(row.deployment_name),
@@ -591,68 +590,64 @@ function cursorContext(cursor: Cursor, endpoint: string, filters: Json, limit: n
     throw new ApiError(400, 'CURSOR_CONTEXT_MISMATCH', 'Cursor endpoint, filter, limit hoặc scope không khớp request.');
 }
 
+async function requireValidSnapshot(client: PoolClient, snapshot: Snapshot, scope: Scope): Promise<void> {
+  const result = await client.query(`SELECT s.invalidated_at,s.expires_at,d.snapshot_revision::text,s.source_scope::text AS snapshot_scope,
+      p.source_scope::text AS projection_scope,c.source_scope::text AS raw_scope,c.sync_status,to_jsonb(d)->'indexer_state' AS recovery_state,ib.block_hash
+    FROM api_read_snapshots s JOIN deployments d USING (deployment_id)
+      JOIN checkpoints c USING (deployment_id) LEFT JOIN indexed_blocks ib
+        ON ib.deployment_id=s.deployment_id AND ib.block_number=s.block_number
+      LEFT JOIN projection_checkpoints p ON p.deployment_id=s.deployment_id
+      WHERE s.snapshot_id=$1 AND d.deployment_name=$2 AND d.chain_id=$3`, [snapshot.id, scope.deploymentId, scope.chainId]);
+  const meta = result.rows[0];
+  if (!meta || meta.invalidated_at || new Date(meta.expires_at).getTime() <= Date.now() || meta.sync_status === 'rebuild_required' || (meta.recovery_state && meta.recovery_state.phase !== 'ready') ||
+      String(meta.snapshot_scope) !== snapshot.sourceScope || String(meta.projection_scope) !== snapshot.sourceScope || String(meta.raw_scope) !== snapshot.sourceScope ||
+      String(meta.snapshot_revision) !== snapshot.context.snapshotRevision || String(meta.block_hash).toLowerCase() !== snapshot.context.asOfBlockHash.toLowerCase())
+    throw new ApiError(409, 'SNAPSHOT_INVALIDATED', 'Snapshot đã hết hạn hoặc bị invalidated.', {}, false, snapshot.context);
+}
+
 async function page(pool: Pool, snapshot: Snapshot, endpoint: string, filters: Json, limit: number, cursor: Cursor | null, scope: Scope, secret: string): Promise<Json> {
   const client = await pool.connect();
   try {
     await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
-    const stillValid = await client.query(`SELECT s.invalidated_at,s.expires_at,d.snapshot_revision::text,s.source_scope::text AS snapshot_scope,
-        p.source_scope::text AS projection_scope,c.source_scope::text AS raw_scope,c.sync_status,to_jsonb(d)->'indexer_state' AS recovery_state,ib.block_hash
-      FROM api_read_snapshots s JOIN deployments d USING (deployment_id)
-        JOIN checkpoints c USING (deployment_id) LEFT JOIN indexed_blocks ib
-          ON ib.deployment_id=s.deployment_id AND ib.block_number=s.block_number
-        LEFT JOIN projection_checkpoints p ON p.deployment_id=s.deployment_id
-        WHERE s.snapshot_id=$1 AND d.deployment_name=$2 AND d.chain_id=$3`, [snapshot.id, scope.deploymentId, scope.chainId]);
-    const validity = stillValid.rows[0];
-    if (!validity || validity.invalidated_at || new Date(validity.expires_at).getTime() <= Date.now() || validity.sync_status === 'rebuild_required' || (validity.recovery_state && validity.recovery_state.phase !== 'ready') ||
-        String(validity.snapshot_scope) !== snapshot.sourceScope || String(validity.projection_scope) !== snapshot.sourceScope || String(validity.raw_scope) !== snapshot.sourceScope ||
-        String(validity.snapshot_revision) !== snapshot.context.snapshotRevision || String(validity.block_hash).toLowerCase() !== snapshot.context.asOfBlockHash.toLowerCase())
-      throw new ApiError(409, 'SNAPSHOT_INVALIDATED', 'Snapshot đã hết hạn hoặc bị invalidated.', {}, false, snapshot.context);
-    let table: string, where = ['snapshot_id=$1'], values: unknown[] = [snapshot.id], order: string, keys: string[], projection: string;
+    await requireValidSnapshot(client, snapshot, scope);
+    const where = ['snapshot_id=$1'], values: unknown[] = [snapshot.id];
+    let table: string, order: string, keys: string[];
     if (endpoint === '/api/proposals') {
       table = 'api_read_proposals'; order = 'created_block::numeric DESC,created_tx_index::numeric DESC,created_log_index::numeric DESC,proposal_id::numeric DESC';
       if (filters.state) { values.push(filters.state); where.push(`state=$${values.length}`); }
       if (filters.proposalId) { values.push(filters.proposalId); where.push(`proposal_id=$${values.length}::numeric`); }
-      keys = ['created_block::numeric','created_tx_index::numeric','created_log_index::numeric','proposal_id::numeric']; projection = 'payload';
+      keys = ['created_block::numeric','created_tx_index::numeric','created_log_index::numeric','proposal_id::numeric'];
     } else if (endpoint.endsWith('/votes')) {
       table = 'api_read_votes'; order = 'block_number::numeric DESC,transaction_index::numeric DESC,log_index::numeric DESC';
       values.push((filters as Json).proposalId ?? ''); where.push(`proposal_id=$${values.length}::numeric`);
-      keys = ['block_number::numeric','transaction_index::numeric','log_index::numeric']; projection = 'payload';
+      keys = ['block_number::numeric','transaction_index::numeric','log_index::numeric'];
     } else {
       table = 'api_read_transfers'; order = 'block_number::numeric DESC,transaction_index::numeric DESC,log_index::numeric DESC';
       if (filters.direction) { values.push(filters.direction); where.push(`direction=$${values.length}`); }
       if (filters.proposalId) { values.push(filters.proposalId); where.push(`proposal_id=$${values.length}::numeric`); }
-      keys = ['block_number::numeric','transaction_index::numeric','log_index::numeric']; projection = 'payload';
+      keys = ['block_number::numeric','transaction_index::numeric','log_index::numeric'];
     }
     if (endpoint.endsWith('/votes')) {
       const proposal = await client.query('SELECT 1 FROM api_read_proposals WHERE snapshot_id=$1 AND proposal_id=$2::numeric', [snapshot.id, (filters as Json).proposalId]);
       if (!proposal.rowCount) throw new ApiError(404, 'PROPOSAL_NOT_FOUND', 'Proposal không tồn tại tại snapshot H.', { proposalId: String((filters as Json).proposalId) }, false, snapshot.context);
     }
+    if (cursor && (cursor.k.length !== keys.length || cursor.k.some((x) => !/^(0|[1-9][0-9]*)$/.test(x))))
+      throw new ApiError(400, 'INVALID_CURSOR', 'Cursor tuple không hợp lệ.');
+    // Count every filtered row, then restrict only the page to the cursor suffix.
+    const count = await client.query(`SELECT count(*)::text AS total FROM ${table} WHERE ${where.join(' AND ')}`, values);
     if (cursor) {
-      const last = cursor.k;
-      if (last.length !== keys.length || last.some((x) => !/^(0|[1-9][0-9]*)$/.test(x))) throw new ApiError(400, 'INVALID_CURSOR', 'Cursor tuple không hợp lệ.');
-      const casts = keys.map((_, i) => `${i === 0 ? '' : ''}$${values.length + i + 1}::numeric`);
-      const columns = keys.map((key) => `(${key})`).join(',');
-      values.push(...last);
-      where.push(`ROW(${columns}) < ROW(${casts.join(',')})`);
+      const casts = keys.map((_, i) => `$${values.length + i + 1}::numeric`);
+      values.push(...cursor.k);
+      where.push(`ROW(${keys.join(',')}) < ROW(${casts.join(',')})`);
     }
-    const whereSql = where.join(' AND ');
-    const countValues: unknown[] = [snapshot.id];
-    const countWhere = ['snapshot_id=$1'];
-    if (endpoint === '/api/proposals') {
-      if (filters.state) { countValues.push(filters.state); countWhere.push(`state=$${countValues.length}`); }
-      if (filters.proposalId) { countValues.push(filters.proposalId); countWhere.push(`proposal_id=$${countValues.length}::numeric`); }
-    } else if (endpoint.endsWith('/votes')) {
-      countValues.push((filters as Json).proposalId); countWhere.push(`proposal_id=$${countValues.length}::numeric`);
-    } else {
-      if (filters.direction) { countValues.push(filters.direction); countWhere.push(`direction=$${countValues.length}`); }
-      if (filters.proposalId) { countValues.push(filters.proposalId); countWhere.push(`proposal_id=$${countValues.length}::numeric`); }
-    }
-    const count = await client.query(`SELECT count(*)::text AS total FROM ${table} WHERE ${countWhere.join(' AND ')}`, countValues);
     values.push(limit + 1);
-    const rows = await client.query(`SELECT ${projection}${endpoint === '/api/proposals' ? ',created_block::text,created_tx_index::text,created_log_index::text,proposal_id::text' : endpoint.endsWith('/votes') ? ',block_number::text,transaction_index::text,log_index::text' : ',block_number::text,transaction_index::text,log_index::text'}
-      FROM ${table} WHERE ${whereSql} ORDER BY ${order} LIMIT $${values.length}`, values);
+    const columns = endpoint === '/api/proposals' ? 'created_block::text,created_tx_index::text,created_log_index::text,proposal_id::text'
+      : 'block_number::text,transaction_index::text,log_index::text';
+    const rows = await client.query(`SELECT payload,${columns}
+      FROM ${table} WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT $${values.length}`, values);
     const hasMore = rows.rows.length > limit;
-    const selected = rows.rows.slice(0, limit);
+    const selected = rows.rows;
+    if (hasMore) selected.pop();
     let nextCursor: string | null = null;
     if (hasMore && selected.length) {
       const last = selected.at(-1)!;
@@ -670,10 +665,6 @@ async function page(pool: Pool, snapshot: Snapshot, endpoint: string, filters: J
     if (error instanceof ApiError) throw error;
     throw new ApiError(503, 'DATA_NOT_READY', 'Không thể đọc snapshot PostgreSQL nhất quán.', {}, true, snapshot.context);
   } finally { client.release(); }
-}
-
-function validateCursorFilters(cursor: Cursor, endpoint: string, filters: Json, limit: number, scope: Scope): void {
-  cursorContext(cursor, endpoint, filters, limit, scope);
 }
 
 export type ServerOptions = { pool: Pool; cursorSecret: string; corsOrigins?: string; snapshotTtlSeconds?: number };
@@ -729,28 +720,17 @@ export function createApiServer(options: ServerOptions): Server {
       const cursorRaw = query.get('cursor');
       if (query.has('cursor') && !cursorRaw) throw new ApiError(400, 'INVALID_CURSOR', 'Cursor không hợp lệ hoặc đã hết hạn.');
       const cursor = cursorRaw ? decodeCursor(cursorRaw, options.cursorSecret) : null;
-      const filters = filtersFor(isProposalList ? route : isTransfers ? route : isVotes ? route : '', query);
+      const filters = filtersFor(route, query);
       if (isVotes) filters.proposalId = query.get('proposalId')!;
       const limit = isProposalList || isTransfers || isVotes ? parseLimit(query) : 20;
-      if (cursor) validateCursorFilters(cursor, endpoint, filters, limit, scope);
+      if (cursor) cursorContext(cursor, endpoint, filters, limit, scope);
       const snapshot = await getSnapshot(options.pool, scope, query, cursor, ttl);
       if (isSummary) { send(res, 200, { context: snapshot.context, data: snapshot.summary }); return; }
       if (isDetail) {
         const client = await options.pool.connect();
         try {
           await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
-          const snapshotCheck = await client.query(`SELECT s.invalidated_at,s.expires_at,d.snapshot_revision::text,s.source_scope::text AS snapshot_scope,
-              p.source_scope::text AS projection_scope,c.source_scope::text AS raw_scope,c.sync_status,to_jsonb(d)->'indexer_state' AS recovery_state,ib.block_hash
-            FROM api_read_snapshots s JOIN deployments d USING (deployment_id)
-              JOIN checkpoints c USING (deployment_id) LEFT JOIN indexed_blocks ib
-                ON ib.deployment_id=s.deployment_id AND ib.block_number=s.block_number
-              LEFT JOIN projection_checkpoints p ON p.deployment_id=s.deployment_id
-              WHERE s.snapshot_id=$1 AND d.deployment_name=$2 AND d.chain_id=$3`, [snapshot.id, scope.deploymentId, scope.chainId]);
-          const meta = snapshotCheck.rows[0];
-          if (!meta || meta.invalidated_at || new Date(meta.expires_at).getTime() <= Date.now() || meta.sync_status === 'rebuild_required' || (meta.recovery_state && meta.recovery_state.phase !== 'ready') ||
-              String(meta.snapshot_scope) !== snapshot.sourceScope || String(meta.projection_scope) !== snapshot.sourceScope || String(meta.raw_scope) !== snapshot.sourceScope ||
-              String(meta.snapshot_revision) !== snapshot.context.snapshotRevision || String(meta.block_hash).toLowerCase() !== snapshot.context.asOfBlockHash.toLowerCase())
-            throw new ApiError(409, 'SNAPSHOT_INVALIDATED', 'Snapshot đã hết hạn hoặc bị invalidated.', {}, false, snapshot.context);
+          await requireValidSnapshot(client, snapshot, scope);
           const valid = await client.query(`SELECT 1 FROM api_read_snapshots WHERE snapshot_id=$1 AND expires_at>clock_timestamp() AND invalidated_at IS NULL`, [snapshot.id]);
           if (!valid.rowCount) throw new ApiError(409, 'SNAPSHOT_UNAVAILABLE', 'Snapshot đã hết hạn.');
           const found = await client.query('SELECT payload FROM api_read_proposals WHERE snapshot_id=$1 AND proposal_id=$2::numeric', [snapshot.id, query.get('proposalId')]);

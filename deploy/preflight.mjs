@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { deploymentScope, loadBe06ManifestBundle, sameDeploymentScope, verifyBe06ManifestChain } from '../dist/indexer/be06/manifest.js';
 import { HttpRpc } from '../dist/indexer/rpc.js';
+import { firstBlock } from '../dist/indexer/scope.js';
 import { loadConfig } from '../dist/indexer/config.js';
 import { verifyMetadata } from '../dist/indexer/storage.js';
 import { connect, isMain, lock, migrationFiles, option, readManifest, requireThat, safeFailure, trackedSchema } from './common.mjs';
@@ -57,8 +58,7 @@ export async function runtimeConfig(client) {
   requireThat(config.contracts.length === 4, 'Deployment requires all four supported contract roles.');
   const deployment = (await client.query('SELECT deployment_name,deployment_block::text FROM deployments WHERE deployment_id=$1', [config.deploymentId])).rows[0];
   requireThat(deployment && process.env.CHAIN_ID === config.chainId.toString() && process.env.DEPLOYMENT_ID === deployment.deployment_name, 'Public CHAIN_ID/DEPLOYMENT_ID must match the verified deployment chain/name (not its numeric SQL ID).');
-  const rawStart = config.contracts.reduce((min, contract) => contract.deploymentBlock < min ? contract.deploymentBlock : min, config.contracts[0].deploymentBlock);
-  requireThat(deployment.deployment_block === rawStart.toString(), 'Deployment block must match the four-role raw ingestion boundary, not the earlier GOV deployment.');
+  requireThat(deployment.deployment_block === firstBlock(config).toString(), 'Deployment block must match the four-role raw ingestion boundary, not the earlier GOV deployment.');
   requireThat(Buffer.byteLength(process.env.API_CURSOR_SECRET ?? '') >= 32, 'API_CURSOR_SECRET must contain at least 32 bytes.');
   // The standalone profile requires the approved bundle; the original
   // container topology still verifies its mounted frontend, on every chain.
@@ -70,19 +70,14 @@ export async function runtimeConfig(client) {
   await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ');
   try { await verifyMetadata(client, config, true); await client.query('COMMIT'); }
   catch (error) { await client.query('ROLLBACK'); throw error; }
-  const rpc = async (method, params) => {
-    const response = await fetch(config.rpcUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }), signal: AbortSignal.timeout(5000) });
-    requireThat(response.ok, 'RPC preflight returned a non-success HTTP status.');
-    const body = await response.json();
-    requireThat(!body.error && body.result !== undefined, 'RPC preflight returned a JSON-RPC error.');
-    return body.result;
-  };
-  const chain = await rpc('eth_chainId', []);
+  // Keep the independent latest-state check fail-fast, even after BE06 proof verification.
+  const rpc = new HttpRpc(config.rpcUrl, 5000, { maxAttempts: 1 });
+  const chain = await rpc.call('eth_chainId', []);
   requireThat(typeof chain === 'string' && /^0x[0-9a-fA-F]+$/.test(chain) && BigInt(chain) === config.chainId, 'RPC chainId does not match verified configuration.');
   const addresses = new Set(config.contracts.map((c) => c.address));
   if (governanceToken) addresses.add(governanceToken);
   for (const address of addresses) {
-    const code = await rpc('eth_getCode', [address, 'latest']);
+    const code = await rpc.call('eth_getCode', [address, 'latest']);
     requireThat(typeof code === 'string' && /^0x(?:[a-fA-F0-9]{2})+$/.test(code) && !/^0x(?:00)+$/.test(code), 'A configured contract has no deployed RPC bytecode.');
   }
   return config;

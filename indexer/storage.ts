@@ -97,8 +97,8 @@ function validateBatch(config: IndexerConfig, batch: LogBatch): void {
 }
 
 export async function verifyMetadata(client: PoolClient, config: IndexerConfig, strict = false): Promise<void> {
-  const deployments = await client.query<{ chain_id: string; deployment_block: string }>(`
-    SELECT trunc(chain_id)::text AS chain_id, trunc(deployment_block)::text AS deployment_block FROM deployments
+  const deployments = await client.query<{ chain_id: string; deployment_block: string; confirmation_depth: number }>(`
+    SELECT trunc(chain_id)::text AS chain_id, trunc(deployment_block)::text AS deployment_block, confirmation_depth FROM deployments
     WHERE deployment_id = $1 FOR SHARE`, [config.deploymentId]);
   const deployment = deployments.rows[0];
   if (!deployment || deployment.chain_id !== config.chainId.toString()) {
@@ -126,8 +126,7 @@ export async function verifyMetadata(client: PoolClient, config: IndexerConfig, 
   }
   if (strict) {
     const supported = contracts.rows.filter((c) => c.contract_role !== 'governance_token');
-    const depth = await client.query('SELECT confirmation_depth FROM deployments WHERE deployment_id = $1', [config.deploymentId]);
-    if (supported.length !== config.contracts.length || depth.rows[0].confirmation_depth !== confirmationDepth(config)
+    if (supported.length !== config.contracts.length || deployment.confirmation_depth !== confirmationDepth(config)
         || config.fromBlock > firstBlock(config)) {
       throw new StorageError('STORAGE_METADATA_MISMATCH', 'BE03 requires every supported manifest source, matching K, and fromBlock <= earliest deployment block.');
     }

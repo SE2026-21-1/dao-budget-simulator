@@ -14,7 +14,7 @@ if (!/^(0|[1-9][0-9]*)$/.test(portRaw) || !Number.isInteger(port) || port < 1 ||
 const pool = new Pool({ connectionString, max: 10, connectionTimeoutMillis: 3000, idleTimeoutMillis: 10000,
   statement_timeout: 5000, query_timeout: 6000, application_name: 'dao-budget-simulator-be05-api' });
 const server = createApiServer({ pool, cursorSecret, corsOrigins: process.env.API_CORS_ORIGINS,
-  snapshotTtlSeconds: process.env.API_SNAPSHOT_TTL_SECONDS === undefined ? 900 : Number(process.env.API_SNAPSHOT_TTL_SECONDS) });
+  snapshotTtlSeconds: process.env.API_SNAPSHOT_TTL_SECONDS === undefined ? undefined : Number(process.env.API_SNAPSHOT_TTL_SECONDS) });
 server.on('error', () => { process.exitCode = 1; void shutdown(); });
 server.listen(port, host, () => process.stdout.write(`BE05 read API listening on http://${host}:${port}\n`));
 

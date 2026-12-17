@@ -3,6 +3,7 @@ import { mkdir, readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { toQuantity } from 'ethers';
 import { SOURCE, sha256 } from '../../scripts/sc10_case_profile.mjs';
+import { selectedFundingBudget } from '../../scripts/sc10_funding_budget.mjs';
 import { executeFundingSegment, reconcileFundingCampaign } from '../../scripts/sc10_case_execution.mjs';
 import { createSyntheticFundingContinuationStore } from '../../scripts/sc10_case_journal.mjs';
 
@@ -21,7 +22,8 @@ export function admitDurableSigned(journal, signed) {
     valueWei: String(signed.value), nonce: String(signed.nonce), gasLimit: String(signed.gasLimit), gasPriceWei: String(signed.gasPrice) });
 }
 
-export async function fundingCampaign(fork, fixture, name, { segmentSize = 2 } = {}) {
+export async function fundingCampaign(fork, fixture, name, { segmentSize = 2, helperSha = 'f'.repeat(40) } = {}) {
+  const ttl = fixture.profile.policy.ttlSeconds;
   const directory = join(fork.directory, name);
   await mkdir(directory, { mode: 0o700 });
   const ledgerDirectory = join(directory, 'ledger'), campaignId = `synthetic-${name}`;
@@ -42,12 +44,15 @@ export async function fundingCampaign(fork, fixture, name, { segmentSize = 2 } =
     let clock = now, journal, attempt, injected = false;
     const stats = { loads: 0, signs: 0, submits: 0, sends: 0, signTimes: [], sendTimes: [] };
     const anchor = await fork.rpc('eth_getBlockByNumber', [toQuantity(BigInt(await fork.rpc('eth_blockNumber')) - 2n), false]);
-    const authorityBytes = encode({ format: 'dao-budget-sc10-funding-segment-authority-v1',
+    const authorityBytes = encode({ format: `dao-budget-sc10-funding-segment-authority-v${ttl === 480 ? 4 : 1}`,
+      ...(ttl === 480 ? { deadlineAdmission: { format: 'dao-budget-sc10-deadline-admission-v1',
+        beforeClaimMs: 300000, beforePrivateMs: 240000, beforeSignMs: 120000, beforeDispatchMs: 30000 },
+        remainingPathBudget: selectedFundingBudget(fromPrefix, toPrefix) } : {}),
       caseId: fixture.profile.caseId, campaignId, segmentSize,
       profileSha256: fixture.context.profileSha256, accountsSha256: fixture.context.accountsSha256,
       deploymentSource: SOURCE, helperSha, owner: fixture.profile.owner, stage: 'FUNDING',
       sessionId: `synthetic-${name}-${fromPrefix}-${now}`, createdAt: new Date(now).toISOString(),
-      expiresAt: new Date(now + 300000).toISOString(), maxAgeSeconds: 300,
+      expiresAt: new Date(now + ttl * 1000).toISOString(), maxAgeSeconds: ttl,
       feeCapWei: fixture.profile.policy.feeCapWei, fundingOutflowCapWei: fixture.profile.fundingOutflowCapWei,
       totalBudgetWei: fixture.profile.totalBudgetWei,
       anchor: { number: String(BigInt(anchor.number)), hash: anchor.hash },
@@ -60,15 +65,15 @@ export async function fundingCampaign(fork, fixture, name, { segmentSize = 2 } =
       return { ...lease,
         persistAttempt: async value => {
           await lease.persistAttempt(value); attempt = value;
-          if (fault === 'expiry-loading-signer' && value.phase === 'LOADING_SIGNER') clock = now + 300000;
+          if (fault === 'expiry-loading-signer' && value.phase === 'LOADING_SIGNER') clock = now + ttl * 1000;
         },
         persistJournal: async value => {
           if (fault === 'before-journal') throw new Error('SYNTHETIC_JOURNAL_WRITE_FAILURE');
           await lease.persistJournal(value); journal = value;
           if (fault === 'expiry-between-operations' && !injected && value.records.filter(row => row.status === 'CONFIRMED_K2').length === 1) {
-            injected = true; clock = now + 300000;
+            injected = true; clock = now + ttl * 1000;
           }
-          if (fault === 'after-signed-persist' && value.records.at(-1)?.status === 'SIGNED') clock = now + 300000;
+          if (fault === 'after-signed-persist' && value.records.at(-1)?.status === 'SIGNED') clock = now + ttl * 1000;
         },
         finish: async () => {
           if (fault === 'hard-before-seal') throw new Error('SYNTHETIC_PROCESS_STOP_BEFORE_SEAL');
@@ -79,7 +84,7 @@ export async function fundingCampaign(fork, fixture, name, { segmentSize = 2 } =
     const options = { ...base, store: controlledStore, authorityBytes, approvedAuthoritySha256: sha256(authorityBytes),
       clock: () => clock, confirmationOptions: { pollMs: 1, timeoutMs: 10000 },
       rpc: async (method, params = []) => {
-        if (fault === 'expiry-final-receipt' && method === 'eth_getTransactionReceipt' && stats.sends === toPrefix - fromPrefix) clock = now + 300000;
+        if (fault === 'expiry-final-receipt' && method === 'eth_getTransactionReceipt' && stats.sends === toPrefix - fromPrefix) clock = now + ttl * 1000;
         if (method !== 'eth_sendRawTransaction') return fork.rpc(method, params);
         stats.submits++;
         if (fault === 'unknown-submission') throw new Error('SYNTHETIC_UNKNOWN_NO_LOCAL_ACCEPTANCE');
@@ -100,7 +105,7 @@ export async function fundingCampaign(fork, fixture, name, { segmentSize = 2 } =
           return raw;
         };
       } };
-    return { options, authorityBytes, fromPrefix, toPrefix, stats, expiresAt: now + 300000,
+    return { options, authorityBytes, fromPrefix, toPrefix, stats, expiresAt: now + ttl * 1000,
       get journal() { return journal; }, get attempt() { return attempt; }, get clock() { return clock; },
       async execute() { try { return await executeFundingSegment(options); } finally { lastClock = Math.max(lastClock, clock); } } };
   }

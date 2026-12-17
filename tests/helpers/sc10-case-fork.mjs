@@ -57,6 +57,16 @@ async function exchange(endpoint, method, params = []) {
 export async function createOwnedCaseFork({ allowRPCReadOnly = false } = {}) {
   assert.equal(allowRPCReadOnly, true, 'Explicit test option allowRPCReadOnly required');
   assert.equal(process.env[ALLOW_RPC_ENV], '1', `Set ${ALLOW_RPC_ENV}=1 for this scoped harness only`);
+  return ownedNode(false);
+}
+
+export async function createOfflineCase() {
+  assert.equal(process.env.SC10_OPTION_C_LOCAL, '1');
+  assert.notEqual(process.env[ALLOW_RPC_ENV], '1', 'Do not mix local and fork runs');
+  return ownedNode(true);
+}
+
+async function ownedNode(offline) {
   assert.equal(process.versions.node, '24.15.0', 'Pinned Node24.15.0 required');
   const anvil = await realpath(process.env.SC10_CASE_ANVIL ?? '/home/ptdung/.foundry/bin/anvil');
   assert.match(execFileSync(anvil, ['--version'], { encoding: 'utf8' }), /anvil Version: 1\.8\.5(?:[-+\s]|$)/);
@@ -72,6 +82,7 @@ export async function createOwnedCaseFork({ allowRPCReadOnly = false } = {}) {
   let admitSigned = () => { throw new Error('SIGNED_TRANSPORT_NOT_BOUND_TO_DURABLE_JOURNAL'); };
   const raw = (method, params = []) => exchange(endpoint, method, params);
   const remote = async (method, params = []) => {
+    assert.equal(offline, false, 'Offline rehearsal has no upstream');
     assert.ok(READS.has(method), `REMOTE_READONLY_FIREWALL:${method}`);
     assert.ok(!/^(eth_send|anvil_|evm_|personal_|wallet_|miner_)/.test(method));
     const value = await exchange(ENDPOINT, method, params);
@@ -105,9 +116,10 @@ export async function createOwnedCaseFork({ allowRPCReadOnly = false } = {}) {
     const os = await socketProof();
     const metadata = await raw('anvil_metadata');
     assert.equal(metadata.instanceId, instance, 'ANVIL_INSTANCE_CHANGED');
-    assert.equal(BigInt(metadata.forkedNetwork?.forkBlockNumber), BigInt(anchor.number), 'FORK_ANCHOR_CHANGED');
+    if (offline) assert.ok(!metadata.forkedNetwork);
+    else assert.equal(BigInt(metadata.forkedNetwork?.forkBlockNumber), BigInt(anchor.number), 'FORK_ANCHOR_CHANGED');
     assert.equal(BigInt(await raw('eth_chainId')), 11155111n);
-    assert.equal((await raw('eth_getBlockByNumber', [anchor.number, false])).hash, anchor.hash, 'FORK_HASH_CHANGED');
+    if (anchor) assert.equal((await raw('eth_getBlockByNumber', [anchor.number, false])).hash, anchor.hash, 'ANCHOR_CHANGED');
     return { os, metadata };
   }
   const rpc = async (method, params = []) => {
@@ -157,11 +169,20 @@ export async function createOwnedCaseFork({ allowRPCReadOnly = false } = {}) {
     await writeFile(join(directory, 'report.json'), encode(report));
   };
   try {
-    assert.equal(BigInt(await remote('eth_chainId')), 11155111n);
-    genesis = await remote('eth_getBlockByNumber', ['0x0', false]);
-    assert.equal(genesis.hash, '0x25a5cc106eea7138acab33231d7160d69cb777ee0c2c553fcddf5138993e6dd9');
-    const tip = BigInt(await remote('eth_blockNumber'));
-    anchor = await remote('eth_getBlockByNumber', [toQuantity(tip - 2n), false]);
+    const genesisHash = '0x25a5cc106eea7138acab33231d7160d69cb777ee0c2c553fcddf5138993e6dd9';
+    if (offline) {
+      // Replay only the public Sepolia genesis header for the network guards.
+      // All nonzero blocks, transactions, storage and receipts come from this child.
+      genesis = { hash: genesisHash, number: '0x0', timestamp: '0x6159af19', parentHash: ZeroHash, transactions: [] };
+      report.classification = 'OFFLINE_ANVIL_WITH_SEPOLIA_GENESIS_FIXTURE_NOT_TESTNET';
+      report.endpoint = null;
+    } else {
+      assert.equal(BigInt(await remote('eth_chainId')), 11155111n);
+      genesis = await remote('eth_getBlockByNumber', ['0x0', false]);
+      assert.equal(genesis.hash, genesisHash);
+      const tip = BigInt(await remote('eth_blockNumber'));
+      anchor = await remote('eth_getBlockByNumber', [toQuantity(tip - 2n), false]);
+    }
     const cache = new Map();
     proxy = createServer(async (request, response) => {
       try {
@@ -175,6 +196,10 @@ export async function createOwnedCaseFork({ allowRPCReadOnly = false } = {}) {
             return { jsonrpc: '2.0', id: value.id, error: { code: -32601, message: 'READ_ONLY_UPSTREAM_FIREWALL' } };
           }
           assert.ok(!/^(eth_send|anvil_|evm_|personal_|wallet_|miner_)/.test(value.method));
+          if (offline) {
+            const byHash = value.method === 'eth_getBlockByHash' && value.params[0] === genesisHash;
+            return { jsonrpc: '2.0', id: value.id, result: byHash ? genesis : await rpc(value.method, value.params) };
+          }
           const key = JSON.stringify([value.method, value.params ?? []]);
           if (!cache.has(key)) cache.set(key, remote(value.method, value.params ?? []));
           try { return { jsonrpc: '2.0', id: value.id, result: await cache.get(key) }; }
@@ -188,9 +213,9 @@ export async function createOwnedCaseFork({ allowRPCReadOnly = false } = {}) {
     const upstream = `http://127.0.0.1:${proxyPort}`;
     const port = await freePort(); endpoint = `http://127.0.0.1:${port}`;
     report.args = ['--host', '127.0.0.1', '--port', String(port), '--accounts', '0', '--chain-id', '11155111',
-      '--fork-url', upstream, '--fork-block-number', String(BigInt(anchor.number)), '--hardfork', 'amsterdam',
-      '--gas-limit', String(BigInt(anchor.gasLimit)), '--gas-price', '500000000', '--disable-min-priority-fee', '--no-mining',
-      '--no-fork-node-info', '--no-bal', '--silent'];
+      ...(offline ? [] : ['--fork-url', upstream, '--fork-block-number', String(BigInt(anchor.number)), '--no-fork-node-info']),
+      '--hardfork', 'amsterdam', '--gas-limit', offline ? '60000000' : String(BigInt(anchor.gasLimit)),
+      '--gas-price', '500000000', '--disable-min-priority-fee', '--no-mining', '--no-bal', '--silent'];
     report.anchor = anchor; report.localEndpoint = endpoint; report.firewallEndpoint = upstream;
     child = spawn(anvil, report.args, { cwd: join(directory, 'anvil'),
       env: { PATH: process.env.PATH, HOME: join(directory, 'anvil'), XDG_CACHE_HOME: join(directory, 'anvil', 'cache') },
@@ -209,6 +234,7 @@ export async function createOwnedCaseFork({ allowRPCReadOnly = false } = {}) {
     }
     startTicks = (await readFile(`/proc/${child.pid}/stat`, 'utf8')).split(') ')[1].split(' ')[19];
     const metadata = await raw('anvil_metadata'); instance = metadata.instanceId; assert.ok(instance);
+    if (offline) report.anchor = anchor = await raw('eth_getBlockByNumber', ['0x0', false]);
     report.initialOwnership = await verifyOwned();
     await rpc('anvil_setBlockTimestampInterval', [1]);
     // Explicit local fee environment; the operational RPC continues to observe the real oracle.
@@ -223,7 +249,7 @@ export async function createOwnedCaseFork({ allowRPCReadOnly = false } = {}) {
         await assert.rejects(exchange(upstream, method, []), /READ_ONLY_UPSTREAM_FIREWALL/);
         assert.equal(report.rejectedRemoteMethods.at(-1), method);
       },
-      save: (name, value) => writeFile(join(directory, name), encode(value), { flag: 'wx' }) };
+      save: (name, value) => writeFile(join(directory, name), encode(value), { flag: 'wx', mode: 0o600 }) };
   } catch (error) { report.failure = error.message; await close(); throw error; }
 }
 
@@ -242,7 +268,7 @@ export async function loadPinnedCaseSource() {
 }
 
 /** ABI/source-generated synthetic fixture; recorded estimates are conservative inputs, not N1 proofs. */
-export async function buildSyntheticCase(fork) {
+export async function buildSyntheticCase(fork, profileFormat = 'dao-budget-sc10-case-profile-v1') {
   const source = await loadPinnedCaseSource();
   const { accounts, wallets } = syntheticActors();
   const recordedBytes = await readFile(PUBLIC_BASIS);
@@ -372,8 +398,7 @@ export async function buildSyntheticCase(fork) {
   manifest.transactions=steps.slice(6,23).map(row=>({label:row.label,estimate:row.remoteEstimate,gasLimit:row.paddedGas,transaction:{...row.request,nonce:row.localTransaction.nonce}}));
   const basisBytes = encode(basis), provenanceBytes = encode(source.provenance);
   const manifestBytes = encode({ classification: 'OWNED_FORK_ONLY_NOT_ACTUAL_SEPOLIA_MANIFEST', manifest });
-  // This inherited campaign fixture intentionally reproduces the historical TTL300 profile.
-  const profile = buildCaseProfile({ profileFormat: 'dao-budget-sc10-case-profile-v1', caseId, accountsBytes, basisBytes, provenanceBytes, manifestBytes,
+  const profile = buildCaseProfile({ profileFormat, caseId, accountsBytes, basisBytes, provenanceBytes, manifestBytes,
     approvedAccountsSha256: sha256(accountsBytes), approvedBasisSha256: sha256(basisBytes),
     approvedProvenanceSha256: sha256(provenanceBytes), approvedManifestSha256: sha256(manifestBytes) });
   const profileBytes = encode(profile);

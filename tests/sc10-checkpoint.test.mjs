@@ -195,6 +195,66 @@ test('13 admin unexpectedly retained, unexpected role delta', async () => {
 });
 const journal = { binding: digest(binding), records: [{ status: 'CONFIRMED_K2', transactionHash: hash, receipt }] };
 const seal = digest(journal);
+
+// D2 dry run only. Both pins and the reconciled claim history come from the
+// reviewer, never from the proposed grant. No key, transport or live wire format.
+const bootstrapEnds = [3, 5, 8, 10, 13, 15, 17];
+function reviewRange(grant, { approved, ledger, ledgerPin, now }) {
+  bind(binding, grant.binding);
+  assert.equal(digest(grant), approved, 'GRANT_PIN');
+  assert.equal(digest(ledger), ledgerPin, 'LEDGER_PIN');
+  assert.ok(!ledger.claims.includes(grant.session), 'USED');
+  assert.equal(ledger.status, 'RECONCILED_K2', 'TAIL_HOLD');
+  assert.equal(grant.history, ledgerPin, 'HISTORY');
+  const ordinal = ledger.claims.length;
+  const start = ordinal === 0 ? 0 : bootstrapEnds[ordinal - 1];
+  assert.ok(ordinal < bootstrapEnds.length && ledger.prefix === start &&
+    grant.start === start && grant.end === bootstrapEnds[ordinal], 'BOUNDARY');
+  // permit uses the combined inventory, with the six funding rows first.
+  const range = { ...grant, start: start + 6, end: grant.end + 6 };
+  permit(range, digest(binding), range.start, 'sign', now);
+  return 'REVIEW_ONLY';
+}
+
+test('D2: seven independent approvals cover exactly 17 bootstrap rows; no renewal or replay', () => {
+  const ledger = { prefix: 0, claims: [], status: 'RECONCILED_K2' };
+  const rows = [];
+  for (const end of bootstrapEnds) {
+    const start = ledger.prefix;
+    const grant = { binding: digest(binding), session: `grant-${start}`, start, end,
+      history: digest(ledger), created: start * 600000, expires: start * 600000 + 360000 };
+    const review = (candidate, now = grant.created, ledgerPin = digest(ledger)) =>
+      reviewRange(candidate, { approved: digest(candidate), ledger, ledgerPin, now });
+    assert.equal(review(grant), 'REVIEW_ONLY');
+    assert.throws(() => review(grant, grant.expires), /EXPIRY/);
+    assert.throws(() => review({ ...grant, expires: grant.created + 480001 }), /EXPIRY/);
+    assert.throws(() => review({ ...grant, end: end + 1 }), /BOUNDARY/);
+    assert.throws(() => review({ ...grant, history: digest([]) }), /HISTORY/);
+    assert.throws(() => review(grant, grant.created, digest([])), /LEDGER_PIN/);
+    assert.throws(() => reviewRange({ ...grant, expires: grant.expires + 1 },
+      { approved: digest(grant), ledger, ledgerPin: digest(ledger), now: grant.created }), /GRANT_PIN/);
+    ledger.status = 'SUBMITTED';
+    assert.throws(() => review(grant), /TAIL_HOLD/);
+    ledger.status = 'RECONCILED_K2';
+    for (let i = start; i < end; i++) rows.push(i);
+    ledger.claims.push(grant.session);
+    ledger.prefix = end;
+    assert.throws(() => review(grant), /USED/);
+  }
+  assert.deepEqual(rows, Array.from({ length: 17 }, (_, i) => i));
+});
+
+test('D3: a later pending sample can invalidate an otherwise clean observation', async () => {
+  for (const to of [accounts.B, contracts.Timelock]) {
+    let samples = 0;
+    await assert.rejects(probe(pending(block => {
+      if (++samples === 2) block.transactions[0].to = to;
+      return block;
+    })), /PENDING_TARGET/);
+  }
+  for (const mismatch of [{ from: accounts.B }, { nonce: '0x1' }, { gasPrice: '0x4' }])
+    assert.throws(() => mined(receipt, cp, '0x12', { ...tx, ...mismatch }), /PAYLOAD/);
+});
 test('14 missing dependency even if bytes match', () => assert.throws(() => recover(journal, seal, 2), /DEPENDENCY/));
 test('15 treasury prematurely seeded', () => assert.rejects(probe(alter('BUD.balanceOf', (v, [a]) => a === contracts.Treasury ? 1n : v)), /BUD.balanceOf/));
 test('16 cap and sender balance checked independently', async () => {

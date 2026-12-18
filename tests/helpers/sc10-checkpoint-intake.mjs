@@ -101,8 +101,19 @@ export async function checkCheckpointIntake({ manifest, receipts, rpc, profile }
     assert.equal(governor.encodeFunctionData('propose', [p.targets, p.values, p.calldatas, p.description]), op.data);
   }
   assert.equal(model.votes.length, 3);
+  for (const [i, demoIndex, proposalIndex, weight] of [[0, 1, 0, 400n], [1, 2, 0, 300n], [2, 6, 1, 100n]]) {
+    const vote = model.votes[i];
+    assert.equal(vote.proposal, model.proposals[proposalIndex]);
+    assert.equal(vote.voter, profile.demo[demoIndex].from.toLowerCase());
+    assert.equal(vote.support, 1);
+    assert.equal(BigInt(vote.weight), weight * 10n ** 18n);
+    assert.equal(vote.source.tx, receipts[profile.funding.length + profile.bootstrap.length + demoIndex].transactionHash);
+  }
   assert.equal(model.disbursements.length, 1);
   assert.equal(model.disbursements[0].proposal, model.proposals[0]);
+  assert.equal(model.disbursements[0].source.tx, model.proposals[0].executed.tx);
+  assert.equal(BigInt(model.totalOut), 1000n * 10n ** 18n);
+  assert.equal(BigInt(model.balance), 9000n * 10n ** 18n);
   assert.equal(String(model.totalIn), manifest.config.treasurySeed);
   assert.equal(String(model.totalOut), model.proposals[0].amount);
   assert.equal(String(model.balance), metadata.treasuryBalance);

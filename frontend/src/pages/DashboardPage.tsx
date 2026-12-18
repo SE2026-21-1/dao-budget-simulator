@@ -8,8 +8,8 @@ import ProposalStatusDistribution from "../components/ProposalStatusDistribution
 import SnapshotInfo from "../components/SnapshotInfo";
 import { loadTreasurySnapshot, type Summary } from "../data/api";
 import type { FixtureContext } from "../data/proposals";
+import GovernanceAddress from "../components/GovernanceAddress";
 
-const shortId = (id: string) => `${id.slice(0, 8)}…${id.slice(-5)}`;
 
 function DashboardContent({ proposals, context, onSnapshotError }: { proposals: Proposal[]; context: FixtureContext; onSnapshotError: (error: unknown) => void }) {
   const asOfBlock = context.asOfBlock;
@@ -25,7 +25,7 @@ function DashboardContent({ proposals, context, onSnapshotError }: { proposals: 
   const currentTreasury = treasury?.context === context ? treasury : undefined;
   const active = proposals.filter((proposal) => proposal.state === "Active").length;
   const executed = proposals.filter((proposal) => proposal.state === "Executed").length;
-  const recent = proposals.slice(0, 5);
+  const recent = currentTreasury?.summary?.recentActivity;
 
   return <div className="editorial-dashboard-content">
     <section className="dashboard-summary card hero" aria-label={`Chỉ số đề xuất tại block ${asOfBlock}`}>
@@ -62,19 +62,20 @@ function DashboardContent({ proposals, context, onSnapshotError }: { proposals: 
     </section>
 
     <section className="editorial-card recent-proposals-card card section" aria-labelledby="recent-heading">
-      <div className="editorial-card__header section-head"><div><h2 id="recent-heading" className="editorial-card__title heading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h6" /></svg> Đề xuất gần đây</h2>
-        <p className="editorial-card__subtitle">Thứ tự mới nhất tại snapshot #{asOfBlock}</p></div>
-        <Link to="/proposals" className="editorial-card__action link">Xem tất cả <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" /></svg></Link></div>
-      {recent.length === 0 ? <p className="empty-state">Chưa có đề xuất.</p> :
-        <div className="editorial-table-wrap table-wrap" role="region" aria-label="Bảng đề xuất gần đây" tabIndex={0}><table className="editorial-table" aria-labelledby="recent-heading"><thead><tr>
-          <th scope="col" style={{ width: "39%" }}>Đề xuất</th><th scope="col" style={{ width: "25%" }}>Người nhận</th><th scope="col" style={{ textAlign: "right", width: "17%" }}>Ngân sách</th><th scope="col" style={{ width: "15%" }}>Trạng thái</th><th scope="col"><span className="sr-only">Chi tiết</span></th>
-        </tr></thead><tbody>{recent.map((proposal) => <tr key={proposal.proposalId}>
-          <td className="editorial-table__proposal"><strong><Link className="editorial-table__title-link" to={`/proposals/${proposal.proposalId}`}>{proposal.title || "Đề xuất không có tiêu đề"}</Link></strong>
-            <span className="editorial-table__proposal-id id" title={proposal.proposalId}><code aria-hidden="true">#{shortId(proposal.proposalId)}</code><span className="sr-only">{proposal.proposalId}</span></span></td>
-          <td className="editorial-table__recipient address" title={proposal.recipient}><code aria-hidden="true">{shortId(proposal.recipient)}</code><span className="sr-only">{proposal.recipient}</span></td>
-          <td className="editorial-table__amount amount"><TokenAmount rawAmount={proposal.amount} /></td>
-          <td><span className={`status status-pill status-pill--${proposal.state.toLowerCase()}`}>{proposal.state}</span></td>
-          <td className="end"><Link className="editorial-table__detail" to={`/proposals/${proposal.proposalId}`} aria-label={`Chi tiết ${proposal.title || `đề xuất ${proposal.proposalId}`}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg></Link></td>
+      <div className="editorial-card__header section-head"><div><h2 id="recent-heading" className="editorial-card__title heading">Hoạt động gần đây</h2>
+        <p className="editorial-card__subtitle">Transfer BUD tại cùng snapshot #{asOfBlock} · revision {context.snapshotRevision}</p></div>
+        <Link to="/treasury" className="editorial-card__action link">Xem lịch sử ngân quỹ →</Link></div>
+      {currentTreasury?.error ? <p className="wallet-error" role="alert">Không tải được hoạt động gần đây: {currentTreasury.error}</p> :
+        !recent ? <p role="status">Đang đối chiếu hoạt động gần đây…</p> :
+        recent.length === 0 ? <p className="empty-state">Chưa có hoạt động Transfer BUD tại snapshot này.</p> :
+        <div className="editorial-table-wrap table-wrap" role="region" aria-label="Bảng hoạt động gần đây" tabIndex={0}><table className="editorial-table" aria-labelledby="recent-heading"><thead><tr>
+          <th scope="col">Hoạt động</th><th scope="col">Giao dịch / log</th><th scope="col">Số tiền</th><th scope="col">Block</th><th scope="col">Đề xuất</th>
+        </tr></thead><tbody>{recent.map((transfer) => <tr key={`${transfer.transactionHash}:${transfer.logIndex}`}>
+          <td>{transfer.direction === "in" ? "Nạp" : transfer.direction === "out" ? "Chi" : "Nội bộ"}</td>
+          <td><GovernanceAddress address={transfer.transactionHash} label="hash giao dịch hoạt động" /><small>Log #{transfer.logIndex}</small></td>
+          <td className="editorial-table__amount amount"><TokenAmount rawAmount={transfer.amount} /></td>
+          <td>#{transfer.blockNumber}</td>
+          <td>{transfer.proposalId !== null ? <Link to={`/proposals/${transfer.proposalId}`} aria-label={`Đề xuất #${transfer.proposalId}`} title={transfer.proposalId}>Đề xuất #{transfer.proposalId.slice(0, 8)}…{transfer.proposalId.slice(-5)}</Link> : "Không gắn đề xuất"}</td>
         </tr>)}</tbody></table></div>}
     </section>
     <ProposalStatusDistribution proposals={proposals} context={context} />

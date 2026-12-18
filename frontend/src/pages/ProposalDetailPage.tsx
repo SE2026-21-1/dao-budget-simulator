@@ -114,6 +114,7 @@ function ProposalDetailPage() {
           <div><dt>Số tiền đề nghị</dt><dd className="proposal-amount"><TokenAmount rawAmount={proposal.amount} /></dd></div>
           <div><dt>Người đề xuất</dt><dd><GovernanceAddress address={proposal.proposer} label="địa chỉ người đề xuất" /></dd></div>
           <div><dt>Người nhận</dt><dd><GovernanceAddress address={proposal.recipient} label="địa chỉ người nhận" /></dd></div>
+          <div><dt>Voting snapshot (mốc chốt quyền biểu quyết)</dt><dd>{proposalTime(proposal.snapshot)}</dd></div>
           <div><dt>Hạn bỏ phiếu</dt><dd>{proposalTime(proposal.deadline)}</dd></div>
         </dl>
         <div className="proposal-description"><span className="muted">Mô tả</span><p>{proposal.body ?? proposal.description}</p></div>

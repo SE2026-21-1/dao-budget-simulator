@@ -46,13 +46,19 @@ it("renders the complete fixture overview once, without detailed Treasury contro
   expect(hero.textContent).toContain("1.267,25 BUD");
   expect([...container.querySelectorAll(".dashboard-kpis .metric strong")].map(node => node.textContent)).toEqual(["45", "7", "7"]);
   expect(container.querySelectorAll(".recent-proposals-card tbody tr")).toHaveLength(5);
-  expect(container.querySelector(".recent-proposals-card a.editorial-table__title-link")?.getAttribute("href")).toBe(`/proposals/${fixtures.proposals[0].proposalId}`);
+  const summary = (await api.loadTreasurySnapshot(fixtures.context)).summary;
+  const activityRows = [...container.querySelectorAll(".recent-proposals-card tbody tr")];
+  expect(activityRows.map(row => row.querySelector("td")?.textContent)).toEqual(["Nội bộ", "Nạp", "Chi", "Chi", "Chi"]);
+  expect(activityRows.map(row => row.textContent)).toEqual(summary.recentActivity.map(item => expect.stringContaining(`Log #${item.logIndex}`)));
+  expect(container.querySelector(".recent-proposals-card")?.textContent).toContain("Không gắn đề xuất");
+  for (const item of summary.recentActivity.filter(item => item.proposalId !== null)) {
+    expect(container.querySelector(`.recent-proposals-card a[href="/proposals/${item.proposalId}"]`)).not.toBeNull();
+  }
   expect(distributionTotal()).toBe("45");
   expect([...container.querySelectorAll(".distribution-count")].reduce((sum, node) => sum + Number(node.textContent), 0)).toBe(45);
   expect(container.querySelectorAll(".distribution-legend tbody tr")).toHaveLength(7);
   expect(container.querySelector(".dashboard-budget-trend,.treasury-trend")).toBeNull();
   expect(container.textContent).not.toContain("Biến động ngân sách");
-  expect(container.querySelector('.editorial-dashboard-content a[href="/treasury"]')).toBeNull();
   expect(hero.querySelector(".amount-rounding-note")?.textContent).toBe("Số liệu hiển thị có thể được làm tròn.");
   const sections = [...container.querySelector(".editorial-dashboard-content")!.children];
   expect(sections.map(node => node.className)).toEqual([
@@ -102,26 +108,31 @@ it("refreshes distribution and financial data against the new context without di
   await act(async () => proposals.resolve(nextCollection));
   expect(distributionTotal()).toBe("1");
   expect(container.querySelector(".distribution-sub")?.textContent).toContain("9001");
+  expect(container.querySelector(".recent-proposals-card tbody")).toBeNull();
+  expect(container.querySelector(".recent-proposals-card")?.textContent).toContain("Đang đối chiếu hoạt động");
   expect(container.querySelector(".dashboard-treasury-hero__balance")?.textContent).toBe("—");
   expect(container.querySelector(".dashboard-treasury-hero__hint")?.textContent).toBe("Đang đối chiếu số dư…");
-  expect(container.querySelector(".dashboard-budget-trend,.treasury-trend")).toBeNull();
   const original = await api.loadTreasurySnapshot(fixtures.context);
-  const nextSummary = { ...original.summary, context: nextContext, treasury: { ...original.summary.treasury, balance: "2000000000000000000", totalIn: "2000000000000000000", totalOut: "0" } };
+  const nextSummary = { ...original.summary, context: nextContext, recentActivity: [], treasury: { ...original.summary.treasury, balance: "2000000000000000000", totalIn: "2000000000000000000", totalOut: "0" } };
   await act(async () => treasury.resolve({ summary: nextSummary, transfers: [] }));
   expect(container.querySelector(".dashboard-treasury-hero__balance")?.textContent).toBe("2 BUD");
   expect(container.querySelector(".dashboard-treasury-hero__hint")?.textContent).toContain("9001");
   expect(container.querySelector('[aria-label="Thông tin snapshot"]')?.textContent).toContain("fixture-next");
   expect(reads.treasury).toHaveBeenLastCalledWith(nextContext, expect.any(AbortSignal));
+  expect(container.querySelector(".recent-proposals-card")?.textContent).toContain("Chưa có hoạt động Transfer BUD");
+  expect(container.querySelector(".recent-proposals-card")?.textContent).toContain("fixture-next");
   expect([...container.querySelectorAll(".distribution-count")].map(node => Number(node.textContent))).toEqual([0, 1, 0, 0, 0, 0, 0]);
 });
 
 it("keeps the seven zero states for an empty validated proposal collection", async () => {
   reads.proposals.mockResolvedValueOnce({ ...fixtures, proposals: [], totalCount: 0, pageSizes: [0] });
+  const original = await api.loadTreasurySnapshot(fixtures.context);
+  reads.treasury.mockResolvedValueOnce({ ...original, summary: { ...original.summary, recentActivity: [] } });
   await render();
   expect(distributionTotal()).toBe("0");
   expect(container.querySelectorAll(".distribution-legend tbody tr")).toHaveLength(7);
   expect([...container.querySelectorAll(".distribution-count")].map(node => node.textContent)).toEqual(Array(7).fill("0"));
-  expect(container.querySelector(".recent-proposals-card")?.textContent).toContain("Chưa có đề xuất.");
+  expect(container.querySelector(".recent-proposals-card")?.textContent).toContain("Chưa có hoạt động Transfer BUD");
   expect(container.textContent).not.toContain("NaN");
 });
 
@@ -131,9 +142,12 @@ it("preserves financial loading/error and snapshot invalidation warnings without
   await render();
   expect(distributionTotal()).toBe("45");
   expect(container.querySelector(".dashboard-treasury-hero__hint")?.textContent).toBe("Đang đối chiếu số dư…");
+  expect(container.querySelector(".recent-proposals-card [role='status']")?.textContent).toContain("Đang đối chiếu");
   expect(container.querySelector(".dashboard-budget-trend,.treasury-trend")).toBeNull();
   await act(async () => pending.reject(new ApiError(409, "SNAPSHOT_INVALIDATED", "Snapshot unavailable")));
   expect(container.querySelector(".dashboard-treasury-hero__hint")?.textContent).toContain("SNAPSHOT_INVALIDATED");
+  expect(container.querySelector(".recent-proposals-card [role='alert']")?.textContent).toContain("SNAPSHOT_INVALIDATED");
+  expect(container.querySelector(".recent-proposals-card tbody")).toBeNull();
   expect(container.textContent).toContain("Snapshot không còn hợp lệ hoặc API chưa sẵn sàng");
   expect(container.querySelector('[aria-label="Thông tin snapshot"]')?.textContent).toContain(fixtures.context.asOfBlockHash);
   expect(container.querySelector("#deposit-amount")).toBeNull();

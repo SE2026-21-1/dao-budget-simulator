@@ -76,6 +76,12 @@ describe("proposal reference presentation", () => {
     const labels = ["Chờ bỏ phiếu", "Đang bỏ phiếu", "Đã thông qua", "Không thông qua", "Đã xếp hàng", "Đã thực thi", "Đã hủy"];
     expect(container.querySelector(".status-pill")!.textContent).toBe(labels[proposalStatuses.indexOf(state)]);
     expect(container.querySelectorAll(".proposal-timeline li")).toHaveLength(5);
+    const overview = container.querySelector(".proposal-overview")!;
+    const proposal = mocks.collection!.proposals[0];
+    expect([...overview.querySelectorAll("dt")].map(node => node.textContent)).toContain("Voting snapshot (mốc chốt quyền biểu quyết)");
+    expect(overview.textContent).toContain(proposalTime(proposal.snapshot));
+    expect(overview.textContent).toContain(proposalTime(proposal.deadline));
+    expect(container.querySelector('[aria-label="Thông tin snapshot"]')?.textContent).toContain(mocks.collection!.context.asOfBlock);
   });
   it.each([
     { quorum: null, for: "400", abstain: "100", label: "Chưa xác định", width: "0%" },

@@ -42,9 +42,12 @@ unforked chain 31337 còn rỗng. Manifest này chưa tự đăng ký metadata A
 | `/governance` | GOV balance, quyền biểu quyết và ủy quyền. |
 | `/api-docs` | Tài liệu API chỉ đọc từ đặc tả OpenAPI đi kèm frontend. |
 
-Tổng quan giữ KPI, đề xuất gần đây và phân bố đủ bảy trạng thái Governor tại cùng
-snapshot. Phân bố dùng toàn bộ danh sách đã xác thực, không chỉ năm đề xuất gần
-đây; Ready thuộc Queued. Lịch sử ngân quỹ vẫn được đối chiếu để kiểm tra số dư.
+Tổng quan giữ KPI, hoạt động Transfer BUD gần đây từ `Summary.recentActivity` và
+phân bố đủ bảy trạng thái Governor tại cùng H/hash/revision. Không suy diễn hoạt
+động từ thứ tự tạo đề xuất; Ready thuộc Queued. Lịch sử ngân quỹ được đối chiếu
+để kiểm tra số dư. Voting snapshot luôn hiện riêng với deadline và publication H
+trên trang chi tiết. Cảnh báo mô phỏng testnet tách môi trường khỏi nguồn fixture/API;
+nhãn API không chứng minh dữ liệu đến từ Sepolia.
 Biểu đồ biến động ngân sách, nạp BUD, địa chỉ Treasury và lịch sử dòng tiền có
 phân trang nằm tại `/treasury`.
 

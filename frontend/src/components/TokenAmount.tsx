@@ -195,12 +195,13 @@ export default function TokenAmount({ rawAmount, symbol = "BUD", decimals = 18 }
       <button
         type="button"
         className="token-amount-popover__copy"
+        tabIndex={-1}
         onClick={copy}
         onKeyDown={event => {
-          if (event.key === "Tab" && event.shiftKey) {
-            event.preventDefault();
-            trigger.current?.focus();
-          }
+          if (event.key !== "Tab") return;
+          // Resume native forward traversal at the inline amount, not the end of body.
+          if (event.shiftKey) event.preventDefault();
+          trigger.current?.focus({ preventScroll: true });
         }}
       >Sao chép</button>
       <div role="status" aria-live="polite" className="token-amount-popover__status">

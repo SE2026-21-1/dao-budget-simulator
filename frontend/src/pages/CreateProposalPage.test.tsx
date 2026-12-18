@@ -426,6 +426,26 @@ describe("verified proposal confirmation", () => {
     expect(state.send).toHaveBeenCalledTimes(1);
   });
 
+  it("retains the draft and request ID after receipt timeout and recovers without resending", async () => {
+    state.receipt.mockRejectedValueOnce(new Error("RPC timeout"));
+    await render();
+    await fill();
+    await click("Tiếp tục: xem lại");
+    const originalRequest = requestId();
+    await click("Ký và tạo đề xuất");
+    expect(text()).toContain("Chưa xác định kết quả giao dịch.");
+    expect(text()).not.toContain("Giao dịch đã được xác nhận.");
+    expect(field("title").value).toBe(title);
+    expect(field("body").value).toBe(body);
+    expect(field("recipient").value).toBe(recipient);
+    expect(field("amount").value).toBe(amount);
+    expect(requestId()).toBe(originalRequest);
+    expect(button("Ký và tạo đề xuất").disabled).toBe(true);
+    await click("Kiểm tra lại receipt");
+    expect(proposalLink()?.getAttribute("href")).toBe(`/proposals/${sentPayload().id}`);
+    expect(state.send).toHaveBeenCalledTimes(1);
+  });
+
   it.each(["target", "emitter", "proposal"] as const)("rejects a successful receipt with the wrong %s", async (mismatch) => {
     state.receiptMismatch = mismatch;
     await render();

@@ -80,7 +80,7 @@ export default function WalletPanel({ transaction }: { transaction: TransactionC
             const intent = { kind: "delegate" as const, token: deployment.govToken, account, delegatee: account };
             void transaction.run(() => sendTokenTransaction(walletSession(account, lease.signal), "delegate", [account]), wallet.refresh, (receipt) => verifyTokenOutcome(receipt, intent));
           }}>
-          {selfDelegated ? "Đã kích hoạt" : transaction.busy ? transaction.phase === "signing" ? "Đang chờ ký…" : "Đang chờ xác nhận…" : wallet.busy ? "Đang tải dữ liệu…" : "Kích hoạt quyền biểu quyết"}
+          {selfDelegated ? "Đã kích hoạt" : transaction.phase === "unresolved" ? "Chưa rõ kết quả" : transaction.busy ? transaction.phase === "signing" ? "Đang chờ ký…" : "Đang chờ xác nhận…" : wallet.busy ? "Đang tải dữ liệu…" : "Kích hoạt quyền biểu quyết"}
         </button>
       </div>
     </>}

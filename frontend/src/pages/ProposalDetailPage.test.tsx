@@ -432,8 +432,8 @@ describe("receipt confirmation is not merely status=success", () => {
     expect(status.textContent).not.toContain("Giao dịch đã được xác nhận.");
     expect(status.textContent).toMatch(failure === "wrong receipt-block state" ? /Governor chưa ghi nhận phiếu/ : /Receipt thiếu VoteCast/);
     state.confirmationMatches = true;
-    await click("Xác nhận bỏ phiếu");
-    expect(sends()).toHaveLength(2);
+    await click("Kiểm tra lại receipt");
+    expect(sends()).toHaveLength(1);
     expect(status.textContent).toContain("Giao dịch đã được xác nhận.");
     expect(status.textContent).toContain(hash);
   });

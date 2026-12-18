@@ -24,7 +24,7 @@ vi.mock("../chain/config", () => ({
   } : null; },
   transactionUrl: () => null,
 }));
-const transaction: TransactionController = { phase: "idle", hash: null, error: null, busy: false, run: vi.fn(async () => null) };
+const transaction: TransactionController = { phase: "idle", hash: null, error: null, busy: false, run: vi.fn(async () => null), recheck: vi.fn(async () => null) };
 const fixtureSummary: Summary = { context: summaryFixture.context, ...summaryFixture.data };
 const context = { ...fixtureSummary.context, dataKind: "chain", deploymentId: "governance-test" };
 const response = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });

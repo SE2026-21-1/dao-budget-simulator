@@ -100,7 +100,16 @@ thành công mới cấp lại phiên.
 xóa GOV reads hợp lệ. Receipt phải khớp contract, calldata/event và kết quả on-chain.
 Nạp BUD và self-delegate chỉ báo thành công khi receipt khớp token/tài khoản đã
 gửi và có Transfer đúng người nhận/số tiền hoặc DelegateChanged đúng delegatee;
-hash đã mined nhưng thiếu/sai sự kiện vẫn được giữ và hiển thị lỗi.
+hash đã mined nhưng thiếu/sai sự kiện vẫn được giữ ở trạng thái chưa xác định.
+
+FR12: sau khi có hash, lỗi RPC/timeout không chứng minh giao dịch thất bại.
+Giao diện giữ hash và liên kết explorer (nếu được cấu hình), chặn gửi tiếp khi
+chưa rõ kết quả. Nút **Kiểm tra lại receipt** chỉ đọc lại receipt và xác minh
+thao tác gốc, không ký/gửi lại. Chỉ receipt revert mới báo revert; từ chối ký
+trước hash được phân biệt với lỗi RPC. Receipt thành công và đúng thao tác
+không đồng nghĩa Backend đã đồng bộ: tải dữ liệu mới nhất để kiểm tra số dư
+và lịch sử. Bản nháp/Request ID được giữ theo phiên hiện tại; không bảo đảm
+khôi phục giao dịch khi reload hoặc đóng trang.
 
 Popup số tiền mở bằng chuyển động chuột/bút trên giá trị, focus bàn phím hoặc
 nhấn/chạm có chủ đích. Escape đóng popup và trả focus từ nút sao chép về giá trị;

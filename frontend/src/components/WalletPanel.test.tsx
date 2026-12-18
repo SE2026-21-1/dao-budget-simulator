@@ -102,6 +102,7 @@ beforeEach(() => {
   container = document.body.appendChild(document.createElement("div"));
   root = createRoot(container);
   state.connected = true;
+  state.account = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
   state.configured = true;
   state.chainId = 31337;
   state.busy = false;
@@ -242,6 +243,22 @@ describe("self-delegate receipt verification", () => {
     await act(async () => { confirmation.resolve(receipt()); });
     expect(container.textContent).toContain("Giao dịch đã được xác nhận.");
     expect(container.textContent).toContain(state.hash);
+  });
+
+  it.each(["account", "network"] as const)("keeps the original delegation receipt after a pending %s change without resending", async (change) => {
+    const mined = receipt();
+    const confirmation = deferred<typeof mined>();
+    state.waitForReceipt.mockReturnValueOnce(confirmation.promise);
+    await delegate();
+    if (change === "account") state.account = state.other;
+    else state.chainId = 1;
+    await renderPanel();
+    expect(container.textContent).toContain(state.hash);
+    expect(container.textContent).toContain("Đang chờ xác nhận");
+    await act(async () => { confirmation.resolve(mined); });
+    expect(container.textContent).toContain("Giao dịch đã được xác nhận.");
+    expect(container.textContent).toContain(state.hash);
+    expect(state.send).toHaveBeenCalledTimes(1);
   });
 
   it("does not claim a pending mock wallet signature was cancelled on disconnect", async () => {

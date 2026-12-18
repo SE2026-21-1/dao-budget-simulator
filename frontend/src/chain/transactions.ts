@@ -18,7 +18,25 @@ export function parseBUD(amount: string): bigint {
   if (value > UINT256_MAX) throw new Error("Số BUD vượt giới hạn uint256.");
   return value;
 }
-export type TransactionPhase = "idle" | "signing" | "submitted" | "confirming" | "success" | "reverted" | "error";
+export type TransactionPhase = "idle" | "signing" | "submitted" | "confirming" | "success" | "rejected" | "reverted" | "unresolved" | "error";
+
+export class ReceiptRevertedError extends Error {
+  readonly receipt: TransactionReceipt;
+  constructor(receipt: TransactionReceipt) {
+    super("Giao dịch đã lên chain nhưng bị revert.");
+    this.receipt = receipt;
+  }
+}
+
+export function isWalletRejection(cause: unknown): boolean {
+  let current = cause;
+  for (let depth = 0; depth < 5 && current && typeof current === "object"; depth++) {
+    const error = current as { code?: number; cause?: unknown; shortMessage?: string; message?: string };
+    if (error.code === 4001 || /user rejected|user denied/i.test(error.shortMessage ?? error.message ?? "")) return true;
+    current = error.cause;
+  }
+  return false;
+}
 
 export function assertWritable(account: Address | null, chainId: number | null, context?: FixtureContext, snapshotSignal?: AbortSignal) {
   snapshotSignal?.throwIfAborted();
@@ -70,7 +88,8 @@ export async function waitForReceipt(hash: Hash, client = publicClient): Promise
     onReplaced: ({ reason }) => { if (reason !== "repriced") changedAction = true; },
   });
   if (changedAction) throw new Error("Giao dịch đã bị hủy hoặc thay bằng thao tác khác trong ví.");
-  if (receipt.status !== "success") throw new Error("Giao dịch đã lên chain nhưng bị revert.");
+  if (receipt.status === "reverted") throw new ReceiptRevertedError(receipt);
+  if (receipt.status !== "success") throw new Error("Receipt chưa xác định kết quả giao dịch.");
   return receipt;
 }
 

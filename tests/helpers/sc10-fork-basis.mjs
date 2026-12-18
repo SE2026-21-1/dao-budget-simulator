@@ -1,4 +1,4 @@
-// Public inputs only. All mutations go to the owned no-key Anvil child.
+// Public inputs only. Basis uses impersonation; optional second replay uses synthetic signers on a separate owned child.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
@@ -8,19 +8,21 @@ import { freshAccountCheck } from '../../scripts/prepare_fresh_sepolia_accounts.
 import { flags, readPublic, outputNew } from '../../scripts/sc10_case_cli.mjs';
 import { SOURCE, FUNDING_ORDER, ROLES, buildCaseProfile, sha256 } from '../../scripts/sc10_case_profile.mjs';
 import { parsePublicJson } from '../../scripts/sepolia_public_json.mjs';
-import { createBasisNode, loadPinnedCaseSource, SOURCE_ROOT } from './sc10-case-fork.mjs';
+import { createBasisNode, loadPinnedCaseSource, SOURCE_ROOT, syntheticActors } from './sc10-case-fork.mjs';
 
 const cap = 500000000n, ceiling = 50000000000000000n, unit = 10n ** 18n;
 const encode = value => Buffer.from(JSON.stringify(value, null, 2) + '\n');
 const [mode, ...args] = process.argv.slice(2);
-const offline = mode === '--offline', synthetic = offline || mode === '--fork-synthetic';
-assert.ok(synthetic || mode === '--fork-public-map', 'Choose --offline, --fork-synthetic or --fork-public-map');
+const checkpoint = mode === '--offline-checkpoint';
+const offline = checkpoint || mode === '--offline', synthetic = offline || mode === '--fork-synthetic';
+assert.ok(synthetic || mode === '--fork-public-map', 'Choose --offline, --offline-checkpoint, --fork-synthetic or --fork-public-map');
 const options = flags(args, synthetic ? [] : ['--case-id', '--accounts', '--approve-accounts-sha256']);
 const caseId = synthetic ? 'sc10-synthetic-basis' : options['--case-id'];
 if (!synthetic) assert.match(caseId, /^sc10-fresh-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
 const accountsBytes = synthetic ? encode({ format: 'dao-budget-sepolia-accounts-v1', chainId: '11155111',
   signerOwner: 'dung0611', approvedSourceCommit: SOURCE,
-  accounts: Object.fromEntries(ROLES.map(role => [role, getAddress('0x' + id(`${caseId}:${role}`).slice(-40))])) })
+  accounts: checkpoint ? syntheticActors().accounts :
+    Object.fromEntries(ROLES.map(role => [role, getAddress('0x' + id(`${caseId}:${role}`).slice(-40))])) })
   : await readPublic(options['--accounts']);
 const digest = sha256(accountsBytes);
 if (!synthetic) assert.equal(digest, options['--approve-accounts-sha256']);
@@ -191,6 +193,11 @@ try {
     approvedProvenanceSha256: sha256(provenanceBytes), approvedManifestSha256: sha256(manifestBytes) });
   assert.equal(profile.policy.ttlSeconds, 480);
   assert.deepEqual(profile.funding.map(row => row.valueWei), FUNDING_ORDER.map(role => String(exact[role])));
+  if (checkpoint) {
+    // Compare an independent signed replay with this e17 rehearsal on identical inputs.
+    const { replay } = await import('./sc10-checkpoint-replay.mjs');
+    await replay({ profile, source, abi, reference: steps });
+  }
   if (!synthetic) {
     await outputNew(join(node.directory, 'artifact-provenance.json'), provenanceBytes);
     await outputNew(join(node.directory, 'simulation-manifest.json'), manifestBytes);

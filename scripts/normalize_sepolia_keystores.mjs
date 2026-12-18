@@ -152,6 +152,9 @@ async function syncDirectory(path) {
   try { await handle.sync(); } finally { await handle.close(); }
 }
 
+// The witnessed fresh-account ceremony uses the same private storage rules.
+export { privateDirectory, syncDirectory, writeNew };
+
 export async function normalizeKeystores(sourceDirectory, destination, expectedMapPath, source, owner, passwordFd, demoPasswordFd) {
   binding(source, owner);
   requireSafe(passwordFd === 3 && demoPasswordFd === 4, 'PASSWORD_FDS_3_4_REQUIRED');

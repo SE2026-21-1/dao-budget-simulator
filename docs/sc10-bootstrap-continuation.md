@@ -87,6 +87,93 @@ The same immutable30rows cover6native prefunds+17bootstrap+7demo. Six principals
 
 N1 producer planning proposal remains0.040572133875ETH total, including independent5%reserve beyond20%gas padding, cap500000000wei/gas, below0.05planning ceiling. This is not accepted budget, available funds or authority. No new estimate/budget is asserted by segmented fake-actor tests. Fee selection for BOOTSTRAP follows e17 gasPrice/cap semantics, not funding12.5%floor. Signed price cannot change later.
 
+## Option C — decision requested, not authority (17 December)
+
+Read with [ADR §§6,11,12](sc10-deployment-architecture.md), [ATT21/22](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7649222885)
+and [ATT25](https://github.com/SE2026-21-1/dao-budget-simulator/blob/83934ba87ccefbb8e10d69da329c021961b79d22/docs/evidence/tv4-ttl720-20261210/architecture-acceptance-20261213T125856Z-7a957afa/decision.vi.md).
+Option C is selected. No new vote on that choice. **Proposed assurance scope,
+not adopted:** keep AC04 on `sc10-new-20261205t083534z` UNKNOWN/HOLD,
+prefix=null, recoverability UNCONFIRMED; preserve every original, obligation
+and the 0.08 ETH. No reuse, retrospective PASS, reset or history inferred
+from chain state. Authorize assessment of a separate deployment **only**
+from witnessed fresh generation, excluding both previous actor sets and
+their conditional CREATEs, with [offline recovery](sepolia-account-preparation.md),
+continuous exclusive custody and independent retained observations of case,
+map, backups, access, signing attempts, claims, seals and reconciliation.
+If evidence is missing, stop that case; don't start another to bypass it.
+
+TV4 can prepare tooling, document custody and decide quantified D3/D4
+residual risk within recorded authority. Changing the coverage of AC04
+needs an explicit group requirements decision; the custodian alone controls
+wallet access. Neither grants execution. Independent security/contract
+verification covers signer boundaries, original lifetime, receipts and
+roles; independent accounting/data verification covers timing, ledger,
+budget and strict BE06. Product acceptance still needs actual Sepolia,
+same-deployment UI and MetaMask. V7 STOP/F97 open on the old path; don't
+use that path. Q95 is separate, not inherited clearance. No TTL720,
+R2-07 executor or change to authority formats.
+
+**Measurement.** [Public samples and local segment results](evidence/tv4-option-c-timing-20261217.json).
+Dev `00deb8c79e7e2ebf59219bb8a2c35f988e54edca`, e17 deployment, Node
+24.15.0/Anvil 1.8.5. Reference helper `02c19b9da2c3ad238d1c51faaad681ac7a9d0ef4`;
+candidate code hashes in evidence, **not** a replacement pin. Policy source
+SHA-256 `1399a902840d2148ca512a83dd5b5d288523ba43a89cb8d11c0be9ec6c20d0d1`.
+No approved fresh profile or authority digest. Used the #103 offline
+`createOfflineCase`/`buildSyntheticCase` V2 fixture and funding V4/bootstrap
+V2 campaign helpers, deleted the injected clock before each execute,
+timed RPC, signer, journal writes and separate reconciliation with
+`performance.now()`. One run per version, synthetic signers, concurrent
+machine load, accelerated inclusion and K2. Not wall-time production claims.
+`sign`/`send` pairs are [elapsed ms, waves]; a wave starts with an RPC
+starting after the first call of the preceding wave finished. Counts
+depend on overlap. Journal and receipt times sum calls, not critical path.
+
+|Segment|Candidate local execute + reconcile (s)|Waves through last send, before → candidate|Scenario to last send (s)|
+|---|---:|---:|---:|
+|F 0–2|10.03 + 0.52|652 → 652|197.7|
+|F 2–4|9.91 + 0.68|848 → 844|245.4|
+|F 4–6|14.13 + 1.43|1061 → 1066|300.4|
+|B 0–5|49.04 + 5.88|5028 → 4601|1285.3|
+|B 5–10|61.66 + 22.00|7683 → 7259|1944.6|
+|B 10–15|140.76 + 8.00|12496 → 12087|3142.2|
+|B 15–17|42.57 + 11.72|7301 → 7084|1793.2|
+
+Sensitivity only: waves × 0.248054 s (serial actor median) + 36 s per
+preceding row (one inclusion slot and two descendants). Not a bound or
+percentile; no human/unlock cost, rate limits, retries, extra polling or
+state churn modeled. PublicNode/Thirdweb agreed H through H+2; 11 receipt
+lookups matched blocks, 12 gaps included one 24 s gap. No live inclusion
+or signing time measured. Funding V4 keeps 300/240 s claim/private floors,
+first-sign remaining 254.475/269.112/284.500 s, second sign 120 s and last
+dispatch 30 s. At 310.5 ms/wave (mixed read median), F4–6 first dispatch
+has 480 − 659 × 0.3105 − 238.470 = 36.9105 s slack before other costs.
+Not qualified. No funding while downstream is infeasible.
+
+**TIMING_NO_GO:** all four bootstrap scenarios exceed 480 s. Even before
+lifetime, `executionAudit` requires the same latest and pending state key
+across an audit. Two actor passes alone (108 calls) took 30.409 s serial,
+10.513 s with four disjoint-address workers; tip changed in both samples.
+Not a full live audit. Keep both passes, pinned/latest/pending order per
+actor, receipt rechecks, state gate and original lifetime. First try a
+low-latency operator location with the approved endpoint. B10–15 needs
+under (480 − 144)/12087 = 27.8 ms/wave even in this simplified model;
+also prove complete audits against moving pending state. If unavailable,
+request a **specific endpoint/profile change** only after testing an
+equivalent low-latency Sepolia RPC with historical reads, pending fidelity,
+canonical cross-checks and trusted transport; bind source and review the
+changed endpoint, never silently substitute it. If churn still prevents
+proof, a change to snapshot semantics requires separate assurance review,
+not dropping drift checks. Expiry forbids new capabilities, not inclusion
+of prior submissions. Preserve ambiguous, signed or unsealed tails, stop
+dependents, reconcile read-only, no automatic resend or successor.
+
+Budget reference only: at 500,000,000 wei cap, 77,280,255 padded gas
+including seven separate demo operations costs 0.0386401275 ETH; with 5%
+reserve 0.040572133875, below 0.05. The six transfers redistribute this
+budget, not extra cost. Only the **new deployer** would receive external
+Sepolia ETH, after a new map, chain checks and case-specific fork simulation.
+No destination exists yet. Recompute before authorizing any transfer.
+
 ## Timing assessment, not inclusion guarantee
 
 |Segment|Rows|Inclusion+K2 at one12s block per inclusion|300s remaining before overhead|

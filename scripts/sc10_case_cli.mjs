@@ -39,8 +39,51 @@ function verifyHelper(head){assert.match(head,/^[0-9a-f]{40}$/);const git=args=>
 function flags(argv,required,optional=[]){const out={};assert.equal(argv.length%2,0);for(let i=0;i<argv.length;i+=2){assert([...required,...optional].includes(argv[i])&&!Object.hasOwn(out,argv[i])&&argv[i+1]);out[argv[i]]=argv[i+1];}for(const key of required)assert(out[key]);return out;}
 async function common(args){const profileBytes=await readPublic(args['--profile']),accountsBytes=await readPublic(args['--accounts']);const input={profileBytes,accountsBytes,approvedProfileSha256:args['--approve-profile-sha256'],approvedAccountsSha256:args['--approve-accounts-sha256']};const context=validateCaseProfile(input);await verifySource(context,args['--source-root']);return {input,context};}
 const commonFlags=['--profile','--accounts','--approve-profile-sha256','--approve-accounts-sha256','--source-root'];
-function readonlyRpc(){const transport=createRpc(ENDPOINT);return(method,params=[])=>{if(!readMethods.has(method))throw new CaseError('READ_ONLY_METHOD_DENIED');return transport(method,params);};}
-function executionRpc(){const transport=createRpc(ENDPOINT);return(method,params=[])=>{if(!readMethods.has(method)&&!['eth_gasPrice','eth_estimateGas','eth_sendRawTransaction'].includes(method))throw new CaseError('EXECUTION_METHOD_DENIED');return transport(method,params);};}
+// Only simultaneous numbered eth_call reads share a POST. Never queue a write,
+// actor observation, receipt, header, or latest/pending request. No retries.
+function caseRpc(execute) {
+  const single = createRpc(ENDPOINT);
+  let queue, nextId = 0;
+  async function flush(batch) {
+    if (queue === batch) queue = undefined;
+    const entries = [...batch.values()];
+    try {
+      const response = await fetch(ENDPOINT, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, redirect: 'error',
+        signal: AbortSignal.timeout(15000), body: JSON.stringify(entries.map(entry => entry.request)),
+      });
+      if (!response.ok) throw new CaseError('RPC_BATCH_HTTP_FAILURE');
+      const rows = await response.json();
+      const remaining = new Map(entries.map(entry => [entry.request.id, entry]));
+      if (!Array.isArray(rows) || rows.length !== entries.length) throw new CaseError('INVALID_RPC_BATCH');
+      for (const row of rows) {
+        const entry = remaining.get(row?.id);
+        if (!entry || row.jsonrpc !== '2.0' || Object.hasOwn(row, 'error') || typeof row.result !== 'string')
+          throw new CaseError('INVALID_RPC_BATCH');
+        entry.result = row.result;
+        remaining.delete(row.id);
+      }
+      for (const entry of entries) entry.resolve(entry.result);
+    } catch (error) {
+      for (const entry of entries) entry.reject(error);
+    }
+  }
+  return (method, params = []) => {
+    if (!readMethods.has(method) && !(execute && ['eth_gasPrice', 'eth_estimateGas', 'eth_sendRawTransaction'].includes(method)))
+      throw new CaseError(execute ? 'EXECUTION_METHOD_DENIED' : 'READ_ONLY_METHOD_DENIED');
+    if (method !== 'eth_call' || !/^0x(?:0|[1-9a-f][0-9a-f]*)$/.test(params[1])) return single(method, params);
+    if (!queue || queue.size === 8) {
+      const batch = queue = new Map();
+      queueMicrotask(() => flush(batch));
+    }
+    const key = JSON.stringify(params);
+    if (!queue.has(key)) queue.set(key, { ...Promise.withResolvers(),
+      request: { jsonrpc: '2.0', id: ++nextId, method, params: JSON.parse(key) } });
+    return queue.get(key).promise;
+  };
+}
+function readonlyRpc() { return caseRpc(false); }
+function executionRpc() { return caseRpc(true); }
 function publicJournal(bytes){
  const j=parsePublicJson(bytes);
  if(j.format==='dao-budget-sc10-funding-campaign-evidence-v1')return copyFundingCampaignEvidenceBytes(bytes);

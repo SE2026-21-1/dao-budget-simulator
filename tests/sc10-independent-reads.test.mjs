@@ -1,7 +1,44 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readIndependent } from '../scripts/sc10_independent_reads.mjs';
+import { readBootstrapActors, readIndependent } from '../scripts/sc10_independent_reads.mjs';
 import { createRpc } from '../scripts/governance_local.mjs';
+import { readonlyRpc } from '../scripts/sc10_case_cli.mjs';
+
+test('numbered calls correlate by id only inside one batch, never across passes or pending reads', async t => {
+  const posts = [];
+  t.mock.method(globalThis, 'fetch', async (_, { body }) => {
+    const requests = JSON.parse(body);
+    posts.push(requests);
+    const reply = ({ id, params }) => ({ jsonrpc: '2.0', id, result: params[0].data });
+    return Response.json(Array.isArray(requests) ? requests.reverse().map(reply) : reply(requests));
+  });
+  const rpc = readonlyRpc(), call = (data, block = '0x1') => rpc('eth_call', [{ data }, block]);
+  assert.deepEqual(await Promise.all([call('0xaa'), call('0xbb'), call('0xaa')]), ['0xaa', '0xbb', '0xaa']);
+  await call('0xaa');
+  await Promise.all([call('0xaa', 'pending'), call('0xaa', 'pending'), call('0xaa', 'latest')]);
+  assert.deepEqual(posts.map(p => Array.isArray(p) ? p.length : p.params[1]), [2, 1, 'pending', 'pending', 'latest']);
+  assert.throws(() => rpc('eth_sendRawTransaction', []), /READ_ONLY_METHOD_DENIED/);
+});
+
+for (const fault of ['duplicate', 'missing', 'wrong-id', 'error', 'timeout', 'interrupted', '502']) {
+  test(`batch ${fault} rejects every consumer without retry`, async t => {
+    const fetch = t.mock.method(globalThis, 'fetch', async (_, { body }) => {
+      if (fault === 'timeout') throw new DOMException('timeout', 'TimeoutError');
+      if (fault === 'interrupted') throw new TypeError('disconnected');
+      if (fault === '502') return new Response(null, { status: 502 });
+      const rows = JSON.parse(body).map(({ id }) => ({ id, jsonrpc: '2.0', result: '0x01' }));
+      if (fault === 'duplicate') rows[1].id = rows[0].id;
+      if (fault === 'missing') rows.pop();
+      if (fault === 'wrong-id') rows[1].id = -1;
+      if (fault === 'error') rows[1].error = { code: -1 };
+      return Response.json(rows);
+    });
+    const rpc = readonlyRpc();
+    const results = await Promise.allSettled(['0xaa', '0xbb'].map(data => rpc('eth_call', [{ data }, '0x2'])));
+    assert.deepEqual(results.map(r => r.status), ['rejected', 'rejected']);
+    assert.equal(fetch.mock.callCount(), 1);
+  });
+}
 
 const turn = () => new Promise(resolve => setImmediate(resolve));
 const requests = count => Array.from({ length: count }, (_, index) =>
@@ -11,6 +48,27 @@ function deferred() {
   const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
   return { promise, resolve, reject };
 }
+
+test('bootstrap reads preserve H/latest/pending per actor without opening arbitrary historical reads', async () => {
+  const tags = ['0x2a', 'latest', 'pending'];
+  const expected = ['eth_getTransactionCount', 'eth_getCode'].flatMap(method => tags.map(tag => `${method}:${tag}`));
+  const seen = new Map();
+  const rpc = async (method, [actor, tag]) => {
+    const calls = seen.get(actor) ?? [];
+    calls.push(`${method}:${tag}`);
+    seen.set(actor, calls);
+    if (actor === 'first') await turn();
+    return `${actor}:${method}:${tag}`;
+  };
+  for (const tag of ['latest', '0x00', '0xA', undefined, 42])
+    await assert.rejects(readBootstrapActors(rpc, ['first'], tag), /INVALID_CONFIRMED_BLOCK/);
+  await assert.rejects(readIndependent(rpc, [['eth_getCode', ['first', '0x2a']]]), TypeError);
+  assert.equal(seen.size, 0);
+  const actors = ['first', 'second', 'third', 'fourth', 'last'];
+  assert.deepEqual(await readBootstrapActors(rpc, actors, '0x2a'),
+    actors.flatMap(actor => expected.map(call => `${actor}:${call}`)));
+  for (const actor of actors) assert.deepEqual(seen.get(actor), expected);
+});
 
 test('fixed four singleton workers preserve input order under reverse completions', async () => {
   const pending = [], calls = [];

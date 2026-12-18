@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { ContractFactory, Interface, Transaction, ZeroAddress, ZeroHash, getAddress, getCreateAddress, id, toQuantity } from 'ethers';
 import { CaseError, SOURCE, sha256, quantity } from './sc10_case_profile.mjs';
 import { reconcileBootstrapCampaign } from './sc10_case_execution.mjs';
+import { mapProofReads, readBootstrapActors } from './sc10_independent_reads.mjs';
 import { copyPublicJsonBytes } from './sepolia_public_json.mjs';
 
 const keys = ['GOV', 'BUD', 'Treasury', 'Timelock', 'Governor'];
@@ -97,9 +98,15 @@ async function canonicalHistory(rpc, from, to, addresses, confirmedHashes) {
     headers.push({ number: number.toString(), hash: parent });
     assert.ok(Array.isArray(block.transactions), 'Missing canonical history transactions');
     let nextLog = 0n;
-    for (let index = 0; index < block.transactions.length; index++) {
-      const transactionHash = hash(block.transactions[index]);
-      const receipt = await rpc('eth_getTransactionReceipt', [transactionHash]);
+    // Bound retained receipt bodies as well as in-flight requests. Replay in block order.
+    for (let start = 0; start < block.transactions.length; start += 16) {
+      const hashes = block.transactions.slice(start, start + 16).map(hash);
+      const receipts = await mapProofReads(hashes, tx => rpc('eth_getTransactionReceipt', [tx]));
+      for (const [offset, receipt] of receipts.entries()) {
+        inspectReceipt(receipt, hashes[offset], start + offset);
+      }
+    }
+    function inspectReceipt(receipt, transactionHash, index) {
       assert.ok(receipt && Array.isArray(receipt.logs), 'Missing canonical history receipt');
       assert.equal(hash(receipt.transactionHash), transactionHash, 'Wrong canonical history receipt');
       assert.equal(hash(receipt.blockHash), parent, 'Noncanonical history receipt');
@@ -142,35 +149,71 @@ function expectedRoleEvents(profile, prefix) {
   return expected;
 }
 
-async function observeState({ rpc, profile, artifacts, config, prefix, block, receipts, history }) {
+// e17 reads hasRole for a fixed set, starting with address(0), after replaying
+// the role logs. Fetch only that row together. Each answer is consumed once;
+// any intervening request, different height/role/contract or new pass ends it.
+function sourceRoleReads(rpc, manifest, interfaces, candidates) {
+  const targets = new Map(['Treasury', 'Timelock'].map(key => [manifest.contracts[key].address, interfaces[key]]));
+  let row;
+  return async (method, params = []) => {
+    const [call, height] = params;
+    const iface = method === 'eth_call' && targets.get(call?.to);
+    if (!iface || !/^0x[0-9a-f]+$/.test(height) || !call.data.startsWith(iface.getFunction('hasRole').selector)) {
+      row = undefined;
+      return rpc(method, params);
+    }
+    const identity = JSON.stringify(params);
+    if (row?.has(identity)) {
+      const value = row.get(identity);
+      row.delete(identity);
+      return value;
+    }
+    row = undefined;
+    const [role, account] = iface.decodeFunctionData('hasRole', call.data);
+    if (account !== ZeroAddress) return rpc(method, params);
+    const requests = candidates.map(address => [{ ...call, data: iface.encodeFunctionData('hasRole', [role, address]) }, height]);
+    assert.equal(JSON.stringify(requests[0]), identity, 'Unexpected source role request');
+    const results = await mapProofReads(requests, request => rpc(method, request), 8);
+    row = new Map();
+    for (let i = 1; i < requests.length; i++) row.set(JSON.stringify(requests[i]), results[i]);
+    return results[0];
+  };
+}
+
+async function observeState({ rpc, profile, artifacts, config, prefix, block, receipts, history, interfaces, candidates }) {
   const H = block.number, addresses = Object.fromEntries(profile.creates.map(item => [item.role, item.address]));
-  const interfaces = Object.fromEntries(Object.entries(artifacts).map(([key, artifact]) => [key, new Interface(artifact.abi)]));
   const call = async (key, method, args = []) => interfaces[key].decodeFunctionResult(method,
     await rpc('eth_call', [{ to: addresses[key], data: interfaces[key].encodeFunctionData(method, args) }, H]))[0];
   const identities = {}, roles = {}, accounts = profile.manifestTemplate.accounts;
+  const codes = await mapProofReads(keys, key => rpc('eth_getCode', [addresses[key], H]));
   for (const [index, key] of keys.entries()) {
-    const code = await rpc('eth_getCode', [addresses[key], H]);
+    const code = codes[index];
     if (index >= prefix) { assert.equal(code, '0x', `${key}: unexpected code before CREATE`); continue; }
     assert.equal(normalized(code, artifacts[key].deployedBytecode.immutableReferences),
       normalized(artifacts[key].deployedBytecode.object, artifacts[key].deployedBytecode.immutableReferences), `${key}: runtime identity differs`);
     identities[key] = { address: addresses[key], runtimeSha256: sha256(code),
       normalizedRuntimeSha256: sha256(normalized(code, artifacts[key].deployedBytecode.immutableReferences)) };
   }
+  // One plan per anchored observation; never share values with the other pass.
+  const checks = [];
+  const expect = (key, method, args, expected, message, normalize = value => value) => {
+    checks.push(async () => assert.equal(normalize(await call(key, method, args)), expected, message));
+  };
   for (const [key, method, expected] of [['Treasury', 'budgetToken', addresses.BUD], ['Governor', 'token', addresses.GOV],
     ['Governor', 'treasury', addresses.Treasury], ['Governor', 'timelock', addresses.Timelock]])
-    if (identities[key]) assert.equal(lower(await call(key, method)), lower(expected), `${key}.${method}: wrong internal link`);
+    if (identities[key]) expect(key, method, [], lower(expected), `${key}.${method}: wrong internal link`, lower);
   for (const [key, method, expected] of [['GOV', 'name', 'Governance Token'], ['GOV', 'symbol', 'GOV'],
     ['BUD', 'name', 'Budget Token'], ['BUD', 'symbol', 'BUD'], ['Governor', 'name', 'BudgetGovernor'],
     ['GOV', 'CLOCK_MODE', config.clockMode], ['Governor', 'CLOCK_MODE', config.clockMode]])
-    if (identities[key]) assert.equal(await call(key, method), expected, `${key}.${method}: configuration differs`);
+    if (identities[key]) expect(key, method, [], expected, `${key}.${method}: configuration differs`);
   for (const [key, method, expected] of [['GOV', 'decimals', '18'], ['BUD', 'decimals', '18'],
     ['GOV', 'totalSupply', config.govSupply], ['BUD', 'totalSupply', config.budSupply],
     ['Governor', 'proposalThreshold', config.proposalThreshold], ['Governor', 'votingDelay', config.votingDelay],
     ['Governor', 'votingPeriod', config.votingPeriod], ['Governor', 'quorumNumerator()', config.quorumNumerator],
     ['Governor', 'quorumDenominator', config.quorumDenominator], ['Timelock', 'getMinDelay', config.minDelay]])
-    if (identities[key]) assert.equal(String(await call(key, method)), expected, `${key}.${method}: configuration differs`);
+    if (identities[key]) expect(key, method, [], expected, `${key}.${method}: configuration differs`, String);
   for (const key of ['GOV', 'Governor']) if (identities[key])
-    assert.equal(await call(key, 'clock'), q(block.timestamp), `${key}: clock is not timestamp based`);
+    expect(key, 'clock', [], q(block.timestamp), `${key}: clock is not timestamp based`);
   if (identities.Governor) {
     const point = q(block.timestamp) - 1n;
     const [tokenCreation, governorCreation] = await Promise.all([rpc('eth_getBlockByNumber', [receipts[0].blockNumber, false]), rpc('eth_getBlockByNumber', [receipts[4].blockNumber, false])]);
@@ -178,19 +221,18 @@ async function observeState({ rpc, profile, artifacts, config, prefix, block, re
     assert.equal(hash(governorCreation.hash), hash(receipts[4].blockHash), 'Governor creation checkpoint reorganized');
     const expectedSupply = point < q(tokenCreation.timestamp) ? 0n : BigInt(config.govSupply);
     const expectedNumerator = point < q(governorCreation.timestamp) ? 0n : BigInt(config.quorumNumerator);
-    assert.equal(await call('GOV', 'getPastTotalSupply', [point]), expectedSupply, 'Wrong historical token supply');
-    assert.equal(await call('Governor', 'quorumNumerator(uint256)', [point]), expectedNumerator, 'Wrong historical quorum numerator');
+    expect('GOV', 'getPastTotalSupply', [point], expectedSupply, 'Wrong historical token supply');
+    expect('Governor', 'quorumNumerator(uint256)', [point], expectedNumerator, 'Wrong historical quorum numerator');
     const expectedQuorum = expectedSupply * expectedNumerator / BigInt(config.quorumDenominator);
-    assert.equal(await call('Governor', 'quorum', [point]), expectedQuorum, 'Wrong historical quorum');
+    expect('Governor', 'quorum', [point], expectedQuorum, 'Wrong historical quorum');
   }
-  const candidates = [...new Set([ZeroAddress, ...Object.values(accounts), ...Object.values(addresses)].map(lower))];
   const roleEvents = expectedRoleEvents(profile, prefix);
   for (const key of ['Treasury', 'Timelock']) if (identities[key]) {
     const iface = interfaces[key];
     const roleNames = key === 'Treasury' ? ['SPENDER_ROLE'] : ['PROPOSER_ROLE', 'EXECUTOR_ROLE', 'CANCELLER_ROLE'];
     const known = [ZeroHash, ...roleNames.map(id)];
-    assert.equal(await call(key, 'DEFAULT_ADMIN_ROLE'), ZeroHash, 'Wrong default admin role');
-    for (const name of roleNames) assert.equal(await call(key, name), id(name), 'Wrong source role identifier');
+    expect(key, 'DEFAULT_ADMIN_ROLE', [], ZeroHash, 'Wrong default admin role');
+    for (const name of roleNames) expect(key, name, [], id(name), 'Wrong source role identifier');
     const topics = ['RoleGranted', 'RoleRevoked', 'RoleAdminChanged'].map(name => iface.getEvent(name).topicHash);
     const replay = history.logs.filter(log => lower(log.address) === lower(addresses[key]) && topics.includes(log.topics[0]));
     const filtered = await rpc('eth_getLogs', [{ address: addresses[key], fromBlock: receipts[keys.indexOf(key)].blockNumber,
@@ -214,8 +256,8 @@ async function observeState({ rpc, profile, artifacts, config, prefix, block, re
       else holders[event.role].delete(event.account);
     }
     for (const role of known) {
-      assert.equal(await call(key, 'getRoleAdmin', [role]), ZeroHash, 'Wrong role administrator');
-      for (const candidate of candidates) assert.equal(await call(key, 'hasRole', [role, candidate]), holders[role].has(candidate), 'Current holder differs from exact replay');
+      expect(key, 'getRoleAdmin', [role], ZeroHash, 'Wrong role administrator');
+      for (const candidate of candidates) expect(key, 'hasRole', [role, candidate], holders[role].has(candidate), 'Current holder differs from exact replay');
     }
     roles[key] = { events: actual, holders: Object.fromEntries(known.map(role => [role, [...holders[role]].sort()])) };
   }
@@ -223,15 +265,15 @@ async function observeState({ rpc, profile, artifacts, config, prefix, block, re
   if (identities.GOV) {
     for (const [index, name] of voters.entries()) {
       const delegated = prefix > 12 + index;
-      assert.equal(await call('GOV', 'balanceOf', [accounts[name]]), allocations[index], 'GOV source allocation drift');
-      assert.equal(lower(await call('GOV', 'delegates', [accounts[name]])), lower(delegated ? accounts[name] : ZeroAddress), 'Delegation stage drift');
-      assert.equal(await call('GOV', 'getVotes', [accounts[name]]), delegated ? allocations[index] : 0n, 'Voting power stage drift');
+      expect('GOV', 'balanceOf', [accounts[name]], allocations[index], 'GOV source allocation drift');
+      expect('GOV', 'delegates', [accounts[name]], lower(delegated ? accounts[name] : ZeroAddress), 'Delegation stage drift', lower);
+      expect('GOV', 'getVotes', [accounts[name]], delegated ? allocations[index] : 0n, 'Voting power stage drift');
       if (delegated) tokenState.delegated.push(name);
     }
     for (const candidate of candidates.filter(address => !voters.some(name => lower(accounts[name]) === address))) {
-      assert.equal(await call('GOV', 'balanceOf', [candidate]), 0n, 'Unexpected GOV balance');
-      assert.equal(lower(await call('GOV', 'delegates', [candidate])), lower(ZeroAddress), 'Unexpected delegate');
-      assert.equal(await call('GOV', 'getVotes', [candidate]), 0n, 'Unexpected votes');
+      expect('GOV', 'balanceOf', [candidate], 0n, 'Unexpected GOV balance');
+      expect('GOV', 'delegates', [candidate], lower(ZeroAddress), 'Unexpected delegate', lower);
+      expect('GOV', 'getVotes', [candidate], 0n, 'Unexpected votes');
     }
     const iface = interfaces.GOV;
     const delegateLogs = history.logs.filter(log => lower(log.address) === lower(addresses.GOV) && log.topics[0] === iface.getEvent('DelegateChanged').topicHash);
@@ -243,8 +285,9 @@ async function observeState({ rpc, profile, artifacts, config, prefix, block, re
   if (identities.BUD) for (const candidate of candidates) {
     const amount = candidate === lower(accounts.funding) ? BigInt(config.budSupply) - (prefix === 17 ? BigInt(config.treasurySeed) : 0n)
       : candidate === lower(addresses.Treasury) && prefix === 17 ? BigInt(config.treasurySeed) : 0n;
-    assert.equal(await call('BUD', 'balanceOf', [candidate]), amount, 'BUD seed stage/balance drift');
+    expect('BUD', 'balanceOf', [candidate], amount, 'BUD seed stage/balance drift');
   }
+  await mapProofReads(checks, check => check(), 8);
   for (const key of ['GOV', 'BUD']) if (identities[key]) {
     const iface = interfaces[key], events = history.logs.filter(log => lower(log.address) === lower(addresses[key]) && log.topics[0] === iface.getEvent('Transfer').topicHash);
     const expected = key === 'GOV' ? voters.map((name, index) => [lower(ZeroAddress), lower(accounts[name]), String(allocations[index]), hash(receipts[0].transactionHash)])
@@ -331,12 +374,12 @@ async function auditBootstrapPrefix({ context, journal, rpc, root, confirmedPref
     assert.equal(q(anchor.number), height, 'Wrong confirmed anchor');
     assert.equal(q(tipAnchor.number), tipHeight, 'Wrong tip anchor');
     hash(anchor.hash); hash(tipAnchor.hash);
-    const receipts = [];
-    for (let index = 0; index < confirmedPrefix; index++) {
-      const receipt = await signedReceipt(rpc, profile.bootstrap[index], snapshot.records[index], height, profile.policy.feeCapWei);
-      if (index) assert.ok(q(receipt.blockNumber) > q(receipts[index - 1].blockNumber)
+    const receipts = await mapProofReads(snapshot.records.slice(0, confirmedPrefix), (record, index) =>
+      signedReceipt(rpc, profile.bootstrap[index], record, height, profile.policy.feeCapWei));
+    for (let index = 1; index < receipts.length; index++) {
+      const receipt = receipts[index];
+      assert.ok(q(receipt.blockNumber) > q(receipts[index - 1].blockNumber)
         || (q(receipt.blockNumber) === q(receipts[index - 1].blockNumber) && q(receipt.transactionIndex) > q(receipts[index - 1].transactionIndex)), 'Bootstrap receipt order drift');
-      receipts.push(receipt);
     }
     const createIdentities = [];
     assert.deepEqual(profile.creates.map(item => item.role), keys, 'Wrong CREATE order');
@@ -389,28 +432,31 @@ async function auditBootstrapPrefix({ context, journal, rpc, root, confirmedPref
         assert.equal(operation.data, interfaces[key].encodeFunctionData(method, args).toLowerCase(), 'Source call data differs');
       }
     }
-    const actorNonces = {};
+    const actors = Object.entries(manifest.accounts);
+    const addressesByRole = actors.map(([, address]) => address);
     const observeActors = async () => {
       const result = {};
-      for (const [role, address] of Object.entries(manifest.accounts)) {
+      const observations = await readBootstrapActors(rpc, addressesByRole, H);
+      for (const [index, [role, address]] of actors.entries()) {
         const expected = BigInt(profile.initialNonces[role]) + (role === 'deployer' ? 6n : 0n)
           + BigInt(profile.bootstrap.slice(0, confirmedPrefix).filter(operation => operation.role === role).length);
-        const confirmed = await rpc('eth_getTransactionCount', [address, H]);
-        const latest = await rpc('eth_getTransactionCount', [address, 'latest']);
-        const pending = await rpc('eth_getTransactionCount', [address, 'pending']);
+        const offset = index * 6;
+        const confirmed = observations[offset], latest = observations[offset + 1], pending = observations[offset + 2];
         for (const nonce of [confirmed, latest, pending]) assert.equal(q(nonce), expected, `${role}: actor nonce drift`);
-        for (const tag of [H, 'latest', 'pending']) assert.equal(await rpc('eth_getCode', [address, tag]), '0x', `${role}: actor acquired code`);
+        for (let i = 3; i < 6; i++) assert.equal(observations[offset + i], '0x', `${role}: actor acquired code`);
         result[role] = { address, confirmed, latest, pending, expected: expected.toString() };
       }
       return result;
     };
-    Object.assign(actorNonces, await observeActors());
+    const actorNonces = await observeActors();
     const addresses = new Set(profile.creates.map(item => lower(item.address)));
     const history = confirmedPrefix ? await canonicalHistory(rpc, q(receipts[0].blockNumber), tipHeight, addresses,
       new Set(receipts.map(receipt => hash(receipt.transactionHash)))) : { logs: [], headers: [] };
     const confirmedHistory = { ...history, logs: history.logs.filter(log => q(log.blockNumber) <= height) };
-    const confirmedState = await observeState({ rpc, profile, artifacts, config: CONFIG, prefix: confirmedPrefix, block: anchor, receipts, history: confirmedHistory });
-    const tipState = await observeState({ rpc, profile, artifacts, config: CONFIG, prefix: confirmedPrefix, block: tipAnchor, receipts, history });
+    const candidates = [...new Set([ZeroAddress, ...addressesByRole, ...addresses].map(lower))];
+    const stateInputs = { rpc, profile, artifacts, config: CONFIG, prefix: confirmedPrefix, receipts, interfaces, candidates };
+    const confirmedState = await observeState({ ...stateInputs, block: anchor, history: confirmedHistory });
+    const tipState = await observeState({ ...stateInputs, block: tipAnchor, history });
     assert.deepEqual(confirmedState, tipState, 'Confirmed/tip bootstrap state differs');
     for (const [index, creation] of profile.creates.entries()) assert.equal(
       await rpc('eth_getCode', [creation.address, 'pending']), await rpc('eth_getCode', [creation.address, tip]),
@@ -420,8 +466,9 @@ async function auditBootstrapPrefix({ context, journal, rpc, root, confirmedPref
     manifest.receipts = receipts.map((receipt, index) => ({ ...receipt, label: profile.bootstrap[index].label }));
     if (confirmedPrefix) manifest.scanFromBlock = q(receipts[0].blockNumber).toString();
     const sourceAudits = [];
+    const sourceReads = transport => sourceRoleReads(transport, manifest, interfaces, candidates);
     if (confirmedPrefix >= 10) {
-      if (confirmedPrefix === 10) sourceAudits.push(await checkSepoliaRoles(rpc, manifest, { root, stage: 'bootstrap' }));
+      if (confirmedPrefix === 10) sourceAudits.push(await checkSepoliaRoles(sourceReads(rpc), manifest, { root, stage: 'bootstrap' }));
       else {
         // Re-establish the full original gate at the irreversible boundary, never
         // reinterpret a transitional one-renounce state as a successful final audit.
@@ -431,13 +478,15 @@ async function auditBootstrapPrefix({ context, journal, rpc, root, confirmedPref
           if (method === 'eth_blockNumber') return toQuantity(boundary);
           return rpc(method, params);
         };
-        sourceAudits.push(await checkSepoliaRoles(historical, manifest, { root, stage: 'bootstrap' }));
+        sourceAudits.push(await checkSepoliaRoles(sourceReads(historical), manifest, { root, stage: 'bootstrap' }));
       }
     }
-    if (confirmedPrefix >= 12) sourceAudits.push(await checkSepoliaRoles(rpc, manifest, { root, stage: 'final' }));
+    if (confirmedPrefix >= 12) sourceAudits.push(await checkSepoliaRoles(sourceReads(rpc), manifest, { root, stage: 'final' }));
     // Reobserve every receipt and every scanned header, not merely the end anchor.
-    for (const receipt of receipts) assert.deepEqual(await rpc('eth_getTransactionReceipt', [receipt.transactionHash]), receipt, 'Receipt changed during prefix audit');
-    for (const header of history.headers) assert.equal(hash((await rpc('eth_getBlockByNumber', [toQuantity(BigInt(header.number)), false])).hash), header.hash, 'Canonical history changed during audit');
+    await mapProofReads(receipts, async receipt => assert.deepEqual(
+      await rpc('eth_getTransactionReceipt', [receipt.transactionHash]), receipt, 'Receipt changed during prefix audit'));
+    await mapProofReads(history.headers, async header => assert.equal(
+      hash((await rpc('eth_getBlockByNumber', [toQuantity(BigInt(header.number)), false])).hash), header.hash, 'Canonical history changed during audit'));
     assert.deepEqual(await observeActors(), actorNonces, 'Actors changed during audit');
     assert.equal(hash((await rpc('eth_getBlockByNumber', [H, false])).hash), hash(anchor.hash), 'Confirmed anchor reorganized');
     assert.equal(hash((await rpc('eth_getBlockByNumber', [tip, false])).hash), hash(tipAnchor.hash), 'Tip anchor reorganized');

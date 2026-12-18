@@ -3,7 +3,7 @@ import { Transaction, toQuantity } from 'ethers';
 import { SOURCE, ROLES, CaseError, sha256, quantity, uint, validateCaseProfile } from './sc10_case_profile.mjs';
 import { copyPublicJsonBytes, parsePublicJson } from './sepolia_public_json.mjs';
 import { SEPOLIA, submitSignedTransaction, waitConfirmed } from './governance_sepolia.mjs';
-import { readIndependent } from './sc10_independent_reads.mjs';
+import { mapProofReads, readIndependent } from './sc10_independent_reads.mjs';
 import { authorityLifetimeSeconds, profileLifetimeSeconds, PROFILE_TTL300, PROFILE_TTL480 } from './sc10_authority_policy.mjs';
 import { validateFundingBudget, requiredFundingRemaining } from './sc10_funding_budget.mjs';
 
@@ -146,19 +146,18 @@ async function emptyCreations(rpc, context) {
 }
 async function actors(rpc, context, stage, prefix, journal, { pendingRecord = false, initial = false } = {}) {
   const nonces = expectedNonces(context, stage, prefix), balances = {}, expected = journal?.initialBalancesWei ? expectedBalances(context, journal, prefix) : null;
-  const observations = stage === 'FUNDING' ? await readIndependent(rpc, ROLES.flatMap(role =>
+  const observations = await readIndependent(rpc, ROLES.flatMap(role =>
     ['eth_getCode', 'eth_getTransactionCount', 'eth_getBalance'].flatMap(method =>
-      ['latest', 'pending'].map(tag => [method, [context.accounts[role], tag]])))) : null;
+      ['latest', 'pending'].map(tag => [method, [context.accounts[role], tag]]))));
   for (const [index, role] of ROLES.entries()) {
-    const account = context.accounts[role], offset = index * 6;
-    check((observations ? observations[offset] : await rpc('eth_getCode', [account, 'latest'])) === '0x'
-      && (observations ? observations[offset + 1] : await rpc('eth_getCode', [account, 'pending'])) === '0x', 'ACTOR_CODE_DRIFT');
-    const latest = quantity(observations ? observations[offset + 2] : await rpc('eth_getTransactionCount', [account, 'latest']));
-    const pending = quantity(observations ? observations[offset + 3] : await rpc('eth_getTransactionCount', [account, 'pending']));
+    const offset = index * 6;
+    check(observations[offset] === '0x' && observations[offset + 1] === '0x', 'ACTOR_CODE_DRIFT');
+    const latest = quantity(observations[offset + 2]);
+    const pending = quantity(observations[offset + 3]);
     const pendingDelta = pendingRecord && stageOperations(context, stage)[prefix]?.role === role ? 1n : 0n;
     check(latest === nonces[role] && pending === nonces[role] + pendingDelta, 'ACTOR_NONCE_DRIFT');
-    const balance = quantity(observations ? observations[offset + 4] : await rpc('eth_getBalance', [account, 'latest']));
-    const pendingBalance = quantity(observations ? observations[offset + 5] : await rpc('eth_getBalance', [account, 'pending']));
+    const balance = quantity(observations[offset + 4]);
+    const pendingBalance = quantity(observations[offset + 5]);
     if (!pendingRecord) check(balance === pendingBalance, 'PENDING_BALANCE_DRIFT');
     if (expected && !initial) check(balance === expected[role], 'ACTOR_BALANCE_DRIFT');
     if (initial && stage === 'FUNDING' && role !== 'deployer') check(balance === uint(context.profile.initialBalancesWei[role]), 'INITIAL_ACTOR_BALANCE_DRIFT');
@@ -252,21 +251,9 @@ async function receiptProof(rpc, record, operation, verifiedSignatures) {
 async function reobservePrefix(rpc, records, operationFor, verifiedSignatures) {
   const jobs = freeze(records.map((record, index) =>
     ({ record: clone(record), operation: clone(operationFor(record, index)) })));
-  let next = 0, failed = false, failure;
-  async function worker() {
-    while (!failed && next < jobs.length) {
-      const { record, operation } = jobs[next++];
-      try {
-        check((await receiptProof(rpc, record, operation, verifiedSignatures)).state === 'K2', 'PREFIX_REOBSERVATION_DRIFT');
-      } catch (error) {
-        if (!failed) { failed = true; failure = error; }
-      }
-    }
-  }
-  // Drain complete started proofs, including their dependent RPCs, before the
-  // caller can persist a failure. Workers never append/reorder the prefix.
-  await Promise.all(Array.from({ length: Math.min(4, jobs.length) }, () => worker()));
-  if (failed) throw failure;
+  await mapProofReads(jobs, async ({ record, operation }) => {
+    check((await receiptProof(rpc, record, operation, verifiedSignatures)).state === 'K2', 'PREFIX_REOBSERVATION_DRIFT');
+  });
 }
 function binding(context, stage, journal) {
   check(journal?.format === 'dao-budget-sc10-case-journal-v1' && journal.caseId === context.profile.caseId
@@ -644,10 +631,10 @@ function campaignAccounting(context, funding, aggregate, prefix) {
   check(fundingOutflow + deployerRetained <= uint(profile.totalBudgetWei), 'TOTAL_BUDGET_EXCEEDED');
   return { fundingOutflowWei: String(fundingOutflow), spentWei, remainingReserveWei };
 }
-async function campaignProof(options, context, history, activeRecords = [], verifiedSignatures = new Set()) {
+async function campaignProof(options, context, history, activeRecords = [], verifiedSignatures = new Set(), admitted) {
   const rpc = checkedRpc(options.rpc);
   const prerequisite = await fundingPrerequisite(options, context, options.fundingJournalBytes,
-    options.approvedFundingJournalSha256, rpc, false, verifiedSignatures);
+    options.approvedFundingJournalSha256, rpc, false, verifiedSignatures, admitted);
   const funding = prerequisite.aggregate;
   const initialBalancesWei = prerequisite.proof.balancesWei;
   const records = [], anchors = [];
@@ -679,6 +666,15 @@ async function campaignProof(options, context, history, activeRecords = [], veri
     if (journal.status !== 'FAIL_STOP') check(journal.records.length === claim.toPrefix - claim.fromPrefix
       && journal.status === (claim.toPrefix === 17 ? 'BOOTSTRAP_K2' : 'SEGMENT_K2'), 'SEGMENT_BOUNDARY_MISMATCH');
     anchors.push(authority.anchor);
+    // Only after serial preclaim classification, on that same owned history.
+    // A sealed K2 row has an exact receipt: reobservePrefix compares every byte
+    // before we append it. A failed segment/tail always uses serial classification.
+    if (admitted && journal.status === 'SEGMENT_K2' && journal.records.every(isConfirmed)) {
+      const start = records.length;
+      await reobservePrefix(rpc, journal.records, (record, i) => checkedSegmentRecord(context, record, start + i), verifiedSignatures);
+      records.push(...journal.records);
+      continue;
+    }
     // No previous ambiguous intent can be discarded to manufacture the next prefix.
     for (const record of journal.records) {
       const operation = checkedSegmentRecord(context, record, records.length);
@@ -764,6 +760,10 @@ export async function executeBootstrapSegment(options) {
       initialBalancesWei: predecessor.initialBalancesWei, records: [], status: 'RESERVED_BEFORE_SIGNER' };
     phase = 'RESERVING_JOURNAL'; flags.journalReservationAttempted = true; await lease.persistAttempt(attempt());
     await lease.persistJournal(freeze(clone(journal))); flags.journalPopulated = true; await lease.persistAttempt(attempt());
+    // Private to this grant. Never accept a checkpoint from options or persist it.
+    const funding = freeze(parsePublicJson(own.fundingJournalBytes));
+    const admitted = { funding, history: funding.format === 'dao-budget-sc10-funding-campaign-evidence-v1'
+      ? funding.history.map(retainedFundingEntry) : undefined };
     const rpc = checkedRpc(own.rpc);
     // Match the legacy execution optimization: canonical state is immutable, but
     // never cache receipt/actor reconciliation or a public campaign proof.
@@ -787,7 +787,7 @@ export async function executeBootstrapSegment(options) {
     const gate = async () => {
       unexpired(authority, clock); await chainGate(rpc, authority.anchor);
       const confirmed = journal.records.filter(record => record.status === 'CONFIRMED_K2');
-      const proof = await campaignProof({ ...own, bootstrapAudit: executionAudit }, context, history, confirmed, verifiedSignatures);
+      const proof = await campaignProof({ ...own, bootstrapAudit: executionAudit }, context, history, confirmed, verifiedSignatures, admitted);
       check(['PREFIX_K2_REVIEWABLE', 'COMPLETE_K2'].includes(proof.status)
         && proof.confirmedPrefix === authority.fromPrefix + confirmed.length, 'PREFIX_REOBSERVATION_DRIFT');
       if (!confirmed.length) check(proof.prefixProofSha256 === authority.prefixProofSha256, 'PREFIX_PROOF_MISMATCH');
@@ -1043,7 +1043,8 @@ function fundingRetainedShape(entry) {
     && ['claimIdentity', 'journalIdentity', 'attemptIdentity', 'directoryIdentity', 'fileIdentity'].every(key => identity(seal[key]))
     && seal.claimIdentity === claim.fileIdentity && seal.directoryIdentity === claim.directoryIdentity, 'FUNDING_SEAL_IDENTITY_MISMATCH');
 }
-async function fundingCampaignProof(options, context, history, activeRecords = [], verifiedSignatures = new Set(), currentState = true, baseline) {
+const isConfirmed = record => record.status === 'CONFIRMED_K2' && record.transactionHash && record.receipt;
+async function fundingCampaignProof(options, context, history, activeRecords = [], verifiedSignatures = new Set(), currentState = true, baseline, admitted) {
   const rpc = checkedRpc(options.rpc), records = [], anchors = [];
   if (!history.length) {
     check(quantity(await rpc('eth_chainId')) === 11155111n, 'WRONG_CHAIN');
@@ -1083,6 +1084,12 @@ async function fundingCampaignProof(options, context, history, activeRecords = [
     anchors.push(authority.anchor); await chainGate(rpc, authority.anchor);
     if (ordinal === 0) check(quantity(await rpc('eth_getBalance', [context.accounts.deployer, toQuantity(uint(authority.anchor.number))]))
       === uint(initialBalancesWei.deployer), 'ANCHORED_DEPLOYER_BALANCE_DRIFT');
+    if (admitted && journal.status !== 'FAIL_STOP' && journal.records.every(isConfirmed)) {
+      const start = records.length;
+      await reobservePrefix(rpc, journal.records, (record, i) => fundingRecord(context, record, start + i), verifiedSignatures);
+      records.push(...journal.records);
+      continue;
+    }
     for (const [localIndex, record] of journal.records.entries()) {
       const operation = fundingRecord(context, record, records.length);
       if (!record.transactionHash) {
@@ -1245,15 +1252,21 @@ export function copyFundingCampaignEvidenceBytes(bytes) {
   check(prefix === 6, 'FUNDING_PREREQUISITE_NOT_COMPLETE');
   return own;
 }
-async function fundingPrerequisite(options, context, bytes, digest, rpc, currentState, verifiedSignatures = new Set()) {
-  const own = copyPublicJsonBytes(bytes), value = parsePublicJson(own);
+function retainedFundingEntry(entry) {
+  return fundingHistoryEntry({ ...entry, journalBytes: entry.journalRaw, attemptBytes: entry.attemptRaw });
+}
+async function fundingPrerequisite(options, context, bytes, digest, rpc, currentState, verifiedSignatures = new Set(), admitted) {
+  const own = admitted ? bytes : copyPublicJsonBytes(bytes);
+  const value = admitted ? admitted.funding : parsePublicJson(own);
   if (value.format === 'dao-budget-sc10-funding-campaign-evidence-v1') {
-    approved(own, digest, 'PREREQUISITE_JOURNAL_SHA_MISMATCH');
-    copyFundingCampaignEvidenceBytes(own);
+    if (!admitted) {
+      approved(own, digest, 'PREREQUISITE_JOURNAL_SHA_MISMATCH');
+      copyFundingCampaignEvidenceBytes(own);
+    }
     const fundingOptions = { ...options, rpc, campaignId: value.campaignId, helperSha: value.helperSha, segmentSize: value.segmentSize };
     fundingBindingCheck(value, context, fundingOptions);
-    const history = value.history.map(entry => fundingHistoryEntry({ ...entry, journalBytes: entry.journalRaw, attemptBytes: entry.attemptRaw }));
-    const result = await fundingCampaignProof(fundingOptions, context, history, [], verifiedSignatures, currentState);
+    const history = admitted?.history ?? value.history.map(retainedFundingEntry);
+    const result = await fundingCampaignProof(fundingOptions, context, history, [], verifiedSignatures, currentState, undefined, admitted);
     check(result.status === 'COMPLETE_K2' && result.confirmedPrefix === 6 && result.prefixProofSha256 === value.prefixProofSha256,
       'FUNDING_PREREQUISITE_NOT_COMPLETE');
     return result;

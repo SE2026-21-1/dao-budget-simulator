@@ -579,7 +579,33 @@ TIMING_NO_GO; continuity UNKNOWN/HOLD; prefix=null; recoverability UNCONFIRMED;
 TTL720 inactive; LIVE_EXECUTION_NOT_VERIFIED; PR52 Draft; release HOLD. The
 current-case ATT25 result and missing original evidence are not resolved.
 
-## 12. Option C — prospective route for review, not live authority (17 December)
+## 12. Option C — selected operator route, not live authority (17 December)
+
+**Decision:** dung0611 (TV4) reports the group's selection of operator-driven
+existing segments under R2. [PR103](https://github.com/SE2026-21-1/dao-budget-simulator/pull/103)
+merged at `00deb8c79e7e2ebf59219bb8a2c35f988e54edca`, the post-merge application
+candidate. Its tree matches `ebe5760f8e78995bde09fe34af3f1b0ef6bd39ff`.
+The implementation added rehearsal, not a new live executor or a change to the
+serving application, contract source or policy. Keep the original application
+revision below for the recorded local run, not as the identity of the new build.
+
+[TV1](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7796580162),
+[TV2](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7795233397)
+and [TV3](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7799140150)
+accepted local compatibility in scoped COMMENT reviews, not formal approvals.
+[CI evidence](https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/49969452750/artifacts/17078315456)
+ends at H73, Treasury only, zero proposals. It does not exercise the operator's
+fixed ledger, grant live access or establish MetaMask or release acceptance.
+
+|Boundary|Consequence for the selected route|
+|---|---|
+|AC04 / ATT25 (§6)|The held case cannot continue without admissible original evidence. Preserve it. Before a disjoint case, explicitly dispose of the prospective coverage change below; if adopted, witness new custody from inception and exclude the held actors and CREATE addresses. Do not reconstruct old history as new evidence.|
+|V7 STOP, F97 OPEN, Q95 separate (§§5–6)|Do not activate PR97 or TTL720. The selected route does not import that controller or its profile. Verify the actual helper's original-lifetime checks and funding-to-bootstrap compatibility on the selected inputs; local success neither closes those findings nor requires fixing unused variants.|
+|TIMING_NO_GO (§5, R2-06)|No timing clearance transfers from other paths. Before operation, resolve the applicable admission and remaining-path assumptions for the exact segments, including outstanding effects after expiry. Stop on ambiguous submission or missing seals; reconcile without resending.|
+|R2-07 (§11)|Transaction-scoped execution remains proposed, not executable. Use §7's read-only checks; separate operational permission is required before using real signers. Actual K=2, roles, packet and same-deployment acceptance remain mandatory.|
+
+**Original proposal and reproduction inputs** (route selection supersedes the
+request to choose a method, not the outstanding policy decisions):
 
 Response to [TV1](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7791352646), [TV2](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7793514973) and [TV3](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7791556585). No FR/BR/NFR/TC/INV removed. What-if remains an extension. No change to §11 or its STOP/HOLD dispositions.
 

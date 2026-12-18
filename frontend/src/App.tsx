@@ -108,7 +108,9 @@ function AppContent() {
         <main className="editorial-main-content shell" id="main-content" tabIndex={-1}>
           <div className="demo-banner warning" role="note">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7h.01" /></svg>
-            <span><strong>{isApiDocs ? "Tài liệu API" : apiBaseUrl ? "Dữ liệu API" : "Dữ liệu mô phỏng"}</strong>{" \u00a0·\u00a0 "}
+            <span><strong>Mô phỏng trên mạng thử nghiệm — không dùng tài sản thật.</strong>{" "}
+            {!apiBaseUrl ? "Môi trường: Fixture ngoại tuyến." : !deployment ? "Môi trường mạng: chưa xác minh (API chỉ đọc)." : deployment.chainId === 11155111 ? "Môi trường: Sepolia testnet." : deployment.chainId === 31337 ? "Môi trường: Local testnet (31337)." : `Môi trường: mạng cấu hình ${deployment.chainId}; chưa xác minh testnet.`}{" "}</span>
+            <span><strong>{isApiDocs ? "Tài liệu API" : apiBaseUrl ? "Nguồn: Dữ liệu API" : "Nguồn: Dữ liệu mô phỏng (fixture)"}</strong>{" \u00a0·\u00a0 "}
             {isApiDocs
               ? "Chỉ đọc, có thể xem ngoại tuyến. Chưa xác minh trạng thái sẵn sàng của backend."
               : apiBaseUrl

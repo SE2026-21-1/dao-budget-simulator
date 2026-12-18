@@ -2,12 +2,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { getAddress, id, toQuantity } from 'ethers';
-import { bind, digest, observe, permit, recover, rolePlan, spending, verifyReceipt } from './helpers/sc10-checkpoint.mjs';
-import { syntheticActors } from './helpers/sc10-case-fork.mjs';
-import { SOURCE, ENDPOINT, sha256 } from '../scripts/sc10_case_profile.mjs';
+import { bind, checkHead, digest, observe, permit, recover, rolePlan, spending, verifyReceipt } from './helpers/sc10-checkpoint.mjs';
+import { SOURCE, ENDPOINT, ROLES, sha256 } from '../scripts/sc10_case_profile.mjs';
 import { SEPOLIA } from '../scripts/governance_sepolia.mjs';
 
-const { accounts } = syntheticActors();
+const accounts = Object.fromEntries(ROLES.map(role => [role, getAddress(id(role).slice(-40))]));
 const contracts = Object.fromEntries(['GOV', 'BUD', 'Treasury', 'Timelock', 'Governor'].map(k => [k, getAddress(id(k).slice(-40))]));
 const binding = { source: SOURCE, endpoint: ENDPOINT, accounts, caseId: 'sc10-synthetic-basis', wrapper: digest('reviewed') };
 const cp = { number: '0x10', hash: id('canonical') };
@@ -73,6 +72,36 @@ test('05 receipt mismatch or mutation at K2', () => {
   assert.equal(mined(), 63000n);
   assert.throws(() => mined({ ...receipt, transactionHash: id('wrong') }), /IDENTITY/);
   assert.throws(() => mined(receipt, cp, '0x12', tx, { ...receipt, logs: [{}] }), /RECEIPT_DRIFT/);
+});
+const invalidQuantities = [undefined, null, 0, '', '0', '0x', '0x00', '0x01', '-0x1', '0xg'];
+const invalidHashes = [undefined, null, '', '0x1234', hash.slice(2), hash + '00', '0x' + 'z'.repeat(64)];
+test('05b matching malformed inclusion coordinates cannot prove slot zero', () => {
+  for (const blockHash of invalidHashes)
+    assert.throws(() => mined({ ...receipt, blockHash }, { ...cp, hash: blockHash }, '0x12', { ...tx, blockHash }), /BLOCK_HASH/);
+  for (const value of invalidQuantities) {
+    assert.throws(() => mined({ ...receipt, transactionIndex: value }, cp, '0x12', { ...tx, transactionIndex: value }), /NONCANONICAL_RPC_QUANTITY/);
+    assert.throws(() => mined({ ...receipt, blockNumber: value }, { ...cp, number: value }, '0x12', { ...tx, blockNumber: value }), /NONCANONICAL_RPC_QUANTITY/);
+    assert.throws(() => verifyReceipt(op, hash, tx, receipt, { ...cp, transactions: [hash] }, value, receipt, 3n),
+      /NONCANONICAL_RPC_QUANTITY/);
+  }
+});
+test('08b require an actual block slot before K2, including valid zero and nonzero indexes', () => {
+  const at = (transactionIndex, transactions) => {
+    const r = { ...receipt, transactionIndex };
+    return verifyReceipt(op, hash, { ...tx, transactionIndex }, r, { ...cp, transactions }, '0x12', r, 3n);
+  };
+  assert.equal(at('0x0', [hash]), 63000n);
+  assert.equal(at('0x1', [id('other'), hash]), 63000n);
+  for (const list of [undefined, null, [], { 0: hash }, [id('other')]])
+    assert.throws(() => at('0x0', list), /CANONICAL_K2/);
+  for (const index of ['0x1', '0x20000000000001'])
+    assert.throws(() => at(index, [hash]), /CANONICAL_K2/);
+});
+test('09b matching malformed checkpoint coordinates cannot establish canonicality', () => {
+  const check = checkpoint => checkHead(checkpoint, { ...checkpoint }, head,
+    { number: '0x13', parentHash: head.hash, transactions: [] }, new Set(), new Set());
+  for (const value of invalidHashes) assert.throws(() => check({ ...cp, hash: value }), /CHECKPOINT_REORG/);
+  for (const number of invalidQuantities) assert.throws(() => check({ ...cp, number }), /NONCANONICAL_RPC_QUANTITY/);
 });
 test('06 reverted receipt', () => assert.throws(() => mined({ ...receipt, status: '0x0' }), /REVERT/));
 test('07 dropped or invisible is unknown, not retryable', () => assert.throws(() => mined(null, cp, '0x12', null), /UNKNOWN_TAIL/));

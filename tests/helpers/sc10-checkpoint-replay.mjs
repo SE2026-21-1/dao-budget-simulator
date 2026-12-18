@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { getAddress, id, toQuantity, Transaction } from 'ethers';
-import { bind, digest, floor, group, observe, permit, recover, spending, verifyReceipt } from './sc10-checkpoint.mjs';
+import { bind, checkCheckpoint, digest, floor, group, observe, permit, recover, spending, verifyReceipt } from './sc10-checkpoint.mjs';
 import { createOfflineCase, SOURCE_ROOT, syntheticActors } from './sc10-case-fork.mjs';
 import { admitDurableSigned } from './sc10-funding-continuation-fork.mjs';
 import { checkCheckpointIntake } from './sc10-checkpoint-intake.mjs';
@@ -107,7 +107,7 @@ export async function replay({ profile, source, abi, reference }) {
         const audit = await source.checkSepoliaRoles(rpc, manifest, { root: SOURCE_ROOT, stage: end === 16 ? 'bootstrap' : 'final' });
         manifest[end === 16 ? 'preRenounceRoleCheck' : end === 21 ? 'preFundingRoleCheck' : 'roleCheck'] = audit;
       }
-      assert.equal((await rpc(...block(cp.number))).hash, cp.hash, 'CHECKPOINT_REORG');
+      checkCheckpoint(cp, await rpc(...block(cp.number)));
       await fork.save(`seal-${end}.json`, { cp, seal });
     }
     let grant, trace, measure, start, index, clock, writesAtEntry;
@@ -190,7 +190,7 @@ export async function replay({ profile, source, abi, reference }) {
       assert.ok(BigInt(receipt.blockNumber) > BigInt(cp.number), 'ORDER');
       const [old, logs] = await group([() => rpc(...block(cp.number)), () => rpc('eth_getLogs', [{
         address: Object.values(contracts), fromBlock: toQuantity(BigInt(cp.number) + 1n), toBlock: receipt.blockNumber }])]);
-      assert.equal(old.hash, cp.hash, 'CHECKPOINT_REORG');
+      checkCheckpoint(cp, old);
       // The node may also emit native transfer logs outside the five-contract filter.
       assert.deepEqual(logs, receipt.logs.filter(log => Object.values(contracts).includes(getAddress(log.address))), 'DELTA_LOGS');
       receipts.push(receipt);

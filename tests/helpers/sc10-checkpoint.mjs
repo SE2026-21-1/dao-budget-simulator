@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { getAddress, id, isHexString, toQuantity, ZeroAddress, ZeroHash } from 'ethers';
 import { SEPOLIA } from '../../scripts/governance_sepolia.mjs';
-import { SOURCE, sha256 } from '../../scripts/sc10_case_profile.mjs';
+import { SOURCE, quantity, sha256 } from '../../scripts/sc10_case_profile.mjs';
 import { freshAccountCheck } from '../../scripts/prepare_fresh_sepolia_accounts.mjs';
 import { requiredFundingRemaining, selectedFundingBudget } from '../../scripts/sc10_funding_budget.mjs';
 import { mapProofReads } from '../../scripts/sc10_independent_reads.mjs';
@@ -47,6 +47,9 @@ export function permit(grant, binding, index, phase, now) {
 export function verifyReceipt(op, hash, tx, receipt, block, tip, again, price) {
   assert.ok(receipt && tx && isHexString(hash, 32), 'UNKNOWN_TAIL');
   assert.equal(receipt.status, '0x1', 'REVERT');
+  const height = quantity(receipt.blockNumber);
+  const index = quantity(receipt.transactionIndex);
+  assert.ok(isHexString(receipt.blockHash, 32), 'BLOCK_HASH');
   assert.ok(receipt.transactionHash === hash && tx.hash === hash && tx.blockHash === receipt.blockHash &&
     tx.blockNumber === receipt.blockNumber && tx.transactionIndex === receipt.transactionIndex, 'IDENTITY');
   assert.ok(getAddress(tx.from) === op.from && getAddress(receipt.from) === op.from &&
@@ -54,16 +57,24 @@ export function verifyReceipt(op, hash, tx, receipt, block, tip, again, price) {
     tx.input === op.data && BigInt(tx.nonce) === BigInt(op.nonce) && BigInt(tx.value) === BigInt(op.valueWei) &&
     BigInt(tx.gas) === BigInt(op.gasLimit) && BigInt(tx.gasPrice) === price && BigInt(tx.chainId) === 11155111n, 'PAYLOAD');
   assert.ok(BigInt(receipt.gasUsed) <= BigInt(op.gasLimit) && BigInt(receipt.effectiveGasPrice) === price, 'GAS');
-  assert.ok(block.hash === receipt.blockHash && block.number === receipt.blockNumber &&
-    block.transactions[Number(receipt.transactionIndex)] === hash && BigInt(tip) >= BigInt(block.number) + 2n, 'CANONICAL_K2');
+  assert.ok(block?.hash === receipt.blockHash && block.number === receipt.blockNumber &&
+    Array.isArray(block.transactions) && index < BigInt(block.transactions.length) &&
+    block.transactions[Number(index)] === hash && quantity(tip) >= height + 2n, 'CANONICAL_K2');
   assert.deepEqual(again, receipt, 'RECEIPT_DRIFT');
   return BigInt(receipt.gasUsed) * price;
 }
 
+export function checkCheckpoint(cp, canonical) {
+  const height = quantity(cp.number);
+  assert.ok(isHexString(cp.hash, 32) && canonical?.number === cp.number && canonical.hash === cp.hash, 'CHECKPOINT_REORG');
+  return height;
+}
+
 export function checkHead(cp, canonical, head, pending, actors, contracts) {
-  assert.ok(canonical?.number === cp.number && canonical.hash === cp.hash, 'CHECKPOINT_REORG');
-  assert.ok(isHexString(head.hash, 32) && BigInt(head.number) >= BigInt(cp.number) + 2n &&
-    pending.parentHash === head.hash && BigInt(pending.number) === BigInt(head.number) + 1n, 'STALE_HEAD');
+  const height = checkCheckpoint(cp, canonical);
+  const tip = quantity(head.number);
+  assert.ok(isHexString(head.hash, 32) && tip >= height + 2n &&
+    pending.parentHash === head.hash && quantity(pending.number) === tip + 1n, 'STALE_HEAD');
   // Full pending transactions where available. No assertion that provider sees every pool.
   for (const tx of pending.transactions) {
     assert.ok(isHexString(tx.hash, 32) && typeof tx.from === 'string', 'UNKNOWN_PENDING');

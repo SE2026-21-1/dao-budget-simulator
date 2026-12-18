@@ -30,8 +30,12 @@ beforeEach(async () => {
 afterEach(async () => { await act(async () => root.unmount()); container.remove(); vi.unstubAllGlobals(); });
 
 describe("FR12 transaction evidence", () => {
-  it("separates nested wallet rejection from RPC failure before a hash and allows an explicit retry", async () => {
-    const send = vi.fn().mockRejectedValueOnce({ cause: { code: 4001 } }).mockRejectedValueOnce(new Error("RPC unavailable"));
+  it.each([
+    { cause: { code: 4001 } },
+    { code: -32603, data: { originalError: { code: 4001 } } },
+    { cause: { code: -32603, data: { originalError: { code: 4001 } } } },
+  ])("separates wrapped wallet rejection %j from RPC failure before a hash and allows an explicit retry", async rejection => {
+    const send = vi.fn().mockRejectedValueOnce(rejection).mockRejectedValueOnce(new Error("RPC unavailable"));
     await act(async () => { await controller.run(send); });
     expect(controller.phase).toBe("rejected");
     expect(container.textContent).toContain("từ chối ký");

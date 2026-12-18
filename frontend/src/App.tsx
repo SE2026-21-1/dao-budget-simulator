@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BrowserRouter, NavLink, Route, Routes, useLocation } from "react-router";
+import { BrowserRouter, Link, NavLink, Route, Routes, matchPath, useLocation } from "react-router";
 import DashboardPage from "./pages/DashboardPage";
 import ProposalListPage from "./pages/ProposalListPage";
 import ProposalDetailPage from "./pages/ProposalDetailPage";
@@ -22,7 +22,6 @@ const navigation = [
   { to: "/proposals/new", label: "Tạo đề xuất", end: true, icon: "M12 5v14M5 12h14" },
   { to: "/treasury", label: "Ngân quỹ", end: true, icon: "M5 5h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM3 8V5l13-3v3M21 11h-6v5h6" },
   { to: "/governance", label: "Quản trị", end: true, icon: "M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11zM9 12l2 2 4-4" },
-  { to: "/what-if", label: "Mô phỏng", end: true, icon: "M4 19V9M10 19V4M16 19v-6M22 19V7" },
 ];
 
 function AppContent() {
@@ -31,7 +30,7 @@ function AppContent() {
   const location = useLocation();
   const isDashboard = location.pathname === "/";
   const isApiDocs = location.pathname === "/api-docs";
-  const isWhatIf = location.pathname === "/what-if";
+  const isWhatIf = matchPath("/what-if", location.pathname) !== null;
   const [menuOpen, setMenuOpen] = useState(false);
   const noticeSession = useMemo(() => ({ message: wallet.notice }), [wallet.notice]);
   const [dismissedNotice, setDismissedNotice] = useState<typeof noticeSession | null>(null);
@@ -83,6 +82,12 @@ function AppContent() {
               `editorial-topbar__tab nav${to === "/proposals/new" ? " nav-create-link" : ""} ${isActive ? "editorial-topbar__tab--active active" : ""}`
             }><svg className="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>{label}</NavLink>
           ))}
+          <Link to="/what-if" aria-current={isWhatIf ? "page" : undefined} onClick={() => {
+            setMenuOpen(false);
+            if (menuOpen) menuButton.current?.focus();
+          }} className={`editorial-topbar__tab nav ${isWhatIf ? "editorial-topbar__tab--active active" : ""}`}>
+            <svg className="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 19V9M10 19V4M16 19v-6M22 19V7" /></svg>Mô phỏng
+          </Link>
           <NavLink to="/api-docs" end onClick={() => {
             setMenuOpen(false);
             if (menuOpen) menuButton.current?.focus();

@@ -83,6 +83,11 @@ xác riêng. JSON SDK dùng chuỗi số nguyên base unit, không phải số B
 Trang không gọi API/RPC, không kết nối ví và không thay đổi blockchain; thông
 báo ví toàn cục vẫn được giữ khi người dùng chuyển từ route giao dịch.
 
+Editor hiển thị tối đa năm đề xuất và năm bước mỗi kế hoạch trên một trang.
+Selector tìm theo Proposal ID, phân trang năm lựa chọn và giữ tham chiếu đang chọn
+hoặc đã xóa. Đổi trang không cắt dữ liệu: mô phỏng và export vẫn dùng toàn bộ kịch bản.
+Các biến thể `/what-if/` và `/WHAT-IF` dùng cùng cảnh báo offline như `/what-if`.
+
 Adapter `simulator/snapshot.ts` là opt-in riêng, không được route này gọi.
 Đọc pinned-chain cần endpoint/deployment được cho phép, runtime hash tin cậy
 độc lập, chính sách xác nhận/độ cũ và xử lý timeout/abort; không tự chuyển sang

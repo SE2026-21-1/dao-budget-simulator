@@ -1,5 +1,67 @@
 # SC10 — Đường triển khai Sepolia theo Plan A
 
+## Amendment TV4 r1 · chỉ dành cho case mới
+
+**PROPOSAL ONLY · NOT OPERATIONALLY ACTIVATED · NO LIVE SIGNING · NO LIVE BROADCAST · NO FUNDING AUTHORITY.**
+Các mục 1–6 bên dưới là cơ sở lịch sử, không phải lệnh vận hành. [Plan A 4/4](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7834429441) giữ Option C; không bỏ phiếu lại, không kích hoạt Route B đổi RPC. Các chữ A/B/C dưới đây chỉ so sánh **authorization**.
+
+### D1 — kết thúc nghiên cứu, không sửa kết quả
+
+[Đặc tả §§2–10](requirements/DAO_Budget_Simulator_Requirements_Nhom_4.md) và [ADR dòng 499–511,555](sc10-deployment-architecture.md) phân biệt:
+
+|Loại|Căn cứ và quyết định|
+|---|---|
+|A · sản phẩm|Giữ FR01–16, BR01–07, NFR01–08, TC01–14, INV01–04. Voting delay 60 s, period 300 s, Timelock 120 s theo cấu hình demo e17; **không** sửa governance. NFR02: API p95 <1 s với 100 proposal/1.000 vote, 10 client/60 s; NFR03: xử lý trong 30 s sau đủ K khi RPC bình thường. Không cái nào quy định thời hạn ký.|
+|B · an toàn|Quyền giới hạn theo case, actor, intent, ngân sách, nonce và giờ tuyệt đối; admission, journal, đối soát, K2 và dừng khi không rõ. A04: hết quyền không chứng minh signer, RPC đã dừng hay giao dịch không thể được đưa vào block; theo dõi đến khi xác định được tác động.|
+|C · assurance|A03 **exhaustive timing qualification → ADVANCED ENGINEERING ASSURANCE; DEFERRED / NO FURTHER BROAD QUALIFICATION; EVIDENCE PRESERVED**. Như A02, dừng điều tra lặp lại, không suy ra PASS. Chỉ xác nhận physical drain A04 trong giới hạn quan sát.|
+|D · cơ chế|[PR88, TTL720 PR95/97 inactive](sc10-authority-policy.md), [wire dòng 3–16](../scripts/sc10_authority_policy.mjs), [engine 23–27,78,545–592,772–842](../scripts/sc10_case_execution.mjs), [funding V4](../scripts/sc10_funding_budget.mjs) và §2: 480 là **trần**, không phải thời lượng bắt buộc. Full prefix và digest pending toàn mạng là cách thực hiện A08, không phải rubric. Chỉ thay bằng D2/D3 sau phê duyệt.|
+
+[Trace #112 cdc73cd](https://github.com/SE2026-21-1/dao-budget-simulator/pull/112#issuecomment-7844248689) và [kiểm tra TV1](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7844613501): B10–15 đến lần gửi cuối, 13.956→956 RPC logic, 6.450→115 nhóm đọc (−98,22%, không phải RTT). 109 + 4×36 + 115×0,113 = 265,995 s; 109 + 4×90 + 115×0,180 = 489,7 s, thiếu 9,7 s **trước** chi phí chưa biết. Không ngoại suy Anvil sang block dày, TLS, I/O, người vận hành hoặc rate limit. Legacy **TIMING_NO_GO**; nếu thay thế được duyệt thì **inactive for new deployment**, không đòi legacy PASS. Quyết định đường mới độc lập, không kế thừa GO.
+
+### D2 — chọn A, thay phạm vi grant, không tăng trần
+
+|Phương án (cùng 49 yêu cầu)|Chi phí, RPC, vận hành và review|
+|---|---|
+|**A · 3+2**|4→7 grant bootstrap, thêm 3 lần duyệt, mở/đóng ledger và đối soát K2. Tối đa 2 thay vì 4 lần chờ trước dispatch cuối: bớt 180 s **chờ** ở 90 s/lần, không phải thời gian toàn chiến dịch. Tái dùng engine và proof, ít thay đổi nhất; phải giới hạn rủi ro khi dừng giữa cấu hình.|
+|B · stage|Funding → deploy → role → handoff → delegate → seed → audit chỉ đọc. Nếu một grant mỗi stage ghi, vẫn có nhóm 5 CREATE, nhiều signer, phải đổi binding và recovery theo stage; không xử lý được chờ dài.|
+|C · từng tx|17 quyền bootstrap, phạm vi nhỏ nhất, không đợi hàng trước trong grant nhưng 17 lần claim/đối soát, thêm chi phí người và RPC. Cần mở R2-07 và executor; không chọn, NOT_EXECUTABLE.|
+
+Không có ETA thực đo cho ba cách. Với A, chỉ case mới: `[0,3),[3,5),[5,8),[8,10),[10,13),[13,15),[15,17)`. Giữ audit trước renounce ở 10, kiểm cả hai lần renounce, delegation và seed cuối. B3 còn thiếu hai contract, B8 thiếu role, B13 mới A delegate: khóa bàn giao, không coi là hoàn tất. Giữ funding 2/2/2 và toàn bộ floor V4 §2; demo quyền riêng.
+
+Thay yêu cầu hoàn thành segment 5 hàng trong một cửa sổ bằng **expiry tuyệt đối riêng** từng grant, `0 < expiresAt − createdAt ≤ 480 s`, chọn theo phần việc và dư địa thực tế, không mặc định cấp đủ trần. Trước claim, private, ký và dispatch kiểm clock chống lùi, hạn gốc và floor áp dụng; không đủ dư địa thì không bắt đầu/không gửi. Sau expiry chỉ quan sát, K2, ghi nhận và đối soát. Không cắt, gia hạn, reset hay chuyển grant cũ. Khóa session dùng một lần, exact chain/genesis, case/campaign, source/helper/policy/map/profile, ledger history và prefix proof, từng sender/nonce/to/calldata/value/gas/fee, reserve từng signer và tổng cap. Intent trước ký, xác minh chữ ký/hash và lưu bền trước gửi. Chỉ cấp grant kế tiếp khi tiền nhiệm đóng K2, đối soát mới và chủ ví xác nhận riêng.
+
+### D3 — A08 và D4 — tích hợp source, không cấp quyền
+
+- Trước: `stateKey` buộc cả pending root và danh sách tx không đổi. Sau (đề xuất): [#110–111](sc10-checkpoint-proposal.md) + [#112](https://github.com/SE2026-21-1/dao-budget-simulator/pull/112) chỉ tái dùng sự kiện bất biến đã neo độc lập. Mỗi gate kiểm lại chain, H/hash, ancestry, delta liên tục, slot/receipt/log đầy đủ và K2; đọc mới latest/pending cho actors, CREATE, code, role, số dư, reserve, nonce, phí và dependency. Kẹp hai mẫu pending đầy đủ cùng parent/head trước ký và gửi. Dừng nếu signer cạnh tranh, đích liên quan, replacement, hiệu ứng gián tiếp chưa phân loại, thiếu dữ liệu, timeout hay lệch head. Chỉ bỏ qua churn đã phân loại ngoài phạm vi. Mẫu RPC không nguyên tử, không thấy mọi pool/ủy quyền/call nội bộ; nonce đơn lẻ không đủ. TV4 phải chấp nhận rõ giới hạn quan sát sau review TV1/TV2 hoặc giữ HOLD.
+- [Dry run](../tests/sc10-checkpoint.test.mjs) dùng pin độc lập giả lập, lịch 7 grant, kiểm replay, TTL, ledger và thay đổi mẫu thứ hai. Không tạo wire mới; không chứng minh atomic claim hay phát hiện mọi tác động gián tiếp. #112 seal/export chỉ đọc sau bootstrap; không phải verifier giữa các hàng. Giữ exporter chuẩn kiểm lại ledger, e17, final roles, 17 receipt và strict BE06; không nhập checkpoint thẳng vào API.
+- D4 chỉ tích hợp delta thử nghiệm sau review và CI. Trước activation TV4 phải đồng bộ **phiên bản mới riêng** giữa engine, [journal dòng 155/319/358](../scripts/sc10_case_journal.mjs), wrapper, verifier, exporter và pin; wrapper `handoff/sc10-funding-222` còn ghim case cũ, không dùng. Chứng minh đường cụ thể trên fixture cô lập, dư địa từng gate và khả năng đọc delta trên RPC đã ghim; không cần khảo sát mọi latency. TV1 review quyền/role/reorg; TV2 accounting/ledger/BE06; TV3 giao diện; nhóm quyết định đúng revision, TV4 quyết định rủi ro, owner cấp quyền riêng. Không migration raw bytes. Rollback trước claim: bỏ candidate, không bật legacy. Sau claim/crash/reorg: vô hiệu checkpoint, giữ mọi fence/ledger/pin, đối soát read-only từ nguồn gốc; tail không rõ HOLD, không resend.
+
+### Runbook sau duyệt — [packet](sc10-plan-a-packet.md) và [hạ tầng](plan-a-infra.md)
+
+Đã có mẫu public map, ABI/constructor, inventory 6+17+7, simulation #109 và quy trình phục hồi; **mọi bước thật bên dưới còn PENDING**. Case cũ UNKNOWN/HOLD, prefix=null, recoverability UNCONFIRMED; không dùng lại signer, địa chỉ kể cả CREATE, tiền, grant hoặc ledger.
+
+1. Duyệt policy, implementation, wrapper/pin và rủi ro đúng bản.
+2. Duyệt riêng case độc lập.
+3. Ceremony ví mới với witness từ đầu.
+4. Xác minh backup và restore.
+5. Chốt map công khai, loại trừ lịch sử.
+6. Mô phỏng lại 30 hàng với map mới.
+7. Kiểm budget từng ví, cap và reserve.
+8. Duyệt từng grant đúng lúc, không cấp trước cả chuỗi.
+9. Funding 6 hàng, export sau K2.
+10. Deploy 5 contract e17 và hoàn tất đủ 17 hàng.
+11. Kiểm runtime, role handoff, K2, Treasury 10.000 BUD.
+12. Xuất manifest + ABI, kiểm provenance độc lập.
+13. TV2 bật backend riêng dao-demo-01 sau strict BE06.
+14. Rebuild PostgreSQL độc lập, so cùng H/hash và sức khỏe API.
+15. TV3 bật runtime dao-demo-fe-01 đúng deployment, Nginx/Tunnel HTTPS dao-budget-simulator.xyz.
+16. Kiểm MetaMask, payload D1/D6 và quyền demo riêng.
+17. Chứng minh Executed 1.000, Defeated không chi, còn 9.000 BUD; đối soát lại DB/API/UI cùng H.
+18. Nghiệm thu Sepolia thật cùng deployment, clean clone, 49 ID và deliverable.
+19. Chỉ release #52 khi đủ acceptance và rollback đúng mạng.
+
+## Cơ sở trước amendment
+
 **Đề xuất để review, chưa kích hoạt.** Giữ Option C: người vận hành chọn từng đoạn, dùng executor hiện có. **Ưu tiên B: chỉ cho phép ghim một RPC gần máy vận hành nếu RPC cố định không đáp ứng.** Giữ lịch 2/2/2 + 5/5/5/2. Nếu dùng được chính RPC đã ghim thì không cần sửa policy (A). Không chọn script phát trực tiếp (C). **Chưa có endpoint nào được chứng minh đủ cho đường chạy này: TIMING_NO_GO, không ký/gửi.**
 
 Phạm vi: [Dev `00deb8c`](https://github.com/SE2026-21-1/dao-budget-simulator/tree/00deb8c79e7e2ebf59219bb8a2c35f988e54edca) → `943a866` ([#104](https://github.com/SE2026-21-1/dao-budget-simulator/pull/104) chỉ đổi tài liệu) và [mã timing #106 `44a2915`](https://github.com/SE2026-21-1/dao-budget-simulator/tree/44a2915444a873e42610287b4cac875196cd6673); đây là mốc đối chiếu, **không** chọn một trong hai làm bản cài. [R2 §§6,10–12](sc10-deployment-architecture.md), [TV1](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7811764887) và [TV2](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7812579819) phân biệt tiêu chí học thuật và quyền vận hành. D4 case cũ `UNKNOWN/HOLD`, `prefix=null`, recoverability `UNCONFIRMED`; không dùng lại tài sản, actor, lịch sử hoặc quyền. Chỉ xem xét case độc lập sau quyết định tách riêng. F97 OPEN / ACTIVATION_BLOCKER, V7 STOP, TTL720 inactive, Q95 riêng, R2-07 `PROPOSED / NOT_EXECUTABLE`; hoãn #107, incremental amendment, executor từng giao dịch và nghiên cứu timing mở rộng. Không mở lại #103.

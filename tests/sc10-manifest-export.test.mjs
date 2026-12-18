@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Interface, id, toQuantity } from 'ethers';
 import { exportBootstrapManifest } from '../scripts/sc10_manifest_export.mjs';
+import { checkBootstrapRows } from './helpers/sc10-checkpoint-snapshot.mjs';
 import { buildDeploymentPlan, reconcileDeploymentPlan } from '../scripts/sc10_deployment_coordinator.mjs';
 import { auditCaseBootstrapPrefix } from '../scripts/sc10_case_bootstrap.mjs';
 import { SOURCE, sha256 } from '../scripts/sc10_case_profile.mjs';
@@ -211,6 +212,7 @@ test('known-fake complete protocol exports source schema and all original compil
   assert.equal(manifest.format, 'dao-budget-sepolia-governance-v1'); assert.equal(manifest.chainId, '11155111');
   assert.equal(manifest.mode, 'SEPOLIA'); assert.equal(manifest.status, 'DEPLOYED_K2'); assert.equal(manifest.confirmations, '2');
   assert.equal(manifest.sourceCommit, SOURCE); assert.deepEqual(manifest.accounts, accounts); assert.deepEqual(manifest.config, CONFIG);
+  checkBootstrapRows(manifest, c.profile.bootstrap, c.f.journal.records);
   assert.equal(manifest.transactions.length, 17); assert.equal(manifest.receipts.length, 17);
   for (const [i, op] of c.profile.bootstrap.entries()) {
     assert.equal(manifest.transactions[i].label, op.label); assert.equal(manifest.receipts[i].label, op.label);

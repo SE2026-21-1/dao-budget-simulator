@@ -7,6 +7,7 @@ import { bind, checkCheckpoint, digest, floor, group, observe, permit, recover, 
 import { createOfflineCase, SOURCE_ROOT, syntheticActors } from './sc10-case-fork.mjs';
 import { admitDurableSigned } from './sc10-funding-continuation-fork.mjs';
 import { checkCheckpointIntake } from './sc10-checkpoint-intake.mjs';
+import { checkBootstrapRows, readBoundary } from './sc10-checkpoint-snapshot.mjs';
 
 const boundaries = [2, 4, 6, 11, 16, 21, 23];
 const labels = ['F0-2', 'F2-4', 'F4-6', 'B0-5', 'B5-10', 'B10-15', 'B15-17'];
@@ -82,7 +83,8 @@ export async function replay({ profile, source, abi, reference }) {
     balances.deployer = BigInt(profile.totalBudgetWei);
     await fork.rpc('anvil_setBalance', [accounts.deployer, toQuantity(balances.deployer)]);
     const ops = [...profile.funding, ...profile.bootstrap, ...profile.demo];
-    const receipts = [], segments = [], demo = [], price = BigInt(profile.policy.feeCapWei);
+    const segments = [], demo = [], price = BigInt(profile.policy.feeCapWei);
+    let records;
     const outside = meter(fork);
     let rpc = outside.rpc, spent = 0n;
     const call = async (key, method, args, tag = 'latest') => {
@@ -107,8 +109,10 @@ export async function replay({ profile, source, abi, reference }) {
         const audit = await source.checkSepoliaRoles(rpc, manifest, { root: SOURCE_ROOT, stage: end === 16 ? 'bootstrap' : 'final' });
         manifest[end === 16 ? 'preRenounceRoleCheck' : end === 21 ? 'preFundingRoleCheck' : 'roleCheck'] = audit;
       }
-      checkCheckpoint(cp, await rpc(...block(cp.number)));
+      const canonical = await rpc(...block(cp.number));
+      checkCheckpoint(cp, canonical);
       await fork.save(`seal-${end}.json`, { cp, seal });
+      records = await readBoundary(fork.directory, writes, { prefix: end, seal, checkpoint: digest(cp) }, canonical);
     }
     let grant, trace, measure, start, index, clock, writesAtEntry;
     const gate = phase => {
@@ -193,7 +197,6 @@ export async function replay({ profile, source, abi, reference }) {
       checkCheckpoint(cp, old);
       // The node may also emit native transfer logs outside the five-contract filter.
       assert.deepEqual(logs, receipt.logs.filter(log => Object.values(contracts).includes(getAddress(log.address))), 'DELTA_LOGS');
-      receipts.push(receipt);
       balances[op.role] -= fee + BigInt(op.valueWei);
       if (op.recipientRole) balances[op.recipientRole] += BigInt(op.valueWei);
       if (op.role === 'deployer') spent += fee + BigInt(op.valueWei);
@@ -204,8 +207,8 @@ export async function replay({ profile, source, abi, reference }) {
       if (op.stage === 'BOOTSTRAP') {
         if (op.createdRole) Object.assign(manifest.contracts[op.createdRole], { deploymentBlock: String(BigInt(receipt.blockNumber)), transactionHash: hash });
         manifest.scanFromBlock = manifest.contracts.GOV.deploymentBlock;
-        manifest.transactions.push(record);
-        manifest.receipts.push(receipt);
+        manifest.transactions.push({ label: op.label, transactionHash: hash, status: record.status, transaction: unsigned });
+        manifest.receipts.push({ ...receipt, label: op.label });
       }
       if (last) {
         Object.assign(trace, dispatch);
@@ -236,7 +239,10 @@ export async function replay({ profile, source, abi, reference }) {
     assert.equal(await call('BUD', 'balanceOf', [accounts.recipient]), 1000n * unit);
     for (const role of Object.keys(accounts)) assert.equal(BigInt(await rpc('eth_getBalance', [accounts[role], 'latest'])), balances[role]);
     const audit = outside.sample();
-    const backend = await checkCheckpointIntake({ manifest, receipts, rpc, profile });
+    const saved = JSON.parse(await readFile(join(fork.directory, 'simulation-only-manifest.json'), 'utf8'));
+    assert.deepEqual(saved, manifest, 'MANIFEST_DRIFT');
+    checkBootstrapRows(saved, profile.bootstrap, records.slice(profile.funding.length, boundaries.at(-1)));
+    const backend = await checkCheckpointIntake({ manifest: saved, receipts: records.map(r => r.receipt), rpc, profile });
     const report = { classification: 'OFFLINE_ONLY_NO_AUTHORITY', segments, demo, audit, includingBackend: outside.sample(), backend };
     await fork.save('checkpoint.json', report);
     console.log(JSON.stringify({ directory: fork.directory, segments: segments.map(t => [t.segment, t.requests, t.waves, t.latency[113]]), audit, backend }));

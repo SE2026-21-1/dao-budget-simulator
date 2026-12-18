@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { checkBootstrapRows, readBoundary } from './helpers/sc10-checkpoint-snapshot.mjs';
 import { test } from 'node:test';
 import { getAddress, id, toQuantity } from 'ethers';
 import { bind, checkHead, digest, observe, permit, recover, rolePlan, spending, verifyReceipt } from './helpers/sc10-checkpoint.mjs';
@@ -19,6 +23,75 @@ const receipt = { from: tx.from, to: tx.to, status: '0x1', transactionHash: hash
   blockNumber: cp.number, transactionIndex: '0x0', gasUsed: '0x5208', effectiveGasPrice: '0x3' };
 const mined = (r = receipt, block = cp, tip = '0x12', t = tx, again = r) =>
   verifyReceipt(op, hash, t, r, { ...block, transactions: [hash] }, tip, again, 3n);
+
+async function snapshot(t) {
+  const dir = await mkdtemp(join(tmpdir(), 'checkpoint-readback-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const checkpoint = { ...cp, prefix: 1, binding: digest(binding) };
+  const journal = { binding: checkpoint.binding, records: [
+    { operationId: 'bootstrap.0', transactionHash: hash, unsigned: op, status: 'CONFIRMED_K2', receipt },
+  ] };
+  const write = (name, value) => writeFile(join(dir, name), JSON.stringify(value));
+  const saveSeal = () => write('seal-1.json', { cp: checkpoint, seal: digest(journal) });
+  const saveJournal = () => write('checkpoint-5.json', journal);
+  const expected = { prefix: 1, seal: digest(journal), checkpoint: digest(checkpoint) };
+  const load = (block = cp) => readBoundary(dir, 5, expected, block);
+  return { dir, checkpoint, journal, saveSeal, saveJournal, expected, load };
+}
+
+test('restart: missing seal, missing journal and interrupted write cannot restore a boundary', async t => {
+  const s = await snapshot(t);
+  await assert.rejects(s.load(), { code: 'ENOENT', path: /seal-1\.json$/ });
+  await s.saveSeal();
+  await assert.rejects(s.load(), { code: 'ENOENT', path: /checkpoint-5\.json$/ });
+  await writeFile(join(s.dir, 'checkpoint-5.json'), '{"records":[');
+  await assert.rejects(s.load(), SyntaxError);
+});
+
+test('restart: canonical readback, changed journal, paired rewrite and orphaned block', async t => {
+  const s = await snapshot(t);
+  await s.saveSeal();
+  await s.saveJournal();
+  assert.deepEqual(await s.load(), s.journal.records);
+  await assert.rejects(s.load({ ...cp, hash: id('fork') }), /CHECKPOINT_REORG/);
+  s.journal.records[0].status = 'SUBMITTED';
+  await s.saveJournal();
+  await assert.rejects(s.load(), /JOURNAL/);
+  await s.saveSeal();
+  await assert.rejects(s.load(), /STALE_SEAL/);
+  s.expected.seal = digest(s.journal);
+  await assert.rejects(s.load(), /TAIL_HOLD/);
+});
+
+test('restart: valid individual digests cannot join unrelated checkpoints and journals', async t => {
+  const s = await snapshot(t);
+  await s.saveJournal();
+  s.checkpoint.hash = id('different block');
+  await s.saveSeal();
+  await assert.rejects(s.load(), /CHECKPOINT_BINDING/);
+  for (const [change, error] of [[{}, /CHECKPOINT_TAIL/], [{ prefix: 2 }, /PREFIX/], [{ binding: id('other') }, /CASE_BINDING/]]) {
+    Object.assign(s.checkpoint, change);
+    await s.saveSeal();
+    s.expected.checkpoint = digest(s.checkpoint);
+    await assert.rejects(s.load(), error);
+  }
+});
+
+test('bootstrap export: persisted identity, transaction and receipt must match the journal', async t => {
+  const s = await snapshot(t);
+  await s.saveJournal();
+  await s.saveSeal();
+  const records = await s.load();
+  const label = 'deploy', bootstrap = [{ id: 'bootstrap.0', label }];
+  const manifest = { receipts: [{ ...receipt, label }], transactions: [
+    { transactionHash: hash, status: 'CONFIRMED_K2', transaction: op, label },
+  ] };
+  checkBootstrapRows(manifest, bootstrap, records);
+  manifest.receipts[0].blockHash = id('orphan');
+  assert.throws(() => checkBootstrapRows(manifest, bootstrap, records), /EXPORT_RECEIPT/);
+  manifest.transactions[0].transactionHash = id('replacement');
+  assert.throws(() => checkBootstrapRows(manifest, bootstrap, records), /EXPORT_TRANSACTION/);
+});
 
 // Public RPC transcript at bootstrap prefix 12. Deliberately return a different unrelated pool on every read.
 function probe(change = (_, v) => v, tip = head) {

@@ -1,0 +1,147 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { getAddress, id, toQuantity } from 'ethers';
+import { bind, digest, observe, permit, recover, rolePlan, spending, verifyReceipt } from './helpers/sc10-checkpoint.mjs';
+import { syntheticActors } from './helpers/sc10-case-fork.mjs';
+import { SOURCE, ENDPOINT, sha256 } from '../scripts/sc10_case_profile.mjs';
+import { SEPOLIA } from '../scripts/governance_sepolia.mjs';
+
+const { accounts } = syntheticActors();
+const contracts = Object.fromEntries(['GOV', 'BUD', 'Treasury', 'Timelock', 'Governor'].map(k => [k, getAddress(id(k).slice(-40))]));
+const binding = { source: SOURCE, endpoint: ENDPOINT, accounts, caseId: 'sc10-synthetic-basis', wrapper: digest('reviewed') };
+const cp = { number: '0x10', hash: id('canonical') };
+const head = { number: '0x12', hash: id('head') };
+const op = { role: 'A', from: accounts.A, to: contracts.GOV, nonce: '0', valueWei: '0', gasLimit: '60000', data: '0x1234' };
+const hash = id('signed');
+const tx = { ...op, chainId: '0xaa36a7', hash, input: op.data, gas: '0xea60', gasPrice: '0x3', value: '0x0',
+  blockHash: cp.hash, blockNumber: cp.number, transactionIndex: '0x0' };
+const receipt = { from: tx.from, to: tx.to, status: '0x1', transactionHash: hash, blockHash: cp.hash,
+  blockNumber: cp.number, transactionIndex: '0x0', gasUsed: '0x5208', effectiveGasPrice: '0x3' };
+const mined = (r = receipt, block = cp, tip = '0x12', t = tx, again = r) =>
+  verifyReceipt(op, hash, t, r, { ...block, transactions: [hash] }, tip, again, 3n);
+
+// Public RPC transcript at bootstrap prefix 12. Deliberately return a different unrelated pool on every read.
+function probe(change = (_, v) => v, tip = head) {
+  let pool = 0;
+  const state = rolePlan(12, contracts, accounts);
+  const rpc = async (method, [a, tag] = []) => {
+    const result = () => {
+      switch (method) {
+        case 'eth_chainId': return '0xaa36a7';
+        case 'eth_getBlockByNumber': {
+          if (a === '0x0') return { hash: SEPOLIA.genesisHash };
+          if (a === cp.number) return cp;
+          if (a === 'latest') return tip;
+          assert.equal(a, 'pending');
+          return { parentHash: tip.hash, number: toQuantity(BigInt(tip.number) + 1n), gasLimit: '0xfffff', baseFeePerGas: '0x1',
+            stateRoot: id(`root${++pool}`), transactions: [{ hash: id(`external${pool}`), from: getAddress('a'.repeat(40)), to: null }] };
+        }
+        case 'eth_getTransactionCount': return '0x0';
+        case 'eth_getBalance': return '0x100000';
+        case 'eth_getCode': return a === accounts.A ? '0x' : '0x6000';
+        case 'eth_estimateGas': return '0xc350';
+        case 'eth_getLogs': return [];
+        default: assert.fail(`unplanned call ${method}`);
+      }
+    };
+    return change(method, structuredClone(result()), a, tag);
+  };
+  const call = async (key, method, args, tag) => {
+    const expected = state.find(([k, m, a]) => k === key && m === method && digest(a) === digest(args))[3];
+    return change(`${key}.${method}`, expected, args, tag);
+  };
+  return observe({ rpc, cp, index: 18, op, accounts, contracts, balances: { A: 1048576n }, nonces: { A: 0n },
+    code: Object.fromEntries(Object.keys(contracts).map(k => [k, sha256('0x6000')])), price: 3n, call, all: false });
+}
+const alter = (method, replace) => (m, value, a, tag) => m === method ? replace(value, a, tag) : value;
+const pending = fn => alter('eth_getBlockByNumber', (block, tag) => tag === 'pending' ? fn(block) : block);
+
+test('01 unrelated pending churn and head progress since historical audit permit only the current observation', async () => {
+  for (let i = 0; i < 4; i++) {
+    const tip = { number: toQuantity(18 + i), hash: id(`block${i}`) };
+    assert.deepEqual(await probe(undefined, tip), tip);
+  }
+});
+test('02 only pending nonce moves', () => assert.rejects(probe(alter('eth_getTransactionCount', (v, a, tag) => tag === 'pending' ? '0x1' : v)), /NONCE/));
+test('03 same nonce visible despite unchanged pending count', () => assert.rejects(probe(pending(b => ({ ...b, transactions: [tx] }))), /COMPETING_SIGNER/));
+test('04 replacement: same signer and nonce, different fee and hash', () => {
+  const replacement = { ...tx, hash: id('replaced'), gasPrice: '0x4' };
+  assert.throws(() => mined({ ...receipt, transactionHash: replacement.hash }, cp, '0x12', replacement), /IDENTITY/);
+});
+test('05 receipt mismatch or mutation at K2', () => {
+  assert.equal(mined(), 63000n);
+  assert.throws(() => mined({ ...receipt, transactionHash: id('wrong') }), /IDENTITY/);
+  assert.throws(() => mined(receipt, cp, '0x12', tx, { ...receipt, logs: [{}] }), /RECEIPT_DRIFT/);
+});
+test('06 reverted receipt', () => assert.throws(() => mined({ ...receipt, status: '0x0' }), /REVERT/));
+test('07 dropped or invisible is unknown, not retryable', () => assert.throws(() => mined(null, cp, '0x12', null), /UNKNOWN_TAIL/));
+test('08 one descendant then fork at inclusion height', () => {
+  assert.throws(() => mined(receipt, cp, '0x11'), /CANONICAL_K2/);
+  assert.throws(() => mined(receipt, { ...cp, hash: id('reorg') }), /CANONICAL_K2/);
+});
+test('09 previously sealed checkpoint orphaned', () => assert.rejects(probe(alter('eth_getBlockByNumber', (b, tag) => tag === cp.number ? { ...b, hash: id('orphan') } : b)), /CHECKPOINT_REORG/));
+test('10 wrong chain', () => assert.rejects(probe(alter('eth_chainId', () => '0x1')), /CHAIN/));
+test('11 wrong target or linked contract', async () => {
+  assert.throws(() => mined(receipt, cp, '0x12', { ...tx, to: contracts.BUD }), /PAYLOAD/);
+  await assert.rejects(probe(alter('Governor.treasury', () => contracts.GOV)), /Governor.treasury/);
+});
+test('12 runtime change on pending only', () => assert.rejects(probe(alter('eth_getCode', (v, a, tag) => a === contracts.GOV && tag === 'pending' ? '0x6001' : v)), /CODE/));
+test('13 admin unexpectedly retained, unexpected role delta', async () => {
+  await assert.rejects(probe(alter('Treasury.hasRole', (v, args) => args[1] === accounts.deployer ? true : v)), /Treasury.hasRole/);
+  await assert.rejects(probe(alter('eth_getLogs', () => [{ address: contracts.Treasury }])), /UNEXPECTED_DELTA/);
+});
+const journal = { binding: digest(binding), records: [{ status: 'CONFIRMED_K2', transactionHash: hash, receipt }] };
+const seal = digest(journal);
+test('14 missing dependency even if bytes match', () => assert.throws(() => recover(journal, seal, 2), /DEPENDENCY/));
+test('15 treasury prematurely seeded', () => assert.rejects(probe(alter('BUD.balanceOf', (v, [a]) => a === contracts.Treasury ? 1n : v)), /BUD.balanceOf/));
+test('16 cap and sender balance checked independently', async () => {
+  assert.throws(() => spending(op, 180000n, 1n, 180000n, 3n), /BUDGET/);
+  assert.throws(() => spending(op, 179999n, 0n, 180000n, 3n), /BUDGET/);
+  await assert.rejects(probe(alter('eth_getBalance', () => '0x0')), /BALANCE/);
+});
+test('17 exact expiry, funding floor and wrong scope stop new capabilities', () => {
+  const grant = { binding: seal, start: 16, end: 21, created: 0, expires: 480000 };
+  for (const phase of ['sign', 'dispatch']) assert.throws(() => permit(grant, seal, 18, phase, 480000), /EXPIRY/);
+  assert.throws(() => permit({ ...grant, start: 4, end: 6 }, seal, 4, 'sign', 195500), /EXPIRY/);
+  assert.throws(() => permit(grant, seal, 21, 'sign', 1), /SCOPE/);
+  const funding = { ...grant, start: 0, end: 2 };
+  assert.throws(() => permit(funding, seal, 0, 'entry', 80000), /EXPIRY/);
+  permit(funding, seal, 0, 'password', 180000);
+  assert.throws(() => permit(funding, seal, 0, 'password', 180001), /EXPIRY/);
+});
+test('18 clean restart is review-only, not a grant', () => assert.equal(recover(structuredClone(journal), seal, 1), 'REVIEW_ONLY'));
+for (const [n, status] of [[19, 'SIGNED'], [20, 'SUBMITTED'], ['20b', 'INTENT']]) test(`${n} crash with ${status} cannot advance`, () => {
+  const copy = { ...journal, records: [...journal.records, { status, transactionHash: hash }] };
+  assert.throws(() => recover(copy, digest(copy), 2), /TAIL_HOLD/);
+});
+test('21 timeout during a live gate propagates', () => assert.rejects(probe(alter('eth_estimateGas', () => { throw new DOMException('deadline', 'TimeoutError'); })), { name: 'TimeoutError' }));
+test('22 stale head, split views and unclassifiable pending fail closed', async () => {
+  await assert.rejects(probe(undefined, cp), /STALE_HEAD/);
+  await assert.rejects(probe(pending(b => ({ ...b, parentHash: id('other') }))), /STALE_HEAD/);
+  await assert.rejects(probe(pending(b => ({ ...b, transactions: [hash] }))), /UNKNOWN_PENDING/);
+  let seen = 0;
+  await assert.rejects(probe(alter('eth_getBlockByNumber', (b, tag) => {
+    if (tag === 'latest') seen++;
+    return seen < 2 ? b : tag === 'latest' ? { ...b, hash: id('new') } : tag === 'pending' ? { ...b, parentHash: id('new') } : b;
+  })), /HEAD_CHANGED_IN_LIVE_GATE/);
+});
+test('23 removed or edited journal', () => {
+  assert.throws(() => recover(null, seal, 1), /JOURNAL/);
+  assert.throws(() => recover({ ...journal, records: [] }, seal, 1), /JOURNAL/);
+  const gap = { ...journal, records: [{ status: 'SIGNED' }, ...journal.records] };
+  assert.throws(() => recover(gap, digest(gap), 2), /TAIL_HOLD/);
+});
+test('24 even a rehashed historical case or address stays excluded', () => {
+  const held = JSON.parse(readFileSync(new URL('../docs/evidence/sc10-new-case-adapter-20261205/accounts.json', import.meta.url)));
+  for (const change of [{ caseId: 'sc10-new-20261205t083534z' }, { accounts: { ...accounts, B: held.accounts.A } }]) {
+    const attempt = { ...binding, ...change };
+    assert.throws(() => bind(attempt, digest(attempt)), /CASE|HISTORICAL_ADDRESS_OVERLAP/);
+  }
+});
+test('24b visible pending transfer into the deployment is not unrelated churn', () =>
+  assert.rejects(probe(pending(b => ({ ...b, transactions: [{ ...b.transactions[0], to: contracts.Timelock }] }))), /PENDING_TARGET/));
+test('25 substituted wrapper, endpoint or source', () => {
+  for (const change of [{ source: '1'.repeat(40) }, { endpoint: ENDPOINT + '/' }, { wrapper: digest('other') }])
+    assert.throws(() => bind({ ...binding, ...change }, digest(binding)), /SOURCE|ENDPOINT|BINDING/);
+});

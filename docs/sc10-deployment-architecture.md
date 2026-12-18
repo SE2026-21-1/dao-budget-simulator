@@ -579,6 +579,50 @@ TIMING_NO_GO; continuity UNKNOWN/HOLD; prefix=null; recoverability UNCONFIRMED;
 TTL720 inactive; LIVE_EXECUTION_NOT_VERIFIED; PR52 Draft; release HOLD. The
 current-case ATT25 result and missing original evidence are not resolved.
 
+## Plan A — Minimum Academic MVP · 18/12/2026 · PROPOSED
+
+[TV1](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7811764887)
+đề nghị tách chứng minh học thuật và kiểm soát vận hành;
+[TV2](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7812579819)
+đề xuất Plan A, TV4 đồng ý. Chờ ý kiến trực tiếp của TV3 và quyết định nhóm
+theo revision; không suy từ review #103. Option C đã chọn (§12).
+Đây không phải amendment đã kích hoạt, chấp nhận rủi ro hay grant.
+
+| Căn cứ | Giữ lại / điều kiện đóng | Trạng thái và người phụ trách |
+|---|---|---|
+| [Đặc tả §§1–10](requirements/DAO_Budget_Simulator_Requirements_Nhom_4.md), [RTM §6](test-plan.md#6-traceability-đầy-đủ-frbrnfr--tcinv--evidence) | Đủ FR01–16, BR01–07, NFR01–08, TC01–14, INV01–04; attack traces, invariant 100×50 có execute, clone sạch, rebuild cùng H/hash. NFR02: 100 proposal/1.000 vote, 10 client/60 s, p95 <1 s; NFR03: ≤30 s từ đủ K khi RPC bình thường, UI báo chậm. | [49 ID có đối chiếu, không phải 49 PASS](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7810472684). TV1 contract, TV2 SQL/API, TV3 UI/MetaMask, TV4 QA. Còn kiểm bản chọn, gồm hủy Pending và lịch sử, retry cùng operation, bàn phím #105. |
+| §10 và A07 | Sepolia thật: [packet](sc10-plan-a-packet.md), năm creation receipts, roles, accounting, manifest, lịch sử, ít nhất một Executed có giải ngân và một Defeated theo thời gian thật. Không dùng partial/fixture thay thế. | #20 BLOCKED. TV4 + TV1 kiểm packet; TV2 + TV3 [nhận cùng deployment](plan-a-infra.md). Hoãn extension A07, không hoãn hậu điều kiện. |
+| A03/A04/A08 nội bộ | [Đường vận hành và delta chưa hiệu lực](sc10-plan-a-route.md). Giữ expiry gốc, floor, admission, dependency/full prefix, nonce, roles, caps, journal, identity, canonical K=2 và đối soát tail. Hết quyền không chứng minh hết tác động. | TV4 dừng nghiên cứu timing mở rộng; TV1/TV2 thẩm tra thay đổi cụ thể. TIMING_NO_GO; không reset, tự gửi lại hay suy PASS từ quan sát thiếu. |
+| §9 và §10 | Mỗi người soạn báo cáo/slide phần có chứng cứ ngay. TV4 tổng hợp video, demo, QA và evidence đúng SHA; bổ sung live sau. | #6/#7/#16 partial, #44 HOLD. Nhóm chốt bản và nghiệm thu trước #52; giữ hai lịch sử bằng merge commit, kiểm lại divergence, CI và tree thực, không rebase. |
+
+**Đề nghị hoãn, không xóa:** V7 STOP/F97 OPEN, TTL720 inactive, #107 Draft,
+incremental amendment, executor mới (R2-07 NOT_EXECUTABLE), benchmark không
+đổi quyết định. What-if #62/#73 mô phỏng giả định ngoài FR04/09/11/13–16;
+chờ nhóm đồng ý hoãn, không bỏ hiển thị quỹ thật, nạp và retry BR05.
+
+**A02 — nội dung biểu quyết riêng:** chuyển tái dựng toàn bộ custody cũ sang
+advanced assurance cho đánh giá học thuật, không thay nghĩa vụ cũ. Nếu ảnh
+hưởng nghiệm thu, đại diện nhóm hỏi giảng viên: “Giữ đủ §10, có thể ghi
+giới hạn custody trước đây và chứng minh liên tục từ lúc tạo bộ độc lập thay
+cho điều tra toàn bộ lịch sử cũ không?” Chưa có xác nhận. Nhóm quyết định
+riêng việc áp dụng đoạn *Assurance delta* §12 chỉ cho case mới; TV4 ghi
+quyết định rủi ro cụ thể, TV1 kiểm nguồn/quyền, TV2 đối chiếu độc lập.
+Không có chấp thuận và quyền riêng thì không tạo ví. Cấm dùng lại actor,
+địa chỉ CREATE, quỹ, signer, grant hoặc ledger cũ. Khoảng trống mới → HOLD.
+
+[D4 công khai](https://github.com/SE2026-21-1/dao-budget-simulator/blob/da3861684ba0f4b8d539603f6177a04ea4641b67/docs/evidence/tv4-ttl720-20261210/continuity-proof-current.md):
+TV4 quản lý 9 actor A–D/funding/deployer/caller/recipient/outsider, không
+xác định được người giữ hoặc quyền truy cập bộ gốc đầy đủ. Báo cáo tạo
+05/12, lịch sử chọn lọc 05–09/12 và kiểm metadata 11/12 không phủ mọi
+host, chữ ký offline, attempt, exposure hoặc journal bị thay/mất.
+[Faucet vào](https://sepolia.etherscan.io/tx/0x3fad52d87fececb104a947f6363da81034615c106073176d3a73e001d98ded0d)
+không phải giao dịch triển khai đi. [H12355036](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7800561713):
+9 nonce latest/pending 0/0, 14 địa chỉ không code, deployer giữ 0,08 ETH.
+Không xác định được tx đi/attempt thực; không kết luận chưa từng ký.
+UNKNOWN/HOLD, `prefix=null`, recoverability UNCONFIRMED. Bảo tồn hồ sơ,
+tài sản, nghĩa vụ; chỉ mở lại khi có nguồn gốc mới đủ thẩm định hoặc quyết
+định chính thức, không lặp tìm kiếm hay tự gán prefix 0.
+
 ## 12. Option C — selected operator route, not live authority (17 December)
 
 **Decision:** dung0611 (TV4) reports the group's selection of operator-driven

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
-import { act } from "react";
+import { act, StrictMode, useLayoutEffect, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, Route, Routes, useNavigate } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { encodeEventTopics, type Address, type Hex } from "viem";
 import type * as Viem from "viem";
@@ -9,6 +9,7 @@ import type * as Wallet from "../chain/wallet";
 import type * as Transactions from "../chain/transactions";
 import { tokenAbi } from "../chain/wallet";
 import WalletPanel from "./WalletPanel";
+import TransactionStatus from "./TransactionStatus";
 import { deferred } from "../test/deferred";
 import { useTransaction } from "../chain/useTransaction";
 
@@ -62,6 +63,20 @@ function WalletController() {
   const transaction = useTransaction();
   return <MemoryRouter><WalletPanel transaction={transaction} /></MemoryRouter>;
 }
+let routeNavigate: ReturnType<typeof useNavigate> | undefined;
+function RouteOwnedWalletController() {
+  const transaction = useTransaction();
+  const navigate = useNavigate();
+  useLayoutEffect(() => { routeNavigate = navigate; }, [navigate]);
+  const [revision, setRevision] = useState(0);
+  return <>
+    <Routes>
+      <Route path="/governance" element={<><WalletPanel transaction={transaction} /><button onClick={() => setRevision(value => value + 1)}>Rerender Governance</button><span>{revision}</span></>} />
+      <Route path="/proposals" element={<p>Proposal list</p>} />
+    </Routes>
+    <TransactionStatus {...transaction} />
+  </>;
+}
 async function renderPanel() {
   await act(async () => { root.render(<WalletController />); });
 }
@@ -80,7 +95,7 @@ async function delegate() {
   await renderPanel();
   await act(async () => { button("Kích hoạt quyền biểu quyết").click(); });
   expect(state.send).toHaveBeenCalledWith(expect.objectContaining({ send: expect.any(Function) }), "delegate", [state.account]);
-  expect(state.session).toHaveBeenCalledWith(state.account);
+  expect(state.session).toHaveBeenCalledWith(state.account, expect.any(AbortSignal));
 }
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -112,6 +127,82 @@ afterEach(async () => {
 });
 
 describe("self-delegate receipt verification", () => {
+  it("revokes Governance signing after a deferred token preflight and route unmount", async () => {
+    const preflight = deferred<void>();
+    let signal: AbortSignal | undefined;
+    const providerSend = vi.fn().mockResolvedValue(state.hash);
+    const sessionSend = vi.fn(async () => {
+      signal?.throwIfAborted();
+      return providerSend();
+    });
+    state.session.mockImplementation((_account: Address, routeSignal?: AbortSignal) => {
+      signal = routeSignal;
+      return { send: sessionSend };
+    });
+    state.send.mockImplementation(async (session: { send: () => Promise<string> }) => {
+      await preflight.promise;
+      return session.send();
+    });
+    await act(async () => {
+      root.render(<StrictMode><MemoryRouter initialEntries={["/governance"]}><RouteOwnedWalletController /></MemoryRouter></StrictMode>);
+    });
+    await act(async () => { button("Kích hoạt quyền biểu quyết").click(); });
+    expect(state.send).toHaveBeenCalledTimes(1);
+    await act(async () => { routeNavigate!("/proposals"); });
+    expect(container.querySelector(".wallet-panel")).toBeNull();
+    expect(container.textContent).toContain("Proposal list");
+    expect(signal?.aborted).toBe(true);
+    const sendAttempt = state.send.mock.results[0]?.value as Promise<string>;
+    await act(async () => { preflight.resolve(); await sendAttempt.catch(() => undefined); });
+    expect(state.session).toHaveBeenCalledWith(state.account, expect.any(AbortSignal));
+    expect(sessionSend).toHaveBeenCalledTimes(1);
+    expect(providerSend).not.toHaveBeenCalled();
+    expect(container.textContent).not.toContain("Đang chờ xác nhận");
+  });
+
+  it("keeps the Governance lease through a same-route refresh render", async () => {
+    const preflight = deferred<void>();
+    let signal: AbortSignal | undefined;
+    const providerSend = vi.fn().mockResolvedValue(state.hash);
+    state.session.mockImplementation((_account: Address, routeSignal?: AbortSignal) => {
+      signal = routeSignal;
+      return { send: vi.fn(async () => { routeSignal?.throwIfAborted(); return providerSend(); }) };
+    });
+    state.send.mockImplementation(async (session: { send: () => Promise<string> }) => {
+      await preflight.promise;
+      return session.send();
+    });
+    await act(async () => {
+      root.render(<StrictMode><MemoryRouter initialEntries={["/governance"]}><RouteOwnedWalletController /></MemoryRouter></StrictMode>);
+    });
+    await act(async () => { button("Kích hoạt quyền biểu quyết").click(); });
+    const sendAttempt = state.send.mock.results[0]?.value as Promise<string>;
+    const originalSignal = signal;
+    await act(async () => { button("Rerender Governance").click(); });
+    expect(signal).toBe(originalSignal);
+    expect(signal?.aborted).toBe(false);
+    await act(async () => { preflight.resolve(); await sendAttempt; });
+    expect(providerSend).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the App transaction controller monitoring a send already accepted before route unmount", async () => {
+    const signature = deferred<string>();
+    const providerSend = vi.fn().mockReturnValue(signature.promise);
+    state.session.mockImplementation(() => ({ send: providerSend }));
+    state.send.mockImplementation((session: { send: () => Promise<string> }) => session.send());
+    await act(async () => {
+      root.render(<StrictMode><MemoryRouter initialEntries={["/governance"]}><RouteOwnedWalletController /></MemoryRouter></StrictMode>);
+    });
+    await act(async () => { button("Kích hoạt quyền biểu quyết").click(); });
+    expect(providerSend).toHaveBeenCalledTimes(1);
+    await act(async () => { routeNavigate!("/proposals"); });
+    expect(container.querySelector(".wallet-panel")).toBeNull();
+    expect(container.textContent).toContain("Đang chờ ký");
+    await act(async () => { signature.resolve(state.hash); });
+    expect(state.waitForReceipt).toHaveBeenCalledWith(state.hash);
+    expect(container.textContent).toContain("Giao dịch đã được xác nhận.");
+  });
+
   it("reports success and refreshes only after a matching GOV delegation event", async () => {
     await delegate();
     expect(container.textContent).toContain("Giao dịch đã được xác nhận.");

@@ -57,9 +57,11 @@ export async function verifyKeyboard(page, { uiBase, width, recipient, report, s
   assert.equal((await focus()).id, 'proposal-recipient');
   await page.keyboard.type(recipient);
   await page.keyboard.press('Tab');
+  assert.equal(await page.locator('button[aria-label="Dán địa chỉ người nhận"]').evaluate(e => e === document.activeElement), true);
+  await page.keyboard.press('Tab');
   assert.equal((await focus()).id, 'proposal-amount');
   await page.keyboard.type('1000');
-  await page.keyboard.press('Tab');
+  await tabTo('button:text-is("Tiếp tục: xem lại")');
   assert.equal((await focus()).text, 'Tiếp tục: xem lại');
   await visibleFocus('review-button');
   await screenshot(page, `keyboard-${width}-form`);
@@ -72,7 +74,11 @@ export async function verifyKeyboard(page, { uiBase, width, recipient, report, s
   assert.equal(await page.getByRole('region', { name: 'Xem lại đề xuất' }).count(), 0);
   assert.equal(await page.locator('#proposal-title').inputValue(), `QA07 keyboard ${width}`);
   assert.equal(await page.locator('#proposal-recipient').inputValue(), recipient);
-  await tabTo('nav[aria-label="Điều hướng sidebar"] a[href="/proposals"]');
+  if (await page.locator('.navigation-toggle').isVisible()) {
+    await tabTo('.navigation-toggle');
+    await page.keyboard.press('Enter');
+  }
+  await tabTo('#primary-navigation a[href="/proposals"]');
   await visibleFocus('proposal-navigation');
   await page.keyboard.press('Enter');
   await page.waitForURL(`${uiBase}/proposals`);

@@ -141,6 +141,27 @@ Tuần 6–7 \| Đối chiếu NFR02–NFR06, NFR08
 
 **Phối hợp:** TV1 review contract/role; TV2/TV3 cập nhật cấu hình, chạy tích hợp.
 
+**SC10 draft revision r1 —13/12/2026:** xem [canonical architecture](sc10-deployment-architecture.md).
+QA08 giữ riêng năm cấp nghiệm thu: source/CI, local/synthetic, actual deployment,
+application same-H và final human/group release. NFR02 vẫn100proposal/1000vote,
+10clients/60s,p95<1s; NFR03 confirmed event→publication/API30s khi RPC bình thường;
+NFR06 vẫn390px/1366px+bàn phím. Không dùng read-only coordinator/exporter,
+greenCI hoặc Anvil để đóng actual Sepolia. A Contract Release Readiness,
+B Sepolia Deployment Verification và C End-to-End Acceptance là ba draft scope
+khác nhau; transaction-scoped policy chỉ PROPOSED/NOT_EXECUTABLE. F97 OPEN/V7 STOP,
+D4 HOLD và TIMING_NO_GO không được đổi bởi cập nhật phân công này.
+
+**Governance attribution 14/12/2026:** [PR100-R2-20261214 decision r2](sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2),
+với governing/assurance registry §6/§10, ghi TV4 D3/D4 authority và ACCEPT Decision-v1 exact
+`2071073d677f06711879ce3ed28a5f7ec4c1d37f`, individual dispositions, current
+nine-wallet management, own-generated-evidence duty và residual-risk decision
+authority đã ghi nhận; không hỏi lại. Historical-record custody/coverage còn
+UNKNOWN; authority không là ACCEPT từng exposure hoặc fulfilled evidence.
+Nhóm chốt yêu cầu SC10/QA08 tại `78f93b4` ngày 16/12, độc lập Decision-v1;
+one-row policy vẫn PROPOSED / NOT_EXECUTABLE. QA08 không biến local/CI thành actual
+Sepolia hoặc selected-release human acceptance; revised feasibility chưa
+demonstrated, không là universal product impossibility.
+
 ### QA09 Tổng hợp GitHub evidence và tài liệu
 
 Tuần 7–8 \| Đối chiếu NFR05, NFR07; yêu cầu bài nộp

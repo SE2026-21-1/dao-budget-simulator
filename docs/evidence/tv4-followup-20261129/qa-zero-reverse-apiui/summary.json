@@ -1,0 +1,215 @@
+{
+  "format": "qa05-zero-reverse-channel-completion-v1",
+  "authoritativeReport": "final-measured/report.json",
+  "sourceCommit": "cdc4a313392e3694f67bec87d051c46772a733ea",
+  "sourceTree": "4a6b34fe0dc0ccbb7dd90162160f7dd057eca37b",
+  "toolingHashes": {
+    "check_qa05_zero_reverse.mjs": "ec50b686f968b7c53b328eca0e064014a18fab4757d1a1e89ac2897aa6c291d2",
+    "qa05_zero_reverse_pipeline.mjs": "7917a679aa0bc20aa5a0ff216addeaef5443fe05d8fa86a1fd8d77bd68ccd99e",
+    "qa07_snapshot.mjs": "319d46807661d098a5b578b9a7de2e685116cc329d2880ed023fc7d8991446b9",
+    "qa07_provider_observer.mjs": "d93cad7afa618a7ad6dfb6ea83c7a8755873e56a47e47f07e611ec7fecd12490"
+  },
+  "status": "PASS",
+  "channels": {
+    "R": "PASS",
+    "A": "PASS",
+    "U": "PASS",
+    "fullQaAcceptance": "NOT_CLAIMED"
+  },
+  "scope": "One same-case channel-completion proof; do not sum harness attempts or historical campaigns. U is payment/snapshot/preflight rendering only, NOT responsive-layout acceptance.",
+  "final": {
+    "block": "29",
+    "hash": "0xfa20a3b9fd3224651b2ec1bf4edfdcb76baa87709e2d35515a49e3ceb41db2bd",
+    "balances": {
+      "Treasury": "8000000000000000000000",
+      "recipient": "0",
+      "recipient2": "2000000000000000000000"
+    },
+    "paid": true,
+    "winner": "52558056851741924062661069155927576456208678268386742034053865218432208960691",
+    "loser": "112947180991349751077779376070914749281620367575295293119936485342095554793294",
+    "winnerOperation": "0xe581ddb0b3f4d7e340acfa85f756040d3cfa096772c393a0576c67a9f0d3d0ee",
+    "loserOperation": "0x6d1794c5864675e89940a8766c7bf9e3053afa3d4a4225680a37fa68bed7fbb9",
+    "loserState": "Queued/Ready/notDone",
+    "winnerState": "Executed/Done"
+  },
+  "publication": {
+    "chainId": "31337",
+    "deploymentId": "qa05-zero-reverse",
+    "asOfBlock": "29",
+    "asOfBlockHash": "0xfa20a3b9fd3224651b2ec1bf4edfdcb76baa87709e2d35515a49e3ceb41db2bd",
+    "asOfTimestamp": "1800000489",
+    "snapshotRevision": "3d4cc741-ecd7-418a-adf7-34861820c6e2",
+    "dataKind": "chain",
+    "sync": {
+      "status": "synced",
+      "headBlock": "31",
+      "confirmedBlock": "29",
+      "indexedBlock": "29",
+      "publicationBlock": "29",
+      "lagBlocks": "0",
+      "lagSeconds": "0",
+      "confirmations": "2",
+      "lastIndexedAt": "2026-11-29T13:11:26.484Z",
+      "lastRpcCheckAt": "2026-11-29T20:11:26.476+07:00",
+      "recoveryStatus": "ready"
+    }
+  },
+  "health": {
+    "status": 200,
+    "body": {
+      "context": {
+        "chainId": "31337",
+        "deploymentId": "qa05-zero-reverse",
+        "asOfBlock": "29",
+        "asOfBlockHash": "0xfa20a3b9fd3224651b2ec1bf4edfdcb76baa87709e2d35515a49e3ceb41db2bd",
+        "asOfTimestamp": "1800000489",
+        "snapshotRevision": "3d4cc741-ecd7-418a-adf7-34861820c6e2",
+        "dataKind": "chain",
+        "sync": {
+          "status": "synced",
+          "headBlock": "31",
+          "confirmedBlock": "29",
+          "indexedBlock": "29",
+          "publicationBlock": "29",
+          "lagBlocks": "0",
+          "lagSeconds": "0",
+          "confirmations": "2",
+          "lastIndexedAt": "2026-11-29T13:11:26.484Z",
+          "lastRpcCheckAt": "2026-11-29T20:11:26.476+07:00",
+          "recoveryStatus": "ready"
+        }
+      },
+      "data": {
+        "status": "ok",
+        "database": "up",
+        "indexer": "synced",
+        "publication": "ready",
+        "recoveryStatus": "ready",
+        "projectionStatus": "current",
+        "publicationBlock": "29",
+        "projectionLagBlocks": "0",
+        "rawDecodeComplete": true,
+        "rawDecodeIssues": {
+          "unknownTopics": 0,
+          "decodeErrors": 0
+        },
+        "ignoredAncillaryEvents": 16
+      }
+    }
+  },
+  "rawWinnerLogCount": 4,
+  "rawLoserLogCount": 0,
+  "sqlDisbursements": [
+    {
+      "request_id": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "proposal_id": "52558056851741924062661069155927576456208678268386742034053865218432208960691",
+      "operation_id": "0xe581ddb0b3f4d7e340acfa85f756040d3cfa096772c393a0576c67a9f0d3d0ee",
+      "recipient": "0xa0ee7a142d267c1f36714e4a8f75612f20a79720",
+      "amount": "2000000000000000000000",
+      "transaction_hash": "0x13ae1627a5b747ac98c59744078ac19fd4a9913c673d029d82c9a1c4ffc4c881",
+      "block_hash": "0xd5848b1bdc189dbac0599c62bd631e086a00bf511576c820a763eb9a1523071f"
+    }
+  ],
+  "manifestSha256": "c5e926f247fde7315a341cca22b3714d72898f39184fac2afa8006c81f967613",
+  "runtime": {
+    "node": "v24.15.0",
+    "anvil": "anvil Version: 1.8.5\nCommit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f\nBuild Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)\nBuild Profile: dist",
+    "postgres": "PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",
+    "chrome": "157.0.8103.38",
+    "playwright": "1.56.1"
+  },
+  "cleanup": {
+    "anvil": {
+      "ownedAnvilPid": 1248844,
+      "exitCode": 0,
+      "signalCode": null
+    },
+    "chrome": {
+      "pid": 1249538,
+      "launch": {
+        "executablePath": "/usr/bin/google-chrome",
+        "headless": true,
+        "args": [
+          "--no-sandbox"
+        ]
+      },
+      "cleanup": {
+        "exitCode": 0,
+        "signalCode": null
+      }
+    },
+    "processes": [
+      {
+        "label": "postgres",
+        "pid": 1249308,
+        "exitCode": 0,
+        "signalCode": null
+      },
+      {
+        "label": "worker",
+        "pid": 1249316,
+        "exitCode": 0,
+        "signalCode": null
+      },
+      {
+        "label": "vite",
+        "pid": 1249430,
+        "exitCode": 143,
+        "signalCode": null
+      }
+    ],
+    "ownedDirectory": "/tmp/dao-qa05-zero-owned-qNF8zn"
+  },
+  "noSendInterval": {
+    "startedAt": "2026-11-29T13:11:38.226Z",
+    "providerStart": 12,
+    "publicRpcStart": 6,
+    "nonceBefore": "0x5",
+    "blockBefore": "0x1f",
+    "buttonBefore": "Execute enabled: Queued/Ready; paid check occurs in preflight",
+    "actualReason": "Không gửi được giao dịch.\n\nRequest ID đã được Treasury thanh toán.",
+    "finishedAt": "2026-11-29T13:11:38.579Z",
+    "providerEnd": 12,
+    "publicRpcEnd": 14,
+    "nonceAfter": "0x5",
+    "blockAfter": "0x1f",
+    "actualPaidReads": [
+      {
+        "request": {
+          "jsonrpc": "2.0",
+          "id": 13,
+          "method": "eth_call",
+          "params": [
+            {
+              "data": "0xa629ec4f0000000000000000000000000000000000000000000000000000000000000000",
+              "to": "0x1Eb835EB7BEEEE9E6bbFe08F16a2d2eF668204bd"
+            },
+            "latest"
+          ]
+        },
+        "response": {
+          "jsonrpc": "2.0",
+          "id": 13,
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        }
+      }
+    ],
+    "observation": {
+      "complete": true,
+      "pendingSinkWrites": 0,
+      "failures": []
+    }
+  },
+  "screenshots": [
+    "final-measured/01-winner-executed.png",
+    "final-measured/02-loser-paid-preflight-no-send.png",
+    "final-measured/03-treasury-8000-2000.png"
+  ],
+  "limits": [
+    "sync health may be unknown; rawDecodeComplete=false is not complete ABI/topic coverage",
+    "U covers rendered payment/snapshot/preflight, NOT responsive-layout acceptance; fallback-ID title overflow is measured separately",
+    "No personal campaign, external wallet/signature, testnet, receiver or main promotion",
+    "No new browser transaction intended; browser caller is an owned unlocked Anvil adapter, NOT MetaMask"
+  ]
+}

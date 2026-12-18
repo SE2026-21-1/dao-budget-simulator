@@ -1,0 +1,21 @@
+✔ actual persistence and one-shot sealing failures retain an unsealed HOLD, never fabricated empty evidence (967.946477ms)
+✔ concurrent claim and duplicate old grant cannot sign duplicate funding identities (293.766256ms)
+✔ authority, schedule, budget, full profile and retained history cannot be substituted before a fresh claim (2111.992393ms)
+✔ original cumulative gross cap, remaining full30-row reserve, nonce and canonical receipts remain binding (3150.049536ms)
+✔ impossible private telemetry with empty records cannot manufacture a clean continuation prefix (187.526324ms)
+✔ approval bytes and retained raw history are owned across asynchronous public/private gates (655.717137ms)
+✔ strict public bundle checker rejects duplicate/private/malformed raw evidence and never accepts a partial export (884.817003ms)
+✔ completed raw bundle is public proof only: fresh separate bootstrap authority and all6 fresh chain proofs remain mandatory (4012.759426ms)
+✔ retained bootstrap segment consumes all6 raw funding histories only with its own fresh exact grant (2465.19714ms)
+✔ bundle bootstrap consumer rejects lowK2, source receipt drift, identity substitutions and missing actual attempts before signer (3416.812893ms)
+✔ a final accepted lost response exports only after fresh all6 K2 proof, retaining its actual SIGNED raw tail (730.933941ms)
+✔ an empty funding prefix still binds Sepolia chain and genesis before it can be reviewed (115.643838ms)
+✔ protocol-native receipt logs survive funding export and bootstrap proof without becoming a credit source (1980.658971ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21555.819906

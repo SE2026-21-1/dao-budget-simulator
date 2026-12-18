@@ -9,6 +9,14 @@ Sepolia preparation pin riêng là `e17ef61a8a51518005c38b0808cdc06fe7a68bbf`,
 Không thay deployment pin bằng latest Dev hoặc commit tài liệu. Evidence lịch sử
 giữ đúng SHA/run/chain riêng; không tự gán chúng cho source mới.
 
+**SC10 architecture13/12:** [ADR/draft r1](sc10-deployment-architecture.md) giữ năm
+contract, e17 pin, 30operation schedule và final roles; tách deployment source,
+helper, policy, application và evidence identity. D1 Dev integration c597d1e89
+không là actual deployment hoặc policy activation. Read-only plan/coordinator và
+exporter/BE06 không thay contract ABI/config, không thêm execution authority;
+one-transaction policy PROPOSED/NOT_EXECUTABLE. F97 OPEN, D4 HOLD và SC10 actual
+Sepolia/E2E acceptance vẫn riêng; snapshot SC09/source/evidence bên dưới giữ SHA cũ.
+
 Full function/event/error signatures (gồm inherited và indexed flags) nằm trong
 [catalog compiler](sc06-abi-reference.md); quy trình kiểm tra/bàn giao ở [SC06](sc06-handoff.md).
 SC06 hiện có archive receipt Anvil và kiểm chứng versioned, không còn chỉ giai đoạn 1.
@@ -559,14 +567,17 @@ TV2 review event, format description, cách nối ID và fixture; TV3 review enc
 hàm đọc, lỗi và decimals; TV4 review toolchain, constructor/role và trình tự deploy.
 Đối chiếu indexer tại cùng block H, API có asOfBlock. Không commit secret/private key.
 
-## Checklist SC01 lịch sử — không phải trạng thái nghiệm thu hiện tại
+## Checklist SC01 — COMPLETED ngày 05/12/2026
 
 - [x] Có cấu hình nguồn/test/compiler, dependency khóa revision và hướng dẫn build.
 - [x] Có interface Treasury, ABI nháp, bảng hàm/event/error/role và fixture tổng hợp.
-- [ ] TV4 xác nhận toolchain/EVM; TV2/TV3 xác nhận description v1, requestId, hàm đọc và lỗi đề xuất.
-- [ ] Nhóm review PR và xác nhận fixture đủ cho các consumer.
-- [ ] Bằng chứng từ clone sạch được ghi trong PR/CI khi bàn giao.
+- [x] TV4 xác nhận toolchain/build settings tại exact merge PR3; compile osaka không thay runtime/testnet acceptance.
+- [x] Consumer đủ mẫu; scoped SC06 ABI/config/encoding và handoff đã accepted, #43 closed.
+- [x] Exact committed remote clean-clone compile được tại `1d290414cbdba45af8fb9e24d5841e2ef6864ee4`, exit 0.
 
-Các checkbox trên giữ nguyên hồ sơ bàn giao SC01 ban đầu, không mở lại review đã
-accepted. Trạng thái tích hợp hiện tại dùng source/evidence SC09 và các issue sign-off;
-tài liệu/giao diện hoàn chỉnh không tự thay peer acceptance hoặc testnet acceptance.
+**SC01 COMPLETED:** [TV1 final confirmation](https://github.com/SE2026-21-1/dao-budget-simulator/pull/3#issuecomment-7430660011)
+sau [TV4 scoped ACCEPTED](https://github.com/SE2026-21-1/dao-budget-simulator/pull/3#issuecomment-7430463352).
+Xem [ma trận/source/evidence/limitations](sc01-validation.md).
+Same-machine remote clone dùng tool/compiler cache không thay cold-toolchain install,
+full release Q-CLONE máy khác hoặc Sepolia runtime acceptance.
+TV1 hoàn thành SC01–SC09, 9/10 (90%); SC10 PENDING/BLOCKED, chờ Sepolia.

@@ -1,0 +1,19 @@
+✔ fake overhead rejects external inputs and unbounded or malformed profiles before creating scratch (8119.441054ms)
+✔ fake overhead refuses existing outputs and symlinks without modifying their targets (971.813347ms)
+✔ public fake smoke uses actual FD3 loader with one/six identities, emits no secrets and cleans scratch (2293.728357ms)
+✔ virtual scheduler flushes earliest ties before resumed source dispatch (34.019599ms)
+✔ prefix2 model retains engine-produced fake history and exact persisted identities before dispatch (1306.426578ms)
+✔ modeled expiry after factual first K2 retains one dispatch, sealed failure and actual reviewable prefix (357.209728ms)
+✔ V4 prefix 0: full-grant model charges all eight pre-sign durable calls once (299.303293ms)
+✔ V4 prefix 2: full-grant model charges all eight pre-sign durable calls once (718.239737ms)
+✔ V4 prefix 4: full-grant model charges all eight pre-sign durable calls once (1068.576247ms)
+✔ V4 full-grant model refuses prefix4 before signing when current observed-mean sensitivity lacks reserve (712.537612ms)
+✔ guarded measurement rejects unsupported prefixes and unbounded latency before fixture work (4.145168ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16946.075119

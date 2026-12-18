@@ -1,36 +1,18 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import pg from 'pg';
-import { Interface } from 'ethers';
-import { parseBe06Manifest } from '../../indexer/be06/manifest.ts';
+import { readIndexedState, verifyRestart } from '../../scripts/sc10_local_rehearsal.mjs';
+import { loadBe06ManifestBundle, parseBe06Manifest } from '../../indexer/be06/manifest.ts';
 import { compareDatabases, exportNormalizedDatabase } from '../../indexer/be06/compare.ts';
-import { assertEmptyDatabase, rebuildDatabase } from '../../indexer/be06/rebuild.ts';
+import { assertDifferentDatabases, assertEmptyDatabase, rebuildDatabase } from '../../indexer/be06/rebuild.ts';
 import { readFile } from 'node:fs/promises';
 import { scopeHash } from '../../indexer/scope.ts';
+import { fixture as bundleFixture, SOURCE, hash, ChainRpc, addresses, BASE_TIME } from '../helpers/be06-bundle-synthetic.ts';
+import { createApiServer } from '../../indexer/api/server.ts';
 
 const { Pool } = pg;
 const H = 10n;
-const BASE_TIME = 1_800_000_000n;
 const blockHash = (n) => `0x${BigInt(n).toString(16).padStart(64, '0')}`;
-const addresses = {
-  treasury: '0x1111111111111111111111111111111111111111',
-  governor: '0x2222222222222222222222222222222222222222',
-  timelock: '0x3333333333333333333333333333333333333333',
-  budget_token: '0x4444444444444444444444444444444444444444',
-  gov: '0x5555555555555555555555555555555555555555',
-};
-const abi = new Interface([
-  'function CLOCK_MODE() view returns (string)', 'function clock() view returns (uint48)',
-  'function token() view returns (address)', 'function treasury() view returns (address)', 'function timelock() view returns (address)',
-  'function proposalThreshold() view returns (uint256)', 'function votingDelay() view returns (uint256)',
-  'function votingPeriod() view returns (uint256)', 'function quorumNumerator() view returns (uint256)',
-  'function quorumDenominator() view returns (uint256)', 'function budgetToken() view returns (address)',
-  'function getMinDelay() view returns (uint256)', 'function totalSupply() view returns (uint256)',
-  'function balanceOf(address) view returns (uint256)', 'function state(uint256) view returns (uint8)',
-  'function quorum(uint256) view returns (uint256)',
-  'function proposalVotes(uint256) view returns (uint256,uint256,uint256)',
-  'function getTimestamp(bytes32) view returns (uint256)',
-]);
 
 function sourceManifest() {
   return {
@@ -46,38 +28,6 @@ function sourceManifest() {
   };
 }
 
-class ChainRpc {
-  head = 12n;
-  governanceToken = addresses.gov;
-  calls = [];
-  async call(method, params) {
-    this.calls.push({ method, params });
-    if (method === 'eth_chainId') return '0x7a69';
-    if (method === 'eth_blockNumber') return `0x${this.head.toString(16)}`;
-    if (method === 'eth_getBlockByNumber') {
-      const number = BigInt(params[0]);
-      return { number: `0x${number.toString(16)}`, hash: blockHash(number), parentHash: blockHash(number - 1n),
-        timestamp: `0x${(BASE_TIME + number).toString(16)}`, transactions: [] };
-    }
-    if (method === 'eth_getLogs') return [];
-    if (method === 'eth_getCode') return '0x60006000';
-    if (method === 'eth_call') {
-      const tx = params[0];
-      const parsed = abi.parseTransaction({ data: tx.data });
-      assert.ok(parsed, `unexpected calldata ${tx.data}`);
-      const result = {
-        CLOCK_MODE: ['mode=timestamp'], clock: [BASE_TIME + H], token: [this.governanceToken],
-        treasury: [addresses.treasury], timelock: [addresses.timelock],
-        proposalThreshold: [50n], votingDelay: [60n], votingPeriod: [300n],
-        quorumNumerator: [20n], quorumDenominator: [100n], budgetToken: [addresses.budget_token],
-        getMinDelay: [120n], totalSupply: [2_000n], balanceOf: [0n], state: [0n], quorum: [200n],
-        proposalVotes: [0n, 0n, 0n], getTimestamp: [0n],
-      }[parsed.name];
-      return abi.encodeFunctionResult(parsed.fragment, result);
-    }
-    throw new Error(`unexpected RPC method ${method}`);
-  }
-}
 
 let referencePool;
 let targetPool;
@@ -95,7 +45,7 @@ function databaseUrl(name) {
 }
 
 async function migrate(pool) {
-  for (const file of ['001_initial.sql', '002_be03.sql', '003_be04.sql']) {
+  for (const file of ['001_initial.sql', '002_be03.sql', '003_be04.sql', '004_be05_api.sql']) {
     await pool.query(await readFile(new URL(`../../database/migrations/${file}`, import.meta.url), 'utf8'));
   }
 }
@@ -128,11 +78,65 @@ async function seedReference() {
     VALUES ($1,$2,$3,$4,$5,0,'2000-01-01T00:00:00Z')`,
   [refDeploymentId, H.toString(), blockHash(H), scope, inserted.rows[0].snapshot_revision]);
 }
+// Observe/inject through real sessions; no SQL result or transaction is simulated.
+function observedTarget(beforeQuery, afterQuery = async () => {}) {
+  return {
+    query: targetPool.query.bind(targetPool),
+    async connect() {
+      const client = await targetPool.connect();
+      return {
+        async query(sql, values) {
+          await beforeQuery(client, sql, values);
+          const result = await client.query(sql, values);
+          await afterQuery(client, sql, values);
+          return result;
+        },
+        release: client.release.bind(client),
+      };
+    },
+  };
+}
+
+function gate() {
+  let resolve;
+  const promise = new Promise((done) => { resolve = done; });
+  return { promise, resolve };
+}
+
+async function assertApiReadiness(chainId, deploymentName, ready) {
+  // Independent pools and HTTP servers reobserve durable DB state on restart;
+  // no cached CLI result or in-memory acceptance flag is shared.
+  for (let restart = 0; restart < 2; restart++) {
+    const apiPool = new Pool({ connectionString: databaseUrl('BE06_TEST_TARGET_DATABASE_URL').href, max: 2 });
+    const api = createApiServer({ pool: apiPool, cursorSecret: 'synthetic-be06-api-test-only-01234567890123456789' });
+    try {
+      await new Promise((resolve, reject) => {
+        api.once('error', reject);
+        api.listen(0, '127.0.0.1', resolve);
+      });
+      const base = `http://127.0.0.1:${api.address().port}/api`;
+      const params = new URLSearchParams({ chainId, deploymentId: deploymentName });
+      const health = await fetch(`${base}/health?${params}`);
+      const healthBody = await health.json();
+      assert.equal(health.status, ready ? 200 : 503, JSON.stringify(healthBody));
+      assert.equal(healthBody.data.database, 'up');
+      assert.equal(healthBody.data.publication, ready ? 'ready' : 'not_ready');
+      const summary = await fetch(`${base}/summary?${params}`);
+      const summaryBody = await summary.json();
+      assert.equal(summary.status, ready ? 200 : 503, JSON.stringify(summaryBody));
+      if (!ready) assert.equal(summaryBody.error.code, 'DATA_NOT_READY');
+    } finally {
+      if (api.listening) await new Promise(resolve => api.close(resolve));
+      await apiPool.end();
+    }
+  }
+}
 
 before(async () => {
   assert.equal(process.env.BE06_TEST_ISOLATED, '1', 'Use two newly created BE06 test databases only.');
   referencePool = new Pool({ connectionString: databaseUrl('BE06_TEST_REFERENCE_DATABASE_URL').href, max: 5 });
   targetPool = new Pool({ connectionString: databaseUrl('BE06_TEST_TARGET_DATABASE_URL').href, max: 5 });
+  await assertDifferentDatabases(referencePool, targetPool);
   for (const pool of [referencePool, targetPool]) {
     const objects = await pool.query(`SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
       WHERE n.nspname='public'`);
@@ -146,6 +150,195 @@ before(async () => {
 
 after(async () => {
   await Promise.all([referencePool?.end(), targetPool?.end()]);
+});
+
+test('restart rejects a changed indexed block despite identical successful publication and row counts', async () => {
+  const publication = async () => {
+    const api = createApiServer({ pool: referencePool, cursorSecret: 'synthetic-be06-api-test-only-01234567890123456789' });
+    try {
+      await new Promise((resolve, reject) => {
+        api.once('error', reject);
+        api.listen(0, '127.0.0.1', resolve);
+      });
+      const response = await fetch(`http://127.0.0.1:${api.address().port}/api/summary?chainId=31337&deploymentId=reference-deployment`);
+      const body = await response.json();
+      assert.equal(response.status, 200, JSON.stringify(body));
+      return body.context;
+    } finally {
+      if (api.listening) await new Promise(resolve => api.close(resolve));
+    }
+  };
+  // The comparison fixture seeds four ingestion sources. HTTP also needs
+  // the fifth serving role, which is not part of the ingestion scope.
+  await referencePool.query(`INSERT INTO deployment_contracts
+    (deployment_id,chain_id,contract_role,contract_address,deployment_block,abi_version)
+    VALUES ($1,31337,'governance_token',$2,1,'sc02-governance-token-v1')`, [refDeploymentId, addresses.gov]);
+  const setTimestamp = timestamp => referencePool.query(
+    'UPDATE indexed_blocks SET block_timestamp=$2 WHERE deployment_id=$1 AND block_number=1',
+    [refDeploymentId, timestamp.toString()]);
+  try {
+    const context = await publication();
+    const before = await readIndexedState(referencePool);
+    await setTimestamp(BASE_TIME + 2n);
+    const recovered = await publication();
+    const after = await readIndexedState(referencePool);
+    assert.equal(after.indexed_blocks.rows, before.indexed_blocks.rows);
+    assert.throws(() => verifyRestart(context, recovered, before, after), /changed indexed state: indexed_blocks/);
+  } finally {
+    await setTimestamp(BASE_TIME + 1n);
+    await referencePool.query("DELETE FROM deployment_contracts WHERE deployment_id=$1 AND contract_role='governance_token'", [refDeploymentId]);
+  }
+});
+
+test('BE06 PostgreSQL aborts partial registration and deferred COMMIT failures without changing existing metadata', async () => {
+  const existing = (await referencePool.query(`SELECT row_to_json(d) AS metadata FROM deployments d ORDER BY deployment_id`)).rows;
+  const existingContracts = (await referencePool.query(`SELECT * FROM deployment_contracts ORDER BY deployment_id,contract_role`)).rows;
+  for (const at of ['deployment', ...manifest.config.contracts.map((contract) => contract.role), 'governance_token', 'COMMIT']) {
+    const failing = observedTarget(async () => {}, async (client, sql) => {
+      if (sql !== 'BEGIN') return;
+      // Install the fault in the same transaction, so its DDL rolls back too.
+      const condition = at === 'deployment' || at === 'COMMIT' ? 'TRUE' : `NEW.contract_role = '${at}'`;
+      await client.query(`CREATE FUNCTION be06_reject_metadata() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+          IF ${condition} THEN RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='injected metadata failure'; END IF;
+          RETURN NEW;
+        END $$`);
+      const trigger = at === 'COMMIT'
+        ? 'CREATE CONSTRAINT TRIGGER be06_reject AFTER INSERT ON deployments DEFERRABLE INITIALLY DEFERRED'
+        : `CREATE TRIGGER be06_reject BEFORE INSERT ON ${at === 'deployment' ? 'deployments' : 'deployment_contracts'}`;
+      await client.query(`${trigger} FOR EACH ROW EXECUTE FUNCTION be06_reject_metadata()`);
+    });
+    try {
+      await assert.rejects(rebuildDatabase({ manifest, atBlock: H.toString(), rpc, referencePool, targetPool: failing }),
+        (error) => error.code === '23514' && error.message === 'injected metadata failure', at);
+      const rows = await targetPool.query(`SELECT
+        (SELECT count(*)::int FROM deployments) AS deployments,
+        (SELECT count(*)::int FROM deployment_contracts) AS contracts,
+        (SELECT count(*)::int FROM indexed_blocks) AS blocks,
+        (SELECT count(*)::int FROM checkpoints) AS checkpoints`);
+      assert.deepEqual(rows.rows[0], { deployments: 0, contracts: 0, blocks: 0, checkpoints: 0 }, at);
+      assert.deepEqual((await referencePool.query(`SELECT row_to_json(d) AS metadata FROM deployments d ORDER BY deployment_id`)).rows,
+        existing, at);
+      assert.deepEqual((await referencePool.query(`SELECT * FROM deployment_contracts ORDER BY deployment_id,contract_role`)).rows,
+        existingContracts, at);
+    } finally {
+      // This target is explicitly disposable and asserted empty by the suite hook.
+      await targetPool.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public');
+    }
+  }
+});
+
+test('BE06 PostgreSQL rebuilds an immutable verified bundle through five-role metadata and four-source pinned-H publication', async t => {
+  // Same explicitly disposable/different loopback databases as the other cases.
+  // The public bundle and RPC below are SYNTHETIC, not a Sepolia deployment.
+  const f = await bundleFixture(t);
+  f.manifest.deploymentName = 'SYNTHETIC-bundle-serving-not-a-numeric-id';
+  const approved = await f.publish();
+  const at = 20n;
+  const verified = await loadBe06ManifestBundle(f.directory, approved, 'http://127.0.0.1:8545', at.toString(), '999');
+  const contracts = f.manifest.contracts;
+  const chain = f.chainRpc();
+  const referenceBefore = (await referencePool.query('SELECT row_to_json(d) AS metadata FROM deployments d ORDER BY deployment_id')).rows;
+  const referenceContractsBefore = (await referencePool.query('SELECT * FROM deployment_contracts ORDER BY deployment_id,contract_role')).rows;
+  await assertEmptyDatabase(targetPool);
+  try {
+    const lateChain = f.chainRpc();
+    let receiptReads = 0;
+    const lateDrift = { async call(method, params) {
+      const result = await lateChain.call(method, params);
+      // First17 approved receipts pass before writes; receipt1 disappears at
+      // the final acceptance pass, after sync/projection have committed.
+      if (method === 'eth_getTransactionReceipt' && ++receiptReads > 17) {
+        await assertApiReadiness('11155111', f.manifest.deploymentName, false);
+        return null;
+      }
+      return result;
+    } };
+    await assert.rejects(rebuildDatabase({ manifest: verified, atBlock: at.toString(), rpc: lateDrift, referencePool, targetPool }),
+      error => error.code === 'BE06_BUNDLE_CHAIN_MISMATCH');
+    const diagnostic = await targetPool.query(`SELECT
+      (SELECT count(*)::int FROM deployment_contracts) AS contracts,
+      (SELECT block_number::text FROM projection_checkpoints) AS publication_block`);
+    assert.deepEqual(diagnostic.rows, [{ contracts: 5, publication_block: '20' }],
+      'late chain drift must fail acceptance without silently resetting committed diagnostic state');
+    assert.equal((await targetPool.query("SELECT governance_config->>'be06Verification' AS status FROM deployments")).rows[0].status, 'pending');
+    await assertApiReadiness('11155111', f.manifest.deploymentName, false);
+    await targetPool.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public');
+    const built = await rebuildDatabase({ manifest: verified, atBlock: at.toString(), rpc: chain, referencePool, targetPool });
+    const targetId = built.target.deploymentId;
+    assert.match(targetId, /^[1-9][0-9]*$/);
+    assert.notEqual(targetId, verified.config.deploymentId, 'the new SQL id must replace the immutable source id for sync/publication');
+    assert.equal(built.target.deploymentName, f.manifest.deploymentName);
+    assert.equal((await targetPool.query("SELECT governance_config->>'be06Verification' AS status FROM deployments WHERE deployment_id=$1", [targetId])).rows[0].status, 'verified');
+    await assertApiReadiness('11155111', built.target.deploymentName, true);
+    // Pre-remediation BE06 diagnostic metadata must not become ready merely
+    // because the acceptance marker is absent or replaced with an unknown value.
+    await targetPool.query("UPDATE deployments SET governance_config=governance_config-'be06Verification' WHERE deployment_id=$1", [targetId]);
+    await assertApiReadiness('11155111', built.target.deploymentName, false);
+    await targetPool.query(`UPDATE deployments SET governance_config=jsonb_set(governance_config,'{be06Verification}','"failed"'::jsonb) WHERE deployment_id=$1`, [targetId]);
+    await assertApiReadiness('11155111', built.target.deploymentName, false);
+    await targetPool.query(`UPDATE deployments SET governance_config=jsonb_set(governance_config,'{be06Verification}','"verified"'::jsonb) WHERE deployment_id=$1`, [targetId]);
+    const deployment = await targetPool.query(`SELECT chain_id::text,deployment_name,deployment_block::text,
+      governance_config->>'sourceCommit' AS source_commit, governance_config->>'governanceToken' AS gov_address
+      FROM deployments WHERE deployment_id=$1`, [targetId]);
+    assert.deepEqual(deployment.rows, [{
+      chain_id: '11155111', deployment_name: f.manifest.deploymentName, deployment_block: '2',
+      source_commit: SOURCE, gov_address: verified.governanceToken.address,
+    }]);
+    const registered = await targetPool.query(`SELECT contract_role,contract_address,deployment_block::text,abi_version
+      FROM deployment_contracts WHERE deployment_id=$1 ORDER BY contract_role`, [targetId]);
+    assert.deepEqual(registered.rows, [
+      ...verified.config.contracts.map(contract => ({
+        contract_role: contract.role, contract_address: contract.address,
+        deployment_block: contract.deploymentBlock.toString(), abi_version: contract.abiVersion,
+      })),
+      { contract_role: 'governance_token', contract_address: verified.governanceToken.address,
+        deployment_block: '1', abi_version: 'sc02-governance-token-v1' },
+    ].sort((a, b) => a.contract_role.localeCompare(b.contract_role)));
+    const targetScope = scopeHash({ ...verified.config, deploymentId: targetId });
+    const checkpoints = await targetPool.query(`SELECT c.block_number::text AS raw_block,c.block_hash AS raw_hash,
+      c.source_scope AS raw_scope,p.block_number::text AS publication_block,p.block_hash AS publication_hash,
+      p.source_scope AS publication_scope,p.snapshot_revision::text AS publication_revision,d.snapshot_revision::text AS deployment_revision
+      FROM checkpoints c JOIN projection_checkpoints p USING(deployment_id) JOIN deployments d USING(deployment_id)
+      WHERE c.deployment_id=$1`, [targetId]);
+    assert.equal(checkpoints.rows.length, 1);
+    const checkpoint = checkpoints.rows[0];
+    assert.deepEqual({
+      rawBlock: checkpoint.raw_block, rawHash: checkpoint.raw_hash, rawScope: checkpoint.raw_scope,
+      publicationBlock: checkpoint.publication_block, publicationHash: checkpoint.publication_hash,
+      publicationScope: checkpoint.publication_scope,
+    }, { rawBlock: '20', rawHash: blockHash(at), rawScope: targetScope,
+      publicationBlock: '20', publicationHash: blockHash(at), publicationScope: targetScope });
+    assert.equal(checkpoint.publication_revision, checkpoint.deployment_revision);
+    assert.deepEqual(built.rawCheckpoint, { block: '20', hash: blockHash(at) });
+    assert.equal(built.projection.context.asOfBlock, '20');
+    assert.equal(built.projection.context.asOfBlockHash, blockHash(at));
+    assert.deepEqual(built.manifest, { format: 'dao-budget-sepolia-governance-v1',
+      sha256: hash(f.files.get('manifest.json')), sourceCommit: SOURCE });
+    const normalized = await exportNormalizedDatabase(targetPool, verified.config, at.toString());
+    assert.equal(normalized.context.chainId, '11155111');
+    assert.equal(normalized.context.atBlock, '20');
+    assert.equal(normalized.context.blockHash, blockHash(at));
+    assert.deepEqual(normalized.context.scope, built.scope);
+    assert.deepEqual(built.scope.contracts.map(contract => contract.role).sort(),
+      ['budget_token', 'governor', 'timelock', 'treasury']);
+    const logAddresses = [...new Set(chain.calls.filter(call => call.method === 'eth_getLogs')
+      .map(call => call.params[0].address))].sort();
+    assert.deepEqual(logAddresses, verified.config.contracts.map(contract => contract.address).sort());
+    assert.equal(logAddresses.includes(verified.governanceToken.address), false, 'GOV serving registration must not extend raw ingestion');
+    const headers = await targetPool.query('SELECT block_number::text,block_hash FROM indexed_blocks WHERE deployment_id=$1 ORDER BY indexed_blocks.block_number', [targetId]);
+    assert.deepEqual(headers.rows, Array.from({ length: 19 }, (_, index) => ({
+      block_number: String(index + 2), block_hash: blockHash(index + 2),
+    })), 'the canonical raw prefix starts at raw deployment minimum2, not GOV1');
+    assert.equal(verified.config.deploymentId, '999', 'sync must not mutate the frozen source configuration');
+    assert.equal(verified.governanceToken.address, contracts.GOV.address);
+    assert.deepEqual((await referencePool.query('SELECT row_to_json(d) AS metadata FROM deployments d ORDER BY deployment_id')).rows, referenceBefore);
+    assert.deepEqual((await referencePool.query('SELECT * FROM deployment_contracts ORDER BY deployment_id,contract_role')).rows, referenceContractsBefore);
+  } finally {
+    // Suite hook established fresh, isolated and distinct databases. Leave the
+    // target empty for the existing independent rebuild/concurrency case.
+    await targetPool.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public');
+  }
 });
 
 test('BE06 rebuilds a fresh DB exactly at H, exports/compares read-only, and rejects unsafe scopes', async () => {
@@ -163,12 +356,76 @@ test('BE06 rebuilds a fresh DB exactly at H, exports/compares read-only, and rej
   rpc.governanceToken = addresses.gov;
 
   rpc.head = 12n;
-  const built = await rebuildDatabase({ manifest, atBlock: H.toString(), rpc, referencePool, targetPool });
+  const paused = gate();
+  const resume = gate();
+  let registration;
+  let metadataPid;
+  const observed = observedTarget(async (client, sql, values) => {
+    if (sql.includes('INSERT INTO deployments')) {
+      registration = { sql, values };
+      metadataPid = (await client.query('SELECT pg_backend_pid() AS pid')).rows[0].pid;
+    }
+    if (sql.includes('INSERT INTO deployment_contracts') && values[2] === 'governance_token') {
+      paused.resolve();
+      await resume.promise;
+    }
+  });
+  const building = rebuildDatabase({ manifest, atBlock: H.toString(), rpc, referencePool, targetPool: observed });
+  // A failed build must release the observer instead of hanging the test.
+  building.catch((error) => { paused.resolve(error); });
+  const earlyFailure = await paused.promise;
+  if (earlyFailure) throw earlyFailure;
+  const writer = await targetPool.connect();
+  let built;
+  try {
+    const visible = await targetPool.query(`SELECT
+      (SELECT count(*)::int FROM deployments) AS deployments,
+      (SELECT count(*)::int FROM deployment_contracts) AS contracts`);
+    assert.deepEqual(visible.rows[0], { deployments: 0, contracts: 0 }, 'readers cannot see the pending deployment or four raw roles');
+    const writerPid = (await writer.query('SELECT pg_backend_pid() AS pid')).rows[0].pid;
+    await writer.query('BEGIN');
+    await writer.query("SET LOCAL statement_timeout = '5s'");
+    const competing = writer.query(registration.sql, registration.values).then(
+      () => ({ code: 'unexpected-success' }),
+      (error) => error,
+    );
+    // Wait for an observed PostgreSQL row/transaction lock, not a timing guess.
+    const deadline = Date.now() + 3_000;
+    let blockers = [];
+    do {
+      blockers = (await targetPool.query('SELECT pg_blocking_pids($1) AS pids', [writerPid])).rows[0].pids;
+    } while (!blockers.includes(metadataPid) && Date.now() < deadline);
+    assert.ok(blockers.includes(metadataPid), 'a competing registration waits for the uncommitted identity');
+    resume.resolve();
+    const conflict = await competing;
+    await writer.query('ROLLBACK');
+    assert.equal(conflict.code, '23505', 'the losing writer cannot replace or duplicate the committed metadata');
+    built = await building;
+  } finally {
+    resume.resolve();
+    await writer.query('ROLLBACK');
+    writer.release();
+    await building;
+  }
+  await assertApiReadiness('31337', built.target.deploymentName, true);
   assert.equal(built.rawCheckpoint.block, H.toString());
   assert.equal(built.rawCheckpoint.hash, blockHash(H));
   assert.equal(built.projection.context.asOfBlock, H.toString());
   assert.equal(built.projection.context.asOfBlockHash, blockHash(H));
   assert.equal(built.decodeWarnings.complete, true);
+  const registered = await targetPool.query(`SELECT contract_role,contract_address,deployment_block::text,abi_version
+    FROM deployment_contracts WHERE deployment_id=$1 ORDER BY contract_role`, [built.target.deploymentId]);
+  assert.deepEqual(registered.rows, [
+    ...manifest.config.contracts.map((contract) => ({
+      contract_role: contract.role, contract_address: contract.address,
+      deployment_block: contract.deploymentBlock.toString(), abi_version: contract.abiVersion,
+    })),
+    { contract_role: 'governance_token', contract_address: manifest.governanceToken.address,
+      deployment_block: manifest.governanceToken.deploymentBlock.toString(), abi_version: manifest.governanceToken.abiVersion },
+  ].sort((a, b) => a.contract_role.localeCompare(b.contract_role)));
+  assert.equal(built.scope.contracts.length, 4, 'serving GOV metadata is not a raw ingestion source');
+  assert.equal((await referencePool.query(`SELECT count(*)::int AS n FROM deployment_contracts WHERE deployment_id=$1`,
+    [refDeploymentId])).rows[0].n, 4, 'the historical four-role reference is not backfilled or rewritten');
   assert.equal((await targetPool.query('SELECT count(*)::int AS n FROM indexed_blocks WHERE block_number>10')).rows[0].n, 0);
 
   const reference = await exportNormalizedDatabase(referencePool, manifest.config, H.toString());
@@ -217,7 +474,13 @@ test('BE06 rebuilds a fresh DB exactly at H, exports/compares read-only, and rej
   await assert.rejects(rebuildDatabase({ manifest, atBlock: H.toString(), rpc,
     referencePool: targetPool, targetPool }), (error) => error.code === 'BE06_DATABASE_COLLISION');
   await targetPool.query('CREATE TABLE be06_nonempty_guard(id integer)');
+  const preserved = (await targetPool.query(`SELECT row_to_json(d) AS metadata FROM deployments d ORDER BY deployment_id`)).rows;
+  const preservedContracts = (await targetPool.query(`SELECT * FROM deployment_contracts ORDER BY deployment_id,contract_role`)).rows;
   await assert.rejects(rebuildDatabase({ manifest, atBlock: H.toString(), rpc, referencePool, targetPool }),
     (error) => error.code === 'BE06_TARGET_NOT_EMPTY');
   assert.equal((await targetPool.query("SELECT to_regclass('public.be06_nonempty_guard') IS NOT NULL AS kept")).rows[0].kept, true);
+  assert.deepEqual((await targetPool.query(`SELECT row_to_json(d) AS metadata FROM deployments d ORDER BY deployment_id`)).rows,
+    preserved, 'refusing an existing target must preserve its deployment metadata');
+  assert.deepEqual((await targetPool.query(`SELECT * FROM deployment_contracts ORDER BY deployment_id,contract_role`)).rows,
+    preservedContracts, 'refusing an existing target must not backfill or replace any role');
 });

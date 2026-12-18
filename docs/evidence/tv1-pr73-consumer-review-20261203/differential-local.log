@@ -1,0 +1,23 @@
+
+> dao-budget-simulator@0.0.0 test:simulator:differential
+> node --import tsx --test tests/simulator/treasury-differential.integration.ts
+
+▶ off-chain results match real Treasury transitions in Foundry
+  ✔ SuccessAndExactBalance (45.6588ms)
+  ✔ InsufficientFunds (4.0298ms)
+  ✔ SharedRequestAndReplay (3.9191ms)
+  ✔ FundingAndRetry (3.5099ms)
+  ✔ LargeFirst (2.5867ms)
+  ✔ SmallFirst (3.1494ms)
+  ✔ FailedSharedRequestCanStillBePaid (2.0176ms)
+  ✔ ZeroIdAndExistingPaidState (2.0861ms)
+  ✔ OneBaseUnitAboveSafeIntegerRange (2.6777ms)
+✔ off-chain results match real Treasury transitions in Foundry (8729.6641ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9155.2601

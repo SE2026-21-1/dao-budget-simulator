@@ -1,0 +1,90 @@
+✔ empty-prefix reconciliation performs exact fresh 30/54/30/54/30 groups with bounded reverse singleton completions (345.453603ms)
+✔ creation pass 2 is observed afresh rather than reused (118.307017ms)
+✔ creation pass 3 is observed afresh rather than reused (98.51444ms)
+✔ actor eth_getCode rejects undefined before private capability (127.178829ms)
+✔ actor eth_getCode rejects null before private capability (106.445526ms)
+✔ actor eth_getCode rejects [] before private capability (135.563739ms)
+✔ actor eth_getCode rejects {} before private capability (110.347288ms)
+✔ actor eth_getCode rejects "0x00" before private capability (119.974373ms)
+✔ actor eth_getTransactionCount rejects undefined before private capability (92.085056ms)
+✔ actor eth_getTransactionCount rejects null before private capability (94.660934ms)
+✔ actor eth_getTransactionCount rejects [] before private capability (125.535427ms)
+✔ actor eth_getTransactionCount rejects {} before private capability (100.146345ms)
+✔ actor eth_getTransactionCount rejects "0x00" before private capability (91.478376ms)
+✔ actor eth_getBalance rejects undefined before private capability (106.928043ms)
+✔ actor eth_getBalance rejects null before private capability (103.856863ms)
+✔ actor eth_getBalance rejects [] before private capability (111.2738ms)
+✔ actor eth_getBalance rejects {} before private capability (130.593564ms)
+✔ actor eth_getBalance rejects "0x00" before private capability (88.827205ms)
+✔ creation eth_getCode rejects undefined before private capability (105.464105ms)
+✔ creation eth_getCode rejects null before private capability (90.296548ms)
+✔ creation eth_getCode rejects [] before private capability (82.377678ms)
+✔ creation eth_getCode rejects {} before private capability (92.769851ms)
+✔ creation eth_getCode rejects "0x00" before private capability (81.577141ms)
+✔ creation eth_getTransactionCount rejects undefined before private capability (87.256965ms)
+✔ creation eth_getTransactionCount rejects null before private capability (90.806624ms)
+✔ creation eth_getTransactionCount rejects [] before private capability (102.673228ms)
+✔ creation eth_getTransactionCount rejects {} before private capability (89.28449ms)
+✔ creation eth_getTransactionCount rejects "0x00" before private capability (91.7375ms)
+✔ creation eth_getBalance rejects undefined before private capability (99.680354ms)
+✔ creation eth_getBalance rejects null before private capability (116.939608ms)
+✔ creation eth_getBalance rejects [] before private capability (91.788973ms)
+✔ creation eth_getBalance rejects {} before private capability (107.1493ms)
+✔ creation eth_getBalance rejects "0x00" before private capability (140.144519ms)
+✔ creation collision eth_getCode/latest remains fatal (95.033273ms)
+✔ creation collision eth_getTransactionCount/latest remains fatal (106.016672ms)
+✔ creation collision eth_getBalance/latest remains fatal (88.914932ms)
+✔ creation collision eth_getCode/pending remains fatal (97.085521ms)
+✔ creation collision eth_getTransactionCount/pending remains fatal (83.832298ms)
+✔ creation collision eth_getBalance/pending remains fatal (79.457959ms)
+✔ actor validation preserves ACTOR_CODE_DRIFT/latest (84.487942ms)
+✔ actor validation preserves ACTOR_CODE_DRIFT/pending (85.772481ms)
+✔ actor validation preserves ACTOR_NONCE_DRIFT/latest (82.19885ms)
+✔ actor validation preserves ACTOR_NONCE_DRIFT/pending (77.801514ms)
+✔ actor validation preserves PENDING_BALANCE_DRIFT/pending (81.195232ms)
+✔ actor validation preserves INITIAL_ACTOR_BALANCE_DRIFT/both (75.893576ms)
+✔ actor validation preserves INSUFFICIENT_PRESERVED_RESERVE/both (75.966134ms)
+✔ post-LOADING_SIGNER expiry-at-persist fails after durable persistence with zero private/sign/send (137.197478ms)
+✔ post-LOADING_SIGNER balance-state-at-persist fails after durable persistence with zero private/sign/send (121.556591ms)
+✔ post-LOADING_SIGNER expiry-during-read fails after durable persistence with zero private/sign/send (131.570243ms)
+✔ post-LOADING_SIGNER nonce-during-read fails after durable persistence with zero private/sign/send (100.159047ms)
+✔ post-LOADING_SIGNER balance-during-read fails after durable persistence with zero private/sign/send (101.047293ms)
+✔ post-LOADING_SIGNER code-during-read fails after durable persistence with zero private/sign/send (98.158343ms)
+✔ post-LOADING_SIGNER creation-during-read fails after durable persistence with zero private/sign/send (96.611729ms)
+✔ post-LOADING_SIGNER anchor-during-read fails after durable persistence with zero private/sign/send (106.158422ms)
+✔ post-LOADING_SIGNER quote fails after durable persistence with zero private/sign/send (106.742398ms)
+✔ post-LOADING_SIGNER gas fails after durable persistence with zero private/sign/send (100.387213ms)
+✔ a failed post-persist group drains started RPCs before durable failure and never dispatches queued reads (107.252318ms)
+✖ successful synthetic funding retains fee, per-identity receipt and private/durable ordering around independent groups (243.087708ms)
+✔ awaited preclaim expiry failure creates no claim or private capability (117.525373ms)
+✔ awaited preclaim anchored-balance failure creates no claim or private capability (98.200096ms)
+✔ unchanged singleton transport batch-reordered fails the post-persist gate closed (119.082765ms)
+✔ unchanged singleton transport batch-missing fails the post-persist gate closed (119.09454ms)
+✔ unchanged singleton transport batch-duplicate fails the post-persist gate closed (118.031642ms)
+✔ unchanged singleton transport wrong-id fails the post-persist gate closed (125.284317ms)
+✔ unchanged singleton transport missing-id fails the post-persist gate closed (130.258918ms)
+✔ unchanged singleton transport missing-result fails the post-persist gate closed (118.711576ms)
+✔ unchanged singleton transport rpc-error fails the post-persist gate closed (129.836267ms)
+✔ unchanged singleton transport timeout fails the post-persist gate closed (125.448884ms)
+ℹ tests 68
+ℹ suites 0
+ℹ pass 67
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8042.464929
+
+✖ failing tests:
+
+test at tests/sc10-funding-read-latency.test.mjs:199:1
+✖ successful synthetic funding retains fee, per-identity receipt and private/durable ordering around independent groups (243.087708ms)
+  Error: CASE_OPERATION_FAILED
+      at safe (file:///home/ptdung/solidity-projects/dao-sc10-timing/scripts/sc10_case_execution.mjs:17:68)
+      at executeFundingSegment (file:///home/ptdung/solidity-projects/dao-sc10-timing/scripts/sc10_case_execution.mjs:1396:21)
+      at async TestContext.<anonymous> (file:///home/ptdung/solidity-projects/dao-sc10-timing/tests/sc10-funding-read-latency.test.mjs:217:18)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    code: 'CASE_OPERATION_FAILED',
+    failureEvidence: { format: 'dao-budget-sc10-case-failure-v1', caseId: 'sc10-funding-unit', campaignId: 'synthetic-funding', profileSha256: '3e0ee334fb4b13355460d5d7bf16fbc3a4332c771a7b0d3fa023feb879e7b1c2', accountsSha256: '691c1f7b0dade2c2af8da0037c256e8f513ceabc134dd1c1df054a2cb8d077aa', deploymentSource: 'e17ef61a8a51518005c38b0808cdc06fe7a68bbf', helperSha: '7777777777777777777777777777777777777777', deployer: '0x5c30606CD43c2E62Dd1a781AdABE23540C85Bf2D', segmentSize: 2, stage: 'FUNDING', chainId: '11155111', authoritySha256: '3e1315584e503a5d7b54c217d191a21d58e7b815e554cd52a0dca1638ca49548', ordinal: 0, claimSha256: 'db49f80462df2a91b5d906e910334f65c4f6be88993b829a59cfb08ad2137663', phase: 'CONFIRMING', errorCode: 'CASE_OPERATION_FAILED', attemptReservationAttempted: true, attemptPopulated: true, publicRpcAttempted: true, journalReservationAttempted: true, journalPopulated: true, signerLoadAttempted: true, signAttempted: true, signedIdentityPersisted: true, submitAttempted: true, signCapabilityEntered: true, submitCapabilityEntered: true, canSign: false, canSend: false, canResume: false }
+  }

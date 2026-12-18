@@ -107,7 +107,8 @@ function assertSync(sync: FixtureContext["sync"]) {
 function assertContext(context: FixtureContext, pinned?: FixtureContext) {
   assertScope(context);
   assertSync(context.sync);
-  if (!/^(0|[1-9]\d*)$/.test(context.asOfBlock) || !/^0x[0-9a-f]{64}$/i.test(context.asOfBlockHash) || !context.snapshotRevision ||
+  if (typeof context.asOfBlock !== "string" || !/^(0|[1-9]\d*)$/.test(context.asOfBlock) ||
+      !isHash32(context.asOfBlockHash) || typeof context.snapshotRevision !== "string" || !context.snapshotRevision ||
       (pinned && (context.asOfBlock !== pinned.asOfBlock || context.asOfBlockHash !== pinned.asOfBlockHash || context.snapshotRevision !== pinned.snapshotRevision))) {
     throw new Error("Snapshot API không khớp hoặc đã thay đổi khi phân trang. Tải lại từ trang đầu.");
   }
@@ -121,43 +122,73 @@ function isHash32(value: unknown): value is string {
   return typeof value === "string" && /^0x[0-9a-fA-F]{64}$/.test(value);
 }
 
-function isProposal(item: ProposalCollection["proposals"][number] | null | undefined): boolean {
-  if (!item || !isUint256(item.proposalId) || !isHash32(item.requestId) || !isUint256(item.amount) ||
-      !proposalStatuses.includes(item.state) || typeof item.description !== "string" ||
-      (item.title !== null && typeof item.title !== "string") || (item.body !== null && typeof item.body !== "string") ||
-      typeof item.proposer !== "string" || !isAddress(item.proposer, { strict: false }) ||
-      typeof item.recipient !== "string" || !isAddress(item.recipient, { strict: false }) ||
-      !isUint256(item.snapshot) || !isUint256(item.deadline)) return false;
-  if (item.operation !== null && (!item.operation ||
-      !isHash32(item.operation.operationId) || !isHash32(item.operation.predecessor) || !isHash32(item.operation.salt) ||
-      !isUint256(item.operation.queuedAt) || !isUint256(item.operation.eta) ||
-      !["Waiting", "Ready", "Done", "Canceled"].includes(item.operation.status))) return false;
-  if (item.descriptionHash !== undefined && !isHash32(item.descriptionHash)) return false;
-  if (item.targets !== undefined && (!Array.isArray(item.targets) ||
-      item.targets.some((target) => typeof target !== "string" || !isAddress(target, { strict: false })))) return false;
-  if (item.values !== undefined && (!Array.isArray(item.values) || item.values.some((value) => !isUint256(value)))) return false;
-  if (item.calldatas !== undefined && (!Array.isArray(item.calldatas) ||
-      item.calldatas.some((calldata) => typeof calldata !== "string" || !/^0x(?:[0-9a-fA-F]{2})*$/.test(calldata)))) return false;
-  if (item.votes !== undefined && (!item.votes || !isUint256(item.votes.against) || !isUint256(item.votes.for) ||
-      !isUint256(item.votes.abstain) || (item.votes.quorum !== null && !isUint256(item.votes.quorum)))) return false;
-  if (item.transactions !== undefined && (!item.transactions ||
-      [item.transactions.created, item.transactions.queued, item.transactions.executed, item.transactions.canceled]
-        .some((hash) => hash !== null && !isHash32(hash)))) return false;
-  return true;
+function isProposalAddress(value: unknown): value is string {
+  return typeof value === "string" && isAddress(value, { strict: false }) && !/^0x0{40}$/i.test(value);
+}
+
+function isCreatedProvenance(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const { blockNumber, blockHash, transactionHash, transactionIndex, logIndex } = value as Record<string, unknown>;
+  return Object.keys(value).length === 5 && isHash32(blockHash) && isHash32(transactionHash) &&
+    [blockNumber, transactionIndex, logIndex].every(field => typeof field === "string" && /^(0|[1-9][0-9]*)$/.test(field));
+}
+
+function assertProposal(value: unknown, source: "chain" | "fixture", prefix = ""): asserts value is ProposalCollection["proposals"][number] {
+  const invalid = () => { throw new Error(prefix + "Proposal API sai cấu trúc."); };
+  if (!value || typeof value !== "object" || Array.isArray(value)) return invalid();
+  const proposal = value as ProposalCollection["proposals"][number];
+  if (!isUint256(proposal.proposalId) || !isHash32(proposal.requestId) ||
+      !isProposalAddress(proposal.proposer) || !isProposalAddress(proposal.recipient) ||
+      !isUint256(proposal.amount) || proposal.amount === "0" ||
+      typeof proposal.description !== "string" || !isHash32(proposal.descriptionHash) ||
+      (proposal.title !== null && typeof proposal.title !== "string") ||
+      (proposal.body !== null && typeof proposal.body !== "string") ||
+      !proposalStatuses.includes(proposal.state) ||
+      !isUint256(proposal.snapshot) || !isUint256(proposal.deadline) || BigInt(proposal.deadline) < BigInt(proposal.snapshot)) return invalid();
+
+  if (!Array.isArray(proposal.targets) || proposal.targets.length !== 1 || !proposal.targets.every(isProposalAddress) ||
+      !Array.isArray(proposal.values) || proposal.values.length !== 1 || proposal.values[0] !== "0" ||
+      !Array.isArray(proposal.calldatas) || proposal.calldatas.length !== 1 ||
+      typeof proposal.calldatas[0] !== "string" || !/^0x[0-9a-f]{200}$/i.test(proposal.calldatas[0])) return invalid();
+
+  const votes = proposal.votes;
+  if (!votes || typeof votes !== "object" || Array.isArray(votes) ||
+      !isUint256(votes.against) || !isUint256(votes.for) || !isUint256(votes.abstain) ||
+      (votes.quorum !== null && !isUint256(votes.quorum))) return invalid();
+  const operation = proposal.operation;
+  if (operation !== null && (!operation || typeof operation !== "object" || Array.isArray(operation) ||
+      !isUint256(operation.eta) || !("queuedAt" in operation) || !isUint256(operation.queuedAt) ||
+      !("operationId" in operation) || !isHash32(operation.operationId) ||
+      !("predecessor" in operation) || !isHash32(operation.predecessor) || !("salt" in operation) || !isHash32(operation.salt) ||
+      !["Waiting", "Ready", "Done", "Canceled"].includes(operation.status))) return invalid();
+  const transactions = proposal.transactions;
+  const transactionKinds = ["created", "queued", "executed", "canceled"];
+  if (!transactions || typeof transactions !== "object" || Array.isArray(transactions) ||
+      transactionKinds.some((key) => !(key in transactions)) ||
+      Object.entries(transactions).some(([key, hash]) => !transactionKinds.includes(key) || (hash !== null && !isHash32(hash)))) return invalid();
+
+  // The loader selects the source. A response cannot opt out by claiming synthetic provenance.
+  if (source === "chain") {
+    const payload = value as Record<string, unknown>;
+    if (payload.stateSource !== "contract" || !isCreatedProvenance(payload.created) ||
+        !isHash32(transactions.created)) return invalid();
+  }
 }
 
 function assertTransfer(item: Transfer) {
-  if (!item || !isAddress(item.from) || !isAddress(item.to) || !["in", "out", "self"].includes(item.direction) || !/^(0|[1-9]\d*)$/.test(item.amount) ||
-      !/^(0|[1-9]\d*)$/.test(item.blockNumber) || !/^(0|[1-9]\d*)$/.test(item.logIndex) ||
-      !/^(0|[1-9]\d*)$/.test(item.transactionIndex) || !/^0x[0-9a-f]{64}$/i.test(item.transactionHash) ||
-      (item.proposalId !== null && !/^(0|[1-9]\d*)$/.test(item.proposalId))) throw new Error("Transfer API sai cấu trúc.");
+  if (!item || typeof item.from !== "string" || !isAddress(item.from) || typeof item.to !== "string" || !isAddress(item.to) ||
+      !["in", "out", "self"].includes(item.direction) || !isUint256(item.amount) ||
+      [item.blockNumber, item.logIndex, item.transactionIndex].some((value) => typeof value !== "string" || !/^(0|[1-9]\d*)$/.test(value)) ||
+      !isHash32(item.transactionHash) || (item.proposalId !== null && !isUint256(item.proposalId)) ||
+      (item.requestId != null && !isHash32(item.requestId)) ||
+      (item.blockHash !== undefined && !isHash32(item.blockHash))) throw new Error("Transfer API sai cấu trúc.");
 }
 
 function assertVote(item: Vote, proposalId: string) {
-  if (!item || item.proposalId !== proposalId || !isAddress(item.voter) || ![0, 1, 2].includes(item.support) ||
-      !/^(0|[1-9]\d*)$/.test(item.weight) || !/^(0|[1-9]\d*)$/.test(item.blockNumber) ||
-      !/^(0|[1-9]\d*)$/.test(item.transactionIndex) || !/^(0|[1-9]\d*)$/.test(item.logIndex) ||
-      !/^0x[0-9a-f]{64}$/i.test(item.blockHash) || !/^0x[0-9a-f]{64}$/i.test(item.transactionHash) ||
+  if (!item || item.proposalId !== proposalId || typeof item.voter !== "string" || !isAddress(item.voter) ||
+      ![0, 1, 2].includes(item.support) || !isUint256(item.weight) ||
+      [item.blockNumber, item.transactionIndex, item.logIndex].some((value) => typeof value !== "string" || !/^(0|[1-9]\d*)$/.test(value)) ||
+      !isHash32(item.blockHash) || !isHash32(item.transactionHash) ||
       typeof item.reason !== "string") throw new Error("Phiếu API sai cấu trúc.");
 }
 
@@ -166,7 +197,10 @@ export async function loadHealth(signal?: AbortSignal): Promise<Health> {
   const body = await response.json() as Health & { error?: { code: string; message: string } };
   if (body.error) throw new ApiError(response.status, body.error.code, body.error.message);
   // BE05 intentionally returns the health data envelope with 503 when unavailable.
-  if (!body.data || !["ok", "degraded", "unavailable"].includes(body.data.status)) throw new Error("Health API sai cấu trúc.");
+  if (!body.data || !["ok", "degraded", "unavailable"].includes(body.data.status) ||
+      [body.data.database, body.data.indexer, body.data.publication].some((value) => value !== undefined && typeof value !== "string") ||
+      (body.data.projectionLagBlocks != null && (typeof body.data.projectionLagBlocks !== "string" || !/^(0|[1-9]\d*)$/.test(body.data.projectionLagBlocks))))
+    throw new Error("Health API sai cấu trúc.");
   if (body.context) {
     assertScope(body.context);
     assertSync(body.context.sync);
@@ -183,6 +217,7 @@ export async function loadProposals(signal?: AbortSignal, filters: ProposalFilte
   if (filters.state !== undefined && !proposalStatuses.includes(filters.state)) throw new Error("State proposal không hợp lệ.");
   if (!apiBaseUrl) {
     const fixture = await loadProposalFixtures();
+    fixture.proposals.forEach(item => assertProposal(item, "fixture"));
     if (!filters.state && !filters.proposalId) return fixture;
     const proposals = fixture.proposals.filter((item) => (!filters.state || item.state === filters.state) && (!filters.proposalId || item.proposalId === filters.proposalId));
     return { ...fixture, proposals, totalCount: proposals.length, pageSizes: [proposals.length] };
@@ -201,10 +236,10 @@ export async function loadProposals(signal?: AbortSignal, filters: ProposalFilte
     if (cursor) query.set("cursor", cursor);
     const page = await get("proposals", query, signal) as { context: FixtureContext; data: ProposalCollection["proposals"]; pagination: { totalCount: number; nextCursor: string | null } };
     assertContext(page.context, context);
-    if (!Array.isArray(page.data) || !page.pagination || page.data.length > 20 || !Number.isSafeInteger(page.pagination.totalCount) || page.pagination.totalCount < 0 ||
-        page.data.some((item) => !isProposal(item))) {
+    if (!Array.isArray(page.data) || !page.pagination || page.data.length > 20 || !Number.isSafeInteger(page.pagination.totalCount) || page.pagination.totalCount < 0) {
       throw new Error("Trang API proposal sai cấu trúc.");
     }
+    page.data.forEach(item => assertProposal(item, "chain", "Trang API proposal sai cấu trúc. "));
     context ??= page.context;
     totalCount ??= page.pagination.totalCount;
     if (page.pagination.totalCount !== totalCount) throw new Error("Tổng số proposal thay đổi giữa các trang.");
@@ -226,11 +261,13 @@ export async function loadProposalDetail(id: string, context: FixtureContext, si
     const fixture = await loadProposalFixtures();
     const proposal = fixture.proposals.find((item) => item.proposalId === id);
     if (!proposal) throw new ApiError(404, "PROPOSAL_NOT_FOUND", "Proposal không tồn tại.");
+    assertProposal(proposal, "fixture");
     return proposal;
   }
   const response = await get(`proposals/${id}`, snapshotQuery(context), signal) as { context: FixtureContext; data: ProposalCollection["proposals"][number] };
   assertContext(response.context, context);
-  if (!isProposal(response.data) || response.data.proposalId !== id) throw new Error("Chi tiết proposal API sai cấu trúc.");
+  assertProposal(response.data, "chain", "Chi tiết proposal API sai cấu trúc. ");
+  if (response.data.proposalId !== id) throw new Error("Chi tiết proposal API sai cấu trúc.");
   return response.data;
 }
 
@@ -278,7 +315,7 @@ export async function loadProposalSnapshot(listItem: ProposalCollection["proposa
 }
 
 function isUint256(value: unknown): value is string {
-  return typeof value === "string" && /^(0|[1-9]\d*)$/.test(value) && BigInt(value) < 1n << 256n;
+  return typeof value === "string" && /^(0|[1-9]\d*)$/.test(value) && value.length <= 78 && BigInt(value) < 1n << 256n;
 }
 
 export async function loadSummary(context?: FixtureContext, signal?: AbortSignal): Promise<Summary> {

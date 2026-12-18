@@ -1,0 +1,13 @@
+
+> frontend@0.0.0 test
+> vitest run --maxWorkers=1
+
+
+ RUN  v4.1.12 /tmp/dao-tv4-pr69-final-review/frontend
+
+
+ Test Files  35 passed | 1 skipped (36)
+      Tests  674 passed | 1 skipped (675)
+   Start at  13:49:11
+   Duration  79.02s (transform 3.59s, setup 0ms, import 20.14s, tests 32.39s, environment 15.24s)
+

@@ -7,10 +7,31 @@ Không cấu hình API thì UI dùng fixture read-only; lỗi live API không fa
 TV4 đã chạy [browser governance cùng proposal bằng adapter Anvil](docs/qa07-e2e.md),
 không phải MetaMask Extension. [Nghiệm thu theo SHA và giới hạn](docs/evidence/tv4-20261123-acceptance.md)
 tách backend, evidence máy nhận lịch sử, E2E adapter, testnet và release.
-[Sepolia preparation](docs/sepolia-deployment.md) chỉ probe read-only khi chưa đủ
-owner/signers/gas/broadcast authorization. Chưa promote `Dev`→`main` hoặc chốt release.
+[Sepolia preparation](docs/sepolia-deployment.md) không cấp quyền ví/ký/gửi.
+[SC10 architecture / yêu cầu R2](docs/sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2) tách Contract
+Release Readiness (A), actual Sepolia Verification (B), End-to-End Acceptance (C)
+và QA08. Read-only plan/coordinator và exporter/BE06 không là executor mới:
+[nhóm đã chốt yêu cầu R2](https://github.com/SE2026-21-1/dao-budget-simulator/pull/100#issuecomment-7774090517),
+trong đó transaction-scoped policy vẫn **PROPOSED / NOT_EXECUTABLE**.
+[Canonical governance record](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7649222885)
+đã ghi nhận TV4 D3/D4 decision authority, ACCEPT Decision-v1 exact
+`2071073d677f06711879ce3ed28a5f7ec4c1d37f` và đủ individual dispositions.
+Current nine-wallet management, own-generated-evidence duty và project residual-risk
+decision authority của TV4 đã ACK; không hỏi lại. Historical-record custody/coverage
+vẫn UNKNOWN; risk authority không là ACCEPT từng exposure, và Decision-v1 không
+tự adopt PR100. Xem [quyết định PR100-R2-20261214](docs/sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2)
+và governing/assurance registry §6/§10; yêu cầu bổ sung PR100 vẫn
+FEASIBILITY_NOT_DEMONSTRATED, không là kết luận
+DAO/Sepolia bất khả thi.
+D1 đã tích hợp tại Dev `c597d1e89a7e965a2145a4616d80ea722df82d3c`; F97 OPEN,
+D4 UNKNOWN/HOLD/prefix=null, TIMING_NO_GO và TTL720 inactive giữ nguyên.
+Chưa promote `Dev`→`main`, actual Sepolia PASS hoặc chốt release.
 
 ## Trạng thái các task TV1
+
+**TV1: 9/10 nhiệm vụ COMPLETED (90%, SC01–SC09); SC10 PENDING/BLOCKED, chờ Sepolia.**
+SC01 đã [nghiệm thu chính thức tại PR3](https://github.com/SE2026-21-1/dao-budget-simulator/pull/3#issuecomment-7430660011);
+xem [source, evidence và giới hạn nghiệm thu](docs/sc01-validation.md).
 
 Cập nhật SC09 ngày 28/11/2026 trên reviewed Dev `f15f19252957d9ca37b424facdbb13afc8da0b05`:
 [tài liệu contract](docs/contracts.md), [review dữ liệu same-H/ledger](docs/reviews/sc09-backend-data-review.md),
@@ -19,16 +40,16 @@ Các mục evidence có ngày/SHA cũ bên dưới là lịch sử, không là c
 
 | Task | Trạng thái |
 |---|---|
-| SC01 — Nền tảng và chuẩn tích hợp | Đã tích hợp; ABI/compiler checks và historical checklist được phân biệt trong docs/contracts.md |
-| SC02 — Token và voting power | Đã tích hợp từ Dev qua PR #10; có unit test và review TV4 |
-| SC03 — Treasury và chống chi lặp | Đã tích hợp từ Dev qua PR #11; review độc lập TV4 được ghi riêng |
-| SC04 — Governor và giới hạn proposal | Đã merge `f57fcfd` qua PR #13; có unit/security tests |
-| SC05 — Timelock và quyền sau deploy | Final-role integration/audit đã có; TV1 review TC10 ở #60 chỉ thuộc contract, không thay backend/deployment/testnet approval |
-| SC06 — ABI và dữ liệu tích hợp | ABI Governor/Treasury chia sẻ, ABI token từ build; manifest/receipt local TV4 không thay testnet hay consumer acceptance |
-| SC07 — Hoàn thiện unit test và test biên | Có unit/security SC01–SC04 và QA TV4; còn peer review và nghiệm thu theo phạm vi |
-| SC08 — Tích hợp local | Browser adapter flow đã có; Issue19 CLOSED/COMPLETED với scoped MetaMask account-switch/guard acceptance và documented historical503 limitation; không suy thành full MetaMask governance campaign |
-| SC09 — Review dữ liệu và tài liệu contract | Architecture/roles/lifecycle, review FR13/FR15, report và slides đã bàn giao trong PR tài liệu; peer acceptance chờ TV2/TV4 |
-| SC10 — Testnet và bàn giao | TV4 dung0611 nhận owner/operator, pin chuẩn bị e17ef61; map/signers/funding/final packet/authorization pending, chưa deployment hoặc Executed/Defeated testnet |
+| SC01 — Nền tảng và chuẩn tích hợp | COMPLETED; [nghiệm thu TV1](https://github.com/SE2026-21-1/dao-budget-simulator/pull/3#issuecomment-7430660011), [source/evidence/limitations](docs/sc01-validation.md) |
+| SC02 — Token và voting power | COMPLETED; đã tích hợp qua PR #10, có unit test và review TV4 |
+| SC03 — Treasury và chống chi lặp | COMPLETED; đã tích hợp qua PR #11, review độc lập TV4 được ghi riêng |
+| SC04 — Governor và giới hạn proposal | COMPLETED; đã merge `f57fcfd` qua PR #13, có unit/security tests |
+| SC05 — Timelock và quyền sau deploy | COMPLETED phạm vi thiết kế/local handoff; final-role integration/audit đã có, không thay actual deployment/testnet acceptance |
+| SC06 — ABI và dữ liệu tích hợp | COMPLETED; [Issue #43](https://github.com/SE2026-21-1/dao-budget-simulator/issues/43) closed, giữ scoped ABI/config/encoding và consumer acceptance |
+| SC07 — Hoàn thiện unit test và test biên | COMPLETED phạm vi test/mapping TV1; không đóng toàn QA04/QA05 |
+| SC08 — Tích hợp local | COMPLETED phạm vi local integration đã accepted; không thay current-release/Sepolia E2E hoặc full MetaMask governance campaign |
+| SC09 — Review dữ liệu và tài liệu contract | COMPLETED phạm vi documentation/data review; [TV4 approval PR66](https://github.com/SE2026-21-1/dao-budget-simulator/pull/66#pullrequestreview-6101123940) |
+| SC10 — Testnet và bàn giao | PENDING/BLOCKED, chờ Sepolia; giữ deployment pin e17ef61, actual deployment/audit/Executed+Defeated và same-H acceptance chưa hoàn tất |
 
 ## Môi trường Foundry — TV4 Operation
 
@@ -363,6 +384,7 @@ Xem [hướng dẫn frontend](frontend/README.md) và [checklist TV4](docs/tv4-c
 - [Fixture tổng hợp SC01](fixtures/sc01/disbursement-v1.json)
 - [Phân công TV4](docs/TV4_Cong_viec_Testing_Deployment.md)
 - [Test matrix và trạng thái nghiệm thu](docs/test-plan.md)
+- [SC10 architecture — draft A/B/C, dependency matrix và runbook](docs/sc10-deployment-architecture.md)
 - [Review token SC02 và smoke local](docs/sc02-review.md)
 - [Review SC03 độc lập, invariant và receipt smoke](docs/sc03-review.md)
 - [Tổng kết công việc TV4 và tác dụng](docs/tv4-work-summary.md)
@@ -555,30 +577,33 @@ Xem [hướng dẫn vận hành, manifest mẫu và kiểm thử live](docs/be06
 
 Xem [BE07](docs/be07.md) để áp dụng migration 005, chạy worker polling và nghiệm thu reorg/RPC trên PostgreSQL/Anvil local cô lập. Native acceptance: `npm run test:be07:native`.
 
-## Anvil demo trên OpenStack/Kolla-Ansible
+## Triển khai trên OpenStack/Kolla-Ansible
 
-Cloud lab được dựng bằng **Kolla-Ansible**; VM demo chạy Anvil, PostgreSQL,
-indexer và read API, frontend giữ trên Netlify. Khai báo và hướng dẫn:
+**Đích triển khai duy nhất của frontend là VM `dao-demo-fe-01`.** GitHub Actions
+test/build theo SHA; VM kéo artifact được duyệt, kiểm digest rồi Nginx phục vụ
+qua Cloudflare Tunnel hiện có. `fe-preview.dao-budget-simulator.xyz` là staging;
+`https://dao-budget-simulator.xyz/` là đích chính, **chưa xác nhận cutover**.
+Hai hostname cùng origin Nginx không phải hai môi trường phát hành độc lập.
 
-- [Lớp cloud Kolla-Ansible và các thông số đã quan sát](infra/kolla/README.md).
-- [Terraform tạo/import VM, mạng, router, security group và floating IP](infra/openstack/README.md).
-- [Compose cho backend demo có lưu state/volume](deploy/anvil-demo/compose.yml).
-- [Runbook nhận quản lý deployment hiện tại, backup, kiểm tra và cấu hình Netlify](docs/openstack-anvil-demo.md).
+Ở chế độ live, trình duyệt gọi thẳng `https://api.dao-budget-simulator.xyz`
+qua tunnel backend tới VM `dao-demo-01` (Docker Compose: API, indexer,
+PostgreSQL). Không proxy qua frontend. Sepolia `11155111` cần manifest và
+phê duyệt riêng; fixture preview không chứng minh live. Anvil `31337` chỉ
+dùng cho phát triển, kiểm thử local và diễn tập.
 
-Import tài nguyên đã tạo tay trước khi apply Terraform; chuyển container sang
-Compose trong thời gian bảo trì có backup, không chạy tự động khi pull Git.
-Đây là chain Anvil 31337 riêng, chưa bật giao dịch ví công khai; Quick Tunnel
-hiện là tạm thời và 16 unknown topics vẫn được báo `degraded`.
+- [Quyết định kiến trúc, sơ đồ và hướng dẫn chuyển domain](docs/cicd.md).
+- [Runbook frontend: policy, triển khai, smoke và rollback](deploy/frontend/README.md).
+- [Tunnel API và CORS](docs/stable-api-tunnel.md) · [Checklist phát hành](docs/tv4-checklist.md).
+- [Cloud Kolla-Ansible](infra/kolla/README.md) · [Terraform cho VM backend demo](infra/openstack/README.md).
+- [Diễn tập Anvil, backup và restore](docs/openstack-anvil-demo.md) · [Pull CD API/indexer demo](deploy/anvil-demo/cd/README.md).
 
-[Pull CD cho VM](deploy/anvil-demo/cd/README.md) nhận release đã qua CI và cập nhật
-riêng API/indexer theo digest, preflight, health/data checks và rollback. Cần cài
-agent và bật systemd timer trên VM sau khi kiểm tra; commit file không tự bật CD.
+## What-if Budget Simulator (offline)
 
-## What-if Budget Simulator (TV1, off-chain)
-
-Module TypeScript độc lập tại `simulator/` thử thứ tự giải ngân, requestId trùng,
-thiếu quỹ, top-up và retry bằng `bigint`. Core không gọi RPC. Adapter opt-in chỉ đọc
-Treasury tại snapshot đã pin; không thay đổi state chain, API hay UI hiện có. Kết quả là giả định, không chứng minh giao dịch thật sẽ thành công.
+Trang `/what-if` dùng SDK TypeScript tại `simulator/` để thử thứ tự giải ngân,
+requestId trùng, thiếu quỹ, top-up và retry bằng `bigint`. Import/export JSON,
+presets và trace là dữ liệu giả định; không chứng minh giao dịch thật sẽ thành công.
+Consumer hoạt động ngoại tuyến, không gọi RPC, kết nối ví, ký hay gửi giao dịch.
+Pinned/live mode không nằm trong phạm vi tích hợp.
 
 ```sh
 npm ci
@@ -587,5 +612,5 @@ npm run test:simulator
 
 [Thiết kế, schema và giới hạn](docs/what-if-budget.md) ·
 [Ví dụ có thể chạy](docs/what-if-budget-examples.md) ·
-[Snapshot adapter](docs/what-if-budget-snapshots.md) ·
+[Snapshot adapter SDK](docs/what-if-budget-snapshots.md) ·
 [Kiểm chứng bổ sung](docs/what-if-budget-verification.md).

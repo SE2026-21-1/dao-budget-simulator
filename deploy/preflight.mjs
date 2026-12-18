@@ -1,18 +1,11 @@
 import { readFile } from 'node:fs/promises';
+import { deploymentScope, loadBe06ManifestBundle, sameDeploymentScope, verifyBe06ManifestChain } from '../dist/indexer/be06/manifest.js';
+import { HttpRpc } from '../dist/indexer/rpc.js';
 import { loadConfig } from '../dist/indexer/config.js';
 import { verifyMetadata } from '../dist/indexer/storage.js';
 import { connect, isMain, lock, migrationFiles, option, readManifest, requireThat, safeFailure, trackedSchema } from './common.mjs';
 
-export async function runtimeConfig(client) {
-  const config = await loadConfig(process.env.INDEXER_CONFIG ?? '/run/dao/indexer.json');
-  requireThat(!/REPLACE_WITH|CHANGE_ME|CHANGEME/i.test(config.rpcUrl), 'Replace the example RPC endpoint before deployment.');
-  requireThat(config.toBlock === 'latest', 'Continuous worker requires toBlock=latest.');
-  requireThat(config.contracts.length === 4, 'Deployment requires all four supported contract roles.');
-  const deployment = (await client.query('SELECT deployment_name,deployment_block::text FROM deployments WHERE deployment_id=$1', [config.deploymentId])).rows[0];
-  requireThat(deployment && process.env.CHAIN_ID === config.chainId.toString() && process.env.DEPLOYMENT_ID === deployment.deployment_name, 'Public CHAIN_ID/DEPLOYMENT_ID must match the verified deployment chain/name (not its numeric SQL ID).');
-  const rawStart = config.contracts.reduce((min, contract) => contract.deploymentBlock < min ? contract.deploymentBlock : min, config.contracts[0].deploymentBlock);
-  requireThat(deployment.deployment_block === rawStart.toString(), 'Deployment block must match the four-role raw ingestion boundary, not the earlier GOV deployment.');
-  requireThat(Buffer.byteLength(process.env.API_CURSOR_SECRET ?? '') >= 32, 'API_CURSOR_SECRET must contain at least 32 bytes.');
+async function frontendConfig(client, config, deployment) {
   const frontend = JSON.parse(await readFile(process.env.FRONTEND_CONFIG ?? '/run/dao/frontend.json', 'utf8'));
   requireThat(typeof frontend.VITE_CHAIN_ID === 'string' && frontend.VITE_CHAIN_ID === config.chainId.toString() && config.chainId <= BigInt(Number.MAX_SAFE_INTEGER) && frontend.VITE_DEPLOYMENT_ID === deployment.deployment_name, 'Frontend chain/deployment name must match verified database metadata.');
   requireThat(Object.values(frontend).every((value) => typeof value === 'string'), 'Frontend public configuration values must all be strings.');
@@ -32,6 +25,46 @@ export async function runtimeConfig(client) {
     const token = (await client.query("SELECT contract_address FROM deployment_contracts WHERE deployment_id=$1 AND contract_role='governance_token'", [config.deploymentId])).rows[0];
     requireThat(token?.contract_address === frontend.VITE_GOV_TOKEN_ADDRESS.toLowerCase(), 'Frontend governance token differs from verified database metadata.');
   }
+  return frontend.VITE_GOV_TOKEN_ADDRESS?.toLowerCase();
+}
+
+async function sepoliaConfig(client, config, deployment) {
+  requireThat(config.chainId === 11155111n && process.env.RPC_URL && new URL(config.rpcUrl).protocol === 'https:' &&
+    config.confirmations === 2, 'OpenStack requires Sepolia, server-side HTTPS RPC_URL and K=2.');
+  const bundle = await loadBe06ManifestBundle('/run/dao/bundle', process.env.BE06_APPROVED_PROVENANCE_SHA256,
+    config.rpcUrl, process.env.BE06_AT_BLOCK, config.deploymentId);
+  requireThat(sameDeploymentScope(deploymentScope(config), deploymentScope(bundle.config)) &&
+    config.fromBlock === bundle.config.fromBlock && (!bundle.deploymentName || bundle.deploymentName === deployment.deployment_name),
+    'Sepolia worker scope, start block or deployment name differs from the approved bundle.');
+  const gov = bundle.governanceToken;
+  const accepted = await client.query(`SELECT 1 FROM deployments d JOIN deployment_contracts c USING (deployment_id, chain_id)
+    JOIN projection_checkpoints p ON p.deployment_id=d.deployment_id
+    WHERE d.deployment_id=$1 AND d.governance_config->>'be06Verification'='verified'
+      AND p.block_number >= $7
+      AND d.governance_config->>'sourceCommit'=$2 AND d.governance_config->>'manifestFormat'=$3
+      AND c.contract_role='governance_token' AND c.contract_address=$4 AND c.deployment_block=$5 AND c.abi_version=$6`,
+    [config.deploymentId, bundle.sourceCommit, bundle.format, gov.address, gov.deploymentBlock.toString(), gov.abiVersion,
+      process.env.BE06_AT_BLOCK]);
+  requireThat(accepted.rowCount === 1, 'Require verified BE06 Sepolia metadata and the approved GOV identity.');
+  await verifyBe06ManifestChain(bundle, new HttpRpc(config.rpcUrl));
+  return gov.address;
+}
+
+export async function runtimeConfig(client) {
+  const config = await loadConfig(process.env.INDEXER_CONFIG ?? '/run/dao/indexer.json');
+  requireThat(!/REPLACE_WITH|CHANGE_ME|CHANGEME/i.test(config.rpcUrl), 'Replace the example RPC endpoint before deployment.');
+  requireThat(config.toBlock === 'latest', 'Continuous worker requires toBlock=latest.');
+  requireThat(config.contracts.length === 4, 'Deployment requires all four supported contract roles.');
+  const deployment = (await client.query('SELECT deployment_name,deployment_block::text FROM deployments WHERE deployment_id=$1', [config.deploymentId])).rows[0];
+  requireThat(deployment && process.env.CHAIN_ID === config.chainId.toString() && process.env.DEPLOYMENT_ID === deployment.deployment_name, 'Public CHAIN_ID/DEPLOYMENT_ID must match the verified deployment chain/name (not its numeric SQL ID).');
+  const rawStart = config.contracts.reduce((min, contract) => contract.deploymentBlock < min ? contract.deploymentBlock : min, config.contracts[0].deploymentBlock);
+  requireThat(deployment.deployment_block === rawStart.toString(), 'Deployment block must match the four-role raw ingestion boundary, not the earlier GOV deployment.');
+  requireThat(Buffer.byteLength(process.env.API_CURSOR_SECRET ?? '') >= 32, 'API_CURSOR_SECRET must contain at least 32 bytes.');
+  // The standalone profile requires the approved bundle; the original
+  // container topology still verifies its mounted frontend, on every chain.
+  const governanceToken = process.env.BE06_APPROVED_PROVENANCE_SHA256 !== undefined
+    ? await sepoliaConfig(client, config, deployment)
+    : await frontendConfig(client, config, deployment);
   // The existing verifier takes FOR SHARE row locks; PostgreSQL forbids those
   // in a READ ONLY transaction. No metadata writes are issued here.
   await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ');
@@ -47,7 +80,7 @@ export async function runtimeConfig(client) {
   const chain = await rpc('eth_chainId', []);
   requireThat(typeof chain === 'string' && /^0x[0-9a-fA-F]+$/.test(chain) && BigInt(chain) === config.chainId, 'RPC chainId does not match verified configuration.');
   const addresses = new Set(config.contracts.map((c) => c.address));
-  if (frontend.VITE_GOV_TOKEN_ADDRESS) addresses.add(frontend.VITE_GOV_TOKEN_ADDRESS.toLowerCase());
+  if (governanceToken) addresses.add(governanceToken);
   for (const address of addresses) {
     const code = await rpc('eth_getCode', [address, 'latest']);
     requireThat(typeof code === 'string' && /^0x(?:[a-fA-F0-9]{2})+$/.test(code) && !/^0x(?:00)+$/.test(code), 'A configured contract has no deployed RPC bytecode.');
@@ -56,6 +89,10 @@ export async function runtimeConfig(client) {
 }
 export async function preflight(client, manifestPath) {
   const manifest = await readManifest(manifestPath);
+  if (process.env.BE06_APPROVED_PROVENANCE_SHA256 !== undefined) {
+    requireThat(process.env.API_IMAGE === manifest.images.api && process.env.INDEXER_IMAGE === manifest.images.indexer,
+      'Sepolia backend images must match the verified release digests.');
+  }
   const migrations = await migrationFiles();
   requireThat(migrations.fingerprint === manifest.migrationSet, 'Image migration fingerprint does not match the release manifest.');
   const schema = await trackedSchema(client, migrations.files);

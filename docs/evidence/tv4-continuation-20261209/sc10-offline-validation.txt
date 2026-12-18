@@ -1,0 +1,377 @@
+SC10 scoped offline audit — observed commands/results, not operational authority.
+Export9939=/tmp/sc10-audit-9939-r36mRn
+Export732d=/tmp/sc10-audit-732d-zIpmIn
+Both exports are git archive of exact public commit; no new worktree.
+Dependencies symlink: /home/ptdung/dao-sc10-reviewed-funding-222/node_modules; no install; ethers version observed, not full third-party byte attestation.
+NODE=/home/ptdung/.npm/_npx/1c56de6e9acc34f8/node_modules/node/bin/node
+Every node command below uses that exact Node v24.15.0 executable. System npm metadata is not a test runtime or install.
+Environment: umask077; tests bounded20s / historical15s / offlineCLI15s.
+Initial setup: local exact9939 object absent (git cat-file / ls-tree failed); fetched canonical refs/pull/88/head successfully without changing checkout/ref/PR.
+
+
+=== sc10-check-provenance.txt ===
+UTC=2026-12-09T07:35:58Z
+v24.15.0
+10.9.9
+Python 3.12.3
+{"ethers":"6.17.0","node":"v24.15.0","platform":"linux","arch":"x64"}
+d1de76d8edf2fededf6f8b30d244e2c0529ac607923a018283b77e9c74bd932c  /home/ptdung/.npm/_npx/1c56de6e9acc34f8/node_modules/node/bin/node
+d94981e7893c37325fc636eef749fad984bf163f24d38b6c776644af4af90c68  package-lock.json
+82a3aa2cc47e7466a8d3f9d47b9657e175b171accd88549862559ef7669b4f97  scripts/sc10_funding_budget.mjs
+1399a902840d2148ca512a83dd5b5d288523ba43a89cb8d11c0be9ec6c20d0d1  scripts/sc10_authority_policy.mjs
+b2129806b00bf6ef2356530e7964105ae9d72ee87749c8a1e7785a2fb7a14e55  scripts/sc10_case_profile.mjs
+a6edd567e1aa978c3abb8f599398dfd0c82fc8466bd4fd6f4efebacde6a7d028  tests/sc10-funding-remaining-path.test.mjs
+255ae9afc2e5c9e897564aae7940ca52c3adfe1810b98cd9a062ca9aa641e292  tests/sc10-readiness-profile.test.mjs
+71fb2ae71ff4cb23e1ea1cd7cdacaec578c6ca8ef36792633d865a9587ef6a5a  docs/evidence/pr88-readiness-preparation/profile-candidate.json
+
+
+=== sc10-profile-command.txt ===
+node --test --test-reporter=tap tests/sc10-readiness-profile.test.mjs tests/sc10-readiness-bindings.test.mjs
+
+
+=== sc10-profile-checks.txt ===
+TAP version 13
+# Subtest: FUNDING: an incomplete old binding cannot become empty history under profile/helper/campaign changes
+ok 1 - FUNDING: an incomplete old binding cannot become empty history under profile/helper/campaign changes
+  ---
+  duration_ms: 3070.291232
+  type: 'test'
+  ...
+# Subtest: FUNDING: a sealed UNKNOWN tail remains inspection-only and cannot be dropped or rebound
+ok 2 - FUNDING: a sealed UNKNOWN tail remains inspection-only and cannot be dropped or rebound
+  ---
+  duration_ms: 627.061847
+  type: 'test'
+  ...
+# Subtest: FUNDING: old whole-stage fences reject changed identities without adopting a continuation
+ok 3 - FUNDING: old whole-stage fences reject changed identities without adopting a continuation
+  ---
+  duration_ms: 212.70827
+  type: 'test'
+  ...
+# Subtest: BOOTSTRAP: an incomplete old binding cannot become empty history under profile/helper/campaign changes
+ok 4 - BOOTSTRAP: an incomplete old binding cannot become empty history under profile/helper/campaign changes
+  ---
+  duration_ms: 1191.562368
+  type: 'test'
+  ...
+# Subtest: BOOTSTRAP: a sealed UNKNOWN tail remains inspection-only and cannot be dropped or rebound
+ok 5 - BOOTSTRAP: a sealed UNKNOWN tail remains inspection-only and cannot be dropped or rebound
+  ---
+  duration_ms: 598.154454
+  type: 'test'
+  ...
+# Subtest: BOOTSTRAP: old whole-stage fences reject changed identities without adopting a continuation
+ok 6 - BOOTSTRAP: old whole-stage fences reject changed identities without adopting a continuation
+  ---
+  duration_ms: 365.643934
+  type: 'test'
+  ...
+# Subtest: funding requires its retained attempt; bootstrap optional attempt does not permit prerequisite rebinding
+ok 7 - funding requires its retained attempt; bootstrap optional attempt does not permit prerequisite rebinding
+  ---
+  duration_ms: 611.249929
+  type: 'test'
+  ...
+# Subtest: actual public candidate reproduces the reviewed builder with only the two owner-selected policy changes
+ok 8 - actual public candidate reproduces the reviewed builder with only the two owner-selected policy changes
+  ---
+  duration_ms: 574.50931
+  type: 'test'
+  ...
+# Subtest: candidate validation rejects even schema-valid plan metadata changes with recomputed approval hashes
+ok 9 - candidate validation rejects even schema-valid plan metadata changes with recomputed approval hashes
+  ---
+  duration_ms: 1034.728825
+  type: 'test'
+  ...
+# Subtest: public input byte drift and dependent provenance drift cannot be accepted as a new actual candidate
+ok 10 - public input byte drift and dependent provenance drift cannot be accepted as a new actual candidate
+  ---
+  duration_ms: 772.568805
+  type: 'test'
+  ...
+# Subtest: candidate cannot silently revert lifetime, add an authority or relabel simulation receipts as deployed
+ok 11 - candidate cannot silently revert lifetime, add an authority or relabel simulation receipts as deployed
+  ---
+  duration_ms: 521.117781
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7981.0583
+
+
+=== sc10-budget-command.txt ===
+node --test --test-reporter=tap --test-name-pattern='exact selected arithmetic|actual source wave intervals|only original2/2/2|old completion-only|historical V|clean partial prefix|sustained assumed' tests/sc10-funding-remaining-path.test.mjs
+
+
+=== sc10-budget-checks.txt ===
+TAP version 13
+# Subtest: prefix 0: exact selected arithmetic, suffix-only costs and unchanged floors
+ok 1 - prefix 0: exact selected arithmetic, suffix-only costs and unchanged floors
+  ---
+  duration_ms: 9.406523
+  type: 'test'
+  ...
+# Subtest: prefix 0: actual source wave intervals match selected phases
+ok 2 - prefix 0: actual source wave intervals match selected phases
+  ---
+  duration_ms: 680.147747
+  type: 'test'
+  ...
+# Subtest: prefix 0: old completion-only budget refuses before the first signature
+ok 3 - prefix 0: old completion-only budget refuses before the first signature
+  ---
+  duration_ms: 154.560945
+  type: 'test'
+  ...
+# Subtest: prefix 2: exact selected arithmetic, suffix-only costs and unchanged floors
+ok 4 - prefix 2: exact selected arithmetic, suffix-only costs and unchanged floors
+  ---
+  duration_ms: 0.685474
+  type: 'test'
+  ...
+# Subtest: prefix 2: actual source wave intervals match selected phases
+ok 5 - prefix 2: actual source wave intervals match selected phases
+  ---
+  duration_ms: 662.908807
+  type: 'test'
+  ...
+# Subtest: prefix 2: old completion-only budget refuses before the first signature
+ok 6 - prefix 2: old completion-only budget refuses before the first signature
+  ---
+  duration_ms: 448.617249
+  type: 'test'
+  ...
+# Subtest: prefix 4: exact selected arithmetic, suffix-only costs and unchanged floors
+ok 7 - prefix 4: exact selected arithmetic, suffix-only costs and unchanged floors
+  ---
+  duration_ms: 0.916792
+  type: 'test'
+  ...
+# Subtest: prefix 4: actual source wave intervals match selected phases
+ok 8 - prefix 4: actual source wave intervals match selected phases
+  ---
+  duration_ms: 1575.87366
+  type: 'test'
+  ...
+# Subtest: prefix 4: old completion-only budget refuses before the first signature
+ok 9 - prefix 4: old completion-only budget refuses before the first signature
+  ---
+  duration_ms: 1349.562312
+  type: 'test'
+  ...
+# Subtest: only original2/2/2 boundaries or explicitly granted untouched suffixes are selected
+ok 10 - only original2/2/2 boundaries or explicitly granted untouched suffixes are selected
+  ---
+  duration_ms: 238.95454
+  type: 'test'
+  ...
+# Subtest: historical V1 raw grant and timing contract stay unchanged
+ok 11 - historical V1 raw grant and timing contract stay unchanged
+  ---
+  duration_ms: 587.056657
+  type: 'test'
+  ...
+# Subtest: historical V2 raw grant and timing contract stay unchanged
+ok 12 - historical V2 raw grant and timing contract stay unchanged
+  ---
+  duration_ms: 819.400935
+  type: 'test'
+  ...
+# Subtest: historical V3 raw grant and timing contract stay unchanged
+ok 13 - historical V3 raw grant and timing contract stay unchanged
+  ---
+  duration_ms: 504.861868
+  type: 'test'
+  ...
+# Subtest: clean partial prefix 1: only a fresh explicit suffix grant reaches the original boundary
+ok 14 - clean partial prefix 1: only a fresh explicit suffix grant reaches the original boundary
+  ---
+  duration_ms: 650.661839
+  type: 'test'
+  ...
+# Subtest: clean partial prefix 3: only a fresh explicit suffix grant reaches the original boundary
+ok 15 - clean partial prefix 3: only a fresh explicit suffix grant reaches the original boundary
+  ---
+  duration_ms: 1244.680839
+  type: 'test'
+  ...
+# Subtest: clean partial prefix 5: only a fresh explicit suffix grant reaches the original boundary
+ok 16 - clean partial prefix 5: only a fresh explicit suffix grant reaches the original boundary
+  ---
+  duration_ms: 2042.810423
+  type: 'test'
+  ...
+# Subtest: prefix 0: sustained assumed RPC/sign/write/inter-row costs fit the exact dispatch horizon once
+ok 17 - prefix 0: sustained assumed RPC/sign/write/inter-row costs fit the exact dispatch horizon once
+  ---
+  duration_ms: 490.32174
+  type: 'test'
+  ...
+# Subtest: prefix 2: sustained assumed RPC/sign/write/inter-row costs fit the exact dispatch horizon once
+ok 18 - prefix 2: sustained assumed RPC/sign/write/inter-row costs fit the exact dispatch horizon once
+  ---
+  duration_ms: 1202.369294
+  type: 'test'
+  ...
+# Subtest: prefix 4: sustained assumed RPC/sign/write/inter-row costs fit the exact dispatch horizon once
+ok 19 - prefix 4: sustained assumed RPC/sign/write/inter-row costs fit the exact dispatch horizon once
+  ---
+  duration_ms: 1369.092125
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14868.076245
+
+
+=== sc10-legacy-command.txt ===
+node --test --test-reporter=tap --test-name-pattern='expired original|actual candidate initial-estimate|remains BLOCKED despite zero nonces|expired or future owner|expiry during observations' tests/sepolia-native-funding-prejournal.test.mjs
+
+
+=== sc10-legacy-checks.txt ===
+TAP version 13
+# Subtest: expired original plus fresh complete phase evidence is reviewable, never actionable or a replacement journal
+ok 1 - expired original plus fresh complete phase evidence is reviewable, never actionable or a replacement journal
+  ---
+  duration_ms: 37.781104
+  type: 'test'
+  ...
+# Subtest: actual candidate initial-estimate error evidence feeds disposition with no reservation, private load or send
+ok 2 - actual candidate initial-estimate error evidence feeds disposition with no reservation, private load or send
+  ---
+  duration_ms: 29.771086
+  type: 'test'
+  ...
+# Subtest: legacy missing phase evidence remains BLOCKED despite zero nonces and owner claims
+ok 3 - legacy missing phase evidence remains BLOCKED despite zero nonces and owner claims
+  ---
+  duration_ms: 9.791694
+  type: 'test'
+  ...
+# Subtest: null phase evidence remains BLOCKED despite zero nonces and owner claims
+ok 4 - null phase evidence remains BLOCKED despite zero nonces and owner claims
+  ---
+  duration_ms: 5.700005
+  type: 'test'
+  ...
+# Subtest: reservation attempt even if file absent remains BLOCKED despite zero nonces and owner claims
+ok 5 - reservation attempt even if file absent remains BLOCKED despite zero nonces and owner claims
+  ---
+  duration_ms: 5.165842
+  type: 'test'
+  ...
+# Subtest: private load attempted remains BLOCKED despite zero nonces and owner claims
+ok 6 - private load attempted remains BLOCKED despite zero nonces and owner claims
+  ---
+  duration_ms: 5.588307
+  type: 'test'
+  ...
+# Subtest: ambiguous signing remains BLOCKED despite zero nonces and owner claims
+ok 7 - ambiguous signing remains BLOCKED despite zero nonces and owner claims
+  ---
+  duration_ms: 4.996752
+  type: 'test'
+  ...
+# Subtest: ambiguous submission remains BLOCKED despite zero nonces and owner claims
+ok 8 - ambiguous submission remains BLOCKED despite zero nonces and owner claims
+  ---
+  duration_ms: 4.589245
+  type: 'test'
+  ...
+# Subtest: reserved phase with reset flags remains BLOCKED despite zero nonces and owner claims
+ok 9 - reserved phase with reset flags remains BLOCKED despite zero nonces and owner claims
+  ---
+  duration_ms: 6.893577
+  type: 'test'
+  ...
+# Subtest: unknown helper identity remains BLOCKED despite zero nonces and owner claims
+ok 10 - unknown helper identity remains BLOCKED despite zero nonces and owner claims
+  ---
+  duration_ms: 7.870411
+  type: 'test'
+  ...
+# Subtest: false string is not false remains BLOCKED despite zero nonces and owner claims
+ok 11 - false string is not false remains BLOCKED despite zero nonces and owner claims
+  ---
+  duration_ms: 5.347299
+  type: 'test'
+  ...
+# Subtest: runtime report refers to another packet remains BLOCKED despite zero nonces and owner claims
+ok 12 - runtime report refers to another packet remains BLOCKED despite zero nonces and owner claims
+  ---
+  duration_ms: 3.997644
+  type: 'test'
+  ...
+# Subtest: expired or future owner acknowledgment cannot unlock a reviewable disposition
+ok 13 - expired or future owner acknowledgment cannot unlock a reviewable disposition
+  ---
+  duration_ms: 3.888789
+  type: 'test'
+  ...
+# Subtest: expired or future owner acknowledgment cannot unlock a reviewable disposition
+ok 14 - expired or future owner acknowledgment cannot unlock a reviewable disposition
+  ---
+  duration_ms: 4.18575
+  type: 'test'
+  ...
+# Subtest: acknowledgment expiry during observations fails closed without a fresh authority or clock reset
+ok 15 - acknowledgment expiry during observations fails closed without a fresh authority or clock reset
+  ---
+  duration_ms: 8.733737
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 617.885363
+
+
+=== sc10-legacy-sha256.txt ===
+2dd595b3cb1db9967c7b465b0f707de12ec70a58d0035ab56709e47e3ca5a650  scripts/dispose_sepolia_prejournal.mjs
+63ada31ff7375dc2e9709e11c050530e0d8c971d55e1bd047d2e177eda66d796  tests/sepolia-native-funding-prejournal.test.mjs
+
+
+=== sc10-cli-validation.txt ===
+sourceRoot=/home/ptdung/dao-sc10-deploy-e17ef61
+e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+node scripts/sc10_case_cli.mjs validate --profile EXPORT/docs/evidence/pr88-readiness-preparation/profile-candidate.json --accounts EXPORT/docs/evidence/sc10-new-case-adapter-20261205/accounts.json --approve-profile-sha256 71fb2ae71ff4cb23e1ea1cd7cdacaec578c6ca8ef36792633d865a9587ef6a5a --approve-accounts-sha256 9a4fa2624c20d2ff8213428e59a93020dd3ef26e2a1bfb87ace3401d2f2f24ac --source-root /home/ptdung/dao-sc10-deploy-e17ef61
+{"status":"PROFILE_VALID_NOT_AUTHORITY","caseId":"sc10-new-20261205t083534z","profileSha256":"71fb2ae71ff4cb23e1ea1cd7cdacaec578c6ca8ef36792633d865a9587ef6a5a"}
+cli_exit=0
+
+
+=== sc10-handoff-checks.txt ===
+INITIAL COMMAND (wrong cwd): cd EXPORT; sha256sum -c handoff/sc10-funding-222/SHA256SUMS
+RESULT: exit1; all11 basenames unresolved because inventory is handoff-directory-relative; no content mismatch established.
+CORRECTED COMMAND: cd EXPORT/handoff/sc10-funding-222; sha256sum -c SHA256SUMS
+README.md: OK
+dao-sc10-funding-222.sh: OK
+dao-sc10-funding-222-controller.py: OK
+dao-sc10-funding-222-public.mjs: OK
+public-core.mjs: OK
+dao-sc10-funding-222-timing-policy.json: OK
+dao-sc10-funding-222-public.test.mjs: OK
+dao-sc10-funding-222-human.test.py: OK
+installation.test.py: OK
+funding-timing.mjs: OK
+VERIFICATION.md: OK
+handoff_corrected_exit=0

@@ -95,7 +95,8 @@ danh sách, chi tiết và ngân quỹ (hai cột trên màn hình hẹp). Hash 
 revision, block và chain/deployment vẫn đầy đủ trong DOM cho consumer QA07.
 
 Danh sách có sáu cột; ID nằm dưới tiêu đề và nút sao chép dùng chuỗi ID đầy đủ.
-Ngày và giờ hạn bỏ phiếu tách hai dòng, giữ locale vi-VN và múi giờ trình duyệt.
+Hạn bỏ phiếu dùng UTC+7 như trang chi tiết. Timestamp ngoài miền ngày của trình
+duyệt hiển thị “Chưa xác định”, giữ Unix seconds đầy đủ trong thuộc tính title.
 Trên điện thoại, mỗi hàng chuyển thành thẻ có đủ trường; tìm kiếm, lọc và phân
 trang vẫn dùng toàn bộ tập dữ liệu đã xác thực, 20 đề xuất mỗi trang.
 
@@ -163,15 +164,16 @@ Ngắt phiên ứng dụng không hủy yêu cầu ký đã chuyển tới ví v
 đã broadcast. Bảng ví vẫn giữ hash và tiếp tục chờ/xác minh receipt; hãy kiểm tra
 yêu cầu ký còn chờ trong tiện ích ví.
 
-## Container và kiểm tra
+## Triển khai và kiểm tra
 
-Container build đặt `VITE_CONTAINER_RUNTIME=1`. `index.html` nạp
-`/runtime-config.js` trước bundle; script do server container sinh đặt
-`globalThis.__DAO_PUBLIC_CONFIG__` với cấu hình public live và proxy API `/backend`.
-Thiếu script runtime thì frontend dừng, không quay về fixture. File trong
-`public/runtime-config.js` chỉ là route rỗng cho Vite local, không phải cấu hình
-triển khai. Host production phải phục vụ asset thật và rewrite các route UI
-khác về `index.html`.
+[Pull CD OpenStack](../deploy/frontend/README.md) dùng artifact do GitHub Actions
+build với `VITE_CONTAINER_RUNTIME=1`. Agent tạo `/runtime-config.js` trước khi
+chuyển release. `index.html` nạp `globalThis.__DAO_PUBLIC_CONFIG__` trước khi
+module chạy; thiếu cấu hình thì dừng, không tự chuyển sang fixture. Nginx phục
+vụ file tĩnh và fallback route UI về `index.html`. Chế độ live gọi thẳng
+`https://api.dao-budget-simulator.xyz`; `/backend` chỉ thuộc bài kiểm tra
+container riêng. `public/runtime-config.js` là file rỗng về chức năng cho Vite
+local; không đặt secret hoặc cấu hình production vào đó.
 
 Build Docker từ context gốc repository bằng `deploy/Dockerfile.frontend`.
 Build stage cài dependency production root và dependency frontend, dùng cùng

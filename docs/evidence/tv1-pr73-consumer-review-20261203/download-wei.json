@@ -1,0 +1,48 @@
+{
+  "kind": "hypothetical-budget-comparison-v1",
+  "baselineName": "Kế hoạch nhập",
+  "variants": [
+    {
+      "name": "Kế hoạch nhập",
+      "result": {
+        "kind": "hypothetical-budget-result-v1",
+        "treasuryAddress": "0x1111111111111111111111111111111111111111",
+        "initialBalance": "1",
+        "finalBalance": "0",
+        "totalDisbursed": "1",
+        "totalTopUps": "0",
+        "paidRequestIds": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "trace": [
+          {
+            "kind": "execute",
+            "stepIndex": 0,
+            "proposalId": "P",
+            "requestId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "recipient": "0x2222222222222222222222222222222222222222",
+            "amount": "1",
+            "outcome": "executed",
+            "balanceBefore": "1",
+            "balanceAfter": "0"
+          }
+        ],
+        "proposals": [
+          {
+            "proposalId": "P",
+            "requestId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "attempts": 1,
+            "executed": true,
+            "lastOutcome": "executed"
+          }
+        ],
+        "executedProposalIds": [
+          "P"
+        ],
+        "failedProposalIds": [],
+        "unattemptedProposalIds": []
+      }
+    }
+  ],
+  "differences": []
+}

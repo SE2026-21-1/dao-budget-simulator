@@ -10,7 +10,7 @@ vi.mock("../chain/config", () => ({
 }));
 
 const context = { ...fixture.context, deploymentId: "operation-test", dataKind: "chain" };
-const proposal = fixture.data[0];
+const proposal = { ...fixture.data[0], stateSource: "contract" };
 const operation = proposal.operation;
 const zeroHash = `0x${"0".repeat(64)}`;
 const maximum = ((1n << 256n) - 1n).toString();

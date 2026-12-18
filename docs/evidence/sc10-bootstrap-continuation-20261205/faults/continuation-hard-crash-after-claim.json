@@ -1,0 +1,15 @@
+{
+  "stats": {
+    "loads": 0,
+    "signs": 0,
+    "sends": 0
+  },
+  "proof": {
+    "status": "BLOCKED",
+    "confirmedPrefix": 0,
+    "errorCode": "BOOTSTRAP_CONTINUATION_HOLD",
+    "canSign": false,
+    "canSend": false,
+    "canResume": false
+  }
+}

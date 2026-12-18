@@ -1,0 +1,68 @@
+name: SC10 bootstrap continuation
+on:
+  push:
+    branches: ['feat/sc10-bootstrap-continuation-*']
+  pull_request:
+    paths:
+      - 'scripts/sc10_case_execution.mjs'
+      - 'scripts/sc10_case_journal.mjs'
+      - 'scripts/sc10_case_cli.mjs'
+      - 'scripts/sc10_bootstrap_continuation_cli.mjs'
+      - 'tests/sc10-bootstrap-continuation*.test.mjs'
+      - 'tests/helpers/sc10-case-fork.mjs'
+      - 'docs/sc10-bootstrap-continuation.md'
+      - 'docs/evidence/sc10-bootstrap-continuation-20261205/**'
+      - '.github/workflows/sc10-bootstrap-continuation.yml'
+permissions:
+  contents: read
+jobs:
+  continuation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Record source identity
+        env:
+          EVENT: ${{ github.event_name }}
+          ASSOCIATED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: printf 'event=%s\nassociated_head=%s\nactual_checkout=%s\n' "$EVENT" "$ASSOCIATED_HEAD" "$(git rev-parse HEAD)"
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24.15.0'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+          path: deployment-source
+          submodules: recursive
+          persist-credentials: false
+      - uses: ./.github/actions/install-foundry
+      - name: Build pinned source only
+        run: |
+          ln -s "$GITHUB_WORKSPACE/node_modules" deployment-source/node_modules
+          forge build --root deployment-source
+      - name: Syntax, retained ledger and continuation fixtures
+        env:
+          SC10_SOURCE_ROOT: ${{ github.workspace }}/deployment-source
+        run: |
+          node --check scripts/sc10_case_execution.mjs
+          node --check scripts/sc10_case_journal.mjs
+          node --check scripts/sc10_case_cli.mjs
+          node --check scripts/sc10_bootstrap_continuation_cli.mjs
+          node --test tests/sc10-bootstrap-continuation.test.mjs tests/sc10-bootstrap-continuation-ledger.test.mjs tests/sc10-case-execution.test.mjs
+      - name: Operational segmented bootstrap with synthetic actors only
+        env:
+          SC10_CASE_FORK_ALLOW_RPC_READ_ONLY: '1'
+          SC10_CASE_SOURCE_ROOT: ${{ github.workspace }}/deployment-source
+        run: |
+          export SC10_CASE_ANVIL="$(command -v anvil)"
+          node --test tests/sc10-bootstrap-continuation-fork.test.mjs
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: sc10-bootstrap-continuation-${{ github.sha }}
+          path: /tmp/sc10-case-fork-evidence-*/
+          retention-days: 14

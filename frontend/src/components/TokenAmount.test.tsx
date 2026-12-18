@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import TokenAmount from "./TokenAmount";
+import { deferred } from "../test/deferred";
 
 let root: Root;
 let container: HTMLDivElement;
@@ -177,6 +178,70 @@ it("announces clipboard failures instead of claiming success", async () => {
   await act(async () => trigger.focus());
   await act(async () => dialog()!.querySelector<HTMLButtonElement>("button")!.click());
   expect(dialog()!.querySelector('[role="status"]')?.textContent).toBe("Không thể sao chép. Vui lòng thử lại.");
+});
+
+it("clears copy feedback when the displayed exact amount changes", async () => {
+  const trigger = await renderAmount("1");
+  await act(async () => trigger.focus());
+  await act(async () => dialog()!.querySelector<HTMLButtonElement>("button")!.click());
+  expect(dialog()!.querySelector('[role="status"]')?.textContent).toBe("Đã sao chép");
+  await renderAmount("2");
+  expect(dialog()!.querySelector(".token-amount-popover__value")?.textContent).toBe("0,000000000000000002 BUD");
+  expect(dialog()!.querySelector('[role="status"]')?.textContent).toBe("");
+});
+
+it.each(["success", "error"])("ignores a stale copy %s after an exact amount change", async outcome => {
+  const pending = deferred<void>();
+  writeText.mockReturnValueOnce(pending.promise);
+  const trigger = await renderAmount("1");
+  await act(async () => trigger.focus());
+  await act(async () => dialog()!.querySelector<HTMLButtonElement>("button")!.click());
+  expect(writeText).toHaveBeenLastCalledWith("0.000000000000000001");
+  await renderAmount("2");
+  await act(async () => {
+    if (outcome === "success") pending.resolve();
+    else pending.reject(new Error("Old clipboard denied"));
+  });
+  expect(dialog()!.querySelector('[role="status"]')?.textContent).toBe("");
+  await act(async () => dialog()!.querySelector<HTMLButtonElement>("button")!.click());
+  expect(writeText).toHaveBeenLastCalledWith("0.000000000000000002");
+  expect(dialog()!.querySelector('[role="status"]')?.textContent).toBe("Đã sao chép");
+});
+
+it("ignores an older copy result when a newer copy has already completed", async () => {
+  const pending = deferred<void>();
+  writeText.mockReturnValueOnce(pending.promise).mockRejectedValueOnce(new Error("New clipboard denied"));
+  const trigger = await renderAmount();
+  await act(async () => trigger.focus());
+  await act(async () => dialog()!.querySelector<HTMLButtonElement>("button")!.click());
+  await act(async () => dialog()!.querySelector<HTMLButtonElement>("button")!.click());
+  await act(async () => pending.resolve());
+  expect(dialog()!.querySelector('[role="status"]')?.textContent).toBe("Không thể sao chép. Vui lòng thử lại.");
+});
+
+it.each(["Escape", "outside", "timer", "unmount"])("ignores pending clipboard completion after %s and reopening", async dismissal => {
+  if (dismissal === "timer") vi.useFakeTimers();
+  const pending = deferred<void>();
+  writeText.mockReturnValueOnce(pending.promise);
+  let trigger = await renderAmount();
+  await act(async () => trigger.focus());
+  await act(async () => dialog()!.querySelector<HTMLButtonElement>("button")!.click());
+  await act(async () => {
+    if (dismissal === "Escape") key(trigger, "Escape");
+    else if (dismissal === "outside") document.body.click();
+    else if (dismissal === "unmount") root.render(null);
+    else { trigger.blur(); vi.advanceTimersByTime(180); }
+  });
+  expect(dialog()).toBeNull();
+  await act(async () => pending.resolve());
+  if (dismissal === "unmount") trigger = await renderAmount();
+  await act(async () => {
+    if (document.activeElement === trigger) key(trigger, "Enter");
+    else trigger.focus();
+  });
+  expect(dialog()!.querySelector('[role="status"]')?.textContent).toBe("");
+  await act(async () => dialog()!.querySelector<HTMLButtonElement>("button")!.click());
+  expect(dialog()!.querySelector('[role="status"]')?.textContent).toBe("Đã sao chép");
 });
 
 it("closes on an outside click", async () => {

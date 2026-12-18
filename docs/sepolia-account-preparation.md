@@ -5,6 +5,54 @@ Không deployment authorization, không funding/signing/broadcast. Owner/operato
 @dung0611 đã [nhận trách nhiệm và preparation source](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7240590072);
 điều đó không tự xác nhận custody của sáu signer hoặc nguồn native ETH.
 
+## Option C — case độc lập, chưa được cấp phép
+
+Chỉ sau khi phạm vi assurance mới được chấp nhận, người giữ ví cho phép tạo
+và bản công cụ chính xác được review. Không dùng lại case, signer, journal
+hay ETH đang HOLD. Đây không phải lệnh funding. Máy Linux tin cậy offline,
+checkout sạch có Git object e17 và dependency `npm ci` đã chuẩn bị trước,
+Node 24.15.0, ethers 6.17.0, Cast 1.8.5. Không dùng terminal ghi hình, CI,
+agent hoặc thư mục đồng bộ. Hai thư mục tuyệt đối ngoài Git, thuộc operator,
+0700 trên hai thiết bị bền vững đã mã hóa, không phải tmpfs hay hai phân vùng
+cùng ổ; script chỉ kiểm tra khác device ID, không chứng minh độc lập vật lý.
+
+```bash
+(
+  set -euo pipefail
+  set +x +a
+  umask 077
+  ulimit -c 0
+  unset CAST_PASSWORD ETH_PASSWORD NODE_OPTIONS
+  test -t 0 && test -t 1 || exit 1
+  read -r -p 'SHA công cụ đã review: ' reviewed
+  [[ $reviewed =~ ^[0-9a-f]{40}$ && $(git rev-parse HEAD) == "$reviewed" ]]
+  read -r -p 'Thư mục riêng: ' local
+  read -r -p 'Thư mục backup độc lập: ' backup
+  node scripts/prepare_fresh_sepolia_accounts.mjs --private-parent "$local" --backup-parent "$backup"
+)
+```
+
+Cast 1.8.5 ghi đúng một địa chỉ trần lên stdout khi pipe; không lấy nhãn
+`Address:` từ stderr. `KEYSTORE_SYNCED` chỉ ghi nhận file đã sync, chưa
+xác minh địa chỉ, backup hay recovery. Nếu `CAST_PUBLIC_ADDRESS_REQUIRED`
+hoặc bị ngắt sau `CAST_START`, kể cả thiếu dòng log tiếp theo, file có thể
+đã tồn tại: HOLD toàn bộ case, giữ nguyên hai bộ và log, không tạo lại,
+ghi đè, xóa hoặc sử dụng.
+
+Người chứng kiến có mặt trước lần tạo đầu tiên, giữ riêng mốc giờ, case ID,
+SHA công cụ, digest map và biên bản đối chiếu. Lời khai trong `custody.jsonl`
+không tự xác minh người khai. Cast tạo từng V3 riêng, cùng mật khẩu mạnh mới
+cho deployer/funding/A–D, mật khẩu khác cho caller/recipient/outsider. Chỉ
+nhập ở prompt ẩn; lưu và thử lấy lại mật khẩu qua kênh độc lập. Tool kiểm tra
+địa chỉ, sao lưu có kiểm chứng, phục hồi từ bản sao và mở khóa lại cả chín.
+Chỉ chia sẻ `recovered/accounts.json` và digest đã đối chiếu; giữ riêng toàn
+bộ thư mục, hai cấu hình signer và log. Lỗi/ngắt: bảo toàn cả hai bộ, không
+chạy lại hoặc dùng phần đã tạo. `OFFLINE_RECOVERY_PASS_NOT_AUTHORIZED` không
+phải quyền sử dụng ví. Đối chiếu lại hash log hai bản, tách thiết bị backup,
+ghi nhận liên tục mọi lần truy cập và mọi khoảng trống. Trước giao dịch phải
+có preflight công khai, simulation riêng, profile mới, ledger và thẩm quyền
+riêng. Không dùng quy trình cũ bên dưới để tiếp tục một case đang HOLD.
+
 ## Phạm vi và source
 
 Deployment source giữ nguyên **e17ef61a8a51518005c38b0808cdc06fe7a68bbf**,
@@ -227,3 +275,133 @@ chặn network và signing methods. Kết quả/lệnh/exit codes/source hashes 
 Cast help1.8.5 xác nhận syntax directory/account-name và hidden prompt default;
 interactive generation trong terminal agent chưa kiểm chứng, phải TV4 xác nhận
 ở terminal riêng. Không đổi việc đó thành PASS từ tests ethers.
+
+## Compatibility copy khi cast V3 thiếu metadata address
+
+Human báo9 cast1.8.5 stores thiếu `address`; agent không mở private files.
+Exporter01fe9d0 vẫn từ chối đúng guard `INVALID_KEYSTORE`. ethers6.17.0
+`decryptKeystoreJson` kiểm MAC, decrypt rồi derive address từ key; metadata address
+chỉ được đối chiếu nếu có. Không bỏ guard exporter/validator hoặc sửa10 reviewed
+modules/e17. Utility mới `scripts/normalize_sepolia_keystores.mjs` chỉ tạo **bản sao
+metadata tương thích**, không tạo key, re-encrypt hay tự export/validate.
+
+Public [expected mapping do human cung cấp](examples/sepolia-normalization.expected.json)
+là input để đối chiếu, **không** unlock/custody/funding proof hay actual exported
+accounts.json. Owner dung0611/sourcee17/chain11155111 giữ nguyên.
+
+### Preconditions và giới hạn
+
+- Linux supported filesystem như toolkit; canonical absolute paths, không symlink/
+  Git checkout/Windows mount; private directories owned0700, files owned0600,
+  regular/single-link; source và exact candidate output đều size<=1MiB, kể cả53bytes
+  chèn address. Destination parent phải đã tồn tại và owned0700.
+- Source phải là unexported layout đúng PREPARATION.json/bootstrap/demo và9roles.
+  Existing accounts.json/keystores.json/PREPARED.json hoặc partial outputs: STOP,
+  reconcile riêng; không xóa/overwrite để chạy tiếp.
+- Source và destination khác nhau, không nested; destination **chưa tồn tại**,
+  kể cả dangling symlink. Kiểm source/owner/expected map, exact output với validator
+  exporter gốc, size và crypto/KDF bounds của đủ9files trước đọc password/decrypt;
+  chỉ nhận anonymous password pipes FD3/4, không file/argv/env. Bounds kế thừa
+  toolkit, salt hex1–64bytes; không chứng nhận KDF/password strength hoặc tự thay parameters.
+  Optional `x-ethers`0.1 phải dùng scrypt, mnemonic counter16bytes, ciphertext
+  entropy16/20/24/28/32bytes, locale/path đúng type và path indices<2^31.
+  Malformed metadata bị từ chối trước password; không strip/sửa extensions.
+- Decrypt tuần tự, so cả derived address và metadata address hiện có với expected
+  role. Bất kỳ mismatch/password/format error: sanitized failure, chưa tạo dest.
+  Recheck source bytes/layout trước copy. Chỉ khi đủ9roles mới tạo destination.
+- File đã có correct address giữ nguyên bytes. File thiếu address chỉ được chèn
+  lowercase40hex metadata address; mọi bytes cũ/crypto/extensions và PREPARATION
+  được giữ. Không copy/export binding chứa absolute paths cũ.
+- IO failure khi copy có thể để partial destination; giữ nguyên cả hai bộ,
+  không retry đè/rollback/xóa. Chưa backup, fresh validation hoặc authorization.
+  Trusted host, không concurrent mutation; same-user malware/races/ACL/backup và
+  JavaScript secret-memory zeroization không được chứng nhận.
+
+### HUMAN ONLY — normalization → original export → original validation
+
+Chỉ human tự chạy tại terminal riêng, không agent/CI/recording. Không tạo lại9keys.
+Checkout utility riêng đã cài locked dependencies. So `git rev-parse HEAD` với
+full utility SHA bàn giao; original toolkit phải vẫn exact01fe9d0. Nếu source SHA
+khác hoặc có dirty tracked files: STOP, không reset/overwrite.
+
+```bash
+set -euo pipefail
+set +x
+set +a
+umask 077
+NORMALIZER=/tmp/dao-sc10-normalize-20261203
+TOOLKIT="$HOME/dao-sc10-toolkit-01fe9d0"
+cd "$NORMALIZER"
+nvm use 24.15.0
+git rev-parse HEAD
+test -z "$(git status --porcelain --untracked-files=all)"
+test "$(git -C "$TOOLKIT" rev-parse HEAD)" = 01fe9d0d652d02417d87eb871cbd24d0a35eda5a
+read -r -p 'Absolute path của source layout hiện có: ' SOURCE_SET </dev/tty
+read -r -p 'Absolute path của destination MỚI: ' NORMALIZED_SET </dev/tty
+EXPECTED_MAP="$NORMALIZER/docs/examples/sepolia-normalization.expected.json"
+APPROVED_SOURCE=e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+SIGNER_OWNER=dung0611
+```
+
+1. Normalize bằng hidden prompts và inherited FD3/4:
+
+```bash
+(
+set +x
+set +a
+unset bootstrap_password demo_password
+trap 'unset bootstrap_password demo_password' EXIT
+IFS= read -r -s -p 'Bootstrap keystore password: ' bootstrap_password </dev/tty
+printf '\n' >/dev/tty
+IFS= read -r -s -p 'Demo keystore password: ' demo_password </dev/tty
+printf '\n' >/dev/tty
+node "$NORMALIZER/scripts/normalize_sepolia_keystores.mjs" \
+  --source-directory "$SOURCE_SET" --destination-directory "$NORMALIZED_SET" \
+  --expected-map "$EXPECTED_MAP" --approved-source "$APPROVED_SOURCE" \
+  --signer-owner "$SIGNER_OWNER" --password-fd 3 --demo-password-fd 4 \
+  3< <(printf '%s' "$bootstrap_password") 4< <(printf '%s' "$demo_password")
+)
+```
+
+Chỉ tiếp tục nếu status `KEYSTORE_METADATA_NORMALIZED_NOT_EXPORTED_NOT_AUTHORIZED`,
+rolesVerified9. Mọi lỗi: STOP, giữ source và partial dest, không gửi raw exception.
+
+2. Export **destination mới** bằng original toolkit, không export lại source:
+
+```bash
+node "$TOOLKIT/scripts/prepare_sepolia_accounts.mjs" export \
+  --directory "$NORMALIZED_SET" --approved-source "$APPROVED_SOURCE" \
+  --signer-owner "$SIGNER_OWNER"
+```
+
+3. Fresh validation bằng original toolkit, nhập lại passwords:
+
+```bash
+(
+set +x
+set +a
+unset bootstrap_password demo_password
+trap 'unset bootstrap_password demo_password' EXIT
+IFS= read -r -s -p 'Bootstrap keystore password: ' bootstrap_password </dev/tty
+printf '\n' >/dev/tty
+IFS= read -r -s -p 'Demo keystore password: ' demo_password </dev/tty
+printf '\n' >/dev/tty
+node "$TOOLKIT/scripts/validate_sepolia_accounts.mjs" \
+  --directory "$NORMALIZED_SET" --approved-source "$APPROVED_SOURCE" \
+  --signer-owner "$SIGNER_OWNER" --password-fd 3 --demo-password-fd 4 \
+  3< <(printf '%s' "$bootstrap_password") 4< <(printf '%s' "$demo_password")
+)
+```
+
+Chỉ sau `OFFLINE_KEYSTORE_COMPATIBILITY_PASS_NOT_AUTHORIZED`:
+
+```bash
+sha256sum "$NORMALIZED_SET/accounts.json"
+```
+
+Chỉ gửi public accounts.json nguyên bytes, digest và sanitized status; không
+private paths/config/keystores/password/key/seed/raw signed tx. Normalization và
+validation vẫn không tự chứng nhận custody/exclusive-use/native ETH readiness.
+[Synthetic regression/evidence](evidence/sc10-keystore-normalization-20261203/README.md);
+không chạy các human commands này trong automated verification.
+

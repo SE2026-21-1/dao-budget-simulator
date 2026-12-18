@@ -5,6 +5,7 @@ import TokenAmount from "../components/TokenAmount";
 import { proposalStatuses } from "../data/proposals";
 import { useProposalFixtures } from "../data/useProposalFixtures";
 import SnapshotInfo from "../components/SnapshotInfo";
+import { proposalTime } from "./proposalTime";
 
 const PAGE_SIZE = 20;
 
@@ -101,16 +102,15 @@ function ProposalListPage() {
             <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Đề xuất</th><th role="columnheader" scope="col">Người tạo</th><th role="columnheader" scope="col">Người nhận</th><th role="columnheader" scope="col" className="proposal-table__amount">Số tiền</th><th role="columnheader" scope="col">Hạn bỏ phiếu</th><th role="columnheader" scope="col">Trạng thái</th></tr></thead>
             <tbody role="rowgroup">
               {currentProposals.map((proposal) => {
-                const deadline = new Date(Number(BigInt(proposal.deadline)) * 1000);
                 return <tr role="row" key={proposal.proposalId}>
                   <td role="cell" data-label="Đề xuất">
-                    <Link to={`/proposals/${proposal.proposalId}`} className="proposal-table__title">{proposal.title || `Proposal ${proposal.proposalId}`}</Link>
+                    <Link to={`/proposals/${proposal.proposalId}`} className="proposal-table__title">{proposal.title?.trim() ? proposal.title : `Proposal ${proposal.proposalId}`}</Link>
                     <ProposalId key={state.collection.context.snapshotRevision} value={proposal.proposalId} />
                   </td>
                   <td role="cell" data-label="Người tạo" title={proposal.proposer}><code className="proposal-table__address" aria-hidden="true">{proposal.proposer.slice(0, 7)}…{proposal.proposer.slice(-5)}</code><span className="sr-only">{proposal.proposer}</span></td>
                   <td role="cell" data-label="Người nhận" title={proposal.recipient}><code className="proposal-table__address" aria-hidden="true">{proposal.recipient.slice(0, 7)}…{proposal.recipient.slice(-5)}</code><span className="sr-only">{proposal.recipient}</span></td>
                   <td role="cell" data-label="Số tiền" className="proposal-table__amount"><TokenAmount rawAmount={proposal.amount} /></td>
-                  <td role="cell" data-label="Hạn bỏ phiếu" title={proposal.deadline}><div><span className="proposal-table__date">{deadline.toLocaleDateString("vi-VN")}</span><span className="proposal-table__time">{deadline.toLocaleTimeString("vi-VN")}</span></div></td>
+                  <td role="cell" data-label="Hạn bỏ phiếu" title={proposal.deadline}><span className="proposal-table__date">{proposalTime(proposal.deadline)}</span></td>
                   <td role="cell" data-label="Trạng thái"><span className={`status-pill proposal-table__status status-pill--${proposal.state.toLowerCase()}`}>{proposal.state}</span></td>
                 </tr>;
               })}

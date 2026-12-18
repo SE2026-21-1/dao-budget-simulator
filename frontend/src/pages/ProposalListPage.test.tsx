@@ -96,8 +96,8 @@ describe("proposal explorer table", () => {
     expect(container.querySelector(".result-count")?.textContent).not.toContain("Fixture");
   });
 
-  it("keeps the complete max uint256 fallback title and original ID clipboard string", async () => {
-    reads.proposals.mockResolvedValue(collection([{ ...fixtures.proposals[0], proposalId: maxUint256, title: null }]));
+  it.each([null, "", " \n "])("keeps the complete max uint256 fallback title and original ID clipboard string for title %j", async (fallbackTitle) => {
+    reads.proposals.mockResolvedValue(collection([{ ...fixtures.proposals[0], proposalId: maxUint256, title: fallbackTitle }]));
     await mount();
     const title = rows()[0].querySelector("a")!;
     expect(title.textContent).toBe(`Proposal ${maxUint256}`);
@@ -167,16 +167,21 @@ describe("proposal explorer table", () => {
     expect(writeText).toHaveBeenCalledExactlyOnceWith("115792089237316195423570985008687907853269984665640564039457.584007913129639935");
   });
 
-  it("formats deadline date and time separately from the same timestamp in the browser timezone", async () => {
-    const deadline = "1792325560";
+  it.each(["0", "1792325560"])("formats deadline %s in explicit UTC+7 consistently with proposal detail", async (deadline) => {
     reads.proposals.mockResolvedValue(collection([{ ...fixtures.proposals[0], deadline }]));
     await mount();
     const cell = rows()[0].cells[4];
-    const date = new Date(Number(BigInt(deadline)) * 1000);
+    const expected = new Date(Number(BigInt(deadline)) * 1000).toLocaleString("vi-VN", { timeZone: "Etc/GMT-7", hour12: false });
     expect(cell.title).toBe(deadline);
-    expect(cell.querySelector(".proposal-table__date")?.textContent).toBe(date.toLocaleDateString("vi-VN"));
-    expect(cell.querySelector(".proposal-table__time")?.textContent).toBe(date.toLocaleTimeString("vi-VN"));
-    expect(cell.querySelectorAll("span")).toHaveLength(2);
+    expect(cell.textContent).toBe(`${expected} (UTC+7)`);
+  });
+
+  it("keeps the exact raw uint256 deadline when its date cannot be represented", async () => {
+    reads.proposals.mockResolvedValue(collection([{ ...fixtures.proposals[0], deadline: maxUint256 }]));
+    await mount();
+    const cell = rows()[0].cells[4];
+    expect(cell.title).toBe(maxUint256);
+    expect(cell.textContent).toBe("Chưa xác định");
   });
 });
 

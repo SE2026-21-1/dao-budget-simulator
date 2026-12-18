@@ -1,0 +1,335 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  [
+    {
+      executedProposalIds: [
+        'A'
+      ],
+...
+      paidRequestIds: [
++       '0x0101010101010101010101010101010101010101010101010101010101010101'
+-       '0x0000000000000000000000000000000000000000000000000000000000000001'
+      ],
+      proposals: [
+        {
+          attempts: 1,
+          executed: true,
+          lastOutcome: 'executed',
+          proposalId: 'A',
++         requestId: '0x0101010101010101010101010101010101010101010101010101010101010101'
+-         requestId: '0x0000000000000000000000000000000000000000000000000000000000000001'
+        },
+        {
+          attempts: 1,
+          executed: false,
+          lastOutcome: 'insufficient-budget',
+          proposalId: 'B',
++         requestId: '0x0202020202020202020202020202020202020202020202020202020202020202'
+-         requestId: '0x0000000000000000000000000000000000000000000000000000000000000002'
+        }
+      ],
+      totalDisbursed: 800000000000000000000n,
+      totalTopUps: 0n,
+      trace: [
+...
+          recipient: '0x2222222222222222222222222222222222222222',
++         requestId: '0x0101010101010101010101010101010101010101010101010101010101010101',
+-         requestId: '0x0000000000000000000000000000000000000000000000000000000000000001',
+          stepIndex: 0
+        },
+        {
+          amount: 400000000000000000000n,
+          balanceAfter: 200000000000000000000n,
+...
+          recipient: '0x2222222222222222222222222222222222222222',
++         requestId: '0x0202020202020202020202020202020202020202020202020202020202020202',
+-         requestId: '0x0000000000000000000000000000000000000000000000000000000000000002',
+          stepIndex: 1
+        }
+      ],
+      treasuryAddress: '0x1111111111111111111111111111111111111111',
+      unattemptedProposalIds: []
+...
+      paidRequestIds: [
++       '0x0202020202020202020202020202020202020202020202020202020202020202'
+-       '0x0000000000000000000000000000000000000000000000000000000000000002'
+      ],
+      proposals: [
+        {
+          attempts: 1,
+          executed: false,
+          lastOutcome: 'insufficient-budget',
+          proposalId: 'A',
++         requestId: '0x0101010101010101010101010101010101010101010101010101010101010101'
+-         requestId: '0x0000000000000000000000000000000000000000000000000000000000000001'
+        },
+        {
+          attempts: 1,
+          executed: true,
+          lastOutcome: 'executed',
+          proposalId: 'B',
++         requestId: '0x0202020202020202020202020202020202020202020202020202020202020202'
+-         requestId: '0x0000000000000000000000000000000000000000000000000000000000000002'
+        }
+      ],
+      totalDisbursed: 400000000000000000000n,
+      totalTopUps: 0n,
+      trace: [
+...
+          recipient: '0x2222222222222222222222222222222222222222',
++         requestId: '0x0202020202020202020202020202020202020202020202020202020202020202',
+-         requestId: '0x0000000000000000000000000000000000000000000000000000000000000002',
+          stepIndex: 0
+        },
+        {
+          amount: 800000000000000000000n,
+          balanceAfter: 600000000000000000000n,
+...
+          recipient: '0x2222222222222222222222222222222222222222',
++         requestId: '0x0101010101010101010101010101010101010101010101010101010101010101',
+-         requestId: '0x0000000000000000000000000000000000000000000000000000000000000001',
+          stepIndex: 1
+        }
+      ],
+      treasuryAddress: '0x1111111111111111111111111111111111111111',
+      unattemptedProposalIds: []
+
+    at file:///tmp/tv1-pr73-evidence/sdk-adversarial.mjs:110:10
+    at run (file:///tmp/tv1-pr73-evidence/sdk-adversarial.mjs:100:41)
+    at file:///tmp/tv1-pr73-evidence/sdk-adversarial.mjs:102:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    {
+      kind: 'hypothetical-budget-result-v1',
+      treasuryAddress: '0x1111111111111111111111111111111111111111',
+      initialBalance: 1000000000000000000000n,
+      finalBalance: 200000000000000000000n,
+      totalDisbursed: 800000000000000000000n,
+      totalTopUps: 0n,
+      paidRequestIds: [
+        '0x0101010101010101010101010101010101010101010101010101010101010101'
+      ],
+      trace: [
+        {
+          kind: 'execute',
+          stepIndex: 0,
+          proposalId: 'A',
+          requestId: '0x0101010101010101010101010101010101010101010101010101010101010101',
+          recipient: '0x2222222222222222222222222222222222222222',
+          amount: 800000000000000000000n,
+          outcome: 'executed',
+          balanceBefore: 1000000000000000000000n,
+          balanceAfter: 200000000000000000000n
+        },
+        {
+          kind: 'execute',
+          stepIndex: 1,
+          proposalId: 'B',
+          requestId: '0x0202020202020202020202020202020202020202020202020202020202020202',
+          recipient: '0x2222222222222222222222222222222222222222',
+          amount: 400000000000000000000n,
+          outcome: 'insufficient-budget',
+          balanceBefore: 200000000000000000000n,
+          balanceAfter: 200000000000000000000n
+        }
+      ],
+      proposals: [
+        {
+          proposalId: 'A',
+          requestId: '0x0101010101010101010101010101010101010101010101010101010101010101',
+          attempts: 1,
+          executed: true,
+          lastOutcome: 'executed'
+        },
+        {
+          proposalId: 'B',
+          requestId: '0x0202020202020202020202020202020202020202020202020202020202020202',
+          attempts: 1,
+          executed: false,
+          lastOutcome: 'insufficient-budget'
+        }
+      ],
+      executedProposalIds: [ 'A' ],
+      failedProposalIds: [ 'B' ],
+      unattemptedProposalIds: []
+    },
+    {
+      kind: 'hypothetical-budget-result-v1',
+      treasuryAddress: '0x1111111111111111111111111111111111111111',
+      initialBalance: 1000000000000000000000n,
+      finalBalance: 600000000000000000000n,
+      totalDisbursed: 400000000000000000000n,
+      totalTopUps: 0n,
+      paidRequestIds: [
+        '0x0202020202020202020202020202020202020202020202020202020202020202'
+      ],
+      trace: [
+        {
+          kind: 'execute',
+          stepIndex: 0,
+          proposalId: 'B',
+          requestId: '0x0202020202020202020202020202020202020202020202020202020202020202',
+          recipient: '0x2222222222222222222222222222222222222222',
+          amount: 400000000000000000000n,
+          outcome: 'executed',
+          balanceBefore: 1000000000000000000000n,
+          balanceAfter: 600000000000000000000n
+        },
+        {
+          kind: 'execute',
+          stepIndex: 1,
+          proposalId: 'A',
+          requestId: '0x0101010101010101010101010101010101010101010101010101010101010101',
+          recipient: '0x2222222222222222222222222222222222222222',
+          amount: 800000000000000000000n,
+          outcome: 'insufficient-budget',
+          balanceBefore: 600000000000000000000n,
+          balanceAfter: 600000000000000000000n
+        }
+      ],
+      proposals: [
+        {
+          proposalId: 'A',
+          requestId: '0x0101010101010101010101010101010101010101010101010101010101010101',
+          attempts: 1,
+          executed: false,
+          lastOutcome: 'insufficient-budget'
+        },
+        {
+          proposalId: 'B',
+          requestId: '0x0202020202020202020202020202020202020202020202020202020202020202',
+          attempts: 1,
+          executed: true,
+          lastOutcome: 'executed'
+        }
+      ],
+      executedProposalIds: [ 'B' ],
+      failedProposalIds: [ 'A' ],
+      unattemptedProposalIds: []
+    }
+  ],
+  expected: [
+    {
+      kind: 'hypothetical-budget-result-v1',
+      treasuryAddress: '0x1111111111111111111111111111111111111111',
+      initialBalance: 1000000000000000000000n,
+      finalBalance: 200000000000000000000n,
+      totalDisbursed: 800000000000000000000n,
+      totalTopUps: 0n,
+      paidRequestIds: [
+        '0x0000000000000000000000000000000000000000000000000000000000000001'
+      ],
+      trace: [
+        {
+          kind: 'execute',
+          stepIndex: 0,
+          proposalId: 'A',
+          requestId: '0x0000000000000000000000000000000000000000000000000000000000000001',
+          recipient: '0x2222222222222222222222222222222222222222',
+          amount: 800000000000000000000n,
+          outcome: 'executed',
+          balanceBefore: 1000000000000000000000n,
+          balanceAfter: 200000000000000000000n
+        },
+        {
+          kind: 'execute',
+          stepIndex: 1,
+          proposalId: 'B',
+          requestId: '0x0000000000000000000000000000000000000000000000000000000000000002',
+          recipient: '0x2222222222222222222222222222222222222222',
+          amount: 400000000000000000000n,
+          outcome: 'insufficient-budget',
+          balanceBefore: 200000000000000000000n,
+          balanceAfter: 200000000000000000000n
+        }
+      ],
+      proposals: [
+        {
+          proposalId: 'A',
+          requestId: '0x0000000000000000000000000000000000000000000000000000000000000001',
+          attempts: 1,
+          executed: true,
+          lastOutcome: 'executed'
+        },
+        {
+          proposalId: 'B',
+          requestId: '0x0000000000000000000000000000000000000000000000000000000000000002',
+          attempts: 1,
+          executed: false,
+          lastOutcome: 'insufficient-budget'
+        }
+      ],
+      executedProposalIds: [ 'A' ],
+      failedProposalIds: [ 'B' ],
+      unattemptedProposalIds: []
+    },
+    {
+      kind: 'hypothetical-budget-result-v1',
+      treasuryAddress: '0x1111111111111111111111111111111111111111',
+      initialBalance: 1000000000000000000000n,
+      finalBalance: 600000000000000000000n,
+      totalDisbursed: 400000000000000000000n,
+      totalTopUps: 0n,
+      paidRequestIds: [
+        '0x0000000000000000000000000000000000000000000000000000000000000002'
+      ],
+      trace: [
+        {
+          kind: 'execute',
+          stepIndex: 0,
+          proposalId: 'B',
+          requestId: '0x0000000000000000000000000000000000000000000000000000000000000002',
+          recipient: '0x2222222222222222222222222222222222222222',
+          amount: 400000000000000000000n,
+          outcome: 'executed',
+          balanceBefore: 1000000000000000000000n,
+          balanceAfter: 600000000000000000000n
+        },
+        {
+          kind: 'execute',
+          stepIndex: 1,
+          proposalId: 'A',
+          requestId: '0x0000000000000000000000000000000000000000000000000000000000000001',
+          recipient: '0x2222222222222222222222222222222222222222',
+          amount: 800000000000000000000n,
+          outcome: 'insufficient-budget',
+          balanceBefore: 600000000000000000000n,
+          balanceAfter: 600000000000000000000n
+        }
+      ],
+      proposals: [
+        {
+          proposalId: 'A',
+          requestId: '0x0000000000000000000000000000000000000000000000000000000000000001',
+          attempts: 1,
+          executed: false,
+          lastOutcome: 'insufficient-budget'
+        },
+        {
+          proposalId: 'B',
+          requestId: '0x0000000000000000000000000000000000000000000000000000000000000002',
+          attempts: 1,
+          executed: true,
+          lastOutcome: 'executed'
+        }
+      ],
+      executedProposalIds: [ 'B' ],
+      failedProposalIds: [ 'A' ],
+      unattemptedProposalIds: []
+    }
+  ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.15.0

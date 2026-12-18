@@ -31,6 +31,7 @@ export interface ApiEndpoint {
 export interface DocumentationConnection {
   baseUrl: string | null;
   swaggerUrl: string | null;
+  curlOrigin: string | null;
   scope: { chainId: string; deploymentId: string };
   scopeLabel: string;
   invalidBase: boolean;
@@ -154,21 +155,27 @@ export function referencedSchemas(schema: unknown): { ref: string; schema: unkno
 export function documentationConnection(
   base: string,
   scope: { chainId: number; deploymentId: string } | null,
+  frontendOrigin = "",
 ): DocumentationConnection {
   let baseUrl: string | null = null;
   let invalidBase = false;
   if (base !== "") {
     try {
       const trimmed = base.trim();
-      if (
-        hasControlCharacters(base) || base.includes("\u007f") || /[\\?#]/.test(base)
-        || /%(?:0[0-9a-f]|1[0-9a-f]|7f)/i.test(base)
-        || !/^https?:\/\//i.test(trimmed)
-        || /^https?:\/\/[^/]*@/i.test(trimmed)
-      ) throw new Error("Invalid API base URL");
-      const url = new URL(trimmed);
-      if (url.username || url.password || !url.hostname) throw new Error("Invalid API base URL");
-      baseUrl = url.href.replace(/\/+$/, "");
+      if (hasControlCharacters(base) || base.includes("\u007f")) throw new Error("Invalid API base URL");
+      if (trimmed === "/backend" || trimmed === "/backend/") {
+        baseUrl = "/backend";
+      } else {
+        if (
+          /[\\?#]/.test(base)
+          || /%(?:0[0-9a-f]|1[0-9a-f]|7f)/i.test(base)
+          || !/^https?:\/\//i.test(trimmed)
+          || /^https?:\/\/[^/]*@/i.test(trimmed)
+        ) throw new Error("Invalid API base URL");
+        const url = new URL(trimmed);
+        if (url.username || url.password || !url.hostname) throw new Error("Invalid API base URL");
+        baseUrl = url.href.replace(/\/+$/, "");
+      }
     } catch {
       invalidBase = true;
     }
@@ -180,9 +187,25 @@ export function documentationConnection(
     && scope.deploymentId.length <= 128
     && scope.deploymentId.trim() === scope.deploymentId
     && !hasControlCharacters(scope.deploymentId);
+  let curlOrigin: string | null = null;
+  if (baseUrl === "/backend") {
+    try {
+      if (hasControlCharacters(frontendOrigin) || frontendOrigin.includes("\u007f")) throw new Error("Invalid frontend origin");
+      const origin = new URL(frontendOrigin);
+      if (
+        !/^https?:$/i.test(origin.protocol) || !origin.hostname || origin.username || origin.password
+        || origin.pathname !== "/" || origin.search || origin.hash
+      ) throw new Error("Invalid frontend origin");
+      curlOrigin = origin.origin;
+    } catch {
+      curlOrigin = null;
+    }
+  }
   return {
     baseUrl,
-    swaggerUrl: baseUrl === null ? null : `${baseUrl}/docs/`,
+    swaggerUrl: baseUrl === null || baseUrl === "/backend" || new URL(baseUrl).pathname === "/backend"
+      ? null : `${baseUrl}/docs/`,
+    curlOrigin,
     scope: configuredScope
       ? { chainId: String(scope.chainId), deploymentId: scope.deploymentId }
       : {
@@ -210,6 +233,10 @@ export function buildEndpointExamples(
   const path = endpoint.path.replace(/\{id\}/g, "<PROPOSAL_ID>");
   const search = query.toString();
   const url = `${connection.baseUrl ?? ""}${path}${search ? `?${search}` : ""}`;
-  const curlUrl = connection.baseUrl === null ? `<API_BASE_URL>${url}` : url;
+  const curlUrl = connection.baseUrl === null
+    ? `<API_BASE_URL>${url}`
+    : connection.baseUrl === "/backend"
+      ? `${connection.curlOrigin ?? "<FRONTEND_ORIGIN>"}${url}`
+      : url;
   return { url, curl: `curl -G '${curlUrl.replace(/'/g, "'\\''")}'` };
 }

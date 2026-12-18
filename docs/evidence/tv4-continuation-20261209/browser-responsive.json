@@ -1,0 +1,347 @@
+{
+  "desktop": {
+    "url": "https://fe-preview.dao-budget-simulator.xyz/",
+    "title": "DAO Budget Simulator",
+    "viewport": {
+      "width": 1365,
+      "height": 768
+    },
+    "scrollWidth": 1365,
+    "fixtureBanner": true,
+    "transactionLock": true,
+    "runtime": {
+      "VITE_DATA_SOURCE": "fixture"
+    },
+    "buttons": [
+      {
+        "text": "",
+        "disabled": false,
+        "type": "button"
+      },
+      {
+        "text": "Kết nối ví",
+        "disabled": false,
+        "type": "button"
+      },
+      {
+        "text": "Tải dữ liệu mới nhất",
+        "disabled": false,
+        "type": "button"
+      }
+    ],
+    "text": "Đến nội dung chính\nDAO Budget Simulator\nTổng quan\nĐề xuất\nNgân quỹ\nQuản trị\nMô phỏng\nSắp có\nAPI Docs\nKết nối ví\nDữ liệu mô phỏng  ·  Giao dịch với dữ liệu mô phỏng bị khóa.\nTổng quan\n\nTheo dõi ngân sách và hoạt động quản trị của DAO.\n\nTạo đề xuất\nThông tin snapshot\n\nFixture · Block 9000 · Snapshot · Chain ID: 31337 · Deployment ID: synthetic-local-v1\n\nBlock (H)\n9000\nNguồn dữ liệu\nDữ liệu mô phỏng\nBlock hash\n0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7\n0x956277…9af7\nRevision\nfixture-v2\nTải dữ liệu mới nhất\nSỐ DƯ NGÂN QUỸ\nBUD\n10.635,125 BUD\nSố dư tại snapshot #9000\nTổng nhận\n11.902,375 BUD\nTổng chi\n1.267,25 BUD\n\nSố liệu hiển thị có thể được làm tròn.\n\nTổng đề xuất\n45\nTại cùng snapshot\nĐang bỏ phiếu\n7\nActive\nĐã thực thi\n7\nExecuted\nĐề xuất gần đây\n\nThứ tự mới nhất tại snapshot #9000\n\nXem tất cả\nĐề xuất\tNgười nhận\tNgân sách\tTrạng thái\t\nChi tiết\n\n\nBudget proposal 42\n#32591545…42286\n32591545501524741886300998079617704300347801580532258275547383289645120742286\n\t0x000000…0008d\n0x000000000000000000000000000000000000008d\n\t61 BUD\tCanceled\t\n\n\nBudget proposal 35\n#89508748…12632\n89508748846712854880381606827102537391899834700810579959537338039711347612632\n\t0x000000…00086\n0x0000000000000000000000000000000000000086\n\t54,125 BUD\tCanceled\t\n\n\nBudget proposal 28\n#19477088…79058\n19477088715769740831464268317643061630957495559092324291174135976174221879058\n\t0x000000…0007f\n0x000000000000000000000000000000000000007f\n\t47 BUD\tCanceled\t\n\n\nBudget proposal 21\n#53093994…53535\n53093994076492376021876055550348592751106016792616561597831140967497993653535\n\t0x000000…00078\n0x0000000000000000000000000000000000000078\n\t40 BUD\tCanceled\t\n\n\nBudget proposal 14\n#10849546…13095\n108495469119844371237420145230032640032361050006617331380158159418101342713095\n\t0x000000…00071\n0x0000000000000000000000000000000000000071\n\t33,125 BUD\tCanceled\t\nPhân bố trạng thái đề xuất\n\nTại cùng snapshot #9000\n\n45\nTổng đề xuất\nTrạng thái\tSố lượng\tTỷ lệ\n\nChờ bỏ phiếu\n(Pending)\n\t7\t15,6%\n\nĐang bỏ phiếu\n(Active)\n\t7\t15,6%\n\nĐã thông qua\n(Succeeded)\n\t6\t13,3%\n\nĐã xếp hàng\n(Queued)\n\t6\t13,3%\n\nĐã thực thi\n(Executed)\n\t7\t15,6%\n\nKhông thông qua\n(Defeated)\n\t6\t13,3%\n\nĐã hủy\n(Canceled)\n\t6\t13,3%\n\n7 trạng thái Governor · Ready thuộc Queued, không phải một trạng thái riêng.\n\nTrạng thái hệ thống\n\nAPI chưa cấu hình\n\nChi tiết\nAPI\nKhông cấu hình\nCơ sở dữ liệu\nChưa xác định\nIndexer\nChưa xác định\nCông bố dữ liệu\nChưa xác định\nVí\nChưa kết nối\nMạng\nChưa cấu hình\n\nChưa có tín hiệu health từ API, database hoặc indexer.\n\nDAO Budget Simulator\nGiao diện đang phát triển"
+  },
+  "mobile": {
+    "url": "https://fe-preview.dao-budget-simulator.xyz/",
+    "title": "DAO Budget Simulator",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "scrollWidth": 390,
+    "fixtureBanner": true,
+    "transactionLock": true,
+    "runtime": {
+      "VITE_DATA_SOURCE": "fixture"
+    },
+    "buttons": [
+      {
+        "text": "",
+        "disabled": false,
+        "type": "button"
+      },
+      {
+        "text": "Kết nối ví",
+        "disabled": false,
+        "type": "button"
+      },
+      {
+        "text": "Tải dữ liệu mới nhất",
+        "disabled": false,
+        "type": "button"
+      }
+    ],
+    "text": "Đến nội dung chính\nDAO Budget Simulator\nTổng quan\nĐề xuất\nNgân quỹ\nQuản trị\nMô phỏng\nSắp có\nAPI Docs\nKết nối ví\nDữ liệu mô phỏng\n ·  Giao dịch với dữ liệu mô phỏng bị khóa.\nTổng quan\n\nTheo dõi ngân sách và hoạt động quản trị của DAO.\n\nTạo đề xuất\nThông tin snapshot\n\nFixture · Block 9000 · Snapshot · Chain ID: 31337 · Deployment ID: synthetic-local-v1\n\nBlock (H)\n9000\nNguồn dữ liệu\nDữ liệu mô phỏng\nBlock hash\n0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7\n0x956277…9af7\nRevision\nfixture-v2\nTải dữ liệu mới nhất\nSỐ DƯ NGÂN QUỸ\nBUD\n10.635,125 BUD\nSố dư tại snapshot #9000\nTổng nhận\n11.902,375 BUD\nTổng chi\n1.267,25 BUD\n\nSố liệu hiển thị có thể được làm tròn.\n\nTổng đề xuất\n45\nTại cùng snapshot\nĐang bỏ phiếu\n7\nActive\nĐã thực thi\n7\nExecuted\nĐề xuất gần đây\n\nThứ tự mới nhất tại snapshot #9000\n\nXem tất cả\nĐề xuất\tNgười nhận\tNgân sách\tTrạng thái\t\nChi tiết\n\n\nBudget proposal 42\n#32591545…42286\n32591545501524741886300998079617704300347801580532258275547383289645120742286\n\t0x000000…0008d\n0x000000000000000000000000000000000000008d\n\t61 BUD\tCanceled\t\n\n\nBudget proposal 35\n#89508748…12632\n89508748846712854880381606827102537391899834700810579959537338039711347612632\n\t0x000000…00086\n0x0000000000000000000000000000000000000086\n\t54,125 BUD\tCanceled\t\n\n\nBudget proposal 28\n#19477088…79058\n19477088715769740831464268317643061630957495559092324291174135976174221879058\n\t0x000000…0007f\n0x000000000000000000000000000000000000007f\n\t47 BUD\tCanceled\t\n\n\nBudget proposal 21\n#53093994…53535\n53093994076492376021876055550348592751106016792616561597831140967497993653535\n\t0x000000…00078\n0x0000000000000000000000000000000000000078\n\t40 BUD\tCanceled\t\n\n\nBudget proposal 14\n#10849546…13095\n108495469119844371237420145230032640032361050006617331380158159418101342713095\n\t0x000000…00071\n0x0000000000000000000000000000000000000071\n\t33,125 BUD\tCanceled\t\nPhân bố trạng thái đề xuất\n\nTại cùng snapshot #9000\n\n45\nTổng đề xuất\nTrạng thái\tSố lượng\tTỷ lệ\n\nChờ bỏ phiếu\n(Pending)\n\t7\t15,6%\n\nĐang bỏ phiếu\n(Active)\n\t7\t15,6%\n\nĐã thông qua\n(Succeeded)\n\t6\t13,3%\n\nĐã xếp hàng\n(Queued)\n\t6\t13,3%\n\nĐã thực thi\n(Executed)\n\t7\t15,6%\n\nKhông thông qua\n(Defeated)\n\t6\t13,3%\n\nĐã hủy\n(Canceled)\n\t6\t13,3%\n\n7 trạng thái Governor · Ready thuộc Queued, không phải một trạng thái riêng.\n\nTrạng thái hệ thống\n\nAPI chưa cấu hình\n\nChi tiết\nAPI\nKhông cấu hình\nCơ sở dữ liệu\nChưa xác định\nIndexer\nChưa xác định\nCông bố dữ liệu\nChưa xác định\nVí\nChưa kết nối\nMạng\nChưa cấu hình\n\nChưa có tín hiệu health từ API, database hoặc indexer.\n\nDAO Budget Simulator\nGiao diện đang phát triển"
+  },
+  "mobileNavigation": {
+    "url": "https://fe-preview.dao-budget-simulator.xyz/proposals",
+    "expandedBeforeNavigation": "false",
+    "expandedAfterNavigation": "false"
+  },
+  "create": {
+    "url": "https://fe-preview.dao-budget-simulator.xyz/proposals/new",
+    "title": "DAO Budget Simulator",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "scrollWidth": 390,
+    "fixtureBanner": true,
+    "transactionLock": true,
+    "runtime": {
+      "VITE_DATA_SOURCE": "fixture"
+    },
+    "buttons": [
+      {
+        "text": "",
+        "disabled": false,
+        "type": "button"
+      },
+      {
+        "text": "Kết nối ví",
+        "disabled": false,
+        "type": "button"
+      },
+      {
+        "text": "Tải dữ liệu mới nhất",
+        "disabled": false,
+        "type": "button"
+      },
+      {
+        "text": "Kết nối ví",
+        "disabled": false,
+        "type": "button"
+      },
+      {
+        "text": "",
+        "disabled": false,
+        "type": "button"
+      },
+      {
+        "text": "",
+        "disabled": false,
+        "type": "button"
+      },
+      {
+        "text": "",
+        "disabled": false,
+        "type": "button"
+      },
+      {
+        "text": "Chỉnh sửa",
+        "disabled": false,
+        "type": "button"
+      },
+      {
+        "text": "Ký và tạo đề xuất",
+        "disabled": true,
+        "type": "submit"
+      }
+    ],
+    "text": "Đến nội dung chính\nDAO Budget Simulator\nTổng quan\nĐề xuất\nNgân quỹ\nQuản trị\nMô phỏng\nSắp có\nAPI Docs\nKết nối ví\nDữ liệu mô phỏng\n ·  Giao dịch với dữ liệu mô phỏng bị khóa.\n\nChưa cấu hình deployment; giao dịch on-chain chưa khả dụng.\n\n← Danh sách đề xuất\nTạo đề xuất\n\nĐề xuất một khoản giải ngân từ ngân quỹ DAO.\n\nTải dữ liệu mới nhất\nThông tin snapshot\n\nFixture · Block 9000 · Snapshot · Chain ID: 31337 · Deployment ID: synthetic-local-v1\n\nBlock (H)\n9000\nNguồn dữ liệu\nDữ liệu mô phỏng\nBlock hash\n0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7\n0x956277…9af7\nRevision\nfixture-v2\nĐiều kiện tạo đề xuất\nSummary · thông số tại snapshot\nNgưỡng tạo đề xuất\n50 GOV\nNgưỡng Summary tại snapshot; không dùng để kết luận quyền RPC\nQuyền biểu quyết tại checkpoint\n—\nChưa có kết quả checkpoint xác thực của ví\nDữ liệu mô phỏng\n\nNgưỡng từ Summary fixture; không giả định quyền biểu quyết của ví và không cho gửi giao dịch.\n\nKết nối ví\nThông tin đề xuất\nTất cả các trường đều bắt buộc\nTiêu đề đề xuất\n38 / 120\n5–120 ký tự. Đặt tên ngắn gọn, dễ nhận diện.\nMô tả\n84 / 2.000\n20–2.000 ký tự. Nêu rõ mục đích và nội dung khoản chi.\nĐịa chỉ người nhận\nĐịa chỉ ví Ethereum nhận BUD; không phải zero address hoặc Treasury.\nSố tiền đề nghị\nBUD\nDùng dấu chấm, tối đa 18 chữ số thập phân.\n\nSố dư ngân quỹ tại snapshot: 10.635,125 BUD\n\nXem trước đề xuất\nThông số tại snapshot · chỉ tham khảo\nHành động\nGiải ngân BUD\nNgười nhận\n0x000000…00008d\n0x000000000000000000000000000000000000008d\nSố tiền\n1 BUD\nThời gian chờ bỏ phiếu\n1 phút\nThời gian bỏ phiếu\n5 phút\nTimelock\n2 phút\nKiểm tra trước khi ký\n\nTiêu đề: Kiểm thử fixture TV4 — không giao dịch\n\nMô tả: Kiểm tra giao diện đọc-only bằng dữ liệu fixture; không gửi, ký hoặc phát giao dịch.\n\nNgười nhận: 0x000000000000000000000000000000000000008d\n\nSố BUD chính xác: 1 BUD\n\nRequest ID:\n0xc095d6…36d72d\n0xc095d6394b04487d4959dffb02f577ebba5575a999dd5317724f8c08e536d72d\n\nNative value: 0 ETH\n\nĐây là đề xuất, không phải giao dịch giải ngân ngay. Phí gas sẽ được ví hiển thị trước khi xác nhận.\n\nThông số quản trị tại snapshot không bảo đảm cấu hình vẫn như vậy khi giao dịch được thực hiện.\n\nKiểm tra đầy đủ nội dung trước khi ký.\nChỉnh sửa\nKý và tạo đề xuất\nDAO Budget Simulator\nGiao diện đang phát triển"
+  },
+  "submitDisabled": true,
+  "requests": [
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/proposals/new",
+      "type": "document"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/assets/index-CaeEBpnC.js",
+      "type": "script"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/assets/index-C4A-smNh.css",
+      "type": "stylesheet"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/runtime-config.js",
+      "type": "script"
+    },
+    {
+      "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+      "type": "script"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/assets/InterVariable-DiVDrmQJ.woff2",
+      "type": "font"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/",
+      "type": "document"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/assets/dao-logo-Cjv5_78l.png",
+      "type": "image"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/cdn-cgi/rum?",
+      "type": "xhr"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/favicon.png",
+      "type": "other"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/assets/index-CaeEBpnC.js",
+      "type": "script"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/assets/index-C4A-smNh.css",
+      "type": "stylesheet"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/runtime-config.js",
+      "type": "script"
+    },
+    {
+      "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+      "type": "script"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/assets/InterVariable-DiVDrmQJ.woff2",
+      "type": "font"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/assets/dao-logo-Cjv5_78l.png",
+      "type": "image"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/cdn-cgi/rum?",
+      "type": "xhr"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/favicon.png",
+      "type": "other"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/",
+      "type": "document"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/assets/index-CaeEBpnC.js",
+      "type": "script"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/assets/index-C4A-smNh.css",
+      "type": "stylesheet"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/runtime-config.js",
+      "type": "script"
+    },
+    {
+      "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+      "type": "script"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/assets/InterVariable-DiVDrmQJ.woff2",
+      "type": "font"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/",
+      "type": "document"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/assets/dao-logo-Cjv5_78l.png",
+      "type": "image"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/cdn-cgi/rum?",
+      "type": "xhr"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/favicon.png",
+      "type": "other"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/assets/index-CaeEBpnC.js",
+      "type": "script"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/assets/index-C4A-smNh.css",
+      "type": "stylesheet"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/runtime-config.js",
+      "type": "script"
+    },
+    {
+      "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+      "type": "script"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/assets/InterVariable-DiVDrmQJ.woff2",
+      "type": "font"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/assets/dao-logo-Cjv5_78l.png",
+      "type": "image"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/cdn-cgi/rum?",
+      "type": "xhr"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/favicon.png",
+      "type": "other"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/cdn-cgi/rum?",
+      "type": "ping"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/cdn-cgi/rum?",
+      "type": "xhr"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/proposals/new",
+      "type": "document"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/assets/index-CaeEBpnC.js",
+      "type": "script"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/assets/index-C4A-smNh.css",
+      "type": "stylesheet"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/runtime-config.js",
+      "type": "script"
+    },
+    {
+      "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+      "type": "script"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/assets/InterVariable-DiVDrmQJ.woff2",
+      "type": "font"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/assets/dao-logo-Cjv5_78l.png",
+      "type": "image"
+    },
+    {
+      "url": "https://fe-preview.dao-budget-simulator.xyz/cdn-cgi/rum?",
+      "type": "xhr"
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "httpErrors": [],
+  "humanVisualAcceptance": "NOT_PERFORMED: automated responsive observation; no wallet connection or signing",
+  "forbiddenRequests": [],
+  "initialProbe": "First capture timed out awaiting a submit button on the edit step; app uses separate local-review step. Retried through actual UI fields/review, without altering app state or enabling submission. A pointer attempt on the clipped1px legacy navigation control was not accepted; inspected actual CSS and verified its intended keyboard focus-visible44px behavior with real Tab/Space/Escape.",
+  "keyboardNavigation": {
+    "focused": {
+      "label": "Menu điều hướng",
+      "width": 44,
+      "height": 44,
+      "focusVisible": true
+    },
+    "afterSpace": "true",
+    "afterEscape": {
+      "expanded": "false",
+      "focusRetained": true
+    },
+    "result": "PASS",
+    "pointerProbe": "Previous click targeted intentionally clipped keyboard-only control. approved-dashboard.css171-172 reveals44x44 on focus-visible; no pointer/hamburger acceptance claimed."
+  },
+  "observedOrigins": [
+    "https://fe-preview.dao-budget-simulator.xyz",
+    "https://static.cloudflareinsights.com"
+  ],
+  "operatorHumanVisualAcceptance": "PENDING: no acceptance asserted on behalf of the user"
+}

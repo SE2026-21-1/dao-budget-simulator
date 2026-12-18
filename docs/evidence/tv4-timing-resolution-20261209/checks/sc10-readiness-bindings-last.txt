@@ -1,0 +1,15 @@
+✔ FUNDING: an incomplete old binding cannot become empty history under profile/helper/campaign changes (803.50979ms)
+✔ FUNDING: a sealed UNKNOWN tail remains inspection-only and cannot be dropped or rebound (254.640177ms)
+✔ FUNDING: old whole-stage fences reject changed identities without adopting a continuation (99.609908ms)
+✔ BOOTSTRAP: an incomplete old binding cannot become empty history under profile/helper/campaign changes (524.547381ms)
+✔ BOOTSTRAP: a sealed UNKNOWN tail remains inspection-only and cannot be dropped or rebound (268.782811ms)
+✔ BOOTSTRAP: old whole-stage fences reject changed identities without adopting a continuation (103.608769ms)
+✔ funding requires its retained attempt; bootstrap optional attempt does not permit prerequisite rebinding (220.871037ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2793.328811

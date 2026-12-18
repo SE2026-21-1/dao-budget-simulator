@@ -1,0 +1,903 @@
+﻿2026-12-04T01:36:51.6730234Z Current runner version: '2.338.2'
+2026-12-04T01:36:51.6757100Z ##[group]Runner Image Provisioner
+2026-12-04T01:36:51.6758195Z Hosted Compute Agent
+2026-12-04T01:36:51.6758831Z Version: 20261111.635
+2026-12-04T01:36:51.6759502Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T01:36:51.6760351Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T01:36:51.6761081Z Worker ID: {71ecebf4-183f-47bc-8312-391fd4354bb0}
+2026-12-04T01:36:51.6762236Z Region: northcentralus
+2026-12-04T01:36:51.6762925Z Cloud: Azure
+2026-12-04T01:36:51.6763502Z ##[endgroup]
+2026-12-04T01:36:51.6765045Z ##[group]Operating System
+2026-12-04T01:36:51.6765714Z Ubuntu
+2026-12-04T01:36:51.6766377Z 24.04.5
+2026-12-04T01:36:51.6766994Z LTS
+2026-12-04T01:36:51.6767561Z ##[endgroup]
+2026-12-04T01:36:51.6768197Z ##[group]Runner Image
+2026-12-04T01:36:51.6768866Z Image: ubuntu-24.04
+2026-12-04T01:36:51.6769455Z Version: 20261129.29.1
+2026-12-04T01:36:51.6770924Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-04T01:36:51.6772743Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-04T01:36:51.6773743Z ##[endgroup]
+2026-12-04T01:36:51.6775017Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T01:36:51.6777285Z Contents: read
+2026-12-04T01:36:51.6777905Z Metadata: read
+2026-12-04T01:36:51.6778606Z ##[endgroup]
+2026-12-04T01:36:51.6780783Z Secret source: Actions
+2026-12-04T01:36:51.6782148Z Cache mode: write
+2026-12-04T01:36:51.6782886Z Prepare workflow directory
+2026-12-04T01:36:51.7388599Z Prepare all required actions
+2026-12-04T01:36:51.7488864Z Getting action download info
+2026-12-04T01:36:51.9689446Z Download action repository 'actions/checkout@v7.0.1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T01:36:52.1435916Z Download action repository 'actions/setup-node@v7.1.0' (SHA:949feb2413d6458794dcd2491c4babbbce0c15c1)
+2026-12-04T01:36:52.3058388Z Download action repository 'actions/upload-artifact@v7.0.2' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-04T01:36:52.4892975Z Complete job name: BE06 pinned-H rebuild and normalized compare
+2026-12-04T01:36:52.5572872Z ##[group]Checking docker version
+2026-12-04T01:36:52.5586601Z ##[command]/usr/bin/docker version --format '{{.Server.APIVersion}}'
+2026-12-04T01:36:52.6459142Z '1.48'
+2026-12-04T01:36:52.6476452Z Docker daemon API version: '1.48'
+2026-12-04T01:36:52.6477349Z ##[command]/usr/bin/docker version --format '{{.Client.APIVersion}}'
+2026-12-04T01:36:52.6692151Z '1.48'
+2026-12-04T01:36:52.6709348Z Docker client API version: '1.48'
+2026-12-04T01:36:52.6715772Z ##[endgroup]
+2026-12-04T01:36:52.6718313Z ##[group]Clean up resources from previous jobs
+2026-12-04T01:36:52.6724747Z ##[command]/usr/bin/docker ps --all --quiet --no-trunc --filter "label=76f623"
+2026-12-04T01:36:52.6941988Z ##[command]/usr/bin/docker network prune --force --filter "label=76f623"
+2026-12-04T01:36:52.7138623Z ##[endgroup]
+2026-12-04T01:36:52.7139575Z ##[group]Create local container network
+2026-12-04T01:36:52.7154029Z ##[command]/usr/bin/docker network create --label 76f623 github_network_f70fd8bc015b468ab0f356fa0deb1692
+2026-12-04T01:36:52.7748155Z ea6e78390d4e2680bb6c14dd0fcb86a7c342bd93111f298dfb87111a132625a5
+2026-12-04T01:36:52.7775757Z ##[endgroup]
+2026-12-04T01:36:52.7803228Z ##[group]Starting postgres service container
+2026-12-04T01:36:52.7824589Z ##[command]/usr/bin/docker pull postgres:18.4
+2026-12-04T01:36:53.2026579Z 18.4: Pulling from library/postgres
+2026-12-04T01:36:53.3413974Z 26c307b5e35a: Pulling fs layer
+2026-12-04T01:36:53.3415981Z 5db2b7edf527: Pulling fs layer
+2026-12-04T01:36:53.3417546Z 130549402290: Pulling fs layer
+2026-12-04T01:36:53.3418896Z 8241f4a14319: Pulling fs layer
+2026-12-04T01:36:53.3420401Z a4dcdc0137d7: Pulling fs layer
+2026-12-04T01:36:53.3421751Z d1052e262c2e: Pulling fs layer
+2026-12-04T01:36:53.3422587Z 39762d0b4bb2: Pulling fs layer
+2026-12-04T01:36:53.3423363Z 38639b9be6a6: Pulling fs layer
+2026-12-04T01:36:53.3424158Z 4e6c52c74256: Pulling fs layer
+2026-12-04T01:36:53.3425359Z f51baa0c6c0d: Pulling fs layer
+2026-12-04T01:36:53.3426121Z 88bb22edda9b: Pulling fs layer
+2026-12-04T01:36:53.3426954Z f7d54729e84b: Pulling fs layer
+2026-12-04T01:36:53.3427799Z f90dd111f2e5: Pulling fs layer
+2026-12-04T01:36:53.3428639Z 8241f4a14319: Waiting
+2026-12-04T01:36:53.3429469Z a4dcdc0137d7: Waiting
+2026-12-04T01:36:53.3430212Z d1052e262c2e: Waiting
+2026-12-04T01:36:53.3430943Z 39762d0b4bb2: Waiting
+2026-12-04T01:36:53.3431855Z 38639b9be6a6: Waiting
+2026-12-04T01:36:53.3432591Z 4e6c52c74256: Waiting
+2026-12-04T01:36:53.3433323Z f51baa0c6c0d: Waiting
+2026-12-04T01:36:53.3434188Z 88bb22edda9b: Waiting
+2026-12-04T01:36:53.3435307Z f7d54729e84b: Waiting
+2026-12-04T01:36:53.3436428Z f90dd111f2e5: Waiting
+2026-12-04T01:36:53.4171281Z 5db2b7edf527: Verifying Checksum
+2026-12-04T01:36:53.4178466Z 5db2b7edf527: Download complete
+2026-12-04T01:36:53.4420392Z 130549402290: Verifying Checksum
+2026-12-04T01:36:53.4422366Z 130549402290: Download complete
+2026-12-04T01:36:53.5014420Z 8241f4a14319: Download complete
+2026-12-04T01:36:53.5204922Z 26c307b5e35a: Verifying Checksum
+2026-12-04T01:36:53.5207769Z 26c307b5e35a: Download complete
+2026-12-04T01:36:53.5615323Z a4dcdc0137d7: Verifying Checksum
+2026-12-04T01:36:53.5618195Z a4dcdc0137d7: Download complete
+2026-12-04T01:36:53.5934351Z d1052e262c2e: Verifying Checksum
+2026-12-04T01:36:53.5936015Z d1052e262c2e: Download complete
+2026-12-04T01:36:53.6054194Z 39762d0b4bb2: Verifying Checksum
+2026-12-04T01:36:53.6066181Z 39762d0b4bb2: Download complete
+2026-12-04T01:36:53.6536296Z 38639b9be6a6: Verifying Checksum
+2026-12-04T01:36:53.6538703Z 38639b9be6a6: Download complete
+2026-12-04T01:36:53.6844545Z f51baa0c6c0d: Download complete
+2026-12-04T01:36:53.7357282Z 88bb22edda9b: Download complete
+2026-12-04T01:36:53.7811409Z f7d54729e84b: Verifying Checksum
+2026-12-04T01:36:53.7813414Z f7d54729e84b: Download complete
+2026-12-04T01:36:53.8095051Z f90dd111f2e5: Verifying Checksum
+2026-12-04T01:36:53.8097935Z f90dd111f2e5: Download complete
+2026-12-04T01:36:54.2586860Z 4e6c52c74256: Verifying Checksum
+2026-12-04T01:36:54.2590516Z 4e6c52c74256: Download complete
+2026-12-04T01:36:54.6369842Z 26c307b5e35a: Pull complete
+2026-12-04T01:36:54.9340126Z 5db2b7edf527: Pull complete
+2026-12-04T01:36:55.0980290Z 130549402290: Pull complete
+2026-12-04T01:36:55.1324083Z 8241f4a14319: Pull complete
+2026-12-04T01:36:55.4328447Z a4dcdc0137d7: Pull complete
+2026-12-04T01:36:55.4897772Z d1052e262c2e: Pull complete
+2026-12-04T01:36:55.4967658Z 39762d0b4bb2: Pull complete
+2026-12-04T01:36:55.5049297Z 38639b9be6a6: Pull complete
+2026-12-04T01:36:58.6022347Z 4e6c52c74256: Pull complete
+2026-12-04T01:36:58.6365006Z f51baa0c6c0d: Pull complete
+2026-12-04T01:36:58.6453086Z 88bb22edda9b: Pull complete
+2026-12-04T01:36:58.6559376Z f7d54729e84b: Pull complete
+2026-12-04T01:36:58.6634804Z f90dd111f2e5: Pull complete
+2026-12-04T01:36:58.6698816Z Digest: sha256:a02db8cac496f15b094798a38254f14d6e00741f709360e5e00bb6668ea31636
+2026-12-04T01:36:58.6709002Z Status: Downloaded newer image for postgres:18.4
+2026-12-04T01:36:58.6717974Z docker.io/library/postgres:18.4
+2026-12-04T01:36:58.6788464Z ##[command]/usr/bin/docker create --name b0da3e907c1642698f2bd9ec4d8881d6_postgres184_a44229 --label 76f623 --network github_network_f70fd8bc015b468ab0f356fa0deb1692 --network-alias postgres -p 5432:5432 --health-cmd "pg_isready -U be04_test -d postgres" --health-interval 5s --health-timeout 3s --health-retries 20 -e "POSTGRES_USER=be04_test" -e "POSTGRES_PASSWORD=be04_test" -e "POSTGRES_DB=postgres" -e GITHUB_ACTIONS=true -e CI=true postgres:18.4
+2026-12-04T01:36:58.7071183Z ed86b5a149a1b501f440b0e7511d826a8b52a18d81ab40a2f112e7701f963080
+2026-12-04T01:36:58.7103025Z ##[command]/usr/bin/docker start ed86b5a149a1b501f440b0e7511d826a8b52a18d81ab40a2f112e7701f963080
+2026-12-04T01:36:58.9312532Z ed86b5a149a1b501f440b0e7511d826a8b52a18d81ab40a2f112e7701f963080
+2026-12-04T01:36:58.9343429Z ##[command]/usr/bin/docker ps --all --filter id=ed86b5a149a1b501f440b0e7511d826a8b52a18d81ab40a2f112e7701f963080 --filter status=running --no-trunc --format "{{.ID}} {{.Status}}"
+2026-12-04T01:36:58.9518177Z ed86b5a149a1b501f440b0e7511d826a8b52a18d81ab40a2f112e7701f963080 Up Less than a second (health: starting)
+2026-12-04T01:36:58.9544691Z ##[command]/usr/bin/docker port ed86b5a149a1b501f440b0e7511d826a8b52a18d81ab40a2f112e7701f963080
+2026-12-04T01:36:58.9717979Z 5432/tcp -> 0.0.0.0:5432
+2026-12-04T01:36:58.9718549Z 5432/tcp -> [::]:5432
+2026-12-04T01:36:58.9772967Z ##[endgroup]
+2026-12-04T01:36:58.9782185Z ##[group]Waiting for all services to be ready
+2026-12-04T01:36:58.9796329Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" ed86b5a149a1b501f440b0e7511d826a8b52a18d81ab40a2f112e7701f963080
+2026-12-04T01:36:58.9970878Z starting
+2026-12-04T01:36:59.0000129Z postgres service is starting, waiting 2 seconds before checking again.
+2026-12-04T01:37:01.0002321Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" ed86b5a149a1b501f440b0e7511d826a8b52a18d81ab40a2f112e7701f963080
+2026-12-04T01:37:01.0245853Z starting
+2026-12-04T01:37:01.0263983Z postgres service is starting, waiting 3 seconds before checking again.
+2026-12-04T01:37:05.0036714Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" ed86b5a149a1b501f440b0e7511d826a8b52a18d81ab40a2f112e7701f963080
+2026-12-04T01:37:05.0196047Z healthy
+2026-12-04T01:37:05.0216962Z postgres service is healthy.
+2026-12-04T01:37:05.0217797Z ##[endgroup]
+2026-12-04T01:37:05.0512495Z ##[group]Run actions/checkout@v7.0.1
+2026-12-04T01:37:05.0513076Z with:
+2026-12-04T01:37:05.0513299Z   submodules: recursive
+2026-12-04T01:37:05.0513547Z   persist-credentials: false
+2026-12-04T01:37:05.0513831Z   repository: SE2026-21-1/dao-budget-simulator
+2026-12-04T01:37:05.0516228Z   token: ***
+2026-12-04T01:37:05.0516457Z   ssh-strict: true
+2026-12-04T01:37:05.0516668Z   ssh-user: git
+2026-12-04T01:37:05.0516865Z   clean: true
+2026-12-04T01:37:05.0517105Z   sparse-checkout-cone-mode: true
+2026-12-04T01:37:05.0517366Z   fetch-depth: 1
+2026-12-04T01:37:05.0517578Z   fetch-tags: false
+2026-12-04T01:37:05.0517795Z   show-progress: true
+2026-12-04T01:37:05.0518007Z   lfs: false
+2026-12-04T01:37:05.0518206Z   set-safe-directory: true
+2026-12-04T01:37:05.0518452Z   allow-unsafe-pr-checkout: false
+2026-12-04T01:37:05.0518857Z env:
+2026-12-04T01:37:05.0519051Z   FOUNDRY_PROFILE: ci
+2026-12-04T01:37:05.0519475Z   PG_ADMIN_URL: ***127.0.0.1:5432/postgres
+2026-12-04T01:37:05.0519796Z   BE06_TEST_ISOLATED: 1
+2026-12-04T01:37:05.0520267Z   BE06_TEST_REFERENCE_DATABASE_URL: ***127.0.0.1:5432/be06_test_reference
+2026-12-04T01:37:05.0520832Z   BE06_TEST_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_test_target
+2026-12-04T01:37:05.0521163Z   BE04_LIVE_ISOLATED: 1
+2026-12-04T01:37:05.0521693Z   BE04_LIVE_DATABASE_URL: ***127.0.0.1:5432/be04_live
+2026-12-04T01:37:05.0521977Z   BE06_LIVE_ISOLATED: 1
+2026-12-04T01:37:05.0522390Z   BE06_LIVE_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_live_target
+2026-12-04T01:37:05.0522982Z   BE06_LIVE_ADVANCED_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_live_advanced_target
+2026-12-04T01:37:05.0523369Z ##[endgroup]
+2026-12-04T01:37:05.3153457Z Syncing repository: SE2026-21-1/dao-budget-simulator
+2026-12-04T01:37:05.3155118Z ##[group]Getting Git version info
+2026-12-04T01:37:05.3155592Z Working directory is '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+2026-12-04T01:37:05.3156242Z [command]/usr/bin/git version
+2026-12-04T01:37:05.3217913Z git version 2.56.1
+2026-12-04T01:37:05.3239220Z ##[endgroup]
+2026-12-04T01:37:05.3249517Z Temporarily overriding HOME='/home/runner/work/_temp/54580a03-2553-48b8-966b-9091825c9b8f' before making global git config changes
+2026-12-04T01:37:05.3250893Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T01:37:05.3257091Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+2026-12-04T01:37:05.3306905Z Deleting the contents of '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+2026-12-04T01:37:05.3310068Z ##[group]Determining repository object format
+2026-12-04T01:37:05.3311905Z ##[endgroup]
+2026-12-04T01:37:05.3312455Z ##[group]Initializing the repository
+2026-12-04T01:37:05.3316523Z [command]/usr/bin/git init /home/runner/work/dao-budget-simulator/dao-budget-simulator
+2026-12-04T01:37:05.3437940Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T01:37:05.3438862Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T01:37:05.3439688Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T01:37:05.3440318Z hint: call:
+2026-12-04T01:37:05.3440604Z hint:
+2026-12-04T01:37:05.3441006Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T01:37:05.3441713Z hint:
+2026-12-04T01:37:05.3442151Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T01:37:05.3442910Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T01:37:05.3443461Z hint:
+2026-12-04T01:37:05.3443746Z hint: 	git branch -m <name>
+2026-12-04T01:37:05.3444092Z hint:
+2026-12-04T01:37:05.3444776Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T01:37:05.3447536Z Initialized empty Git repository in /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/
+2026-12-04T01:37:05.3476750Z [command]/usr/bin/git remote add origin https://github.com/SE2026-21-1/dao-budget-simulator
+2026-12-04T01:37:05.3547833Z ##[endgroup]
+2026-12-04T01:37:05.3548258Z ##[group]Disabling automatic garbage collection
+2026-12-04T01:37:05.3548860Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T01:37:05.3585992Z ##[endgroup]
+2026-12-04T01:37:05.3587139Z ##[group]Setting up auth
+2026-12-04T01:37:05.3587709Z Removing SSH command configuration
+2026-12-04T01:37:05.3615752Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T01:37:05.3657675Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T01:37:05.4080679Z Removing HTTP extra header
+2026-12-04T01:37:05.4087221Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T01:37:05.4144281Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T01:37:05.4423259Z Removing includeIf entries pointing to credentials config files
+2026-12-04T01:37:05.4430001Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T01:37:05.4478421Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T01:37:05.4751409Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-4f718e73-350d-4d20-888d-cfce079ab700.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T01:37:05.4807959Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path /home/runner/work/_temp/git-credentials-4f718e73-350d-4d20-888d-cfce079ab700.config
+2026-12-04T01:37:05.4857277Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-4f718e73-350d-4d20-888d-cfce079ab700.config
+2026-12-04T01:37:05.4905502Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-4f718e73-350d-4d20-888d-cfce079ab700.config
+2026-12-04T01:37:05.4950842Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-4f718e73-350d-4d20-888d-cfce079ab700.config
+2026-12-04T01:37:05.4995104Z ##[endgroup]
+2026-12-04T01:37:05.4995670Z ##[group]Fetching the repository
+2026-12-04T01:37:05.5003407Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +194727fdb62295a713a68e1ba0dbe7a21cf6d33c:refs/remotes/pull/80/merge
+2026-12-04T01:37:06.6719252Z From https://github.com/SE2026-21-1/dao-budget-simulator
+2026-12-04T01:37:06.6719830Z  * [new ref]         194727fdb62295a713a68e1ba0dbe7a21cf6d33c -> pull/80/merge
+2026-12-04T01:37:06.6724899Z ##[endgroup]
+2026-12-04T01:37:06.6725458Z ##[group]Determining the checkout info
+2026-12-04T01:37:06.6726116Z ##[endgroup]
+2026-12-04T01:37:06.6731381Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T01:37:06.6811123Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T01:37:06.6857084Z ##[group]Checking out the ref
+2026-12-04T01:37:06.6861939Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/80/merge
+2026-12-04T01:37:06.9382792Z Note: switching to 'refs/remotes/pull/80/merge'.
+2026-12-04T01:37:06.9383085Z 
+2026-12-04T01:37:06.9383306Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T01:37:06.9383782Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T01:37:06.9384240Z state without impacting any branches by switching back to a branch.
+2026-12-04T01:37:06.9384540Z 
+2026-12-04T01:37:06.9385013Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T01:37:06.9385454Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T01:37:06.9385713Z 
+2026-12-04T01:37:06.9385820Z   git switch -c <new-branch-name>
+2026-12-04T01:37:06.9385991Z 
+2026-12-04T01:37:06.9386089Z Or undo this operation with:
+2026-12-04T01:37:06.9386256Z 
+2026-12-04T01:37:06.9386350Z   git switch -
+2026-12-04T01:37:06.9386489Z 
+2026-12-04T01:37:06.9386707Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T01:37:06.9387018Z 
+2026-12-04T01:37:06.9387355Z HEAD is now at 194727f Merge e844f8a644019f6182d7a3b3fca3382aa8155272 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+2026-12-04T01:37:06.9416448Z ##[endgroup]
+2026-12-04T01:37:06.9417048Z ##[group]Setting up auth for fetching submodules
+2026-12-04T01:37:06.9423866Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-4f718e73-350d-4d20-888d-cfce079ab700.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T01:37:06.9482580Z [command]/usr/bin/git config --global include.path /home/runner/work/_temp/git-credentials-4f718e73-350d-4d20-888d-cfce079ab700.config
+2026-12-04T01:37:06.9530994Z [command]/usr/bin/git config --global --unset-all url.https://github.com/.insteadOf
+2026-12-04T01:37:06.9577745Z [command]/usr/bin/git config --global --add url.https://github.com/.insteadOf git@github.com:
+2026-12-04T01:37:06.9628274Z [command]/usr/bin/git config --global --add url.https://github.com/.insteadOf org-337942653@github.com:
+2026-12-04T01:37:06.9673549Z ##[endgroup]
+2026-12-04T01:37:06.9674116Z ##[group]Fetching submodules
+2026-12-04T01:37:06.9679152Z [command]/usr/bin/git submodule sync --recursive
+2026-12-04T01:37:06.9966527Z [command]/usr/bin/git -c protocol.version=2 submodule update --init --force --depth=1 --recursive
+2026-12-04T01:37:07.0260423Z Submodule 'lib/forge-std' (https://github.com/foundry-rs/forge-std) registered for path 'lib/forge-std'
+2026-12-04T01:37:07.0265952Z Submodule 'lib/openzeppelin-contracts' (https://github.com/OpenZeppelin/openzeppelin-contracts) registered for path 'lib/openzeppelin-contracts'
+2026-12-04T01:37:07.0299562Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/forge-std'...
+2026-12-04T01:37:07.4005352Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/openzeppelin-contracts'...
+2026-12-04T01:37:08.7448208Z From https://github.com/foundry-rs/forge-std
+2026-12-04T01:37:08.7449137Z  * branch            f3dae6e6ee381f25eb6a246f7da9b85c91a68219 -> FETCH_HEAD
+2026-12-04T01:37:08.7578917Z Submodule path 'lib/forge-std': checked out 'f3dae6e6ee381f25eb6a246f7da9b85c91a68219'
+2026-12-04T01:37:09.6912340Z From https://github.com/OpenZeppelin/openzeppelin-contracts
+2026-12-04T01:37:09.6912891Z  * branch            c64a1edb67b6e3f4a15cca8909c9482ad33a02b0 -> FETCH_HEAD
+2026-12-04T01:37:09.7843591Z Submodule path 'lib/openzeppelin-contracts': checked out 'c64a1edb67b6e3f4a15cca8909c9482ad33a02b0'
+2026-12-04T01:37:09.7870086Z Submodule 'lib/erc4626-tests' (https://github.com/a16z/erc4626-tests.git) registered for path 'lib/openzeppelin-contracts/lib/erc4626-tests'
+2026-12-04T01:37:09.7876392Z Submodule 'lib/forge-std' (https://github.com/foundry-rs/forge-std) registered for path 'lib/openzeppelin-contracts/lib/forge-std'
+2026-12-04T01:37:09.7883090Z Submodule 'lib/halmos-cheatcodes' (https://github.com/a16z/halmos-cheatcodes) registered for path 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+2026-12-04T01:37:09.7916819Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/openzeppelin-contracts/lib/erc4626-tests'...
+2026-12-04T01:37:10.1391906Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/openzeppelin-contracts/lib/forge-std'...
+2026-12-04T01:37:10.7270204Z Cloning into '/home/runner/work/dao-budget-simulator/dao-budget-simulator/lib/openzeppelin-contracts/lib/halmos-cheatcodes'...
+2026-12-04T01:37:11.8493106Z From https://github.com/a16z/erc4626-tests
+2026-12-04T01:37:11.8493602Z  * branch            232ff9ba8194e406967f52ecc5cb52ed764209e9 -> FETCH_HEAD
+2026-12-04T01:37:11.8558767Z Submodule path 'lib/openzeppelin-contracts/lib/erc4626-tests': checked out '232ff9ba8194e406967f52ecc5cb52ed764209e9'
+2026-12-04T01:37:12.6449822Z From https://github.com/foundry-rs/forge-std
+2026-12-04T01:37:12.6450525Z  * branch            3b20d60d14b343ee4f908cb8079495c07f5e8981 -> FETCH_HEAD
+2026-12-04T01:37:12.6570668Z Submodule path 'lib/openzeppelin-contracts/lib/forge-std': checked out '3b20d60d14b343ee4f908cb8079495c07f5e8981'
+2026-12-04T01:37:13.3545506Z From https://github.com/a16z/halmos-cheatcodes
+2026-12-04T01:37:13.3546274Z  * branch            7328abe100445fc53885c21d0e713b95293cf14c -> FETCH_HEAD
+2026-12-04T01:37:13.3616151Z Submodule path 'lib/openzeppelin-contracts/lib/halmos-cheatcodes': checked out '7328abe100445fc53885c21d0e713b95293cf14c'
+2026-12-04T01:37:13.3655715Z [command]/usr/bin/git submodule foreach --recursive git config --local gc.auto 0
+2026-12-04T01:37:13.3918470Z Entering 'lib/forge-std'
+2026-12-04T01:37:13.3969266Z Entering 'lib/openzeppelin-contracts'
+2026-12-04T01:37:13.4015067Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+2026-12-04T01:37:13.4060910Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+2026-12-04T01:37:13.4108532Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+2026-12-04T01:37:13.4167052Z ##[endgroup]
+2026-12-04T01:37:13.4236803Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T01:37:13.4278451Z 194727fdb62295a713a68e1ba0dbe7a21cf6d33c
+2026-12-04T01:37:13.4288902Z ##[group]Removing auth
+2026-12-04T01:37:13.4289338Z Removing SSH command configuration
+2026-12-04T01:37:13.4294029Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T01:37:13.4346325Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T01:37:13.4608266Z Entering 'lib/forge-std'
+2026-12-04T01:37:13.4661227Z Entering 'lib/openzeppelin-contracts'
+2026-12-04T01:37:13.4713101Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+2026-12-04T01:37:13.4765847Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+2026-12-04T01:37:13.4818998Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+2026-12-04T01:37:13.4882831Z Removing HTTP extra header
+2026-12-04T01:37:13.4888120Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T01:37:13.4937692Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T01:37:13.5200375Z Entering 'lib/forge-std'
+2026-12-04T01:37:13.5250592Z Entering 'lib/openzeppelin-contracts'
+2026-12-04T01:37:13.5301760Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+2026-12-04T01:37:13.5352693Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+2026-12-04T01:37:13.5405268Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+2026-12-04T01:37:13.5468466Z Removing includeIf entries pointing to credentials config files
+2026-12-04T01:37:13.5473600Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T01:37:13.5517503Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+2026-12-04T01:37:13.5518515Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+2026-12-04T01:37:13.5519218Z includeif.gitdir:/github/workspace/.git.path
+2026-12-04T01:37:13.5519778Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T01:37:13.5529698Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+2026-12-04T01:37:13.5570773Z /home/runner/work/_temp/git-credentials-4f718e73-350d-4d20-888d-cfce079ab700.config
+2026-12-04T01:37:13.5586016Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-4f718e73\-350d\-4d20\-888d\-cfce079ab700\.config
+2026-12-04T01:37:13.5645557Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+2026-12-04T01:37:13.5684518Z /home/runner/work/_temp/git-credentials-4f718e73-350d-4d20-888d-cfce079ab700.config
+2026-12-04T01:37:13.5694286Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-4f718e73\-350d\-4d20\-888d\-cfce079ab700\.config
+2026-12-04T01:37:13.5750255Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-04T01:37:13.5792029Z /github/runner_temp/git-credentials-4f718e73-350d-4d20-888d-cfce079ab700.config
+2026-12-04T01:37:13.5800561Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-4f718e73\-350d\-4d20\-888d\-cfce079ab700\.config
+2026-12-04T01:37:13.5849036Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T01:37:13.5885561Z /github/runner_temp/git-credentials-4f718e73-350d-4d20-888d-cfce079ab700.config
+2026-12-04T01:37:13.5893980Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-4f718e73\-350d\-4d20\-888d\-cfce079ab700\.config
+2026-12-04T01:37:13.5944530Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T01:37:13.6203569Z Entering 'lib/forge-std'
+2026-12-04T01:37:13.6227166Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/forge-std/config	remote.origin.url
+2026-12-04T01:37:13.6249964Z Entering 'lib/openzeppelin-contracts'
+2026-12-04T01:37:13.6272667Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/config	remote.origin.url
+2026-12-04T01:37:13.6293602Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+2026-12-04T01:37:13.6316188Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config	remote.origin.url
+2026-12-04T01:37:13.6339327Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+2026-12-04T01:37:13.6363223Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config	remote.origin.url
+2026-12-04T01:37:13.6384680Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+2026-12-04T01:37:13.6407026Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config	remote.origin.url
+2026-12-04T01:37:13.6445649Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T01:37:13.6497579Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T01:37:13.6545025Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T01:37:13.6594997Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T01:37:13.6642866Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T01:37:13.6685123Z Removing credentials config '/home/runner/work/_temp/git-credentials-4f718e73-350d-4d20-888d-cfce079ab700.config'
+2026-12-04T01:37:13.6697491Z ##[endgroup]
+2026-12-04T01:37:13.6962412Z ##[group]Run actions/setup-node@v7.1.0
+2026-12-04T01:37:13.6962738Z with:
+2026-12-04T01:37:13.6962972Z   node-version: 24.15.0
+2026-12-04T01:37:13.6963202Z   cache: npm
+2026-12-04T01:37:13.6963404Z   check-latest: false
+2026-12-04T01:37:13.6965649Z   token: ***
+2026-12-04T01:37:13.6965870Z   package-manager-cache: true
+2026-12-04T01:37:13.6966115Z env:
+2026-12-04T01:37:13.6966305Z   FOUNDRY_PROFILE: ci
+2026-12-04T01:37:13.6966727Z   PG_ADMIN_URL: ***127.0.0.1:5432/postgres
+2026-12-04T01:37:13.6967000Z   BE06_TEST_ISOLATED: 1
+2026-12-04T01:37:13.6967473Z   BE06_TEST_REFERENCE_DATABASE_URL: ***127.0.0.1:5432/be06_test_reference
+2026-12-04T01:37:13.6968066Z   BE06_TEST_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_test_target
+2026-12-04T01:37:13.6968401Z   BE04_LIVE_ISOLATED: 1
+2026-12-04T01:37:13.6968782Z   BE04_LIVE_DATABASE_URL: ***127.0.0.1:5432/be04_live
+2026-12-04T01:37:13.6969071Z   BE06_LIVE_ISOLATED: 1
+2026-12-04T01:37:13.6969533Z   BE06_LIVE_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_live_target
+2026-12-04T01:37:13.6970142Z   BE06_LIVE_ADVANCED_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_live_advanced_target
+2026-12-04T01:37:13.6970536Z ##[endgroup]
+2026-12-04T01:37:13.8302949Z Attempting to download 24.15.0...
+2026-12-04T01:37:14.5823566Z Acquiring 24.15.0 - x64 from https://github.com/actions/node-versions/releases/download/24.15.0-24511264946/node-24.15.0-linux-x64.tar.gz
+2026-12-04T01:37:15.0709610Z Extracting ...
+2026-12-04T01:37:15.0852260Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/6fbc0d40-c75a-4eae-a672-e8cc9ca8cc03 -f /home/runner/work/_temp/2db8b161-f551-4d0f-b34e-021944a687de
+2026-12-04T01:37:16.3939951Z Adding to the cache ...
+2026-12-04T01:37:17.8989074Z ##[group]Environment details
+2026-12-04T01:37:18.1442688Z node: v24.15.0
+2026-12-04T01:37:18.1442967Z npm: 11.12.1
+2026-12-04T01:37:18.1443175Z yarn: 1.22.22
+2026-12-04T01:37:18.1443664Z ##[endgroup]
+2026-12-04T01:37:18.1459145Z [command]/opt/hostedtoolcache/node/24.15.0/x64/bin/npm config get cache
+2026-12-04T01:37:18.2524677Z /home/runner/.npm
+2026-12-04T01:37:18.3818361Z Cache hit for: node-cache-Linux-x64-npm-d7cbb43fe4583678a93236466be0d6a9f831d9a56d85cc2b7cf6ae053f7029eb
+2026-12-04T01:37:19.0039824Z Received 18656573 of 18656573 (100.0%), 36.8 MBs/sec
+2026-12-04T01:37:19.0040392Z Cache Size: ~18 MB (18656573 B)
+2026-12-04T01:37:19.0063651Z [command]/usr/bin/tar -xf /home/runner/work/_temp/2ea8e88a-a87e-491c-b707-f4e9b4b019b0/cache.tzst -P -C /home/runner/work/dao-budget-simulator/dao-budget-simulator --use-compress-program unzstd
+2026-12-04T01:37:19.0517674Z Cache restored successfully
+2026-12-04T01:37:19.0531891Z Cache restored from key: node-cache-Linux-x64-npm-d7cbb43fe4583678a93236466be0d6a9f831d9a56d85cc2b7cf6ae053f7029eb
+2026-12-04T01:37:19.0773186Z ##[group]Run npm ci
+2026-12-04T01:37:19.0773500Z [36;1mnpm ci[0m
+2026-12-04T01:37:19.0828672Z shell: /usr/bin/bash -e {0}
+2026-12-04T01:37:19.0828964Z env:
+2026-12-04T01:37:19.0829178Z   FOUNDRY_PROFILE: ci
+2026-12-04T01:37:19.0829905Z   PG_ADMIN_URL: ***127.0.0.1:5432/postgres
+2026-12-04T01:37:19.0830213Z   BE06_TEST_ISOLATED: 1
+2026-12-04T01:37:19.0830753Z   BE06_TEST_REFERENCE_DATABASE_URL: ***127.0.0.1:5432/be06_test_reference
+2026-12-04T01:37:19.0831337Z   BE06_TEST_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_test_target
+2026-12-04T01:37:19.0831998Z   BE04_LIVE_ISOLATED: 1
+2026-12-04T01:37:19.0832421Z   BE04_LIVE_DATABASE_URL: ***127.0.0.1:5432/be04_live
+2026-12-04T01:37:19.0832741Z   BE06_LIVE_ISOLATED: 1
+2026-12-04T01:37:19.0833192Z   BE06_LIVE_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_live_target
+2026-12-04T01:37:19.0833808Z   BE06_LIVE_ADVANCED_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_live_advanced_target
+2026-12-04T01:37:19.0834207Z ##[endgroup]
+2026-12-04T01:37:20.9924970Z 
+2026-12-04T01:37:20.9934345Z added 48 packages, and audited 49 packages in 2s
+2026-12-04T01:37:20.9934791Z 
+2026-12-04T01:37:20.9935101Z 7 packages are looking for funding
+2026-12-04T01:37:20.9935579Z   run `npm fund` for details
+2026-12-04T01:37:20.9979000Z 
+2026-12-04T01:37:20.9979809Z 2 high severity vulnerabilities
+2026-12-04T01:37:20.9980173Z 
+2026-12-04T01:37:20.9980552Z To address all issues (including breaking changes), run:
+2026-12-04T01:37:20.9980990Z   npm audit fix --force
+2026-12-04T01:37:20.9981260Z 
+2026-12-04T01:37:20.9981392Z Run `npm audit` for details.
+2026-12-04T01:37:21.0756913Z Prepare all required actions
+2026-12-04T01:37:21.0757528Z Getting action download info
+2026-12-04T01:37:21.1998758Z Download action repository 'foundry-rs/foundry-toolchain@v1' (SHA:dba66c27052e63476d886f22216e119ba7e615bf)
+2026-12-04T01:37:21.5876690Z ##[group]Run ./.github/actions/install-foundry
+2026-12-04T01:37:21.5877007Z with:
+2026-12-04T01:37:21.5877219Z   force-fallback: false
+2026-12-04T01:37:21.5877442Z env:
+2026-12-04T01:37:21.5877642Z   FOUNDRY_PROFILE: ci
+2026-12-04T01:37:21.5878102Z   PG_ADMIN_URL: ***127.0.0.1:5432/postgres
+2026-12-04T01:37:21.5878415Z   BE06_TEST_ISOLATED: 1
+2026-12-04T01:37:21.5878896Z   BE06_TEST_REFERENCE_DATABASE_URL: ***127.0.0.1:5432/be06_test_reference
+2026-12-04T01:37:21.5879464Z   BE06_TEST_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_test_target
+2026-12-04T01:37:21.5879850Z   BE04_LIVE_ISOLATED: 1
+2026-12-04T01:37:21.5880236Z   BE04_LIVE_DATABASE_URL: ***127.0.0.1:5432/be04_live
+2026-12-04T01:37:21.5880531Z   BE06_LIVE_ISOLATED: 1
+2026-12-04T01:37:21.5880984Z   BE06_LIVE_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_live_target
+2026-12-04T01:37:21.5881747Z   BE06_LIVE_ADVANCED_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_live_advanced_target
+2026-12-04T01:37:21.5882149Z ##[endgroup]
+2026-12-04T01:37:21.5942684Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=__self.first]
+2026-12-04T01:37:21.6010139Z ##[group]Run foundry-rs/foundry-toolchain@v1
+2026-12-04T01:37:21.6010444Z with:
+2026-12-04T01:37:21.6010658Z   version: v1.8.5
+2026-12-04T01:37:21.6010875Z   cache: false
+2026-12-04T01:37:21.6011080Z   network: ethereum
+2026-12-04T01:37:21.6011433Z   cache-key: be06-rebuild-compare-194727fdb62295a713a68e1ba0dbe7a21cf6d33c
+2026-12-04T01:37:21.6012069Z   cache-restore-keys: be06-rebuild-compare-
+2026-12-04T01:37:21.6012577Z env:
+2026-12-04T01:37:21.6012777Z   FOUNDRY_PROFILE: ci
+2026-12-04T01:37:21.6013233Z   PG_ADMIN_URL: ***127.0.0.1:5432/postgres
+2026-12-04T01:37:21.6013521Z   BE06_TEST_ISOLATED: 1
+2026-12-04T01:37:21.6014005Z   BE06_TEST_REFERENCE_DATABASE_URL: ***127.0.0.1:5432/be06_test_reference
+2026-12-04T01:37:21.6014575Z   BE06_TEST_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_test_target
+2026-12-04T01:37:21.6014907Z   BE04_LIVE_ISOLATED: 1
+2026-12-04T01:37:21.6015289Z   BE04_LIVE_DATABASE_URL: ***127.0.0.1:5432/be04_live
+2026-12-04T01:37:21.6015604Z   BE06_LIVE_ISOLATED: 1
+2026-12-04T01:37:21.6016066Z   BE06_LIVE_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_live_target
+2026-12-04T01:37:21.6016665Z   BE06_LIVE_ADVANCED_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_live_advanced_target
+2026-12-04T01:37:21.6017064Z ##[endgroup]
+2026-12-04T01:37:21.7383191Z Installing Foundry (version: v1.8.5)
+2026-12-04T01:37:21.7387185Z Downloading foundryup installer from foundry-rs/foundryup@a27902ef04dcb43061fabf343365cb5afc95fc48...
+2026-12-04T01:37:21.7699484Z Running foundryup installer...
+2026-12-04T01:37:22.2305474Z Running: foundryup --install 1.8.5
+2026-12-04T01:37:25.2878885Z Added /home/runner/.foundry/bin to PATH
+2026-12-04T01:37:25.2879515Z Cache not requested, not restoring cache
+2026-12-04T01:37:25.2884207Z Running: forge --version
+2026-12-04T01:37:25.2969219Z forge Version: 1.8.5
+2026-12-04T01:37:25.2969639Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+2026-12-04T01:37:25.2970152Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+2026-12-04T01:37:25.2970656Z Build Profile: dist
+2026-12-04T01:37:25.2977418Z Running: cast --version
+2026-12-04T01:37:25.3103359Z cast Version: 1.8.5
+2026-12-04T01:37:25.3103789Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+2026-12-04T01:37:25.3104267Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+2026-12-04T01:37:25.3104618Z Build Profile: dist
+2026-12-04T01:37:25.3114743Z Running: anvil --version
+2026-12-04T01:37:25.3168431Z anvil Version: 1.8.5
+2026-12-04T01:37:25.3169020Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+2026-12-04T01:37:25.3169576Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+2026-12-04T01:37:25.3169961Z Build Profile: dist
+2026-12-04T01:37:25.3173747Z Running: chisel --version
+2026-12-04T01:37:25.3226657Z chisel Version: 1.8.5
+2026-12-04T01:37:25.3227250Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+2026-12-04T01:37:25.3227985Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+2026-12-04T01:37:25.3228537Z Build Profile: dist
+2026-12-04T01:37:25.3347477Z ##[end-action id=__self.first;outcome=success;conclusion=success;duration_ms=3740]
+2026-12-04T01:37:25.3350315Z ##[start-action display=Run sleep 20;id=__self.__run]
+2026-12-04T01:37:25.3357637Z ##[end-action id=__self.__run;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-04T01:37:25.3359653Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=__self.second]
+2026-12-04T01:37:25.3364339Z ##[end-action id=__self.second;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-04T01:37:25.3366274Z ##[start-action display=Run sleep 60;id=__self.__run_2]
+2026-12-04T01:37:25.3370030Z ##[end-action id=__self.__run_2;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-04T01:37:25.3372183Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=__self.third]
+2026-12-04T01:37:25.3376126Z ##[end-action id=__self.third;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-04T01:37:25.3377891Z ##[start-action display=Verify and extract pinned official image;id=__self.fallback]
+2026-12-04T01:37:25.3383288Z ##[end-action id=__self.fallback;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-04T01:37:25.3385043Z ##[start-action display=Verify installed versions;id=__self.__run_3]
+2026-12-04T01:37:25.3407091Z ##[group]Run bash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"
+2026-12-04T01:37:25.3408025Z [36;1mbash "/home/runner/work/dao-budget-simulator/dao-budget-simulator/./.github/actions/install-foundry/verify-versions.sh"[0m
+2026-12-04T01:37:25.3457319Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T01:37:25.3457695Z env:
+2026-12-04T01:37:25.3457912Z   FOUNDRY_PROFILE: ci
+2026-12-04T01:37:25.3458392Z   PG_ADMIN_URL: ***127.0.0.1:5432/postgres
+2026-12-04T01:37:25.3458696Z   BE06_TEST_ISOLATED: 1
+2026-12-04T01:37:25.3459179Z   BE06_TEST_REFERENCE_DATABASE_URL: ***127.0.0.1:5432/be06_test_reference
+2026-12-04T01:37:25.3459747Z   BE06_TEST_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_test_target
+2026-12-04T01:37:25.3460082Z   BE04_LIVE_ISOLATED: 1
+2026-12-04T01:37:25.3460466Z   BE04_LIVE_DATABASE_URL: ***127.0.0.1:5432/be04_live
+2026-12-04T01:37:25.3460755Z   BE06_LIVE_ISOLATED: 1
+2026-12-04T01:37:25.3461158Z   BE06_LIVE_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_live_target
+2026-12-04T01:37:25.3461898Z   BE06_LIVE_ADVANCED_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_live_advanced_target
+2026-12-04T01:37:25.3462314Z ##[endgroup]
+2026-12-04T01:37:25.3614167Z forge Version: 1.8.5
+2026-12-04T01:37:25.3614798Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+2026-12-04T01:37:25.3615373Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+2026-12-04T01:37:25.3615844Z Build Profile: dist
+2026-12-04T01:37:25.3722957Z cast Version: 1.8.5
+2026-12-04T01:37:25.3723366Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+2026-12-04T01:37:25.3724050Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+2026-12-04T01:37:25.3724577Z Build Profile: dist
+2026-12-04T01:37:25.3756733Z anvil Version: 1.8.5
+2026-12-04T01:37:25.3757117Z Commit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f
+2026-12-04T01:37:25.3757608Z Build Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)
+2026-12-04T01:37:25.3757969Z Build Profile: dist
+2026-12-04T01:37:25.3768991Z ##[end-action id=__self.__run_3;outcome=success;conclusion=success;duration_ms=38]
+2026-12-04T01:37:25.3821072Z ##[group]Run mkdir -p reports
+2026-12-04T01:37:25.3821398Z [36;1mmkdir -p reports[0m
+2026-12-04T01:37:25.3821999Z [36;1mnpm run typecheck[0m
+2026-12-04T01:37:25.3822276Z [36;1mnpm run build[0m
+2026-12-04T01:37:25.3822513Z [36;1mforge build[0m
+2026-12-04T01:37:25.3822747Z [36;1mnpm run test:be06[0m
+2026-12-04T01:37:25.3869444Z shell: /usr/bin/bash -e {0}
+2026-12-04T01:37:25.3869718Z env:
+2026-12-04T01:37:25.3869926Z   FOUNDRY_PROFILE: ci
+2026-12-04T01:37:25.3870422Z   PG_ADMIN_URL: ***127.0.0.1:5432/postgres
+2026-12-04T01:37:25.3870725Z   BE06_TEST_ISOLATED: 1
+2026-12-04T01:37:25.3871206Z   BE06_TEST_REFERENCE_DATABASE_URL: ***127.0.0.1:5432/be06_test_reference
+2026-12-04T01:37:25.3872077Z   BE06_TEST_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_test_target
+2026-12-04T01:37:25.3872432Z   BE04_LIVE_ISOLATED: 1
+2026-12-04T01:37:25.3872837Z   BE04_LIVE_DATABASE_URL: ***127.0.0.1:5432/be04_live
+2026-12-04T01:37:25.3873140Z   BE06_LIVE_ISOLATED: 1
+2026-12-04T01:37:25.3873620Z   BE06_LIVE_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_live_target
+2026-12-04T01:37:25.3874222Z   BE06_LIVE_ADVANCED_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_live_advanced_target
+2026-12-04T01:37:25.3874631Z ##[endgroup]
+2026-12-04T01:37:25.4907096Z 
+2026-12-04T01:37:25.4907861Z > dao-budget-simulator@0.0.0 typecheck
+2026-12-04T01:37:25.4908298Z > tsc --noEmit
+2026-12-04T01:37:25.4908439Z 
+2026-12-04T01:37:27.9116740Z 
+2026-12-04T01:37:27.9117491Z > dao-budget-simulator@0.0.0 build
+2026-12-04T01:37:27.9118011Z > tsc -p tsconfig.build.json
+2026-12-04T01:37:27.9118205Z 
+2026-12-04T01:37:30.4899876Z Compiling 84 files with Solc 0.8.37
+2026-12-04T01:37:36.3570826Z Solc 0.8.37 finished in 5.87s
+2026-12-04T01:37:36.3848084Z Compiler run successful with warnings:
+2026-12-04T01:37:36.3849224Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+2026-12-04T01:37:36.3850000Z   --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:92:29:
+2026-12-04T01:37:36.3850462Z    |
+2026-12-04T01:37:36.3850955Z 92 |         (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, signature);
+2026-12-04T01:37:36.3852069Z    |                             ^^^^^^^^^^^^^^^^^^
+2026-12-04T01:37:36.3852291Z 
+2026-12-04T01:37:36.3852751Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+2026-12-04T01:37:36.3853444Z    --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:119:29:
+2026-12-04T01:37:36.3853859Z     |
+2026-12-04T01:37:36.3854327Z 119 |         (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, r, vs);
+2026-12-04T01:37:36.3854815Z     |                             ^^^^^^^^^^^^^^^^^^
+2026-12-04T01:37:36.3855012Z 
+2026-12-04T01:37:36.3855439Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+2026-12-04T01:37:36.3856104Z    --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:161:29:
+2026-12-04T01:37:36.3856495Z     |
+2026-12-04T01:37:36.3856965Z 161 |         (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, v, r, s);
+2026-12-04T01:37:36.3857439Z     |                             ^^^^^^^^^^^^^^^^^^
+2026-12-04T01:37:36.3857627Z 
+2026-12-04T01:37:36.3858027Z Warning (6335): "error" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+2026-12-04T01:37:36.3858666Z    --> lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol:169:26:
+2026-12-04T01:37:36.3859045Z     |
+2026-12-04T01:37:36.3859447Z 169 |     function _throwError(RecoverError error, bytes32 errorArg) private pure {
+2026-12-04T01:37:36.3859901Z     |                          ^^^^^^^^^^^^^^^^^^
+2026-12-04T01:37:36.3860091Z 
+2026-12-04T01:37:36.3860483Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+2026-12-04T01:37:36.3861465Z    --> lib/openzeppelin-contracts/contracts/utils/structs/DoubleEndedQueue.sol:122:5:
+2026-12-04T01:37:36.3861999Z     |
+2026-12-04T01:37:36.3862496Z 122 |     function at(Bytes32Deque storage deque, uint256 index) internal view returns (bytes32 value) {
+2026-12-04T01:37:36.3865567Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+2026-12-04T01:37:36.3866000Z 
+2026-12-04T01:37:36.3866633Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+2026-12-04T01:37:36.3867687Z    --> lib/openzeppelin-contracts/contracts/utils/structs/Checkpoints.sol:126:5:
+2026-12-04T01:37:36.3868283Z     |
+2026-12-04T01:37:36.3869058Z 126 |     function at(Trace224 storage self, uint32 pos) internal view returns (Checkpoint224 memory) {
+2026-12-04T01:37:36.3870076Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+2026-12-04T01:37:36.3870565Z 
+2026-12-04T01:37:36.3871294Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+2026-12-04T01:37:36.3872646Z    --> lib/openzeppelin-contracts/contracts/utils/structs/Checkpoints.sol:329:5:
+2026-12-04T01:37:36.3873302Z     |
+2026-12-04T01:37:36.3874111Z 329 |     function at(Trace208 storage self, uint32 pos) internal view returns (Checkpoint208 memory) {
+2026-12-04T01:37:36.3875074Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+2026-12-04T01:37:36.3875553Z 
+2026-12-04T01:37:36.3876235Z Warning (6335): "at" will be promoted to keyword in the future and will not be allowed as an identifier anymore.
+2026-12-04T01:37:36.3877298Z    --> lib/openzeppelin-contracts/contracts/utils/structs/Checkpoints.sol:532:5:
+2026-12-04T01:37:36.3877987Z     |
+2026-12-04T01:37:36.3878835Z 532 |     function at(Trace160 storage self, uint32 pos) internal view returns (Checkpoint160 memory) {
+2026-12-04T01:37:36.3879843Z     |     ^ (Relevant source part starts here and spans across multiple lines).
+2026-12-04T01:37:36.3880315Z 
+2026-12-04T01:37:36.4503573Z warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+2026-12-04T01:37:36.4532688Z    ╭▸ contracts/BudgetGovernor.sol:57:20
+2026-12-04T01:37:36.4562363Z    │
+2026-12-04T01:37:36.4592666Z 57 │                 || IERC6372(gov).clock() != block.timestamp
+2026-12-04T01:37:36.4602457Z    │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-12-04T01:37:36.4622078Z    │
+2026-12-04T01:37:36.4622757Z    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+2026-12-04T01:37:36.4623195Z 
+2026-12-04T01:37:36.4623587Z warning[unsafe-typecast]: typecast can truncate values
+2026-12-04T01:37:36.4652802Z    ╭▸ contracts/BudgetGovernor.sol:76:38
+2026-12-04T01:37:36.4662558Z    │
+2026-12-04T01:37:36.4663855Z 76 │         if (payload.length != 100 || bytes4(payload) != ITreasury.disburse.selector) revert InvalidCalldata();
+2026-12-04T01:37:36.4665160Z    │                                      ━━━━━━━━━━━━━━━
+2026-12-04T01:37:36.4665972Z    │
+2026-12-04T01:37:36.4666840Z    ├ note: consider disabling this lint if you're certain the cast is safe
+2026-12-04T01:37:36.4667716Z    │       
+2026-12-04T01:37:36.4668488Z    │       // casting to 'bytes4' is safe because [explain why]
+2026-12-04T01:37:36.4669440Z    │       // forge-lint: disable-next-line(unsafe-typecast)
+2026-12-04T01:37:36.4670192Z    │       
+2026-12-04T01:37:36.4670706Z    │       
+2026-12-04T01:37:36.4671662Z    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+2026-12-04T01:37:36.4672298Z 
+2026-12-04T01:37:36.6458689Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+2026-12-04T01:37:36.6459880Z     ╭▸ tests/invariant/GovernanceInvariant.t.sol:165:13
+2026-12-04T01:37:36.6460233Z     │
+2026-12-04T01:37:36.6460779Z 165 │         if (block.timestamp <= p.snapshot) return IGovernor.ProposalState.Pending;
+2026-12-04T01:37:36.6461288Z     │             ━━━━━━━━━━━━━━━
+2026-12-04T01:37:36.6461745Z     ‡
+2026-12-04T01:37:36.6462871Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+2026-12-04T01:37:36.6463472Z     │                                          ────────────────── `vm.warp` changes this environment here
+2026-12-04T01:37:36.6463868Z     │
+2026-12-04T01:37:36.6464232Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+2026-12-04T01:37:36.6464842Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+2026-12-04T01:37:36.6465179Z 
+2026-12-04T01:37:36.6465558Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+2026-12-04T01:37:36.6466170Z     ╭▸ tests/invariant/GovernanceInvariant.t.sol:166:13
+2026-12-04T01:37:36.6466492Z     │
+2026-12-04T01:37:36.6466973Z 166 │         if (block.timestamp <= p.deadline) return IGovernor.ProposalState.Active;
+2026-12-04T01:37:36.6467452Z     │             ━━━━━━━━━━━━━━━
+2026-12-04T01:37:36.6467708Z     ‡
+2026-12-04T01:37:36.6468089Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+2026-12-04T01:37:36.6468672Z     │                                          ────────────────── `vm.warp` changes this environment here
+2026-12-04T01:37:36.6469053Z     │
+2026-12-04T01:37:36.6469393Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+2026-12-04T01:37:36.6469953Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+2026-12-04T01:37:36.6470259Z 
+2026-12-04T01:37:36.6470624Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+2026-12-04T01:37:36.6471204Z     ╭▸ tests/invariant/GovernanceInvariant.t.sol:209:18
+2026-12-04T01:37:36.6471719Z     │
+2026-12-04T01:37:36.6472156Z 209 │         _advance(block.timestamp + bound(secondsSeed, 0, 600));
+2026-12-04T01:37:36.6472571Z     │                  ━━━━━━━━━━━━━━━
+2026-12-04T01:37:36.6472836Z     ‡
+2026-12-04T01:37:36.6473199Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+2026-12-04T01:37:36.6473801Z     │                                          ────────────────── `vm.warp` changes this environment here
+2026-12-04T01:37:36.6474182Z     │
+2026-12-04T01:37:36.6474742Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+2026-12-04T01:37:36.6475295Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+2026-12-04T01:37:36.6475605Z 
+2026-12-04T01:37:36.6475968Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+2026-12-04T01:37:36.6476548Z     ╭▸ tests/invariant/GovernanceInvariant.t.sol:393:25
+2026-12-04T01:37:36.6476868Z     │
+2026-12-04T01:37:36.6477244Z 393 │         if (timestamp > block.timestamp) vm.warp(timestamp);
+2026-12-04T01:37:36.6477812Z     │                         ━━━━━━━━━━━━━━━  ────────────────── `vm.warp` changes this environment here
+2026-12-04T01:37:36.6478191Z     │
+2026-12-04T01:37:36.6478536Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+2026-12-04T01:37:36.6479085Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+2026-12-04T01:37:36.6479406Z 
+2026-12-04T01:37:36.6717972Z warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+2026-12-04T01:37:36.6719029Z     ╭▸ tests/integration/TimelockGovernance.t.sol:101:17
+2026-12-04T01:37:36.6719496Z     │
+2026-12-04T01:37:36.6719973Z 101 │         vm.warp(block.timestamp + 1);
+2026-12-04T01:37:36.6720655Z     │         ────────━━━━━━━━━━━━━━━───── `vm.warp` changes this environment here
+2026-12-04T01:37:36.6721151Z     │
+2026-12-04T01:37:36.6721983Z     ├ help: capture it with `vm.getBlockTimestamp()` instead
+2026-12-04T01:37:36.6722840Z     ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+2026-12-04T01:37:36.6723305Z 
+2026-12-04T01:37:36.8324405Z 
+2026-12-04T01:37:36.8325200Z > dao-budget-simulator@0.0.0 test:be06
+2026-12-04T01:37:36.8325969Z > node --import tsx --test tests/indexer/be06.test.ts
+2026-12-04T01:37:36.8326352Z 
+2026-12-04T01:37:37.2899252Z ✔ BE06 parses the verified TV4 handoff without requiring a source deployment id (2.911149ms)
+2026-12-04T01:37:37.2904375Z ✔ BE06 rejects an incomplete or unsupported manifest and a source range that skips deployment (0.914589ms)
+2026-12-04T01:37:37.2905713Z ✔ manifest H and confirmation settings stay canonical and bounded (3.061517ms)
+2026-12-04T01:37:37.2906681Z ✔ normalized compare ignores internal IDs, UUID revisions and ingestion timestamps by construction (1.442405ms)
+2026-12-04T01:37:37.2907920Z ✔ normalized compare reports precise values for data, scope, H and hash mismatches (0.40468ms)
+2026-12-04T01:37:37.2911947Z ✔ BE06 parses a SYNTHETIC finalized Sepolia handoff and rejects invalid network or lifecycle metadata (0.70967ms)
+2026-12-04T01:37:37.3203004Z ℹ tests 6
+2026-12-04T01:37:37.3204356Z ℹ suites 0
+2026-12-04T01:37:37.3205180Z ℹ pass 6
+2026-12-04T01:37:37.3205739Z ℹ fail 0
+2026-12-04T01:37:37.3206241Z ℹ cancelled 0
+2026-12-04T01:37:37.3206752Z ℹ skipped 0
+2026-12-04T01:37:37.3207233Z ℹ todo 0
+2026-12-04T01:37:37.3208045Z ℹ duration_ms 451.122763
+2026-12-04T01:37:37.3421092Z ##[group]Run node --input-type=module <<'NODE'
+2026-12-04T01:37:37.3421879Z [36;1mnode --input-type=module <<'NODE'[0m
+2026-12-04T01:37:37.3422339Z [36;1mimport pg from 'pg';[0m
+2026-12-04T01:37:37.3422969Z [36;1mconst client = new pg.Client({ connectionString: process.env.PG_ADMIN_URL });[0m
+2026-12-04T01:37:37.3423659Z [36;1mawait client.connect();[0m
+2026-12-04T01:37:37.3424519Z [36;1mfor (const name of ['be06_test_reference', 'be06_test_target', 'be04_live', 'be06_live_target', 'be06_live_advanced_target'])[0m
+2026-12-04T01:37:37.3425472Z [36;1m  await client.query(`CREATE DATABASE ${name}`);[0m
+2026-12-04T01:37:37.3425986Z [36;1mawait client.end();[0m
+2026-12-04T01:37:37.3426345Z [36;1mNODE[0m
+2026-12-04T01:37:37.3488161Z shell: /usr/bin/bash -e {0}
+2026-12-04T01:37:37.3488569Z env:
+2026-12-04T01:37:37.3488876Z   FOUNDRY_PROFILE: ci
+2026-12-04T01:37:37.3489514Z   PG_ADMIN_URL: ***127.0.0.1:5432/postgres
+2026-12-04T01:37:37.3489814Z   BE06_TEST_ISOLATED: 1
+2026-12-04T01:37:37.3490366Z   BE06_TEST_REFERENCE_DATABASE_URL: ***127.0.0.1:5432/be06_test_reference
+2026-12-04T01:37:37.3491177Z   BE06_TEST_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_test_target
+2026-12-04T01:37:37.3491710Z   BE04_LIVE_ISOLATED: 1
+2026-12-04T01:37:37.3492089Z   BE04_LIVE_DATABASE_URL: ***127.0.0.1:5432/be04_live
+2026-12-04T01:37:37.3492387Z   BE06_LIVE_ISOLATED: 1
+2026-12-04T01:37:37.3492804Z   BE06_LIVE_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_live_target
+2026-12-04T01:37:37.3493401Z   BE06_LIVE_ADVANCED_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_live_advanced_target
+2026-12-04T01:37:37.3493805Z ##[endgroup]
+2026-12-04T01:37:37.6242858Z ##[group]Run npm run test:be06:db
+2026-12-04T01:37:37.6243565Z [36;1mnpm run test:be06:db[0m
+2026-12-04T01:37:37.6309479Z shell: /usr/bin/bash -e {0}
+2026-12-04T01:37:37.6310062Z env:
+2026-12-04T01:37:37.6310749Z   FOUNDRY_PROFILE: ci
+2026-12-04T01:37:37.6311983Z   PG_ADMIN_URL: ***127.0.0.1:5432/postgres
+2026-12-04T01:37:37.6312728Z   BE06_TEST_ISOLATED: 1
+2026-12-04T01:37:37.6313760Z   BE06_TEST_REFERENCE_DATABASE_URL: ***127.0.0.1:5432/be06_test_reference
+2026-12-04T01:37:37.6315058Z   BE06_TEST_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_test_target
+2026-12-04T01:37:37.6315777Z   BE04_LIVE_ISOLATED: 1
+2026-12-04T01:37:37.6334408Z   BE04_LIVE_DATABASE_URL: ***127.0.0.1:5432/be04_live
+2026-12-04T01:37:37.6334882Z   BE06_LIVE_ISOLATED: 1
+2026-12-04T01:37:37.6335525Z   BE06_LIVE_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_live_target
+2026-12-04T01:37:37.6336480Z   BE06_LIVE_ADVANCED_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_live_advanced_target
+2026-12-04T01:37:37.6337150Z ##[endgroup]
+2026-12-04T01:37:37.7382369Z 
+2026-12-04T01:37:37.7383005Z > dao-budget-simulator@0.0.0 test:be06:db
+2026-12-04T01:37:37.7383778Z > node --import tsx --test tests/indexer/be06-db.test.mjs
+2026-12-04T01:37:37.7384193Z 
+2026-12-04T01:37:38.5316664Z ✔ BE06 rebuilds a fresh DB exactly at H, exports/compares read-only, and rejects unsafe scopes (336.209643ms)
+2026-12-04T01:37:38.5504845Z ℹ tests 1
+2026-12-04T01:37:38.5505271Z ℹ suites 0
+2026-12-04T01:37:38.5505621Z ℹ pass 1
+2026-12-04T01:37:38.5506006Z ℹ fail 0
+2026-12-04T01:37:38.5506349Z ℹ cancelled 0
+2026-12-04T01:37:38.5506732Z ℹ skipped 0
+2026-12-04T01:37:38.5507068Z ℹ todo 0
+2026-12-04T01:37:38.5507474Z ℹ duration_ms 777.135644
+2026-12-04T01:37:38.5651235Z ##[group]Run npm run test:be06:live -- --output reports/be06-live.json --be06
+2026-12-04T01:37:38.5652061Z [36;1mnpm run test:be06:live -- --output reports/be06-live.json --be06[0m
+2026-12-04T01:37:38.5698802Z shell: /usr/bin/bash -e {0}
+2026-12-04T01:37:38.5699060Z env:
+2026-12-04T01:37:38.5699267Z   FOUNDRY_PROFILE: ci
+2026-12-04T01:37:38.5699726Z   PG_ADMIN_URL: ***127.0.0.1:5432/postgres
+2026-12-04T01:37:38.5700029Z   BE06_TEST_ISOLATED: 1
+2026-12-04T01:37:38.5700499Z   BE06_TEST_REFERENCE_DATABASE_URL: ***127.0.0.1:5432/be06_test_reference
+2026-12-04T01:37:38.5701054Z   BE06_TEST_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_test_target
+2026-12-04T01:37:38.5701386Z   BE04_LIVE_ISOLATED: 1
+2026-12-04T01:37:38.5701940Z   BE04_LIVE_DATABASE_URL: ***127.0.0.1:5432/be04_live
+2026-12-04T01:37:38.5702260Z   BE06_LIVE_ISOLATED: 1
+2026-12-04T01:37:38.5702655Z   BE06_LIVE_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_live_target
+2026-12-04T01:37:38.5703441Z   BE06_LIVE_ADVANCED_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_live_advanced_target
+2026-12-04T01:37:38.5704040Z ##[endgroup]
+2026-12-04T01:37:38.6736099Z 
+2026-12-04T01:37:38.6737019Z > dao-budget-simulator@0.0.0 test:be06:live
+2026-12-04T01:37:38.6737711Z > node --import tsx scripts/check_be04_live.mjs --output reports/be06-live.json --be06
+2026-12-04T01:37:38.6738066Z 
+2026-12-04T01:37:43.1804321Z {"phase":"created","H":"24","counts":{"proposals":5,"votes":0,"operations":0,"transfers":1,"disbursements":0},"balance":"10000000000000000000000"}
+2026-12-04T01:37:43.3453851Z {"phase":"exact snapshot","H":"28","counts":{"proposals":5,"votes":0,"operations":0,"transfers":1,"disbursements":0},"balance":"10000000000000000000000"}
+2026-12-04T01:37:43.4067123Z {"phase":"empty Active block","H":"31","counts":{"proposals":5,"votes":0,"operations":0,"transfers":1,"disbursements":0},"balance":"10000000000000000000000"}
+2026-12-04T01:37:44.2167637Z {"phase":"exact deadline","H":"41","counts":{"proposals":5,"votes":7,"operations":0,"transfers":1,"disbursements":0},"balance":"10000000000000000000000"}
+2026-12-04T01:37:44.2838946Z {"phase":"empty result block","H":"44","counts":{"proposals":5,"votes":7,"operations":0,"transfers":1,"disbursements":0},"balance":"10000000000000000000000"}
+2026-12-04T01:37:44.5783050Z {"phase":"queued Waiting","H":"48","counts":{"proposals":5,"votes":7,"operations":2,"transfers":1,"disbursements":0},"balance":"10000000000000000000000"}
+2026-12-04T01:37:44.6570175Z {"phase":"empty Ready block","H":"51","counts":{"proposals":5,"votes":7,"operations":2,"transfers":1,"disbursements":0},"balance":"10000000000000000000000"}
+2026-12-04T01:37:44.9376306Z {"phase":"executed plus zero requestId duplicate revert","H":"55","counts":{"proposals":5,"votes":7,"operations":2,"transfers":2,"disbursements":1},"balance":"9000000000000000000000"}
+2026-12-04T01:37:45.5495043Z {"phase":"underfunded execute reverted","H":"63","counts":{"proposals":6,"votes":9,"operations":3,"transfers":2,"disbursements":1},"balance":"9000000000000000000000"}
+2026-12-04T01:37:45.8382283Z {"phase":"funded retry succeeds","H":"67","counts":{"proposals":6,"votes":9,"operations":3,"transfers":4,"disbursements":2},"balance":"1000000000000000000000"}
+2026-12-04T01:37:51.6676504Z ##[group]Run actions/upload-artifact@v7.0.2
+2026-12-04T01:37:51.6676818Z with:
+2026-12-04T01:37:51.6677090Z   name: be06-live-194727fdb62295a713a68e1ba0dbe7a21cf6d33c
+2026-12-04T01:37:51.6677439Z   path: reports/be06-live*
+2026-12-04T01:37:51.6677683Z   retention-days: 14
+2026-12-04T01:37:51.6677920Z   if-no-files-found: warn
+2026-12-04T01:37:51.6678156Z   compression-level: 6
+2026-12-04T01:37:51.6678382Z   overwrite: false
+2026-12-04T01:37:51.6678604Z   include-hidden-files: false
+2026-12-04T01:37:51.6678859Z   archive: true
+2026-12-04T01:37:51.6679060Z env:
+2026-12-04T01:37:51.6679256Z   FOUNDRY_PROFILE: ci
+2026-12-04T01:37:51.6679703Z   PG_ADMIN_URL: ***127.0.0.1:5432/postgres
+2026-12-04T01:37:51.6680006Z   BE06_TEST_ISOLATED: 1
+2026-12-04T01:37:51.6680469Z   BE06_TEST_REFERENCE_DATABASE_URL: ***127.0.0.1:5432/be06_test_reference
+2026-12-04T01:37:51.6681023Z   BE06_TEST_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_test_target
+2026-12-04T01:37:51.6681357Z   BE04_LIVE_ISOLATED: 1
+2026-12-04T01:37:51.6682651Z   BE04_LIVE_DATABASE_URL: ***127.0.0.1:5432/be04_live
+2026-12-04T01:37:51.6682954Z   BE06_LIVE_ISOLATED: 1
+2026-12-04T01:37:51.6683400Z   BE06_LIVE_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_live_target
+2026-12-04T01:37:51.6683988Z   BE06_LIVE_ADVANCED_TARGET_DATABASE_URL: ***127.0.0.1:5432/be06_live_advanced_target
+2026-12-04T01:37:51.6684382Z ##[endgroup]
+2026-12-04T01:37:51.8289685Z With the provided path, there will be 16 files uploaded
+2026-12-04T01:37:51.8302585Z Artifact name is valid!
+2026-12-04T01:37:51.8303472Z Root directory input is valid!
+2026-12-04T01:37:52.0795375Z Uploading artifact: be06-live-194727fdb62295a713a68e1ba0dbe7a21cf6d33c.zip
+2026-12-04T01:37:52.0834699Z Beginning upload of artifact content to blob storage
+2026-12-04T01:37:52.3092914Z Uploaded bytes 103080
+2026-12-04T01:37:52.3395612Z Finished uploading artifact content to blob storage!
+2026-12-04T01:37:52.3396790Z SHA256 digest of uploaded artifact is 4242b88ea50477ab980fcc9b4bf92cffe0829d38e929ef98cce14441738c9625
+2026-12-04T01:37:52.3397340Z Finalizing artifact upload
+2026-12-04T01:37:52.7013112Z Artifact be06-live-194727fdb62295a713a68e1ba0dbe7a21cf6d33c successfully finalized. Artifact ID 15794346017
+2026-12-04T01:37:52.7014813Z Artifact be06-live-194727fdb62295a713a68e1ba0dbe7a21cf6d33c has been successfully uploaded! Final size is 103080 bytes. Artifact ID is 15794346017
+2026-12-04T01:37:52.7016923Z Artifact download URL: https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47244928499/artifacts/15794346017
+2026-12-04T01:37:52.7264848Z Post job cleanup.
+2026-12-04T01:37:52.7269141Z ##[start-action display=Run foundry-rs/foundry-toolchain@v1;id=__f90ab3e1-4da5-4f42-85b6-8d3cc75eceb4.first]
+2026-12-04T01:37:52.7303662Z Post job cleanup.
+2026-12-04T01:37:52.8662283Z Cache not requested, not saving cache
+2026-12-04T01:37:52.8739664Z ##[end-action id=__f90ab3e1-4da5-4f42-85b6-8d3cc75eceb4.first;outcome=success;conclusion=success;duration_ms=146]
+2026-12-04T01:37:52.8829797Z Post job cleanup.
+2026-12-04T01:37:53.0066414Z Cache hit occurred on the primary key node-cache-Linux-x64-npm-d7cbb43fe4583678a93236466be0d6a9f831d9a56d85cc2b7cf6ae053f7029eb, not saving cache.
+2026-12-04T01:37:53.0227815Z Post job cleanup.
+2026-12-04T01:37:53.1196471Z [command]/usr/bin/git version
+2026-12-04T01:37:53.1244629Z git version 2.56.1
+2026-12-04T01:37:53.1282432Z Temporarily overriding HOME='/home/runner/work/_temp/a3dff4d0-c6e9-4267-bc9e-5ef44f4c752d' before making global git config changes
+2026-12-04T01:37:53.1284242Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T01:37:53.1288007Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+2026-12-04T01:37:53.1330449Z Removing SSH command configuration
+2026-12-04T01:37:53.1338804Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T01:37:53.1386025Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T01:37:53.1689089Z Entering 'lib/forge-std'
+2026-12-04T01:37:53.1755071Z Entering 'lib/openzeppelin-contracts'
+2026-12-04T01:37:53.1809382Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+2026-12-04T01:37:53.1865518Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+2026-12-04T01:37:53.1934112Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+2026-12-04T01:37:53.2018483Z Removing HTTP extra header
+2026-12-04T01:37:53.2025954Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T01:37:53.2078321Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T01:37:53.2416039Z Entering 'lib/forge-std'
+2026-12-04T01:37:53.2467136Z Entering 'lib/openzeppelin-contracts'
+2026-12-04T01:37:53.2518788Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+2026-12-04T01:37:53.2579215Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+2026-12-04T01:37:53.2630129Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+2026-12-04T01:37:53.2694027Z Removing includeIf entries pointing to credentials config files
+2026-12-04T01:37:53.2702014Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T01:37:53.2753556Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T01:37:53.3013973Z Entering 'lib/forge-std'
+2026-12-04T01:37:53.3035416Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/forge-std/config	remote.origin.url
+2026-12-04T01:37:53.3056417Z Entering 'lib/openzeppelin-contracts'
+2026-12-04T01:37:53.3078161Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/config	remote.origin.url
+2026-12-04T01:37:53.3099183Z Entering 'lib/openzeppelin-contracts/lib/erc4626-tests'
+2026-12-04T01:37:53.3122387Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config	remote.origin.url
+2026-12-04T01:37:53.3143865Z Entering 'lib/openzeppelin-contracts/lib/forge-std'
+2026-12-04T01:37:53.3166498Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config	remote.origin.url
+2026-12-04T01:37:53.3188289Z Entering 'lib/openzeppelin-contracts/lib/halmos-cheatcodes'
+2026-12-04T01:37:53.3212778Z file:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config	remote.origin.url
+2026-12-04T01:37:53.3254233Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T01:37:53.3320406Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T01:37:53.3371311Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/erc4626-tests/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T01:37:53.3418897Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/forge-std/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T01:37:53.3464295Z [command]/usr/bin/git config --file /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/modules/lib/openzeppelin-contracts/modules/lib/halmos-cheatcodes/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T01:37:53.3638939Z Print service container logs: b0da3e907c1642698f2bd9ec4d8881d6_postgres184_a44229
+2026-12-04T01:37:53.3643577Z ##[command]/usr/bin/docker logs --details ed86b5a149a1b501f440b0e7511d826a8b52a18d81ab40a2f112e7701f963080
+2026-12-04T01:37:53.3805948Z  initdb: warning: enabling "trust" authentication for local connections
+2026-12-04T01:37:53.3806937Z  initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+2026-12-04T01:37:53.3808103Z  2026-12-04 01:36:59.849 UTC [1] LOG:  starting PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-04T01:37:53.3808877Z  2026-12-04 01:36:59.849 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-04T01:37:53.3809356Z  2026-12-04 01:36:59.849 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-04T01:37:53.3809981Z  2026-12-04 01:36:59.850 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-04T01:37:53.3810951Z  2026-12-04 01:36:59.854 UTC [73] LOG:  database system was shut down at 2026-12-04 01:36:59 UTC
+2026-12-04T01:37:53.3812160Z  2026-12-04 01:36:59.858 UTC [1] LOG:  database system is ready to accept connections
+2026-12-04T01:37:53.3812935Z  The files belonging to this database system will be owned by user "postgres".
+2026-12-04T01:37:53.3813365Z  This user must also own the server process.
+2026-12-04T01:37:53.3813643Z  
+2026-12-04T01:37:53.3813939Z  The database cluster will be initialized with locale "en_US.utf8".
+2026-12-04T01:37:53.3814391Z  The default database encoding has accordingly been set to "UTF8".
+2026-12-04T01:37:53.3814831Z  The default text search configuration will be set to "english".
+2026-12-04T01:37:53.3815166Z  
+2026-12-04T01:37:53.3815364Z  Data page checksums are enabled.
+2026-12-04T01:37:53.3815622Z  
+2026-12-04T01:37:53.3815935Z  fixing permissions on existing directory /var/lib/postgresql/18/docker ... ok
+2026-12-04T01:37:53.3816346Z  creating subdirectories ... ok
+2026-12-04T01:37:53.3816668Z  selecting dynamic shared memory implementation ... posix
+2026-12-04T01:37:53.3817031Z  selecting default "max_connections" ... 100
+2026-12-04T01:37:53.3817347Z  selecting default "shared_buffers" ... 128MB
+2026-12-04T01:37:53.3817663Z  selecting default time zone ... Etc/UTC
+2026-12-04T01:37:53.3817962Z  creating configuration files ... ok
+2026-12-04T01:37:53.3818244Z  running bootstrap script ... ok
+2026-12-04T01:37:53.3818549Z  performing post-bootstrap initialization ... ok
+2026-12-04T01:37:53.3818855Z  syncing data to disk ... ok
+2026-12-04T01:37:53.3819095Z  
+2026-12-04T01:37:53.3819273Z  
+2026-12-04T01:37:53.3819867Z  Success. You can now start the database server using:
+2026-12-04T01:37:53.3820178Z  
+2026-12-04T01:37:53.3820432Z      pg_ctl -D /var/lib/postgresql/18/docker -l logfile start
+2026-12-04T01:37:53.3820769Z  
+2026-12-04T01:37:53.3821411Z  waiting for server to start....2026-12-04 01:36:59.607 UTC [53] LOG:  starting PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-04T01:37:53.3822496Z  2026-12-04 01:36:59.607 UTC [53] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-04T01:37:53.3823056Z  2026-12-04 01:36:59.611 UTC [59] LOG:  database system was shut down at 2026-12-04 01:36:59 UTC
+2026-12-04T01:37:53.3823566Z  2026-12-04 01:36:59.614 UTC [53] LOG:  database system is ready to accept connections
+2026-12-04T01:37:53.3823937Z   done
+2026-12-04T01:37:53.3824138Z  server started
+2026-12-04T01:37:53.3824345Z  
+2026-12-04T01:37:53.3824668Z  /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+2026-12-04T01:37:53.3825076Z  
+2026-12-04T01:37:53.3825333Z  2026-12-04 01:36:59.723 UTC [53] LOG:  received fast shutdown request
+2026-12-04T01:37:53.3825854Z  waiting for server to shut down....2026-12-04 01:36:59.724 UTC [53] LOG:  aborting any active transactions
+2026-12-04T01:37:53.3826764Z  2026-12-04 01:36:59.726 UTC [53] LOG:  background worker "logical replication launcher" (PID 62) exited with exit code 1
+2026-12-04T01:37:53.3827305Z  2026-12-04 01:36:59.727 UTC [57] LOG:  shutting down
+2026-12-04T01:37:53.3827816Z  2026-12-04 01:36:59.727 UTC [57] LOG:  checkpoint starting: shutdown immediate
+2026-12-04T01:37:53.3829024Z  2026-12-04 01:36:59.729 UTC [57] LOG:  checkpoint complete: wrote 0 buffers (0.0%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.003 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=0/175F8E0, redo lsn=0/175F8E0
+2026-12-04T01:37:53.3830086Z  2026-12-04 01:36:59.737 UTC [53] LOG:  database system is shut down
+2026-12-04T01:37:53.3830426Z   done
+2026-12-04T01:37:53.3830619Z  server stopped
+2026-12-04T01:37:53.3830830Z  
+2026-12-04T01:37:53.3831073Z  PostgreSQL init process complete; ready for start up.
+2026-12-04T01:37:53.3831375Z  
+2026-12-04T01:37:53.3845538Z Stop and remove container: b0da3e907c1642698f2bd9ec4d8881d6_postgres184_a44229
+2026-12-04T01:37:53.3850921Z ##[command]/usr/bin/docker rm --force ed86b5a149a1b501f440b0e7511d826a8b52a18d81ab40a2f112e7701f963080
+2026-12-04T01:37:54.0942580Z ed86b5a149a1b501f440b0e7511d826a8b52a18d81ab40a2f112e7701f963080
+2026-12-04T01:37:54.0975812Z Remove container network: github_network_f70fd8bc015b468ab0f356fa0deb1692
+2026-12-04T01:37:54.0980056Z ##[command]/usr/bin/docker network rm github_network_f70fd8bc015b468ab0f356fa0deb1692
+2026-12-04T01:37:54.1918839Z github_network_f70fd8bc015b468ab0f356fa0deb1692
+2026-12-04T01:37:54.2003373Z Cleaning up orphan processes

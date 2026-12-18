@@ -1,0 +1,20 @@
+waiting for server to start.... done
+server started
+
+> dao-budget-simulator@0.0.0 test:be06:db
+> node --import tsx --test tests/indexer/be06-db.test.mjs
+
+✔ restart rejects a changed indexed block despite identical successful publication and row counts (817.887307ms)
+✔ BE06 PostgreSQL aborts partial registration and deferred COMMIT failures without changing existing metadata (4965.723399ms)
+✔ BE06 PostgreSQL rebuilds an immutable verified bundle through five-role metadata and four-source pinned-H publication (1861.795099ms)
+✔ BE06 rebuilds a fresh DB exactly at H, exports/compares read-only, and rejects unsafe scopes (684.384505ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9936.337912
+waiting for server to shut down.... done
+server stopped

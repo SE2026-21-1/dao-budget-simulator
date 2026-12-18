@@ -66,7 +66,15 @@ export async function createOfflineCase() {
   return ownedNode(true);
 }
 
-async function ownedNode(offline) {
+// Impersonation is confined to a dedicated disposable node. Never add these
+// methods to the signed journal harness or to the upstream read allowlist.
+export async function createBasisNode(offline) {
+  assert.equal(process.env[ALLOW_RPC_ENV] === '1', !offline);
+  assert.equal(process.env.SC10_OPTION_C_LOCAL === '1', offline);
+  return ownedNode(offline, true);
+}
+
+async function ownedNode(offline, basis = false) {
   assert.equal(process.versions.node, '24.15.0', 'Pinned Node24.15.0 required');
   const anvil = await realpath(process.env.SC10_CASE_ANVIL ?? '/home/ptdung/.foundry/bin/anvil');
   assert.match(execFileSync(anvil, ['--version'], { encoding: 'utf8' }), /anvil Version: 1\.8\.5(?:[-+\s]|$)/);
@@ -242,6 +250,20 @@ async function ownedNode(offline) {
     await rpc('anvil_mine', ['0x3']);
     report.syntheticFeeEnvironment = { nextBlockBaseFeeWei: '1000000',
       classification: 'OWNED_FORK_ONLY_EXPLICIT_LOCAL_BASE_FEE_CONFIGURATION', oracleResponses: 'UNMODIFIED_ANVIL_RPC' };
+    if (basis) {
+      report.classification = 'UNSIGNED_LOCAL_IMPERSONATION_ONLY_NOT_TESTNET';
+      const local = async (method, params = []) => {
+        assert.ok(['anvil_impersonateAccount', 'eth_sendTransaction', 'anvil_dumpState', 'evm_setNextBlockTimestamp'].includes(method));
+        const ownership = await verifyOwned();
+        const result = await raw(method, params);
+        if (method !== 'anvil_dumpState') {
+          report.localMutations++;
+          await record('owned-mutations', { method, params, result, ownership });
+        }
+        return result;
+      };
+      return { directory, rpc, local, anchor, remote, close };
+    }
     return { directory, rpc, report, anchor, verifyOwned, close,
       beginScenario(name, admission) { scenario = name; admitSigned = admission; report.scenarios.push(name); },
       snapshot: () => rpc('evm_snapshot'), revert: snapshot => rpc('evm_revert', [snapshot]),

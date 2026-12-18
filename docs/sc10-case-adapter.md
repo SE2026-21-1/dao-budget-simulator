@@ -2,7 +2,44 @@
 
 Review candidate only. No HUMAN transaction commands are supplied here. Profile creation/validation is not spending authority; funding completion does not authorize bootstrap. Deployment preparation remains `e17ef61a8a51518005c38b0808cdc06fe7a68bbf`; the ten reviewed deployment modules, operating checkout and historical guard/authority/budget remain unchanged.
 
-## New case and bindings
+## Option C — fresh simulation, not a live executor
+
+Use Node 24.15.0, Anvil 1.8.5, the locked dependencies and an absolute
+`SC10_CASE_SOURCE_ROOT` pointing at the clean, built e17 checkout with pinned
+submodules. `SC10_CASE_ANVIL` points at the pinned binary. Synthetic modes use
+public address arithmetic, not wallets, and do not publish profile inputs:
+
+```bash
+SC10_OPTION_C_LOCAL=1 node tests/helpers/sc10-fork-basis.mjs --offline
+# Separately permitted upstream reads only; do not combine the two flags.
+SC10_CASE_FORK_ALLOW_RPC_READ_ONLY=1 node tests/helpers/sc10-fork-basis.mjs --fork-synthetic
+```
+
+Only after review, prospective case approval and permission to disclose the
+**public** map and simulated calldata to PublicNode: replace `--fork-synthetic`
+with `--fork-public-map --case-id "$CASE_ID" --accounts "$PUBLIC_MAP" --approve-accounts-sha256 "$MAP_SHA256"`.
+Use the witnessed fresh case ID and independently checked digest. No signer,
+secret or real funding is needed. Historical maps, CREATE overlap, pending
+nonce, code or nonzero balances are refused. No adoption of a held case.
+
+The owned child simulates six prefunds, calls e17 `deploySepolia` in fork mode
+and exercises TC01/TC02 using the profile's deterministic request IDs, not
+the UI's random IDs. The first pass sizes each recipient's gas plus reserve;
+the second replays exact values from the original snapshot. Only the child
+uses impersonation, temporary balances, mining and clock changes. In fork
+mode the upstream estimates and padded calls use projected state and block
+overrides, not actual pending transactions. No fallback to local estimates on
+provider failure. The upstream JSONL contains public inputs; keep it private.
+
+On success review `basis-report.json`, `artifact-provenance.json` and
+`simulation-manifest.json` in the new evidence directory before using the
+existing `profile` command. Preserve the directory outside temporary storage.
+Reject interrupted/partial runs. Independently review digests, gas bounds and
+source; neither these files nor the local receipts are live BE06 inputs,
+authorization, proof of timing or evidence of available ETH. TIMING_NO_GO,
+D4 HOLD and all existing approval requirements still apply.
+
+## Historical case and bindings
 
 Case: `sc10-new-20261205t083534z`, owner dung0611, Sepolia11155111/PublicNode. Raw accounts SHA256 `9a4fa2624c20d2ff8213428e59a93020dd3ef26e2a1bfb87ace3401d2f2f24ac`.
 

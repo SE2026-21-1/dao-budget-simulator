@@ -6,8 +6,7 @@ import { constants, readFileSync } from 'node:fs';
 import { lstat, mkdir, open, readFile, statfs } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { stripVTControlCharacters } from 'node:util';
-import { getAddress, getCreateAddress, version, ZeroAddress } from 'ethers';
+import { getAddress, getCreateAddress, isAddress, version, ZeroAddress } from 'ethers';
 import { APPROVED_SOURCE, BOOTSTRAP, DEMO, ROLES, PreparationError, initialize, exportPublic,
   fail, parseArgs, reviewedImplementation } from './sepolia_account_preparation.mjs';
 import { privateDirectory, syncDirectory, writeNew } from './normalize_sepolia_keystores.mjs';
@@ -45,9 +44,10 @@ export function freshAccountCheck() {
 }
 
 export function castAddress(output) {
-  const matches = [...stripVTControlCharacters(output).matchAll(/^\s*Address:\s*(0x[\da-fA-F]{40})\s*$/gm)];
-  requireSafe(matches.length === 1, 'CAST_PUBLIC_ADDRESS_REQUIRED');
-  return getAddress(matches[0][1]);
+  // Cast 1.8.5 pipes only the address to stdout; status text belongs to stderr.
+  const address = /^(0x[\da-fA-F]{40})\n?$/.exec(output)?.[1];
+  requireSafe(address && address !== ZeroAddress && isAddress(address), 'CAST_PUBLIC_ADDRESS_REQUIRED');
+  return getAddress(address);
 }
 
 export async function checkStorage(local, backup) {
@@ -104,7 +104,7 @@ async function createStore(source, role) {
     await file.sync();
   } finally { await file.close(); }
   await syncDirectory(directory);
-  return castAddress(output);
+  return output;
 }
 
 async function prepare(local, backup) {
@@ -147,7 +147,9 @@ async function prepare(local, backup) {
     const accounts = {};
     for (const role of ROLES) {
       await record('CAST_START', { role });
-      accounts[role] = await createStore(source, role);
+      const output = await createStore(source, role);
+      await record('KEYSTORE_SYNCED', { role });
+      accounts[role] = castAddress(output);
       await record('CAST_RETURNED', { role, address: accounts[role] });
     }
     const conditionalCreates = check(accounts);

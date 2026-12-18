@@ -32,6 +32,13 @@ cùng ổ; script chỉ kiểm tra khác device ID, không chứng minh độc l
 )
 ```
 
+Cast 1.8.5 ghi đúng một địa chỉ trần lên stdout khi pipe; không lấy nhãn
+`Address:` từ stderr. `KEYSTORE_SYNCED` chỉ ghi nhận file đã sync, chưa
+xác minh địa chỉ, backup hay recovery. Nếu `CAST_PUBLIC_ADDRESS_REQUIRED`
+hoặc bị ngắt sau `CAST_START`, kể cả thiếu dòng log tiếp theo, file có thể
+đã tồn tại: HOLD toàn bộ case, giữ nguyên hai bộ và log, không tạo lại,
+ghi đè, xóa hoặc sử dụng.
+
 Người chứng kiến có mặt trước lần tạo đầu tiên, giữ riêng mốc giờ, case ID,
 SHA công cụ, digest map và biên bản đối chiếu. Lời khai trong `custody.jsonl`
 không tự xác minh người khai. Cast tạo từng V3 riêng, cùng mật khẩu mạnh mới

@@ -46,10 +46,18 @@ test('incomplete, substituted, zero and case-aliased actors fail closed', () => 
   }
 });
 
-test('only a single labelled cast address can supply missing V3 metadata', () => {
-  const line = `Address:     ${actors.A.toLowerCase()}\n`;
-  assert.equal(castAddress(`Created new encrypted keystore file: /tmp/${actors.B}\n${line}`), actors.A);
-  for (const output of [actors.A, `${line}${line}`, `${line.trim()}ff`, '']) {
+test('Cast 1.8.5 non-TTY stdout contains one bare address, not the stderr status', () => {
+  assert.equal(castAddress(`${actors.A}\n`), actors.A);
+  assert.equal(castAddress(actors.A.toLowerCase()), actors.A);
+});
+
+test('reject missing, malformed, ambiguous and decorated Cast stdout without echoing it', () => {
+  const line = `${actors.A}\n`;
+  const status = `Created new encrypted keystore file: /private\nAddress: ${actors.B}\n`;
+  for (const output of ['', '\n', ZeroAddress, actors.A.slice(2), actors.A.slice(0, -1), `${actors.A}f`,
+    `${actors.A.slice(0, -1)}g`, '0x5Aeda56215b167893e80B4fE645BA6d5Bab767DE',
+    `${line}${line}`, `${line}${actors.B}`, `${actors.A} ${actors.B}`, status, `Address: ${line}`,
+    `${status}${line}`, `${line}unexpected`, ` ${line}`, `${line}\n`, `\x1b[32m${line}\x1b[0m`]) {
     assert.throws(() => castAddress(output), { code: 'CAST_PUBLIC_ADDRESS_REQUIRED' });
   }
 });

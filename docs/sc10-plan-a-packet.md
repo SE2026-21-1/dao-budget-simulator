@@ -2,6 +2,27 @@
 
 **HOLD — mẫu cho case độc lập, không phải manifest, lệnh ký hay quyết định kích hoạt.** Chưa có địa chỉ, ngân sách hoặc receipt thật cho case này. Không cấp tiền khi đường bootstrap còn `TIMING_NO_GO`. Theo [ADR §12](sc10-deployment-architecture.md#12-option-c--selected-operator-route-not-live-authority-17-december), case `sc10-new-20261205t083534z` vẫn `UNKNOWN/HOLD`, `prefix=null`, `recoverability=UNCONFIRMED`: giữ nguyên hồ sơ, ví, tài sản và nghĩa vụ; không nối lịch sử hoặc chuyển số dư sang kế hoạch này.
 
+### TX-r1 — phụ lục chỉ đọc, chưa kích hoạt
+
+[Dự thảo](sc10-authority-policy.md) tách 23 quyết định F/B khỏi 7 thao tác ví demo.
+Các lệnh legacy phía dưới **không** thực thi TX-r1. Dùng `plan` của
+`sc10_deployment_coordinator_cli.mjs` với `--strategy TRANSACTION_SCOPED_PROPOSED --segment-size 2`
+trên dữ liệu synthetic. So sánh digest với bản được reviewer giữ độc lập, không tự duyệt đầu ra.
+Từ checkout helper sạch, đường dẫn tuyệt đối, dùng lại nhóm `common` ở dưới:
+
+```bash
+node scripts/sc10_tx_packet.mjs "${common[@]}" --plan "$PLAN" --approve-plan-sha256 "$PLAN_SHA256" \
+  --approve-helper-head "$HELPER_SHA" --application-release-source "$APP_SHA" --output "$NEW_PACKET"
+```
+
+Đối chiếu e17, provenance, helper HEAD, SHA-256 policy hiện có, SHA app, profile/map,
+nonce, calldata, CREATE dự đoán và trần chi từng hàng. Không cộng chuyển nội bộ hai lần.
+`storageEnds` chỉ là biên lưu trữ, không cấp quyền. Không dùng packet như manifest hoặc
+pin activation. Mỗi quyết định còn cần phiên duy nhất, hạn tuyệt đối, proof K2/ledger,
+quote và hạn quote, thời gian dự phòng, người duyệt và xác thực độc lập. Thiếu bất kỳ
+dữ liệu nào thì HOLD. Giữ claim/journal gốc sau lỗi, chỉ đối soát; không gửi lại.
+Wrapper và verifier `handoff/sc10-funding-222` vẫn theo policy cũ; không chuyển packet
+này vào đó. Bàn giao chỉ sau 17/17 và kiểm chứng cuối ở mục 4.
 ## 1. Định danh trước triển khai
 
 | Trường | Giá trị để đối chiếu |

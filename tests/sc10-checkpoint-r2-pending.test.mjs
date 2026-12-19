@@ -4,6 +4,7 @@ import { Transaction, ZeroAddress, id, toQuantity } from 'ethers';
 import { accounts, fixture, interfaces, wallets } from './helpers/sc10-bootstrap-synthetic.mjs';
 import { syntheticActors } from './helpers/sc10-case-fork.mjs';
 import { createImpactGate, fundingFrame, fundingFrameR2 } from './helpers/sc10-impact.mjs';
+import { observationGate } from '../scripts/sc10_observation.mjs';
 
 // Distinct public fixture wallets: the sponsor is never one of the protected nine.
 const outside = syntheticActors().wallets;
@@ -163,6 +164,43 @@ test('warm e17 proof re-reads role, GOV allocation, delegation, supply/quorum an
   const next = await gate(f);
   assert.deepEqual(next.pendingObservations.map(row => row.unclassified), [1, 1]);
 });
+
+for (const [latest, pending, height] of [[9, 10, 8], [9, 9, 9], [8, 10, 8], [8, 9, 9]]) {
+  test(`refresh mixed frame ${latest}/${pending}/${height} only across a proven extension`, async () => {
+    for (const mode of ['extension', 'stale', 'wrong-parent', 'missing']) {
+      const f = sample(), read = f.rpc;
+      let attempts = 0;
+      f.rpc = async (method, params = []) => {
+        if (method === 'eth_blockNumber') return toQuantity(attempts === 1 ? height : 9);
+        if (method !== 'eth_getBlockByNumber') return read(method, params);
+        if (params[0] === 'pending') {
+          const n = attempts === 1 ? pending : 10;
+          return { ...await read(method, params), number: toQuantity(n),
+            parentHash: id(mode === 'wrong-parent' ? 'fork' : `block-${n - 1}`),
+            withdrawals: mode === 'missing' ? undefined : [] };
+        }
+        if (params[0] !== 'latest') return read(method, params);
+        const n = attempts === 0 && mode !== 'stale' ? 8 : attempts === 1 && params[1] === false && !seen ? latest : 9;
+        if (attempts) seen = true;
+        return { ...await read(method, [toQuantity(n), false]), stateRoot: id(`root-${n}`) };
+      };
+      let seen = false;
+      const gate = observationGate(f.rpc, () => 10, { expiresAt: new Date(10000).toISOString(),
+        review: { quoteMs: 5000, signMs: 10 } }, { permits: [{ expiresAt: 5000 }] }, () => {
+        attempts++;
+        return f.frame();
+      });
+      if (mode === 'extension') {
+        assert.equal((await gate('sign')).tip.hash, id('block-9'));
+        assert.equal(attempts, 2);
+      } else {
+        await assert.rejects(gate('sign'), { code: mode === 'stale' ? 'OBSERVATION_INCONSISTENT' :
+          mode === 'missing' ? 'PENDING_UNKNOWN_WITHDRAWALS' : 'PENDING_FRAME' });
+        assert.equal(attempts, 1);
+      }
+    }
+  });
+}
 
 test('a pending candidate that overtakes the parallel latest read must belong to a real extension', async () => {
   const f = sample(), read = f.rpc;

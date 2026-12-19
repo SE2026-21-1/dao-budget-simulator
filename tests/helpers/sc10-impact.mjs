@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { Transaction, getCreateAddress, id, isHexString, toBeHex, toQuantity, verifyAuthorization } from 'ethers';
 import { auditCaseBootstrapPrefix } from '../../scripts/sc10_case_bootstrap.mjs';
 import { CaseError, quantity, sha256 } from '../../scripts/sc10_case_profile.mjs';
-import { createIncrementalDelta, verifyDelta } from '../../scripts/sc10_checkpoint_delta.mjs';
+import { createTipDelta, verifyDelta } from '../../scripts/sc10_checkpoint_delta.mjs';
 import { mapProofReads } from '../../scripts/sc10_independent_reads.mjs';
 
 const check = (ok, code) => { if (!ok) throw new CaseError(code); };
@@ -147,12 +147,8 @@ async function frame(rpc, profile, next, protectedAddresses, previous, r2 = fals
     rpc('eth_getBlockByNumber', ['pending', true]), rpc('eth_blockNumber')]);
   check(isHexString(tip?.hash, 32) && isHexString(tip.stateRoot, 32) &&
     Array.isArray(tip.transactions) && tip.transactions.every(hash => isHexString(hash, 32)), 'CHECKPOINT_HEAD');
-  if (r2 && tip.number !== height) await advanced(rpc, tip, height);
-  check(tip.number === height, 'CHECKPOINT_HEAD');
-  if (r2 && isHexString(pending?.parentHash, 32) && quantity(pending.number) > quantity(height) + 1n)
-    await advanced(rpc, tip, toQuantity(quantity(pending.number) - 1n), pending.parentHash);
-  check(pending?.parentHash === tip.hash && quantity(pending.number) === quantity(height) + 1n &&
-    isHexString(pending.stateRoot, 32) && Array.isArray(pending.transactions), 'PENDING_FRAME');
+  check(isHexString(pending?.parentHash, 32) && isHexString(pending.stateRoot, 32) &&
+    Array.isArray(pending.transactions), 'PENDING_FRAME');
   if (next) check(quantity(pending.baseFeePerGas) <= BigInt(profile.policy.feeCapWei) &&
     quantity(pending.gasLimit) >= BigInt(next.gasLimit), 'PENDING_FEE_OR_GAS');
   // A candidate can credit ETH even when no transaction targets the account.
@@ -169,7 +165,28 @@ async function frame(rpc, profile, next, protectedAddresses, previous, r2 = fals
     check(isHexString(row?.address, 20), 'PENDING_UNKNOWN_WITHDRAWALS');
     check(!protectedAddresses.has(lower(row.address)), 'PENDING_DIRECT_WITHDRAWAL');
   }
-  if (r2) return { tip, ...classify(pending, protectedAddresses, previous, beneficiary == null) };
+  if (r2) {
+    const classified = classify(pending, protectedAddresses, previous, beneficiary == null);
+    const h = quantity(tip.number), observed = quantity(height), parent = quantity(pending.number) - 1n;
+    if (parent === h) check(pending.parentHash === tip.hash, 'PENDING_FRAME');
+    if (parent < h || observed < h) {
+      check((parent === h || parent === h - 1n) && (observed === h || observed === h - 1n), 'PENDING_FRAME');
+      const [old, current] = await Promise.all([header(rpc, toQuantity(h - 1n)), header(rpc, tip.number)]);
+      check(old?.number === toQuantity(h - 1n) && old.hash === tip.parentHash && current?.number === tip.number &&
+        current.hash === tip.hash && current.parentHash === old.hash, 'CHECKPOINT_ORPHANED');
+      if (parent < h) check(pending.parentHash === old.hash, 'PENDING_FRAME');
+      // Only the outer observation can establish that it actually crossed H.
+      throw new CaseError('CHECKPOINT_HEAD_CHANGED');
+    }
+    if (parent > h) {
+      check(observed <= parent, 'PENDING_FRAME');
+      await advanced(rpc, tip, toQuantity(parent), pending.parentHash);
+    }
+    if (observed > h) await advanced(rpc, tip, height);
+    return { tip, ...classified };
+  }
+  check(tip.number === height, 'CHECKPOINT_HEAD');
+  check(pending.parentHash === tip.hash && quantity(pending.number) === quantity(height) + 1n, 'PENDING_FRAME');
   const senders = new Map(), endpoints = new Set();
   for (const tx of pending.transactions) {
     const key = transfer(tx, protectedAddresses);
@@ -187,13 +204,16 @@ async function frame(rpc, profile, next, protectedAddresses, previous, r2 = fals
 async function audit(request, tip, r2) {
   // Retain the exact getters validated by e17, not a second hand-maintained
   // role/dependency list. Only the timestamp clock itself advances in pending.
-  const calls = new Map();
+  const calls = new Map(), confirmed = new Map();
+  const anchor = toQuantity(quantity(tip.number) - 2n);
   const rpc = async (method, params = []) => {
     const result = await request.rpc(method, params);
     if (r2 && method === 'eth_blockNumber' && result !== tip.number) {
       await advanced(request.rpc, tip, result);
       throw new CaseError('CHECKPOINT_HEAD_DRIFT');
     }
+    if (r2 && method === 'eth_call' && params[1] === anchor)
+      confirmed.set(`${lower(params[0].to)}:${params[0].data}`, result);
     if (method === 'eth_call' && params[1] === tip.number) {
       const { to, data } = params[0];
       const key = `${lower(to)}:${data}`;
@@ -211,20 +231,31 @@ async function audit(request, tip, r2) {
   }
   check(proof.tipAnchor.number === String(quantity(tip.number)) && proof.tipAnchor.hash === tip.hash &&
     (!request.confirmedPrefix || calls.size), 'CHECKPOINT_AUDIT_HEAD');
-  return { proof, calls: [...calls.values()] };
+  return { proof, calls: [...calls.values()], confirmed };
 }
 
-async function dependencies(rpc, tip, { proof, calls }, freshAudit, r2) {
-  const tags = freshAudit ? ['pending'] : [tip.number, 'pending'];
+const timepoints = new Set(['getPastTotalSupply(uint256)', 'quorumNumerator(uint256)', 'quorum(uint256)']
+  .map(signature => id(signature).slice(0, 10)));
+const word = n => toBeHex(n, 32);
+
+async function dependencies(rpc, tip, { proof, calls, confirmed }, freshAudit, r2, anchor) {
+  const tags = anchor ? [anchor.number, tip.number, 'pending'] : freshAudit ? ['pending'] : [tip.number, 'pending'];
   await mapProofReads(calls, async ({ to, data, expected }) => {
     for (const tag of tags) {
       if (tag === 'pending' && data === clock) continue;
-      const value = await rpc('eth_call', [{ to, data }, tag]);
-      check(value === expected, tag === 'pending' ? 'PENDING_DEPENDENCY_DRIFT' : 'CHECKPOINT_DEPENDENCY_DRIFT');
+      const block = tag === anchor?.number ? anchor : tip;
+      const timed = r2 && timepoints.has(data.slice(0, 10));
+      const input = timed ? data.slice(0, 10) + word(quantity(block.timestamp) - 1n).slice(2) : data;
+      const value = await rpc('eth_call', [{ to, data: input }, tag]);
+      // At the Governor CREATE block, timestamp-1 predates its first checkpoint.
+      const original = timed && tag === anchor?.number && quantity(tag) === BigInt(proof.anchor.number);
+      const wanted = original ? confirmed.get(`${lower(to)}:${input}`) :
+        r2 && data === clock ? word(quantity(block.timestamp)) : expected;
+      check(value === wanted, tag === 'pending' ? 'PENDING_DEPENDENCY_DRIFT' : 'CHECKPOINT_DEPENDENCY_DRIFT');
     }
-  }, 8);
+  }, r2 ? 16 : 8);
   await mapProofReads(proof.createIdentities, async ({ predicted, role, actual }) => {
-    for (const tag of [tip.number, 'pending']) {
+    for (const tag of anchor ? tags : [tip.number, 'pending']) {
       const code = await rpc('eth_getCode', [predicted, tag]);
       check(actual ? sha256(code) === proof.identities[role].runtimeSha256 : code === '0x', 'CHECKPOINT_CODE_DRIFT');
       // EIP-161: these five e17 contracts start at nonce 1 and create no children.
@@ -235,7 +266,7 @@ async function dependencies(rpc, tip, { proof, calls }, freshAudit, r2) {
   }, 5);
 }
 
-async function canonical({ rpc, journal, context }, proof, tip, addresses, incremental, identity) {
+async function canonical({ rpc, journal }, proof, tip, addresses) {
   const number = toQuantity(BigInt(proof.anchor.number));
   const child = toQuantity(quantity(number) + 1n);
   const [anchor, middle, logs] = await Promise.all([header(rpc, number), header(rpc, child),
@@ -249,28 +280,122 @@ async function canonical({ rpc, journal, context }, proof, tip, addresses, incre
   const start = toQuantity(quantity(receipts[0].blockNumber) - 1n);
   const from = await header(rpc, start);
   check(from?.number === start, 'CHECKPOINT_START');
-  const delta = { rpc, from, to: anchor, addresses, receipts };
-  if (!incremental) return verifyDelta(delta);
-  const { profile } = context;
-  await incremental({ ...delta, binding: { caseId: profile.caseId, chainId: profile.manifestTemplate.chainId,
-    source: profile.deploymentSource, policy: digest(profile.policy), prefix: proof.confirmedPrefix, ledger: identity } });
+  return verifyDelta({ rpc, from, to: anchor, addresses, receipts });
+}
+
+function scope({ context, journal, confirmedPrefix }) {
+  check(journal.records.length === confirmedPrefix && journal.records.every(row =>
+    row.status === 'CONFIRMED_K2' && row.transactionHash && row.transactionHash === row.receipt?.transactionHash), 'CHECKPOINT_TAIL_HOLD');
+  return digest([context, journal]);
+}
+
+// Prepare once per immutable ledger prefix, not once per latest block. The
+// source audit gets a fixed height; only verified historical bodies are shared.
+// All current state, including pending, is observed again in the critical gate.
+function incrementalImpact(root, direct) {
+  let baseline;
+  async function prepare(request) {
+    const identity = scope(request);
+    if (baseline?.identity === identity) return;
+    baseline = undefined;
+    const { rpc, journal, context: { profile }, confirmedPrefix } = request;
+    const tip = await header(rpc, 'latest');
+    const receipts = journal.records.map(row => row.receipt);
+    const addresses = profile.creates.map(c => c.address);
+    const binding = { caseId: profile.caseId, chainId: profile.manifestTemplate.chainId,
+      source: profile.deploymentSource, policy: digest(profile.policy), prefix: confirmedPrefix, ledger: identity };
+    const bodies = new Map(), blocks = new Map();
+    const planned = new Set(receipts.map(row => row.transactionHash));
+    const cursor = createTipDelta();
+    const from = receipts.length ? await header(rpc, toQuantity(quantity(receipts[0].blockNumber) - 1n)) : tip;
+    const advance = async (transport, to, collect) => {
+      if (!receipts.length && to.number === from.number) {
+        check(to.hash === from.hash, 'CHECKPOINT_ORPHANED');
+        return;
+      }
+      await cursor({ rpc: transport, from, to, addresses, receipts, binding, collect });
+    };
+    await advance(rpc, tip, (block, receipt) => {
+      blocks.set(block.number, block);
+      if (!planned.has(receipt.transactionHash)) bodies.set(receipt.transactionHash, receipt);
+    });
+    const anchored = async (method, params = []) => {
+      if (method === 'eth_blockNumber') return tip.number;
+      if (method === 'eth_getTransactionReceipt' && bodies.has(params[0])) return bodies.get(params[0]);
+      if (method === 'eth_getBlockByNumber' && params[1] === false && blocks.has(params[0])) return blocks.get(params[0]);
+      return rpc(method, params);
+    };
+    const observation = await audit({ ...request, rpc: anchored, root }, tip, true);
+    bodies.clear(); blocks.clear();
+    check((await header(rpc, tip.number))?.hash === tip.hash, 'CHECKPOINT_ORPHANED');
+    baseline = { ...observation, identity, tip, advance, addresses, verified: tip };
+  }
+  const impact = async request => {
+    await prepare(request);
+    const { rpc, context: { profile }, confirmedPrefix } = request;
+    const base = baseline;
+    const protectedAddresses = new Set([...Object.values(profile.manifestTemplate.accounts), ...base.addresses].map(lower));
+    const next = profile.bootstrap[confirmedPrefix];
+    const { tip, senders, ...opening } = await frame(rpc, profile, next, protectedAddresses, undefined, true);
+    const h = quantity(tip.number);
+    const [anchor, middle, old] = await Promise.all([header(rpc, toQuantity(h - 2n)),
+      header(rpc, toQuantity(h - 1n)), header(rpc, base.tip.number)]);
+    if (h < quantity(base.tip.number) || old?.hash !== base.tip.hash || old.number !== base.tip.number) {
+      baseline = undefined;
+      throw new CaseError('CHECKPOINT_ORPHANED');
+    }
+    check(anchor?.number === toQuantity(h - 2n) && middle?.number === toQuantity(h - 1n) &&
+      isHexString(anchor.hash, 32) && middle.parentHash === anchor.hash && isHexString(middle.hash, 32) &&
+      tip.parentHash === middle.hash, 'CHECKPOINT_ANCESTRY');
+    if (tip.number === base.tip.number) assert.deepEqual(tip, base.tip, 'CHECKPOINT_HEAD_DRIFT');
+    try {
+      if (direct) {
+        // Proposed offline trade-off: planned rows still get full receipt
+        // proofs in boundedProof. Unrelated receipts wait for the deep audit.
+        const prior = base.verified, distance = h - quantity(prior.number);
+        check(distance >= 0n && distance <= 16n, 'OBSERVATION_HISTORY_GAP');
+        if (distance === 0n) assert.deepEqual(tip, prior, 'CHECKPOINT_HEAD_DRIFT');
+        else {
+          const tags = Array.from({ length: Number(distance) }, (_, i) => toQuantity(quantity(prior.number) + BigInt(i)));
+          const headers = await mapProofReads(tags, tag => header(rpc, tag), 8);
+          check(headers[0]?.hash === prior.hash && headers.every((block, i) => block?.number === tags[i] &&
+            isHexString(block.hash, 32) && block.hash === (headers[i + 1] ?? tip).parentHash), 'CHECKPOINT_ORPHANED');
+          const logs = await rpc('eth_getLogs', [{ address: base.addresses,
+            fromBlock: toQuantity(quantity(prior.number) + 1n), toBlock: tip.number }]);
+          assert.deepEqual(logs, [], 'UNEXPECTED_DELTA');
+        }
+      } else await base.advance(rpc, tip);
+    } catch (error) {
+      baseline = undefined;
+      throw error;
+    }
+    if (!direct) await mapProofReads(Object.values(base.proof.actorNonces), async ({ address, expected }) => {
+      check(quantity(await rpc('eth_getTransactionCount', [address, anchor.number])) === BigInt(expected), 'ACTOR_NONCE_DRIFT');
+      check(await rpc('eth_getCode', [address, anchor.number]) === '0x', 'ACTOR_CODE_DRIFT');
+    }, 8);
+    await dependencies(rpc, tip, base, false, true, direct ? undefined : anchor);
+    const { tip: end, senders: _, ...closing } = await frame(rpc, profile, next, protectedAddresses, senders, true);
+    closeFrame(tip, end);
+    if (direct) base.verified = tip;
+    return Object.freeze({ ...base.proof, observationTip: { number: tip.number, hash: tip.hash },
+      pendingObservations: Object.freeze([Object.freeze(opening), Object.freeze(closing)]) });
+  };
+  return Object.assign(impact, { prepare });
 }
 
 /** One closure per grant. Reuse only an immutable e17 baseline at an identical
  * prefix and canonical tip; never reuse pending data or skip live observations. */
-export function createImpactGate(root, { r2 = false } = {}) {
-  const incremental = r2 && createIncrementalDelta();
+export function createImpactGate(root, { r2 = false, direct = false } = {}) {
+  if (r2) return incrementalImpact(root, direct);
   let baseline;
   return async ({ context, journal, rpc, confirmedPrefix }) => {
-    check(journal.records.length === confirmedPrefix && journal.records.every(row =>
-      row.status === 'CONFIRMED_K2' && row.transactionHash && row.transactionHash === row.receipt?.transactionHash), 'CHECKPOINT_TAIL_HOLD');
+    const identity = scope({ context, journal, confirmedPrefix });
     const request = { context, journal, rpc, confirmedPrefix, root };
     const { profile } = context;
     const addresses = profile.creates.map(c => c.address);
     const protectedAddresses = new Set([...Object.values(profile.manifestTemplate.accounts), ...addresses].map(lower));
-    const identity = digest([context, journal]);
     const next = profile.bootstrap[confirmedPrefix];
-    const { tip, senders, ...opening } = await frame(rpc, profile, next, protectedAddresses, undefined, r2);
+    const { tip, senders } = await frame(rpc, profile, next, protectedAddresses);
     if (baseline && baseline.tip.hash !== tip.hash) {
       check(quantity(tip.number) > quantity(baseline.tip.number) &&
         (await header(rpc, baseline.tip.number))?.hash === baseline.tip.hash, 'CHECKPOINT_ORPHANED');
@@ -278,15 +403,12 @@ export function createImpactGate(root, { r2 = false } = {}) {
     const fresh = baseline?.identity !== identity || baseline.tip.hash !== tip.hash;
     if (!fresh) assert.deepEqual(tip, baseline.tip, 'CHECKPOINT_HEAD_DRIFT');
     const observation = fresh ? await audit(request, tip, r2) : baseline;
-    await canonical(request, observation.proof, tip, addresses, incremental, identity);
-    await dependencies(rpc, tip, observation, fresh, r2);
-    const { tip: end, senders: _, ...closing } = await frame(rpc, profile, next, protectedAddresses, senders, r2);
-    if (r2) closeFrame(tip, end);
-    else assert.deepEqual(end, tip, 'CHECKPOINT_HEAD_CHANGED');
+    await canonical(request, observation.proof, tip, addresses);
+    await dependencies(rpc, tip, observation, fresh, false);
+    const { tip: end } = await frame(rpc, profile, next, protectedAddresses, senders);
+    assert.deepEqual(end, tip, 'CHECKPOINT_HEAD_CHANGED');
     if (fresh) baseline = { ...observation, identity, tip };
-    if (!r2) return observation.proof;
-    return Object.freeze({ ...observation.proof,
-      pendingObservations: Object.freeze([Object.freeze(opening), Object.freeze(closing)]) });
+    return observation.proof;
   };
 }
 

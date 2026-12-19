@@ -21,8 +21,20 @@ async function canonical(rpc, from, to, confirm = true) {
 // A changed proof scope or cold restart forces full replay. No pending/state reads
 // belong here; the independent bootstrap audit never consumes this cursor.
 export function createIncrementalDelta() {
+  return cursorFor(true);
+}
+
+// The tip itself isn't K2. Require every planned row to be K2, and scan
+// both unconfirmed blocks for *any* additional protected effect.
+export function createTipDelta() {
+  return cursorFor(false);
+}
+
+function cursorFor(confirmed) {
   let cursor, busy = false;
-  return async ({ rpc, from, to, addresses, receipts, binding }) => {
+  return async ({ rpc, from, to, addresses, receipts, binding, collect }) => {
+    if (!confirmed) for (const receipt of receipts)
+      assert.ok(quantity(receipt.blockNumber) + 2n <= quantity(to.number), 'DELTA_K2');
     assert.ok(!busy, 'DELTA_BUSY');
     busy = true;
     const prior = cursor;
@@ -43,16 +55,16 @@ export function createIncrementalDelta() {
         assert.deepEqual(start, prior.start, 'DELTA_REORG');
         const advance = quantity(end.number) - quantity(prior.end.number);
         assert.ok(advance >= 0n && (advance || end.hash === prior.end.hash), 'DELTA_REORG');
-        await canonical(rpc, start, prior.end, advance === 0n);
+        await canonical(rpc, start, prior.end, confirmed && advance === 0n);
         logs = prior.logs;
         if (advance) {
           // Every planned receipt already matched. No protected event is
           // permitted in an extension at this identical ledger/prefix.
-          const suffix = await scan({ rpc, from: prior.end, to: end, addresses: scope.addresses, receipts: [] }, seen);
+          const suffix = await scan({ rpc, from: prior.end, to: end, addresses: scope.addresses, receipts: [] }, seen, confirmed);
           logs += suffix.logs;
         }
       } else {
-        ({ logs } = await scan({ rpc, from: start, to: end, addresses: scope.addresses, receipts: scope.receipts }, seen));
+        ({ logs } = await scan({ rpc, from: start, to: end, addresses: scope.addresses, receipts: scope.receipts }, seen, confirmed, collect));
       }
       cursor = { scope, start, end, seen, logs };
       return { blocks: String(quantity(end.number) - quantity(start.number)), transactions: seen.size, logs };
@@ -62,7 +74,7 @@ export function createIncrementalDelta() {
   };
 }
 
-async function scan({ rpc, from, to, addresses, receipts }, seen) {
+async function scan({ rpc, from, to, addresses, receipts }, seen, confirmed = true, collect) {
   const first = quantity(from.number), last = quantity(to.number);
   assert.ok(last > first && isHexString(from.hash, 32) && isHexString(to.hash, 32), 'DELTA_RANGE');
   const targets = new Set(addresses.map(address => address.toLowerCase()));
@@ -95,6 +107,10 @@ async function scan({ rpc, from, to, addresses, receipts }, seen) {
       assert.ok(r?.transactionHash === hash && r.blockHash === block.hash && r.blockNumber === block.number &&
         quantity(r.transactionIndex) === BigInt(index) && Array.isArray(r.logs), 'DELTA_RECEIPT');
       if (index === 0) nextLog = 0n;
+      if (!confirmed) {
+        assert.ok(r.status === '0x1' || (r.status === '0x0' && r.logs.length === 0), 'DELTA_STATUS');
+        collect?.(block, r);
+      }
       const expected = wanted.has(hash.toLowerCase());
       if (expected) {
         assert.equal(r.status, '0x1', 'DELTA_REVERT');
@@ -104,6 +120,8 @@ async function scan({ rpc, from, to, addresses, receipts }, seen) {
         assert.ok(isHexString(log.address, 20) && log.transactionHash === hash && log.blockNumber === block.number &&
           log.blockHash === block.hash && log.transactionIndex === r.transactionIndex && log.removed === false, 'DELTA_LOG_IDENTITY');
         assert.equal(quantity(log.logIndex), nextLog++, 'DELTA_LOG_INDEX');
+        if (!confirmed) assert.ok(Array.isArray(log.topics) && log.topics.every(t => isHexString(t, 32)) &&
+          isHexString(log.data, true), 'DELTA_LOG_ENCODING');
         if (!targets.has(log.address.toLowerCase())) continue;
         assert.ok(expected, 'UNEXPECTED_DELTA');
         actual.push(log);
@@ -114,6 +132,6 @@ async function scan({ rpc, from, to, addresses, receipts }, seen) {
   }
   assert.equal(matched, receipts.length, 'MISSING_TRANSACTION');
   assert.equal(parent, to.hash, 'DELTA_REORG');
-  await canonical(rpc, from, to);
+  await canonical(rpc, from, to, confirmed);
   return { blocks: String(last - first), transactions: seen.size, logs };
 }

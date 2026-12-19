@@ -64,6 +64,27 @@ cần quyết định riêng. Giữ TX-r1, lịch sử HOLD, không cấp quyề
   map và getter thực, clock/margin thực, pin, chấp nhận rủi ro quan sát và
   quyền case riêng. Rollback: không chọn rehearsal r2; giữ nguyên hồ sơ.
 
+### Delta cần duyệt riêng: kiểm tra trực tiếp giữa hai lần audit
+
+[Chỉ đạo TV1](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7868280376).
+**PROPOSED, chỉ thử trong rehearsal r2 cô lập.** Phiếu r2 giữ coverage
+không tự phê duyệt thay đổi này. Không đổi mặc định vận hành.
+
+| Phạm vi | Giữ coverage | Phương án trực tiếp |
+|---|---|---|
+| Trước cửa sổ quote | Audit e17 và toàn bộ receipt/log tới tip cố định theo prefix K2 | Giữ nguyên; checkpoint nội bộ gắn context, ledger và hash, không nhập từ caller |
+| Khi head tiến trong cùng prefix | Đọc receipt của **mọi** giao dịch mới, kể cả hai block cuối; so log với RPC; kiểm lại cả getter tại H−2 | Kiểm canonical checkpoint, ancestry, K2 và `eth_getLogs` của 5 địa chỉ trên suffix. Đọc trực tiếp trạng thái mới nhất và pending, không lặp snapshot getter H−2 ở từng gate |
+| Trước load/ký/gửi | TX-r1, expiry, margin, actor, CREATE, code, role, getter, nonce, reserve, cap, estimate, pending và hash khi đã ký | Giữ nguyên. Không retry thao tác riêng tư. Nếu chi phí hai gate sau ký ước từ gate ký vượt phần còn lại sau floor dispatch, dừng trước ký |
+| Sau gửi | Identity, receipt, logs, K2, accounting trước quyết định tiếp | Giữ nguyên. Prefix mới bắt buộc audit lại ngoài cửa sổ ổn định; cold, cuối segment và export độc lập đầy đủ |
+
+**Rủi ro đổi:** RPC bỏ sót log nền và hiệu ứng thoáng qua đã đảo ngược
+có thể không bị phát hiện trước thao tác kế tiếp. Không coi `getLogs=[]`
+là bằng chứng độc lập. Audit sâu phát hiện muộn không thể hoàn tác giao dịch.
+Thiếu dữ liệu, sai hash/parent, log ngoài kế hoạch, drift hoặc tail chưa rõ:
+HOLD, giữ journal, đối soát, không resend. Cần TV1 duyệt getter/quyền,
+TV2 duyệt coverage/accounting, TV3 duyệt handoff và owner chấp nhận rủi ro
+trước bất kỳ activation nào. Không dùng kết quả mô hình làm allowance thật.
+
 ## Existing implementation and historical decisions
 
 **Architecture boundary13/12/2026:** [SC10 ADR/draft r1](sc10-deployment-architecture.md)

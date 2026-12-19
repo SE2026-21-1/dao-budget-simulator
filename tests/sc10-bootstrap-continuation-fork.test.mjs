@@ -113,7 +113,7 @@ async function campaign(fork, fixture, funded, name, { grantStartAt = 0, helperS
       assert.equal(durable.unsigned.from, signed.from); assert.equal(durable.unsigned.valueWei, String(signed.value));
     });
     const options = { ...base, store: controlledStore, authorityBytes, approvedAuthoritySha256: sha256(authorityBytes), clock: () => clock,
-      impactAudit: impact?.createImpactGate(SOURCE_ROOT, { r2 }),
+      impactAudit: impact?.createImpactGate(SOURCE_ROOT, { r2, direct: r2 }),
       confirmationOptions: { pollMs: 1, timeoutMs: 10000 },
       rpc: async (method, params = []) => {
         if (method === 'eth_sendRawTransaction') {

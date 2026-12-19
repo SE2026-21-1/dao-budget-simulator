@@ -85,7 +85,8 @@ function prepareSegment(segment, operator) {
 async function dryRun(segment) {
   const { options } = segment;
   const { rpc, loadSigner, decide } = options;
-  let pending = 0, start, rpcCount = 0, waves = 0, quoted = false;
+  let pending = 0, start, rpcCount = 0, waves = 0;
+  if (options.store.r2) options.onQuoteStart = () => { start = performance.now(); };
   const elapsed = () => Math.ceil(performance.now() - start);
   const result = { r2: !!options.store.r2 };
   options.rpc = async (method, params) => {
@@ -93,13 +94,13 @@ async function dryRun(segment) {
       result.dispatchMs = elapsed();
       throw new Error('DRY_RUN_NO_TRANSPORT');
     }
-    if (method === 'eth_gasPrice' && !quoted) start = performance.now();
+    if (!options.store.r2 && method === 'eth_gasPrice') start ??= performance.now();
     rpcCount++;
     if (!pending++) waves++;
     try { return await rpc(method, params); } finally { pending--; }
   };
   options.decide = input => {
-    quoted = true;
+    assert.ok(Number.isFinite(start));
     result.windowMs = Math.min(Date.parse(input.order.expiresAt) - input.quotedAt, input.order.review.quoteMs);
     return decide(input);
   };

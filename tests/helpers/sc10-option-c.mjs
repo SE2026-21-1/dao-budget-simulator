@@ -6,6 +6,9 @@ import { openBootstrap } from '../../scripts/sc10_checkpoint.mjs';
 import { bounded } from '../../scripts/sc10_bootstrap_schedule.mjs';
 import { measureGrant } from './sc10-grant-meter.mjs';
 import { orderFormat } from '../../scripts/sc10_transaction_permit.mjs';
+import { generateKeyPairSync, sign } from 'node:crypto';
+import { operatorAdapter } from '../../scripts/sc10_tx_operator.mjs';
+import { reviewPacket } from '../../scripts/sc10_tx_packet.mjs';
 import { fundingFrame } from './sc10-impact.mjs';
 import { runDemo } from './sc10-option-c-demo.mjs';
 import { appendFile, cp, readFile, writeFile } from 'node:fs/promises';
@@ -48,11 +51,12 @@ async function coldProcess(fork, options, approved) {
 // A synthetic operator, not a default decision in the engine. The inventory
 // closes independently; advance past each permit during receipt observation.
 const permits = process.env.SC10_OPTION_C_PERMITS === '1';
-function prepare(segment) {
+function prepareSegment(segment, operator) {
   if (!permits) return segment;
   const { options } = segment;
   const { maxAgeSeconds, deadlineAdmission, remainingPathBudget, ...order } = JSON.parse(segment.authorityBytes);
   order.format = orderFormat;
+  order.review = operator.review;
   const start = Date.parse(order.createdAt);
   order.expiresAt = new Date(start + 1_000_000).toISOString();
   const bytes = encode(order);
@@ -60,11 +64,11 @@ function prepare(segment) {
   const { clock, rpc } = options;
   Object.assign(options, { authorityBytes: bytes, approvedAuthoritySha256: sha256(bytes), schedule: bounded,
     pendingFrame: fundingFrame, clock: () => clock() + elapsed,
-    decide: ({ intent, transaction, requestedAt }) => {
-      assert.equal(transaction.status, 'AWAITING_SIGNER');
+    approvedReviewSha256: operator.approvedReviewSha256,
+    decide: input => {
+      assert.equal(input.transaction.status, 'AWAITING_SIGNER');
       assert.equal(segment.stats.sends, segment.stats.signs);
-      return { decision: 'APPROVE_ONCE', operator: order.owner, intent, issuedAt: requestedAt,
-        expiresAt: requestedAt + 60_000 };
+      return operator.decide(input);
     },
     rpc: async (method, params) => {
       const result = await rpc(method, params);
@@ -75,7 +79,7 @@ function prepare(segment) {
   return segment;
 }
 
-async function execute(run, boundaries, metrics) {
+async function execute(run, boundaries, metrics, prepare) {
   let proof;
   for (const end of boundaries) {
     const segment = prepare(await run.grant());
@@ -198,12 +202,21 @@ export async function rehearse(t, campaign) {
     const operationalPolicySha256 = sha256(await readFile('scripts/sc10_authority_policy.mjs'));
     const plan = buildDeploymentPlan({ ...fixture.approval, helperSource: helperSha, operationalPolicySha256, applicationReleaseSource });
     noAuthority(plan);
+    const planBytes = encode(buildDeploymentPlan({ ...fixture.approval, ...plan.identities, strategy: 'TRANSACTION_SCOPED_PROPOSED' }));
+    const packet = reviewPacket({ ...fixture.approval, planBytes, approvedPlanSha256: sha256(planBytes) },
+      { helper: helperSha, policy: operationalPolicySha256, application: applicationReleaseSource });
+    const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+    const review = { publicKey: publicKey.export({ type: 'spki', format: 'der' }).toString('hex'),
+      packetSha256: sha256(JSON.stringify(packet, null, 2) + '\n'), quoteMs: 60000, loadMs: 20000, signMs: 5000, dispatchMs: 1000 };
+    const operator = { review, ...operatorAdapter(packet, review, sha256(JSON.stringify(review)),
+      ({ message }) => sign(null, Buffer.from(message), privateKey).toString('hex')) };
+    const prepare = segment => prepareSegment(segment, operator);
     const funding = await fundingCampaign(fork, fixture, permits ? 'tx-funding' : 'option-funding', { helperSha });
     const invalid = prepare(await funding.grant(undefined, { totalBudgetWei: String(BigInt(plan.budget.totalBudgetWei) + 1n) }));
     await assert.rejects(invalid.execute());
     assert.equal(invalid.stats.loads, 0);
     const metrics = [];
-    const funded = await execute(funding, plan.reviewBoundaries.FUNDING, metrics);
+    const funded = await execute(funding, plan.reviewBoundaries.FUNDING, metrics, prepare);
     const bytes = copyFundingCampaignEvidenceBytes(encode(funded.fundingEvidence));
     await writeFile(join(fork.directory, 'funding.json'), bytes, { flag: 'wx', mode: 0o600 });
     const evidence = JSON.parse(await readFile(join(fork.directory, 'funding.json')));
@@ -263,7 +276,7 @@ export async function rehearse(t, campaign) {
     assert.equal(probe.stats.loads, 0);
     assert.deepEqual(await run.store.readHistory(), []);
     assert.equal(run.base.approvedFundingJournalSha256, sha256(bytes));
-    const bootstrap = await execute(run, bounded.ends, metrics);
+    const bootstrap = await execute(run, bounded.ends, metrics, prepare);
     const rows = await accounting(fork, fixture.profile, evidence, bootstrap);
     const bundle = join(fork.directory, 'local-only-bundle');
     const options = { ...run.base, root: SOURCE_ROOT, approvedHistorySha256: bootstrap.historySha256 };

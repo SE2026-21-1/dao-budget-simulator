@@ -4,7 +4,15 @@
 
 ### TX-r1 — phụ lục chỉ đọc, chưa kích hoạt
 
-[Dự thảo](sc10-authority-policy.md) tách 23 quyết định F/B khỏi 7 thao tác ví demo.
+[Chính sách đã duyệt 4/4](sc10-authority-policy.md) tách 23 quyết định F/B khỏi 7 thao tác ví demo.
+Không dùng kết quả timing legacy để cấp hoặc từ chối quyền cho TX-r1.
+Owner phải duyệt riêng case ID mới, operator, witness và phạm vi ceremony offline.
+Dùng [quy trình custody](sepolia-account-preparation.md) với hai thiết bị riêng,
+kiểm tra restore và đối chiếu đủ 9 địa chỉ với danh sách loại trừ trước simulation.
+Không gửi bí mật lên GitHub/VM. Map, simulation, budget, pin và quyền funding vẫn PENDING.
+Mẫu pending Sepolia H12368561 có 112/121 giao dịch ngoài lớp chuyển đơn giản:
+HOLD, không xem pending nonce hay hai mẫu là bằng chứng đủ để đi tiếp.
+Không kích hoạt adapter khi chưa có bằng chứng cho endpoint, clock, allowance và pin thực.
 Các lệnh legacy phía dưới **không** thực thi TX-r1. Dùng `plan` của
 `sc10_deployment_coordinator_cli.mjs` với `--strategy TRANSACTION_SCOPED_PROPOSED --segment-size 2`
 trên dữ liệu synthetic. So sánh digest với bản được reviewer giữ độc lập, không tự duyệt đầu ra.

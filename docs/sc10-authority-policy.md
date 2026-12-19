@@ -1,6 +1,9 @@
 # PR88 authority policy: TTL480 funding V4, historical TTL300 retained
 
-## Amendment TX-r1 — fresh Option C only, PROPOSED / NOT EXECUTABLE
+## Amendment TX-r1 — fresh Option C only, POLICY APPROVED / NOT ACTIVATED
+
+[D2-TX and D3-A08 approved 4/4](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7864274704).
+This does not approve an implementation, signer, case, wallet ceremony or funds.
 
 [D1 and D4 closed 4/4](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7860821590):
 broad TTL research CLOSED, exhaustive A03 DEFERRED_ADVANCED_ASSURANCE, #114
@@ -17,13 +20,19 @@ API p95 or indexing freshness. No change to the 49 requirements.
 | Confirmation and later rows share segment clock | After dispatch, observe only, even after expiry. Reconcile canonical signed identity, successful receipt, ancestry, K=2, roles, dependencies, balances/reserves before asking anew. Unknown tail, crash, reorg, missing ledger/pin or spent permit: HOLD, preserve evidence, independent disposition. Expiry cannot revoke signed bytes already released. |
 | A08 global pending digest | Revalidate #116 impact frames around mutable checks including funding. Allow only proven unrelated simple transfers; competing signer, target, beneficiary, withdrawal, code/indirect effect, missing evidence or unstable canonical head stops. No claim of atomicity or private-pool visibility. Busy public candidates may still block. |
 
-`sc10_transaction_permit.mjs` is exercised only with synthetic decisions and
-a simulated clock, not an authenticated operator, trusted time source or live
-admission calibration. Fixture times test expiry, not suggested production TTLs.
+`sc10_tx_operator.mjs` verifies a detached Ed25519 decision, not a wallet signature.
+An independent review pin is SHA-256 of the exact compact JSON review object
+(no newline): operator public SPKI hex, packet file SHA-256, quote validity and
+remaining load/sign/dispatch floors in ms. Bind that pin before intake. The operator
+must inspect the row, case, budget and absolute cutoff and return a signature of
+the exact UTF-8 challenge only on explicit approval. Quote age starts before fee
+RPC, including decision time and persistence. No default deadline or renewal.
+Rehearsal uses ephemeral synthetic credentials and simulated time; this is not
+real operator enrollment, trusted host time or live allowance calibration.
 No operational CLI, wrapper, signer, policy pin or historical journal migration.
 TV1 reviews identity, expiry, recovery and A08; TV2 ledger, budget and BE06;
-TV3 handoff only after complete verification. Group/owner must explicitly adopt
-TX-r1 and residual visibility risk, review the real operator adapter, deadline
+TV3 handoff only after complete verification. Group/owner must accept
+residual visibility risk, review the operator adapter, deadline
 allowance, endpoint evidence and exact pins before separate activation and case
 authorization. Rollback: disable candidate, retain claims and reconcile read-only;
 never fall back to an old grant. Historical UNKNOWN/HOLD, prefix=null, no reuse.

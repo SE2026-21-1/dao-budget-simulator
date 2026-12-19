@@ -1,4 +1,5 @@
 import { performance } from 'node:perf_hooks';
+import { bounded, nextBootstrap } from './sc10_bootstrap_schedule.mjs';
 import { Transaction, toQuantity } from 'ethers';
 import { SOURCE, ROLES, CaseError, sha256, quantity, uint, validateCaseProfile } from './sc10_case_profile.mjs';
 import { copyPublicJsonBytes, parsePublicJson } from './sepolia_public_json.mjs';
@@ -542,7 +543,6 @@ export function inspectCaseAttempt(options) {
   }
 }
 
-const SEGMENT_ENDS = Object.freeze([5, 10, 15, 17]);
 const segmentHistorySha = history => sha256(JSON.stringify(history.map(({ claimSha256, journalSha256 }) => ({ claimSha256, journalSha256 }))));
 const segmentProofSha = (context, fundingJournalSha256, records, initialBalancesWei) => sha256(JSON.stringify({
   profileSha256: context.profileSha256, accountsSha256: context.accountsSha256, fundingJournalSha256, records, initialBalancesWei }));
@@ -556,26 +556,31 @@ function segmentInputs(options) {
     && typeof own.helperSha === 'string' && /^[0-9a-f]{40,64}$/.test(own.helperSha), 'INVALID_CAMPAIGN_BINDING');
   check(own.store && typeof own.store.readHistory === 'function' && typeof own.store.claim === 'function', 'CONTINUATION_STORE_REQUIRED');
   check(typeof own.bootstrapAudit === 'function', 'BOOTSTRAP_AUDIT_REQUIRED');
+  if (own.schedule !== undefined) check(own.schedule === bounded && context.profile.format === PROFILE_TTL480
+    && /^sc10-synthetic-owned-fork-\d+$/.test(context.profile.caseId) && own.campaignId.startsWith('synthetic-'),
+  'OFFLINE_SCHEDULE_ONLY');
   return { own, context };
 }
 function campaignBinding(context, options) {
   return { caseId: context.profile.caseId, campaignId: options.campaignId, profileSha256: context.profileSha256,
     accountsSha256: context.accountsSha256, deploymentSource: SOURCE, helperSha: options.helperSha,
+    ...(options.schedule ? { scheduleVersion: options.schedule.version } : {}),
     deployer: context.accounts.deployer, fundingJournalSha256: options.approvedFundingJournalSha256, stage: 'BOOTSTRAP', chainId: '11155111' };
 }
 function checkCampaignBinding(value, context, options) {
   for (const [key, expected] of Object.entries(campaignBinding(context, options)))
     check(value?.[key] === expected, 'CAMPAIGN_BINDING_MISMATCH');
 }
-function segmentRange(from, to) {
-  check(Number.isInteger(from) && from >= 0 && from < 17 && to === SEGMENT_ENDS.find(end => end > from), 'INVALID_SEGMENT_RANGE');
+function segmentRange(from, to, schedule) {
+  check(Number.isInteger(from) && from >= 0 && from < 17 && Number.isInteger(to)
+    && to === nextBootstrap(from, schedule), 'INVALID_SEGMENT_RANGE');
 }
 function segmentAuthority(context, options, bytes, digest) {
   const authority = parsePublicJson(approved(bytes, digest, 'AUTHORITY_SHA_MISMATCH'));
   keys(authority, ['format', 'caseId', 'campaignId', 'profileSha256', 'accountsSha256', 'deploymentSource', 'helperSha',
     'owner', 'stage', 'sessionId', 'createdAt', 'expiresAt', 'maxAgeSeconds', 'feeCapWei', 'fundingOutflowCapWei',
     'totalBudgetWei', 'anchor', 'custodyExclusiveUse', 'backup', 'sixSignerTrust', 'fundingJournalSha256',
-    'fromPrefix', 'toPrefix', 'historySha256', 'prefixProofSha256'], 'INVALID_SEGMENT_AUTHORITY_SCHEMA');
+    'fromPrefix', 'toPrefix', 'historySha256', 'prefixProofSha256', ...(options.schedule ? ['scheduleVersion'] : [])], 'INVALID_SEGMENT_AUTHORITY_SCHEMA');
   for (const [key, expected] of Object.entries(campaignBinding(context, options))) {
     if (!['deployer', 'chainId'].includes(key)) check(authority[key] === expected, 'AUTHORITY_BINDING_MISMATCH');
   }
@@ -589,7 +594,7 @@ function segmentAuthority(context, options, bytes, digest) {
   authorityTime(context, authority);
   keys(authority.anchor, ['number', 'hash'], 'INVALID_AUTHORITY_ANCHOR'); uint(authority.anchor.number);
   check(/^0x[0-9a-fA-F]{64}$/.test(authority.anchor.hash), 'INVALID_AUTHORITY_ANCHOR');
-  segmentRange(authority.fromPrefix, authority.toPrefix);
+  segmentRange(authority.fromPrefix, authority.toPrefix, options.schedule);
   return freeze(authority);
 }
 function checkedSegmentRecord(context, record, index) {
@@ -648,7 +653,8 @@ async function campaignProof(options, context, history, activeRecords = [], veri
       && seal.claimSha256 === entry.claimSha256
       && hash(entry.journalSha256) && sha256(entry.journalBytes) === entry.journalSha256
       && seal.journalSha256 === entry.journalSha256, 'SEGMENT_SEAL_BINDING_MISMATCH');
-    segmentRange(claim.fromPrefix, claim.toPrefix);
+    segmentRange(claim.fromPrefix, claim.toPrefix, options.schedule);
+    if (options.schedule) check(entry.journal.status !== 'FAIL_STOP' && entry.journal.records?.every(isConfirmed), 'BOUNDED_TAIL_HOLD');
     check(claim.fromPrefix === records.length && claim.historySha256 === segmentHistorySha(history.slice(0, ordinal)), 'SEGMENT_HISTORY_GAP');
     const journal = entry.journal;
     checkCampaignBinding(journal, context, options);
@@ -735,9 +741,13 @@ export async function executeBootstrapSegment(options) {
     ({ own, context } = segmentInputs(options));
     authoritySha256 = sha256(own.authorityBytes);
     authority = segmentAuthority(context, own, own.authorityBytes, own.approvedAuthoritySha256);
+    if (own.schedule) check(process.env.SC10_OPTION_C_LOCAL === '1' && typeof own.impactAudit === 'function'
+      && own.store.schedule === bounded, 'OFFLINE_SCHEDULE_ONLY');
     const clock = executionClock(own.clock);
     unexpired(authority, clock);
     const history = await ownedSegmentHistory(own.store), historySha256 = segmentHistorySha(history);
+    if (own.schedule) check(!history.some(entry => parsePublicJson(entry.journal.authorityRaw).sessionId === authority.sessionId),
+      'SESSION_ALREADY_USED');
     const verifiedSignatures = new Set();
     check(authority.historySha256 === historySha256, 'HISTORY_SHA_MISMATCH');
     // Public proof cannot itself confer authority; claim compares the same retained history atomically.
@@ -764,6 +774,15 @@ export async function executeBootstrapSegment(options) {
     const funding = freeze(parsePublicJson(own.fundingJournalBytes));
     const admitted = { funding, history: funding.format === 'dao-budget-sc10-funding-campaign-evidence-v1'
       ? funding.history.map(retainedFundingEntry) : undefined };
+    // Only after full serial classification and atomic claim. The retained rows
+    // are immutable inputs, not cached RPC observations. Never admit a failed tail.
+    let fundingRows;
+    if (own.schedule) {
+      check(funding.helperSha === own.helperSha && funding.segmentSize === 2 && admitted.history?.length === 3,
+        'BOUNDED_FUNDING_BINDING');
+      fundingRows = admitted.history.flatMap(entry => entry.journal.records);
+      check(fundingRows.length === 6 && fundingRows.every(isConfirmed), 'BOUNDED_FUNDING_HOLD');
+    }
     const rpc = checkedRpc(own.rpc);
     // Match the legacy execution optimization: canonical state is immutable, but
     // never cache receipt/actor reconciliation or a public campaign proof.
@@ -784,10 +803,22 @@ export async function executeBootstrapSegment(options) {
       }
       return auditedProof;
     };
+    const boundedProof = async confirmed => {
+      const records = predecessor.records.concat(confirmed);
+      const aggregate = segmentAggregate(context, predecessor.initialBalancesWei, records);
+      await reobservePrefix(rpc, fundingRows, (row, i) => fundingRecord(context, row, i), verifiedSignatures);
+      await reobservePrefix(rpc, records, (row, i) => checkedSegmentRecord(context, row, i), verifiedSignatures);
+      campaignAccounting(context, { records: fundingRows }, aggregate, records.length);
+      await actors(rpc, context, 'BOOTSTRAP', records.length, aggregate);
+      await audit(own.impactAudit, context, aggregate, rpc, records.length);
+      return { status: 'PREFIX_K2_REVIEWABLE', confirmedPrefix: records.length,
+        prefixProofSha256: segmentProofSha(context, own.approvedFundingJournalSha256, records, predecessor.initialBalancesWei) };
+    };
     const gate = async () => {
       unexpired(authority, clock); await chainGate(rpc, authority.anchor);
       const confirmed = journal.records.filter(record => record.status === 'CONFIRMED_K2');
-      const proof = await campaignProof({ ...own, bootstrapAudit: executionAudit }, context, history, confirmed, verifiedSignatures, admitted);
+      const proof = own.schedule ? await boundedProof(confirmed)
+        : await campaignProof({ ...own, bootstrapAudit: executionAudit }, context, history, confirmed, verifiedSignatures, admitted);
       check(['PREFIX_K2_REVIEWABLE', 'COMPLETE_K2'].includes(proof.status)
         && proof.confirmedPrefix === authority.fromPrefix + confirmed.length, 'PREFIX_REOBSERVATION_DRIFT');
       if (!confirmed.length) check(proof.prefixProofSha256 === authority.prefixProofSha256, 'PREFIX_PROOF_MISMATCH');

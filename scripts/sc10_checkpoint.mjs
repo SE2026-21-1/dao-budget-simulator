@@ -30,6 +30,7 @@ function binding(options) {
   const { helperSha, campaignId, approvedHistorySha256, approvedFundingJournalSha256 } = options;
   assert.equal(sha256(options.fundingJournalBytes), approvedFundingJournalSha256, 'CHECKPOINT_FUNDING');
   return { format: 'sc10-bootstrap-checkpoint-v1', caseId: profile.caseId, source: profile.deploymentSource,
+    ...(options.schedule ? { scheduleVersion: options.schedule.version } : {}),
     profileSha256, accountsSha256, helperSha, campaignId, approvedHistorySha256, approvedFundingJournalSha256 };
 }
 

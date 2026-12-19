@@ -1,4 +1,5 @@
 import { constants } from 'node:fs';
+import { bounded, nextBootstrap } from './sc10_bootstrap_schedule.mjs';
 import { lstat, realpath, open, mkdir, readdir } from 'node:fs/promises';
 import { dirname, isAbsolute, join, parse, resolve } from 'node:path';
 import { userInfo } from 'node:os';
@@ -152,7 +153,7 @@ const continuationHistoryHash = history => digest(JSON.stringify(history.map(({ 
 const continuationHash = value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
 const bootstrapContinuationDescriptor = Object.freeze({
   stage: 'BOOTSTRAP', bindingKeys: continuationBindingKeys, minimumInputs: 3, total: 17,
-  boundaries: [5, 10, 15, 17], requireAttempt: false,
+  requireAttempt: false,
 });
 const fundingContinuationDescriptor = Object.freeze({
   stage: 'FUNDING', bindingKeys: continuationBindingKeys.filter(key => key !== 'fundingJournalSha256').concat('segmentSize'),
@@ -215,8 +216,8 @@ function continuationStore(options, ledgerDirectory, descriptor) {
     && (!requireAttempt || ([2, 3, 6].includes(binding.segmentSize)
       && (options.stage === undefined || options.stage === stage)
       && (options.chainId === undefined || options.chainId === '11155111'))), `INVALID_${stage}_CONTINUATION_BINDING`);
-  const boundaries = descriptor.boundaries ?? Array.from({ length: total / binding.segmentSize }, (_, index) => (index + 1) * binding.segmentSize);
-  const nextBoundary = prefix => boundaries.find(end => end > prefix);
+  const nextBoundary = prefix => requireAttempt ? (Math.floor(prefix / binding.segmentSize) + 1) * binding.segmentSize
+    : nextBootstrap(prefix, descriptor.schedule);
   check(inputPaths && inputPaths.length >= minimumInputs && inputPaths.every(path => typeof path === 'string')
     && new Set(inputPaths).size === inputPaths.length, 'CANONICAL_INPUT_PATHS_REQUIRED');
   check(typeof ledgerDirectory === 'string' && isAbsolute(ledgerDirectory) && resolve(ledgerDirectory) === ledgerDirectory,
@@ -324,6 +325,9 @@ function continuationStore(options, ledgerDirectory, descriptor) {
       check(journal.value.format === format('segment-journal')
         && journal.value.claimSha256 === claimed.sha256 && Array.isArray(journal.value.records)
         && journal.value.records.length <= claim.toPrefix - claim.fromPrefix, continuationHold);
+      if (binding.scheduleVersion) check(journal.value.status === (claim.toPrefix === total ? 'BOOTSTRAP_K2' : 'SEGMENT_K2')
+        && journal.value.records.length === claim.toPrefix - prefix
+        && journal.value.records.every(row => row.status === 'CONFIRMED_K2' && row.receipt?.transactionHash === row.transactionHash), continuationHold);
       if (requireAttempt) check(journal.value.confirmations === '2'
         && ['SEGMENT_K2', 'FUNDING_K2', 'FAIL_STOP'].includes(journal.value.status), continuationHold);
       continuationEqual(seal, binding, continuationBindingKeys);
@@ -480,6 +484,12 @@ export function createBootstrapContinuationStore(options) {
 
 /** Synthetic fixture injection only, never a production CLI option. */
 export function createSyntheticBootstrapContinuationStore(options) {
+  if (options.schedule !== undefined) {
+    check(options.schedule === bounded && options.ledgerDirectory !== CASE_ATTEMPT_LEDGER_DIRECTORY, 'OFFLINE_SCHEDULE_ONLY');
+    const store = continuationStore({ ...options, scheduleVersion: bounded.version }, options.ledgerDirectory,
+      { ...bootstrapContinuationDescriptor, schedule: bounded, bindingKeys: [...continuationBindingKeys, 'scheduleVersion'] });
+    return Object.freeze({ ...store, schedule: bounded });
+  }
   return continuationStore(options, options.ledgerDirectory, bootstrapContinuationDescriptor);
 }
 

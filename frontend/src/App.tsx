@@ -5,6 +5,7 @@ import ProposalListPage from "./pages/ProposalListPage";
 import ProposalDetailPage from "./pages/ProposalDetailPage";
 import CreateProposalPage from "./pages/CreateProposalPage";
 import { TransactionProvider, useTransaction } from "./chain/useTransaction";
+import { CreateProposalDraftProvider } from "./pages/createProposalDraft";
 import WalletAccountMenu from "./components/WalletAccountMenu";
 import TransactionStatus from "./components/TransactionStatus";
 import { useWallet } from "./chain/wallet";
@@ -150,4 +151,4 @@ function AppContent() {
   );
 }
 
-export default function App() { return <BrowserRouter><TransactionProvider><AppContent /></TransactionProvider></BrowserRouter>; }
+export default function App() { return <BrowserRouter><TransactionProvider><CreateProposalDraftProvider><AppContent /></CreateProposalDraftProvider></TransactionProvider></BrowserRouter>; }

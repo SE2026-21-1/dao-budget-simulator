@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { MemoryRouter } from "react-router";
+import { Link, MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { decodeFunctionData, encodeAbiParameters, keccak256, parseAbiParameters, toHex } from "viem";
 import type { Address, Hex, TransactionReceipt } from "viem";
@@ -11,6 +11,8 @@ import type * as Api from "../data/api";
 import type * as Transactions from "../chain/transactions";
 import { proposalIdForActions, treasuryAbi } from "../chain/transactions";
 import { deferred } from "../test/deferred";
+import { TransactionProvider } from "../chain/useTransaction";
+import { CreateProposalDraftProvider } from "./createProposalDraft";
 
 const state = vi.hoisted(() => ({
   account: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" as string | null,
@@ -120,8 +122,18 @@ function field(name: "title" | "body" | "recipient" | "amount") {
   if (!result) throw new Error(`Missing field: ${name}`);
   return result;
 }
+function TestApp() {
+  return <MemoryRouter initialEntries={["/proposals/new"]}><TransactionProvider><CreateProposalDraftProvider>
+    <Link to="/proposals">Danh sách thử nghiệm</Link><Link to="/proposals/new">Tạo đề xuất thử nghiệm</Link>
+    <Routes><Route path="/proposals/new" element={<CreateProposalPage />} /><Route path="/proposals" element={<h1>Danh sách</h1>} /></Routes>
+  </CreateProposalDraftProvider></TransactionProvider></MemoryRouter>;
+}
 async function render() {
-  await act(async () => { root.render(<MemoryRouter><CreateProposalPage /></MemoryRouter>); });
+  await act(async () => { root.render(<TestApp />); });
+}
+async function leaveAndReturn() {
+  await act(async () => container.querySelector<HTMLAnchorElement>('a[href="/proposals"]')!.click());
+  await act(async () => container.querySelector<HTMLAnchorElement>('a[href="/proposals/new"]')!.click());
 }
 async function click(label: string) {
   await act(async () => { button(label).click(); });
@@ -153,7 +165,7 @@ function requestId() {
   return request;
 }
 function proposalLink() {
-  return container.querySelector<HTMLAnchorElement>('a[href^="/proposals/"]');
+  return container.querySelector<HTMLAnchorElement>('.create-submitted a');
 }
 
 beforeEach(() => {
@@ -349,6 +361,7 @@ describe("checkpoint eligibility and writable snapshot guards", () => {
     expect(button("Ký và tạo đề xuất").disabled).toBe(true);
     state.account = otherAccount;
     await render();
+    await fill();
     await act(async () => { oldRead.resolve(eligible); });
     // Account changes may also invalidate review, so explicitly review for the new account.
     const review = [...container.querySelectorAll("button")].find((candidate) => candidate.textContent?.trim() === "Tiếp tục: xem lại");
@@ -534,5 +547,182 @@ describe("create intent race protection", () => {
     expect(preview.textContent).toContain("60 block");
     expect(preview.textContent).toContain("300 block");
     expect(preview.textContent).toContain("2 phút");
+  });
+});
+
+describe("retained create request reconciliation", () => {
+  it.each(["before", "after"])("retains four fields and request identity when wallet rejection arrives %s route navigation", async timing => {
+    const signature = deferred<Hex>();
+    state.send.mockReturnValueOnce(signature.promise);
+    await render();
+    await fill();
+    await click("Tiếp tục: xem lại");
+    const original = requestId();
+    await click("Ký và tạo đề xuất");
+    if (timing === "before") await act(async () => signature.reject({ code: 4001 }));
+    await leaveAndReturn();
+    if (timing === "after") await act(async () => signature.reject({ code: 4001 }));
+    expect(text()).toContain("Bạn đã từ chối ký");
+    for (const [name, value] of Object.entries({ title, body, recipient, amount })) {
+      expect(field(name as Parameters<typeof field>[0]).value).toBe(value);
+    }
+    await click("Tiếp tục: xem lại");
+    expect(requestId()).toBe(original);
+    expect(button("Ký và tạo đề xuất").disabled).toBe(false);
+    expect(state.send).toHaveBeenCalledTimes(1);
+    expect(state.receipt).not.toHaveBeenCalled();
+  });
+
+  it("reconciles a confirmed receipt into the current route, restores its proposal link and refreshes API without resending", async () => {
+    state.receipt.mockImplementationOnce(async () => ({ ...confirmedReceipt(), logs: [] }));
+    await render();
+    await fill();
+    await click("Tiếp tục: xem lại");
+    await click("Ký và tạo đề xuất");
+    expect(text()).toContain("Chưa xác định kết quả giao dịch.");
+    await leaveAndReturn();
+    const reads = state.loadSummary.mock.calls.length;
+    await click("Kiểm tra lại receipt");
+    expect(text()).toContain("Giao dịch đã được xác nhận.");
+    expect(proposalLink()?.getAttribute("href")).toBe(`/proposals/${sentPayload().id}`);
+    expect(state.loadSummary).toHaveBeenCalledTimes(reads + 1);
+    await leaveAndReturn();
+    expect(proposalLink()?.getAttribute("href")).toBe(`/proposals/${sentPayload().id}`);
+    expect(state.send).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("create request lifecycle boundaries", () => {
+  it("retries a rejected request with the same calldata identity after returning", async () => {
+    state.send.mockRejectedValueOnce({ code: 4001 });
+    await render(); await fill(); await click("Tiếp tục: xem lại");
+    const original = requestId();
+    await click("Ký và tạo đề xuất");
+    const rejected = sentPayload();
+    await leaveAndReturn(); await click("Tiếp tục: xem lại");
+    expect(requestId()).toBe(original);
+    await click("Ký và tạo đề xuất");
+    expect(sentPayload()).toEqual(rejected);
+    expect(proposalLink()?.getAttribute("href")).toBe(`/proposals/${rejected.id}`);
+    expect(state.send).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    { name: "title" as const, value: `${title} mới` },
+    { name: "body" as const, value: `${body} Nội dung mới.` },
+    { name: "recipient" as const, value: otherAccount },
+    { name: "amount" as const, value: "11" },
+  ])("assigns a new request identity when reviewed $name changes", async ({ name, value }) => {
+    await render(); await fill(); await click("Tiếp tục: xem lại");
+    const original = requestId();
+    await click("Chỉnh sửa");
+    await act(async () => change(name, value));
+    await click("Tiếp tục: xem lại");
+    expect(requestId()).not.toBe(original);
+    await click("Ký và tạo đề xuất");
+    const decoded = decodeFunctionData({ abi: treasuryAbi, data: sentPayload().calldatas[0] });
+    expect(decoded.args?.[0]).not.toBe(original);
+    expect(state.send).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["account", "network"] as const)("isolates drafts across a %s switch and never restores review authority", async kind => {
+    await render(); await fill(); await click("Tiếp tục: xem lại");
+    const original = requestId();
+    if (kind === "account") state.account = otherAccount;
+    else state.chainId = 1;
+    await render();
+    for (const name of ["title", "body", "recipient", "amount"] as const) expect(field(name).value).toBe("");
+    await fill({ title: `${title} khác` }); await click("Tiếp tục: xem lại");
+    expect(requestId()).not.toBe(original);
+    state.account = account; state.chainId = 31337;
+    await render();
+    for (const [name, value] of Object.entries({ title, body, recipient, amount })) expect(field(name as Parameters<typeof field>[0]).value).toBe(value);
+    expect(container.querySelector("#create-proposal-submit")).toBeNull();
+    await click("Tiếp tục: xem lại");
+    expect(requestId()).toBe(original);
+    expect(state.send).not.toHaveBeenCalled();
+  });
+
+  it.each(["rejected", "success"])("allows an explicit new draft after %s without reusing identity or stale feedback", async outcome => {
+    if (outcome === "rejected") state.send.mockRejectedValueOnce({ code: 4001 });
+    await render(); await fill(); await click("Tiếp tục: xem lại");
+    const original = requestId();
+    await click("Ký và tạo đề xuất"); await click("Tạo đề xuất mới");
+    for (const name of ["title", "body", "recipient", "amount"] as const) expect(field(name).value).toBe("");
+    expect(proposalLink()).toBeNull();
+    expect(container.querySelector(".transaction-status")).toBeNull();
+    await fill(); await click("Tiếp tục: xem lại");
+    expect(requestId()).not.toBe(original);
+    await click("Ký và tạo đề xuất");
+    expect(state.send).toHaveBeenCalledTimes(2);
+    expect(proposalLink()?.getAttribute("href")).toBe(`/proposals/${sentPayload().id}`);
+  });
+
+  it("keeps pending and unknown outcomes locked through remount, recheck failure and forced duplicate submission", async () => {
+    const mined = deferred<TransactionReceipt>();
+    state.receipt.mockReturnValueOnce(mined.promise).mockRejectedValueOnce(new Error("RPC unavailable"));
+    await render(); await fill(); await click("Tiếp tục: xem lại");
+    const original = requestId();
+    await click("Ký và tạo đề xuất"); await leaveAndReturn();
+    expect(text()).toContain(hash);
+    expect(text()).toContain("Đang chờ xác nhận");
+    expect(button("Tạo đề xuất mới").disabled).toBe(true);
+    expect(container.querySelector("fieldset")?.disabled).toBe(true);
+    await act(async () => mined.reject(new Error("RPC timeout")));
+    await click("Kiểm tra lại receipt");
+    expect(text()).toContain("Chưa xác định kết quả giao dịch.");
+    expect(button("Tạo đề xuất mới").disabled).toBe(true);
+    await act(async () => container.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+    expect(state.send).toHaveBeenCalledTimes(1);
+    await click("Kiểm tra lại receipt");
+    expect(proposalLink()?.getAttribute("href")).toBe(`/proposals/${sentPayload().id}`);
+    await click("Tiếp tục: xem lại");
+    expect(requestId()).toBe(original);
+    expect(button("Ký và tạo đề xuất").disabled).toBe(true);
+  });
+
+  it("publishes a verified proposal while its page is absent and displays it on return", async () => {
+    const mined = deferred<TransactionReceipt>();
+    state.receipt.mockReturnValueOnce(mined.promise);
+    await render(); await fill(); await click("Tiếp tục: xem lại"); await click("Ký và tạo đề xuất");
+    await act(async () => container.querySelector<HTMLAnchorElement>('a[href="/proposals"]')!.click());
+    await act(async () => mined.resolve(confirmedReceipt()));
+    const reads = state.loadSummary.mock.calls.length;
+    await act(async () => container.querySelector<HTMLAnchorElement>('a[href="/proposals/new"]')!.click());
+    expect(proposalLink()?.getAttribute("href")).toBe(`/proposals/${sentPayload().id}`);
+    expect(state.loadSummary).toHaveBeenCalledTimes(reads + 1);
+    expect(state.send).toHaveBeenCalledTimes(1);
+  });
+
+  it("retains confirmed evidence when API refresh fails and recovers API independently of signing", async () => {
+    state.receipt.mockRejectedValueOnce(new Error("receipt timeout"));
+    await render(); await fill(); await click("Tiếp tục: xem lại"); await click("Ký và tạo đề xuất");
+    await leaveAndReturn();
+    state.loadSummary.mockRejectedValueOnce(new Error("Snapshot API unavailable"));
+    await click("Kiểm tra lại receipt");
+    const id = sentPayload().id;
+    expect(proposalLink()?.getAttribute("href")).toBe(`/proposals/${id}`);
+    expect(text()).toContain("Giao dịch đã được xác nhận.");
+    expect(text()).toContain("Snapshot API unavailable");
+    await click("Tiếp tục: xem lại");
+    expect(button("Ký và tạo đề xuất").disabled).toBe(true);
+    await click("Tải dữ liệu mới nhất");
+    expect(text()).not.toContain("Snapshot API unavailable");
+    expect(proposalLink()?.getAttribute("href")).toBe(`/proposals/${id}`);
+    expect(state.send).toHaveBeenCalledTimes(1);
+  });
+
+  it("permits a deliberate retry with the original request after a confirmed revert", async () => {
+    state.receipt.mockResolvedValueOnce({ status: "reverted", transactionHash: hash });
+    await render(); await fill(); await click("Tiếp tục: xem lại");
+    const original = requestId();
+    await click("Ký và tạo đề xuất");
+    expect(text()).toContain("Giao dịch bị revert.");
+    await leaveAndReturn(); await click("Tiếp tục: xem lại");
+    expect(requestId()).toBe(original);
+    expect(button("Ký và tạo đề xuất").disabled).toBe(false);
+    await click("Ký và tạo đề xuất");
+    expect(state.send).toHaveBeenCalledTimes(2);
+    expect(proposalLink()?.getAttribute("href")).toBe(`/proposals/${sentPayload().id}`);
   });
 });

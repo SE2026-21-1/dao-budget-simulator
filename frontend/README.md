@@ -121,7 +121,13 @@ luận quyền được đọc trực tiếp từ Governor tại `clock() - 1`; 
 là thông số tham khảo khi chưa có kết quả RPC. Refresh giữ bản nháp và Request ID,
 nhưng thu hồi xác nhận cũ. Số tiền vượt ngân quỹ chỉ cảnh báo, không chặn tạo
 đề xuất. Ký luôn kiểm tra lại quyền và chỉ báo thành công sau ProposalCreated
-khớp Governor/payload; lịch sử giao dịch không được cam kết tồn tại qua reload.
+khớp Governor/payload. Bốn trường và Request ID được giữ khi điều hướng nội bộ
+hoặc từ chối ký, tách theo tài khoản, ví, mạng và deployment; quyền xem lại/ký
+không được khôi phục. Sửa nội dung sau bước xem lại tạo Request ID mới.
+Receipt được đối soát vào yêu cầu gốc kể cả khi đã rời trang; quay lại vẫn có
+Proposal ID/link và tải lại Summary. **Tạo đề xuất mới** xóa draft/kết quả đã
+hoàn tất để nhập yêu cầu khác; nút bị khóa khi còn pending/chưa rõ kết quả.
+Không cam kết giữ bản nháp hoặc lịch sử giao dịch qua reload/đóng tab.
 
 Ngân quỹ dùng các card độc lập: snapshot ngang, địa chỉ/các chỉ số tài chính,
 biểu đồ bậc thang theo block, nạp BUD và lịch sử sáu cột. Có thể sao chép đầy đủ

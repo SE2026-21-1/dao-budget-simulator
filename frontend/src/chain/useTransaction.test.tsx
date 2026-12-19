@@ -226,4 +226,18 @@ describe("FR12 transaction evidence", () => {
     expect(controller.phase).toBe("success");
     expect(send).toHaveBeenCalledTimes(1);
   });
+
+  it("does not reuse a settled controller when a mounted view starts a distinct request", async () => {
+    await act(async () => root.render(<RetainedHarness visible intent="request-A" />));
+    const send = vi.fn().mockResolvedValue(hash);
+    await act(async () => { await controller.run(send); });
+    expect(controller.phase).toBe("success");
+    await act(async () => root.render(<RetainedHarness visible intent="request-B" />));
+    expect(controller.phase).toBe("idle");
+    expect(controller.hash).toBeNull();
+    await act(async () => root.render(<RetainedHarness visible intent="request-A" />));
+    expect(controller.phase).toBe("success");
+    expect(controller.hash).toBe(hash);
+    expect(send).toHaveBeenCalledTimes(1);
+  });
 });

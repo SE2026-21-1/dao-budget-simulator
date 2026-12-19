@@ -118,11 +118,13 @@ export function TransactionProvider({ children }: { children: ReactNode }) {
 
 export function useTransaction(key?: string): TransactionController {
   const stores = useContext(TransactionContext);
-  const [local] = useState(createTransactionStore);
-  let store = local;
-  if (stores && key) {
-    if (!stores.has(key)) stores.set(key, local);
-    store = stores.get(key)!;
+  const [local] = useState(() => new Map<string, TransactionStore>());
+  const registry = stores && key ? stores : local;
+  const scope = key ?? "";
+  let store = registry.get(scope);
+  if (!store) {
+    store = createTransactionStore();
+    registry.set(scope, store);
   }
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot);
   const busy = snapshot.phase === "signing" || snapshot.phase === "submitted" || snapshot.phase === "confirming" || snapshot.phase === "unresolved" || snapshot.phase === "replaced";

@@ -104,9 +104,10 @@ describe("wallet failure reporting", () => {
   it("accepts a confirmed or repriced receipt, rejects revert and changed actions", async () => {
     const hash = `0x${"1".repeat(64)}` as Hex;
     const success = { status: "success", transactionHash: hash } as TransactionReceipt;
+    const original = { hash, from: treasury, to: recipient, input: "0x", value: 0n, nonce: 1 };
     const waiter = (receipt: TransactionReceipt, reason?: string) => ({
-      waitForTransactionReceipt: async ({ onReplaced }: { onReplaced?: (value: { reason: string }) => void }) => {
-        if (reason) onReplaced?.({ reason });
+      waitForTransactionReceipt: async ({ onReplaced }: { onReplaced?: (value: unknown) => void }) => {
+        if (reason) onReplaced?.({ reason, replacedTransaction: original, transaction: original, transactionReceipt: receipt });
         return receipt;
       },
     }) as unknown as NonNullable<Parameters<typeof waitForReceipt>[1]>;
@@ -114,6 +115,20 @@ describe("wallet failure reporting", () => {
     await expect(waitForReceipt(hash, waiter(success, "repriced"))).resolves.toBe(success);
     await expect(waitForReceipt(hash, waiter({ ...success, status: "reverted" }))).rejects.toThrow(/revert/);
     await expect(waitForReceipt(hash, waiter(success, "cancelled"))).rejects.toThrow(/thay/);
+  });
+
+  it.each([
+    { from: recipient }, { to: treasury }, { input: "0x12" }, { value: 1n }, { nonce: 2 },
+  ])("rejects a claimed repricing with changed identity %o", async change => {
+    const hash = `0x${"1".repeat(64)}` as Hex;
+    const replacement = `0x${"2".repeat(64)}` as Hex;
+    const original = { hash, from: treasury, to: recipient, input: "0x", value: 0n, nonce: 1 };
+    const mined = { status: "success", transactionHash: replacement } as TransactionReceipt;
+    const client = { waitForTransactionReceipt: async ({ onReplaced }: { onReplaced: (value: unknown) => void }) => {
+      onReplaced({ reason: "repriced", replacedTransaction: original, transaction: { ...original, ...change, hash: replacement }, transactionReceipt: mined });
+      return mined;
+    } } as unknown as NonNullable<Parameters<typeof waitForReceipt>[1]>;
+    await expect(waitForReceipt(hash, client)).rejects.toThrow(/không xác minh/);
   });
 });
 

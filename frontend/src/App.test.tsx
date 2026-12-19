@@ -8,6 +8,8 @@ import type * as Wallet from "./chain/wallet";
 import { tokenAbi } from "./chain/wallet";
 import { deferred } from "./test/deferred";
 import App from "./App";
+import { useTransaction, type TransactionController } from "./chain/useTransaction";
+import TransactionStatus from "./components/TransactionStatus";
 
 const session = vi.hoisted(() => ({
   account: null as string | null, chainId: 31337,
@@ -19,6 +21,7 @@ const session = vi.hoisted(() => ({
   apiBaseUrl: "",
   connect: vi.fn(), discover: vi.fn(), disconnect: vi.fn(), refresh: vi.fn(),
   send: vi.fn(), walletSession: vi.fn(), waitForReceipt: vi.fn(),
+  treasuryTransaction: null as TransactionController | null,
 }));
 vi.mock("./chain/config", () => ({
   get apiBaseUrl() { return session.apiBaseUrl; }, apiScope: null, configurationError: null, explorerUrl: "", get deployment() { return session.deployment; }, transactionUrl: () => null,
@@ -43,7 +46,11 @@ vi.mock("./pages/DashboardPage", () => ({ default: () => <h1>Overview fixture</h
 vi.mock("./pages/ProposalListPage", () => ({ default: () => <h1>Proposals fixture</h1> }));
 vi.mock("./pages/ProposalDetailPage", () => ({ default: () => <h1>Proposal detail fixture</h1> }));
 vi.mock("./pages/CreateProposalPage", () => ({ default: () => <h1>Create fixture</h1> }));
-vi.mock("./pages/TreasuryPage", () => ({ default: () => <h1>Treasury fixture</h1> }));
+vi.mock("./pages/TreasuryPage", () => ({ default: function TreasuryFixture() {
+    const transaction = useTransaction("treasury-deposit");
+    session.treasuryTransaction = transaction;
+    return <><h1>Treasury fixture</h1><button disabled={transaction.busy} onClick={() => void transaction.run(session.send)}>Synthetic deposit</button><TransactionStatus {...transaction} /></>;
+} }));
 
 let root: Root;
 let container: HTMLDivElement;
@@ -350,7 +357,7 @@ it("retains self-delegate signing, hash, duplicate guard and verified completion
   expect(session.send).toHaveBeenCalledTimes(1);
   await navigate("/treasury");
   await act(async () => signing.resolve(session.hash));
-  expect(session.waitForReceipt).toHaveBeenCalledExactlyOnceWith(session.hash);
+  expect(session.waitForReceipt).toHaveBeenCalledExactlyOnceWith(session.hash, undefined, expect.any(Function));
   expect(container.querySelector(".wallet-feedback .transaction-status")?.textContent).toContain(session.hash);
   await navigate("/governance");
   expect(container.textContent).toContain("Đang chờ xác nhận");
@@ -375,6 +382,24 @@ it("retains self-delegate signing, hash, duplicate guard and verified completion
   expect(session.walletSession).toHaveBeenCalledTimes(1);
   expect(session.connect).not.toHaveBeenCalled();
   expect(session.disconnect).not.toHaveBeenCalled();
+});
+
+it("retains an unresolved deposit across internal navigation and never sends it twice", async () => {
+  session.waitForReceipt.mockRejectedValue(new Error("receipt timeout"));
+  await navigate("/treasury");
+  await act(async () => [...container.querySelectorAll("button")].find(button => button.textContent === "Synthetic deposit")!.click());
+  expect(session.treasuryTransaction!.phase).toBe("unresolved");
+  expect(container.textContent).toContain(session.hash);
+  await navigate("/proposals");
+  await navigate("/treasury");
+  expect(session.treasuryTransaction!.phase).toBe("unresolved");
+  expect(session.treasuryTransaction!.hash).toBe(session.hash);
+  expect([...container.querySelectorAll("button")].find(button => button.textContent === "Synthetic deposit")!.disabled).toBe(true);
+  await act(async () => { await session.treasuryTransaction!.run(session.send); });
+  expect(session.send).toHaveBeenCalledTimes(1);
+  await act(async () => { await session.treasuryTransaction!.recheck(); });
+  expect(session.waitForReceipt).toHaveBeenCalledTimes(2);
+  expect(session.send).toHaveBeenCalledTimes(1);
 });
 
 it("reattaches one status observer and updates snapshot positioning after returning to Overview", async () => {

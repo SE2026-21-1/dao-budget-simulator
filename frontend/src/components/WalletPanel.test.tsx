@@ -102,6 +102,7 @@ beforeEach(() => {
   container = document.body.appendChild(document.createElement("div"));
   root = createRoot(container);
   state.connected = true;
+  state.account = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
   state.configured = true;
   state.chainId = 31337;
   state.busy = false;
@@ -127,6 +128,31 @@ afterEach(async () => {
 });
 
 describe("self-delegate receipt verification", () => {
+  it("keeps provider-owned delegation refresh valid across repeated Governance remounts", async () => {
+    state.waitForReceipt.mockResolvedValueOnce({ ...receipt(), logs: [] });
+    await act(async () => root.render(<MemoryRouter initialEntries={["/governance"]}><RouteOwnedWalletController /></MemoryRouter>));
+    await act(async () => { button("Kích hoạt quyền biểu quyết").click(); });
+    expect(container.textContent).toContain("Receipt thành công; chưa xác minh");
+    for (let index = 0; index < 2; index++) {
+      await act(async () => { routeNavigate!("/proposals"); });
+      await act(async () => { routeNavigate!("/governance"); });
+      expect(container.textContent).toContain(state.hash);
+    }
+    state.refresh.mockClear();
+    state.refresh.mockImplementation(async () => {
+      state.delegatee = state.account;
+      state.votingPower = 1n;
+    });
+    await act(async () => { button("Kiểm tra lại receipt").click(); });
+    await act(async () => { button("Rerender Governance").click(); });
+    expect(container.textContent).toContain("Giao dịch đã được xác nhận.");
+    expect(container.textContent).toContain("Đã tự ủy quyền cho chính tài khoản này.");
+    expect(state.refresh).toHaveBeenCalledTimes(1);
+    expect(state.send).toHaveBeenCalledTimes(1);
+    expect(state.session).toHaveBeenCalledTimes(1);
+    expect(state.waitForReceipt).toHaveBeenCalledTimes(2);
+  });
+
   it("revokes Governance signing after a deferred token preflight and route unmount", async () => {
     const preflight = deferred<void>();
     let signal: AbortSignal | undefined;
@@ -199,7 +225,7 @@ describe("self-delegate receipt verification", () => {
     expect(container.querySelector(".wallet-panel")).toBeNull();
     expect(container.textContent).toContain("Đang chờ ký");
     await act(async () => { signature.resolve(state.hash); });
-    expect(state.waitForReceipt).toHaveBeenCalledWith(state.hash);
+    expect(state.waitForReceipt).toHaveBeenCalledWith(state.hash, undefined, expect.any(Function));
     expect(container.textContent).toContain("Giao dịch đã được xác nhận.");
   });
 
@@ -244,6 +270,22 @@ describe("self-delegate receipt verification", () => {
     expect(container.textContent).toContain(state.hash);
   });
 
+  it.each(["account", "network"] as const)("keeps the original delegation receipt after a pending %s change without resending", async (change) => {
+    const mined = receipt();
+    const confirmation = deferred<typeof mined>();
+    state.waitForReceipt.mockReturnValueOnce(confirmation.promise);
+    await delegate();
+    if (change === "account") state.account = state.other;
+    else state.chainId = 1;
+    await renderPanel();
+    expect(container.textContent).toContain(state.hash);
+    expect(container.textContent).toContain("Đang chờ xác nhận");
+    await act(async () => { confirmation.resolve(mined); });
+    expect(container.textContent).toContain("Giao dịch đã được xác nhận.");
+    expect(container.textContent).toContain(state.hash);
+    expect(state.send).toHaveBeenCalledTimes(1);
+  });
+
   it("does not claim a pending mock wallet signature was cancelled on disconnect", async () => {
     const signing = deferred<string>();
     state.send.mockReturnValueOnce(signing.promise);
@@ -253,7 +295,7 @@ describe("self-delegate receipt verification", () => {
     expect(state.waitForReceipt).not.toHaveBeenCalled();
     await act(async () => { signing.resolve(state.hash); });
     expect(state.send).toHaveBeenCalledTimes(1);
-    expect(state.waitForReceipt).toHaveBeenCalledWith(state.hash);
+    expect(state.waitForReceipt).toHaveBeenCalledWith(state.hash, undefined, expect.any(Function));
     expect(container.textContent).toContain("Giao dịch đã được xác nhận.");
     expect(container.textContent).toContain(state.hash);
   });

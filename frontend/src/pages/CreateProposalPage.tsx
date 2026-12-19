@@ -11,6 +11,7 @@ import TokenAmount from "../components/TokenAmount";
 import GovernanceAddress from "../components/GovernanceAddress";
 import { loadSummary, type Summary } from "../data/api";
 import { formatGovernanceDuration, governanceClock } from "../data/governance";
+import { emptyProposalDraft, useCreateProposalDraft, type CreateProposalDraft } from "./createProposalDraft";
 
 function CreateIcon({ kind }: { kind: "shield" | "coin" | "file" | "paste" }) {
   const paths = {
@@ -22,21 +23,28 @@ function CreateIcon({ kind }: { kind: "shield" | "coin" | "file" | "paste" }) {
   return <svg className="create-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={paths[kind]} /></svg>;
 }
 
+function editDraftField(current: CreateProposalDraft, name: "title" | "body" | "recipient" | "amount", value: string): CreateProposalDraft {
+  if (current[name] === value) return current;
+  return { ...current, [name]: value, ...(current.identified ? { requestId: newRequestId(), identified: false } : {}) };
+}
+
 function CreateProposalPage() {
   const wallet = useWallet();
   // Identity, not just account text: A → B → A must not revive an old review.
   const walletScope = useMemo(() => ({ account: wallet.account, chainId: wallet.chainId, provider: wallet.selectedWalletId }), [wallet.account, wallet.chainId, wallet.selectedWalletId]);
-  const transaction = useTransaction();
-  const [loadedSummary, setLoadedSummary] = useState<{ attempt: number; summary?: Summary; signal?: AbortSignal; error?: string }>();
+  const draftScope = JSON.stringify([wallet.account?.toLowerCase(), wallet.chainId, wallet.selectedWalletId, deployment?.chainId, deployment?.deploymentId, deployment?.governor, deployment?.treasury]);
+  const { draft, updateDraft } = useCreateProposalDraft(draftScope);
+  const { title, body, recipient, amount, requestId, submittedId, refreshVersion } = draft;
+  const transaction = useTransaction(`create-proposal:${draftScope}:${requestId}`);
+  const [loadedSummary, setLoadedSummary] = useState<{ attempt: number; refreshVersion: number; summary?: Summary; signal?: AbortSignal; error?: string }>();
   const summaryController = useRef<AbortController | null>(null);
   const submitLock = useRef(false);
   const pasteRequest = useRef(0);
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
-  const [recipient, setRecipient] = useState("");
-  const [amount, setAmount] = useState("");
-  const [requestId] = useState(newRequestId);
-  const [submittedId, setSubmittedId] = useState<string | null>(null);
+  const mounted = useRef(false);
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   const [formError, setFormError] = useState<string | null>(null);
   const [pasteStatus, setPasteStatus] = useState("");
   const [touched, setTouched] = useState<Set<string>>(() => new Set());
@@ -45,7 +53,7 @@ function CreateProposalPage() {
   const [eligibility, setEligibility] = useState<{ key: string; walletScope: typeof walletScope; result?: ProposalEligibility; error?: string }>();
   // Retained values always retain their own canonical Summary context.
   const summary = loadedSummary?.summary;
-  const loading = loadedSummary?.attempt !== loadAttempt;
+  const loading = loadedSummary?.attempt !== loadAttempt || loadedSummary?.refreshVersion !== refreshVersion;
   const loadError = !loading ? loadedSummary?.error : undefined;
 
   useEffect(() => {
@@ -53,14 +61,14 @@ function CreateProposalPage() {
     const controller = new AbortController();
     summaryController.current = controller;
     loadSummary(undefined, controller.signal).then(
-      value => { if (active) setLoadedSummary({ attempt: loadAttempt, summary: value, signal: controller.signal }); },
+      value => { if (active) setLoadedSummary({ attempt: loadAttempt, refreshVersion, summary: value, signal: controller.signal }); },
       (cause: unknown) => {
         controller.abort();
-        if (active) setLoadedSummary(previous => ({ attempt: loadAttempt, summary: previous?.summary, signal: controller.signal, error: cause instanceof Error ? cause.message : "Không tải được summary." }));
+        if (active) setLoadedSummary(previous => ({ attempt: loadAttempt, refreshVersion, summary: previous?.summary, signal: controller.signal, error: cause instanceof Error ? cause.message : "Không tải được summary." }));
       },
     );
     return () => { active = false; controller.abort(); };
-  }, [loadAttempt]);
+  }, [loadAttempt, refreshVersion]);
 
   function refreshSummary() {
     // Revoke captured signing sessions synchronously, before React rerenders.
@@ -68,6 +76,27 @@ function CreateProposalPage() {
     pasteRequest.current++;
     setReview(null);
     setLoadAttempt(value => value + 1);
+  }
+
+  function changeField(name: "title" | "body" | "recipient" | "amount", value: string) {
+    if (transaction.busy || submitLock.current || submittedId !== null) return;
+    pasteRequest.current++;
+    updateDraft(current => current.submittedId === null ? editDraftField(current, name, value) : current);
+    setReview(null);
+  }
+
+  function startNewDraft() {
+    if (transaction.busy || submitLock.current) return;
+    updateDraft(emptyProposalDraft);
+    pasteRequest.current++;
+    setReview(null);
+    setTouched(new Set());
+    setFormError(null);
+    setPasteStatus("");
+  }
+
+  function updateRequest(update: (current: CreateProposalDraft) => CreateProposalDraft) {
+    updateDraft(current => current.requestId === requestId ? update(current) : current);
   }
 
   const context = summary?.context;
@@ -99,29 +128,37 @@ function CreateProposalPage() {
   const validation = fieldErrors.title ?? fieldErrors.body ?? fieldErrors.recipient ?? fieldErrors.amount;
   const rawAmount = fieldErrors.amount === null ? parseBUD(amount) : null;
   const aboveBudget = summary && rawAmount !== null && rawAmount > BigInt(summary.treasury.balance);
-  const reviewKey = JSON.stringify([title, body, recipient, amount, wallet.account, wallet.chainId, wallet.selectedWalletId, deployment?.governor, deployment?.treasury, contextKey, loadAttempt]);
+  const reviewKey = JSON.stringify([title, body, recipient, amount, requestId, wallet.account, wallet.chainId, wallet.selectedWalletId, deployment?.governor, deployment?.treasury, contextKey, loadAttempt, refreshVersion]);
   const reviewing = review?.key === reviewKey && review.signal === loadedSummary?.signal && review.walletScope === walletScope;
   const locked = transaction.busy;
   const pasteKey = `${reviewKey}:${locked}`;
-  const currentPaste = useRef({ key: pasteKey, walletScope });
+  const currentPaste = useRef({ key: pasteKey, walletScope, scope: draftScope, draft, locked: locked || submittedId !== null });
   useLayoutEffect(() => {
-    currentPaste.current = { key: pasteKey, walletScope };
-  }, [pasteKey, walletScope]);
+    currentPaste.current = { key: pasteKey, walletScope, scope: draftScope, draft, locked: locked || submittedId !== null };
+  }, [pasteKey, walletScope, draftScope, draft, locked, submittedId]);
   const ready = canReadEligibility && result?.eligible === true;
 
   async function pasteRecipient() {
+    if (!mounted.current || currentPaste.current.locked || submitLock.current) return;
     const request = ++pasteRequest.current;
-    const key = pasteKey;
+    const owner = currentPaste.current;
+    const isCurrent = () => mounted.current && request === pasteRequest.current
+      && owner.key === currentPaste.current.key && owner.walletScope === currentPaste.current.walletScope
+      && owner.scope === currentPaste.current.scope && owner.draft === currentPaste.current.draft
+      && !currentPaste.current.locked && !submitLock.current;
     setPasteStatus("");
     try {
       const value = await navigator.clipboard.readText();
-      if (request !== pasteRequest.current || key !== currentPaste.current.key || walletScope !== currentPaste.current.walletScope) return;
-      setRecipient(value);
+      if (!isCurrent()) return;
+      // Recheck ownership inside the retained store's functional update too:
+      // a queued state change must not let old clipboard data edit a new intent.
+      updateDraft(current => isCurrent() && current === owner.draft && current.submittedId === null
+        ? editDraftField(current, "recipient", value) : current);
       setTouched(previous => new Set(previous).add("recipient"));
       setReview(null);
       setPasteStatus("Đã dán. Hãy kiểm tra địa chỉ.");
     } catch {
-      if (request === pasteRequest.current && key === currentPaste.current.key && walletScope === currentPaste.current.walletScope) setPasteStatus("Không đọc được clipboard. Hãy dán bằng Ctrl+V hoặc thao tác dán thông thường.");
+      if (isCurrent()) setPasteStatus("Không đọc được clipboard. Hãy dán bằng Ctrl+V hoặc thao tác dán thông thường.");
     }
   }
 
@@ -129,6 +166,7 @@ function CreateProposalPage() {
     event.preventDefault();
     if (submitLock.current || transaction.busy || submittedId !== null) return;
     submitLock.current = true;
+    pasteRequest.current++;
     setFormError(null);
     try {
       if (!reviewing || (event.nativeEvent as SubmitEvent).submitter?.id !== "create-proposal-submit") throw new Error("Hãy xem lại nội dung và chọn Ký và tạo đề xuất.");
@@ -148,12 +186,12 @@ function CreateProposalPage() {
           signal.throwIfAborted();
           return sendGovernor(session, "propose", [payload.targets, payload.values, payload.calldatas, payload.description]);
         },
-        () => refreshSummary(),
+        () => updateRequest(current => ({ ...current, refreshVersion: current.refreshVersion + 1 })),
         receipt => {
           const id = receipt.to?.toLowerCase() === deployment!.governor.toLowerCase()
             ? proposalIdFromReceipt(receipt.logs, deployment!.governor, expectedId) : null;
           if (id === null) throw new Error("Receipt không xác nhận ProposalCreated đúng Governor và payload đã gửi.");
-          setSubmittedId(id);
+          updateRequest(current => ({ ...current, submittedId: id }));
         },
       );
     } catch (cause) {
@@ -222,23 +260,23 @@ function CreateProposalPage() {
     <form className="create-form" noValidate onSubmit={event => void submit(event)} onKeyDown={event => { if (event.key === "Enter" && event.target instanceof HTMLInputElement) event.preventDefault(); }}>
       <section className="create-card" aria-label="Thông tin đề xuất">
         <div className="create-cardhead"><h2><CreateIcon kind="file" />Thông tin đề xuất</h2><span className="create-muted">Tất cả các trường đều bắt buộc</span></div>
-        <fieldset className="create-fields" disabled={locked}>
+        <fieldset className="create-fields" disabled={locked || submittedId !== null}>
           <div className="create-field"><div className="create-between"><label htmlFor="proposal-title">Tiêu đề đề xuất</label><span className="create-count">{Array.from(title).length} / 120</span></div>
-            <input id="proposal-title" value={title} onChange={event => { setTitle(event.target.value); setReview(null); }} onBlur={() => setTouched(previous => new Set(previous).add("title"))} aria-invalid={touched.has("title") && Boolean(fieldErrors.title)} aria-describedby="proposal-title-help proposal-title-error" placeholder="Nhập tên khoản chi" required />
+            <input id="proposal-title" value={title} onChange={event => changeField("title", event.target.value)} onBlur={() => setTouched(previous => new Set(previous).add("title"))} aria-invalid={touched.has("title") && Boolean(fieldErrors.title)} aria-describedby="proposal-title-help proposal-title-error" placeholder="Nhập tên khoản chi" required />
             <small id="proposal-title-help">5–120 ký tự. Đặt tên ngắn gọn, dễ nhận diện.</small><span id="proposal-title-error" className="create-error">{touched.has("title") ? fieldErrors.title : null}</span>
           </div>
           <div className="create-field"><div className="create-between"><label htmlFor="proposal-body">Mô tả</label><span className="create-count">{Array.from(body).length} / 2.000</span></div>
-            <textarea id="proposal-body" value={body} onChange={event => { setBody(event.target.value); setReview(null); }} onBlur={() => setTouched(previous => new Set(previous).add("body"))} aria-invalid={touched.has("body") && Boolean(fieldErrors.body)} aria-describedby="proposal-body-help proposal-body-error" placeholder="Mục đích sử dụng ngân sách, nội dung và lý do đề xuất..." required rows={5} />
+            <textarea id="proposal-body" value={body} onChange={event => changeField("body", event.target.value)} onBlur={() => setTouched(previous => new Set(previous).add("body"))} aria-invalid={touched.has("body") && Boolean(fieldErrors.body)} aria-describedby="proposal-body-help proposal-body-error" placeholder="Mục đích sử dụng ngân sách, nội dung và lý do đề xuất..." required rows={5} />
             <small id="proposal-body-help">20–2.000 ký tự. Nêu rõ mục đích và nội dung khoản chi.</small><span id="proposal-body-error" className="create-error">{touched.has("body") ? fieldErrors.body : null}</span>
           </div>
           <div className="create-formrow">
             <div className="create-field"><label htmlFor="proposal-recipient">Địa chỉ người nhận</label><div className="create-inputrow">
-              <input id="proposal-recipient" value={recipient} onChange={event => { setRecipient(event.target.value); setReview(null); setPasteStatus(""); pasteRequest.current++; }} onBlur={() => setTouched(previous => new Set(previous).add("recipient"))} aria-invalid={touched.has("recipient") && Boolean(fieldErrors.recipient)} aria-describedby="proposal-recipient-help proposal-recipient-error" placeholder="0x..." autoComplete="off" spellCheck={false} required />
+              <input id="proposal-recipient" value={recipient} onChange={event => { changeField("recipient", event.target.value); setPasteStatus(""); pasteRequest.current++; }} onBlur={() => setTouched(previous => new Set(previous).add("recipient"))} aria-invalid={touched.has("recipient") && Boolean(fieldErrors.recipient)} aria-describedby="proposal-recipient-help proposal-recipient-error" placeholder="0x..." autoComplete="off" spellCheck={false} required />
               <button type="button" aria-label="Dán địa chỉ người nhận" onClick={() => void pasteRecipient()}><CreateIcon kind="paste" /></button></div>
               <small id="proposal-recipient-help">Địa chỉ ví Ethereum nhận BUD; không phải zero address hoặc Treasury.</small><span id="proposal-recipient-error" className="create-error">{touched.has("recipient") ? fieldErrors.recipient : null}</span><span className="create-feedback" role="status">{pasteStatus}</span>
             </div>
             <div className="create-field"><label htmlFor="proposal-amount">Số tiền đề nghị</label><div className="create-inputrow">
-              <input id="proposal-amount" type="text" inputMode="decimal" value={amount} onChange={event => { setAmount(event.target.value); setReview(null); }} onBlur={() => setTouched(previous => new Set(previous).add("amount"))} aria-invalid={touched.has("amount") && Boolean(fieldErrors.amount)} aria-describedby="proposal-amount-help proposal-amount-error" placeholder="1000.5" required /><span className="create-suffix">BUD</span></div>
+              <input id="proposal-amount" type="text" inputMode="decimal" value={amount} onChange={event => changeField("amount", event.target.value)} onBlur={() => setTouched(previous => new Set(previous).add("amount"))} aria-invalid={touched.has("amount") && Boolean(fieldErrors.amount)} aria-describedby="proposal-amount-help proposal-amount-error" placeholder="1000.5" required /><span className="create-suffix">BUD</span></div>
               <small id="proposal-amount-help">Dùng dấu chấm, tối đa 18 chữ số thập phân.</small><span id="proposal-amount-error" className="create-error">{touched.has("amount") ? fieldErrors.amount : null}</span>
             </div>
           </div>
@@ -261,11 +299,13 @@ function CreateProposalPage() {
         <p className="create-callout">Đây là đề xuất, không phải giao dịch giải ngân ngay. Phí gas sẽ được ví hiển thị trước khi xác nhận.</p>
         <p className="create-muted">Thông số quản trị tại snapshot không bảo đảm cấu hình vẫn như vậy khi giao dịch được thực hiện.</p>
         <div className="create-actions"><span className="create-muted">{reviewing ? "Kiểm tra đầy đủ nội dung trước khi ký." : "Bạn có thể xem lại dù chưa đủ quyền gửi giao dịch."}</span>
-          {!reviewing ? <button type="button" className="button-primary" disabled={Boolean(validation) || locked} onClick={() => { if (!validateProposalForm(title, body, recipient, amount, deployment?.treasury ?? summary?.treasury.address)) { setReview({ key: reviewKey, signal: loadedSummary?.signal, walletScope }); setFormError(null); } }}>Tiếp tục: xem lại</button> : <><button type="button" className="button-secondary" disabled={locked} onClick={() => setReview(null)}>Chỉnh sửa</button><button id="create-proposal-submit" type="submit" className="button-primary" disabled={!ready || Boolean(validation) || locked || submittedId !== null}>Ký và tạo đề xuất</button></>}
+          {!reviewing ? <button type="button" className="button-primary" disabled={Boolean(validation) || locked} onClick={() => { if (!validateProposalForm(title, body, recipient, amount, deployment?.treasury ?? summary?.treasury.address)) { updateDraft(current => ({ ...current, identified: true })); setReview({ key: reviewKey, signal: loadedSummary?.signal, walletScope }); setFormError(null); } }}>Tiếp tục: xem lại</button> : <><button type="button" className="button-secondary" disabled={locked} onClick={() => setReview(null)}>Chỉnh sửa</button><button id="create-proposal-submit" type="submit" className="button-primary" disabled={!ready || Boolean(validation) || locked || submittedId !== null}>Ký và tạo đề xuất</button></>}
+          <button type="button" className="button-secondary" disabled={locked} onClick={startNewDraft}>Tạo đề xuất mới</button>
         </div>
         {formError && <p className="wallet-error" role="alert">{formError}</p>}
         {submittedId && <div className="create-submitted" role="status"><strong>Đã tạo đề xuất sau khi xác thực receipt.</strong><GovernanceAddress address={submittedId} label="Proposal ID" /><Link to={`/proposals/${submittedId}`}>Xem chi tiết đề xuất</Link><p>API có thể cần thời gian để index giao dịch.</p></div>}
         <TransactionStatus {...transaction} />
+        <p className="create-muted">Bản nháp và Request ID được giữ trong phiên theo ví, mạng và deployment, không giữ quyền ký. Sau khi đã xem lại, sửa nội dung sẽ tạo Request ID mới. Chỉ tạo đề xuất mới khi yêu cầu trước không còn chờ xác minh.</p>
       </section>
     </form>
   </div>;

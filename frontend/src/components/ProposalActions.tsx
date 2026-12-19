@@ -29,7 +29,10 @@ const reads: GovernanceReads = {
 
 export default function ProposalActions({ proposal, context, snapshotSignal, onConfirmed }: { proposal: Proposal; context: FixtureContext; snapshotSignal: AbortSignal; onConfirmed: () => void }) {
   const wallet = useWallet();
-  const transaction = useTransaction();
+  const transaction = useTransaction(`proposal:${context.chainId}:${context.deploymentId}:${proposal.proposalId}`, {
+    scope: `${context.dataKind}:${context.chainId}:${context.deploymentId}:${deployment?.chainId}:${deployment?.deploymentId}:${deployment?.governor}:${wallet.account?.toLowerCase()}:${wallet.chainId}`,
+    onReceipt: onConfirmed,
+  });
   const [support, setSupport] = useState("1");
   const [eligibility, setEligibility] = useState<{ key: string; voted: boolean | null; power: bigint | null; error: string | null }>();
   const writable = Boolean(!snapshotSignal.aborted && context.sync?.status !== "not_ready" && context.dataKind === "chain" && deployment && context.chainId === String(deployment.chainId) && context.deploymentId === deployment.deploymentId && wallet.account && wallet.chainId === deployment.chainId);
@@ -59,7 +62,7 @@ export default function ProposalActions({ proposal, context, snapshotSignal, onC
       const session = walletSession(wallet.account!, snapshotSignal);
       const action = await preflightGovernanceAction(kind, proposal, account, selectedSupport, deployment!, reads);
       return sendGovernor(session, action.functionName, action.args);
-    }, onConfirmed, (receipt) => verifyGovernanceOutcome(kind, proposal, account, selectedSupport, deployment!, reads, receipt));
+    }, undefined, (receipt) => verifyGovernanceOutcome(kind, proposal, account, selectedSupport, deployment!, reads, receipt));
   };
 
   return <div className="proposal-actions proposal-action-card">

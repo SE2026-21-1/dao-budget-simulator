@@ -5,6 +5,7 @@ import type { Proposal, FixtureContext } from "../data/proposals";
 import { deployment } from "./config";
 import { publicClient, tokenAbi } from "./wallet";
 import type { WalletSession } from "./wallet";
+import { walletErrorCode } from "./walletProviders";
 
 export const governorAbi = governorAbiJson as Abi;
 export const treasuryAbi = treasuryAbiJson as Abi;
@@ -18,7 +19,29 @@ export function parseBUD(amount: string): bigint {
   if (value > UINT256_MAX) throw new Error("Số BUD vượt giới hạn uint256.");
   return value;
 }
-export type TransactionPhase = "idle" | "signing" | "submitted" | "confirming" | "success" | "reverted" | "error";
+export type TransactionPhase = "idle" | "signing" | "submitted" | "confirming" | "success" | "rejected" | "reverted" | "replaced" | "unresolved" | "error";
+
+export class ReceiptRevertedError extends Error {
+  readonly receipt: TransactionReceipt;
+  constructor(receipt: TransactionReceipt) {
+    super("Giao dịch đã lên chain nhưng bị revert.");
+    this.receipt = receipt;
+  }
+}
+
+export class TransactionReplacedError extends Error {
+  constructor() { super("Giao dịch đã bị hủy hoặc thay bằng thao tác khác trong ví. Chưa xác nhận intent ban đầu; không gửi lại."); }
+}
+
+export function isWalletRejection(cause: unknown): boolean {
+  let current = cause;
+  for (let depth = 0; depth < 5 && current && typeof current === "object"; depth++) {
+    const error = current as { code?: number; cause?: unknown; shortMessage?: string; message?: string };
+    if (walletErrorCode(error) === 4001 || /user rejected|user denied/i.test(error.shortMessage ?? error.message ?? "")) return true;
+    current = error.cause;
+  }
+  return false;
+}
 
 export function assertWritable(account: Address | null, chainId: number | null, context?: FixtureContext, snapshotSignal?: AbortSignal) {
   snapshotSignal?.throwIfAborted();
@@ -62,15 +85,38 @@ export async function verifyDeployment(): Promise<void> {
   }
 }
 
-export async function waitForReceipt(hash: Hash, client = publicClient): Promise<TransactionReceipt> {
+export async function waitForReceipt(hash: Hash, client = publicClient, onEffectiveHash?: (hash: Hash) => void): Promise<TransactionReceipt> {
   if (!client) throw new Error("Thiếu RPC để kiểm tra giao dịch.");
+  let effectiveHash = hash;
   let changedAction = false;
+  let invalidReplacement = false;
   const receipt = await client.waitForTransactionReceipt({
     hash,
-    onReplaced: ({ reason }) => { if (reason !== "repriced") changedAction = true; },
+    onReplaced: ({ reason, replacedTransaction, transaction, transactionReceipt }) => {
+      if (reason !== "repriced") { changedAction = true; return; }
+      // A fee bump is the same intent only if its transaction identity
+      // matches. The reason string alone is not evidence.
+      if (changedAction || invalidReplacement
+        || replacedTransaction?.hash?.toLowerCase() !== effectiveHash.toLowerCase()
+        || !transaction?.hash || transactionReceipt?.transactionHash?.toLowerCase() !== transaction.hash.toLowerCase()
+        || !transaction.from || transaction.from.toLowerCase() !== replacedTransaction.from?.toLowerCase()
+        || transaction.to?.toLowerCase() !== replacedTransaction.to?.toLowerCase()
+        || transaction.input === undefined || transaction.input !== replacedTransaction.input
+        || transaction.value === undefined || transaction.value !== replacedTransaction.value
+        || transaction.nonce === undefined || transaction.nonce !== replacedTransaction.nonce) {
+        invalidReplacement = true;
+        return;
+      }
+      effectiveHash = transaction.hash;
+      onEffectiveHash?.(effectiveHash);
+    },
   });
-  if (changedAction) throw new Error("Giao dịch đã bị hủy hoặc thay bằng thao tác khác trong ví.");
-  if (receipt.status !== "success") throw new Error("Giao dịch đã lên chain nhưng bị revert.");
+  if (changedAction) throw new TransactionReplacedError();
+  if (invalidReplacement || receipt.transactionHash.toLowerCase() !== effectiveHash.toLowerCase()) {
+    throw new Error("Receipt hoặc replacement không xác minh được cùng giao dịch và intent.");
+  }
+  if (receipt.status === "reverted") throw new ReceiptRevertedError(receipt);
+  if (receipt.status !== "success") throw new Error("Receipt chưa xác định kết quả giao dịch.");
   return receipt;
 }
 
@@ -205,10 +251,10 @@ export function proposalIdFromReceipt(logs: readonly { address: Address; data: H
 }
 
 export function transactionErrorMessage(cause: unknown): string {
+  if (isWalletRejection(cause)) return "Bạn đã từ chối ký trong ví. Nội dung form vẫn được giữ lại.";
   let current: unknown = cause;
   for (let depth = 0; depth < 5 && current && typeof current === "object"; depth += 1) {
     const error = current as { code?: number; data?: unknown; cause?: unknown; shortMessage?: string; message?: string };
-    if (error.code === 4001 || /user rejected|user denied/i.test(error.shortMessage ?? error.message ?? "")) return "Bạn đã từ chối ký trong ví. Nội dung form vẫn được giữ lại.";
     if (typeof error.data === "string" && /^0x[0-9a-f]{8,}$/i.test(error.data)) {
       try {
         const decoded = decodeErrorResult({ abi: [...governorAbi, ...treasuryAbi], data: error.data as Hex });

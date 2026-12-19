@@ -121,7 +121,13 @@ luận quyền được đọc trực tiếp từ Governor tại `clock() - 1`; 
 là thông số tham khảo khi chưa có kết quả RPC. Refresh giữ bản nháp và Request ID,
 nhưng thu hồi xác nhận cũ. Số tiền vượt ngân quỹ chỉ cảnh báo, không chặn tạo
 đề xuất. Ký luôn kiểm tra lại quyền và chỉ báo thành công sau ProposalCreated
-khớp Governor/payload; lịch sử giao dịch không được cam kết tồn tại qua reload.
+khớp Governor/payload. Bốn trường và Request ID được giữ khi điều hướng nội bộ
+hoặc từ chối ký, tách theo tài khoản, ví, mạng và deployment; quyền xem lại/ký
+không được khôi phục. Sửa nội dung sau bước xem lại tạo Request ID mới.
+Receipt được đối soát vào yêu cầu gốc kể cả khi đã rời trang; quay lại vẫn có
+Proposal ID/link và tải lại Summary. **Tạo đề xuất mới** xóa draft/kết quả đã
+hoàn tất để nhập yêu cầu khác; nút bị khóa khi còn pending/chưa rõ kết quả.
+Không cam kết giữ bản nháp hoặc lịch sử giao dịch qua reload/đóng tab.
 
 Ngân quỹ dùng các card độc lập: snapshot ngang, địa chỉ/các chỉ số tài chính,
 biểu đồ bậc thang theo block, nạp BUD và lịch sử sáu cột. Có thể sao chép đầy đủ
@@ -139,7 +145,16 @@ thành công mới cấp lại phiên.
 xóa GOV reads hợp lệ. Receipt phải khớp contract, calldata/event và kết quả on-chain.
 Nạp BUD và self-delegate chỉ báo thành công khi receipt khớp token/tài khoản đã
 gửi và có Transfer đúng người nhận/số tiền hoặc DelegateChanged đúng delegatee;
-hash đã mined nhưng thiếu/sai sự kiện vẫn được giữ và hiển thị lỗi.
+hash đã mined nhưng thiếu/sai sự kiện vẫn được giữ ở trạng thái chưa xác định.
+
+FR12: sau khi có hash, lỗi RPC/timeout không chứng minh giao dịch thất bại.
+Giao diện giữ hash và liên kết explorer (nếu được cấu hình), chặn gửi tiếp khi
+chưa rõ kết quả. Nút **Kiểm tra lại receipt** chỉ đọc lại receipt và xác minh
+thao tác gốc, không ký/gửi lại. Chỉ receipt revert mới báo revert; từ chối ký
+trước hash được phân biệt với lỗi RPC. Receipt thành công và đúng thao tác
+không đồng nghĩa Backend đã đồng bộ: tải dữ liệu mới nhất để kiểm tra số dư
+và lịch sử. Bản nháp/Request ID được giữ theo phiên hiện tại; không bảo đảm
+khôi phục giao dịch khi reload hoặc đóng trang.
 
 Popup số tiền mở bằng chuyển động chuột/bút trên giá trị, focus bàn phím hoặc
 nhấn/chạm có chủ đích. Escape đóng popup và trả focus từ nút sao chép về giá trị;

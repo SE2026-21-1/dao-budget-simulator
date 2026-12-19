@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
-import { MemoryRouter } from "react-router";
+import { Link, MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import TreasurySection from "./TreasurySection";
 import TreasuryPage from "../pages/TreasuryPage";
@@ -15,6 +15,7 @@ import type * as Wallet from "../chain/wallet";
 import { tokenAbi, WalletProvider } from "../chain/wallet";
 import type * as Transactions from "../chain/transactions";
 import { deferred } from "../test/deferred";
+import { TransactionProvider } from "../chain/useTransaction";
 import type * as TreasuryChart from "./TreasuryTrend";
 import summaryFixture from "../../../fixtures/api/summary.json";
 import transfersPage1 from "../../../fixtures/api/transfers-page-1.json";
@@ -368,6 +369,124 @@ describe("Treasury history pagination", () => {
 });
 
 describe("Treasury receipt lifecycle", () => {
+  it.each([
+    { repriced: true, activation: "button" },
+    { repriced: true, activation: "Enter" },
+    { repriced: false, activation: "button" },
+    { repriced: false, activation: "Enter" },
+  ])("refreshes the mounted TreasuryPage after $activation rechecks a verified receipt (repriced=$repriced)", async ({ repriced, activation }) => {
+    const effectiveHash = repriced ? `0x${"cd".repeat(32)}` : state.hash;
+    state.waitForReceipt.mockImplementationOnce(async (_hash, _client, onHash) => {
+      if (repriced) onHash(effectiveHash);
+      return { ...depositReceipt(), transactionHash: effectiveHash, logs: [] };
+    });
+    await act(async () => root.render(<MemoryRouter initialEntries={["/treasury"]}><TransactionProvider>
+      <Link to="/proposals">Leave Treasury</Link><Link to="/treasury">Return Treasury</Link>
+      <Routes><Route path="/treasury" element={<TreasuryPage />} /><Route path="/proposals" element={<p>Proposals</p>} /></Routes>
+    </TransactionProvider></MemoryRouter>));
+    await deposit();
+    expect(container.textContent).toContain("Receipt thành công; chưa xác minh");
+    expect(container.textContent).toContain(effectiveHash);
+    for (let index = 0; index < 2; index++) {
+      await act(async () => { [...container.querySelectorAll("a")].find(link => link.textContent === "Leave Treasury")!.click(); });
+      await act(async () => { [...container.querySelectorAll("a")].find(link => link.textContent === "Return Treasury")!.click(); });
+      expect(container.textContent).toContain(effectiveHash);
+      expect(button("Nạp quỹ").disabled).toBe(true);
+    }
+    const apiReads = state.loadProposals.mock.calls.length;
+    const summaryReads = state.loadSummary.mock.calls.length;
+    const nextContext = { ...context, snapshotRevision: "2", asOfBlock: "11", asOfBlockHash: `0x${"02".repeat(32)}` };
+    state.loadProposals.mockResolvedValue({ ...collection, context: nextContext });
+    state.loadSummary.mockResolvedValue({ ...summary, context: nextContext, treasury: { ...summary.treasury, balance: "3000000000000000000" } });
+    state.waitForReceipt.mockResolvedValueOnce({ ...depositReceipt(), transactionHash: effectiveHash });
+    await act(async () => {
+      const recheck = button("Kiểm tra lại receipt");
+      if (activation === "Enter") {
+        recheck.focus();
+        recheck.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+        // happy-dom has no keyboard default actions; emit the browser's activation click.
+        recheck.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 }));
+        recheck.dispatchEvent(new KeyboardEvent("keyup", { key: "Enter", bubbles: true }));
+      } else recheck.click();
+    });
+    expect(container.textContent).toContain("Giao dịch đã được xác nhận.");
+    expect(state.loadProposals).toHaveBeenCalledTimes(apiReads + 1);
+    expect(state.loadSummary).toHaveBeenCalledTimes(summaryReads + 1);
+    expect(state.loadSummary).toHaveBeenLastCalledWith(nextContext, expect.any(AbortSignal));
+    expect(container.querySelector(".treasury-stats strong")?.textContent).toBe("3 BUD");
+    expect(container.querySelector('[aria-label="Thông tin snapshot"]')?.textContent).toContain("Block 11");
+    expect(state.waitForReceipt.mock.calls.map(([hash]) => hash)).toEqual([state.hash, effectiveHash]);
+    expect(state.sendTokenTransaction).toHaveBeenCalledTimes(1);
+    expect(state.walletSession).toHaveBeenCalledTimes(1);
+    expect(state.verifyDeployment).toHaveBeenCalledTimes(1);
+    // A later remount reads normally, without replaying the completion as a refresh loop.
+    const settledReads = state.loadProposals.mock.calls.length;
+    await act(async () => { [...container.querySelectorAll("a")].find(link => link.textContent === "Leave Treasury")!.click(); });
+    await act(async () => { [...container.querySelectorAll("a")].find(link => link.textContent === "Return Treasury")!.click(); });
+    expect(state.loadProposals).toHaveBeenCalledTimes(settledReads + 1);
+    expect(state.sendTokenTransaction).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["account", "chain", "deployment"] as const)("keeps read-only receipt recovery but does not refresh a different %s snapshot", async change => {
+    state.waitForReceipt.mockResolvedValueOnce({ ...depositReceipt(), logs: [] });
+    await act(async () => root.render(<MemoryRouter initialEntries={["/treasury"]}><TransactionProvider>
+      <Link to="/other">Leave Treasury</Link><Link to="/treasury">Return Treasury</Link>
+      <Routes><Route path="/treasury" element={<TreasuryPage />} /><Route path="/other" element={<p>Other page</p>} /></Routes>
+    </TransactionProvider></MemoryRouter>));
+    await deposit();
+    await act(async () => { [...container.querySelectorAll("a")].find(link => link.textContent === "Leave Treasury")!.click(); });
+    const otherContext = change === "deployment" ? { ...context, deploymentId: "other-deployment" } : context;
+    if (change === "account") state.walletAccount = state.deployment.governor as Address;
+    if (change === "chain") state.walletChainId = 1;
+    state.loadProposals.mockResolvedValue({ ...collection, context: otherContext });
+    state.loadSummary.mockResolvedValue({ ...summary, context: otherContext });
+    await act(async () => { [...container.querySelectorAll("a")].find(link => link.textContent === "Return Treasury")!.click(); });
+    const apiReads = state.loadProposals.mock.calls.length;
+    const summaryReads = state.loadSummary.mock.calls.length;
+    await act(async () => { button("Kiểm tra lại receipt").click(); });
+    expect(container.textContent).toContain("Giao dịch đã được xác nhận.");
+    expect(state.loadProposals).toHaveBeenCalledTimes(apiReads);
+    expect(state.loadSummary).toHaveBeenCalledTimes(summaryReads);
+    expect(container.querySelector(".treasury-stats strong")?.textContent).toBe("1 BUD");
+    expect(state.sendTokenTransaction).toHaveBeenCalledTimes(1);
+    expect(state.walletSession).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a remounted verified repriced deposit when the current API is unavailable, then recovers manually", async () => {
+    const replacement = `0x${"cd".repeat(32)}`;
+    state.waitForReceipt.mockImplementationOnce(async (_hash, _client, onHash) => {
+      onHash(replacement);
+      return { ...depositReceipt(), transactionHash: replacement, logs: [] };
+    });
+    await act(async () => root.render(<MemoryRouter initialEntries={["/treasury"]}><TransactionProvider>
+      <Link to="/other">Leave Treasury</Link><Link to="/treasury">Return Treasury</Link>
+      <Routes><Route path="/treasury" element={<TreasuryPage />} /><Route path="/other" element={<p>Other page</p>} /></Routes>
+    </TransactionProvider></MemoryRouter>));
+    await deposit();
+    await act(async () => { [...container.querySelectorAll("a")].find(link => link.textContent === "Leave Treasury")!.click(); });
+    await act(async () => { [...container.querySelectorAll("a")].find(link => link.textContent === "Return Treasury")!.click(); });
+    const reads = state.loadProposals.mock.calls.length;
+    state.loadProposals.mockRejectedValueOnce(new ApiError(503, "SNAPSHOT_NOT_READY", "Publication unavailable"));
+    state.waitForReceipt.mockResolvedValueOnce({ ...depositReceipt(), transactionHash: replacement });
+    await act(async () => { button("Kiểm tra lại receipt").click(); });
+    expect(state.loadProposals).toHaveBeenCalledTimes(reads + 1);
+    expect(container.textContent).toContain("Giao dịch đã được xác nhận.");
+    expect(container.textContent).toContain(replacement);
+    expect(container.textContent).toContain("Publication unavailable");
+    expect(button("Nạp quỹ").disabled).toBe(true);
+    expect(container.querySelector(".treasury-stats strong")?.textContent).toBe("1 BUD");
+    const nextContext = { ...context, snapshotRevision: "2", asOfBlock: "11" };
+    state.loadProposals.mockResolvedValueOnce({ ...collection, context: nextContext });
+    state.loadSummary.mockResolvedValueOnce({ ...summary, context: nextContext, treasury: { ...summary.treasury, balance: "3000000000000000000" } });
+    await act(async () => { button("Tải dữ liệu mới nhất").click(); });
+    expect(container.querySelector(".treasury-stats strong")?.textContent).toBe("3 BUD");
+    expect(container.textContent).not.toContain("Publication unavailable");
+    expect(state.loadProposals).toHaveBeenCalledTimes(reads + 2);
+    expect(state.sendTokenTransaction).toHaveBeenCalledTimes(1);
+    expect(state.walletSession).toHaveBeenCalledTimes(1);
+    expect(state.waitForReceipt.mock.calls.map(([hash]) => hash)).toEqual([state.hash, replacement]);
+  });
+
   it("rounds the summary without rounding a fractional deposit or its receipt", async () => {
     const raw = 60999999999999999999n;
     state.loadSummary.mockResolvedValue({ ...summary, treasury: { ...summary.treasury, balance: raw.toString() } });

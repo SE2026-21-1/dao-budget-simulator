@@ -3,6 +3,15 @@ import assert from 'node:assert/strict';
 import { observationGate } from '../scripts/sc10_observation.mjs';
 import { CaseError } from '../scripts/sc10_case_profile.mjs';
 
+test('unresponsive observation cannot outlive the quote budget or re-enter the worker', async () => {
+  const order = { expiresAt: new Date(1000).toISOString(), review: { quoteMs: 50, signMs: 5 } };
+  let calls = 0;
+  const gate = observationGate(() => { calls++; return new Promise(() => {}); }, () => 100,
+    order, { permits: [{ expiresAt: 120 }] }, () => assert.fail('private observation ran'));
+  await assert.rejects(gate('sign'), { code: 'OBSERVATION_BUDGET_EXHAUSTED' });
+  assert.equal(calls, 1);
+});
+
 function fixture(action) {
   const hash = n => '0x' + String(n).padStart(64, '0');
   const state = { height: 1, now: 10, calls: 0 };

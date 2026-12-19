@@ -739,18 +739,35 @@ async function campaignProof(options, context, history, activeRecords = [], veri
 function transactionGate(own, rpc, clock, authority, journal, context, observe) {
   if (!own.store.r2) return observe;
   let quotedAt;
-  const gate = observationGate(rpc, clock, authority, journal, async () => {
-    const proof = await observe();
+  const beginQuote = () => {
+    if (quotedAt === undefined) {
+      quotedAt = Math.floor(clock());
+      own.onQuoteStart?.(quotedAt);
+    }
+    return quotedAt;
+  };
+  const gate = observationGate(rpc, clock, authority, journal, async read => {
+    const proof = await observe(beginQuote, read);
+    if (proof.price !== undefined) return proof;
     if (proof.confirmedPrefix !== authority.fromPrefix + journal.records.length) return;
     const operation = stageOperations(context, authority.stage)[proof.confirmedPrefix];
-    quotedAt ??= Math.floor(clock());
-    const price = await fee(rpc, context, authority.stage);
-    await estimate(rpc, context, operation, price);
+    beginQuote();
+    const price = await fee(read, context, authority.stage);
+    await estimate(read, context, operation, price);
     return { price, quotedAt };
-  });
-  return phase => {
-    quotedAt = undefined; // one start for all read retries within this gate
-    return gate(phase);
+  }, () => quotedAt);
+  return async phase => {
+    quotedAt = undefined;
+    const started = clock();
+    const result = await gate(phase);
+    if (phase === 'sign') {
+      // Two more public gates surround signed persistence and submission.
+      // Decline before signing if even the observed gate cost won't fit.
+      const now = clock();
+      check(journal.permits.at(-1).expiresAt - now >= 2 * (now - started) + authority.review.dispatchMs,
+        'INSUFFICIENT_OPERATOR_MARGIN');
+    }
+    return result;
   };
 }
 
@@ -886,21 +903,24 @@ export async function executeBootstrapSegment(options) {
       }
       return auditedProof;
     };
-    const boundedProof = async confirmed => {
+    const boundedProof = async (confirmed, rpc) => {
       const records = predecessor.records.concat(confirmed);
       const aggregate = segmentAggregate(context, predecessor.initialBalancesWei, records);
-      await reobservePrefix(rpc, fundingRows, (row, i) => fundingRecord(context, row, i), verifiedSignatures);
-      await reobservePrefix(rpc, records, (row, i) => checkedSegmentRecord(context, row, i), verifiedSignatures);
-      campaignAccounting(context, { records: fundingRows }, aggregate, records.length);
-      await actors(rpc, context, 'BOOTSTRAP', records.length, aggregate);
-      await audit(own.impactAudit, context, aggregate, rpc, records.length);
+      const rows = async () => {
+        await reobservePrefix(rpc, fundingRows, (row, i) => fundingRecord(context, row, i), verifiedSignatures);
+        await reobservePrefix(rpc, records, (row, i) => checkedSegmentRecord(context, row, i), verifiedSignatures);
+        campaignAccounting(context, { records: fundingRows }, aggregate, records.length);
+      };
+      const checks = [rows, () => actors(rpc, context, 'BOOTSTRAP', records.length, aggregate),
+        () => audit(own.impactAudit, context, aggregate, rpc, records.length)];
+      await mapProofReads(checks, run => run(), own.store.r2 ? 3 : 1);
       return { status: 'PREFIX_K2_REVIEWABLE', confirmedPrefix: records.length,
         prefixProofSha256: segmentProofSha(context, own.approvedFundingJournalSha256, records, predecessor.initialBalancesWei) };
     };
-    const observe = async () => {
+    const observe = async (_beginQuote, rpc = checkedRpc(own.rpc)) => {
       unexpired(authority, clock); await chainGate(rpc, authority.anchor);
       const confirmed = journal.records.filter(record => record.status === 'CONFIRMED_K2');
-      const proof = own.schedule ? await boundedProof(confirmed)
+      const proof = own.schedule ? await boundedProof(confirmed, rpc)
         : await campaignProof({ ...own, bootstrapAudit: executionAudit }, context, history, confirmed, verifiedSignatures, admitted);
       check(['PREFIX_K2_REVIEWABLE', 'COMPLETE_K2'].includes(proof.status)
         && proof.confirmedPrefix === authority.fromPrefix + confirmed.length, 'PREFIX_REOBSERVATION_DRIFT');
@@ -920,7 +940,18 @@ export async function executeBootstrapSegment(options) {
       unexpired(authority, clock);
       return proof;
     };
-    const gate = transactionGate(own, rpc, clock, authority, journal, context, observe);
+    const critical = transactionGate(own, rpc, clock, authority, journal, context, observe);
+    const gate = async phase => {
+      if (own.store.r2 && !phase) {
+        const records = predecessor.records.concat(journal.records.filter(isConfirmed));
+        const aggregate = segmentAggregate(context, predecessor.initialBalancesWei, records);
+        await audit(own.impactAudit.prepare, context, aggregate, (...args) => {
+          unexpired(authority, clock);
+          return rpc(...args);
+        }, records.length);
+      }
+      return critical(phase);
+    };
     phase = 'RESERVED_GATE'; await gate(); unexpired(authority, clock);
     phase = 'LOADING_SIGNER'; if (!own.store.r2) flags.signerLoadAttempted = true; await lease.persistAttempt(attempt());
     // Persistence is an asynchronous boundary, so recheck before entering the private callback.
@@ -1192,13 +1223,15 @@ function fundingRetainedShape(entry) {
     && seal.claimIdentity === claim.fileIdentity && seal.directoryIdentity === claim.directoryIdentity, 'FUNDING_SEAL_IDENTITY_MISMATCH');
 }
 const isConfirmed = record => record.status === 'CONFIRMED_K2' && record.transactionHash && record.receipt;
-async function fundingCampaignProof(options, context, history, activeRecords = [], verifiedSignatures = new Set(), currentState = true, baseline, admitted, sessions = new Set()) {
+async function fundingCampaignProof(options, context, history, activeRecords = [], verifiedSignatures = new Set(), currentState = true, baseline, admitted, sessions = new Set(), insideObservation = false) {
   const rpc = checkedRpc(options.rpc), records = [], anchors = [];
-  if (!history.length) {
+  // The r2 observation already checked chain/genesis and has an admitted K2
+  // prefix. Its actor pass includes both CREATE tags. Cold/tail paths stay full.
+  if (!history.length && !insideObservation) {
     check(quantity(await rpc('eth_chainId')) === 11155111n, 'WRONG_CHAIN');
     check(same((await rpc('eth_getBlockByNumber', ['0x0', false]))?.hash, SEPOLIA.genesisHash), 'WRONG_GENESIS');
   }
-  if (currentState) await emptyCreations(rpc, context);
+  if (currentState && !insideObservation) await emptyCreations(rpc, context);
   let initialBalancesWei = baseline;
   for (const [ordinal, entry] of history.entries()) {
     const { claim, seal, journal } = entry;
@@ -1512,28 +1545,32 @@ export async function executeFundingSegment(options) {
     phase = 'RESERVING_JOURNAL'; flags.journalReservationAttempted = true; await lease.persistAttempt(attempt());
     await lease.persistJournal(freeze(clone(journal))); flags.journalPopulated = true; await lease.persistAttempt(attempt());
     const rpc = checkedRpc(own.rpc);
-    const observe = async () => {
-      unexpired(authority, clock); await chainGate(rpc, authority.anchor);
+    const observe = async (beginQuote, read = rpc) => {
+      unexpired(authority, clock); await chainGate(read, authority.anchor);
       const confirmed = journal.records.filter(record => record.status === 'CONFIRMED_K2');
       const nextOperation = context.profile.funding[authority.fromPrefix + confirmed.length];
-      const frame = inventory && await own.pendingFrame(rpc, context.profile, nextOperation);
-      const price = await fee(rpc, context, 'FUNDING'), intent = journal.records[confirmed.length];
-      if (nextOperation) await estimate(rpc, context, nextOperation, intent ? uint(intent.unsigned.gasPriceWei) : price);
-      const proof = await fundingCampaignProof(own, context, history, confirmed, verifiedSignatures, true, predecessor.initialBalancesWei);
+      const frame = inventory && await own.pendingFrame(read, context.profile, nextOperation);
+      // Recheck the market cap every time, but simulate the approved price once
+      // an intent exists. A retry may change the offer, never the quote start.
+      const tail = journal.records[confirmed.length];
+      const quotedAt = beginQuote?.();
+      const price = await fee(read, context, 'FUNDING');
+      if (nextOperation) await estimate(read, context, nextOperation, tail ? uint(tail.unsigned.gasPriceWei) : price);
+      const proof = await fundingCampaignProof({ ...own, rpc: read }, context, history, confirmed, verifiedSignatures, true,
+        predecessor.initialBalancesWei, undefined, undefined, own.store.r2 === true);
       check(['PREFIX_K2_REVIEWABLE', 'COMPLETE_K2'].includes(proof.status)
         && proof.confirmedPrefix === authority.fromPrefix + confirmed.length, 'PREFIX_REOBSERVATION_DRIFT');
       if (!confirmed.length) check(proof.prefixProofSha256 === authority.prefixProofSha256, 'PREFIX_PROOF_MISMATCH');
-      const tail = journal.records[confirmed.length];
       if (tail) {
         fundingRecord(context, tail, proof.confirmedPrefix);
         check(journal.records.length === confirmed.length + 1 && ['AWAITING_SIGNER', 'SIGNED'].includes(tail.status)
           && !tail.receipt, 'FUNDING_INTENT_DRIFT');
-        if (tail.transactionHash) check(await rpc('eth_getTransactionByHash', [tail.transactionHash]) === null
-          && await rpc('eth_getTransactionReceipt', [tail.transactionHash]) === null, 'FUNDING_SIGNED_TAIL_OBSERVED');
+        if (tail.transactionHash) check(await read('eth_getTransactionByHash', [tail.transactionHash]) === null
+          && await read('eth_getTransactionReceipt', [tail.transactionHash]) === null, 'FUNDING_SIGNED_TAIL_OBSERVED');
       }
-      if (inventory) await own.pendingFrame(rpc, context.profile, nextOperation, frame);
+      if (inventory) await own.pendingFrame(read, context.profile, nextOperation, frame);
       unexpired(authority, clock);
-      return proof;
+      return beginQuote ? { ...proof, price, quotedAt } : proof;
     };
     const gate = transactionGate(own, rpc, clock, authority, journal, context, observe);
     phase = 'RESERVED_GATE'; await gate(); unexpired(authority, clock);

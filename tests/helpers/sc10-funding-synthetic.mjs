@@ -10,11 +10,12 @@ export const cap = 500000000n;
 const anchorHash = '0x' + 'aa'.repeat(32), blockHash = '0x' + 'bb'.repeat(32), coder = AbiCoder.defaultAbiCoder();
 
 // Public deterministic test keys; this helper has no filesystem, socket or provider access.
-export function fundingFixture(segmentSize = 2, profileFormat = PROFILE_TTL300) {
+export function fundingFixture(segmentSize = 2, profileFormat = PROFILE_TTL300,
+  { caseId = 'sc10-funding-unit', campaignId = 'synthetic-funding' } = {}) {
   const wallets = Object.fromEntries(ROLES.map(role => [role, new Wallet(id(`SC10_FUNDING_CONTINUATION_PUBLIC_TEST_KEY:${role}`))]));
   const accounts = Object.fromEntries(ROLES.map(role => [role, wallets[role].address]));
   const map = { format: 'dao-budget-sepolia-accounts-v1', chainId: '11155111', approvedSourceCommit: SOURCE, signerOwner: 'dung0611', accounts };
-  const accountsBytes = encode(map), accountsSha256 = sha256(accountsBytes), caseId = 'sc10-funding-unit';
+  const accountsBytes = encode(map), accountsSha256 = sha256(accountsBytes);
   const initialNonces = Object.fromEntries(ROLES.map(role => [role, role === 'deployer' ? '3' : '2']));
   const initialBalancesWei = Object.fromEntries(ROLES.map(role => [role, role === 'deployer' ? '50000000000000000' : '0']));
   const creates = Object.keys(SPECS).map((role, i) => ({ role, address: getCreateAddress({ from: accounts.deployer, nonce: 9 + i }), nonce: String(9 + i) }));
@@ -75,7 +76,7 @@ export function fundingFixture(segmentSize = 2, profileFormat = PROFILE_TTL300) 
     creates, funding, bootstrap, demo, manifestTemplate, sourceBindings: { sourceHashes: {}, artifacts, testnetScripts } };
   const profileBytes = encode(profile), approval = { profileBytes, accountsBytes, approvedProfileSha256: sha256(profileBytes), approvedAccountsSha256: accountsSha256 };
   validateCaseProfile(approval);
-  const now = Date.parse('2026-12-05T10:00:00.000Z'), helperSha = '7'.repeat(40), campaignId = 'synthetic-funding';
+  const now = Date.parse('2026-12-05T10:00:00.000Z'), helperSha = '7'.repeat(40);
   const binding = { caseId, campaignId, profileSha256: approval.approvedProfileSha256, accountsSha256, deploymentSource: SOURCE,
     helperSha, deployer: accounts.deployer, segmentSize, stage: 'FUNDING', chainId: '11155111' };
   const balances = { ...initialBalancesWei }, nonces = { ...initialNonces }, transactions = new Map(), receipts = new Map();

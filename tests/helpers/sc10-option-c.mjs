@@ -226,6 +226,30 @@ export async function rehearse(t, campaign) {
       assert.equal(attempt.stats.signs, signs);
       assert.equal(fork.report.sends.length, 6);
     }
+    if (permits) {
+      for (const code of ['ACTOR_NONCE_DRIFT', 'PENDING_UNKNOWN_WITHDRAWALS', 'ACTOR_CODE_DRIFT', 'PERMIT_EXPIRED_OR_FUTURE']) {
+        const held = await campaign(fork, fixture, evidence, `approval-${code}`, rehearsal);
+        const attempt = prepare(await held.grant());
+        const { decide, rpc, clock } = attempt.options;
+        let approved = false;
+        attempt.options.decide = input => { approved = true; return decide(input); };
+        attempt.options.clock = () => clock() + (attempt.journal?.permits?.length && code === 'PERMIT_EXPIRED_OR_FUTURE' ? 60_000 : 0);
+        attempt.options.rpc = async (method, params) => {
+          const value = await rpc(method, params);
+          if (!approved) return value;
+          if (code === 'PENDING_UNKNOWN_WITHDRAWALS' && method === 'eth_getBlockByNumber' && params[0] === 'pending')
+            return { ...value, withdrawals: undefined };
+          if (params?.[0] === fixture.accounts.deployer) {
+            if (code === 'ACTOR_NONCE_DRIFT' && method === 'eth_getTransactionCount') return '0xff';
+            if (code === 'ACTOR_CODE_DRIFT' && method === 'eth_getCode') return '0x01';
+          }
+          return value;
+        };
+        await assert.rejects(attempt.execute(), { code });
+        assert.equal(attempt.journal.permits.length, 1);
+        assert.deepEqual(attempt.stats, { loads: 0, signs: 0, sends: 0 });
+      }
+    }
     const run = await campaign(fork, fixture, evidence, 'option-bootstrap', rehearsal);
     const probe = prepare(await run.grant());
     const original = JSON.parse(probe.authorityBytes);

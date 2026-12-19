@@ -645,10 +645,16 @@ function campaignAccounting(context, funding, aggregate, prefix) {
   check(fundingOutflow + deployerRetained <= uint(profile.totalBudgetWei), 'TOTAL_BUDGET_EXCEEDED');
   return { fundingOutflowWei: String(fundingOutflow), spentWei, remainingReserveWei };
 }
-async function campaignProof(options, context, history, activeRecords = [], verifiedSignatures = new Set(), admitted) {
+function retainSession(sessions, authority) {
+  if (authority.format !== orderFormat) return;
+  check(!sessions.has(authority.sessionId), 'SESSION_ALREADY_USED');
+  sessions.add(authority.sessionId);
+}
+
+async function campaignProof(options, context, history, activeRecords = [], verifiedSignatures = new Set(), admitted, sessions = new Set()) {
   const rpc = checkedRpc(options.rpc);
   const prerequisite = await fundingPrerequisite(options, context, options.fundingJournalBytes,
-    options.approvedFundingJournalSha256, rpc, false, verifiedSignatures, admitted);
+    options.approvedFundingJournalSha256, rpc, false, verifiedSignatures, admitted, sessions);
   const funding = prerequisite.aggregate;
   const initialBalancesWei = prerequisite.proof.balancesWei;
   const records = [], anchors = [];
@@ -673,6 +679,7 @@ async function campaignProof(options, context, history, activeRecords = [], veri
     for (const key of ['fromPrefix', 'toPrefix', 'historySha256', 'authoritySha256', 'prefixProofSha256'])
       check(journal[key] === claim[key], 'SEGMENT_CLAIM_BINDING_MISMATCH');
     const authority = segmentAuthority(context, options, journal.authorityRaw, journal.authoritySha256);
+    retainSession(sessions, authority);
     verifyPermits(authority, journal);
     for (const key of ['fromPrefix', 'toPrefix', 'historySha256', 'prefixProofSha256'])
       check(authority[key] === claim[key], 'SEGMENT_AUTHORITY_BINDING_MISMATCH');
@@ -760,13 +767,15 @@ export async function executeBootstrapSegment(options) {
     const history = await ownedSegmentHistory(own.store), historySha256 = segmentHistorySha(history);
     if (own.schedule) check(history.every(entry => (parsePublicJson(entry.journal.authorityRaw).format === orderFormat) === inventory),
       'MIXED_AUTHORITY');
-    if (own.schedule) check(!history.some(entry => parsePublicJson(entry.journal.authorityRaw).sessionId === authority.sessionId),
+    if (own.schedule && !inventory) check(!history.some(entry => parsePublicJson(entry.journal.authorityRaw).sessionId === authority.sessionId),
       'SESSION_ALREADY_USED');
     const verifiedSignatures = new Set();
     check(authority.historySha256 === historySha256, 'HISTORY_SHA_MISMATCH');
     // Public proof cannot itself confer authority; claim compares the same retained history atomically.
     phase = 'PUBLIC_GATE'; flags.publicRpcAttempted = true;
-    const predecessor = await campaignProof(own, context, history, [], verifiedSignatures);
+    const sessions = new Set();
+    retainSession(sessions, authority);
+    const predecessor = await campaignProof(own, context, history, [], verifiedSignatures, undefined, sessions);
     check(predecessor.status === 'PREFIX_K2_REVIEWABLE' && predecessor.confirmedPrefix === authority.fromPrefix
       && predecessor.prefixProofSha256 === authority.prefixProofSha256, 'PREFIX_NOT_AUTHORIZED');
     unexpired(authority, clock);
@@ -867,6 +876,8 @@ export async function executeBootstrapSegment(options) {
       journal.records.push(record);
       const permit = inventory ? await requestPermit(authority, journal, own.decide, clock) : null;
       await lease.persistJournal(freeze(clone(journal)));
+      // Operator approval and fsync may both outlive the earlier public observation.
+      if (permit) await gate();
       unexpired(authority, clock);
       permit?.('load');
       const signer = inventory ? await load() : sharedSigner;
@@ -1103,7 +1114,7 @@ function fundingRetainedShape(entry) {
     && seal.claimIdentity === claim.fileIdentity && seal.directoryIdentity === claim.directoryIdentity, 'FUNDING_SEAL_IDENTITY_MISMATCH');
 }
 const isConfirmed = record => record.status === 'CONFIRMED_K2' && record.transactionHash && record.receipt;
-async function fundingCampaignProof(options, context, history, activeRecords = [], verifiedSignatures = new Set(), currentState = true, baseline, admitted) {
+async function fundingCampaignProof(options, context, history, activeRecords = [], verifiedSignatures = new Set(), currentState = true, baseline, admitted, sessions = new Set()) {
   const rpc = checkedRpc(options.rpc), records = [], anchors = [];
   if (!history.length) {
     check(quantity(await rpc('eth_chainId')) === 11155111n, 'WRONG_CHAIN');
@@ -1126,6 +1137,7 @@ async function fundingCampaignProof(options, context, history, activeRecords = [
       && Array.isArray(journal.records) && ['SEGMENT_K2', 'FUNDING_K2', 'FAIL_STOP'].includes(journal.status), 'INVALID_SEGMENT_JOURNAL');
     for (const key of FUNDING_RANGE_KEYS) check(journal[key] === claim[key], 'SEGMENT_CLAIM_BINDING_MISMATCH');
     const authority = fundingAuthority(context, options, journal.authorityRaw, journal.authoritySha256);
+    retainSession(sessions, authority);
     verifyPermits(authority, journal);
     for (const key of FUNDING_RANGE_KEYS.filter(key => key !== 'authoritySha256'))
       check(authority[key] === claim[key], 'SEGMENT_AUTHORITY_BINDING_MISMATCH');
@@ -1245,7 +1257,7 @@ export function copyFundingCampaignEvidenceBytes(bytes) {
     && typeof bundle.deployer === 'string' && /^0x[0-9a-fA-F]{40}$/.test(bundle.deployer)
     && Array.isArray(bundle.history) && bundle.history.length > 0, 'INVALID_FUNDING_EVIDENCE_SCHEMA');
   // Structural checking uses the public profile bindings only; chain/profile acceptance is separate.
-  let prefix = 0; const operationIds = new Set();
+  let prefix = 0; const operationIds = new Set(), sessions = new Set();
   const history = bundle.history.map((entry, prefixOrdinal) => {
     keys(entry, ['claim', 'claimSha256', 'journalRaw', 'journalSha256', 'attemptRaw', 'attemptSha256', 'seal'], 'INVALID_FUNDING_EVIDENCE_ENTRY');
     check(typeof entry.journalRaw === 'string' && typeof entry.attemptRaw === 'string', 'INVALID_FUNDING_EVIDENCE_ENTRY');
@@ -1281,6 +1293,7 @@ export function copyFundingCampaignEvidenceBytes(bytes) {
     check(typeof authority.owner === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(authority.owner), 'INVALID_FUNDING_EVIDENCE_AUTHORITY');
     for (const key of ['feeCapWei', 'fundingOutflowCapWei', 'totalBudgetWei']) uint(authority[key]);
     const grant = fundingAuthority(context, bundle, journal.authorityRaw, journal.authoritySha256);
+    retainSession(sessions, grant);
     verifyPermits(grant, journal);
     for (const key of FUNDING_RANGE_KEYS.filter(key => key !== 'authoritySha256'))
       check(grant[key] === claim[key], 'SEGMENT_AUTHORITY_BINDING_MISMATCH');
@@ -1316,7 +1329,7 @@ export function copyFundingCampaignEvidenceBytes(bytes) {
 function retainedFundingEntry(entry) {
   return fundingHistoryEntry({ ...entry, journalBytes: entry.journalRaw, attemptBytes: entry.attemptRaw });
 }
-async function fundingPrerequisite(options, context, bytes, digest, rpc, currentState, verifiedSignatures = new Set(), admitted) {
+async function fundingPrerequisite(options, context, bytes, digest, rpc, currentState, verifiedSignatures = new Set(), admitted, sessions) {
   const own = admitted ? bytes : copyPublicJsonBytes(bytes);
   const value = admitted ? admitted.funding : parsePublicJson(own);
   if (value.format === 'dao-budget-sc10-funding-campaign-evidence-v1') {
@@ -1328,7 +1341,7 @@ async function fundingPrerequisite(options, context, bytes, digest, rpc, current
     const fundingOptions = { ...options, rpc, campaignId: value.campaignId, helperSha: value.helperSha, segmentSize: value.segmentSize };
     fundingBindingCheck(value, context, fundingOptions);
     const history = admitted?.history ?? value.history.map(retainedFundingEntry);
-    const result = await fundingCampaignProof(fundingOptions, context, history, [], verifiedSignatures, currentState, undefined, admitted);
+    const result = await fundingCampaignProof(fundingOptions, context, history, [], verifiedSignatures, currentState, undefined, admitted, sessions);
     check(result.status === 'COMPLETE_K2' && result.confirmedPrefix === 6 && result.prefixProofSha256 === value.prefixProofSha256,
       'FUNDING_PREREQUISITE_NOT_COMPLETE');
     return result;
@@ -1390,7 +1403,9 @@ export async function executeFundingSegment(options) {
     check(authority.historySha256 === historySha256, 'HISTORY_SHA_MISMATCH');
     phase = 'PUBLIC_GATE'; flags.publicRpcAttempted = true;
     await chainGate(checkedRpc(own.rpc), authority.anchor);
-    const predecessor = await fundingCampaignProof(own, context, history, [], verifiedSignatures);
+    const sessions = new Set();
+    retainSession(sessions, authority);
+    const predecessor = await fundingCampaignProof(own, context, history, [], verifiedSignatures, true, undefined, undefined, sessions);
     check(predecessor.status === 'PREFIX_K2_REVIEWABLE' && predecessor.confirmedPrefix === authority.fromPrefix
       && predecessor.prefixProofSha256 === authority.prefixProofSha256, 'PREFIX_NOT_AUTHORIZED');
     if (!history.length) check(quantity(await checkedRpc(own.rpc)('eth_getBalance',
@@ -1452,6 +1467,8 @@ export async function executeFundingSegment(options) {
       journal.records.push(record);
       const permit = inventory ? await requestPermit(authority, journal, own.decide, clock) : null;
       await lease.persistJournal(freeze(clone(journal)));
+      // Operator approval and fsync may both outlive the earlier public observation.
+      if (permit) await gate();
       unexpired(authority, clock);
       permit?.('load');
       const signer = inventory ? await load() : sharedSigner;

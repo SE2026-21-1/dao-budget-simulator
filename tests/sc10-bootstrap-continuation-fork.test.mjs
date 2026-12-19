@@ -61,7 +61,7 @@ async function campaign(fork, fixture, funded, name, { grantStartAt = 0, helperS
   const ttl = fixture.profile.policy.ttlSeconds;
   const directory = join(fork.directory, name); await mkdir(directory, { mode: 0o700 });
   const fundingJournalBytes = encode(funded), approvedFundingJournalSha256 = sha256(fundingJournalBytes);
-  const campaignId = `synthetic-${name}`;
+  const campaignId = `synthetic-${schedule && process.env.SC10_OPTION_C_PERMITS === '1' ? 'tx-' : ''}${name}`;
   const store = await createSyntheticBootstrapContinuationStore({ schedule, ledgerDirectory: join(directory, 'ledger'),
     caseId: fixture.profile.caseId, profileSha256: fixture.context.profileSha256, accountsSha256: fixture.context.accountsSha256,
     deploymentSource: SOURCE, helperSha, deployer: fixture.accounts.deployer, campaignId, fundingJournalSha256: approvedFundingJournalSha256,

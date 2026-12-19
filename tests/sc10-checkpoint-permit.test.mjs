@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { generateKeyPairSync, sign } from 'node:crypto';
+import { decisionBytes } from '../scripts/sc10_tx_operator.mjs';
 import { orderFormat, requestPermit, verifyPermits } from '../scripts/sc10_transaction_permit.mjs';
 
 const order = { format: orderFormat, owner: 'synthetic', createdAt: new Date(1).toISOString(),
@@ -9,6 +11,34 @@ const ledger = () => ({ permits: [], chainId: '11155111', claimSha256: 'a'.repea
   fromPrefix: 0, prefixProofSha256: 'c'.repeat(64), records: [{ operationId: 'funding.0', status: 'AWAITING_SIGNER',
     unsigned: { from: 'deployer', nonce: '0', data: '0x', valueWei: '20', gasLimit: '21000', gasPriceWei: '1' } }] });
 
+test('detached decision binds quote, signer and cutoff through cold replay; all three floors enforced', async () => {
+  const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+  const review = { publicKey: publicKey.export({ type: 'spki', format: 'der' }).toString('hex'),
+    packetSha256: 'f'.repeat(64), quoteMs: 25, loadMs: 15, signMs: 8, dispatchMs: 3 };
+  const signed = { ...order, review };
+  const approve = input => {
+    const decision = { ...decide(input), quotedAt: input.quotedAt };
+    return { ...decision, signature: sign(null, decisionBytes(decision), privateKey).toString('hex') };
+  };
+  await assert.rejects(requestPermit(signed, ledger(), approve, () => 10, 4), /QUOTE_OR_ALLOWANCE/);
+  await assert.rejects(requestPermit(signed, ledger(), input => ({ ...approve(input), signature: '0'.repeat(128) }),
+    () => 10, 5), /OPERATOR_SIGNATURE/);
+  for (const phase of ['load', 'sign', 'dispatch']) {
+    let now = 10;
+    const use = await requestPermit(signed, ledger(), approve, () => now, 5);
+    if (phase !== 'load') use('load');
+    if (phase === 'dispatch') use('sign');
+    now = 31 - review[`${phase}Ms`];
+    assert.throws(() => use(phase), /INSUFFICIENT_OPERATOR_MARGIN/);
+  }
+  const journal = ledger();
+  await requestPermit(signed, journal, approve, () => 10, 5);
+  journal.records[0].status = 'CONFIRMED_K2';
+  verifyPermits(signed, structuredClone(journal));
+  const altered = structuredClone(journal);
+  altered.permits[0].expiresAt--;
+  assert.throws(() => verifyPermits(signed, altered), /OPERATOR_SIGNATURE/);
+});
 test('no approval, wrong operator, outside inventory or pre-approved: refuse', async () => {
   for (const delta of [{ decision: 'NO' }, { operator: 'other' }, { issuedAt: 9 }, { issuedAt: 11 }, { expiresAt: 1000000 }]) {
     const journal = ledger();

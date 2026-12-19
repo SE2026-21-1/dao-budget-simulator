@@ -21,6 +21,11 @@ function safe(error) { return error instanceof CaseError ? error : new CaseError
 function approved(bytes, digest, code) { const own = copyPublicJsonBytes(bytes); check(hash(digest) && sha256(own) === digest, code); return own; }
 function iso(value) { check(typeof value === 'string' && Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value, 'INVALID_AUTHORITY_TIME'); return Date.parse(value); }
 function stageOperations(context, stage) { check(stage === 'FUNDING' || stage === 'BOOTSTRAP', 'INVALID_EXECUTION_STAGE'); return context.profile[stage.toLowerCase()]; }
+function checkOperatorPin(authority, options) {
+  if (authority.review !== undefined || options.approvedReviewSha256 !== undefined)
+    check(authority.format === orderFormat && authority.review && sha256(JSON.stringify(authority.review)) === options.approvedReviewSha256,
+      'OPERATOR_PIN_MISMATCH');
+}
 function authorityTime(context, authority) {
   if (authority.format === orderFormat) {
     check(/^sc10-synthetic-owned-fork-\d+$/.test(authority.caseId) && authority.campaignId.startsWith('synthetic-tx-')
@@ -587,6 +592,7 @@ function segmentAuthority(context, options, bytes, digest) {
   const inventory = authority.format === orderFormat;
   if (inventory) check(options.schedule === bounded, 'OFFLINE_SCHEDULE_ONLY');
   keys(authority, ['format', 'caseId', 'campaignId', 'profileSha256', 'accountsSha256', 'deploymentSource', 'helperSha',
+    ...(inventory && authority.review ? ['review'] : []),
     'owner', 'stage', 'sessionId', 'createdAt', 'expiresAt', ...(inventory ? [] : ['maxAgeSeconds']), 'feeCapWei', 'fundingOutflowCapWei',
     'totalBudgetWei', 'anchor', 'custodyExclusiveUse', 'backup', 'sixSignerTrust', 'fundingJournalSha256',
     'fromPrefix', 'toPrefix', 'historySha256', 'prefixProofSha256', ...(options.schedule ? ['scheduleVersion'] : [])], 'INVALID_SEGMENT_AUTHORITY_SCHEMA');
@@ -647,6 +653,9 @@ function campaignAccounting(context, funding, aggregate, prefix) {
 }
 function retainSession(sessions, authority) {
   if (authority.format !== orderFormat) return;
+  const pin = authority.review ? sha256(JSON.stringify(authority.review)) : null;
+  if (sessions.size === 0) sessions.reviewPin = pin;
+  check(sessions.reviewPin === pin, 'OPERATOR_PIN_MISMATCH');
   check(!sessions.has(authority.sessionId), 'SESSION_ALREADY_USED');
   sessions.add(authority.sessionId);
 }
@@ -759,6 +768,7 @@ export async function executeBootstrapSegment(options) {
     authoritySha256 = sha256(own.authorityBytes);
     authority = segmentAuthority(context, own, own.authorityBytes, own.approvedAuthoritySha256);
     const inventory = authority.format === orderFormat;
+    checkOperatorPin(authority, own);
     if (inventory) check(typeof own.decide === 'function', 'OPERATOR_DECISION_REQUIRED');
     if (own.schedule) check(process.env.SC10_OPTION_C_LOCAL === '1' && typeof own.impactAudit === 'function'
       && own.store.schedule === bounded, 'OFFLINE_SCHEDULE_ONLY');
@@ -870,11 +880,12 @@ export async function executeBootstrapSegment(options) {
     for (let index = authority.fromPrefix; index < authority.toPrefix; index++) {
       const operation = context.profile.bootstrap[index];
       phase = 'PRE_SIGN_GATE'; await gate();
+      const quotedAt = authority.review ? Math.floor(clock()) : undefined;
       const price = await fee(rpc, context, 'BOOTSTRAP'); await estimate(rpc, context, operation, price); unexpired(authority, clock);
       const unsigned = unsignedRecord(operation, price), transaction = unsignedTransaction(unsigned);
       const record = { operationId: operation.id, status: 'AWAITING_SIGNER', unsigned, signAttempted: false };
       journal.records.push(record);
-      const permit = inventory ? await requestPermit(authority, journal, own.decide, clock) : null;
+      const permit = inventory ? await requestPermit(authority, journal, own.decide, clock, quotedAt) : null;
       await lease.persistJournal(freeze(clone(journal)));
       // Operator approval and fsync may both outlive the earlier public observation.
       if (permit) await gate();
@@ -981,6 +992,7 @@ function fundingAuthority(context, options, bytes, digest) {
   const hasDeadline = version2 || version4 || (version3 && Object.hasOwn(authority, 'deadlineAdmission'));
   keys(authority, ['format', ...(hasDeadline ? ['deadlineAdmission'] : []), ...(version4 ? ['remainingPathBudget'] : []),
     ...FUNDING_BINDING_KEYS.filter(key => !['deployer', 'chainId'].includes(key)),
+    ...(inventory && authority.review ? ['review'] : []),
     'owner', 'sessionId', 'createdAt', 'expiresAt', ...(inventory ? [] : ['maxAgeSeconds']), 'feeCapWei', 'fundingOutflowCapWei',
     'totalBudgetWei', 'anchor', 'custodyExclusiveUse', 'backup', ...FUNDING_RANGE_KEYS.filter(key => key !== 'authoritySha256')],
   'INVALID_FUNDING_SEGMENT_AUTHORITY_SCHEMA');
@@ -1390,6 +1402,7 @@ export async function executeFundingSegment(options) {
     authoritySha256 = sha256(own.authorityBytes);
     authority = fundingAuthority(context, own, own.authorityBytes, own.approvedAuthoritySha256);
     const inventory = authority.format === orderFormat;
+    checkOperatorPin(authority, own);
     if (inventory) check(process.env.SC10_OPTION_C_LOCAL === '1' && own.schedule === bounded &&
       typeof own.decide === 'function' && typeof own.pendingFrame === 'function', 'OFFLINE_SCHEDULE_ONLY');
     // Historical V3 evidence may omit admission, but a new execution must
@@ -1461,11 +1474,12 @@ export async function executeFundingSegment(options) {
     for (let index = authority.fromPrefix; index < authority.toPrefix; index++) {
       const operation = context.profile.funding[index];
       phase = 'PRE_SIGN_GATE'; await gate();
+      const quotedAt = authority.review ? Math.floor(clock()) : undefined;
       const price = await fee(rpc, context, 'FUNDING'); await estimate(rpc, context, operation, price); unexpired(authority, clock);
       const unsigned = unsignedRecord(operation, price), transaction = unsignedTransaction(unsigned);
       const record = { operationId: operation.id, status: 'AWAITING_SIGNER', unsigned, signAttempted: false };
       journal.records.push(record);
-      const permit = inventory ? await requestPermit(authority, journal, own.decide, clock) : null;
+      const permit = inventory ? await requestPermit(authority, journal, own.decide, clock, quotedAt) : null;
       await lease.persistJournal(freeze(clone(journal)));
       // Operator approval and fsync may both outlive the earlier public observation.
       if (permit) await gate();

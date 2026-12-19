@@ -1,5 +1,6 @@
 // Inactive proposal: only the synthetic Option C adapter supplies decisions.
 import { CaseError, sha256 } from './sc10_case_profile.mjs';
+import { verifyDecision } from './sc10_tx_operator.mjs';
 
 export const orderFormat = 'sc10-offline-inventory-v1';
 const check = (ok, code) => { if (!ok) throw new CaseError(code); };
@@ -18,12 +19,14 @@ function intent(journal, index) {
 }
 
 function validate(order, approval, expected) {
-  check(approval && Object.keys(approval).sort().join() === 'decision,expiresAt,intent,issuedAt,operator' &&
+  const fields = 'decision,expiresAt,intent,issuedAt,operator' + (order.review ? ',quotedAt,signature' : '');
+  check(approval && Object.keys(approval).sort().join() === fields &&
     approval.decision === 'APPROVE_ONCE' && approval.operator === order.owner && approval.intent === expected,
   'PERMIT_NOT_APPROVED');
   check(Number.isSafeInteger(approval.issuedAt) && Number.isSafeInteger(approval.expiresAt) &&
     approval.issuedAt >= Date.parse(order.createdAt) && approval.issuedAt < approval.expiresAt &&
     approval.expiresAt <= Date.parse(order.expiresAt), 'PERMIT_WINDOW');
+  if (order.review) verifyDecision(order, approval);
 }
 
 export function verifyPermits(order, journal) {
@@ -37,15 +40,15 @@ export function verifyPermits(order, journal) {
   }
 }
 
-export async function requestPermit(order, journal, decide, clock) {
+export async function requestPermit(order, journal, decide, clock, quotedAt) {
   const i = journal.records.length - 1;
   check(order.format === orderFormat && i === journal.permits.length && i >= 0 &&
     journal.records[i].status === 'AWAITING_SIGNER' && i < order.toPrefix - order.fromPrefix, 'PERMIT_ALREADY_USED');
-  const expected = intent(journal, i), requestedAt = clock();
+  const expected = intent(journal, i), requestedAt = Math.floor(clock());
   const approval = Object.freeze(structuredClone(await decide({ intent: expected, order,
-    transaction: structuredClone(journal.records[i]), requestedAt })));
+    transaction: structuredClone(journal.records[i]), requestedAt, quotedAt, prefix: journal.fromPrefix + i })));
   validate(order, approval, expected);
-  check(approval.issuedAt >= requestedAt, 'PERMIT_PREAPPROVED');
+  check(approval.issuedAt >= requestedAt && (!order.review || approval.quotedAt === quotedAt), 'PERMIT_PREAPPROVED');
   const current = () => {
     const now = clock();
     check(now >= approval.issuedAt && now < approval.expiresAt, 'PERMIT_EXPIRED_OR_FUTURE');
@@ -57,6 +60,7 @@ export async function requestPermit(order, journal, decide, clock) {
   return phase => {
     check(next !== null && phase === next, 'PERMIT_ALREADY_USED');
     current();
+    if (order.review) check(approval.expiresAt - clock() >= order.review[`${phase}Ms`], 'INSUFFICIENT_OPERATOR_MARGIN');
     next = phase === 'load' ? 'sign' : phase === 'sign' ? 'dispatch' : null;
   };
 }

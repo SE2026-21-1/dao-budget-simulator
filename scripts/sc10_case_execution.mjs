@@ -737,7 +737,8 @@ async function campaignProof(options, context, history, activeRecords = [], veri
     proof: { balancesWei, accounting, bootstrapProof } };
 }
 function transactionGate(own, rpc, clock, authority, journal, context, observe) {
-  if (!own.store.r2) return observe;
+  // Phase labels belong to observationGate, never to the quote callback.
+  if (!own.store.r2) return () => observe();
   let quotedAt;
   const beginQuote = () => {
     if (quotedAt === undefined) {

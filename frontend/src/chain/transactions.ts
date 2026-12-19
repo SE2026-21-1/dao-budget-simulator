@@ -19,7 +19,7 @@ export function parseBUD(amount: string): bigint {
   if (value > UINT256_MAX) throw new Error("Số BUD vượt giới hạn uint256.");
   return value;
 }
-export type TransactionPhase = "idle" | "signing" | "submitted" | "confirming" | "success" | "rejected" | "reverted" | "unresolved" | "error";
+export type TransactionPhase = "idle" | "signing" | "submitted" | "confirming" | "success" | "rejected" | "reverted" | "replaced" | "unresolved" | "error";
 
 export class ReceiptRevertedError extends Error {
   readonly receipt: TransactionReceipt;
@@ -27,6 +27,10 @@ export class ReceiptRevertedError extends Error {
     super("Giao dịch đã lên chain nhưng bị revert.");
     this.receipt = receipt;
   }
+}
+
+export class TransactionReplacedError extends Error {
+  constructor() { super("Giao dịch đã bị hủy hoặc thay bằng thao tác khác trong ví. Chưa xác nhận intent ban đầu; không gửi lại."); }
 }
 
 export function isWalletRejection(cause: unknown): boolean {
@@ -81,14 +85,36 @@ export async function verifyDeployment(): Promise<void> {
   }
 }
 
-export async function waitForReceipt(hash: Hash, client = publicClient): Promise<TransactionReceipt> {
+export async function waitForReceipt(hash: Hash, client = publicClient, onEffectiveHash?: (hash: Hash) => void): Promise<TransactionReceipt> {
   if (!client) throw new Error("Thiếu RPC để kiểm tra giao dịch.");
+  let effectiveHash = hash;
   let changedAction = false;
+  let invalidReplacement = false;
   const receipt = await client.waitForTransactionReceipt({
     hash,
-    onReplaced: ({ reason }) => { if (reason !== "repriced") changedAction = true; },
+    onReplaced: ({ reason, replacedTransaction, transaction, transactionReceipt }) => {
+      if (reason !== "repriced") { changedAction = true; return; }
+      // A fee bump is the same intent only if its transaction identity
+      // matches. The reason string alone is not evidence.
+      if (changedAction || invalidReplacement
+        || replacedTransaction?.hash?.toLowerCase() !== effectiveHash.toLowerCase()
+        || !transaction?.hash || transactionReceipt?.transactionHash?.toLowerCase() !== transaction.hash.toLowerCase()
+        || !transaction.from || transaction.from.toLowerCase() !== replacedTransaction.from?.toLowerCase()
+        || transaction.to?.toLowerCase() !== replacedTransaction.to?.toLowerCase()
+        || transaction.input === undefined || transaction.input !== replacedTransaction.input
+        || transaction.value === undefined || transaction.value !== replacedTransaction.value
+        || transaction.nonce === undefined || transaction.nonce !== replacedTransaction.nonce) {
+        invalidReplacement = true;
+        return;
+      }
+      effectiveHash = transaction.hash;
+      onEffectiveHash?.(effectiveHash);
+    },
   });
-  if (changedAction) throw new Error("Giao dịch đã bị hủy hoặc thay bằng thao tác khác trong ví.");
+  if (changedAction) throw new TransactionReplacedError();
+  if (invalidReplacement || receipt.transactionHash.toLowerCase() !== effectiveHash.toLowerCase()) {
+    throw new Error("Receipt hoặc replacement không xác minh được cùng giao dịch và intent.");
+  }
   if (receipt.status === "reverted") throw new ReceiptRevertedError(receipt);
   if (receipt.status !== "success") throw new Error("Receipt chưa xác định kết quả giao dịch.");
   return receipt;

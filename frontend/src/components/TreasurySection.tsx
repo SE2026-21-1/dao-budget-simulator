@@ -49,7 +49,7 @@ type DirectionFilter = "all" | "in" | "out" | "self";
 
 export default function TreasurySection({ context, snapshotSignal, onConfirmed, onSnapshotError }: { context: FixtureContext; snapshotSignal: AbortSignal; onConfirmed: () => void; onSnapshotError: (error: unknown) => void }) {
   const wallet = useWallet();
-  const transaction = useTransaction();
+  const transaction = useTransaction("treasury-deposit");
   const [loaded, setLoaded] = useState<{ context: FixtureContext; summary?: Summary; transfers?: Transfer[]; signal?: AbortSignal; error?: string }>();
   const [amount, setAmount] = useState("");
   const [historyState, setHistoryState] = useState<{ context: FixtureContext; page: number; direction: DirectionFilter }>({ context, page: 0, direction: "all" });

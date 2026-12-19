@@ -26,7 +26,7 @@ function CreateProposalPage() {
   const wallet = useWallet();
   // Identity, not just account text: A → B → A must not revive an old review.
   const walletScope = useMemo(() => ({ account: wallet.account, chainId: wallet.chainId, provider: wallet.selectedWalletId }), [wallet.account, wallet.chainId, wallet.selectedWalletId]);
-  const transaction = useTransaction();
+  const transaction = useTransaction("create-proposal");
   const [loadedSummary, setLoadedSummary] = useState<{ attempt: number; summary?: Summary; signal?: AbortSignal; error?: string }>();
   const summaryController = useRef<AbortController | null>(null);
   const submitLock = useRef(false);

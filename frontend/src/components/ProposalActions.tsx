@@ -29,7 +29,7 @@ const reads: GovernanceReads = {
 
 export default function ProposalActions({ proposal, context, snapshotSignal, onConfirmed }: { proposal: Proposal; context: FixtureContext; snapshotSignal: AbortSignal; onConfirmed: () => void }) {
   const wallet = useWallet();
-  const transaction = useTransaction();
+  const transaction = useTransaction(`proposal:${context.chainId}:${context.deploymentId}:${proposal.proposalId}`);
   const [support, setSupport] = useState("1");
   const [eligibility, setEligibility] = useState<{ key: string; voted: boolean | null; power: bigint | null; error: string | null }>();
   const writable = Boolean(!snapshotSignal.aborted && context.sync?.status !== "not_ready" && context.dataKind === "chain" && deployment && context.chainId === String(deployment.chainId) && context.deploymentId === deployment.deploymentId && wallet.account && wallet.chainId === deployment.chainId);

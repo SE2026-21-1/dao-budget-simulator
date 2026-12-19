@@ -3,7 +3,7 @@ import { act, useLayoutEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Hash, TransactionReceipt } from "viem";
-import { useTransaction, type TransactionController } from "./useTransaction";
+import { TransactionProvider, useTransaction, type TransactionController } from "./useTransaction";
 import TransactionStatus from "../components/TransactionStatus";
 import { deferred } from "../test/deferred";
 
@@ -17,6 +17,14 @@ let root: Root;
 let container: HTMLDivElement;
 function Harness() {
   const transaction = useTransaction();
+  useLayoutEffect(() => { controller = transaction; }, [transaction]);
+  return <TransactionStatus {...transaction} />;
+}
+function RetainedHarness({ visible, intent }: { visible: boolean; intent: string }) {
+  return <TransactionProvider>{visible && <IntentHarness intent={intent} />}</TransactionProvider>;
+}
+function IntentHarness({ intent }: { intent: string }) {
+  const transaction = useTransaction(intent);
   useLayoutEffect(() => { controller = transaction; }, [transaction]);
   return <TransactionStatus {...transaction} />;
 }
@@ -134,13 +142,88 @@ describe("FR12 transaction evidence", () => {
     expect(rpc.wait).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps a changed-action replacement unresolved rather than attributing its success to the original intent", async () => {
+  it("distinguishes a changed-action replacement while leaving the original intent locked", async () => {
     rpc.wait.mockImplementationOnce(async ({ onReplaced }: { onReplaced: (value: { reason: string }) => void }) => { onReplaced({ reason: "cancelled" }); return receipt(); });
     const send = vi.fn().mockResolvedValue(hash);
     await act(async () => { await controller.run(send); });
-    expect(controller.phase).toBe("unresolved");
+    expect(controller.phase).toBe("replaced");
     expect(controller.hash).toBe(hash);
     expect(container.textContent).not.toContain("Giao dịch đã được xác nhận");
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("rechecks the verified repriced hash after its successful receipt lacks intent evidence", async () => {
+    const replacement = `0x${"cd".repeat(32)}` as Hash;
+    const original = { hash, from: "0x1111111111111111111111111111111111111111", to: "0x2222222222222222222222222222222222222222", input: "0xa9059cbb", value: 0n, nonce: 7 };
+    const repriced = { ...original, hash: replacement };
+    const mined = { ...receipt(), transactionHash: replacement };
+    rpc.wait.mockImplementationOnce(async ({ onReplaced }) => {
+      onReplaced({ reason: "repriced", replacedTransaction: original, transaction: repriced, transactionReceipt: mined });
+      return mined;
+    }).mockResolvedValueOnce(mined);
+    const send = vi.fn().mockResolvedValue(hash);
+    const verify = vi.fn().mockRejectedValueOnce(new Error("Missing Transfer")).mockResolvedValueOnce(undefined);
+    await act(async () => { await controller.run(send, undefined, verify); });
+    expect(controller.phase).toBe("unresolved");
+    expect(controller.hash).toBe(replacement);
+    await act(async () => { await controller.recheck(); });
+    expect(rpc.wait.mock.calls.map(([options]) => options.hash)).toEqual([hash, replacement]);
+    expect(controller.phase).toBe("success");
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["reverted", "success"])("does not accept an unrelated %s receipt or unlock resend", async status => {
+    rpc.wait.mockResolvedValue({ ...receipt(status), transactionHash: `0x${"cd".repeat(32)}` });
+    const send = vi.fn().mockResolvedValue(hash);
+    const verify = vi.fn();
+    await act(async () => { await controller.run(send, undefined, verify); });
+    expect(controller.phase).toBe("unresolved");
+    expect(controller.hash).toBe(hash);
+    expect(controller.busy).toBe(true);
+    expect(verify).not.toHaveBeenCalled();
+    await act(async () => { await controller.run(send); await controller.recheck(); });
+    expect(controller.phase).toBe("unresolved");
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(container.textContent).not.toContain("Giao dịch bị revert.");
+    expect(container.textContent).not.toContain("Giao dịch đã được xác nhận.");
+  });
+
+  it.each(["treasury-deposit", "create-proposal", "self-delegate", "proposal:31337:local:42"])("retains signing and unresolved intent %s when its route unmounts", async intent => {
+    await act(async () => root.render(<RetainedHarness visible intent={intent} />));
+    const signing = deferred<Hash>();
+    const send = vi.fn().mockReturnValue(signing.promise);
+    const verify = vi.fn();
+    let result: Promise<TransactionReceipt | null>;
+    await act(async () => { result = controller.run(send, undefined, verify); });
+    await act(async () => root.render(<RetainedHarness visible={false} intent={intent} />));
+    rpc.wait.mockRejectedValueOnce(new Error("receipt timeout"));
+    await act(async () => { signing.resolve(hash); await result; });
+    await act(async () => root.render(<RetainedHarness visible intent={intent} />));
+    expect(controller.phase).toBe("unresolved");
+    expect(controller.hash).toBe(hash);
+    await act(async () => { await controller.run(send); });
+    expect(send).toHaveBeenCalledTimes(1);
+    await act(async () => { await controller.recheck(); });
+    expect(controller.phase).toBe("success");
+    expect(verify).toHaveBeenCalledExactlyOnceWith(receipt());
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("retains verified B on a receipt timeout after replacement and rechecks only B", async () => {
+    const replacement = `0x${"cd".repeat(32)}` as Hash;
+    const original = { hash, from: "0x1111111111111111111111111111111111111111", to: "0x2222222222222222222222222222222222222222", input: "0x", value: 0n, nonce: 1 };
+    const mined = { ...receipt(), transactionHash: replacement };
+    rpc.wait.mockImplementationOnce(async ({ onReplaced }) => {
+      onReplaced({ reason: "repriced", replacedTransaction: original, transaction: { ...original, hash: replacement }, transactionReceipt: mined });
+      throw new Error("RPC timeout");
+    }).mockResolvedValueOnce(mined);
+    const send = vi.fn().mockResolvedValue(hash);
+    await act(async () => { await controller.run(send); });
+    expect(controller.hash).toBe(replacement);
+    expect(controller.phase).toBe("unresolved");
+    await act(async () => { await controller.recheck(); });
+    expect(rpc.wait.mock.calls.map(([options]) => options.hash)).toEqual([hash, replacement]);
+    expect(controller.phase).toBe("success");
     expect(send).toHaveBeenCalledTimes(1);
   });
 });

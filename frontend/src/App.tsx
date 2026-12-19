@@ -4,7 +4,7 @@ import DashboardPage from "./pages/DashboardPage";
 import ProposalListPage from "./pages/ProposalListPage";
 import ProposalDetailPage from "./pages/ProposalDetailPage";
 import CreateProposalPage from "./pages/CreateProposalPage";
-import { useTransaction } from "./chain/useTransaction";
+import { TransactionProvider, useTransaction } from "./chain/useTransaction";
 import WalletAccountMenu from "./components/WalletAccountMenu";
 import TransactionStatus from "./components/TransactionStatus";
 import { useWallet } from "./chain/wallet";
@@ -25,7 +25,7 @@ const navigation = [
 
 function AppContent() {
   const wallet = useWallet();
-  const delegation = useTransaction();
+  const delegation = useTransaction("self-delegate");
   const location = useLocation();
   const isDashboard = location.pathname === "/";
   const isApiDocs = location.pathname === "/api-docs";
@@ -141,4 +141,4 @@ function AppContent() {
   );
 }
 
-export default function App() { return <BrowserRouter><AppContent /></BrowserRouter>; }
+export default function App() { return <BrowserRouter><TransactionProvider><AppContent /></TransactionProvider></BrowserRouter>; }

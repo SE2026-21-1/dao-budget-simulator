@@ -200,7 +200,7 @@ describe("self-delegate receipt verification", () => {
     expect(container.querySelector(".wallet-panel")).toBeNull();
     expect(container.textContent).toContain("Đang chờ ký");
     await act(async () => { signature.resolve(state.hash); });
-    expect(state.waitForReceipt).toHaveBeenCalledWith(state.hash);
+    expect(state.waitForReceipt).toHaveBeenCalledWith(state.hash, undefined, expect.any(Function));
     expect(container.textContent).toContain("Giao dịch đã được xác nhận.");
   });
 
@@ -270,7 +270,7 @@ describe("self-delegate receipt verification", () => {
     expect(state.waitForReceipt).not.toHaveBeenCalled();
     await act(async () => { signing.resolve(state.hash); });
     expect(state.send).toHaveBeenCalledTimes(1);
-    expect(state.waitForReceipt).toHaveBeenCalledWith(state.hash);
+    expect(state.waitForReceipt).toHaveBeenCalledWith(state.hash, undefined, expect.any(Function));
     expect(container.textContent).toContain("Giao dịch đã được xác nhận.");
     expect(container.textContent).toContain(state.hash);
   });

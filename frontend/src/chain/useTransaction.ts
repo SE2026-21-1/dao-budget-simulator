@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
+import { createContext, createElement, useContext, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Hash, TransactionReceipt } from "viem";
-import { isWalletRejection, ReceiptRevertedError, transactionErrorMessage, waitForReceipt, type TransactionPhase } from "./transactions";
+import { isWalletRejection, ReceiptRevertedError, TransactionReplacedError, transactionErrorMessage, waitForReceipt, type TransactionPhase } from "./transactions";
 
 export interface TransactionController {
   phase: TransactionPhase;
@@ -15,46 +15,63 @@ export interface TransactionController {
   ) => Promise<TransactionReceipt | null>;
 }
 
-export function useTransaction(): TransactionController {
-  const [phase, setPhase] = useState<TransactionPhase>("idle");
-  const [hash, setHash] = useState<Hash | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const running = useRef(false);
-  // Retain the original intent across RPC failures; recheck never calls send.
-  const unresolved = useRef<{
+type Snapshot = Pick<TransactionController, "phase" | "hash" | "error">;
+interface TransactionStore {
+  getSnapshot: () => Snapshot;
+  subscribe: (listener: () => void) => () => void;
+  run: TransactionController["run"];
+  recheck: TransactionController["recheck"];
+}
+
+// App-lifetime receipt tracking only: never store send, a wallet session, or
+// signing permission. Reload/closing the tab deliberately clears this registry.
+function createTransactionStore(): TransactionStore {
+  let snapshot: Snapshot = { phase: "idle", hash: null, error: null };
+  const listeners = new Set<() => void>();
+  const update = (patch: Partial<Snapshot>) => {
+    snapshot = { ...snapshot, ...patch };
+    listeners.forEach(listener => listener());
+  };
+  let running = false;
+  let unresolved: {
     hash: Hash;
     afterReceipt?: (receipt: TransactionReceipt) => Promise<void> | void;
     verifyReceipt?: (receipt: TransactionReceipt) => Promise<void> | void;
-  } | null>(null);
-  const busy = phase === "signing" || phase === "submitted" || phase === "confirming" || phase === "unresolved";
+  } | null = null;
 
   const confirm = async () => {
-    const attempt = unresolved.current;
+    const attempt = unresolved;
     if (!attempt) return null;
-    setPhase("confirming"); setError(null);
+    update({ phase: "confirming", error: null });
     let receipt: TransactionReceipt | undefined;
     try {
-      receipt = await waitForReceipt(attempt.hash);
-      setHash(receipt.transactionHash);
+      receipt = await waitForReceipt(attempt.hash, undefined, effectiveHash => {
+        attempt.hash = effectiveHash;
+        update({ hash: effectiveHash });
+      });
+      // Recheck B, not superseded A, even if intent verification fails.
+      attempt.hash = receipt.transactionHash;
+      update({ hash: attempt.hash });
       if (receipt.status === "reverted") throw new ReceiptRevertedError(receipt);
       if (receipt.status !== "success") throw new Error("Receipt chưa xác định kết quả.");
       await attempt.verifyReceipt?.(receipt);
-      unresolved.current = null;
-      setPhase("success");
+      unresolved = null;
+      update({ phase: "success" });
       try { await attempt.afterReceipt?.(receipt); }
-      catch { setError("Đã xác nhận trên chain; chưa tải được dữ liệu Backend. Hãy tải dữ liệu mới nhất, không gửi lại giao dịch."); }
+      catch { update({ error: "Đã xác nhận trên chain; chưa tải được dữ liệu Backend. Hãy tải dữ liệu mới nhất, không gửi lại giao dịch." }); }
       return receipt;
     } catch (cause) {
       if (cause instanceof ReceiptRevertedError) {
-        setHash(cause.receipt.transactionHash);
-        unresolved.current = null;
-        setPhase("reverted");
-        setError(cause.message);
+        unresolved = null;
+        update({ hash: cause.receipt.transactionHash, phase: "reverted", error: cause.message });
       } else {
-        setPhase("unresolved");
-        setError(receipt?.status === "success"
-          ? `Receipt thành công; chưa xác minh được kết quả thao tác. ${transactionErrorMessage(cause)}`
-          : "Chưa đọc được receipt xác nhận kết quả. Kiểm tra lại hoặc xem explorer; không gửi lại giao dịch.");
+        update({
+          phase: cause instanceof TransactionReplacedError ? "replaced" : "unresolved",
+          error: cause instanceof TransactionReplacedError ? cause.message
+            : receipt?.status === "success"
+              ? `Receipt thành công; chưa xác minh được kết quả thao tác. ${transactionErrorMessage(cause)}`
+              : "Chưa đọc được receipt xác nhận kết quả. Kiểm tra lại hoặc xem explorer; không gửi lại giao dịch.",
+        });
         if (receipt) {
           try { await attempt.afterReceipt?.(receipt); } catch { /* A refresh is not transaction evidence. */ }
         }
@@ -64,27 +81,50 @@ export function useTransaction(): TransactionController {
   };
 
   const recheck = async () => {
-    if (running.current || !unresolved.current) return null;
-    running.current = true;
+    if (running || !unresolved) return null;
+    running = true;
     try { return await confirm(); }
-    finally { running.current = false; }
+    finally { running = false; }
   };
 
   const run: TransactionController["run"] = async (send, afterReceipt, verifyReceipt) => {
-    if (running.current || unresolved.current) return null;
-    running.current = true;
-    setPhase("signing"); setHash(null); setError(null);
+    if (running || unresolved) return null;
+    running = true;
+    update({ phase: "signing", hash: null, error: null });
     try {
       const submitted = await send();
-      unresolved.current = { hash: submitted, afterReceipt, verifyReceipt };
-      setHash(submitted); setPhase("submitted");
+      unresolved = { hash: submitted, afterReceipt, verifyReceipt };
+      update({ hash: submitted, phase: "submitted" });
       return await confirm();
     } catch (cause) {
-      setError(transactionErrorMessage(cause));
-      setPhase(isWalletRejection(cause) ? "rejected" : "error");
+      update({ error: transactionErrorMessage(cause), phase: isWalletRejection(cause) ? "rejected" : "error" });
       return null;
     }
-    finally { running.current = false; }
+    finally { running = false; }
   };
-  return { phase, hash, error, busy, run, recheck };
+  return {
+    getSnapshot: () => snapshot,
+    subscribe: listener => { listeners.add(listener); return () => { listeners.delete(listener); }; },
+    run, recheck,
+  };
+}
+
+const TransactionContext = createContext<Map<string, TransactionStore> | null>(null);
+
+export function TransactionProvider({ children }: { children: ReactNode }) {
+  const [stores] = useState(() => new Map<string, TransactionStore>());
+  return createElement(TransactionContext.Provider, { value: stores }, children);
+}
+
+export function useTransaction(key?: string): TransactionController {
+  const stores = useContext(TransactionContext);
+  const [local] = useState(createTransactionStore);
+  let store = local;
+  if (stores && key) {
+    if (!stores.has(key)) stores.set(key, local);
+    store = stores.get(key)!;
+  }
+  const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot);
+  const busy = snapshot.phase === "signing" || snapshot.phase === "submitted" || snapshot.phase === "confirming" || snapshot.phase === "unresolved" || snapshot.phase === "replaced";
+  return { ...snapshot, busy, run: store.run, recheck: store.recheck };
 }

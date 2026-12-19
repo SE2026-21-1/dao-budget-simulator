@@ -37,6 +37,54 @@ allowance, endpoint evidence and exact pins before separate activation and case
 authorization. Rollback: disable candidate, retain claims and reconcile read-only;
 never fall back to an old grant. Historical UNKNOWN/HOLD, prefix=null, no reuse.
 
+### D3-A08-r2 — đề xuất thử nghiệm, không activation
+
+Chỉ rehearsal `SC10_OPTION_C_R2=1` cùng TX-r1 synthetic. Không đổi CLI,
+installation, policy pin hay quyền vận hành. [Đề xuất TV1](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7864781265)
+và [refresh/recovery](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7865053512)
+cần quyết định riêng. Giữ TX-r1, lịch sử HOLD, không cấp quyền ví hoặc chi.
+
+- Thay yêu cầu chứng minh từng transfer nền vô can bằng kiểm tra xung đột
+  trực tiếp và trạng thái bảo vệ ở latest/pending. Nền phức tạp chưa phân
+  loại **không** là proven unrelated. Miner null không phải bằng chứng
+  beneficiary an toàn. Thiếu withdrawals, drift, lệch RPC, xung đột hay
+  thiếu proof bắt buộc → HOLD. Không bảo đảm snapshot nguyên tử, private pool
+  hay ảnh hưởng gián tiếp ngoài các getter đã đo.
+- Tối đa hai lần lấy lại observation read-only khi timeout/429 hoặc head
+  tiến đúng ancestry (giới hạn 16 block mỗi khoảng); kiểm lại từ đầu gate,
+  không reset quote, không lặp approval/load/sign/send. Hết thời gian hoặc
+  margin → dừng. Chỉ tái dùng delta bất biến trong grant sau kiểm canonical;
+  cold và final audit độc lập vẫn đầy đủ.
+- Chỉ recovery tường minh từ claim gốc còn hạn: replay ledger, terminal
+  ABORT loại trừ CAPABILITY trên cùng row; giữ các lần abort trong intent
+  mới, không tái dùng quyết định, không gia hạn session. Kiểm lại prefix K2
+  và accounting trước quyết định mới. Thiếu journal/attempt hợp lệ, ghi dở,
+  FAIL_STOP, đã vào capability mà chưa K2 → HOLD, chỉ đối soát, không resend.
+- Trước khi áp dụng cần review đúng revision, endpoint phân biệt pending,
+  map và getter thực, clock/margin thực, pin, chấp nhận rủi ro quan sát và
+  quyền case riêng. Rollback: không chọn rehearsal r2; giữ nguyên hồ sơ.
+
+### Delta cần duyệt riêng: kiểm tra trực tiếp giữa hai lần audit
+
+[Chỉ đạo TV1](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7868280376).
+**PROPOSED, chỉ thử trong rehearsal r2 cô lập.** Phiếu r2 giữ coverage
+không tự phê duyệt thay đổi này. Không đổi mặc định vận hành.
+
+| Phạm vi | Giữ coverage | Phương án trực tiếp |
+|---|---|---|
+| Trước cửa sổ quote | Audit e17 và toàn bộ receipt/log tới tip cố định theo prefix K2 | Giữ nguyên; checkpoint nội bộ gắn context, ledger và hash, không nhập từ caller |
+| Khi head tiến trong cùng prefix | Đọc receipt của **mọi** giao dịch mới, kể cả hai block cuối; so log với RPC; kiểm lại cả getter tại H−2 | Kiểm canonical checkpoint, ancestry, K2 và `eth_getLogs` của 5 địa chỉ trên suffix. Đọc trực tiếp trạng thái mới nhất và pending, không lặp snapshot getter H−2 ở từng gate |
+| Trước load/ký/gửi | TX-r1, expiry, margin, actor, CREATE, code, role, getter, nonce, reserve, cap, estimate, pending và hash khi đã ký | Giữ nguyên. Không retry thao tác riêng tư. Nếu chi phí hai gate sau ký ước từ gate ký vượt phần còn lại sau floor dispatch, dừng trước ký |
+| Sau gửi | Identity, receipt, logs, K2, accounting trước quyết định tiếp | Giữ nguyên. Prefix mới bắt buộc audit lại ngoài cửa sổ ổn định; cold, cuối segment và export độc lập đầy đủ |
+
+**Rủi ro đổi:** RPC bỏ sót log nền và hiệu ứng thoáng qua đã đảo ngược
+có thể không bị phát hiện trước thao tác kế tiếp. Không coi `getLogs=[]`
+là bằng chứng độc lập. Audit sâu phát hiện muộn không thể hoàn tác giao dịch.
+Thiếu dữ liệu, sai hash/parent, log ngoài kế hoạch, drift hoặc tail chưa rõ:
+HOLD, giữ journal, đối soát, không resend. Cần TV1 duyệt getter/quyền,
+TV2 duyệt coverage/accounting, TV3 duyệt handoff và owner chấp nhận rủi ro
+trước bất kỳ activation nào. Không dùng kết quả mô hình làm allowance thật.
+
 ## Existing implementation and historical decisions
 
 **Architecture boundary13/12/2026:** [SC10 ADR/draft r1](sc10-deployment-architecture.md)

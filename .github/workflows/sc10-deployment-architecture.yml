@@ -7,6 +7,7 @@ on:
       - 'scripts/sc10_deployment_coordinator*.mjs'
       - 'scripts/sc10_manifest_export.mjs'
       - 'scripts/sc10_case_bootstrap.mjs'
+      - 'scripts/sc10_observation.mjs'
       - 'scripts/sc10_local_rehearsal.mjs'
       - 'scripts/check_qa05_zero_reverse.mjs'
       - 'scripts/qa05_zero_reverse_pipeline.mjs'
@@ -108,6 +109,7 @@ jobs:
         env:
           SC10_OPTION_C_LOCAL: '1'
           SC10_OPTION_C_PERMITS: '1'
+          SC10_OPTION_C_R2: '1'
           SC10_SOURCE_ROOT: ${{ github.workspace }}/deployment-source
           SC10_CASE_SOURCE_ROOT: ${{ github.workspace }}/deployment-source
           SC10_PG_BIN: ${{ runner.temp }}/sc10-tools/node_modules/@embedded-postgres/linux-x64/native/bin

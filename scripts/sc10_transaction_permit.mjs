@@ -8,13 +8,14 @@ const digest = value => sha256(JSON.stringify(value));
 
 // The sealed claim owns each ordinal exactly once. Bind the decision to the
 // actual quote and the preceding K2 evidence, not just to a reusable row id.
-function intent(journal, index) {
-  const { operationId, unsigned } = journal.records[index];
+function intent(journal, index, record = journal.records[index], aborts = journal.aborts) {
+  const { operationId, unsigned } = record;
   const previous = journal.records[index - 1];
   if (previous) check(previous.status === 'CONFIRMED_K2' && previous.transactionHash &&
     previous.transactionHash === previous.receipt?.transactionHash, 'PERMIT_PREDECESSOR');
   return digest({ chainId: journal.chainId, claim: journal.claimSha256, inventory: journal.authoritySha256,
     prefix: journal.fromPrefix + index, previous: previous ? digest(previous) : journal.prefixProofSha256,
+    ...(aborts ? { aborted: digest(aborts.filter(a => a.index <= journal.fromPrefix + index)) } : {}),
     operationId, unsigned });
 }
 
@@ -29,13 +30,43 @@ function validate(order, approval, expected) {
   if (order.review) verifyDecision(order, approval);
 }
 
+// Every abandoned challenge remains in the signed lineage. A new decision
+// cannot be substituted with an old one, even at the same price and clock.
+export function verifyActivePermits(order, journal) {
+  check(order.format === orderFormat && Array.isArray(journal.aborts) &&
+    journal.permits.length === journal.records.length && journal.records.length <= order.toPrefix - order.fromPrefix,
+  'PERMIT_HISTORY_HOLD');
+  const prior = [], barriers = new Set();
+  for (const abort of journal.aborts) {
+    const i = abort.index - order.fromPrefix;
+    check(Number.isInteger(i) && i >= 0 && i <= journal.records.length && abort.index < order.toPrefix &&
+      abort.index >= (prior.at(-1)?.index ?? order.fromPrefix) &&
+      /^[0-9a-f]{64}$/.test(abort.barrierSha256) && !barriers.has(abort.barrierSha256), 'INVALID_ABORT_HISTORY');
+    barriers.add(abort.barrierSha256);
+    if (abort.record !== null) {
+      check(abort.record.status === 'AWAITING_SIGNER' && abort.record.signAttempted === false &&
+        !Object.hasOwn(abort.record, 'transactionHash') && !Object.hasOwn(abort.record, 'receipt'), 'INVALID_ABORT_HISTORY');
+      validate(order, abort.permit, intent(journal, i, abort.record, prior));
+    } else check(abort.permit === null, 'INVALID_ABORT_HISTORY');
+    prior.push(abort);
+  }
+  for (const [i, approval] of journal.permits.entries()) {
+    validate(order, approval, intent(journal, i));
+    const row = journal.records[i];
+    check(row.status === 'CONFIRMED_K2' || (i === journal.records.length - 1 &&
+      row.status === 'AWAITING_SIGNER' && row.signAttempted === false && !row.transactionHash && !row.receipt),
+    'PERMIT_HISTORY_HOLD');
+  }
+}
+
 export function verifyPermits(order, journal) {
   if (order.format !== orderFormat) return;
   check(journal.status !== 'FAIL_STOP' && Array.isArray(journal.permits) &&
     journal.permits.length === journal.records.length && journal.records.length === order.toPrefix - order.fromPrefix,
   'PERMIT_HISTORY_HOLD');
+  if (Object.hasOwn(journal, 'aborts')) verifyActivePermits(order, journal);
   for (const [i, approval] of journal.permits.entries()) {
-    validate(order, approval, intent(journal, i));
+    if (!journal.aborts) validate(order, approval, intent(journal, i));
     check(journal.records[i].status === 'CONFIRMED_K2', 'PERMIT_HISTORY_HOLD');
   }
 }

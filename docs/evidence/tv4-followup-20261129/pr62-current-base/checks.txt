@@ -1,0 +1,12 @@
+2026-11-29T12:52:09,464235973+00:00
+SOURCE=ce1c89ac227876e429e322a7dff9d3b3dcf215db
+
+> dao-budget-simulator@0.0.0 typecheck
+> tsc --noEmit
+
+
+> dao-budget-simulator@0.0.0 build
+> tsc -p tsconfig.build.json
+
+ROOT_STATIC_EXIT=0
+DIRECT_CONSUMER_EXIT=0

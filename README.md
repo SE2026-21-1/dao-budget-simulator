@@ -596,3 +596,21 @@ dùng cho phát triển, kiểm thử local và diễn tập.
 - [Tunnel API và CORS](docs/stable-api-tunnel.md) · [Checklist phát hành](docs/tv4-checklist.md).
 - [Cloud Kolla-Ansible](infra/kolla/README.md) · [Terraform cho VM backend demo](infra/openstack/README.md).
 - [Diễn tập Anvil, backup và restore](docs/openstack-anvil-demo.md) · [Pull CD API/indexer demo](deploy/anvil-demo/cd/README.md).
+
+## What-if Budget Simulator (offline)
+
+Trang `/what-if` dùng SDK TypeScript tại `simulator/` để thử thứ tự giải ngân,
+requestId trùng, thiếu quỹ, top-up và retry bằng `bigint`. Import/export JSON,
+presets và trace là dữ liệu giả định; không chứng minh giao dịch thật sẽ thành công.
+Consumer hoạt động ngoại tuyến, không gọi RPC, kết nối ví, ký hay gửi giao dịch.
+Pinned/live mode không nằm trong phạm vi tích hợp.
+
+```sh
+npm ci
+npm run test:simulator
+```
+
+[Thiết kế, schema và giới hạn](docs/what-if-budget.md) ·
+[Ví dụ có thể chạy](docs/what-if-budget-examples.md) ·
+[Snapshot adapter SDK](docs/what-if-budget-snapshots.md) ·
+[Kiểm chứng bổ sung](docs/what-if-budget-verification.md).

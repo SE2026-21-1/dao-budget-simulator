@@ -1,0 +1,12 @@
+2026-11-29T12:12:05,668460334+00:00
+v24.15.0
+SOURCE_BASE=d4a0fb563e66be951760167a6f62b246821dc17c_plus_two_class_declarations
+COMMAND=npm_run_typecheck
+
+> dao-budget-simulator@0.0.0 typecheck
+> tsc --noEmit
+
+TYPECHECK_EXIT=0
+COMMAND=frontend/node_modules/.bin/tsc_-p_frontend/tsconfig.tv4-direct-import.json
+Version 6.0.3
+DIRECT_IMPORT_EXIT=0

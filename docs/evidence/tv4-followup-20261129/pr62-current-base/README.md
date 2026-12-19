@@ -1,0 +1,7 @@
+# PR62 — current Dev offline integration
+
+Normal merge **ce1c89ac227876e429e322a7dff9d3b3dcf215db**, parents **231c821456010f590719caa1b10df16ac83c0681** + Dev **cdc4a313392e3694f67bec87d051c46772a733ea**, tree **72202b04c9e5ee21cfca77457da27b62b64c4744**. Conflict-free merge, feature ancestry retained; no force/rebase/squash. This removes the old d63842 integration baseline, not any live/consumer gate.
+
+After final integration, Node24.15.0/Linux: `npm run typecheck && npm run build` exit0; both actual simulator public entries compile with unchanged frontend application options/erasableSyntaxOnly using TypeScript6.0.3, exit0. [Commands/output](checks.txt). Temporary importer/config were copied from the preceding immutable compatibility packet and removed afterward. Existing installed locked dependencies reused, no fresh install or runtime/browser/VM/144-test campaign claimed. Error-class fix63239bc and all other simulator files remain unchanged from231c821.
+
+Keep Draft: TV2/TV3 narrow compiler/schema/caller disposition, official group release inclusion, production consumer/workflow if required, owner-approved endpoint/instance/deployment/runtimekeccak/H/hash/numericconfirmations-finality-staleness and separate read-only grant remain outstanding. No endpoint/receiver/wallet/signing/broadcast action; #20 PublicNode and prior#40 authorization are not a simulator grant. Current-head CI is separate from this local static check.

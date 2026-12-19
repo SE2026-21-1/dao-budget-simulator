@@ -11,6 +11,7 @@ import { createInterface } from 'node:readline';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import pg from 'pg';
+import { isAncillaryTopic } from '../../indexer/ancillary-abi.ts';
 import { createApiServer } from '../../indexer/api/server.ts';
 import { compareDatabases } from '../../indexer/be06/compare.ts';
 import { loadBe06ManifestBundle, verifyBe06ManifestChain } from '../../indexer/be06/manifest.ts';
@@ -74,7 +75,64 @@ async function checkBrowser({ browserModule, chromeBin, env, uiOrigin, apiBase, 
   } finally { await browser.close(); }
 }
 
-export async function checkIntake({ bundle, provenanceSha256, rpcUrl, postgresBin, browserModule, chromeBin, root }) {
+async function checkDemoSql(pool, manifest, chain, demo) {
+  const rows = async sql => (await pool.query(sql)).rows;
+  const { config, governanceToken } = manifest;
+  const { proposals, transactions, accounts } = demo;
+  const unit = 10n ** 18n;
+  const metadata = await rows(`SELECT chain_id, confirmation_depth, governance_config FROM deployments`);
+  assert.deepEqual(metadata, [{ chain_id: '11155111', confirmation_depth: 2, governance_config: {
+    ...chain.governanceConfig, sourceCommit: manifest.sourceCommit, manifestFormat: manifest.format,
+    governanceToken: chain.governanceToken, budAddress: chain.links.budgetToken, be06Verification: 'verified',
+  } }]);
+  const contracts = await rows(`SELECT contract_role, contract_address, deployment_block, abi_version
+    FROM deployment_contracts ORDER BY contract_role`);
+  const expected = [...config.contracts, { ...governanceToken, role: 'governance_token' }]
+    .map(c => ({ contract_role: c.role, contract_address: c.address, deployment_block: String(c.deploymentBlock), abi_version: c.abiVersion }))
+    .sort((a, b) => a.contract_role.localeCompare(b.contract_role));
+  assert.deepEqual(contracts, expected);
+  const roles = new Map(config.contracts.map(c => [c.address, c.role]));
+  const logs = demo.receipts.flatMap(r => r.logs.filter(log => roles.has(log.address)));
+  const raw = await rows(`SELECT contract_role, decode_status, rpc_log FROM raw_events ORDER BY block_number, transaction_index, log_index`);
+  assert.equal(raw.length, logs.length);
+  let businessEvents = 0;
+  for (const [i, log] of logs.entries()) {
+    const role = roles.get(log.address);
+    assert.equal(raw[i].contract_role, role);
+    assert.equal(raw[i].decode_status, 'decoded');
+    for (const field of ['address', 'blockHash', 'transactionHash', 'logIndex', 'topics', 'data']) {
+      assert.deepEqual(raw[i].rpc_log[field], log[field]);
+    }
+    if (!isAncillaryTopic(role, log.topics[0])) businessEvents++;
+  }
+  assert.deepEqual(await rows(`SELECT block_number, block_hash, ignored_ancillary_events FROM projection_checkpoints`),
+    [{ block_number: demo.atBlock, block_hash: chain.blockHash, ignored_ancillary_events: raw.length - businessEvents }]);
+  const states = await rows(`SELECT p.proposal_id, p.request_id, p.proposer, s.state, s.for_votes, s.against_votes,
+    s.abstain_votes, e.transaction_hash FROM proposals p JOIN proposal_states s USING (deployment_id, proposal_id)
+    JOIN raw_events e ON e.raw_event_id=p.created_event_id ORDER BY e.block_number`);
+  assert.deepEqual(states, proposals);
+  const votes = await rows(`SELECT v.proposal_id, v.voter, v.support, v.weight, e.transaction_hash
+    FROM votes v JOIN raw_events e ON e.raw_event_id=v.source_event_id ORDER BY e.block_number`);
+  assert.deepEqual(votes, [[0, 'A', 400n, 1], [0, 'B', 300n, 2], [1, 'D', 100n, 6]].map(([p, role, weight, i]) => ({
+    proposal_id: proposals[p].proposal_id, voter: accounts[role].toLowerCase(), support: 1,
+    weight: String(weight * unit), transaction_hash: transactions[i].hash,
+  })));
+  const treasury = await rows('SELECT total_in, total_out, balance FROM treasury_totals');
+  assert.deepEqual(treasury, [{ total_in: String(10000n * unit), total_out: String(1000n * unit), balance: String(9000n * unit) }]);
+  assert.equal(treasury[0].balance, chain.treasuryBalance);
+  const disbursements = await rows(`SELECT d.proposal_id, d.request_id, d.recipient, d.amount, e.transaction_hash
+    FROM disbursements d JOIN raw_events e ON e.raw_event_id=d.source_event_id
+    JOIN transfers t ON t.transfer_id=d.transfer_id AND t.from_address=d.treasury_address
+      AND t.to_address=d.recipient AND t.amount=d.amount
+    JOIN operations o ON o.operation_id=d.operation_id AND o.proposal_id=d.proposal_id
+    JOIN raw_events executed ON executed.raw_event_id=o.executed_event_id AND executed.transaction_hash=e.transaction_hash`);
+  assert.deepEqual(disbursements, [{ proposal_id: proposals[0].proposal_id, request_id: proposals[0].request_id,
+    recipient: accounts.recipient.toLowerCase(), amount: String(1000n * unit), transaction_hash: transactions[4].hash }]);
+  return { metadata: metadata[0], contracts, rawEvents: raw.length, businessEvents, proposals: states, votes,
+    treasury: treasury[0], disbursements };
+}
+
+export async function checkIntake({ bundle, provenanceSha256, rpcUrl, postgresBin, browserModule, chromeBin, root, demo }) {
   for (const path of [bundle, postgresBin, browserModule, chromeBin, root]) assert.ok(isAbsolute(path));
   assert.match(rpcUrl, /^http:\/\/127\.0\.0\.1:[1-9][0-9]{0,4}\/?$/, 'Only the owned loopback RPC is allowed');
   assert.notEqual(process.getuid(), 0, 'Use an unprivileged account for the private PostgreSQL cluster');
@@ -134,6 +192,14 @@ export async function checkIntake({ bundle, provenanceSha256, rpcUrl, postgresBi
     assert.equal(comparison.result, 'equal');
     assert.equal(comparison.chainCrossCheck.hash, hash);
     assert.equal(comparison.chainCrossCheck.treasuryBalance, reference.chainMetadata.treasuryBalance);
+    let sql;
+    if (demo) {
+      assert.equal(atBlock, demo.atBlock);
+      const [primary, independent] = await Promise.all([referencePool, rebuildPool].map(pool =>
+        checkDemoSql(pool, manifest, reference.chainMetadata, demo)));
+      assert.deepEqual(primary, independent);
+      sql = { databases: ['sc10_reference', 'sc10_rebuild'], result: 'equal', ...primary };
+    }
 
     const reservation = createServer().listen(0, host);
     await once(reservation, 'listening');
@@ -206,6 +272,7 @@ export async function checkIntake({ bundle, provenanceSha256, rpcUrl, postgresBi
     assert.equal(quantity(await rpc.call('eth_blockNumber', []), 'final head'), head);
     return {
       classification: 'OWNED_OFFLINE_ANVIL_ONLY_NOT_SEPOLIA_ACCEPTANCE',
+      ...(sql && { sql }),
       strictBundle: { ...reference.manifest, provenanceSha256, confirmations: reference.confirmations, chainRevalidated: true },
       postgres: { version, transport: 'private Unix socket', rawEvents: before.raw_events.rows, contracts: before.deployment_contracts.rows },
       sameH: { result: comparison.result, ...comparison.chainCrossCheck },

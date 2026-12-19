@@ -1,11 +1,15 @@
 // Only imported by the opt-in offline test. No private inputs, external RPC or live grants.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, fork as spawnChild } from 'node:child_process';
+import { once } from 'node:events';
+import { openBootstrap } from '../../scripts/sc10_checkpoint.mjs';
+import { runDemo } from './sc10-option-c-demo.mjs';
 import { appendFile, cp, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ZeroHash } from 'ethers';
 import { PROFILE_TTL480 } from '../../scripts/sc10_authority_policy.mjs';
 import { sha256 } from '../../scripts/sc10_case_profile.mjs';
+import { outputNew } from '../../scripts/sc10_case_cli.mjs';
 import { buildDeploymentPlan } from '../../scripts/sc10_deployment_coordinator.mjs';
 import { copyFundingCampaignEvidenceBytes } from '../../scripts/sc10_case_execution.mjs';
 import { exportBootstrapManifest } from '../../scripts/sc10_manifest_export.mjs';
@@ -15,6 +19,25 @@ import { fundingCampaign, encode, noAuthority } from './sc10-funding-continuatio
 
 const helperSha = '02c19b9da2c3ad238d1c51faaad681ac7a9d0ef4';
 const applicationReleaseSource = '3a6ffc8e653d160de042afb6d541899a9dfe2e48';
+
+async function coldProcess(fork, options, approved) {
+  const { approvedProfileSha256, approvedAccountsSha256, approvedFundingJournalSha256, approvedHistorySha256, campaignId } = options;
+  const pins = { approvedProfileSha256, approvedAccountsSha256, approvedFundingJournalSha256, approvedHistorySha256, campaignId, helperSha };
+  const start = performance.now();
+  const child = spawnChild(new URL('./sc10-checkpoint-cold.mjs', import.meta.url), [], { execArgv: [], env: { PATH: process.env.PATH } });
+  const exit = once(child, 'exit');
+  try {
+    child.send({ directory: fork.directory, url: fork.report.firewallEndpoint, pins, approved, root: SOURCE_ROOT });
+    const [message] = await Promise.race([once(child, 'message'), exit.then(() => { throw new Error('Cold verifier exited without proof'); })]);
+    if (!approved) {
+      // Simulate an independent reviewer retaining the committed digest outside the journal directory.
+      await outputNew(join(fork.directory, 'reviewer-pin'), Buffer.from(message.result.seal));
+      child.kill('SIGKILL');
+    }
+    assert.deepEqual(await exit, approved ? [0, null] : [null, 'SIGKILL']);
+    return { ...message, wallMs: performance.now() - start };
+  } finally { if (child.exitCode === null && !child.signalCode) child.kill('SIGKILL'); }
+}
 
 async function execute(run, boundaries) {
   let proof;
@@ -147,7 +170,13 @@ export async function rehearse(t, campaign) {
     const rows = await accounting(fork, fixture.profile, evidence, bootstrap);
     const bundle = join(fork.directory, 'local-only-bundle');
     const options = { ...run.base, root: SOURCE_ROOT, approvedHistorySha256: bootstrap.historySha256 };
-    const exported = await exportBootstrapManifest({ ...options, output: bundle });
+    const writer = await coldProcess(fork, options);
+    noAuthority(writer.result);
+    const approved = await readFile(join(fork.directory, 'reviewer-pin'), 'utf8');
+    const restart = await coldProcess(fork, options, approved);
+    const exported = restart.result;
+    assert.equal(exported.delta.transactions, 17);
+    assert.equal(exported.checkpointSha256, approved);
     noAuthority(exported);
     const { provenanceSha256 } = exported;
     const { chainProof } = await readVerifiedManifestBundle(bundle, provenanceSha256);
@@ -156,16 +185,18 @@ export async function rehearse(t, campaign) {
     const { checkIntake } = await import('./sc10-option-c-intake.mjs');
     const intake = await checkIntake({ bundle, provenanceSha256, rpcUrl: fork.report.firewallEndpoint, root: SOURCE_ROOT,
       postgresBin: process.env.SC10_PG_BIN, browserModule: process.env.QA07_PLAYWRIGHT_MODULE, chromeBin: process.env.QA07_CHROME_BIN });
+    const demo = await runDemo({ fork, fixture, bundle, provenanceSha256 });
     assert.equal(await fork.revert(snapshot), true);
+    await assert.rejects(openBootstrap(options, join(fork.directory, 'bootstrap-checkpoint.json'), approved));
     const reorg = await run.reconcile();
     noAuthority(reorg);
     assert.ok(['BLOCKED', 'HOLD'].includes(reorg.status));
-    assert.equal(fork.report.sends.length, 23);
+    assert.equal(fork.report.sends.length, 30);
     assert.equal(t.signal.aborted, false);
     const report = { scope: fork.report.classification, checkout: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
       identities: plan.identities, profile: plan.profileSha256, accounts: plan.accountsSha256, budget: plan.budget,
       fundingHistory: funded.historySha256, fundingJournal: sha256(bytes), bootstrapHistory: bootstrap.historySha256,
-      manifest: exported.manifestSha256, provenanceSha256, rows, rejected, reorg: reorg.status, intake };
+      manifest: exported.manifestSha256, provenanceSha256, rows, rejected, reorg: reorg.status, intake, writer, restart, demo };
     await fork.save('option-c.json', report);
     t.diagnostic(`OPTION_C_LOCAL ${JSON.stringify(report)}`);
   } finally { await fork.close(); }

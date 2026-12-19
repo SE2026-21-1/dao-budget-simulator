@@ -18,14 +18,17 @@ const encode = value => Buffer.from(JSON.stringify(value, null, 2) + '\n');
 export async function main(argv) {
   try {
     if (argv.length === 1 && argv[0] === '--help') {
+      console.log('Read-only opt-in: seal-checkpoint uses export-manifest flags with a new file output. Keep its seal independently. export-checkpoint adds --checkpoint --approve-checkpoint-sha256 to export-manifest flags. Neither replaces reconciliation or enables execution.');
       console.log('SC10 bootstrap continuation REVIEW CANDIDATE. Commands: reconcile, export-manifest, execute-segment. All commands require --profile --accounts --approve-profile-sha256 --approve-accounts-sha256 --source-root --funding-journal --approve-funding-journal-sha256 --campaign-id --approve-helper-head. reconcile additionally requires --output and never unlocks/signs/sends. export-manifest additionally requires --approve-history-sha256 and --output (new directory); it freshly proves all17 canonicalK2 receipts, retained history/funding and original e17 source/roles/runtime before exporting manifest+five full ABIs. It accepts no authority or signer configuration and never mutates retained history. Only complete.json commits the output bundle. execute-segment additionally requires --authority --approve-authority-sha256 --signer-config and exact new segment authority; password only anonymous FD3 after durable attempt+journal. New profile-v2/bootstrap-authority-v2 binds TTL480; historical profile-v1/authority-v1 remains TTL300 without extension. No automatic binding or campaign migration. Fixed per-user retained campaign ledger, proposed schedule5/5/5/2, source e17 and K2 remain. Unknown/pending/unsealed/reorg states HOLD. Never auto-resume, retry, resend, replace or clear fences. TIMING_NO_GO; no installation or real execution authority.');
       return 0;
     }
     const [command, ...rest] = argv;
-    assert(['reconcile', 'export-manifest', 'execute-segment'].includes(command));
+    const checkpoint = command === 'seal-checkpoint' || command === 'export-checkpoint';
+    assert(checkpoint || ['reconcile', 'export-manifest', 'execute-segment'].includes(command));
     const a = flags(rest, [...commonFlags, '--funding-journal', '--approve-funding-journal-sha256', '--campaign-id', '--approve-helper-head',
       ...(command === 'execute-segment' ? ['--authority', '--approve-authority-sha256', '--signer-config']
-        : ['--output', ...(command === 'export-manifest' ? ['--approve-history-sha256'] : [])])]);
+        : ['--output', ...(checkpoint || command === 'export-manifest' ? ['--approve-history-sha256'] : []),
+          ...(command === 'export-checkpoint' ? ['--checkpoint', '--approve-checkpoint-sha256'] : [])])]);
     const { input, context } = await common(a);
     verifyHelper(a['--approve-helper-head']);
     execFileSync('git', ['ls-files', '--error-unmatch', 'scripts/sc10_bootstrap_continuation_cli.mjs'], { cwd: root, stdio: ['ignore', 'ignore', 'ignore'] });
@@ -40,6 +43,17 @@ export async function main(argv) {
     const options = { ...input, fundingJournalBytes, approvedFundingJournalSha256: a['--approve-funding-journal-sha256'],
       helperSha: a['--approve-helper-head'], campaignId: a['--campaign-id'], store,
       bootstrapAudit: value => auditCaseBootstrapPrefix({ ...value, root: a['--source-root'] }) };
+    if (checkpoint) {
+      execFileSync('git', ['ls-files', '--error-unmatch', 'scripts/sc10_checkpoint.mjs',
+        'scripts/sc10_checkpoint_delta.mjs', 'scripts/sc10_manifest_export.mjs'], { cwd: root, stdio: 'ignore' });
+      const { sealBootstrap, exportCheckpoint } = await import('./sc10_checkpoint.mjs');
+      const readOnly = { ...options, root: a['--source-root'], rpc: readonlyRpc(),
+        approvedHistorySha256: a['--approve-history-sha256'] };
+      const result = command === 'seal-checkpoint' ? await sealBootstrap(readOnly, a['--output'])
+        : await exportCheckpoint({ ...readOnly, output: a['--output'] }, a['--checkpoint'], a['--approve-checkpoint-sha256']);
+      console.log(JSON.stringify(result));
+      return 0;
+    }
     if (command === 'export-manifest') {
       const result = await exportBootstrapManifest({ ...options, root: a['--source-root'], rpc: readonlyRpc(),
         approvedHistorySha256: a['--approve-history-sha256'], output: a['--output'] });

@@ -5,6 +5,8 @@ import { once } from 'node:events';
 import { openBootstrap } from '../../scripts/sc10_checkpoint.mjs';
 import { bounded } from '../../scripts/sc10_bootstrap_schedule.mjs';
 import { measureGrant } from './sc10-grant-meter.mjs';
+import { orderFormat } from '../../scripts/sc10_transaction_permit.mjs';
+import { fundingFrame } from './sc10-impact.mjs';
 import { runDemo } from './sc10-option-c-demo.mjs';
 import { appendFile, cp, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -43,18 +45,57 @@ async function coldProcess(fork, options, approved) {
   } finally { if (child.exitCode === null && !child.signalCode) child.kill('SIGKILL'); }
 }
 
+// A synthetic operator, not a default decision in the engine. The inventory
+// closes independently; advance past each permit during receipt observation.
+const permits = process.env.SC10_OPTION_C_PERMITS === '1';
+function prepare(segment) {
+  if (!permits) return segment;
+  const { options } = segment;
+  const { maxAgeSeconds, deadlineAdmission, remainingPathBudget, ...order } = JSON.parse(segment.authorityBytes);
+  order.format = orderFormat;
+  const start = Date.parse(order.createdAt);
+  order.expiresAt = new Date(start + 1_000_000).toISOString();
+  const bytes = encode(order);
+  let elapsed = 0;
+  const { clock, rpc } = options;
+  Object.assign(options, { authorityBytes: bytes, approvedAuthoritySha256: sha256(bytes), schedule: bounded,
+    pendingFrame: fundingFrame, clock: () => clock() + elapsed,
+    decide: ({ intent, transaction, requestedAt }) => {
+      assert.equal(transaction.status, 'AWAITING_SIGNER');
+      assert.equal(segment.stats.sends, segment.stats.signs);
+      return { decision: 'APPROVE_ONCE', operator: order.owner, intent, issuedAt: requestedAt,
+        expiresAt: requestedAt + 60_000 };
+    },
+    rpc: async (method, params) => {
+      const result = await rpc(method, params);
+      if (method === 'eth_sendRawTransaction') elapsed += 250_000;
+      return result;
+    } });
+  segment.authorityBytes = bytes;
+  return segment;
+}
+
 async function execute(run, boundaries, metrics) {
   let proof;
   for (const end of boundaries) {
-    const segment = await run.grant();
+    const segment = prepare(await run.grant());
     assert.equal(segment.toPrefix, end);
     const label = `${run.base.schedule ? 'B' : 'F'}${segment.fromPrefix}-${end}`;
-    const metric = await measureGrant(segment, label);
-    const start = performance.now();
-    proof = await run.reconcile();
-    metric.externalReconciliationMs = performance.now() - start;
-    metrics.push(metric);
-    console.log('GRANT', label, metric.dispatch.rpc, metric.dispatch.waves, metric.model.requiredMs, metric.model.minMarginMs);
+    if (permits) {
+      const result = await segment.execute();
+      assert.equal(result.permits.length, end - segment.fromPrefix);
+      assert.equal(segment.stats.loads, result.permits.length);
+      assert.ok(result.permits.every(p => p.expiresAt < segment.options.clock()));
+      metrics.push({ segment: label, permits: result.permits.length, status: result.status });
+      proof = await run.reconcile();
+    } else {
+      const metric = await measureGrant(segment, label);
+      const start = performance.now();
+      proof = await run.reconcile();
+      metric.externalReconciliationMs = performance.now() - start;
+      metrics.push(metric);
+      console.log('GRANT', label, metric.dispatch.rpc, metric.dispatch.waves, metric.model.requiredMs, metric.model.minMarginMs);
+    }
     if (run.base.schedule && [3, 8, 13].includes(end)) {
       assert.equal(proof.status, 'PREFIX_K2_REVIEWABLE');
       await assert.rejects(exportBootstrapManifest({ ...run.base, approvedHistorySha256: proof.historySha256,
@@ -157,8 +198,8 @@ export async function rehearse(t, campaign) {
     const operationalPolicySha256 = sha256(await readFile('scripts/sc10_authority_policy.mjs'));
     const plan = buildDeploymentPlan({ ...fixture.approval, helperSource: helperSha, operationalPolicySha256, applicationReleaseSource });
     noAuthority(plan);
-    const funding = await fundingCampaign(fork, fixture, 'option-funding', { helperSha });
-    const invalid = await funding.grant(undefined, { totalBudgetWei: String(BigInt(plan.budget.totalBudgetWei) + 1n) });
+    const funding = await fundingCampaign(fork, fixture, permits ? 'tx-funding' : 'option-funding', { helperSha });
+    const invalid = prepare(await funding.grant(undefined, { totalBudgetWei: String(BigInt(plan.budget.totalBudgetWei) + 1n) }));
     await assert.rejects(invalid.execute());
     assert.equal(invalid.stats.loads, 0);
     const metrics = [];
@@ -169,12 +210,12 @@ export async function rehearse(t, campaign) {
     const snapshot = await fork.snapshot();
     const rehearsal = { helperSha, schedule: bounded };
     const before = await campaign(fork, fixture, evidence, 'before-claim', rehearsal);
-    const unused = await before.grant('before-claim');
+    const unused = prepare(await before.grant('before-claim'));
     await assert.rejects(unused.execute(), error => error.failureEvidence.phase === 'RESERVING_ATTEMPT');
     assert.deepEqual(await before.store.readHistory(), []);
     for (const fault of ['hard-crash-after-claim', 'before-journal', 'expiry-before-sign', 'after-signed-persist', 'ambiguous-submission']) {
       const held = await campaign(fork, fixture, evidence, fault, rehearsal);
-      const attempt = await held.grant(fault);
+      const attempt = prepare(await held.grant(fault));
       await assert.rejects(attempt.execute());
       assert.equal(attempt.stats.signs, ['after-signed-persist', 'ambiguous-submission'].includes(fault) ? 1 : 0);
       const proof = await held.reconcile();
@@ -186,11 +227,11 @@ export async function rehearse(t, campaign) {
       assert.equal(fork.report.sends.length, 6);
     }
     const run = await campaign(fork, fixture, evidence, 'option-bootstrap', rehearsal);
-    const probe = await run.grant();
+    const probe = prepare(await run.grant());
     const original = JSON.parse(probe.authorityBytes);
     for (const delta of [{ toPrefix: 5 }, { fromPrefix: 1 }, { scheduleVersion: undefined },
       { caseId: 'historical' }, { helperSha: '0'.repeat(64) }, { totalBudgetWei: '1' },
-      { expiresAt: new Date(Date.parse(original.expiresAt) + 1).toISOString() }]) {
+      { expiresAt: permits ? original.createdAt : new Date(Date.parse(original.expiresAt) + 1).toISOString() }]) {
       const bytes = encode({ ...original, ...delta });
       Object.assign(probe.options, { authorityBytes: bytes, approvedAuthoritySha256: sha256(bytes) });
       await assert.rejects(probe.execute(), error => error.failureEvidence.phase === 'VALIDATING');
@@ -226,7 +267,7 @@ export async function rehearse(t, campaign) {
     assert.equal(fork.report.sends.length, 30);
     // Separate branch after reverting the demo: actual local admission but no response.
     const lost = await campaign(fork, fixture, evidence, 'lost-response', rehearsal);
-    const accepted = await lost.grant('lost-response');
+    const accepted = prepare(await lost.grant('lost-response'));
     await assert.rejects(accepted.execute());
     assert.equal(accepted.stats.sends, 1);
     assert.equal((await lost.reconcile()).status, 'BLOCKED');

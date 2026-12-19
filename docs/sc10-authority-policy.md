@@ -1,5 +1,35 @@
 # PR88 authority policy: TTL480 funding V4, historical TTL300 retained
 
+## Amendment TX-r1 — fresh Option C only, PROPOSED / NOT EXECUTABLE
+
+[D1 and D4 closed 4/4](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7860821590):
+broad TTL research CLOSED, exhaustive A03 DEFERRED_ADVANCED_ASSURANCE, #114
+source only. Preserve #112 replay and #116 engine measurements (4/10 negative
+margins, B10–13 722.998 s model); legacy TIMING_NO_GO, not a prerequisite for
+an independently approved replacement. TTL480 is not governance, Timelock,
+API p95 or indexing freshness. No change to the 49 requirements.
+
+| Existing control | Proposed replacement for a separately approved fresh case |
+|---|---|
+| `sc10_authority_policy.mjs` profile/format lifetime; `sc10_case_execution.mjs` authorityTime, unexpired, admit/admitFunding and V4 remaining path; `handoff/sc10-funding-222/public-core.mjs` generation/verification | Reconsider R2-07 only for one exact **action permit**. No aggregate 480 s sign/send window. Inventory has an independently pinned absolute close but grants no signing right. Keep 2/2/2 and #116 boundaries **for storage**, not as spending grants. |
+| Segment authority, claim/seal in `sc10_case_journal.mjs`, replay in campaign proofs | Keep exclusive original ledger and durable attempt. After public checks and quote, operator approves once per row (6 funding + 17 bootstrap), binding inventory digest, case/profile/helper/source, claim, preceding K2 proof, chain, signer, nonce, destination/CREATE, calldata, value, gas and price. No blanket approvals. The seven governance actions stay separately user-confirmed. |
+| Whole remaining segment must fit V4 floors | Operator sets absolute sign/dispatch cutoff within approved session and quote validity, based on remaining private load, revalidation, journal and submission allowance only. No default duration. Reject stale/insufficient allowance, rollback, changed intent or expiry before private entry, signing or transport. Journal decision before load and signed identity before dispatch. No renewal, resend or replacement. |
+| Confirmation and later rows share segment clock | After dispatch, observe only, even after expiry. Reconcile canonical signed identity, successful receipt, ancestry, K=2, roles, dependencies, balances/reserves before asking anew. Unknown tail, crash, reorg, missing ledger/pin or spent permit: HOLD, preserve evidence, independent disposition. Expiry cannot revoke signed bytes already released. |
+| A08 global pending digest | Revalidate #116 impact frames around mutable checks including funding. Allow only proven unrelated simple transfers; competing signer, target, beneficiary, withdrawal, code/indirect effect, missing evidence or unstable canonical head stops. No claim of atomicity or private-pool visibility. Busy public candidates may still block. |
+
+`sc10_transaction_permit.mjs` is exercised only with synthetic decisions and
+a simulated clock, not an authenticated operator, trusted time source or live
+admission calibration. Fixture times test expiry, not suggested production TTLs.
+No operational CLI, wrapper, signer, policy pin or historical journal migration.
+TV1 reviews identity, expiry, recovery and A08; TV2 ledger, budget and BE06;
+TV3 handoff only after complete verification. Group/owner must explicitly adopt
+TX-r1 and residual visibility risk, review the real operator adapter, deadline
+allowance, endpoint evidence and exact pins before separate activation and case
+authorization. Rollback: disable candidate, retain claims and reconcile read-only;
+never fall back to an old grant. Historical UNKNOWN/HOLD, prefix=null, no reuse.
+
+## Existing implementation and historical decisions
+
 **Architecture boundary13/12/2026:** [SC10 ADR/draft r1](sc10-deployment-architecture.md)
 adds a non-authorizing read-only plan/coordinator, not a new authority contract.
 The proposed transaction-scoped policy is **PROPOSED / NOT_EXECUTABLE /

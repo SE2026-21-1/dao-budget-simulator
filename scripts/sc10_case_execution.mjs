@@ -1,4 +1,5 @@
 import { performance } from 'node:perf_hooks';
+import { orderFormat, requestPermit, verifyPermits } from './sc10_transaction_permit.mjs';
 import { bounded, nextBootstrap } from './sc10_bootstrap_schedule.mjs';
 import { Transaction, toQuantity } from 'ethers';
 import { SOURCE, ROLES, CaseError, sha256, quantity, uint, validateCaseProfile } from './sc10_case_profile.mjs';
@@ -21,6 +22,11 @@ function approved(bytes, digest, code) { const own = copyPublicJsonBytes(bytes);
 function iso(value) { check(typeof value === 'string' && Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value, 'INVALID_AUTHORITY_TIME'); return Date.parse(value); }
 function stageOperations(context, stage) { check(stage === 'FUNDING' || stage === 'BOOTSTRAP', 'INVALID_EXECUTION_STAGE'); return context.profile[stage.toLowerCase()]; }
 function authorityTime(context, authority) {
+  if (authority.format === orderFormat) {
+    check(/^sc10-synthetic-owned-fork-\d+$/.test(authority.caseId) && authority.campaignId.startsWith('synthetic-tx-')
+      && context.profile.format === PROFILE_TTL480 && iso(authority.createdAt) < iso(authority.expiresAt), 'INVALID_OFFLINE_INVENTORY');
+    return;
+  }
   const age = authorityLifetimeSeconds(authority.format);
   check(age !== undefined && profileLifetimeSeconds(context.profile.format) === age
     && context.profile.policy.ttlSeconds === age, 'AUTHORITY_BINDING_MISMATCH');
@@ -48,7 +54,8 @@ function validateAuthority(context, bytes, digest, stage, helperSha, prerequisit
   return freeze(authority);
 }
 function unexpired(authority, clock) { const now = clock(); check(Number.isFinite(now) && now >= iso(authority.createdAt)
-  && now < iso(authority.expiresAt) && now - iso(authority.createdAt) < authorityLifetimeSeconds(authority.format) * 1000,
+  && now < iso(authority.expiresAt) && (authority.format === orderFormat ||
+    now - iso(authority.createdAt) < authorityLifetimeSeconds(authority.format) * 1000),
   'AUTHORITY_EXPIRED_OR_FUTURE'); }
 
 // A wall-clock correction must not renew a capability's original deadline.
@@ -577,14 +584,16 @@ function segmentRange(from, to, schedule) {
 }
 function segmentAuthority(context, options, bytes, digest) {
   const authority = parsePublicJson(approved(bytes, digest, 'AUTHORITY_SHA_MISMATCH'));
+  const inventory = authority.format === orderFormat;
+  if (inventory) check(options.schedule === bounded, 'OFFLINE_SCHEDULE_ONLY');
   keys(authority, ['format', 'caseId', 'campaignId', 'profileSha256', 'accountsSha256', 'deploymentSource', 'helperSha',
-    'owner', 'stage', 'sessionId', 'createdAt', 'expiresAt', 'maxAgeSeconds', 'feeCapWei', 'fundingOutflowCapWei',
+    'owner', 'stage', 'sessionId', 'createdAt', 'expiresAt', ...(inventory ? [] : ['maxAgeSeconds']), 'feeCapWei', 'fundingOutflowCapWei',
     'totalBudgetWei', 'anchor', 'custodyExclusiveUse', 'backup', 'sixSignerTrust', 'fundingJournalSha256',
     'fromPrefix', 'toPrefix', 'historySha256', 'prefixProofSha256', ...(options.schedule ? ['scheduleVersion'] : [])], 'INVALID_SEGMENT_AUTHORITY_SCHEMA');
   for (const [key, expected] of Object.entries(campaignBinding(context, options))) {
     if (!['deployer', 'chainId'].includes(key)) check(authority[key] === expected, 'AUTHORITY_BINDING_MISMATCH');
   }
-  check(['dao-budget-sc10-bootstrap-segment-authority-v1', 'dao-budget-sc10-bootstrap-segment-authority-v2'].includes(authority.format)
+  check((inventory || ['dao-budget-sc10-bootstrap-segment-authority-v1', 'dao-budget-sc10-bootstrap-segment-authority-v2'].includes(authority.format))
     && authority.owner === context.profile.owner
     && typeof authority.sessionId === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(authority.sessionId)
     && authority.feeCapWei === context.profile.policy.feeCapWei
@@ -664,6 +673,7 @@ async function campaignProof(options, context, history, activeRecords = [], veri
     for (const key of ['fromPrefix', 'toPrefix', 'historySha256', 'authoritySha256', 'prefixProofSha256'])
       check(journal[key] === claim[key], 'SEGMENT_CLAIM_BINDING_MISMATCH');
     const authority = segmentAuthority(context, options, journal.authorityRaw, journal.authoritySha256);
+    verifyPermits(authority, journal);
     for (const key of ['fromPrefix', 'toPrefix', 'historySha256', 'prefixProofSha256'])
       check(authority[key] === claim[key], 'SEGMENT_AUTHORITY_BINDING_MISMATCH');
     check(JSON.stringify(journal.initialBalancesWei) === JSON.stringify(initialBalancesWei), 'FUNDING_BASELINE_MISMATCH');
@@ -741,11 +751,15 @@ export async function executeBootstrapSegment(options) {
     ({ own, context } = segmentInputs(options));
     authoritySha256 = sha256(own.authorityBytes);
     authority = segmentAuthority(context, own, own.authorityBytes, own.approvedAuthoritySha256);
+    const inventory = authority.format === orderFormat;
+    if (inventory) check(typeof own.decide === 'function', 'OPERATOR_DECISION_REQUIRED');
     if (own.schedule) check(process.env.SC10_OPTION_C_LOCAL === '1' && typeof own.impactAudit === 'function'
       && own.store.schedule === bounded, 'OFFLINE_SCHEDULE_ONLY');
     const clock = executionClock(own.clock);
     unexpired(authority, clock);
     const history = await ownedSegmentHistory(own.store), historySha256 = segmentHistorySha(history);
+    if (own.schedule) check(history.every(entry => (parsePublicJson(entry.journal.authorityRaw).format === orderFormat) === inventory),
+      'MIXED_AUTHORITY');
     if (own.schedule) check(!history.some(entry => parsePublicJson(entry.journal.authorityRaw).sessionId === authority.sessionId),
       'SESSION_ALREADY_USED');
     const verifiedSignatures = new Set();
@@ -765,6 +779,7 @@ export async function executeBootstrapSegment(options) {
       authoritySha256, ordinal: lease.ordinal, claimSha256: lease.claimSha256, phase, ...flags });
     await lease.persistAttempt(attempt()); flags.attemptPopulated = true; await lease.persistAttempt(attempt());
     journal = { format: 'dao-budget-sc10-bootstrap-segment-journal-v1', ...campaignBinding(context, own), confirmations: '2',
+      ...(inventory ? { permits: [] } : {}),
       ordinal: lease.ordinal, claimSha256: lease.claimSha256, authorityRaw: own.authorityBytes.toString('utf8'), authoritySha256,
       historySha256, prefixProofSha256: authority.prefixProofSha256, fromPrefix: authority.fromPrefix, toPrefix: authority.toPrefix,
       initialBalancesWei: predecessor.initialBalancesWei, records: [], status: 'RESERVED_BEFORE_SIGNER' };
@@ -780,6 +795,8 @@ export async function executeBootstrapSegment(options) {
     if (own.schedule) {
       check(funding.helperSha === own.helperSha && funding.segmentSize === 2 && admitted.history?.length === 3,
         'BOUNDED_FUNDING_BINDING');
+      check(admitted.history.every(entry => (parsePublicJson(entry.journal.authorityRaw).format === orderFormat) === inventory),
+        'MIXED_AUTHORITY');
       fundingRows = admitted.history.flatMap(entry => entry.journal.records);
       check(fundingRows.length === 6 && fundingRows.every(isConfirmed), 'BOUNDED_FUNDING_HOLD');
     }
@@ -837,24 +854,32 @@ export async function executeBootstrapSegment(options) {
     phase = 'LOADING_SIGNER'; flags.signerLoadAttempted = true; await lease.persistAttempt(attempt());
     // Persistence is an asynchronous boundary, so recheck before entering the private callback.
     await gate(); unexpired(authority, clock); check(typeof own.loadSigner === 'function', 'SIGNER_REQUIRED');
-    const signer = await own.loadSigner(freeze({ ...context, stage: 'BOOTSTRAP', authority, journal: clone(journal) }));
+    const load = () => own.loadSigner(freeze({ ...context, stage: 'BOOTSTRAP', authority, journal: clone(journal) }));
+    const sharedSigner = inventory ? undefined : await load();
     unexpired(authority, clock);
-    check(typeof signer === 'function', 'SIGNER_REQUIRED');
+    if (!inventory) check(typeof sharedSigner === 'function', 'SIGNER_REQUIRED');
     for (let index = authority.fromPrefix; index < authority.toPrefix; index++) {
       const operation = context.profile.bootstrap[index];
       phase = 'PRE_SIGN_GATE'; await gate();
       const price = await fee(rpc, context, 'BOOTSTRAP'); await estimate(rpc, context, operation, price); unexpired(authority, clock);
       const unsigned = unsignedRecord(operation, price), transaction = unsignedTransaction(unsigned);
       const record = { operationId: operation.id, status: 'AWAITING_SIGNER', unsigned, signAttempted: false };
-      journal.records.push(record); await lease.persistJournal(freeze(clone(journal)));
+      journal.records.push(record);
+      const permit = inventory ? await requestPermit(authority, journal, own.decide, clock) : null;
+      await lease.persistJournal(freeze(clone(journal)));
+      unexpired(authority, clock);
+      permit?.('load');
+      const signer = inventory ? await load() : sharedSigner;
       phase = 'PRE_SIGN_PERSISTED_GATE'; flags.signCapabilityEntered = true; await lease.persistAttempt(attempt());
       await gate(); await estimate(rpc, context, operation, price); unexpired(authority, clock);
+      permit?.('sign');
       phase = 'SIGNING'; flags.signAttempted = true; record.signAttempted = true;
       let raw = await signer(transaction); signedIdentity(raw, transaction);
       const hashValue = await submitSignedTransaction(async (method, params) => {
         check(method === 'eth_sendRawTransaction', 'UNEXPECTED_SUBMISSION_METHOD');
         phase = 'SUBMISSION_GATE'; flags.submitCapabilityEntered = true; await lease.persistAttempt(attempt());
         await gate(); await estimate(rpc, context, operation, price); unexpired(authority, clock);
+        permit?.('dispatch');
         phase = 'SUBMITTING'; flags.submitAttempted = true; return rpc(method, params);
       }, raw, async expectedHash => {
         record.transactionHash = expectedHash; record.status = 'SIGNED'; await lease.persistJournal(freeze(clone(journal)));
@@ -937,19 +962,21 @@ function fundingInputs(options) {
 }
 function fundingAuthority(context, options, bytes, digest) {
   const authority = parsePublicJson(approved(bytes, digest, 'AUTHORITY_SHA_MISMATCH'));
+  const inventory = authority.format === orderFormat;
+  if (inventory) check(options.segmentSize === 2, 'OFFLINE_SCHEDULE_ONLY');
   const version2 = authority.format === 'dao-budget-sc10-funding-segment-authority-v2';
   const version3 = authority.format === 'dao-budget-sc10-funding-segment-authority-v3';
   const version4 = authority.format === 'dao-budget-sc10-funding-segment-authority-v4';
   const hasDeadline = version2 || version4 || (version3 && Object.hasOwn(authority, 'deadlineAdmission'));
   keys(authority, ['format', ...(hasDeadline ? ['deadlineAdmission'] : []), ...(version4 ? ['remainingPathBudget'] : []),
     ...FUNDING_BINDING_KEYS.filter(key => !['deployer', 'chainId'].includes(key)),
-    'owner', 'sessionId', 'createdAt', 'expiresAt', 'maxAgeSeconds', 'feeCapWei', 'fundingOutflowCapWei',
+    'owner', 'sessionId', 'createdAt', 'expiresAt', ...(inventory ? [] : ['maxAgeSeconds']), 'feeCapWei', 'fundingOutflowCapWei',
     'totalBudgetWei', 'anchor', 'custodyExclusiveUse', 'backup', ...FUNDING_RANGE_KEYS.filter(key => key !== 'authoritySha256')],
   'INVALID_FUNDING_SEGMENT_AUTHORITY_SCHEMA');
   const binding = fundingBinding(context, options);
   for (const key of FUNDING_BINDING_KEYS.filter(key => !['deployer', 'chainId'].includes(key)))
     check(authority[key] === binding[key], 'AUTHORITY_BINDING_MISMATCH');
-  check((version2 || version3 || version4 || authority.format === 'dao-budget-sc10-funding-segment-authority-v1') && authority.owner === context.profile.owner
+  check((inventory || version2 || version3 || version4 || authority.format === 'dao-budget-sc10-funding-segment-authority-v1') && authority.owner === context.profile.owner
     && typeof authority.sessionId === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(authority.sessionId)
     && authority.feeCapWei === context.profile.policy.feeCapWei
     && authority.fundingOutflowCapWei === context.profile.fundingOutflowCapWei
@@ -1068,6 +1095,7 @@ function fundingRetainedShape(entry) {
     'claimIdentity', 'journalIdentity', 'attemptIdentity', 'directoryIdentity', 'fileIdentity'], 'INVALID_FUNDING_SEAL_SCHEMA');
   keys(journal, ['format', ...FUNDING_BINDING_KEYS, 'confirmations', 'ordinal', 'claimSha256', 'authorityRaw', 'authoritySha256',
     'historySha256', 'prefixProofSha256', 'fromPrefix', 'toPrefix', 'initialBalancesWei', 'records', 'status',
+    ...(parsePublicJson(journal.authorityRaw).format === orderFormat ? ['permits'] : []),
     ...(journal.failure !== undefined ? ['failure'] : [])], 'INVALID_FUNDING_JOURNAL_SCHEMA');
   const identity = value => typeof value === 'string' && /^\d+:\d+$/.test(value);
   check(['directoryIdentity', 'fileIdentity'].every(key => identity(claim[key]))
@@ -1098,6 +1126,7 @@ async function fundingCampaignProof(options, context, history, activeRecords = [
       && Array.isArray(journal.records) && ['SEGMENT_K2', 'FUNDING_K2', 'FAIL_STOP'].includes(journal.status), 'INVALID_SEGMENT_JOURNAL');
     for (const key of FUNDING_RANGE_KEYS) check(journal[key] === claim[key], 'SEGMENT_CLAIM_BINDING_MISMATCH');
     const authority = fundingAuthority(context, options, journal.authorityRaw, journal.authoritySha256);
+    verifyPermits(authority, journal);
     for (const key of FUNDING_RANGE_KEYS.filter(key => key !== 'authoritySha256'))
       check(authority[key] === claim[key], 'SEGMENT_AUTHORITY_BINDING_MISMATCH');
     fundingAttempt(entry, context, options);
@@ -1245,13 +1274,14 @@ export function copyFundingCampaignEvidenceBytes(bytes) {
     if (journal.failure !== undefined) check(JSON.stringify(journal.failure) === JSON.stringify(attempt), 'FUNDING_FAILURE_ATTEMPT_MISMATCH');
     const authority = parsePublicJson(journal.authorityRaw);
     const age = authorityLifetimeSeconds(authority.format);
-    const context = { profile: { format: age === 480 ? PROFILE_TTL480 : PROFILE_TTL300,
+    const context = { profile: { format: age === 480 || authority.format === orderFormat ? PROFILE_TTL480 : PROFILE_TTL300,
       caseId: bundle.caseId, owner: authority.owner, policy: { feeCapWei: authority.feeCapWei, ttlSeconds: age },
       fundingOutflowCapWei: authority.fundingOutflowCapWei, totalBudgetWei: authority.totalBudgetWei },
       profileSha256: bundle.profileSha256, accountsSha256: bundle.accountsSha256, accounts: { deployer: bundle.deployer } };
     check(typeof authority.owner === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(authority.owner), 'INVALID_FUNDING_EVIDENCE_AUTHORITY');
     for (const key of ['feeCapWei', 'fundingOutflowCapWei', 'totalBudgetWei']) uint(authority[key]);
     const grant = fundingAuthority(context, bundle, journal.authorityRaw, journal.authoritySha256);
+    verifyPermits(grant, journal);
     for (const key of FUNDING_RANGE_KEYS.filter(key => key !== 'authoritySha256'))
       check(grant[key] === claim[key], 'SEGMENT_AUTHORITY_BINDING_MISMATCH');
     fundingAttempt(retained, context, bundle);
@@ -1290,6 +1320,7 @@ async function fundingPrerequisite(options, context, bytes, digest, rpc, current
   const own = admitted ? bytes : copyPublicJsonBytes(bytes);
   const value = admitted ? admitted.funding : parsePublicJson(own);
   if (value.format === 'dao-budget-sc10-funding-campaign-evidence-v1') {
+    if (value.campaignId?.startsWith('synthetic-tx-')) check(options.schedule === bounded, 'OFFLINE_SCHEDULE_ONLY');
     if (!admitted) {
       approved(own, digest, 'PREREQUISITE_JOURNAL_SHA_MISMATCH');
       copyFundingCampaignEvidenceBytes(own);
@@ -1345,12 +1376,17 @@ export async function executeFundingSegment(options) {
     ({ own, context } = fundingInputs(options));
     authoritySha256 = sha256(own.authorityBytes);
     authority = fundingAuthority(context, own, own.authorityBytes, own.approvedAuthoritySha256);
+    const inventory = authority.format === orderFormat;
+    if (inventory) check(process.env.SC10_OPTION_C_LOCAL === '1' && own.schedule === bounded &&
+      typeof own.decide === 'function' && typeof own.pendingFrame === 'function', 'OFFLINE_SCHEDULE_ONLY');
     // Historical V3 evidence may omit admission, but a new execution must
     // carry the owner's explicit raw-approved policy. Never supply defaults.
     check(authority.format !== 'dao-budget-sc10-funding-segment-authority-v3'
       || Object.hasOwn(authority, 'deadlineAdmission'), 'DEADLINE_ADMISSION_REQUIRED');
     const clock = executionClock(own.clock); unexpired(authority, clock);
     const history = await ownedFundingHistory(own.store), historySha256 = segmentHistorySha(history), verifiedSignatures = new Set();
+    if (own.schedule) check(history.every(entry => (parsePublicJson(entry.journal.authorityRaw).format === orderFormat) === inventory),
+      'MIXED_AUTHORITY');
     check(authority.historySha256 === historySha256, 'HISTORY_SHA_MISMATCH');
     phase = 'PUBLIC_GATE'; flags.publicRpcAttempted = true;
     await chainGate(checkedRpc(own.rpc), authority.anchor);
@@ -1370,6 +1406,7 @@ export async function executeFundingSegment(options) {
       authoritySha256, ordinal: lease.ordinal, claimSha256: lease.claimSha256, phase, ...flags });
     await lease.persistAttempt(attempt()); flags.attemptPopulated = true; await lease.persistAttempt(attempt());
     journal = { format: 'dao-budget-sc10-funding-segment-journal-v1', ...fundingBinding(context, own), confirmations: '2',
+      ...(inventory ? { permits: [] } : {}),
       ordinal: lease.ordinal, claimSha256: lease.claimSha256, authorityRaw: own.authorityBytes.toString('utf8'), authoritySha256,
       historySha256, prefixProofSha256: authority.prefixProofSha256, fromPrefix: authority.fromPrefix, toPrefix: authority.toPrefix,
       initialBalancesWei: predecessor.initialBalancesWei, records: [], status: 'RESERVED_BEFORE_SIGNER' };
@@ -1380,6 +1417,7 @@ export async function executeFundingSegment(options) {
       unexpired(authority, clock); await chainGate(rpc, authority.anchor);
       const confirmed = journal.records.filter(record => record.status === 'CONFIRMED_K2');
       const nextOperation = context.profile.funding[authority.fromPrefix + confirmed.length];
+      const frame = inventory && await own.pendingFrame(rpc, context.profile, nextOperation);
       const price = await fee(rpc, context, 'FUNDING'), intent = journal.records[confirmed.length];
       if (nextOperation) await estimate(rpc, context, nextOperation, intent ? uint(intent.unsigned.gasPriceWei) : price);
       const proof = await fundingCampaignProof(own, context, history, confirmed, verifiedSignatures, true, predecessor.initialBalancesWei);
@@ -1394,30 +1432,39 @@ export async function executeFundingSegment(options) {
         if (tail.transactionHash) check(await rpc('eth_getTransactionByHash', [tail.transactionHash]) === null
           && await rpc('eth_getTransactionReceipt', [tail.transactionHash]) === null, 'FUNDING_SIGNED_TAIL_OBSERVED');
       }
+      if (inventory) await own.pendingFrame(rpc, context.profile, nextOperation, frame);
       unexpired(authority, clock);
       return proof;
     };
     phase = 'RESERVED_GATE'; await gate(); unexpired(authority, clock);
     phase = 'LOADING_SIGNER'; flags.signerLoadAttempted = true; await lease.persistAttempt(attempt());
     await gate(); admit(authority, clock, 'beforePrivateMs'); check(typeof own.loadSigner === 'function', 'SIGNER_REQUIRED');
-    const signer = await own.loadSigner(freeze({ ...context, stage: 'FUNDING', authority, journal: clone(journal) }));
+    const load = () => own.loadSigner(freeze({ ...context, stage: 'FUNDING', authority, journal: clone(journal) }));
+    const sharedSigner = inventory ? undefined : await load();
     unexpired(authority, clock);
-    check(typeof signer === 'function', 'SIGNER_REQUIRED');
+    if (!inventory) check(typeof sharedSigner === 'function', 'SIGNER_REQUIRED');
     for (let index = authority.fromPrefix; index < authority.toPrefix; index++) {
       const operation = context.profile.funding[index];
       phase = 'PRE_SIGN_GATE'; await gate();
       const price = await fee(rpc, context, 'FUNDING'); await estimate(rpc, context, operation, price); unexpired(authority, clock);
       const unsigned = unsignedRecord(operation, price), transaction = unsignedTransaction(unsigned);
       const record = { operationId: operation.id, status: 'AWAITING_SIGNER', unsigned, signAttempted: false };
-      journal.records.push(record); await lease.persistJournal(freeze(clone(journal)));
+      journal.records.push(record);
+      const permit = inventory ? await requestPermit(authority, journal, own.decide, clock) : null;
+      await lease.persistJournal(freeze(clone(journal)));
+      unexpired(authority, clock);
+      permit?.('load');
+      const signer = inventory ? await load() : sharedSigner;
       phase = 'PRE_SIGN_PERSISTED_GATE'; flags.signCapabilityEntered = true; await lease.persistAttempt(attempt());
       await gate(); await estimate(rpc, context, operation, price); admitFunding(authority, clock, index);
+      permit?.('sign');
       phase = 'SIGNING'; flags.signAttempted = true; record.signAttempted = true;
       let raw = await signer(transaction); signedIdentity(raw, transaction);
       const hashValue = await submitSignedTransaction(async (method, params) => {
         check(method === 'eth_sendRawTransaction', 'UNEXPECTED_SUBMISSION_METHOD');
         phase = 'SUBMISSION_GATE'; flags.submitCapabilityEntered = true; await lease.persistAttempt(attempt());
         await gate(); await estimate(rpc, context, operation, price); admitFunding(authority, clock, index, 'dispatch');
+        permit?.('dispatch');
         phase = 'SUBMITTING'; flags.submitAttempted = true; return rpc(method, params);
       }, raw, async expectedHash => {
         record.transactionHash = expectedHash; record.status = 'SIGNED'; await lease.persistJournal(freeze(clone(journal)));

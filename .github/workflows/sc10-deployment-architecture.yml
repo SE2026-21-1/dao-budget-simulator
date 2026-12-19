@@ -20,6 +20,7 @@ on:
       - 'tests/helpers/sc10-grant-meter.mjs'
       - 'scripts/sc10_bootstrap_schedule.mjs'
       - 'scripts/sc10_case_execution.mjs'
+      - 'scripts/sc10_transaction_permit.mjs'
       - 'scripts/sc10_case_journal.mjs'
       - 'tests/helpers/sc10-case-fork.mjs'
       - 'tests/helpers/sc10-checkpoint*.mjs'
@@ -106,6 +107,7 @@ jobs:
       - name: Offline Option C — retained journals through strict BE06 and Chrome
         env:
           SC10_OPTION_C_LOCAL: '1'
+          SC10_OPTION_C_PERMITS: '1'
           SC10_SOURCE_ROOT: ${{ github.workspace }}/deployment-source
           SC10_CASE_SOURCE_ROOT: ${{ github.workspace }}/deployment-source
           SC10_PG_BIN: ${{ runner.temp }}/sc10-tools/node_modules/@embedded-postgres/linux-x64/native/bin

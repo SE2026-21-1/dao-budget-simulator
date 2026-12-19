@@ -42,14 +42,20 @@ function transfer(tx, protectedAddresses) {
 
 // These are observations of one provider's candidate, never proof of absence
 // from private/queued pools or of an atomic snapshot across RPC requests.
-async function frame(rpc, profile, confirmedPrefix, protectedAddresses, previous) {
+export async function fundingFrame(rpc, profile, operation, previous) {
+  const addresses = new Set([...Object.values(profile.manifestTemplate.accounts), ...profile.creates.map(c => c.address)].map(lower));
+  const result = await frame(rpc, profile, operation, addresses, previous?.senders);
+  if (previous) assert.deepEqual(result.tip, previous.tip, 'CHECKPOINT_HEAD_CHANGED');
+  return result;
+}
+
+async function frame(rpc, profile, next, protectedAddresses, previous) {
   const [tip, pending, height] = await Promise.all([header(rpc, 'latest'),
     rpc('eth_getBlockByNumber', ['pending', true]), rpc('eth_blockNumber')]);
   check(isHexString(tip?.hash, 32) && tip.number === height && isHexString(tip.stateRoot, 32) &&
     Array.isArray(tip.transactions) && tip.transactions.every(hash => isHexString(hash, 32)), 'CHECKPOINT_HEAD');
   check(pending?.parentHash === tip.hash && quantity(pending.number) === quantity(height) + 1n &&
     isHexString(pending.stateRoot, 32) && Array.isArray(pending.transactions), 'PENDING_FRAME');
-  const next = profile.bootstrap[confirmedPrefix];
   if (next) check(quantity(pending.baseFeePerGas) <= BigInt(profile.policy.feeCapWei) &&
     quantity(pending.gasLimit) >= BigInt(next.gasLimit), 'PENDING_FEE_OR_GAS');
   // A candidate can credit ETH even when no transaction targets the account.
@@ -144,7 +150,8 @@ export function createImpactGate(root) {
     const addresses = profile.creates.map(c => c.address);
     const protectedAddresses = new Set([...Object.values(profile.manifestTemplate.accounts), ...addresses].map(lower));
     const identity = digest([context, journal]);
-    const { tip, senders } = await frame(rpc, profile, confirmedPrefix, protectedAddresses);
+    const next = profile.bootstrap[confirmedPrefix];
+    const { tip, senders } = await frame(rpc, profile, next, protectedAddresses);
     if (baseline && baseline.tip.hash !== tip.hash) {
       check(quantity(tip.number) > quantity(baseline.tip.number) &&
         (await header(rpc, baseline.tip.number))?.hash === baseline.tip.hash, 'CHECKPOINT_ORPHANED');
@@ -154,7 +161,7 @@ export function createImpactGate(root) {
     const observation = fresh ? await audit(request, tip) : baseline;
     await canonical(request, observation.proof, tip, addresses);
     await dependencies(rpc, tip, observation, fresh);
-    const end = await frame(rpc, profile, confirmedPrefix, protectedAddresses, senders);
+    const end = await frame(rpc, profile, next, protectedAddresses, senders);
     assert.deepEqual(end.tip, tip, 'CHECKPOINT_HEAD_CHANGED');
     if (fresh) baseline = { ...observation, identity, tip };
     return observation.proof;

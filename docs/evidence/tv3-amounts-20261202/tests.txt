@@ -1,0 +1,13 @@
+
+> frontend@0.0.0 test
+> vitest run src/data/formatBUD.test.ts src/components/TokenAmount.test.tsx src/components/TreasurySection.test.tsx src/components/WalletPanel.test.tsx src/pages/ProposalDetailPage.test.tsx src/App.test.tsx src/data/api.summary-boundary.test.tsx src/data/api.test.ts src/data/api.integration.test.ts src/chain/transactions.test.ts src/data/useProposalFixtures.test.tsx
+
+
+ RUN  v4.1.12 /tmp/tv3-amounts/frontend
+
+
+ Test Files  11 passed (11)
+      Tests  142 passed (142)
+   Start at  15:56:08
+   Duration  2.77s (transform 1.62s, setup 0ms, import 5.94s, tests 2.99s, environment 3.46s)
+

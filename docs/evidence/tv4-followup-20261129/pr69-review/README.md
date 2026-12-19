@@ -1,0 +1,21 @@
+# PR69 — independent TV4 review and F69-TV4-01 remediation
+
+Reviewed feature **a841e0d13ec78c3c54757fa79ad8e81af5228120**; current-Dev integration **c38747c3a8d02fff2a83a654bfec322c51ee102c**, parents a841e0d + **cdc4a313392e3694f67bec87d051c46772a733ea**. No conflicts/rebase/force. Fix/regression **6f68a91373887991b41d4560e1a03f0f359bd833** adds one summary-address guard and one focused consumer test file; all other frontend feature bytes remain those of a841e0d.
+
+## Finding and fix
+
+**F69-TV4-01 / P2:** new `TreasurySection.tsx:74` renders the API Treasury address directly. Read-only API mode has no deployment object; old decoder did not validate this field, so an object could reach React and crash. The shared `loadSummary` decoder now rejects non-string/invalid addresses before success. No JSX coercion, data fallback, signing/deployment-policy relaxation or production assertion change. Nine new cases cover seven malformed values, exact valid identity and actual Treasury component error/reload recovery. This is separate from pre-existing proposal F43-TV3-01, whose fix remains on the independent TV4 follow-up route.
+
+TV4 [formal changes requested6102907981](https://github.com/SE2026-21-1/dao-budget-simulator/pull/69#pullrequestreview-6102907981) records the original source finding. The author of this remediation does not self-approve it; TV2 must independently disposition the narrow new decoder/test delta plus consumer boundaries/current-base CI before merge.
+
+## Actual focused checks after final source edit
+
+Linux/Node24.15.0. Standard locked frontend install with lifecycle scripts exit0. Final `npm test --prefix frontend -- src/data/api.summary-boundary.test.tsx src/data/api.integration.test.ts src/components/TreasurySection.test.tsx src/App.test.tsx`: **30PASS/0FAIL/0SKIP**,5.99s,exit0; frontend lint0/build0. [Final output](checks-final.txt). Existing eight wallet warnings and large-bundle warning retained. [Initial successful30-case run](checks-initial.txt) had two avoidable new test-fixture useMemo warnings; replaced only the fixture state setup, not assertions, and checked again. These are repeated checks of the same coverage, not60 distinct tests. No whole frontend/backend/Foundry/wallet campaign rerun.
+
+[Actual Chrome157 proof](browser.json): malformed summary shows recoverable error; native reload displays exact valid address; desktop1365 and mobile390 have no page-level horizontal overflow; native Enter/Escape menu behavior returns focus and native navigation reaches Governance. Three [screenshots](treasury-recovered-mobile.png), including [error](treasury-error.png) and [desktop recovery](treasury-recovered-desktop.png), are actual UI captures. Computed body family is Roboto; this check does not independently prove glyph/platform-font coverage. Zero page errors and zero external requests **during the recorded recovery/navigation interval**, not a claim that the network listener observed initial page loading. Explicitly synthetic owned HTTP responses, no RPC/SQL/receiver/wallet or live-chain proof. Harness source retained as text; owned service stopped after proof.
+
+## Producer packet integrity and nonblocking errata
+
+[Independent mechanical results](producer-packet-check.json): original96/96 hashes/exact97-file inventory,52links/11JSON/48decodedWebPs; all original bytes unchanged from798b60f througha841. Typography41files/34links/12JSON/22decodedPNGs; font76904bytes SHA256 **b34a8d954ce427991699fba330fd4108d70a3c7b638a3eda1dadb6d8fb668698**, matching recorded provenance; OFL license retained. This does not independently verify upstream font authorship, deployed fonts, WCAG, every layout or cross-browser behavior.
+
+Original c7e2091/evidence798b60f observations stay historical; latest typography is a841e0d. Nonblocking producer-document errata: typography README omitted the exact executable pin, and its final sentence says full-page captures are taller although governance desktop is exactly1440×900. This addendum supplies the source distinction and correction without editing sealed raw packets. Initial producer compilation/accessibility/gallery failures remain intact. Source review favors persistent wallet/routes/handler args/disabled guards/exact numeric accounting/status warnings; actual full-release/testnet/PR62 and #20 gates remain independent.

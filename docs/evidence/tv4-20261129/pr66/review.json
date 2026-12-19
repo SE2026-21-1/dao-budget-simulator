@@ -1,0 +1,26 @@
+{
+  "reviewedDocumentationHead": "513dc8213472ab030d220af8af458334bd61e45e",
+  "reviewedProductSource": "f15f19252957d9ca37b424facdbb13afc8da0b05",
+  "date": "2026-11-29",
+  "disposition": "TV4 scoped documentation review ACCEPTED; no blocking material documentation findings",
+  "scope": "All ten PR66 files, contract/deployment/QA mapping, counts, bounded invariants, final roles, clean bootstrap, security limitations, historical attribution and peer requests. Not a renewed accepted-source security audit.",
+  "changes": "No product or existing documentation changes; this new review record only. Old sealed evidence untouched.",
+  "environment": {"python": "system Python 3.12", "markdownItPy": "3.0.0 already installed", "submodules": "Initialized recursively at committed pins; no dependency updates"},
+  "checks": [
+    {"command": "python3 docs/evidence/sc09-20261128/check_documentation.py", "initialExit": 1, "initialReason": "Fresh worktree had uninitialized OpenZeppelin submodule, so Governor.sol relative link was absent", "prerequisiteCommand": "git submodule update --init --recursive", "prerequisiteExit": 0, "finalExit": 0, "result": {"markdownFiles": 6, "relativeLinksAndAnchors": 149, "namedSolidityTests": 24, "governorErrors": 8, "mermaidDiagrams": 6, "mermaidAutomaticRender": "SKIP"}},
+    {"command": "Inline Python hashlib.sha256 over git show <exact-ref>:<path> and sealed BE06 payload bytes", "exit": 0, "result": {"reviewedSourceHashes": 65, "documentationHashesAt513dc821": 6, "checkerHash": "MATCH", "remoteModulesIdenticalToAcceptedB186844": 10, "historicalBE06SourceHashesAtE4c3ce4": 33, "historicalBE06PayloadChecksums": 14, "historicalCompareHashes": 2, "qa05GeneratorHashesAt233e1193": 3, "qa05IndexAndArchiveAtFaf10c7": "MATCH"}}
+  ],
+  "currentDispositionConsistency": {
+    "issue19": "Closed/completed, historical HTTP503 root cause UNKNOWN; no reopen or campaign rerun",
+    "issue42": "Closed/completed scoped backend receiver acceptance; does not imply release acceptance",
+    "issue20": "dung0611 owner/operator and preparation e17ef61a8a51518005c38b0808cdc06fe7a68bbf confirmed; actual-map custody/funding/budget/explicit broadcast gates remain",
+    "issue40": "Source 7526e045753707599e98d08d69f1b64380027291 approved; runtime HOLD/SKIP, not execution authorized",
+    "issue41": "Local pipeline accepted; broader lifecycle acceptance pending, no request to repeat pipeline",
+    "issue44": "Not release ready; no main promotion/tag/release authorized",
+    "pr52": "Draft",
+    "pr62": "Draft; live adapter acceptance SKIP; no production integration claimed"
+  },
+  "peerAcceptance": "TV4 scope accepted by this review; independent TV2 and TV3 requested scopes still require their own dispositions. No GitHub approval/post/merge performed.",
+  "limitations": ["Relative links and anchors checked locally, not external URL reachability", "Mermaid source manually reviewed, automatic rendering SKIP", "Historical offline integrity is not new runtime or blockchain provenance proof", "No product tests, accepted campaigns, live RPC, receiver operations, wallets, signing or broadcasts executed"],
+  "rawCheckOutputPaths": ["/tmp/pr66-documentation-check.json", "/tmp/pr66-integrity-check.json"]
+}

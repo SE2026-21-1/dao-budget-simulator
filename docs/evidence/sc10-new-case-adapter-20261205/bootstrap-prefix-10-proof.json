@@ -1,0 +1,849 @@
+{
+  "status": "PARTIAL_REVIEWABLE_NOT_AUTHORIZED",
+  "confirmedPrefix": 10,
+  "remaining": [
+    {
+      "id": "bootstrap.10",
+      "stage": "BOOTSTRAP",
+      "role": "deployer",
+      "recipientRole": null,
+      "label": "Treasury.renounceRole",
+      "from": "0x2e3B3Cf7822632749037BcACB058B187f919EDbD",
+      "to": "0x51472374C28176c10Ed608E12D6FfB5489141E24",
+      "data": "0x36568abe00000000000000000000000000000000000000000000000000000000000000000000000000000000000000002e3b3cf7822632749037bcacb058b187f919edbd",
+      "valueWei": "0",
+      "nonce": "16",
+      "gasEstimate": "33226",
+      "gasLimit": "39872",
+      "createdRole": null
+    },
+    {
+      "id": "bootstrap.11",
+      "stage": "BOOTSTRAP",
+      "role": "deployer",
+      "recipientRole": null,
+      "label": "Timelock.renounceRole",
+      "from": "0x2e3B3Cf7822632749037BcACB058B187f919EDbD",
+      "to": "0x0448C7283b0EAf278F8927EdafEB70b1fBB40396",
+      "data": "0x36568abe00000000000000000000000000000000000000000000000000000000000000000000000000000000000000002e3b3cf7822632749037bcacb058b187f919edbd",
+      "valueWei": "0",
+      "nonce": "17",
+      "gasEstimate": "33204",
+      "gasLimit": "39845",
+      "createdRole": null
+    },
+    {
+      "id": "bootstrap.12",
+      "stage": "BOOTSTRAP",
+      "role": "A",
+      "recipientRole": null,
+      "label": "GOV.delegate",
+      "from": "0x1D1526B7c9022aCea1AAec3674141965EE1f151A",
+      "to": "0x3AE575782758bA6ff63d3044A2A3cbfd00398f7b",
+      "data": "0x5c19a95c0000000000000000000000001d1526b7c9022acea1aaec3674141965ee1f151a",
+      "valueWei": "0",
+      "nonce": "0",
+      "gasEstimate": "376481",
+      "gasLimit": "451778",
+      "createdRole": null
+    },
+    {
+      "id": "bootstrap.13",
+      "stage": "BOOTSTRAP",
+      "role": "B",
+      "recipientRole": null,
+      "label": "GOV.delegate",
+      "from": "0xc9D83A7bbBd72F255d23F0440035E9da9Cb086BD",
+      "to": "0x3AE575782758bA6ff63d3044A2A3cbfd00398f7b",
+      "data": "0x5c19a95c000000000000000000000000c9d83a7bbbd72f255d23f0440035e9da9cb086bd",
+      "valueWei": "0",
+      "nonce": "0",
+      "gasEstimate": "376481",
+      "gasLimit": "451778",
+      "createdRole": null
+    },
+    {
+      "id": "bootstrap.14",
+      "stage": "BOOTSTRAP",
+      "role": "C",
+      "recipientRole": null,
+      "label": "GOV.delegate",
+      "from": "0x8E2bA6825D543346404Ee52fA0744FCA4F357f23",
+      "to": "0x3AE575782758bA6ff63d3044A2A3cbfd00398f7b",
+      "data": "0x5c19a95c0000000000000000000000008e2ba6825d543346404ee52fa0744fca4f357f23",
+      "valueWei": "0",
+      "nonce": "0",
+      "gasEstimate": "376481",
+      "gasLimit": "451778",
+      "createdRole": null
+    },
+    {
+      "id": "bootstrap.15",
+      "stage": "BOOTSTRAP",
+      "role": "D",
+      "recipientRole": null,
+      "label": "GOV.delegate",
+      "from": "0xF166791cAedc1A4F8A33Ae39D02Cf4F4923A5644",
+      "to": "0x3AE575782758bA6ff63d3044A2A3cbfd00398f7b",
+      "data": "0x5c19a95c000000000000000000000000f166791caedc1a4f8a33ae39d02cf4f4923a5644",
+      "valueWei": "0",
+      "nonce": "0",
+      "gasEstimate": "376481",
+      "gasLimit": "451778",
+      "createdRole": null
+    },
+    {
+      "id": "bootstrap.16",
+      "stage": "BOOTSTRAP",
+      "role": "funding",
+      "recipientRole": null,
+      "label": "BUD.transfer",
+      "from": "0xe7eA50fac1E86a32C610a29351f31c338247f1f6",
+      "to": "0x582E2530774AB12DcCF90b0f093F343BF0D30E93",
+      "data": "0xa9059cbb00000000000000000000000051472374c28176c10ed608e12d6ffb5489141e2400000000000000000000000000000000000000000000021e19e0c9bab2400000",
+      "valueWei": "0",
+      "nonce": "0",
+      "gasEstimate": "150123",
+      "gasLimit": "180148",
+      "createdRole": null
+    }
+  ],
+  "canSign": false,
+  "canSend": false,
+  "canResume": false,
+  "proof": {
+    "profileSha256": "ccbcc3aa7fc8447944e1d23e4547608ee1aa284da8c8a3c639efde8a5e446ca1",
+    "accountsSha256": "855004c581a89c45c099baf6ccdadbcacf7149219013318e5a2bd37eac7ad05f",
+    "journalSha256": "4b15ad261af76a6ec64a771810eb79f52a7f4673449947d1de8f7670f7f66ddb",
+    "authoritySha256": "9bc9e566263bb67ee3037161af21bf3532135d4573a12acc728fed7019973289",
+    "deploymentSource": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+    "balancesWei": {
+      "A": "535851750000000",
+      "B": "341766075000000",
+      "C": "237183450000000",
+      "D": "535851750000000",
+      "funding": "94577700000000",
+      "deployer": "47742998642364330",
+      "caller": "510462750000000",
+      "recipient": "0",
+      "outsider": "0"
+    },
+    "bootstrapProof": {
+      "status": "NOT_AUTHORIZED",
+      "canSign": false,
+      "canSend": false,
+      "canResume": false,
+      "caseId": "sc10-synthetic-owned-fork-215147",
+      "profileSha256": "ccbcc3aa7fc8447944e1d23e4547608ee1aa284da8c8a3c639efde8a5e446ca1",
+      "accountsSha256": "855004c581a89c45c099baf6ccdadbcacf7149219013318e5a2bd37eac7ad05f",
+      "sourceCommit": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+      "confirmedPrefix": 10,
+      "signedTail": false,
+      "remainingProposalBlocked": false,
+      "anchor": {
+        "number": "12276418",
+        "hash": "0x1cf4e49fe013334461183870198cb831426a83e4095e93035cb1b70d9e45347a"
+      },
+      "tipAnchor": {
+        "number": "12276420",
+        "hash": "0x52d7851489362ac2d3c7ba5e6009d22189d6cf13cd5b296a6ddd62769576e0f8"
+      },
+      "createIdentities": [
+        {
+          "role": "GOV",
+          "nonce": "6",
+          "predicted": "0x3AE575782758bA6ff63d3044A2A3cbfd00398f7b",
+          "actual": "0x3AE575782758bA6ff63d3044A2A3cbfd00398f7b"
+        },
+        {
+          "role": "BUD",
+          "nonce": "7",
+          "predicted": "0x582E2530774AB12DcCF90b0f093F343BF0D30E93",
+          "actual": "0x582E2530774AB12DcCF90b0f093F343BF0D30E93"
+        },
+        {
+          "role": "Treasury",
+          "nonce": "8",
+          "predicted": "0x51472374C28176c10Ed608E12D6FfB5489141E24",
+          "actual": "0x51472374C28176c10Ed608E12D6FfB5489141E24"
+        },
+        {
+          "role": "Timelock",
+          "nonce": "9",
+          "predicted": "0x0448C7283b0EAf278F8927EdafEB70b1fBB40396",
+          "actual": "0x0448C7283b0EAf278F8927EdafEB70b1fBB40396"
+        },
+        {
+          "role": "Governor",
+          "nonce": "10",
+          "predicted": "0x1d3Ef712B15AA6E464D6dB430d9ea442641A8eC8",
+          "actual": "0x1d3Ef712B15AA6E464D6dB430d9ea442641A8eC8"
+        }
+      ],
+      "actorNonces": {
+        "A": {
+          "address": "0x1D1526B7c9022aCea1AAec3674141965EE1f151A",
+          "confirmed": "0x0",
+          "latest": "0x0",
+          "pending": "0x0",
+          "expected": "0"
+        },
+        "B": {
+          "address": "0xc9D83A7bbBd72F255d23F0440035E9da9Cb086BD",
+          "confirmed": "0x0",
+          "latest": "0x0",
+          "pending": "0x0",
+          "expected": "0"
+        },
+        "C": {
+          "address": "0x8E2bA6825D543346404Ee52fA0744FCA4F357f23",
+          "confirmed": "0x0",
+          "latest": "0x0",
+          "pending": "0x0",
+          "expected": "0"
+        },
+        "D": {
+          "address": "0xF166791cAedc1A4F8A33Ae39D02Cf4F4923A5644",
+          "confirmed": "0x0",
+          "latest": "0x0",
+          "pending": "0x0",
+          "expected": "0"
+        },
+        "funding": {
+          "address": "0xe7eA50fac1E86a32C610a29351f31c338247f1f6",
+          "confirmed": "0x0",
+          "latest": "0x0",
+          "pending": "0x0",
+          "expected": "0"
+        },
+        "deployer": {
+          "address": "0x2e3B3Cf7822632749037BcACB058B187f919EDbD",
+          "confirmed": "0x10",
+          "latest": "0x10",
+          "pending": "0x10",
+          "expected": "16"
+        },
+        "caller": {
+          "address": "0x1Ced8EE1Bf571a9eace785DD649bE88E78E5C4CA",
+          "confirmed": "0x0",
+          "latest": "0x0",
+          "pending": "0x0",
+          "expected": "0"
+        },
+        "recipient": {
+          "address": "0x704C7a482d422C1a3188946021aa0a989208273B",
+          "confirmed": "0x0",
+          "latest": "0x0",
+          "pending": "0x0",
+          "expected": "0"
+        },
+        "outsider": {
+          "address": "0xb7391C8Ae59d671f0E648144FACb0F1AEf8385B4",
+          "confirmed": "0x0",
+          "latest": "0x0",
+          "pending": "0x0",
+          "expected": "0"
+        }
+      },
+      "identities": {
+        "GOV": {
+          "address": "0x3AE575782758bA6ff63d3044A2A3cbfd00398f7b",
+          "runtimeSha256": "ef3653ff534ecdd2abb40c11d7f42cca1fc3b97d9276911999ee1b0eb327fb80",
+          "normalizedRuntimeSha256": "a262855bed38b528acc258e85835ff120d0af58d01181b1029ab39ea49fe16fa"
+        },
+        "BUD": {
+          "address": "0x582E2530774AB12DcCF90b0f093F343BF0D30E93",
+          "runtimeSha256": "1e6e091d233ad069b938ad71e87dbd1738e343625d37ba2fc116ae1e4df095cb",
+          "normalizedRuntimeSha256": "f0debba9b69d205f21dfe731cbe32bcf39fc1d9d2fb3777d44f26ba15aaa9bc4"
+        },
+        "Treasury": {
+          "address": "0x51472374C28176c10Ed608E12D6FfB5489141E24",
+          "runtimeSha256": "1311f0841a7232f4af5864a79acc99386a7e15a81ab72d982bf785ef8412c31b",
+          "normalizedRuntimeSha256": "b95ea37f27bdc206caa67d30ad08598625a47dd7c709c4ec557285afad3716ec"
+        },
+        "Timelock": {
+          "address": "0x0448C7283b0EAf278F8927EdafEB70b1fBB40396",
+          "runtimeSha256": "c4f345c1bb4a3b08056f2316fb50f4f7ee286cd12926ae335897ee0106d3aa91",
+          "normalizedRuntimeSha256": "b97dfe02583f41f623ebf0567952c405368dff0512614aa3524030ef19738b5c"
+        },
+        "Governor": {
+          "address": "0x1d3Ef712B15AA6E464D6dB430d9ea442641A8eC8",
+          "runtimeSha256": "9a4a8cffa2db7f07624e86b92a41c3abdc09f8fba5436dc429a5eb21de570203",
+          "normalizedRuntimeSha256": "cbd374f7a23c1a9109d16cb000c132c9c6fb5abbd7142fda95b74e422d167514"
+        }
+      },
+      "roles": {
+        "Treasury": {
+          "events": [
+            {
+              "index": 2,
+              "event": "RoleGranted",
+              "role": "0x0000000000000000000000000000000000000000000000000000000000000000",
+              "account": "0x2e3b3cf7822632749037bcacb058b187f919edbd",
+              "sender": "0x2e3b3cf7822632749037bcacb058b187f919edbd"
+            },
+            {
+              "index": 5,
+              "event": "RoleGranted",
+              "role": "0x7434c6f201a551bfd17336985361933e0c4935b520dac8a49d937b325f7d5c0a",
+              "account": "0x0448c7283b0eaf278f8927edafeb70b1fbb40396",
+              "sender": "0x2e3b3cf7822632749037bcacb058b187f919edbd"
+            },
+            {
+              "index": 6,
+              "event": "RoleGranted",
+              "role": "0x0000000000000000000000000000000000000000000000000000000000000000",
+              "account": "0x0448c7283b0eaf278f8927edafeb70b1fbb40396",
+              "sender": "0x2e3b3cf7822632749037bcacb058b187f919edbd"
+            }
+          ],
+          "holders": {
+            "0x0000000000000000000000000000000000000000000000000000000000000000": [
+              "0x0448c7283b0eaf278f8927edafeb70b1fbb40396",
+              "0x2e3b3cf7822632749037bcacb058b187f919edbd"
+            ],
+            "0x7434c6f201a551bfd17336985361933e0c4935b520dac8a49d937b325f7d5c0a": [
+              "0x0448c7283b0eaf278f8927edafeb70b1fbb40396"
+            ]
+          }
+        },
+        "Timelock": {
+          "events": [
+            {
+              "index": 3,
+              "event": "RoleGranted",
+              "role": "0x0000000000000000000000000000000000000000000000000000000000000000",
+              "account": "0x0448c7283b0eaf278f8927edafeb70b1fbb40396",
+              "sender": "0x2e3b3cf7822632749037bcacb058b187f919edbd"
+            },
+            {
+              "index": 3,
+              "event": "RoleGranted",
+              "role": "0x0000000000000000000000000000000000000000000000000000000000000000",
+              "account": "0x2e3b3cf7822632749037bcacb058b187f919edbd",
+              "sender": "0x2e3b3cf7822632749037bcacb058b187f919edbd"
+            },
+            {
+              "index": 7,
+              "event": "RoleGranted",
+              "role": "0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1",
+              "account": "0x1d3ef712b15aa6e464d6db430d9ea442641a8ec8",
+              "sender": "0x2e3b3cf7822632749037bcacb058b187f919edbd"
+            },
+            {
+              "index": 8,
+              "event": "RoleGranted",
+              "role": "0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63",
+              "account": "0x1d3ef712b15aa6e464d6db430d9ea442641a8ec8",
+              "sender": "0x2e3b3cf7822632749037bcacb058b187f919edbd"
+            },
+            {
+              "index": 9,
+              "event": "RoleGranted",
+              "role": "0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783",
+              "account": "0x1d3ef712b15aa6e464d6db430d9ea442641a8ec8",
+              "sender": "0x2e3b3cf7822632749037bcacb058b187f919edbd"
+            }
+          ],
+          "holders": {
+            "0x0000000000000000000000000000000000000000000000000000000000000000": [
+              "0x0448c7283b0eaf278f8927edafeb70b1fbb40396",
+              "0x2e3b3cf7822632749037bcacb058b187f919edbd"
+            ],
+            "0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1": [
+              "0x1d3ef712b15aa6e464d6db430d9ea442641a8ec8"
+            ],
+            "0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63": [
+              "0x1d3ef712b15aa6e464d6db430d9ea442641a8ec8"
+            ],
+            "0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783": [
+              "0x1d3ef712b15aa6e464d6db430d9ea442641a8ec8"
+            ]
+          }
+        }
+      },
+      "tokenState": {
+        "delegated": [],
+        "seeded": false
+      },
+      "sourceAudits": [
+        {
+          "stage": "bootstrap",
+          "height": "12276418",
+          "blockHash": "0x1cf4e49fe013334461183870198cb831426a83e4095e93035cb1b70d9e45347a",
+          "timestamp": "1796479696",
+          "chainId": "11155111",
+          "sourceCommit": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+          "config": {
+            "proposalThreshold": "50000000000000000000",
+            "quorumNumerator": "20",
+            "quorumDenominator": "100",
+            "votingDelay": "60",
+            "votingPeriod": "300",
+            "minDelay": "120",
+            "clockMode": "mode=timestamp",
+            "govSupply": "1000000000000000000000",
+            "budSupply": "20000000000000000000000",
+            "treasurySeed": "10000000000000000000000"
+          },
+          "identities": {
+            "GOV": {
+              "address": "0x3AE575782758bA6ff63d3044A2A3cbfd00398f7b",
+              "deploymentBlock": "12276391",
+              "transactionHash": "0xe3d0caabbe2a22eaae920d6dafab4320d0ad1610f510d68fe7bf754ab18108ba",
+              "runtimeSha256": "ef3653ff534ecdd2abb40c11d7f42cca1fc3b97d9276911999ee1b0eb327fb80",
+              "normalizedRuntimeSha256": "4288884dbcf273ec62803c388ca8de32c194a052fc164239ab128c82089fcd29",
+              "abiSha256": "c68b32dce2c0d1fb6c417f33a4321f4a75c353815d93e3d2c30f058a49a6956b"
+            },
+            "BUD": {
+              "address": "0x582E2530774AB12DcCF90b0f093F343BF0D30E93",
+              "deploymentBlock": "12276394",
+              "transactionHash": "0xace0da1a47be8594505ba83d318d5298cdd5488a3e1fd4a954dcd3fed1b6ff93",
+              "runtimeSha256": "1e6e091d233ad069b938ad71e87dbd1738e343625d37ba2fc116ae1e4df095cb",
+              "normalizedRuntimeSha256": "1e6e091d233ad069b938ad71e87dbd1738e343625d37ba2fc116ae1e4df095cb",
+              "abiSha256": "91fb9d8c3c8a8d2fe89a61a0180b43660470f624f7f6910e744de956a26f4dc8"
+            },
+            "Treasury": {
+              "address": "0x51472374C28176c10Ed608E12D6FfB5489141E24",
+              "deploymentBlock": "12276397",
+              "transactionHash": "0x42f0ddd9e33efca54ee3a08ccc1a13f6bbe69fb2c21c2d2a0c14641e66e176eb",
+              "runtimeSha256": "1311f0841a7232f4af5864a79acc99386a7e15a81ab72d982bf785ef8412c31b",
+              "normalizedRuntimeSha256": "5d54f627d935a4d2d963e1402f06eb3921dee859d7a5a18c975efc19e311e0b7",
+              "abiSha256": "e06071647de5758c4e3613643b58b013e3d60c30b1b94561ae4a32f7e99f774b"
+            },
+            "Timelock": {
+              "address": "0x0448C7283b0EAf278F8927EdafEB70b1fBB40396",
+              "deploymentBlock": "12276400",
+              "transactionHash": "0x1e2fd323e66ba25a12c8d03d44016e5b3632e99751ed52896664e726b0935db4",
+              "runtimeSha256": "c4f345c1bb4a3b08056f2316fb50f4f7ee286cd12926ae335897ee0106d3aa91",
+              "normalizedRuntimeSha256": "c4f345c1bb4a3b08056f2316fb50f4f7ee286cd12926ae335897ee0106d3aa91",
+              "abiSha256": "c77a58372f17bc25ec5eae09676e5f5349b5cc429708cb6a9361f35e1ff494aa"
+            },
+            "Governor": {
+              "address": "0x1d3Ef712B15AA6E464D6dB430d9ea442641A8eC8",
+              "deploymentBlock": "12276403",
+              "transactionHash": "0x7bed8ee8ffc8afc4f0fd37afa65e6c7400f26e39609e5062e1a8440356a6036d",
+              "runtimeSha256": "9a4a8cffa2db7f07624e86b92a41c3abdc09f8fba5436dc429a5eb21de570203",
+              "normalizedRuntimeSha256": "fb39ae95eefc75df6af17dcfbd3e5559ebc64c8df5e71034c2cbb8bf55857805",
+              "abiSha256": "40a0ad2f5a2eaa409e60888225b435565e85909131481e17364c641f92af3752"
+            }
+          },
+          "roles": {
+            "Treasury": {
+              "fromBlock": "12276397",
+              "toBlock": "12276418",
+              "eventCount": 3,
+              "roles": [
+                {
+                  "role": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                  "adminRole": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                  "holders": [
+                    "0x0448c7283b0eaf278f8927edafeb70b1fbb40396",
+                    "0x2e3b3cf7822632749037bcacb058b187f919edbd"
+                  ],
+                  "checkedCandidates": [
+                    "0x0000000000000000000000000000000000000000",
+                    "0x0448c7283b0eaf278f8927edafeb70b1fbb40396",
+                    "0x1ced8ee1bf571a9eace785dd649be88e78e5c4ca",
+                    "0x1d1526b7c9022acea1aaec3674141965ee1f151a",
+                    "0x1d3ef712b15aa6e464d6db430d9ea442641a8ec8",
+                    "0x2e3b3cf7822632749037bcacb058b187f919edbd",
+                    "0x3ae575782758ba6ff63d3044a2a3cbfd00398f7b",
+                    "0x51472374c28176c10ed608e12d6ffb5489141e24",
+                    "0x582e2530774ab12dccf90b0f093f343bf0d30e93",
+                    "0x704c7a482d422c1a3188946021aa0a989208273b",
+                    "0x8e2ba6825d543346404ee52fa0744fca4f357f23",
+                    "0xb7391c8ae59d671f0e648144facb0f1aef8385b4",
+                    "0xc9d83a7bbbd72f255d23f0440035e9da9cb086bd",
+                    "0xe7ea50fac1e86a32c610a29351f31c338247f1f6",
+                    "0xf166791caedc1a4f8a33ae39d02cf4f4923a5644"
+                  ]
+                },
+                {
+                  "role": "0x7434c6f201a551bfd17336985361933e0c4935b520dac8a49d937b325f7d5c0a",
+                  "adminRole": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                  "holders": [
+                    "0x0448c7283b0eaf278f8927edafeb70b1fbb40396"
+                  ],
+                  "checkedCandidates": [
+                    "0x0000000000000000000000000000000000000000",
+                    "0x0448c7283b0eaf278f8927edafeb70b1fbb40396",
+                    "0x1ced8ee1bf571a9eace785dd649be88e78e5c4ca",
+                    "0x1d1526b7c9022acea1aaec3674141965ee1f151a",
+                    "0x1d3ef712b15aa6e464d6db430d9ea442641a8ec8",
+                    "0x2e3b3cf7822632749037bcacb058b187f919edbd",
+                    "0x3ae575782758ba6ff63d3044a2a3cbfd00398f7b",
+                    "0x51472374c28176c10ed608e12d6ffb5489141e24",
+                    "0x582e2530774ab12dccf90b0f093f343bf0d30e93",
+                    "0x704c7a482d422c1a3188946021aa0a989208273b",
+                    "0x8e2ba6825d543346404ee52fa0744fca4f357f23",
+                    "0xb7391c8ae59d671f0e648144facb0f1aef8385b4",
+                    "0xc9d83a7bbbd72f255d23f0440035e9da9cb086bd",
+                    "0xe7ea50fac1e86a32c610a29351f31c338247f1f6",
+                    "0xf166791caedc1a4f8a33ae39d02cf4f4923a5644"
+                  ]
+                }
+              ]
+            },
+            "Timelock": {
+              "fromBlock": "12276400",
+              "toBlock": "12276418",
+              "eventCount": 5,
+              "roles": [
+                {
+                  "role": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                  "adminRole": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                  "holders": [
+                    "0x0448c7283b0eaf278f8927edafeb70b1fbb40396",
+                    "0x2e3b3cf7822632749037bcacb058b187f919edbd"
+                  ],
+                  "checkedCandidates": [
+                    "0x0000000000000000000000000000000000000000",
+                    "0x0448c7283b0eaf278f8927edafeb70b1fbb40396",
+                    "0x1ced8ee1bf571a9eace785dd649be88e78e5c4ca",
+                    "0x1d1526b7c9022acea1aaec3674141965ee1f151a",
+                    "0x1d3ef712b15aa6e464d6db430d9ea442641a8ec8",
+                    "0x2e3b3cf7822632749037bcacb058b187f919edbd",
+                    "0x3ae575782758ba6ff63d3044a2a3cbfd00398f7b",
+                    "0x51472374c28176c10ed608e12d6ffb5489141e24",
+                    "0x582e2530774ab12dccf90b0f093f343bf0d30e93",
+                    "0x704c7a482d422c1a3188946021aa0a989208273b",
+                    "0x8e2ba6825d543346404ee52fa0744fca4f357f23",
+                    "0xb7391c8ae59d671f0e648144facb0f1aef8385b4",
+                    "0xc9d83a7bbbd72f255d23f0440035e9da9cb086bd",
+                    "0xe7ea50fac1e86a32c610a29351f31c338247f1f6",
+                    "0xf166791caedc1a4f8a33ae39d02cf4f4923a5644"
+                  ]
+                },
+                {
+                  "role": "0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1",
+                  "adminRole": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                  "holders": [
+                    "0x1d3ef712b15aa6e464d6db430d9ea442641a8ec8"
+                  ],
+                  "checkedCandidates": [
+                    "0x0000000000000000000000000000000000000000",
+                    "0x0448c7283b0eaf278f8927edafeb70b1fbb40396",
+                    "0x1ced8ee1bf571a9eace785dd649be88e78e5c4ca",
+                    "0x1d1526b7c9022acea1aaec3674141965ee1f151a",
+                    "0x1d3ef712b15aa6e464d6db430d9ea442641a8ec8",
+                    "0x2e3b3cf7822632749037bcacb058b187f919edbd",
+                    "0x3ae575782758ba6ff63d3044a2a3cbfd00398f7b",
+                    "0x51472374c28176c10ed608e12d6ffb5489141e24",
+                    "0x582e2530774ab12dccf90b0f093f343bf0d30e93",
+                    "0x704c7a482d422c1a3188946021aa0a989208273b",
+                    "0x8e2ba6825d543346404ee52fa0744fca4f357f23",
+                    "0xb7391c8ae59d671f0e648144facb0f1aef8385b4",
+                    "0xc9d83a7bbbd72f255d23f0440035e9da9cb086bd",
+                    "0xe7ea50fac1e86a32c610a29351f31c338247f1f6",
+                    "0xf166791caedc1a4f8a33ae39d02cf4f4923a5644"
+                  ]
+                },
+                {
+                  "role": "0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63",
+                  "adminRole": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                  "holders": [
+                    "0x1d3ef712b15aa6e464d6db430d9ea442641a8ec8"
+                  ],
+                  "checkedCandidates": [
+                    "0x0000000000000000000000000000000000000000",
+                    "0x0448c7283b0eaf278f8927edafeb70b1fbb40396",
+                    "0x1ced8ee1bf571a9eace785dd649be88e78e5c4ca",
+                    "0x1d1526b7c9022acea1aaec3674141965ee1f151a",
+                    "0x1d3ef712b15aa6e464d6db430d9ea442641a8ec8",
+                    "0x2e3b3cf7822632749037bcacb058b187f919edbd",
+                    "0x3ae575782758ba6ff63d3044a2a3cbfd00398f7b",
+                    "0x51472374c28176c10ed608e12d6ffb5489141e24",
+                    "0x582e2530774ab12dccf90b0f093f343bf0d30e93",
+                    "0x704c7a482d422c1a3188946021aa0a989208273b",
+                    "0x8e2ba6825d543346404ee52fa0744fca4f357f23",
+                    "0xb7391c8ae59d671f0e648144facb0f1aef8385b4",
+                    "0xc9d83a7bbbd72f255d23f0440035e9da9cb086bd",
+                    "0xe7ea50fac1e86a32c610a29351f31c338247f1f6",
+                    "0xf166791caedc1a4f8a33ae39d02cf4f4923a5644"
+                  ]
+                },
+                {
+                  "role": "0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783",
+                  "adminRole": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                  "holders": [
+                    "0x1d3ef712b15aa6e464d6db430d9ea442641a8ec8"
+                  ],
+                  "checkedCandidates": [
+                    "0x0000000000000000000000000000000000000000",
+                    "0x0448c7283b0eaf278f8927edafeb70b1fbb40396",
+                    "0x1ced8ee1bf571a9eace785dd649be88e78e5c4ca",
+                    "0x1d1526b7c9022acea1aaec3674141965ee1f151a",
+                    "0x1d3ef712b15aa6e464d6db430d9ea442641a8ec8",
+                    "0x2e3b3cf7822632749037bcacb058b187f919edbd",
+                    "0x3ae575782758ba6ff63d3044a2a3cbfd00398f7b",
+                    "0x51472374c28176c10ed608e12d6ffb5489141e24",
+                    "0x582e2530774ab12dccf90b0f093f343bf0d30e93",
+                    "0x704c7a482d422c1a3188946021aa0a989208273b",
+                    "0x8e2ba6825d543346404ee52fa0744fca4f357f23",
+                    "0xb7391c8ae59d671f0e648144facb0f1aef8385b4",
+                    "0xc9d83a7bbbd72f255d23f0440035e9da9cb086bd",
+                    "0xe7ea50fac1e86a32c610a29351f31c338247f1f6",
+                    "0xf166791caedc1a4f8a33ae39d02cf4f4923a5644"
+                  ]
+                }
+              ]
+            }
+          },
+          "operations": {
+            "policy": "No operation event through initial funding; later direct Governor batch actions reconciled with canonical receipts and pinned Timelock state",
+            "fromBlock": "12276400",
+            "toBlock": "12276418",
+            "blockHash": "0x1cf4e49fe013334461183870198cb831426a83e4095e93035cb1b70d9e45347a",
+            "bootstrapThrough": "12276418",
+            "eventCount": 0,
+            "operations": []
+          },
+          "canonicalEvidence": {
+            "fromBlock": "12276391",
+            "blocks": 28,
+            "receipts": 10
+          },
+          "confirmations": "2",
+          "finality": "K=2 descendants, not consensus finality",
+          "tipCheck": {
+            "height": "12276420",
+            "blockHash": "0x52d7851489362ac2d3c7ba5e6009d22189d6cf13cd5b296a6ddd62769576e0f8"
+          }
+        }
+      ],
+      "sourceAuditApplicability": "ORIGINAL_SOURCE_GATE_REQUIRED_AND_PASSED",
+      "confirmedOperationIds": [
+        "bootstrap.0",
+        "bootstrap.1",
+        "bootstrap.2",
+        "bootstrap.3",
+        "bootstrap.4",
+        "bootstrap.5",
+        "bootstrap.6",
+        "bootstrap.7",
+        "bootstrap.8",
+        "bootstrap.9"
+      ],
+      "receiptLinks": [
+        {
+          "operationId": "bootstrap.0",
+          "transactionHash": "0xe3d0caabbe2a22eaae920d6dafab4320d0ad1610f510d68fe7bf754ab18108ba",
+          "signer": "0x2e3B3Cf7822632749037BcACB058B187f919EDbD",
+          "nonce": "6",
+          "blockNumber": "12276391",
+          "blockHash": "0xcf6564449e70c72e6074e67ba373ad543ecf9559e1b357ff15a9cebd6e06140b",
+          "transactionIndex": "0",
+          "contractAddress": "0x3ae575782758ba6ff63d3044a2a3cbfd00398f7b",
+          "k2": true
+        },
+        {
+          "operationId": "bootstrap.1",
+          "transactionHash": "0xace0da1a47be8594505ba83d318d5298cdd5488a3e1fd4a954dcd3fed1b6ff93",
+          "signer": "0x2e3B3Cf7822632749037BcACB058B187f919EDbD",
+          "nonce": "7",
+          "blockNumber": "12276394",
+          "blockHash": "0x8c0e52f56a8a3c43d74f2e695c25693b06bc7b08f1c0f2ed7d41780a71749531",
+          "transactionIndex": "0",
+          "contractAddress": "0x582e2530774ab12dccf90b0f093f343bf0d30e93",
+          "k2": true
+        },
+        {
+          "operationId": "bootstrap.2",
+          "transactionHash": "0x42f0ddd9e33efca54ee3a08ccc1a13f6bbe69fb2c21c2d2a0c14641e66e176eb",
+          "signer": "0x2e3B3Cf7822632749037BcACB058B187f919EDbD",
+          "nonce": "8",
+          "blockNumber": "12276397",
+          "blockHash": "0x27f105a9fc9b9bd147578cb4eb8a3c998e0f67fe1897f93d9b71bbf33b0d5fab",
+          "transactionIndex": "0",
+          "contractAddress": "0x51472374c28176c10ed608e12d6ffb5489141e24",
+          "k2": true
+        },
+        {
+          "operationId": "bootstrap.3",
+          "transactionHash": "0x1e2fd323e66ba25a12c8d03d44016e5b3632e99751ed52896664e726b0935db4",
+          "signer": "0x2e3B3Cf7822632749037BcACB058B187f919EDbD",
+          "nonce": "9",
+          "blockNumber": "12276400",
+          "blockHash": "0x61a06649f0467ebba05ab2841478ccfc4953cc3ee6946a2c076085d55533909b",
+          "transactionIndex": "0",
+          "contractAddress": "0x0448c7283b0eaf278f8927edafeb70b1fbb40396",
+          "k2": true
+        },
+        {
+          "operationId": "bootstrap.4",
+          "transactionHash": "0x7bed8ee8ffc8afc4f0fd37afa65e6c7400f26e39609e5062e1a8440356a6036d",
+          "signer": "0x2e3B3Cf7822632749037BcACB058B187f919EDbD",
+          "nonce": "10",
+          "blockNumber": "12276403",
+          "blockHash": "0xf6b734c1dc96cb7c8315031df2221b5ef620e676d00c39f73d7b5dec335784c1",
+          "transactionIndex": "0",
+          "contractAddress": "0x1d3ef712b15aa6e464d6db430d9ea442641a8ec8",
+          "k2": true
+        },
+        {
+          "operationId": "bootstrap.5",
+          "transactionHash": "0x33bf6d810490a3450ac6cb70d6f5e65dc374ee196c0bf154cb51e103826d02b6",
+          "signer": "0x2e3B3Cf7822632749037BcACB058B187f919EDbD",
+          "nonce": "11",
+          "blockNumber": "12276406",
+          "blockHash": "0xa7f65d547b75f34b121453c7e958429a4e4b2b6c0de687d60608e7e665c1abd9",
+          "transactionIndex": "0",
+          "contractAddress": null,
+          "k2": true
+        },
+        {
+          "operationId": "bootstrap.6",
+          "transactionHash": "0xd23ea0ac5032abccbad9d8a7b0a5c9eb9bb1f464e90b16b386546badf5289c5f",
+          "signer": "0x2e3B3Cf7822632749037BcACB058B187f919EDbD",
+          "nonce": "12",
+          "blockNumber": "12276409",
+          "blockHash": "0xff71c30a8efd26a1aa0614d43719ed60a28c5f8c5dd18b206cee4bbd0931b999",
+          "transactionIndex": "0",
+          "contractAddress": null,
+          "k2": true
+        },
+        {
+          "operationId": "bootstrap.7",
+          "transactionHash": "0xa28ce251235b41348960fa7bb52903a9881834e0b2bd81410c8503ac139a40a1",
+          "signer": "0x2e3B3Cf7822632749037BcACB058B187f919EDbD",
+          "nonce": "13",
+          "blockNumber": "12276412",
+          "blockHash": "0x9917ca404555e449544b407adbb90ccfbc5ec24f595a8aab67652dceed763159",
+          "transactionIndex": "0",
+          "contractAddress": null,
+          "k2": true
+        },
+        {
+          "operationId": "bootstrap.8",
+          "transactionHash": "0x6c3e0382789d63bf811d9f0213f98a036aec66411e5a5375e87527093c1df818",
+          "signer": "0x2e3B3Cf7822632749037BcACB058B187f919EDbD",
+          "nonce": "14",
+          "blockNumber": "12276415",
+          "blockHash": "0xa56fb5ff68d7ba481aa6a8226017a9e8118fb3c0956818744e45b956088f39e8",
+          "transactionIndex": "0",
+          "contractAddress": null,
+          "k2": true
+        },
+        {
+          "operationId": "bootstrap.9",
+          "transactionHash": "0x227c998d5c06bcee2aa8d7b43267ede0bcc462dcec1370b978f346e6ff7a86be",
+          "signer": "0x2e3B3Cf7822632749037BcACB058B187f919EDbD",
+          "nonce": "15",
+          "blockNumber": "12276418",
+          "blockHash": "0x1cf4e49fe013334461183870198cb831426a83e4095e93035cb1b70d9e45347a",
+          "transactionIndex": "0",
+          "contractAddress": null,
+          "k2": true
+        }
+      ],
+      "remaining": [
+        {
+          "id": "bootstrap.10",
+          "stage": "BOOTSTRAP",
+          "role": "deployer",
+          "recipientRole": null,
+          "label": "Treasury.renounceRole",
+          "from": "0x2e3B3Cf7822632749037BcACB058B187f919EDbD",
+          "to": "0x51472374C28176c10Ed608E12D6FfB5489141E24",
+          "data": "0x36568abe00000000000000000000000000000000000000000000000000000000000000000000000000000000000000002e3b3cf7822632749037bcacb058b187f919edbd",
+          "valueWei": "0",
+          "nonce": "16",
+          "gasEstimate": "33226",
+          "gasLimit": "39872",
+          "createdRole": null
+        },
+        {
+          "id": "bootstrap.11",
+          "stage": "BOOTSTRAP",
+          "role": "deployer",
+          "recipientRole": null,
+          "label": "Timelock.renounceRole",
+          "from": "0x2e3B3Cf7822632749037BcACB058B187f919EDbD",
+          "to": "0x0448C7283b0EAf278F8927EdafEB70b1fBB40396",
+          "data": "0x36568abe00000000000000000000000000000000000000000000000000000000000000000000000000000000000000002e3b3cf7822632749037bcacb058b187f919edbd",
+          "valueWei": "0",
+          "nonce": "17",
+          "gasEstimate": "33204",
+          "gasLimit": "39845",
+          "createdRole": null
+        },
+        {
+          "id": "bootstrap.12",
+          "stage": "BOOTSTRAP",
+          "role": "A",
+          "recipientRole": null,
+          "label": "GOV.delegate",
+          "from": "0x1D1526B7c9022aCea1AAec3674141965EE1f151A",
+          "to": "0x3AE575782758bA6ff63d3044A2A3cbfd00398f7b",
+          "data": "0x5c19a95c0000000000000000000000001d1526b7c9022acea1aaec3674141965ee1f151a",
+          "valueWei": "0",
+          "nonce": "0",
+          "gasEstimate": "376481",
+          "gasLimit": "451778",
+          "createdRole": null
+        },
+        {
+          "id": "bootstrap.13",
+          "stage": "BOOTSTRAP",
+          "role": "B",
+          "recipientRole": null,
+          "label": "GOV.delegate",
+          "from": "0xc9D83A7bbBd72F255d23F0440035E9da9Cb086BD",
+          "to": "0x3AE575782758bA6ff63d3044A2A3cbfd00398f7b",
+          "data": "0x5c19a95c000000000000000000000000c9d83a7bbbd72f255d23f0440035e9da9cb086bd",
+          "valueWei": "0",
+          "nonce": "0",
+          "gasEstimate": "376481",
+          "gasLimit": "451778",
+          "createdRole": null
+        },
+        {
+          "id": "bootstrap.14",
+          "stage": "BOOTSTRAP",
+          "role": "C",
+          "recipientRole": null,
+          "label": "GOV.delegate",
+          "from": "0x8E2bA6825D543346404Ee52fA0744FCA4F357f23",
+          "to": "0x3AE575782758bA6ff63d3044A2A3cbfd00398f7b",
+          "data": "0x5c19a95c0000000000000000000000008e2ba6825d543346404ee52fa0744fca4f357f23",
+          "valueWei": "0",
+          "nonce": "0",
+          "gasEstimate": "376481",
+          "gasLimit": "451778",
+          "createdRole": null
+        },
+        {
+          "id": "bootstrap.15",
+          "stage": "BOOTSTRAP",
+          "role": "D",
+          "recipientRole": null,
+          "label": "GOV.delegate",
+          "from": "0xF166791cAedc1A4F8A33Ae39D02Cf4F4923A5644",
+          "to": "0x3AE575782758bA6ff63d3044A2A3cbfd00398f7b",
+          "data": "0x5c19a95c000000000000000000000000f166791caedc1a4f8a33ae39d02cf4f4923a5644",
+          "valueWei": "0",
+          "nonce": "0",
+          "gasEstimate": "376481",
+          "gasLimit": "451778",
+          "createdRole": null
+        },
+        {
+          "id": "bootstrap.16",
+          "stage": "BOOTSTRAP",
+          "role": "funding",
+          "recipientRole": null,
+          "label": "BUD.transfer",
+          "from": "0xe7eA50fac1E86a32C610a29351f31c338247f1f6",
+          "to": "0x582E2530774AB12DcCF90b0f093F343BF0D30E93",
+          "data": "0xa9059cbb00000000000000000000000051472374c28176c10ed608e12d6ffb5489141e2400000000000000000000000000000000000000000000021e19e0c9bab2400000",
+          "valueWei": "0",
+          "nonce": "0",
+          "gasEstimate": "150123",
+          "gasLimit": "180148",
+          "createdRole": null
+        }
+      ]
+    }
+  }
+}

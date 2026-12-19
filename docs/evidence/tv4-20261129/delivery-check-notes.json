@@ -1,0 +1,10 @@
+{
+  "scope": "New delivery documentation checker, not a product test or CI assertion",
+  "command": "python3 docs/evidence/tv4-20261129/check_delivery.py",
+  "environment": "Linux x64 / Python 3.12.3",
+  "initialExit": 1,
+  "initialFailure": "Secret scanner's overly broad PEM expression matched its own regex source line in check_delivery.py",
+  "correction": "Recognize complete PEM private-key BEGIN markers instead of a text fragment; no file excluded, no product assertion skipped or relaxed",
+  "publicGuideSyntaxExit": 0,
+  "publicGuideSyntaxLimit": "bash -n on the added nonsecret checkout/help block; no guide commands, wallets or credentials executed"
+}

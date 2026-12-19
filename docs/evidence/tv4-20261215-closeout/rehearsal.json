@@ -1,0 +1,946 @@
+{
+  "status": "PARTIAL_NOT_ACCEPTANCE",
+  "startedAt": "2026-12-15T09:08:15.358Z",
+  "finishedAt": "2026-12-15T09:08:56.747Z",
+  "actual": {
+    "chainId": "31337",
+    "confirmations": 2,
+    "source": "78f93b4ba7e68d3bba515f5fb9f81e29f67b26f9"
+  },
+  "sourceHashes": {
+    "scripts/sc10_local_rehearsal.mjs": "ba692da6efbc49a6d2821f7f723ba0129aaf3eb2343be1b3231e0ab67a43fdd6",
+    "scripts/governance_local.mjs": "1347135bf5ec891a8b8685b6f1b67f5be526683e7d8e05c15d0ffeb556e9b87c",
+    "scripts/smoke_lifecycle.mjs": "1de44fa74be2cfed90ce0efebeca93d59fcc9d0a05eed1829155fd14b6544576",
+    "scripts/receipt.mjs": "7ab45e22efc30b5102f69bbf63f60edc931647eb210d0200258967707147c246",
+    "scripts/qa07_snapshot.mjs": "319d46807661d098a5b578b9a7de2e685116cc329d2880ed023fc7d8991446b9",
+    "indexer/be06/manifest.ts": "e79a58b3dbd3812ad659ce01c439f916a841e00ac8284f46dd1c0d60884ef219",
+    "indexer/be06/rebuild.ts": "3a1b616d057d93e8c4bbfd810d42a62d93265cdc5783e431b923184742b0097b",
+    "indexer/be06/compare.ts": "0a58da3c272849a4891f4693fafb2cbce0a919e592896191b1dab7c6e593cf9b",
+    "indexer/worker.ts": "a2206ff5c25fa351c7c5f32ea4c32bc1b7e0252eb6af54fe54d49945b612ee6e",
+    "indexer/api/server.ts": "927c18c669864ef4fb6a836078ae59c80f17b7c0edfe1741b459a08e5e0263b2",
+    "package-lock.json": "d94981e7893c37325fc636eef749fad984bf163f24d38b6c776644af4af90c68",
+    "frontend/package-lock.json": "5c3734850556638b865915bc26a6992a4107e07ee52475f192650675028c0ebe"
+  },
+  "cleanup": {
+    "status": "PASS",
+    "scope": "Only children and directories acquired by this invocation"
+  },
+  "liveTestnet": "LIVE_TESTNET_NOT_VERIFIED",
+  "finalBlock": {
+    "number": "31",
+    "hash": "0x5f1cebb7ceacf47b0358747dc6c3fb9fa5b0f654cb11856a6495d896da66c10f"
+  },
+  "steps": {
+    "sourcePin11155111": {
+      "status": "NOT_RUN",
+      "reason": "The existing local engine requires chain31337. An unforked11155111 genesis is not Sepolia; no source/network acceptance is inferred."
+    },
+    "sc10Plan": {
+      "status": "NOT_RUN",
+      "reason": "SC10 continuation requires independently reviewed case authority and Sepolia genesis. Existing local engine starts at empty genesis and prefunded unlocked accounts; six native sends cannot be prepended without changing its contract."
+    },
+    "sc10SixFunding": {
+      "status": "NOT_RUN",
+      "reason": "SC10 continuation requires independently reviewed case authority and Sepolia genesis. Existing local engine starts at empty genesis and prefunded unlocked accounts; six native sends cannot be prepended without changing its contract."
+    },
+    "sc10FundingEvidence": {
+      "status": "NOT_RUN",
+      "reason": "SC10 continuation requires independently reviewed case authority and Sepolia genesis. Existing local engine starts at empty genesis and prefunded unlocked accounts; six native sends cannot be prepended without changing its contract."
+    },
+    "syntheticAccounts": "PASS",
+    "localBootstrap17": "PASS",
+    "rolesBeforeAfterRenounce": "PASS",
+    "delegation": "PASS",
+    "treasurySeed": "PASS",
+    "sc10ExportBundle": {
+      "status": "NOT_RUN",
+      "reason": "No same-deployment SC10 continuation proof/export exists on this owned31337 chain. Production Sepolia bundle intake is not weakened; only legacy-local BE06 intake may run."
+    },
+    "sc10Be06BundleIntake": {
+      "status": "NOT_RUN",
+      "reason": "No same-deployment SC10 continuation proof/export exists on this owned31337 chain. Production Sepolia bundle intake is not weakened; only legacy-local BE06 intake may run."
+    },
+    "TC01": "PASS",
+    "TC02": "PASS",
+    "postgres": "PASS",
+    "localBe06Intake": "PASS",
+    "indexer": "PASS",
+    "api": "PASS",
+    "apiRestart": "PASS",
+    "workerRestart": "PASS",
+    "frontend": "PASS",
+    "frontendTransportFailure": "PASS",
+    "sameHFreshDatabaseRebuild": "PASS",
+    "rebuildRefusesNonemptyTarget": "PASS",
+    "longRpcOutage": {
+      "status": "NOT_RUN",
+      "reason": "BE07/08 >30-second freshness/outage campaign is intentionally outside this bounded rehearsal; use the existing dedicated runner."
+    }
+  },
+  "apiRestart": {
+    "transportFailedWhileStopped": true,
+    "recovered": {
+      "chainId": "31337",
+      "deploymentId": "be06-2ee1062475e87e9b19504aaf",
+      "asOfBlock": "31",
+      "asOfBlockHash": "0x5f1cebb7ceacf47b0358747dc6c3fb9fa5b0f654cb11856a6495d896da66c10f",
+      "asOfTimestamp": "1800000850",
+      "snapshotRevision": "af8f7865-a420-42a2-8f1b-84cb1ffe132d",
+      "dataKind": "chain",
+      "sync": {
+        "status": "synced",
+        "headBlock": "33",
+        "confirmedBlock": "31",
+        "indexedBlock": "31",
+        "publicationBlock": "31",
+        "lagBlocks": "0",
+        "lagSeconds": "0",
+        "confirmations": "2",
+        "lastIndexedAt": "2026-12-15T09:08:27.420Z",
+        "lastRpcCheckAt": "2026-12-15T16:08:27.414+07:00",
+        "recoveryStatus": "ready"
+      }
+    },
+    "indexedStateUnchanged": true,
+    "sqlBefore": {
+      "deployments": {
+        "rows": "1",
+        "sha256": "aa305a773be9e14c83a7cf081c6156240ff4c93e7f83b1d0cd611e081ca42889"
+      },
+      "deployment_contracts": {
+        "rows": "5",
+        "sha256": "d328082dbffd815d16bea39ae6d018f4dc8c1d951ad6974bbaebbb34acb03d24"
+      },
+      "indexed_blocks": {
+        "rows": "30",
+        "sha256": "68f2a325ba7e44f50e1b12dac1a798016090684f632d6a9e8683b2c6502a00e7"
+      },
+      "raw_events": {
+        "rows": "30",
+        "sha256": "fad93dd7384d805897d9697f88a7a7601b9f11ca95ccbc4f0dfe8e50c4c6fd79"
+      },
+      "checkpoints": {
+        "rows": "1",
+        "sha256": "75b024bae1dbf3a8d25c2fb2db8651de7e1a3ef36877b205415d4959cbd7cf51"
+      },
+      "projection_checkpoints": {
+        "rows": "1",
+        "sha256": "717e33a8c1f50713cfab965042f2f86f7911307120b9decb1df2523dc130f25f"
+      },
+      "proposals": {
+        "rows": "2",
+        "sha256": "da386b25eff802355da8ddc9e5431218dca5c74bc1fe9a2d1ed267dbe75d68c0"
+      },
+      "proposal_states": {
+        "rows": "2",
+        "sha256": "6a98099d4efc874d634ee9b55552d8e504003e64bbb9f033a5dbf25bfa676e68"
+      },
+      "votes": {
+        "rows": "3",
+        "sha256": "8c68ff9d85ca8a995147698c218dd8f16c8cd13863847bde2be558d72edbd1a4"
+      },
+      "operations": {
+        "rows": "1",
+        "sha256": "04df1bb4570be004931aa49a624adb3e550d44b6b01da6a46c63d11a2b8a4fcb"
+      },
+      "transfers": {
+        "rows": "2",
+        "sha256": "e94c889f0925b22ed89251923da40181e7eebbe8f6d578ae2db6b75de6469099"
+      },
+      "disbursements": {
+        "rows": "1",
+        "sha256": "9483c250d5cd7e3785bf811f33b4f235bb536d3feead9cca209dddf4270939ed"
+      },
+      "treasury_totals": {
+        "rows": "1",
+        "sha256": "c496330077f0da5d57f9ebc5373980aa4c900e39f2de6bcb86088af6b4b9070e"
+      }
+    },
+    "sqlAfter": {
+      "deployments": {
+        "rows": "1",
+        "sha256": "aa305a773be9e14c83a7cf081c6156240ff4c93e7f83b1d0cd611e081ca42889"
+      },
+      "deployment_contracts": {
+        "rows": "5",
+        "sha256": "d328082dbffd815d16bea39ae6d018f4dc8c1d951ad6974bbaebbb34acb03d24"
+      },
+      "indexed_blocks": {
+        "rows": "30",
+        "sha256": "68f2a325ba7e44f50e1b12dac1a798016090684f632d6a9e8683b2c6502a00e7"
+      },
+      "raw_events": {
+        "rows": "30",
+        "sha256": "fad93dd7384d805897d9697f88a7a7601b9f11ca95ccbc4f0dfe8e50c4c6fd79"
+      },
+      "checkpoints": {
+        "rows": "1",
+        "sha256": "75b024bae1dbf3a8d25c2fb2db8651de7e1a3ef36877b205415d4959cbd7cf51"
+      },
+      "projection_checkpoints": {
+        "rows": "1",
+        "sha256": "717e33a8c1f50713cfab965042f2f86f7911307120b9decb1df2523dc130f25f"
+      },
+      "proposals": {
+        "rows": "2",
+        "sha256": "da386b25eff802355da8ddc9e5431218dca5c74bc1fe9a2d1ed267dbe75d68c0"
+      },
+      "proposal_states": {
+        "rows": "2",
+        "sha256": "6a98099d4efc874d634ee9b55552d8e504003e64bbb9f033a5dbf25bfa676e68"
+      },
+      "votes": {
+        "rows": "3",
+        "sha256": "8c68ff9d85ca8a995147698c218dd8f16c8cd13863847bde2be558d72edbd1a4"
+      },
+      "operations": {
+        "rows": "1",
+        "sha256": "04df1bb4570be004931aa49a624adb3e550d44b6b01da6a46c63d11a2b8a4fcb"
+      },
+      "transfers": {
+        "rows": "2",
+        "sha256": "e94c889f0925b22ed89251923da40181e7eebbe8f6d578ae2db6b75de6469099"
+      },
+      "disbursements": {
+        "rows": "1",
+        "sha256": "9483c250d5cd7e3785bf811f33b4f235bb536d3feead9cca209dddf4270939ed"
+      },
+      "treasury_totals": {
+        "rows": "1",
+        "sha256": "c496330077f0da5d57f9ebc5373980aa4c900e39f2de6bcb86088af6b4b9070e"
+      }
+    }
+  },
+  "workerRestart": {
+    "rawEvents": "30",
+    "worker": "Actual CLI stop/start; no re-deployment or new chain history",
+    "recovered": {
+      "chainId": "31337",
+      "deploymentId": "be06-2ee1062475e87e9b19504aaf",
+      "asOfBlock": "31",
+      "asOfBlockHash": "0x5f1cebb7ceacf47b0358747dc6c3fb9fa5b0f654cb11856a6495d896da66c10f",
+      "asOfTimestamp": "1800000850",
+      "snapshotRevision": "af8f7865-a420-42a2-8f1b-84cb1ffe132d",
+      "dataKind": "chain",
+      "sync": {
+        "status": "synced",
+        "headBlock": "33",
+        "confirmedBlock": "31",
+        "indexedBlock": "31",
+        "publicationBlock": "31",
+        "lagBlocks": "0",
+        "lagSeconds": "0",
+        "confirmations": "2",
+        "lastIndexedAt": "2026-12-15T09:08:29.461Z",
+        "lastRpcCheckAt": "2026-12-15T16:08:29.452+07:00",
+        "recoveryStatus": "ready"
+      }
+    },
+    "indexedStateUnchanged": true,
+    "sqlBefore": {
+      "deployments": {
+        "rows": "1",
+        "sha256": "aa305a773be9e14c83a7cf081c6156240ff4c93e7f83b1d0cd611e081ca42889"
+      },
+      "deployment_contracts": {
+        "rows": "5",
+        "sha256": "d328082dbffd815d16bea39ae6d018f4dc8c1d951ad6974bbaebbb34acb03d24"
+      },
+      "indexed_blocks": {
+        "rows": "30",
+        "sha256": "68f2a325ba7e44f50e1b12dac1a798016090684f632d6a9e8683b2c6502a00e7"
+      },
+      "raw_events": {
+        "rows": "30",
+        "sha256": "fad93dd7384d805897d9697f88a7a7601b9f11ca95ccbc4f0dfe8e50c4c6fd79"
+      },
+      "checkpoints": {
+        "rows": "1",
+        "sha256": "75b024bae1dbf3a8d25c2fb2db8651de7e1a3ef36877b205415d4959cbd7cf51"
+      },
+      "projection_checkpoints": {
+        "rows": "1",
+        "sha256": "717e33a8c1f50713cfab965042f2f86f7911307120b9decb1df2523dc130f25f"
+      },
+      "proposals": {
+        "rows": "2",
+        "sha256": "da386b25eff802355da8ddc9e5431218dca5c74bc1fe9a2d1ed267dbe75d68c0"
+      },
+      "proposal_states": {
+        "rows": "2",
+        "sha256": "6a98099d4efc874d634ee9b55552d8e504003e64bbb9f033a5dbf25bfa676e68"
+      },
+      "votes": {
+        "rows": "3",
+        "sha256": "8c68ff9d85ca8a995147698c218dd8f16c8cd13863847bde2be558d72edbd1a4"
+      },
+      "operations": {
+        "rows": "1",
+        "sha256": "04df1bb4570be004931aa49a624adb3e550d44b6b01da6a46c63d11a2b8a4fcb"
+      },
+      "transfers": {
+        "rows": "2",
+        "sha256": "e94c889f0925b22ed89251923da40181e7eebbe8f6d578ae2db6b75de6469099"
+      },
+      "disbursements": {
+        "rows": "1",
+        "sha256": "9483c250d5cd7e3785bf811f33b4f235bb536d3feead9cca209dddf4270939ed"
+      },
+      "treasury_totals": {
+        "rows": "1",
+        "sha256": "c496330077f0da5d57f9ebc5373980aa4c900e39f2de6bcb86088af6b4b9070e"
+      }
+    },
+    "sqlAfter": {
+      "deployments": {
+        "rows": "1",
+        "sha256": "aa305a773be9e14c83a7cf081c6156240ff4c93e7f83b1d0cd611e081ca42889"
+      },
+      "deployment_contracts": {
+        "rows": "5",
+        "sha256": "d328082dbffd815d16bea39ae6d018f4dc8c1d951ad6974bbaebbb34acb03d24"
+      },
+      "indexed_blocks": {
+        "rows": "30",
+        "sha256": "68f2a325ba7e44f50e1b12dac1a798016090684f632d6a9e8683b2c6502a00e7"
+      },
+      "raw_events": {
+        "rows": "30",
+        "sha256": "fad93dd7384d805897d9697f88a7a7601b9f11ca95ccbc4f0dfe8e50c4c6fd79"
+      },
+      "checkpoints": {
+        "rows": "1",
+        "sha256": "75b024bae1dbf3a8d25c2fb2db8651de7e1a3ef36877b205415d4959cbd7cf51"
+      },
+      "projection_checkpoints": {
+        "rows": "1",
+        "sha256": "717e33a8c1f50713cfab965042f2f86f7911307120b9decb1df2523dc130f25f"
+      },
+      "proposals": {
+        "rows": "2",
+        "sha256": "da386b25eff802355da8ddc9e5431218dca5c74bc1fe9a2d1ed267dbe75d68c0"
+      },
+      "proposal_states": {
+        "rows": "2",
+        "sha256": "6a98099d4efc874d634ee9b55552d8e504003e64bbb9f033a5dbf25bfa676e68"
+      },
+      "votes": {
+        "rows": "3",
+        "sha256": "8c68ff9d85ca8a995147698c218dd8f16c8cd13863847bde2be558d72edbd1a4"
+      },
+      "operations": {
+        "rows": "1",
+        "sha256": "04df1bb4570be004931aa49a624adb3e550d44b6b01da6a46c63d11a2b8a4fcb"
+      },
+      "transfers": {
+        "rows": "2",
+        "sha256": "e94c889f0925b22ed89251923da40181e7eebbe8f6d578ae2db6b75de6469099"
+      },
+      "disbursements": {
+        "rows": "1",
+        "sha256": "9483c250d5cd7e3785bf811f33b4f235bb536d3feead9cca209dddf4270939ed"
+      },
+      "treasury_totals": {
+        "rows": "1",
+        "sha256": "c496330077f0da5d57f9ebc5373980aa4c900e39f2de6bcb86088af6b4b9070e"
+      }
+    }
+  },
+  "frontend": {
+    "rendered": {
+      "asOfBlockHash": "0x5f1cebb7ceacf47b0358747dc6c3fb9fa5b0f654cb11856a6495d896da66c10f",
+      "snapshotRevision": "af8f7865-a420-42a2-8f1b-84cb1ffe132d"
+    },
+    "responsive": [
+      {
+        "width": 390,
+        "scrollWidth": 390
+      },
+      {
+        "width": 1366,
+        "scrollWidth": 1366
+      }
+    ],
+    "browser": "157.0.8103.38",
+    "wallet": "No provider injected, no browser signing; rendered read-only reconciliation only"
+  },
+  "localIntake": {
+    "format": "dao-budget-local-governance-v1",
+    "sha256": "2f0c18a64d00e796c3e5e43edb9d582291366d7e7569a9cf1fa0535dc9944506",
+    "scope": "REAL legacy-local BE06 loader; NOT SC10/Sepolia bundle intake"
+  },
+  "rawCheckpoint": {
+    "block": "31",
+    "hash": "0x5f1cebb7ceacf47b0358747dc6c3fb9fa5b0f654cb11856a6495d896da66c10f"
+  },
+  "TC01": {
+    "requestId": "0x9f6e98de5ac29b031d06b500800246e42e848b48593270f8de06eca8c68d8bcc",
+    "description": "{\"version\":1,\"title\":\"SC10 local TC01\",\"body\":\"Disposable local rehearsal, not testnet acceptance.\"}",
+    "targets": [
+      "0x1Eb835EB7BEEEE9E6bbFe08F16a2d2eF668204bd"
+    ],
+    "values": [
+      "0"
+    ],
+    "calldatas": [
+      "0x6664ac919f6e98de5ac29b031d06b500800246e42e848b48593270f8de06eca8c68d8bcc00000000000000000000000014dc79964da2c08b23698b3d3cc7ca32193d995500000000000000000000000000000000000000000000003635c9adc5dea00000"
+    ],
+    "descriptionHash": "0x8cfe063ab9bb4f35b7131e3127c401f762a68d42a55062a6178806acb694f5f9",
+    "proposalId": "36621726783927618908202263072259426330665438167047300281181736802418168332976",
+    "snapshot": "1800000068",
+    "deadline": "1800000368",
+    "eta": "1800000489",
+    "operationId": "0x6b9f52d0d156fca9737ee69e550a2293bbd4270236d04463cb7e5ff7e9dbf56c",
+    "forVotes": "700000000000000000000",
+    "quorum": "200000000000000000000",
+    "treasury": "9000000000000000000000",
+    "recipient": "1000000000000000000000",
+    "executeHash": "0x009b73f069f9404b69740999247c2e97fe00bed45da01884977da25f7e80c57e",
+    "eventAccounting": "One Transfer and one BudgetDisbursed describe the same1000BUD payment; never summed twice"
+  },
+  "TC02": {
+    "requestId": "0xd26381699441d42442d9b663ba74d1962d19de5578e38a66af5b58f7833f01b1",
+    "description": "{\"version\":1,\"title\":\"SC10 local TC02\",\"body\":\"Disposable local rehearsal, not testnet acceptance.\"}",
+    "targets": [
+      "0x1Eb835EB7BEEEE9E6bbFe08F16a2d2eF668204bd"
+    ],
+    "values": [
+      "0"
+    ],
+    "calldatas": [
+      "0x6664ac91d26381699441d42442d9b663ba74d1962d19de5578e38a66af5b58f7833f01b100000000000000000000000014dc79964da2c08b23698b3d3cc7ca32193d995500000000000000000000000000000000000000000000003635c9adc5dea00000"
+    ],
+    "descriptionHash": "0xb6b297457a357f4299d4acdb4fe1b3f929a393b312a4a8eba15d445bc4222c8e",
+    "proposalId": "42938894648270316893304448935474910774942750310584369599975319131080230924031",
+    "forVotes": "100000000000000000000",
+    "quorum": "200000000000000000000",
+    "state": "Defeated",
+    "queue": "READ_ONLY_CALL_REVERTED_NO_TRANSACTION",
+    "execute": "READ_ONLY_CALL_REVERTED_NO_TRANSACTION",
+    "paid": false
+  },
+  "sql": [
+    {
+      "request_id": "0x9f6e98de5ac29b031d06b500800246e42e848b48593270f8de06eca8c68d8bcc",
+      "proposal_id": "36621726783927618908202263072259426330665438167047300281181736802418168332976",
+      "amount": "1000000000000000000000"
+    }
+  ],
+  "rebuild": {
+    "result": "equal",
+    "hash": "0x5f1cebb7ceacf47b0358747dc6c3fb9fa5b0f654cb11856a6495d896da66c10f"
+  },
+  "bootstrap": [
+    {
+      "label": "deploy GOV",
+      "transactionHash": "0x7224e1d876a4d2ccfa279cab9d3fb00f44f1d08d7737e1513b44c7665cfc4f0b",
+      "blockNumber": "0x1",
+      "blockHash": "0x7e96a72701293bdc63a6842baff6bc98f2472b27a256d53bb76dd44f54ff6821",
+      "status": "0x1",
+      "contractAddress": "0x0116686e2291dbd5e317f47fadbfb43b599786ef"
+    },
+    {
+      "label": "deploy BUD",
+      "transactionHash": "0x873f246f1a1fcdda1ea64c772c439192281ecc8e8be1587a7efecc764d4f26d1",
+      "blockNumber": "0x2",
+      "blockHash": "0x18afad324492e19190c6944020c5ad7ef01b8a18adaf0497109dbd65eaf693fe",
+      "status": "0x1",
+      "contractAddress": "0x9baab117304f7d6517048e371025db8f89a8dbe5"
+    },
+    {
+      "label": "deploy Treasury",
+      "transactionHash": "0x16a8c380a6385be255711a7b30f5ba6638dd2ff5e0bd34f7d04623f09421addd",
+      "blockNumber": "0x3",
+      "blockHash": "0x5c36cb53a584c075ff09e6a31c8b6fb58d5a21bd6e8035f64045c3140a0792fa",
+      "status": "0x1",
+      "contractAddress": "0x1eb835eb7beeee9e6bbfe08f16a2d2ef668204bd"
+    },
+    {
+      "label": "deploy Timelock",
+      "transactionHash": "0x1c424a0dcab83de0105b71bef2de57f6544b89addd36895b16afccc0a317f7ef",
+      "blockNumber": "0x4",
+      "blockHash": "0x140cc742fa191a39d30ab399ef0fa00c05d404ddc42ba49263d69d6db91dabe6",
+      "status": "0x1",
+      "contractAddress": "0x31a65c6d4eb07ad51e7afc890ac3b7be84df2ead"
+    },
+    {
+      "label": "deploy Governor",
+      "transactionHash": "0x1468ae583959dc54e6888950c33d2954f4ea6e0673f18d7a5764d35ed93146b8",
+      "blockNumber": "0x5",
+      "blockHash": "0x7bec5730ae29a83776372428c1a5621ccc684f3cc971ac47b454108702dc3552",
+      "status": "0x1",
+      "contractAddress": "0x2706a171ecb68e0038378d40dd1d136361d0cb7d"
+    },
+    {
+      "label": "grant Treasury spender only to Timelock",
+      "transactionHash": "0x58dfc7505001314ea2ff3072404a2f26a21d372b8271b2d3f117faf52f8f2e61",
+      "blockNumber": "0x6",
+      "blockHash": "0x5d9dfd1663706991bbdc8763cf397099e4429a4827ed31c2e7c552e1525d2cda",
+      "status": "0x1",
+      "contractAddress": null
+    },
+    {
+      "label": "grant Treasury admin only to Timelock",
+      "transactionHash": "0xbe3912f384e0fab3cb5ef32b19506b18fa3e6ba51216c024b8469f6ab610e3ca",
+      "blockNumber": "0x7",
+      "blockHash": "0xcbda9256bd4515434821110ac4a6349cc1bb25b0ad21fe775443a9da8158323a",
+      "status": "0x1",
+      "contractAddress": null
+    },
+    {
+      "label": "grant Timelock proposer only to Governor",
+      "transactionHash": "0x448267a749130b37120bee3bb97826fecc9ca27558c0542f8890ea0e33f09dde",
+      "blockNumber": "0x8",
+      "blockHash": "0x5b155d7ed8732babdd9a559f1452d483d39739321d2fd4e098fef4699a6bf704",
+      "status": "0x1",
+      "contractAddress": null
+    },
+    {
+      "label": "grant Timelock executor only to Governor",
+      "transactionHash": "0x6dd7a7bd062d28d0c8fc2c7f82948e772bb01a2aa6e984d52996e04dcde6ed53",
+      "blockNumber": "0x9",
+      "blockHash": "0x5ae70d0c1d0f1012cd0a62e67ce023d1ba2deb96ff96844960bdff32eec78ab0",
+      "status": "0x1",
+      "contractAddress": null
+    },
+    {
+      "label": "grant Timelock canceller only to Governor",
+      "transactionHash": "0xf96e9c3cb70d90bd1a465c41ff3f3dcc3d54ad19971e0611e91488e9521bba2e",
+      "blockNumber": "0xa",
+      "blockHash": "0xe5056492e29eb66a9174a946bb30f940b19f679129a0ec9901f55e0e77579418",
+      "status": "0x1",
+      "contractAddress": null
+    },
+    {
+      "label": "remove Treasury bootstrap admin",
+      "transactionHash": "0xb72874daa03863a7f3fbe65081f638831c83c3d4d62b57ec1ebb825fa804985a",
+      "blockNumber": "0xc",
+      "blockHash": "0x95ff8fb398fecdbd4013b717ca7037ce7100b302ae7def6206b6f1e5124a8337",
+      "status": "0x1",
+      "contractAddress": null
+    },
+    {
+      "label": "remove Timelock bootstrap admin",
+      "transactionHash": "0x36c1ec83a9a185bcb53a24d3ac7d85928aede8a76c921a39b463eb4dc074b826",
+      "blockNumber": "0xd",
+      "blockHash": "0x519ba7e5de884867f01338f1e02bebb431d26e834b8f735d5c1ce719301df2c6",
+      "status": "0x1",
+      "contractAddress": null
+    },
+    {
+      "label": "self-delegate A",
+      "transactionHash": "0xf9c5663a83dd102f3e87480127cf1f410df1cd8b28d3b48e1dfb859f2914b2ab",
+      "blockNumber": "0xe",
+      "blockHash": "0xcd8429b127274ec4f0a51c9e7f499de73f0a6326c7628050118675b3da2b9d10",
+      "status": "0x1",
+      "contractAddress": null
+    },
+    {
+      "label": "self-delegate B",
+      "transactionHash": "0xf6fba53a9111a7fa653136c6c02974f12094af7cf16ce2297e61be29f8efc4f8",
+      "blockNumber": "0xf",
+      "blockHash": "0xc33855ea8b05215539509ee3e148d16bd306087899137cc00db81ede94609bf4",
+      "status": "0x1",
+      "contractAddress": null
+    },
+    {
+      "label": "self-delegate C",
+      "transactionHash": "0xfd514f2c34180cb4b4582cffb3d1553a91293be576629218a67843a63c4f53eb",
+      "blockNumber": "0x10",
+      "blockHash": "0xf7f3f0a3d2e69e5dff4b1651f769a605b33b83a9db989df36f219af1751062a4",
+      "status": "0x1",
+      "contractAddress": null
+    },
+    {
+      "label": "self-delegate D",
+      "transactionHash": "0x1a0563625cb287bcd2ce90c80f0ac5540134ca9ec8b1b3c16bc82724677a0cb3",
+      "blockNumber": "0x11",
+      "blockHash": "0x9b504d925a163fc3dd0337e165f4e2a1d7131efb5d2ce58e57778ea28ebac8fd",
+      "status": "0x1",
+      "contractAddress": null
+    },
+    {
+      "label": "fund Treasury with 10000 BUD after role validation",
+      "transactionHash": "0x9f65066a354e82d5b88d1e16790f598c6a441f3a0a089ca2b2db7fcbd6cab833",
+      "blockNumber": "0x13",
+      "blockHash": "0xf887921f21ca3b1c6f92401b26ccba25776cdf5bae38401b7e06b6790310c1ed",
+      "status": "0x1",
+      "contractAddress": null
+    }
+  ],
+  "demo": [
+    {
+      "label": "TC01 propose",
+      "transactionHash": "0x1557f441f96baffbc28995969f386795321328fe94d2b96baa4f5cbb87739459",
+      "blockNumber": "0x14",
+      "blockHash": "0x01abd9511e46dc7772e2f3358f2efab8fe3ffeff57ca8c8e536fe852022617a8",
+      "status": "0x1",
+      "contractAddress": null
+    },
+    {
+      "label": "TC01 A For400",
+      "transactionHash": "0xa1879641009ba5566cae182bc11419929b7260192d781af252c97b0dcbb4cd4f",
+      "blockNumber": "0x16",
+      "blockHash": "0x7cb1b82c3dc0d9520ff4bf6723cd3cdfdb187b91eea815d4636c9051960c5e76",
+      "status": "0x1",
+      "contractAddress": null
+    },
+    {
+      "label": "TC01 B For300",
+      "transactionHash": "0xf0b7615403fca382c45762b80e38b83009a5e0ebd46185b037de3600b0e4fcd4",
+      "blockNumber": "0x17",
+      "blockHash": "0x493f0f1263ddaa72952e6c70553eb09a8ed2ab781d35102101102e336bfcc4a6",
+      "status": "0x1",
+      "contractAddress": null
+    },
+    {
+      "label": "TC01 queue",
+      "transactionHash": "0x2daf0eebf3b9c0909499dc46aaff99f8bfaa6e30e708afeac9fe88d06d171d11",
+      "blockNumber": "0x19",
+      "blockHash": "0x60e879ad07d3e902ab8976bd7680fba0625a7262b34e1b88aff8fcd46e3ab6d0",
+      "status": "0x1",
+      "contractAddress": null
+    },
+    {
+      "label": "TC01 execute1000",
+      "transactionHash": "0x009b73f069f9404b69740999247c2e97fe00bed45da01884977da25f7e80c57e",
+      "blockNumber": "0x1b",
+      "blockHash": "0x11f96d5bc549c3a1b4bbc5875130614a5f27c74c733febf3dfed4fd51c995c0a",
+      "status": "0x1",
+      "contractAddress": null
+    },
+    {
+      "label": "TC02 propose",
+      "transactionHash": "0xe81cf1104c7165486c1aa9180f3678c46244cc9fcc2e76949293dafdda7929e2",
+      "blockNumber": "0x1c",
+      "blockHash": "0x36cf9b8fa13952dfd9442427039f2dc00e7e9d726070905e77a412cb18722f14",
+      "status": "0x1",
+      "contractAddress": null
+    },
+    {
+      "label": "TC02 D For100",
+      "transactionHash": "0x1ab3a6121ec00db407dce1bc357103261106879cc67fe1783c1962054031f526",
+      "blockNumber": "0x1e",
+      "blockHash": "0x4bc0cad0e72130538db6bafc7a2c95e08bc6f75dcddab4b983d275a36ac48db3",
+      "status": "0x1",
+      "contractAddress": null
+    }
+  ],
+  "contracts": {
+    "GOV": {
+      "address": "0x0116686E2291dbd5e317F47faDBFb43B599786Ef",
+      "deploymentBlock": "1",
+      "transactionHash": "0x7224e1d876a4d2ccfa279cab9d3fb00f44f1d08d7737e1513b44c7665cfc4f0b",
+      "abiVersion": "sc02-governance-token-v1"
+    },
+    "BUD": {
+      "address": "0x9bAaB117304f7D6517048e371025dB8f89a8DbE5",
+      "deploymentBlock": "2",
+      "transactionHash": "0x873f246f1a1fcdda1ea64c772c439192281ecc8e8be1587a7efecc764d4f26d1",
+      "abiVersion": "oz-5.4.0-erc20"
+    },
+    "Treasury": {
+      "address": "0x1Eb835EB7BEEEE9E6bbFe08F16a2d2eF668204bd",
+      "deploymentBlock": "3",
+      "transactionHash": "0x16a8c380a6385be255711a7b30f5ba6638dd2ff5e0bd34f7d04623f09421addd",
+      "abiVersion": "sc01-itreasury-v1"
+    },
+    "Timelock": {
+      "address": "0x31A65C6d4EB07ad51E7afc890aC3b7bE84dF2Ead",
+      "deploymentBlock": "4",
+      "transactionHash": "0x1c424a0dcab83de0105b71bef2de57f6544b89addd36895b16afccc0a317f7ef",
+      "abiVersion": "oz-5.4.0-timelock"
+    },
+    "Governor": {
+      "address": "0x2706A171ECb68E0038378D40Dd1d136361d0cB7d",
+      "deploymentBlock": "5",
+      "transactionHash": "0x1468ae583959dc54e6888950c33d2954f4ea6e0673f18d7a5764d35ed93146b8",
+      "abiVersion": "oz-5.4.0-governor"
+    }
+  },
+  "roles": {
+    "stage": "final",
+    "height": "31",
+    "blockHash": "0x5f1cebb7ceacf47b0358747dc6c3fb9fa5b0f654cb11856a6495d896da66c10f",
+    "timestamp": "1800000850",
+    "chainId": "31337",
+    "sourceCommit": "78f93b4ba7e68d3bba515f5fb9f81e29f67b26f9",
+    "config": {
+      "proposalThreshold": "50000000000000000000",
+      "quorumNumerator": "20",
+      "quorumDenominator": "100",
+      "votingDelay": "60",
+      "votingPeriod": "300",
+      "minDelay": "120",
+      "clockMode": "mode=timestamp",
+      "govSupply": "1000000000000000000000",
+      "budSupply": "20000000000000000000000",
+      "treasurySeed": "10000000000000000000000"
+    },
+    "identities": {
+      "GOV": {
+        "address": "0x0116686E2291dbd5e317F47faDBFb43B599786Ef",
+        "deploymentBlock": "1",
+        "transactionHash": "0x7224e1d876a4d2ccfa279cab9d3fb00f44f1d08d7737e1513b44c7665cfc4f0b",
+        "runtimeSha256": "245e37bf52392b5bac9b35488b8254644d2bbcc39329d8d7faf290dacc6e5893",
+        "normalizedRuntimeSha256": "f2922cf76948a0a948fd510841893dce79604aaf2b289ea875a5867acbbb72a3",
+        "abiSha256": "c68b32dce2c0d1fb6c417f33a4321f4a75c353815d93e3d2c30f058a49a6956b"
+      },
+      "BUD": {
+        "address": "0x9bAaB117304f7D6517048e371025dB8f89a8DbE5",
+        "deploymentBlock": "2",
+        "transactionHash": "0x873f246f1a1fcdda1ea64c772c439192281ecc8e8be1587a7efecc764d4f26d1",
+        "runtimeSha256": "6f64826805d5175fb6e6023f9880375b8e0c4367cda17b53740bc7762e041794",
+        "normalizedRuntimeSha256": "6f64826805d5175fb6e6023f9880375b8e0c4367cda17b53740bc7762e041794",
+        "abiSha256": "91fb9d8c3c8a8d2fe89a61a0180b43660470f624f7f6910e744de956a26f4dc8"
+      },
+      "Treasury": {
+        "address": "0x1Eb835EB7BEEEE9E6bbFe08F16a2d2eF668204bd",
+        "deploymentBlock": "3",
+        "transactionHash": "0x16a8c380a6385be255711a7b30f5ba6638dd2ff5e0bd34f7d04623f09421addd",
+        "runtimeSha256": "9449fcfc81b0b31c6ccf5763e5481309bf3b769d5c8ab8743ab54ec47e4853f5",
+        "normalizedRuntimeSha256": "a5f22dd52520a676f32512bce93841dff73ff9f089e15ec7f5e3b4eca53ef9f7",
+        "abiSha256": "e06071647de5758c4e3613643b58b013e3d60c30b1b94561ae4a32f7e99f774b"
+      },
+      "Timelock": {
+        "address": "0x31A65C6d4EB07ad51E7afc890aC3b7bE84dF2Ead",
+        "deploymentBlock": "4",
+        "transactionHash": "0x1c424a0dcab83de0105b71bef2de57f6544b89addd36895b16afccc0a317f7ef",
+        "runtimeSha256": "9f220eb6e77294a4d800e33c85a9ba69c558165240ba334f7ffed4edff4e7a09",
+        "normalizedRuntimeSha256": "9f220eb6e77294a4d800e33c85a9ba69c558165240ba334f7ffed4edff4e7a09",
+        "abiSha256": "c77a58372f17bc25ec5eae09676e5f5349b5cc429708cb6a9361f35e1ff494aa"
+      },
+      "Governor": {
+        "address": "0x2706A171ECb68E0038378D40Dd1d136361d0cB7d",
+        "deploymentBlock": "5",
+        "transactionHash": "0x1468ae583959dc54e6888950c33d2954f4ea6e0673f18d7a5764d35ed93146b8",
+        "runtimeSha256": "af54a8715cc22b65ddd56595865a042a74595ed742a5798b04a8c5389b35361c",
+        "normalizedRuntimeSha256": "177d4c0d5d6cd3ed3d4eae7b717acbcea516dfedfc27e8d3ed8f5671ee2dc8c5",
+        "abiSha256": "40a0ad2f5a2eaa409e60888225b435565e85909131481e17364c641f92af3752"
+      }
+    },
+    "roles": {
+      "Treasury": {
+        "fromBlock": "3",
+        "toBlock": "31",
+        "eventCount": 4,
+        "roles": [
+          {
+            "role": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "adminRole": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "holders": [
+              "0x31a65c6d4eb07ad51e7afc890ac3b7be84df2ead"
+            ],
+            "checkedCandidates": [
+              "0x0000000000000000000000000000000000000000",
+              "0x0116686e2291dbd5e317f47fadbfb43b599786ef",
+              "0x14dc79964da2c08b23698b3d3cc7ca32193d9955",
+              "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+              "0x1eb835eb7beeee9e6bbfe08f16a2d2ef668204bd",
+              "0x23618e81e3f5cdf7f54c3d65f7fbc0abf5b21e8f",
+              "0x2706a171ecb68e0038378d40dd1d136361d0cb7d",
+              "0x31a65c6d4eb07ad51e7afc890ac3b7be84df2ead",
+              "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+              "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+              "0x976ea74026e726554db657fa54763abd0c3a0aa9",
+              "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc",
+              "0x9baab117304f7d6517048e371025db8f89a8dbe5",
+              "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+            ]
+          },
+          {
+            "role": "0x7434c6f201a551bfd17336985361933e0c4935b520dac8a49d937b325f7d5c0a",
+            "adminRole": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "holders": [
+              "0x31a65c6d4eb07ad51e7afc890ac3b7be84df2ead"
+            ],
+            "checkedCandidates": [
+              "0x0000000000000000000000000000000000000000",
+              "0x0116686e2291dbd5e317f47fadbfb43b599786ef",
+              "0x14dc79964da2c08b23698b3d3cc7ca32193d9955",
+              "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+              "0x1eb835eb7beeee9e6bbfe08f16a2d2ef668204bd",
+              "0x23618e81e3f5cdf7f54c3d65f7fbc0abf5b21e8f",
+              "0x2706a171ecb68e0038378d40dd1d136361d0cb7d",
+              "0x31a65c6d4eb07ad51e7afc890ac3b7be84df2ead",
+              "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+              "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+              "0x976ea74026e726554db657fa54763abd0c3a0aa9",
+              "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc",
+              "0x9baab117304f7d6517048e371025db8f89a8dbe5",
+              "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+            ]
+          }
+        ]
+      },
+      "Timelock": {
+        "fromBlock": "4",
+        "toBlock": "31",
+        "eventCount": 6,
+        "roles": [
+          {
+            "role": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "adminRole": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "holders": [
+              "0x31a65c6d4eb07ad51e7afc890ac3b7be84df2ead"
+            ],
+            "checkedCandidates": [
+              "0x0000000000000000000000000000000000000000",
+              "0x0116686e2291dbd5e317f47fadbfb43b599786ef",
+              "0x14dc79964da2c08b23698b3d3cc7ca32193d9955",
+              "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+              "0x1eb835eb7beeee9e6bbfe08f16a2d2ef668204bd",
+              "0x23618e81e3f5cdf7f54c3d65f7fbc0abf5b21e8f",
+              "0x2706a171ecb68e0038378d40dd1d136361d0cb7d",
+              "0x31a65c6d4eb07ad51e7afc890ac3b7be84df2ead",
+              "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+              "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+              "0x976ea74026e726554db657fa54763abd0c3a0aa9",
+              "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc",
+              "0x9baab117304f7d6517048e371025db8f89a8dbe5",
+              "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+            ]
+          },
+          {
+            "role": "0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1",
+            "adminRole": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "holders": [
+              "0x2706a171ecb68e0038378d40dd1d136361d0cb7d"
+            ],
+            "checkedCandidates": [
+              "0x0000000000000000000000000000000000000000",
+              "0x0116686e2291dbd5e317f47fadbfb43b599786ef",
+              "0x14dc79964da2c08b23698b3d3cc7ca32193d9955",
+              "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+              "0x1eb835eb7beeee9e6bbfe08f16a2d2ef668204bd",
+              "0x23618e81e3f5cdf7f54c3d65f7fbc0abf5b21e8f",
+              "0x2706a171ecb68e0038378d40dd1d136361d0cb7d",
+              "0x31a65c6d4eb07ad51e7afc890ac3b7be84df2ead",
+              "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+              "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+              "0x976ea74026e726554db657fa54763abd0c3a0aa9",
+              "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc",
+              "0x9baab117304f7d6517048e371025db8f89a8dbe5",
+              "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+            ]
+          },
+          {
+            "role": "0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63",
+            "adminRole": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "holders": [
+              "0x2706a171ecb68e0038378d40dd1d136361d0cb7d"
+            ],
+            "checkedCandidates": [
+              "0x0000000000000000000000000000000000000000",
+              "0x0116686e2291dbd5e317f47fadbfb43b599786ef",
+              "0x14dc79964da2c08b23698b3d3cc7ca32193d9955",
+              "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+              "0x1eb835eb7beeee9e6bbfe08f16a2d2ef668204bd",
+              "0x23618e81e3f5cdf7f54c3d65f7fbc0abf5b21e8f",
+              "0x2706a171ecb68e0038378d40dd1d136361d0cb7d",
+              "0x31a65c6d4eb07ad51e7afc890ac3b7be84df2ead",
+              "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+              "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+              "0x976ea74026e726554db657fa54763abd0c3a0aa9",
+              "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc",
+              "0x9baab117304f7d6517048e371025db8f89a8dbe5",
+              "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+            ]
+          },
+          {
+            "role": "0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783",
+            "adminRole": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "holders": [
+              "0x2706a171ecb68e0038378d40dd1d136361d0cb7d"
+            ],
+            "checkedCandidates": [
+              "0x0000000000000000000000000000000000000000",
+              "0x0116686e2291dbd5e317f47fadbfb43b599786ef",
+              "0x14dc79964da2c08b23698b3d3cc7ca32193d9955",
+              "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+              "0x1eb835eb7beeee9e6bbfe08f16a2d2ef668204bd",
+              "0x23618e81e3f5cdf7f54c3d65f7fbc0abf5b21e8f",
+              "0x2706a171ecb68e0038378d40dd1d136361d0cb7d",
+              "0x31a65c6d4eb07ad51e7afc890ac3b7be84df2ead",
+              "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+              "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+              "0x976ea74026e726554db657fa54763abd0c3a0aa9",
+              "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc",
+              "0x9baab117304f7d6517048e371025db8f89a8dbe5",
+              "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+            ]
+          }
+        ]
+      }
+    },
+    "operations": {
+      "policy": "No operation event through initial funding; later direct Governor batch actions reconciled with canonical receipts and pinned Timelock state",
+      "fromBlock": "4",
+      "toBlock": "31",
+      "blockHash": "0x5f1cebb7ceacf47b0358747dc6c3fb9fa5b0f654cb11856a6495d896da66c10f",
+      "bootstrapThrough": "19",
+      "eventCount": 3,
+      "operations": [
+        {
+          "operationId": "0x6b9f52d0d156fca9737ee69e550a2293bbd4270236d04463cb7e5ff7e9dbf56c",
+          "proposalId": "36621726783927618908202263072259426330665438167047300281181736802418168332976",
+          "requestId": "0x9f6e98de5ac29b031d06b500800246e42e848b48593270f8de06eca8c68d8bcc",
+          "recipient": "0x14dc79964da2c08b23698b3d3cc7ca32193d9955",
+          "amount": "1000000000000000000000",
+          "eta": "1800000489",
+          "timestamp": "1",
+          "state": "Done",
+          "schedules": 1,
+          "queueBlock": "25",
+          "queueTransaction": "0x2daf0eebf3b9c0909499dc46aaff99f8bfaa6e30e708afeac9fe88d06d171d11",
+          "executionTransaction": "0x009b73f069f9404b69740999247c2e97fe00bed45da01884977da25f7e80c57e"
+        }
+      ]
+    },
+    "canonicalEvidence": {
+      "fromBlock": "1",
+      "blocks": 31,
+      "receipts": 24
+    }
+  },
+  "keyboard": [
+    {
+      "width": 390,
+      "status": "PASS",
+      "skip": {
+        "href": "#main-content",
+        "visible": true,
+        "outline": "solid",
+        "outlineWidth": "2px"
+      },
+      "scope": "READ_ONLY_NATIVE_NAVIGATION_NOT_CONNECTED_PROPOSAL_FORM",
+      "keys": [
+        "Tab",
+        "Enter",
+        "Shift+Tab"
+      ]
+    },
+    {
+      "width": 1366,
+      "status": "PASS",
+      "skip": {
+        "href": "#main-content",
+        "visible": true,
+        "outline": "solid",
+        "outlineWidth": "2px"
+      },
+      "scope": "READ_ONLY_NATIVE_NAVIGATION_NOT_CONNECTED_PROPOSAL_FORM",
+      "keys": [
+        "Tab",
+        "Enter",
+        "Shift+Tab"
+      ]
+    }
+  ]
+}

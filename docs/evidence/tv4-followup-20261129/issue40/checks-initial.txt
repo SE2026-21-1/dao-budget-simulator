@@ -1,0 +1,12 @@
+2026-11-29T05:08:13,308490416+00:00
+Python 3.12.3
+COMMAND: python3 /tmp/dao-tv4-actual40-20261129/docs/evidence/tv3-issue40-actual-lifecycle-20261129/verify-evidence.py
+TV3_ISSUE40_ACTUAL_LIFECYCLE_EVIDENCE_CHECK PASS: 22 JSON; 41 payload checksums; 37 Markdown links; source/tree/config/grants/run/chain/deployment/manifest/processes/actual exits/timestamps/original-state bindings; limited sensitive scan; git diff --check exit0. Offline validation only.
+PRODUCER_VERIFIER_EXIT=0
+COMMAND: python3 independent_check.py /tmp/dao-tv4-actual40-20261129/docs/evidence/tv3-issue40-actual-lifecycle-20261129
+Traceback (most recent call last):
+  File "/tmp/dao-tv4-final-acceptance-20261129/docs/evidence/tv4-followup-20261129/issue40/independent_check.py", line 60, in <module>
+    assert base64.b64decode(record["command"].split(" -EncodedCommand ", 1)[1]).decode("utf-16-le") == record["decoded_powershell"]
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+INDEPENDENT_CHECK_EXIT=1

@@ -1,0 +1,41 @@
+
+> dao-budget-simulator@0.0.0 test:sc10:architecture
+> node --import tsx --test --test-concurrency=1 tests/sc10-deployment-coordinator.test.mjs tests/sc10-manifest-export.test.mjs tests/sc10-local-rehearsal.test.mjs
+
+✔ approved plan binds all30 ordered operations, budgets and five distinct identities without conferring authority (277.592866ms)
+✔ plan tampering, source drift and incompatible schedules fail before public RPC or signer work (761.470994ms)
+✔ same raw six-operation campaign is independently observed without fee, persistence or successor capabilities (1384.329082ms)
+✔ read-only timeout never infers an untouched prefix or loads a signer (119.987594ms)
+✔ read-only disconnect never infers an untouched prefix or loads a signer (149.721737ms)
+✔ read-only wrong-chain never infers an untouched prefix or loads a signer (185.624067ms)
+✔ read-only inconsistent-chain never infers an untouched prefix or loads a signer (217.782384ms)
+✔ read-only nonce-drift never infers an untouched prefix or loads a signer (102.150438ms)
+✔ read-only unsealed never infers an untouched prefix or loads a signer (129.670866ms)
+✔ previous completion is not cached across missing-receipt (1130.972577ms)
+✔ previous completion is not cached across reverted-receipt (1056.816089ms)
+✔ previous completion is not cached across reorg (1164.25746ms)
+✔ an in-flight pending identity is HOLD, never a new authorization or NOT_EXECUTED (437.358384ms)
+✔ CLI rejects execution commands without opening files or RPC (136.901145ms)
+✔ rehearsal CLI rejects caller transports, wallet inputs and ambiguous options before acquiring resources (1951.024472ms)
+✔ rehearsal refuses preexisting evidence without changing historical bytes (11.428657ms)
+✔ browser configuration cannot select relative executable/module or run without an owned database (21.441488ms)
+✔ local successes cannot satisfy unexecuted SC10 network/funding/export acceptance (4.044354ms)
+﹣ real owned local rehearsal keeps exactly17 bootstrap and7 demo transactions on one canonical deployment (4.645125ms) # Explicit SC10_LOCAL_REHEARSAL_TEST=1 and built production artifacts required; no Anvil by default
+✔ coordinator independently observes all17 bootstrap operations but does not promote stage proof to deployment acceptance (7990.587172ms)
+✔ exporter v1 output passes the real BE06 offline consumer without granting real-chain acceptance (8696.176523ms)
+✔ current Dev profile-v2 TTL480 retains the same v1 export/intake wire without activating TTL720 (6123.788889ms)
+✔ BE06 rejects damaged, incomplete and semantically invalid actual exporter output (7344.914794ms)
+✔ BE06 revalidates actual exporter receipt identities and refuses local-chain relabeling (5868.754665ms)
+✔ known-fake complete protocol exports source schema and all original compiler ABIs without real deployment claims (6183.474683ms)
+✔ partial, unsigned, signed unknown and pending bootstrap tails cannot export terminal status (2622.529002ms)
+✔ chain, deployment, receipt, canonical, runtime, role and late complete-receipt drift all refuse export (24962.057667ms)
+✔ approved profile/source/artifact/ABI/history/funding mismatches and unsealed history refuse (12127.962378ms)
+✔ existing output directory/file/symlink and symlinked parent are never overwritten (283.171315ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 97137.258904

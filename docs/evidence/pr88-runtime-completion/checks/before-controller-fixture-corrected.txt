@@ -1,0 +1,13 @@
+F
+======================================================================
+FAIL: test_consumer_observation_cannot_consume_the_password_floor_before_delivery (__main__.BrokerTests.test_consumer_observation_cannot_consume_the_password_floor_before_delivery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/pr88-runtime-before-pzyjSV/handoff/sc10-funding-222/runtime-regression-after-fixture.py", line 746, in test_consumer_observation_cannot_consume_the_password_floor_before_delivery
+    with self.assertRaises(c.Halt):
+AssertionError: Halt not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.208s
+
+FAILED (failures=1)

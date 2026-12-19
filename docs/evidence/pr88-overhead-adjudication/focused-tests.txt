@@ -1,0 +1,16 @@
+✔ last dispatch excludes final K2, and allowances/margin are subtracted once (17.550681ms)
+✔ adapter count follows CREATE stages and separates source scans and unrelated history (5.193284ms)
+✔ request counts include the final send but not its response or later proof (5.001417ms)
+✔ retained files preserve all boundaries, classifications and phase reconciliation (58.348912ms)
+✔ funding models cannot silently become measured timings or omit boundaries (2.695565ms)
+✔ fake overhead rejects external inputs and unbounded or malformed profiles before creating scratch (6494.67013ms)
+✔ fake overhead refuses existing outputs and symlinks without modifying their targets (1173.118308ms)
+✔ public fake smoke uses actual FD3 loader with one/six identities, emits no secrets and cleans scratch (2920.434596ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11100.943706

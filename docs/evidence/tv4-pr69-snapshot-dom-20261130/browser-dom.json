@@ -1,0 +1,92 @@
+{
+  "capturedUTC": "2026-11-30T05:13:36.430Z",
+  "browser": "Chrome/157.0.8103.38",
+  "mode": "local production fixture; no API/RPC/wallet/receiver",
+  "context": {
+    "chainId": "31337",
+    "deploymentId": "synthetic-local-v1",
+    "snapshotRevision": "fixture-v2",
+    "asOfBlock": "9000",
+    "asOfBlockHash": "0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7",
+    "asOfTimestamp": "1792300000",
+    "dataKind": "synthetic",
+    "sync": {
+      "status": "synced",
+      "headBlock": "9002",
+      "confirmedBlock": "9000",
+      "indexedBlock": "9000",
+      "lagBlocks": "0",
+      "lagSeconds": "0",
+      "confirmations": "2",
+      "lastIndexedAt": "2026-10-18T03:46:40.000Z"
+    }
+  },
+  "cases": [
+    {
+      "label": "overview",
+      "width": 1440,
+      "route": "/",
+      "screenshot": "overview-1440.png",
+      "asOfBlockHash": "0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7",
+      "snapshotRevision": "fixture-v2",
+      "asOfBlock": "9000",
+      "hashTitle": "0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7",
+      "deploymentId": "synthetic-local-v1",
+      "pageOverflow": false,
+      "viewport": {
+        "innerWidth": 1440,
+        "clientWidth": 1440
+      }
+    },
+    {
+      "label": "detail",
+      "width": 1440,
+      "route": "/proposals/32591545501524741886300998079617704300347801580532258275547383289645120742286",
+      "screenshot": "detail-1440.png",
+      "asOfBlockHash": "0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7",
+      "snapshotRevision": "fixture-v2",
+      "asOfBlock": "9000",
+      "hashTitle": "0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7",
+      "deploymentId": "synthetic-local-v1",
+      "pageOverflow": false,
+      "viewport": {
+        "innerWidth": 1440,
+        "clientWidth": 1440
+      }
+    },
+    {
+      "label": "overview",
+      "width": 390,
+      "route": "/",
+      "screenshot": "overview-390.png",
+      "asOfBlockHash": "0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7",
+      "snapshotRevision": "fixture-v2",
+      "asOfBlock": "9000",
+      "hashTitle": "0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7",
+      "deploymentId": "synthetic-local-v1",
+      "pageOverflow": false,
+      "viewport": {
+        "innerWidth": 390,
+        "clientWidth": 390
+      }
+    },
+    {
+      "label": "detail",
+      "width": 390,
+      "route": "/proposals/32591545501524741886300998079617704300347801580532258275547383289645120742286",
+      "screenshot": "detail-390.png",
+      "asOfBlockHash": "0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7",
+      "snapshotRevision": "fixture-v2",
+      "asOfBlock": "9000",
+      "hashTitle": "0x9562774e9bebd3dcd93fe6e685ee9c0e39cdeed4b727854968ac5a935d189af7",
+      "deploymentId": "synthetic-local-v1",
+      "pageOverflow": false,
+      "viewport": {
+        "innerWidth": 390,
+        "clientWidth": 390
+      }
+    }
+  ],
+  "pageErrors": [],
+  "externalRequests": []
+}

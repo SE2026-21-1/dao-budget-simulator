@@ -1,0 +1,54 @@
+{
+  "classification": "SYNTHETIC_F85_PR86_PREREQUISITE_REMEDIATION_NOT_REAL_CASE_AUTHORITY",
+  "baselinePr86": "5a86fd9f2aefbfa36c59e54a0451e2b27a32303e",
+  "parentPr85": "ba411afc834f6528a5e927bce3c278b6ef758ea1",
+  "dependencyMerge": "d853281043aae2d1d71fbac5c670ce9a9272d500",
+  "dependencyMergeParents": [
+    "5a86fd9f2aefbfa36c59e54a0451e2b27a32303e",
+    "ba411afc834f6528a5e927bce3c278b6ef758ea1"
+  ],
+  "consumerCommit": "157c98392488b4a03eb3fc1e1c7032edb27082d0",
+  "localExecutionCheckoutHead": "d853281043aae2d1d71fbac5c670ce9a9272d500",
+  "localTree": "New test/docs working-tree bytes subsequently committed unchanged as consumerCommit; not a literal checkout or CI claim for the later commit.",
+  "source": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "node": "24.15.0",
+  "anvil": "1.8.5",
+  "unit": {
+    "command": "node --test tests/sc10-case-execution.test.mjs tests/sc10-bootstrap-continuation.test.mjs",
+    "exit": 0,
+    "pass": 55,
+    "fail": 0,
+    "skipped": 0,
+    "durationMs": 93855.1202,
+    "note": "41adapter plus14continuation tests, not55additional independent cases beyond the PR85 packet."
+  },
+  "ownedFork": {
+    "command": "SC10_CASE_FORK_ALLOW_RPC_READ_ONLY=1 node --test --test-name-pattern='^F85 expired fully-proved funding' tests/sc10-bootstrap-continuation-fork.test.mjs",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0,
+    "skipped": 0,
+    "durationMs": 82219.01924,
+    "localSends": 11,
+    "fundingSendsBeforeExpiry": 6,
+    "bootstrapSendsOnlyWithNewAuthority": 5,
+    "remoteMutations": 0,
+    "ownedChildStopped": true,
+    "old17OperationCampaignManuallyRerun": false
+  },
+  "syntaxExit": 0,
+  "codeHashes": {
+    "scripts/sc10_case_execution.mjs": "d578fde0f9b1e6577599520489b7e7d9c41e9302dd29ac72ed31f98c9642e5c5",
+    "tests/sc10-bootstrap-continuation.test.mjs": "9f5b25ddca797818e9d84174dc0f369a1d236ee5fbb611d74e772d89ef7442eb",
+    "tests/sc10-bootstrap-continuation-fork.test.mjs": "c5cd22bbc9fc29235f16675fc650e756282cabc126a835de037d5e2ae98afcf4"
+  },
+  "scope": "No continuation runtime rule/status/fence/budget changes. Dependency merges the two minimal legacy executeCaseStage boundary fixes. Full6funded identity/receipt/K2 and fresh prefix authority remain necessary.",
+  "limits": [
+    "Synthetic clocks/known fake keys and owned loopback only",
+    "No real case private journal/wallet/config/archive access",
+    "Not historical recovery or retroactive telemetry",
+    "No real-time inclusion forecast, actual N1 authority, budget approval or fresh live300s packet",
+    "No wallet/backup/custody/exclusive-use reconfirmation requested",
+    "Historical C0 NOT_ELIGIBLE/HOLD guards/authority/budget/UNKNOWN exposure unchanged"
+  ]
+}

@@ -1,0 +1,321 @@
+// Only imported by the opt-in offline test. No private inputs, external RPC or live grants.
+import assert from 'node:assert/strict';
+import { execFileSync, fork as spawnChild } from 'node:child_process';
+import { once } from 'node:events';
+import { openBootstrap } from '../../scripts/sc10_checkpoint.mjs';
+import { bounded } from '../../scripts/sc10_bootstrap_schedule.mjs';
+import { measureGrant } from './sc10-grant-meter.mjs';
+import { orderFormat } from '../../scripts/sc10_transaction_permit.mjs';
+import { generateKeyPairSync, sign } from 'node:crypto';
+import { operatorAdapter } from '../../scripts/sc10_tx_operator.mjs';
+import { reviewPacket } from '../../scripts/sc10_tx_packet.mjs';
+import { fundingFrame } from './sc10-impact.mjs';
+import { runDemo } from './sc10-option-c-demo.mjs';
+import { appendFile, cp, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { ZeroHash } from 'ethers';
+import { PROFILE_TTL480 } from '../../scripts/sc10_authority_policy.mjs';
+import { sha256 } from '../../scripts/sc10_case_profile.mjs';
+import { outputNew } from '../../scripts/sc10_case_cli.mjs';
+import { buildDeploymentPlan } from '../../scripts/sc10_deployment_coordinator.mjs';
+import { copyFundingCampaignEvidenceBytes } from '../../scripts/sc10_case_execution.mjs';
+import { exportBootstrapManifest } from '../../scripts/sc10_manifest_export.mjs';
+import { readVerifiedManifestBundle } from '../../indexer/be06/bundle.ts';
+import { createOfflineCase, buildSyntheticCase, SOURCE_ROOT } from './sc10-case-fork.mjs';
+import { fundingCampaign, encode, noAuthority } from './sc10-funding-continuation-fork.mjs';
+
+// Synthetic wire pin, not the operational helper. Cold intake independently recomputes it.
+import { rehearsalPin } from './sc10-option-c-pin.mjs';
+const helperSha = await rehearsalPin();
+const applicationReleaseSource = '3a6ffc8e653d160de042afb6d541899a9dfe2e48';
+
+async function coldProcess(fork, options, approved) {
+  const { approvedProfileSha256, approvedAccountsSha256, approvedFundingJournalSha256, approvedHistorySha256, campaignId } = options;
+  const pins = { approvedProfileSha256, approvedAccountsSha256, approvedFundingJournalSha256, approvedHistorySha256, campaignId, helperSha };
+  const start = performance.now();
+  const child = spawnChild(new URL('./sc10-checkpoint-cold.mjs', import.meta.url), [], { execArgv: [], env: { PATH: process.env.PATH } });
+  const exit = once(child, 'exit');
+  try {
+    child.send({ directory: fork.directory, url: fork.report.firewallEndpoint, pins, approved, root: SOURCE_ROOT });
+    const [message] = await Promise.race([once(child, 'message'), exit.then(() => { throw new Error('Cold verifier exited without proof'); })]);
+    if (!approved) {
+      // Simulate an independent reviewer retaining the committed digest outside the journal directory.
+      await outputNew(join(fork.directory, 'reviewer-pin'), Buffer.from(message.result.seal));
+      child.kill('SIGKILL');
+    }
+    assert.deepEqual(await exit, approved ? [0, null] : [null, 'SIGKILL']);
+    return { ...message, wallMs: performance.now() - start };
+  } finally { if (child.exitCode === null && !child.signalCode) child.kill('SIGKILL'); }
+}
+
+// A synthetic operator, not a default decision in the engine. The inventory
+// closes independently; advance past each permit during receipt observation.
+const permits = process.env.SC10_OPTION_C_PERMITS === '1';
+function prepareSegment(segment, operator) {
+  if (!permits) return segment;
+  const { options } = segment;
+  const { maxAgeSeconds, deadlineAdmission, remainingPathBudget, ...order } = JSON.parse(segment.authorityBytes);
+  order.format = orderFormat;
+  order.review = operator.review;
+  const start = Date.parse(order.createdAt);
+  order.expiresAt = new Date(start + 1_000_000).toISOString();
+  const bytes = encode(order);
+  let elapsed = 0;
+  const { clock, rpc } = options;
+  Object.assign(options, { authorityBytes: bytes, approvedAuthoritySha256: sha256(bytes), schedule: bounded,
+    pendingFrame: fundingFrame, clock: () => clock() + elapsed,
+    approvedReviewSha256: operator.approvedReviewSha256,
+    decide: input => {
+      assert.equal(input.transaction.status, 'AWAITING_SIGNER');
+      assert.equal(segment.stats.sends, segment.stats.signs);
+      return operator.decide(input);
+    },
+    rpc: async (method, params) => {
+      const result = await rpc(method, params);
+      if (method === 'eth_sendRawTransaction') elapsed += 250_000;
+      return result;
+    } });
+  segment.authorityBytes = bytes;
+  return segment;
+}
+
+async function execute(run, boundaries, metrics, prepare) {
+  let proof;
+  for (const end of boundaries) {
+    const segment = prepare(await run.grant());
+    assert.equal(segment.toPrefix, end);
+    const label = `${run.base.schedule ? 'B' : 'F'}${segment.fromPrefix}-${end}`;
+    if (permits) {
+      const result = await segment.execute();
+      assert.equal(result.permits.length, end - segment.fromPrefix);
+      assert.equal(segment.stats.loads, result.permits.length);
+      assert.ok(result.permits.every(p => p.expiresAt < segment.options.clock()));
+      metrics.push({ segment: label, permits: result.permits.length, status: result.status });
+      proof = await run.reconcile();
+    } else {
+      const metric = await measureGrant(segment, label);
+      const start = performance.now();
+      proof = await run.reconcile();
+      metric.externalReconciliationMs = performance.now() - start;
+      metrics.push(metric);
+      console.log('GRANT', label, metric.dispatch.rpc, metric.dispatch.waves, metric.model.requiredMs, metric.model.minMarginMs);
+    }
+    if (run.base.schedule && [3, 8, 13].includes(end)) {
+      assert.equal(proof.status, 'PREFIX_K2_REVIEWABLE');
+      await assert.rejects(exportBootstrapManifest({ ...run.base, approvedHistorySha256: proof.historySha256,
+        root: SOURCE_ROOT, output: join(run.directory, `premature-${end}`) }), /Bootstrap export refused/);
+    }
+    noAuthority(proof);
+    assert.equal(proof.confirmedPrefix, end, proof.errorCode);
+    const signs = segment.stats.signs;
+    await assert.rejects(segment.execute());
+    assert.equal(segment.stats.signs, signs, 'Consumed grant must not sign again');
+  }
+  assert.equal(proof.status, 'COMPLETE_K2');
+  return proof;
+}
+
+async function accounting(fork, profile, funding, bootstrap) {
+  const records = [...funding.history.flatMap(entry => JSON.parse(entry.journalRaw).records), ...bootstrap.records];
+  const operations = [...profile.funding, ...profile.bootstrap];
+  assert.equal(records.length, 23);
+  assert.equal(new Set(records.map(r => r.transactionHash)).size, 23);
+  const balances = new Map(Object.entries(profile.manifestTemplate.accounts).map(([role, address]) =>
+    [address, BigInt(profile.initialBalancesWei[role])]));
+  const rows = [];
+  let gross = 0n;
+  const head = BigInt(await fork.rpc('eth_blockNumber'));
+  for (const [i, op] of operations.entries()) {
+    const { transactionHash } = records[i];
+    assert.equal(records[i].operationId, op.id);
+    const tx = await fork.rpc('eth_getTransactionByHash', [transactionHash]);
+    const r = await fork.rpc('eth_getTransactionReceipt', [transactionHash]);
+    assert.equal(tx.from, op.from.toLowerCase());
+    assert.equal(BigInt(tx.nonce), BigInt(op.nonce));
+    assert.equal(BigInt(tx.value), BigInt(op.valueWei));
+    assert.equal(r.transactionHash, tx.hash);
+    assert.equal(r.status, '0x1');
+    const block = await fork.rpc('eth_getBlockByNumber', [r.blockNumber, false]);
+    assert.equal(block.hash, r.blockHash);
+    assert.equal(block.transactions[Number(r.transactionIndex)], transactionHash);
+    assert.ok(BigInt(r.blockNumber) + 2n <= head);
+    const gas = BigInt(r.gasUsed), price = BigInt(r.effectiveGasPrice), fee = gas * price;
+    assert.ok(price <= BigInt(profile.policy.feeCapWei) && gas <= BigInt(op.gasLimit));
+    balances.set(op.from, balances.get(op.from) - fee - BigInt(tx.value));
+    if (op.stage === 'FUNDING') balances.set(op.to, balances.get(op.to) + BigInt(tx.value));
+    // Prefunds already reserve the non-deployer actors' fees; do not charge them twice.
+    if (op.role === 'deployer') gross += fee + BigInt(tx.value);
+    assert.ok(gross <= BigInt(op.stage === 'FUNDING' ? profile.fundingOutflowCapWei : profile.totalBudgetWei));
+    rows.push({ id: op.id, role: op.role, nonce: op.nonce, transactionHash, block: Number(r.blockNumber),
+      blockHash: block.hash, gas: String(gas), priceWei: String(price), feeWei: String(fee), deployerGrossWei: String(gross) });
+  }
+  for (const [address, expected] of balances) assert.equal(BigInt(await fork.rpc('eth_getBalance', [address, 'latest'])), expected);
+  return rows;
+}
+
+async function negativeExports(options, bundle, digest, directory) {
+  const rejected = [];
+  for (const [name, method, change] of [
+    ['chain', 'eth_chainId', () => '0x7a69'], ['timeout', 'eth_chainId', () => { throw new DOMException('timeout', 'TimeoutError'); }],
+    ['K2', 'eth_blockNumber', n => '0x' + (BigInt(n) - 1n).toString(16)],
+    ['nonce', 'eth_getTransactionByHash', tx => ({ ...tx, nonce: '0xff' })],
+    ['hash', 'eth_getTransactionByHash', tx => ({ ...tx, hash: ZeroHash })],
+    ['receipt', 'eth_getTransactionReceipt', r => ({ ...r, status: '0x0' })],
+    ['block', 'eth_getTransactionReceipt', r => ({ ...r, blockHash: ZeroHash })],
+    ['accounting', 'eth_getTransactionReceipt', r => ({ ...r, gasUsed: '0x1' })],
+    ['feeCap', 'eth_getTransactionReceipt', r => ({ ...r, effectiveGasPrice: '0x1dcd6501' })],
+  ]) {
+    let injected = false;
+    await assert.rejects(exportBootstrapManifest({ ...options, output: join(directory, name), rpc: async (m, p) => {
+      const result = await options.rpc(m, p);
+      if (m !== method) return result;
+      injected = true;
+      return change(result);
+    } }));
+    assert.ok(injected, name);
+    rejected.push(name);
+  }
+  for (const [name, delta] of [
+    ['account', { accountsBytes: Buffer.from('{}') }], ['missingJournal', { fundingJournalBytes: Buffer.alloc(0) }],
+    ['changedJournal', { fundingJournalBytes: Buffer.concat([options.fundingJournalBytes, Buffer.from(' ')]) }],
+    ['missingSegment', { store: { readHistory: async () => (await options.store.readHistory()).slice(0, -1) } }],
+  ]) {
+    await assert.rejects(exportBootstrapManifest({ ...options, ...delta, output: join(directory, name) }));
+    rejected.push(name);
+  }
+  for (const file of ['manifest.json', 'abi/GOV.json']) {
+    const copy = join(directory, 'changed-' + file.split('/').at(-1));
+    await cp(bundle, copy, { recursive: true });
+    await readVerifiedManifestBundle(copy, digest);
+    await appendFile(join(copy, file), ' ');
+    await assert.rejects(readVerifiedManifestBundle(copy, digest));
+    rejected.push(file);
+  }
+  return rejected;
+}
+
+export async function rehearse(t, campaign) {
+  const fork = await createOfflineCase();
+  t.diagnostic(`Local only: ${fork.directory}`);
+  try {
+    const fixture = await buildSyntheticCase(fork, PROFILE_TTL480);
+    const operationalPolicySha256 = sha256(await readFile('scripts/sc10_authority_policy.mjs'));
+    const plan = buildDeploymentPlan({ ...fixture.approval, helperSource: helperSha, operationalPolicySha256, applicationReleaseSource });
+    noAuthority(plan);
+    const planBytes = encode(buildDeploymentPlan({ ...fixture.approval, ...plan.identities, strategy: 'TRANSACTION_SCOPED_PROPOSED' }));
+    const packet = reviewPacket({ ...fixture.approval, planBytes, approvedPlanSha256: sha256(planBytes) },
+      { helper: helperSha, policy: operationalPolicySha256, application: applicationReleaseSource });
+    const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+    const review = { publicKey: publicKey.export({ type: 'spki', format: 'der' }).toString('hex'),
+      packetSha256: sha256(JSON.stringify(packet, null, 2) + '\n'), quoteMs: 60000, loadMs: 20000, signMs: 5000, dispatchMs: 1000 };
+    const operator = { review, ...operatorAdapter(packet, review, sha256(JSON.stringify(review)),
+      ({ message }) => sign(null, Buffer.from(message), privateKey).toString('hex')) };
+    const prepare = segment => prepareSegment(segment, operator);
+    const funding = await fundingCampaign(fork, fixture, permits ? 'tx-funding' : 'option-funding', { helperSha });
+    const invalid = prepare(await funding.grant(undefined, { totalBudgetWei: String(BigInt(plan.budget.totalBudgetWei) + 1n) }));
+    await assert.rejects(invalid.execute());
+    assert.equal(invalid.stats.loads, 0);
+    const metrics = [];
+    const funded = await execute(funding, plan.reviewBoundaries.FUNDING, metrics, prepare);
+    const bytes = copyFundingCampaignEvidenceBytes(encode(funded.fundingEvidence));
+    await writeFile(join(fork.directory, 'funding.json'), bytes, { flag: 'wx', mode: 0o600 });
+    const evidence = JSON.parse(await readFile(join(fork.directory, 'funding.json')));
+    const snapshot = await fork.snapshot();
+    const rehearsal = { helperSha, schedule: bounded };
+    const before = await campaign(fork, fixture, evidence, 'before-claim', rehearsal);
+    const unused = prepare(await before.grant('before-claim'));
+    await assert.rejects(unused.execute(), error => error.failureEvidence.phase === 'RESERVING_ATTEMPT');
+    assert.deepEqual(await before.store.readHistory(), []);
+    for (const fault of ['hard-crash-after-claim', 'before-journal', 'expiry-before-sign', 'after-signed-persist', 'ambiguous-submission']) {
+      const held = await campaign(fork, fixture, evidence, fault, rehearsal);
+      const attempt = prepare(await held.grant(fault));
+      await assert.rejects(attempt.execute());
+      assert.equal(attempt.stats.signs, ['after-signed-persist', 'ambiguous-submission'].includes(fault) ? 1 : 0);
+      const proof = await held.reconcile();
+      noAuthority(proof);
+      assert.ok(!['PREFIX_K2_REVIEWABLE', 'COMPLETE_K2'].includes(proof.status));
+      const signs = attempt.stats.signs;
+      await assert.rejects(attempt.execute());
+      assert.equal(attempt.stats.signs, signs);
+      assert.equal(fork.report.sends.length, 6);
+    }
+    if (permits) {
+      for (const code of ['ACTOR_NONCE_DRIFT', 'PENDING_UNKNOWN_WITHDRAWALS', 'ACTOR_CODE_DRIFT', 'PERMIT_EXPIRED_OR_FUTURE']) {
+        const held = await campaign(fork, fixture, evidence, `approval-${code}`, rehearsal);
+        const attempt = prepare(await held.grant());
+        const { decide, rpc, clock } = attempt.options;
+        let approved = false;
+        attempt.options.decide = input => { approved = true; return decide(input); };
+        attempt.options.clock = () => clock() + (attempt.journal?.permits?.length && code === 'PERMIT_EXPIRED_OR_FUTURE' ? 60_000 : 0);
+        attempt.options.rpc = async (method, params) => {
+          const value = await rpc(method, params);
+          if (!approved) return value;
+          if (code === 'PENDING_UNKNOWN_WITHDRAWALS' && method === 'eth_getBlockByNumber' && params[0] === 'pending')
+            return { ...value, withdrawals: undefined };
+          if (params?.[0] === fixture.accounts.deployer) {
+            if (code === 'ACTOR_NONCE_DRIFT' && method === 'eth_getTransactionCount') return '0xff';
+            if (code === 'ACTOR_CODE_DRIFT' && method === 'eth_getCode') return '0x01';
+          }
+          return value;
+        };
+        await assert.rejects(attempt.execute(), { code });
+        assert.equal(attempt.journal.permits.length, 1);
+        assert.deepEqual(attempt.stats, { loads: 0, signs: 0, sends: 0 });
+      }
+    }
+    const run = await campaign(fork, fixture, evidence, 'option-bootstrap', rehearsal);
+    const probe = prepare(await run.grant());
+    const original = JSON.parse(probe.authorityBytes);
+    for (const delta of [{ toPrefix: 5 }, { fromPrefix: 1 }, { scheduleVersion: undefined },
+      { caseId: 'historical' }, { helperSha: '0'.repeat(64) }, { totalBudgetWei: '1' },
+      { expiresAt: permits ? original.createdAt : new Date(Date.parse(original.expiresAt) + 1).toISOString() }]) {
+      const bytes = encode({ ...original, ...delta });
+      Object.assign(probe.options, { authorityBytes: bytes, approvedAuthoritySha256: sha256(bytes) });
+      await assert.rejects(probe.execute(), error => error.failureEvidence.phase === 'VALIDATING');
+    }
+    assert.equal(probe.stats.loads, 0);
+    assert.deepEqual(await run.store.readHistory(), []);
+    assert.equal(run.base.approvedFundingJournalSha256, sha256(bytes));
+    const bootstrap = await execute(run, bounded.ends, metrics, prepare);
+    const rows = await accounting(fork, fixture.profile, evidence, bootstrap);
+    const bundle = join(fork.directory, 'local-only-bundle');
+    const options = { ...run.base, root: SOURCE_ROOT, approvedHistorySha256: bootstrap.historySha256 };
+    const writer = await coldProcess(fork, options);
+    noAuthority(writer.result);
+    const approved = await readFile(join(fork.directory, 'reviewer-pin'), 'utf8');
+    const restart = await coldProcess(fork, options, approved);
+    const exported = restart.result;
+    assert.equal(exported.delta.transactions, 17);
+    assert.equal(exported.checkpointSha256, approved);
+    noAuthority(exported);
+    const { provenanceSha256 } = exported;
+    const { chainProof } = await readVerifiedManifestBundle(bundle, provenanceSha256);
+    assert.equal(chainProof.receipts.length, 17);
+    const rejected = await negativeExports(options, bundle, provenanceSha256, fork.directory);
+    const { checkIntake } = await import('./sc10-option-c-intake.mjs');
+    const intake = await checkIntake({ bundle, provenanceSha256, rpcUrl: fork.report.firewallEndpoint, root: SOURCE_ROOT,
+      postgresBin: process.env.SC10_PG_BIN, browserModule: process.env.QA07_PLAYWRIGHT_MODULE, chromeBin: process.env.QA07_CHROME_BIN });
+    const demo = await runDemo({ fork, fixture, bundle, provenanceSha256 });
+    assert.equal(await fork.revert(snapshot), true);
+    await assert.rejects(openBootstrap(options, join(fork.directory, 'bootstrap-checkpoint.json'), approved));
+    const reorg = await run.reconcile();
+    noAuthority(reorg);
+    assert.ok(['BLOCKED', 'HOLD'].includes(reorg.status));
+    assert.equal(fork.report.sends.length, 30);
+    // Separate branch after reverting the demo: actual local admission but no response.
+    const lost = await campaign(fork, fixture, evidence, 'lost-response', rehearsal);
+    const accepted = prepare(await lost.grant('lost-response'));
+    await assert.rejects(accepted.execute());
+    assert.equal(accepted.stats.sends, 1);
+    assert.equal((await lost.reconcile()).status, 'BLOCKED');
+    await assert.rejects(accepted.execute());
+    assert.equal(accepted.stats.sends, 1);
+    assert.equal(t.signal.aborted, false);
+    const report = { scope: fork.report.classification, checkout: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+      schedule: bounded, metrics, identities: plan.identities, profile: plan.profileSha256, accounts: plan.accountsSha256, budget: plan.budget,
+      fundingHistory: funded.historySha256, fundingJournal: sha256(bytes), bootstrapHistory: bootstrap.historySha256,
+      manifest: exported.manifestSha256, provenanceSha256, rows, rejected, reorg: reorg.status, intake, writer, restart, demo };
+    await fork.save('option-c.json', report);
+    t.diagnostic(`OPTION_C_LOCAL ${JSON.stringify(report)}`);
+  } finally { await fork.close(); }
+}

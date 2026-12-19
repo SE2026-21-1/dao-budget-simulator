@@ -1,0 +1,29 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
+const root=process.env.SYNTHETIC_SOURCE_ROOT;
+assert(root?.startsWith('/tmp/'));
+const load=path=>import(pathToFileURL(root+'/'+path).href);
+const {fundingFixture,encode}=await load('tests/helpers/sc10-funding-synthetic.mjs');
+const {executeFundingSegment,reconcileFundingCampaign}=await load('scripts/sc10_case_execution.mjs');
+const {createPublicHelper}=await load('handoff/sc10-funding-222/public-core.mjs');
+const {createHash}=await import('node:crypto');
+const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+const policy=JSON.parse(await readFile(root+'/handoff/sc10-funding-222/dao-sc10-funding-222-timing-policy.json'));
+const helper=createPublicHelper({installation:{root,publicRoot:'/FAKE-PUBLIC',sourceRoot:'/FAKE-SOURCE',helperSha:'4'.repeat(40)},cli:{},engine:{}});
+for(const prefix of [0,2,4])test(`actual producer/engine prefix${prefix}: 150s passes old120s but must refuse before first signature`,async()=>{
+ const c=fundingFixture(2,'dao-budget-sc10-case-profile-v2');
+ while(c.saved.sends<prefix)await executeFundingSegment(await c.grant());
+ const proof=await reconcileFundingCampaign(c.options);
+ const a=helper.buildAuthority(c.profile,c.binding,proof,{number:'10',hash:'0x'+'aa'.repeat(32)},c.saved.now,policy.deadlineAdmission);
+ const authorityBytes=encode(a),signs=c.saved.signs,sends=c.saved.sends;
+ c.saved.onAttempt=async attempt=>{if(attempt.phase==='PRE_SIGN_PERSISTED_GATE')c.saved.now=Date.parse(a.expiresAt)-150000;};
+ let failure;
+ try{await executeFundingSegment({...c.options,authorityBytes,approvedAuthoritySha256:sha(authorityBytes)});}
+ catch(error){failure=error;}
+ console.log(JSON.stringify({prefix,signatureDelta:c.saved.signs-signs,sendDelta:c.saved.sends-sends,
+  errorCode:failure?.code??null,originalExpiryUnchanged:Date.parse(a.expiresAt)-Date.parse(a.createdAt)===480000}));
+ assert.equal(failure?.code,'INSUFFICIENT_FUNDING_REMAINING_PATH');
+ assert.equal(c.saved.signs,signs);assert.equal(c.saved.sends,sends);
+});

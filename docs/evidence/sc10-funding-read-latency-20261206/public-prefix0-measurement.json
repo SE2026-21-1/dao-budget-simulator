@@ -1,0 +1,2537 @@
+{
+  "format": "sc10-candidate-public-prefix0-latency-v1",
+  "generatedAt": "2026-12-06T12:48:37.196Z",
+  "status": "PUBLIC_READ_ONLY_ASSUMED_EMPTY_IN_MEMORY_NOT_LEDGER_READINESS",
+  "endpoint": "https://ethereum-sepolia-rpc.publicnode.com",
+  "sourceRoot": "/home/ptdung/dao-sc10-deploy-e17ef61",
+  "sourceCommit": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "reviewedHashes": {
+    "governance_sepolia.mjs": "8324abad84f0d2df35459f865a10049c65183fc01f93ccfd5bf12c71c3e64fe0",
+    "governance_local.mjs": "1347135bf5ec891a8b8685b6f1b67f5be526683e7d8e05c15d0ffeb556e9b87c",
+    "governance_operations.mjs": "1020556cc2332f596ba32ef1ad6f9294447c933bf4d80ea9eabc3440bfebc5cd",
+    "receipt.mjs": "7ab45e22efc30b5102f69bbf63f60edc931647eb210d0200258967707147c246",
+    "deploy_sepolia.mjs": "65ece5976bc029ed237da7a758fd1fcce24d00ca13a66a35248d00418e2aff23",
+    "check_roles_sepolia.mjs": "a290d1becf5c8d0433463de96c73f44f1bc9333a01b0e2dde6e03b2e85aaf5c9",
+    "preflight_sepolia.mjs": "079019bf119bccbe0e7d6c714e6061020aa7ff040f9937a671af2e13ec099676",
+    "sepolia_cli.mjs": "732032be012d7492afb6768d8c21740a3e44ada10067a02e6c4cecc6caf2c082",
+    "check_sepolia_readonly.mjs": "3a33dad4c5f7a3d07a8bc64e6b44084376ad61b29268ebcb0b1f062761924964",
+    "smoke_lifecycle.mjs": "1de44fa74be2cfed90ce0efebeca93d59fcc9d0a05eed1829155fd14b6544576"
+  },
+  "candidateExecutionSha256": "438db9abb2ef259feaa09a5c38699e0fcde69b38a5d0d8f7fdfde3517ac20319",
+  "candidateIndependentReadsSha256": "4aea6d9d8e1d4f7ad9c8cabd45982714da97b2739d8209e54e0893055a4f6842",
+  "profileSha256": "8c15c49b01317807b904ffdb54db76af9ecca898b6314783d1bcc4c2c498184d",
+  "accountsSha256": "9a4fa2624c20d2ff8213428e59a93020dd3ef26e2a1bfb87ace3401d2f2f24ac",
+  "basisSha256": "a73c161636a4a2f277560e13fe60a8b6f78900f1982e1e1917c78deec4209c8e",
+  "metadataReadsPerSampleOutsideProof": 3,
+  "baselineSecondsReusedNotRerun": [
+    22.12,
+    20.65
+  ],
+  "actualPrivateLedgerReadiness": "UNKNOWN_NOT_READ",
+  "noAuthorityCreated": true,
+  "runs": [
+    {
+      "sample": 0,
+      "helperHead": "ba54eedac6e5095d3916e293b1173c32ce5a5733",
+      "startedAt": "2026-12-06T12:48:25.857Z",
+      "completedAt": "2026-12-06T12:48:37.196Z",
+      "elapsedMs": 11134.86,
+      "head": {
+        "number": "0xbb69ed",
+        "hash": "0x91c7c2578915c989f5a317a0608795764ed7c6b6b406cf190a4a4397b40d40b1",
+        "timestamp": "0x6b155974",
+        "observedDescendantsAtStart": 2,
+        "canonicalRecheckHash": "0x91c7c2578915c989f5a317a0608795764ed7c6b6b406cf190a4a4397b40d40b1",
+        "canonicalRecheckMatched": true
+      },
+      "logicalProofRequests": 200,
+      "maxOutstanding": 4,
+      "proof": {
+        "status": "PREFIX_K2_REVIEWABLE",
+        "confirmedPrefix": 0,
+        "records": [],
+        "initialBalancesWei": {
+          "A": "0",
+          "B": "0",
+          "C": "0",
+          "D": "0",
+          "funding": "0",
+          "deployer": "80000000000000000",
+          "caller": "0",
+          "recipient": "0",
+          "outsider": "0"
+        },
+        "prefixProofSha256": "cfe505d22c25225abacc55bae564fea3b630c6a61d9b67d71c1f8e7ad3d3fc2b",
+        "proof": {
+          "balancesWei": {
+            "A": "0",
+            "B": "0",
+            "C": "0",
+            "D": "0",
+            "funding": "0",
+            "deployer": "80000000000000000",
+            "caller": "0",
+            "recipient": "0",
+            "outsider": "0"
+          },
+          "accounting": {
+            "fundingOutflowWei": "0",
+            "remainingFundingOutflowWei": "2887513800000000",
+            "spentWei": {
+              "A": "0",
+              "B": "0",
+              "C": "0",
+              "D": "0",
+              "funding": "0",
+              "deployer": "0",
+              "caller": "0",
+              "recipient": "0",
+              "outsider": "0"
+            },
+            "remainingReserveWei": {
+              "A": "508490850000000",
+              "B": "324262050000000",
+              "C": "225274350000000",
+              "D": "508490850000000",
+              "funding": "89459475000000",
+              "deployer": "40572133875000000",
+              "caller": "484926225000000",
+              "recipient": "0",
+              "outsider": "0"
+            }
+          }
+        },
+        "historySha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "canSign": false,
+        "canSend": false,
+        "canResume": false
+      },
+      "observations": [
+        {
+          "index": 0,
+          "method": "eth_chainId",
+          "params": [],
+          "startedAt": "2026-12-06T12:48:25.930Z",
+          "result": "0xaa36a7",
+          "elapsedMs": 127.605,
+          "completedAt": "2026-12-06T12:48:26.057Z"
+        },
+        {
+          "index": 1,
+          "method": "eth_getBlockByNumber",
+          "params": [
+            "0x0",
+            false
+          ],
+          "startedAt": "2026-12-06T12:48:26.057Z",
+          "result": {
+            "baseFeePerGas": "0x3b9aca00",
+            "difficulty": "0x20000",
+            "extraData": "0x5365706f6c69612c20417468656e732c204174746963612c2047726565636521",
+            "gasLimit": "0x1c9c380",
+            "gasUsed": "0x0",
+            "hash": "0x25a5cc106eea7138acab33231d7160d69cb777ee0c2c553fcddf5138993e6dd9",
+            "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "miner": "0x0000000000000000000000000000000000000000",
+            "mixHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "nonce": "0x0000000000000000",
+            "number": "0x0",
+            "parentHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+            "sha3Uncles": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+            "size": "0x225",
+            "stateRoot": "0x5eb6e371a698b8d68f665192350ffcecbbbf322916f4b51bd79bb6887da3f494",
+            "timestamp": "0x6159af19",
+            "transactions": [],
+            "transactionsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+            "uncles": []
+          },
+          "elapsedMs": 131.898,
+          "completedAt": "2026-12-06T12:48:26.189Z"
+        },
+        {
+          "index": 2,
+          "method": "eth_getCode",
+          "params": [
+            "0xB30c0dd4F8f9ccC1e1C5A98fD531BBf7f91D4574",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:26.191Z",
+          "result": "0x",
+          "elapsedMs": 133.3,
+          "completedAt": "2026-12-06T12:48:26.324Z"
+        },
+        {
+          "index": 3,
+          "method": "eth_getCode",
+          "params": [
+            "0x753CBb45Ee9EdFAa7C4D086281F5ad5828bBA0Be",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:26.192Z",
+          "result": "0x",
+          "elapsedMs": 135.854,
+          "completedAt": "2026-12-06T12:48:26.328Z"
+        },
+        {
+          "index": 4,
+          "method": "eth_getCode",
+          "params": [
+            "0x416c302B9a49f07C27A401327BA4e72E7984717B",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:26.194Z",
+          "result": "0x",
+          "elapsedMs": 252.538,
+          "completedAt": "2026-12-06T12:48:26.446Z"
+        },
+        {
+          "index": 5,
+          "method": "eth_getCode",
+          "params": [
+            "0xEc1c1B7832AE78AbFF1a84992a42ca658e47519d",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:26.194Z",
+          "result": "0x",
+          "elapsedMs": 261.339,
+          "completedAt": "2026-12-06T12:48:26.456Z"
+        },
+        {
+          "index": 6,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xB30c0dd4F8f9ccC1e1C5A98fD531BBf7f91D4574",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:26.324Z",
+          "result": "0x0",
+          "elapsedMs": 263.902,
+          "completedAt": "2026-12-06T12:48:26.588Z"
+        },
+        {
+          "index": 7,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x753CBb45Ee9EdFAa7C4D086281F5ad5828bBA0Be",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:26.328Z",
+          "result": "0x0",
+          "elapsedMs": 129.973,
+          "completedAt": "2026-12-06T12:48:26.458Z"
+        },
+        {
+          "index": 8,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x416c302B9a49f07C27A401327BA4e72E7984717B",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:26.446Z",
+          "result": "0x0",
+          "elapsedMs": 118.032,
+          "completedAt": "2026-12-06T12:48:26.564Z"
+        },
+        {
+          "index": 9,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xEc1c1B7832AE78AbFF1a84992a42ca658e47519d",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:26.456Z",
+          "result": "0x0",
+          "elapsedMs": 135.749,
+          "completedAt": "2026-12-06T12:48:26.592Z"
+        },
+        {
+          "index": 10,
+          "method": "eth_getBalance",
+          "params": [
+            "0x753CBb45Ee9EdFAa7C4D086281F5ad5828bBA0Be",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:26.458Z",
+          "result": "0x0",
+          "elapsedMs": 120.827,
+          "completedAt": "2026-12-06T12:48:26.579Z"
+        },
+        {
+          "index": 11,
+          "method": "eth_getBalance",
+          "params": [
+            "0x416c302B9a49f07C27A401327BA4e72E7984717B",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:26.565Z",
+          "result": "0x0",
+          "elapsedMs": 125.573,
+          "completedAt": "2026-12-06T12:48:26.690Z"
+        },
+        {
+          "index": 12,
+          "method": "eth_getCode",
+          "params": [
+            "0x753CBb45Ee9EdFAa7C4D086281F5ad5828bBA0Be",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:26.579Z",
+          "result": "0x",
+          "elapsedMs": 144.403,
+          "completedAt": "2026-12-06T12:48:26.724Z"
+        },
+        {
+          "index": 13,
+          "method": "eth_getBalance",
+          "params": [
+            "0xB30c0dd4F8f9ccC1e1C5A98fD531BBf7f91D4574",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:26.588Z",
+          "result": "0x0",
+          "elapsedMs": 124.2,
+          "completedAt": "2026-12-06T12:48:26.712Z"
+        },
+        {
+          "index": 14,
+          "method": "eth_getBalance",
+          "params": [
+            "0xEc1c1B7832AE78AbFF1a84992a42ca658e47519d",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:26.592Z",
+          "result": "0x0",
+          "elapsedMs": 142.192,
+          "completedAt": "2026-12-06T12:48:26.734Z"
+        },
+        {
+          "index": 15,
+          "method": "eth_getCode",
+          "params": [
+            "0x416c302B9a49f07C27A401327BA4e72E7984717B",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:26.690Z",
+          "result": "0x",
+          "elapsedMs": 132.055,
+          "completedAt": "2026-12-06T12:48:26.822Z"
+        },
+        {
+          "index": 16,
+          "method": "eth_getCode",
+          "params": [
+            "0xB30c0dd4F8f9ccC1e1C5A98fD531BBf7f91D4574",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:26.713Z",
+          "result": "0x",
+          "elapsedMs": 114.076,
+          "completedAt": "2026-12-06T12:48:26.827Z"
+        },
+        {
+          "index": 17,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x753CBb45Ee9EdFAa7C4D086281F5ad5828bBA0Be",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:26.724Z",
+          "result": "0x0",
+          "elapsedMs": 126.087,
+          "completedAt": "2026-12-06T12:48:26.850Z"
+        },
+        {
+          "index": 18,
+          "method": "eth_getCode",
+          "params": [
+            "0xEc1c1B7832AE78AbFF1a84992a42ca658e47519d",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:26.734Z",
+          "result": "0x",
+          "elapsedMs": 119.589,
+          "completedAt": "2026-12-06T12:48:26.854Z"
+        },
+        {
+          "index": 19,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x416c302B9a49f07C27A401327BA4e72E7984717B",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:26.822Z",
+          "result": "0x0",
+          "elapsedMs": 148.891,
+          "completedAt": "2026-12-06T12:48:26.971Z"
+        },
+        {
+          "index": 20,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xB30c0dd4F8f9ccC1e1C5A98fD531BBf7f91D4574",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:26.827Z",
+          "result": "0x0",
+          "elapsedMs": 142.063,
+          "completedAt": "2026-12-06T12:48:26.969Z"
+        },
+        {
+          "index": 21,
+          "method": "eth_getBalance",
+          "params": [
+            "0x753CBb45Ee9EdFAa7C4D086281F5ad5828bBA0Be",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:26.850Z",
+          "result": "0x0",
+          "elapsedMs": 123.17,
+          "completedAt": "2026-12-06T12:48:26.973Z"
+        },
+        {
+          "index": 22,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xEc1c1B7832AE78AbFF1a84992a42ca658e47519d",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:26.854Z",
+          "result": "0x0",
+          "elapsedMs": 135.112,
+          "completedAt": "2026-12-06T12:48:26.989Z"
+        },
+        {
+          "index": 23,
+          "method": "eth_getBalance",
+          "params": [
+            "0xB30c0dd4F8f9ccC1e1C5A98fD531BBf7f91D4574",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:26.969Z",
+          "result": "0x0",
+          "elapsedMs": 130.877,
+          "completedAt": "2026-12-06T12:48:27.100Z"
+        },
+        {
+          "index": 24,
+          "method": "eth_getBalance",
+          "params": [
+            "0x416c302B9a49f07C27A401327BA4e72E7984717B",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:26.971Z",
+          "result": "0x0",
+          "elapsedMs": 135.443,
+          "completedAt": "2026-12-06T12:48:27.107Z"
+        },
+        {
+          "index": 25,
+          "method": "eth_getCode",
+          "params": [
+            "0x37d928DfAB4Cf3b28eE50195Ebb871aA7Bf9fa71",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:26.973Z",
+          "result": "0x",
+          "elapsedMs": 255.728,
+          "completedAt": "2026-12-06T12:48:27.229Z"
+        },
+        {
+          "index": 26,
+          "method": "eth_getBalance",
+          "params": [
+            "0xEc1c1B7832AE78AbFF1a84992a42ca658e47519d",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:26.989Z",
+          "result": "0x0",
+          "elapsedMs": 121.107,
+          "completedAt": "2026-12-06T12:48:27.110Z"
+        },
+        {
+          "index": 27,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x37d928DfAB4Cf3b28eE50195Ebb871aA7Bf9fa71",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:27.229Z",
+          "result": "0x0",
+          "elapsedMs": 123.635,
+          "completedAt": "2026-12-06T12:48:27.353Z"
+        },
+        {
+          "index": 28,
+          "method": "eth_getBalance",
+          "params": [
+            "0x37d928DfAB4Cf3b28eE50195Ebb871aA7Bf9fa71",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:27.353Z",
+          "result": "0x0",
+          "elapsedMs": 119.477,
+          "completedAt": "2026-12-06T12:48:27.473Z"
+        },
+        {
+          "index": 29,
+          "method": "eth_getCode",
+          "params": [
+            "0x37d928DfAB4Cf3b28eE50195Ebb871aA7Bf9fa71",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:27.473Z",
+          "result": "0x",
+          "elapsedMs": 122.831,
+          "completedAt": "2026-12-06T12:48:27.595Z"
+        },
+        {
+          "index": 30,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x37d928DfAB4Cf3b28eE50195Ebb871aA7Bf9fa71",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:27.595Z",
+          "result": "0x0",
+          "elapsedMs": 138.279,
+          "completedAt": "2026-12-06T12:48:27.734Z"
+        },
+        {
+          "index": 31,
+          "method": "eth_getBalance",
+          "params": [
+            "0x37d928DfAB4Cf3b28eE50195Ebb871aA7Bf9fa71",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:27.734Z",
+          "result": "0x0",
+          "elapsedMs": 124.227,
+          "completedAt": "2026-12-06T12:48:27.858Z"
+        },
+        {
+          "index": 32,
+          "method": "eth_getCode",
+          "params": [
+            "0x22DCBec42C8a103Fe0FE8ee6d7Aa43fd6dC186a4",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:27.861Z",
+          "result": "0x",
+          "elapsedMs": 134.539,
+          "completedAt": "2026-12-06T12:48:27.995Z"
+        },
+        {
+          "index": 33,
+          "method": "eth_getCode",
+          "params": [
+            "0xc2976998D70A1D5228d96092d5545f1055A7ABd3",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:27.861Z",
+          "result": "0x",
+          "elapsedMs": 137.832,
+          "completedAt": "2026-12-06T12:48:27.999Z"
+        },
+        {
+          "index": 34,
+          "method": "eth_getCode",
+          "params": [
+            "0x2eFFE59033e2BCe57d2E1076767e6C19865DF4eC",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:27.862Z",
+          "result": "0x",
+          "elapsedMs": 139.761,
+          "completedAt": "2026-12-06T12:48:28.001Z"
+        },
+        {
+          "index": 35,
+          "method": "eth_getCode",
+          "params": [
+            "0x99E8970878Dfc33311e20ceE2cDe31765DB12043",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:27.862Z",
+          "result": "0x",
+          "elapsedMs": 142.199,
+          "completedAt": "2026-12-06T12:48:28.004Z"
+        },
+        {
+          "index": 36,
+          "method": "eth_getCode",
+          "params": [
+            "0x22DCBec42C8a103Fe0FE8ee6d7Aa43fd6dC186a4",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:27.995Z",
+          "result": "0x",
+          "elapsedMs": 118.627,
+          "completedAt": "2026-12-06T12:48:28.114Z"
+        },
+        {
+          "index": 37,
+          "method": "eth_getCode",
+          "params": [
+            "0xc2976998D70A1D5228d96092d5545f1055A7ABd3",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:27.999Z",
+          "result": "0x",
+          "elapsedMs": 117.041,
+          "completedAt": "2026-12-06T12:48:28.116Z"
+        },
+        {
+          "index": 38,
+          "method": "eth_getCode",
+          "params": [
+            "0x2eFFE59033e2BCe57d2E1076767e6C19865DF4eC",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:28.001Z",
+          "result": "0x",
+          "elapsedMs": 123.387,
+          "completedAt": "2026-12-06T12:48:28.125Z"
+        },
+        {
+          "index": 39,
+          "method": "eth_getCode",
+          "params": [
+            "0x99E8970878Dfc33311e20ceE2cDe31765DB12043",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:28.004Z",
+          "result": "0x",
+          "elapsedMs": 122.744,
+          "completedAt": "2026-12-06T12:48:28.127Z"
+        },
+        {
+          "index": 40,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x22DCBec42C8a103Fe0FE8ee6d7Aa43fd6dC186a4",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:28.114Z",
+          "result": "0x0",
+          "elapsedMs": 128.156,
+          "completedAt": "2026-12-06T12:48:28.242Z"
+        },
+        {
+          "index": 41,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xc2976998D70A1D5228d96092d5545f1055A7ABd3",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:28.116Z",
+          "result": "0x0",
+          "elapsedMs": 135.713,
+          "completedAt": "2026-12-06T12:48:28.252Z"
+        },
+        {
+          "index": 42,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x2eFFE59033e2BCe57d2E1076767e6C19865DF4eC",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:28.125Z",
+          "result": "0x0",
+          "elapsedMs": 124.909,
+          "completedAt": "2026-12-06T12:48:28.250Z"
+        },
+        {
+          "index": 43,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x99E8970878Dfc33311e20ceE2cDe31765DB12043",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:28.127Z",
+          "result": "0x0",
+          "elapsedMs": 152.864,
+          "completedAt": "2026-12-06T12:48:28.280Z"
+        },
+        {
+          "index": 44,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x22DCBec42C8a103Fe0FE8ee6d7Aa43fd6dC186a4",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:28.242Z",
+          "result": "0x0",
+          "elapsedMs": 129.79,
+          "completedAt": "2026-12-06T12:48:28.372Z"
+        },
+        {
+          "index": 45,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x2eFFE59033e2BCe57d2E1076767e6C19865DF4eC",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:28.250Z",
+          "result": "0x0",
+          "elapsedMs": 119.866,
+          "completedAt": "2026-12-06T12:48:28.370Z"
+        },
+        {
+          "index": 46,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xc2976998D70A1D5228d96092d5545f1055A7ABd3",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:28.252Z",
+          "result": "0x0",
+          "elapsedMs": 127.709,
+          "completedAt": "2026-12-06T12:48:28.380Z"
+        },
+        {
+          "index": 47,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x99E8970878Dfc33311e20ceE2cDe31765DB12043",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:28.280Z",
+          "result": "0x0",
+          "elapsedMs": 120.397,
+          "completedAt": "2026-12-06T12:48:28.400Z"
+        },
+        {
+          "index": 48,
+          "method": "eth_getBalance",
+          "params": [
+            "0x2eFFE59033e2BCe57d2E1076767e6C19865DF4eC",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:28.370Z",
+          "result": "0x0",
+          "elapsedMs": 119.741,
+          "completedAt": "2026-12-06T12:48:28.490Z"
+        },
+        {
+          "index": 49,
+          "method": "eth_getBalance",
+          "params": [
+            "0x22DCBec42C8a103Fe0FE8ee6d7Aa43fd6dC186a4",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:28.372Z",
+          "result": "0x0",
+          "elapsedMs": 145.849,
+          "completedAt": "2026-12-06T12:48:28.518Z"
+        },
+        {
+          "index": 50,
+          "method": "eth_getBalance",
+          "params": [
+            "0xc2976998D70A1D5228d96092d5545f1055A7ABd3",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:28.380Z",
+          "result": "0x0",
+          "elapsedMs": 129.237,
+          "completedAt": "2026-12-06T12:48:28.509Z"
+        },
+        {
+          "index": 51,
+          "method": "eth_getBalance",
+          "params": [
+            "0x99E8970878Dfc33311e20ceE2cDe31765DB12043",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:28.401Z",
+          "result": "0x0",
+          "elapsedMs": 121.235,
+          "completedAt": "2026-12-06T12:48:28.522Z"
+        },
+        {
+          "index": 52,
+          "method": "eth_getBalance",
+          "params": [
+            "0x2eFFE59033e2BCe57d2E1076767e6C19865DF4eC",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:28.490Z",
+          "result": "0x0",
+          "elapsedMs": 195.623,
+          "completedAt": "2026-12-06T12:48:28.685Z"
+        },
+        {
+          "index": 53,
+          "method": "eth_getBalance",
+          "params": [
+            "0xc2976998D70A1D5228d96092d5545f1055A7ABd3",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:28.509Z",
+          "result": "0x0",
+          "elapsedMs": 115.933,
+          "completedAt": "2026-12-06T12:48:28.625Z"
+        },
+        {
+          "index": 54,
+          "method": "eth_getBalance",
+          "params": [
+            "0x22DCBec42C8a103Fe0FE8ee6d7Aa43fd6dC186a4",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:28.518Z",
+          "result": "0x0",
+          "elapsedMs": 187.908,
+          "completedAt": "2026-12-06T12:48:28.706Z"
+        },
+        {
+          "index": 55,
+          "method": "eth_getBalance",
+          "params": [
+            "0x99E8970878Dfc33311e20ceE2cDe31765DB12043",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:28.522Z",
+          "result": "0x0",
+          "elapsedMs": 153.284,
+          "completedAt": "2026-12-06T12:48:28.675Z"
+        },
+        {
+          "index": 56,
+          "method": "eth_getCode",
+          "params": [
+            "0x8E90EDd1bC709fb0ea56Cf0Ef467bbCa932d16bB",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:28.625Z",
+          "result": "0x",
+          "elapsedMs": 123.804,
+          "completedAt": "2026-12-06T12:48:28.749Z"
+        },
+        {
+          "index": 57,
+          "method": "eth_getCode",
+          "params": [
+            "0xf5a9b7d880FF265F074377225e2Ba3457D599a63",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:28.675Z",
+          "result": "0x",
+          "elapsedMs": 119.514,
+          "completedAt": "2026-12-06T12:48:28.795Z"
+        },
+        {
+          "index": 58,
+          "method": "eth_getCode",
+          "params": [
+            "0xe5A9C78Dba6429Ebc50058c936D2b4CA1262A8d9",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:28.685Z",
+          "result": "0x",
+          "elapsedMs": 148.668,
+          "completedAt": "2026-12-06T12:48:28.834Z"
+        },
+        {
+          "index": 59,
+          "method": "eth_getCode",
+          "params": [
+            "0xeC8B552e56A9314cCa097B6A55E87B2117dc1773",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:28.706Z",
+          "result": "0x",
+          "elapsedMs": 126.403,
+          "completedAt": "2026-12-06T12:48:28.833Z"
+        },
+        {
+          "index": 60,
+          "method": "eth_getCode",
+          "params": [
+            "0x8E90EDd1bC709fb0ea56Cf0Ef467bbCa932d16bB",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:28.749Z",
+          "result": "0x",
+          "elapsedMs": 167.432,
+          "completedAt": "2026-12-06T12:48:28.917Z"
+        },
+        {
+          "index": 61,
+          "method": "eth_getCode",
+          "params": [
+            "0xf5a9b7d880FF265F074377225e2Ba3457D599a63",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:28.795Z",
+          "result": "0x",
+          "elapsedMs": 123.731,
+          "completedAt": "2026-12-06T12:48:28.919Z"
+        },
+        {
+          "index": 62,
+          "method": "eth_getCode",
+          "params": [
+            "0xeC8B552e56A9314cCa097B6A55E87B2117dc1773",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:28.833Z",
+          "result": "0x",
+          "elapsedMs": 117.068,
+          "completedAt": "2026-12-06T12:48:28.950Z"
+        },
+        {
+          "index": 63,
+          "method": "eth_getCode",
+          "params": [
+            "0xe5A9C78Dba6429Ebc50058c936D2b4CA1262A8d9",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:28.834Z",
+          "result": "0x",
+          "elapsedMs": 117.46,
+          "completedAt": "2026-12-06T12:48:28.952Z"
+        },
+        {
+          "index": 64,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x8E90EDd1bC709fb0ea56Cf0Ef467bbCa932d16bB",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:28.917Z",
+          "result": "0x0",
+          "elapsedMs": 140.638,
+          "completedAt": "2026-12-06T12:48:29.057Z"
+        },
+        {
+          "index": 65,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xf5a9b7d880FF265F074377225e2Ba3457D599a63",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:28.919Z",
+          "result": "0x0",
+          "elapsedMs": 121.05,
+          "completedAt": "2026-12-06T12:48:29.040Z"
+        },
+        {
+          "index": 66,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xeC8B552e56A9314cCa097B6A55E87B2117dc1773",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:28.950Z",
+          "result": "0x0",
+          "elapsedMs": 123.076,
+          "completedAt": "2026-12-06T12:48:29.073Z"
+        },
+        {
+          "index": 67,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xe5A9C78Dba6429Ebc50058c936D2b4CA1262A8d9",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:28.952Z",
+          "result": "0x0",
+          "elapsedMs": 123.275,
+          "completedAt": "2026-12-06T12:48:29.075Z"
+        },
+        {
+          "index": 68,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xf5a9b7d880FF265F074377225e2Ba3457D599a63",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:29.040Z",
+          "result": "0x0",
+          "elapsedMs": 116.7,
+          "completedAt": "2026-12-06T12:48:29.156Z"
+        },
+        {
+          "index": 69,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x8E90EDd1bC709fb0ea56Cf0Ef467bbCa932d16bB",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:29.058Z",
+          "result": "0x0",
+          "elapsedMs": 135.288,
+          "completedAt": "2026-12-06T12:48:29.193Z"
+        },
+        {
+          "index": 70,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xeC8B552e56A9314cCa097B6A55E87B2117dc1773",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:29.073Z",
+          "result": "0x0",
+          "elapsedMs": 168.933,
+          "completedAt": "2026-12-06T12:48:29.242Z"
+        },
+        {
+          "index": 71,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xe5A9C78Dba6429Ebc50058c936D2b4CA1262A8d9",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:29.075Z",
+          "result": "0x0",
+          "elapsedMs": 153.563,
+          "completedAt": "2026-12-06T12:48:29.229Z"
+        },
+        {
+          "index": 72,
+          "method": "eth_getBalance",
+          "params": [
+            "0xf5a9b7d880FF265F074377225e2Ba3457D599a63",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:29.157Z",
+          "result": "0x11c37937e080000",
+          "elapsedMs": 128.653,
+          "completedAt": "2026-12-06T12:48:29.285Z"
+        },
+        {
+          "index": 73,
+          "method": "eth_getBalance",
+          "params": [
+            "0x8E90EDd1bC709fb0ea56Cf0Ef467bbCa932d16bB",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:29.193Z",
+          "result": "0x0",
+          "elapsedMs": 135.567,
+          "completedAt": "2026-12-06T12:48:29.328Z"
+        },
+        {
+          "index": 74,
+          "method": "eth_getBalance",
+          "params": [
+            "0xe5A9C78Dba6429Ebc50058c936D2b4CA1262A8d9",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:29.229Z",
+          "result": "0x0",
+          "elapsedMs": 131.98,
+          "completedAt": "2026-12-06T12:48:29.361Z"
+        },
+        {
+          "index": 75,
+          "method": "eth_getBalance",
+          "params": [
+            "0xeC8B552e56A9314cCa097B6A55E87B2117dc1773",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:29.242Z",
+          "result": "0x0",
+          "elapsedMs": 122.516,
+          "completedAt": "2026-12-06T12:48:29.365Z"
+        },
+        {
+          "index": 76,
+          "method": "eth_getBalance",
+          "params": [
+            "0xf5a9b7d880FF265F074377225e2Ba3457D599a63",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:29.285Z",
+          "result": "0x11c37937e080000",
+          "elapsedMs": 143.341,
+          "completedAt": "2026-12-06T12:48:29.429Z"
+        },
+        {
+          "index": 77,
+          "method": "eth_getBalance",
+          "params": [
+            "0x8E90EDd1bC709fb0ea56Cf0Ef467bbCa932d16bB",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:29.329Z",
+          "result": "0x0",
+          "elapsedMs": 183.885,
+          "completedAt": "2026-12-06T12:48:29.512Z"
+        },
+        {
+          "index": 78,
+          "method": "eth_getBalance",
+          "params": [
+            "0xe5A9C78Dba6429Ebc50058c936D2b4CA1262A8d9",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:29.361Z",
+          "result": "0x0",
+          "elapsedMs": 152.955,
+          "completedAt": "2026-12-06T12:48:29.514Z"
+        },
+        {
+          "index": 79,
+          "method": "eth_getBalance",
+          "params": [
+            "0xeC8B552e56A9314cCa097B6A55E87B2117dc1773",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:29.365Z",
+          "result": "0x0",
+          "elapsedMs": 150.549,
+          "completedAt": "2026-12-06T12:48:29.516Z"
+        },
+        {
+          "index": 80,
+          "method": "eth_getCode",
+          "params": [
+            "0xFfF3D5B3C6E4Dfb8E4305DA067B3998cE7C1A63c",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:29.429Z",
+          "result": "0x",
+          "elapsedMs": 127.419,
+          "completedAt": "2026-12-06T12:48:29.556Z"
+        },
+        {
+          "index": 81,
+          "method": "eth_getCode",
+          "params": [
+            "0xFfF3D5B3C6E4Dfb8E4305DA067B3998cE7C1A63c",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:29.556Z",
+          "result": "0x",
+          "elapsedMs": 120.953,
+          "completedAt": "2026-12-06T12:48:29.677Z"
+        },
+        {
+          "index": 82,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xFfF3D5B3C6E4Dfb8E4305DA067B3998cE7C1A63c",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:29.677Z",
+          "result": "0x0",
+          "elapsedMs": 121.386,
+          "completedAt": "2026-12-06T12:48:29.799Z"
+        },
+        {
+          "index": 83,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xFfF3D5B3C6E4Dfb8E4305DA067B3998cE7C1A63c",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:29.799Z",
+          "result": "0x0",
+          "elapsedMs": 123.848,
+          "completedAt": "2026-12-06T12:48:29.923Z"
+        },
+        {
+          "index": 84,
+          "method": "eth_getBalance",
+          "params": [
+            "0xFfF3D5B3C6E4Dfb8E4305DA067B3998cE7C1A63c",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:29.923Z",
+          "result": "0x0",
+          "elapsedMs": 127.087,
+          "completedAt": "2026-12-06T12:48:30.050Z"
+        },
+        {
+          "index": 85,
+          "method": "eth_getBalance",
+          "params": [
+            "0xFfF3D5B3C6E4Dfb8E4305DA067B3998cE7C1A63c",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:30.050Z",
+          "result": "0x0",
+          "elapsedMs": 140.599,
+          "completedAt": "2026-12-06T12:48:30.191Z"
+        },
+        {
+          "index": 86,
+          "method": "eth_getCode",
+          "params": [
+            "0xB30c0dd4F8f9ccC1e1C5A98fD531BBf7f91D4574",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:30.192Z",
+          "result": "0x",
+          "elapsedMs": 155.458,
+          "completedAt": "2026-12-06T12:48:30.347Z"
+        },
+        {
+          "index": 87,
+          "method": "eth_getCode",
+          "params": [
+            "0x753CBb45Ee9EdFAa7C4D086281F5ad5828bBA0Be",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:30.193Z",
+          "result": "0x",
+          "elapsedMs": 152.225,
+          "completedAt": "2026-12-06T12:48:30.345Z"
+        },
+        {
+          "index": 88,
+          "method": "eth_getCode",
+          "params": [
+            "0x416c302B9a49f07C27A401327BA4e72E7984717B",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:30.193Z",
+          "result": "0x",
+          "elapsedMs": 149.296,
+          "completedAt": "2026-12-06T12:48:30.343Z"
+        },
+        {
+          "index": 89,
+          "method": "eth_getCode",
+          "params": [
+            "0xEc1c1B7832AE78AbFF1a84992a42ca658e47519d",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:30.196Z",
+          "result": "0x",
+          "elapsedMs": 162.316,
+          "completedAt": "2026-12-06T12:48:30.358Z"
+        },
+        {
+          "index": 90,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x416c302B9a49f07C27A401327BA4e72E7984717B",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:30.343Z",
+          "result": "0x0",
+          "elapsedMs": 140.683,
+          "completedAt": "2026-12-06T12:48:30.484Z"
+        },
+        {
+          "index": 91,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x753CBb45Ee9EdFAa7C4D086281F5ad5828bBA0Be",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:30.345Z",
+          "result": "0x0",
+          "elapsedMs": 141.371,
+          "completedAt": "2026-12-06T12:48:30.487Z"
+        },
+        {
+          "index": 92,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xB30c0dd4F8f9ccC1e1C5A98fD531BBf7f91D4574",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:30.348Z",
+          "result": "0x0",
+          "elapsedMs": 144.234,
+          "completedAt": "2026-12-06T12:48:30.492Z"
+        },
+        {
+          "index": 93,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xEc1c1B7832AE78AbFF1a84992a42ca658e47519d",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:30.358Z",
+          "result": "0x0",
+          "elapsedMs": 130.51,
+          "completedAt": "2026-12-06T12:48:30.488Z"
+        },
+        {
+          "index": 94,
+          "method": "eth_getBalance",
+          "params": [
+            "0x416c302B9a49f07C27A401327BA4e72E7984717B",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:30.484Z",
+          "result": "0x0",
+          "elapsedMs": 140.373,
+          "completedAt": "2026-12-06T12:48:30.624Z"
+        },
+        {
+          "index": 95,
+          "method": "eth_getBalance",
+          "params": [
+            "0x753CBb45Ee9EdFAa7C4D086281F5ad5828bBA0Be",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:30.487Z",
+          "result": "0x0",
+          "elapsedMs": 140.767,
+          "completedAt": "2026-12-06T12:48:30.627Z"
+        },
+        {
+          "index": 96,
+          "method": "eth_getBalance",
+          "params": [
+            "0xEc1c1B7832AE78AbFF1a84992a42ca658e47519d",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:30.489Z",
+          "result": "0x0",
+          "elapsedMs": 164.977,
+          "completedAt": "2026-12-06T12:48:30.654Z"
+        },
+        {
+          "index": 97,
+          "method": "eth_getBalance",
+          "params": [
+            "0xB30c0dd4F8f9ccC1e1C5A98fD531BBf7f91D4574",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:30.492Z",
+          "result": "0x0",
+          "elapsedMs": 133.808,
+          "completedAt": "2026-12-06T12:48:30.626Z"
+        },
+        {
+          "index": 98,
+          "method": "eth_getCode",
+          "params": [
+            "0x416c302B9a49f07C27A401327BA4e72E7984717B",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:30.624Z",
+          "result": "0x",
+          "elapsedMs": 148.414,
+          "completedAt": "2026-12-06T12:48:30.772Z"
+        },
+        {
+          "index": 99,
+          "method": "eth_getCode",
+          "params": [
+            "0xB30c0dd4F8f9ccC1e1C5A98fD531BBf7f91D4574",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:30.626Z",
+          "result": "0x",
+          "elapsedMs": 159.633,
+          "completedAt": "2026-12-06T12:48:30.785Z"
+        },
+        {
+          "index": 100,
+          "method": "eth_getCode",
+          "params": [
+            "0x753CBb45Ee9EdFAa7C4D086281F5ad5828bBA0Be",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:30.627Z",
+          "result": "0x",
+          "elapsedMs": 163.861,
+          "completedAt": "2026-12-06T12:48:30.791Z"
+        },
+        {
+          "index": 101,
+          "method": "eth_getCode",
+          "params": [
+            "0xEc1c1B7832AE78AbFF1a84992a42ca658e47519d",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:30.654Z",
+          "result": "0x",
+          "elapsedMs": 140.409,
+          "completedAt": "2026-12-06T12:48:30.794Z"
+        },
+        {
+          "index": 102,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x416c302B9a49f07C27A401327BA4e72E7984717B",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:30.773Z",
+          "result": "0x0",
+          "elapsedMs": 143.959,
+          "completedAt": "2026-12-06T12:48:30.917Z"
+        },
+        {
+          "index": 103,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xB30c0dd4F8f9ccC1e1C5A98fD531BBf7f91D4574",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:30.785Z",
+          "result": "0x0",
+          "elapsedMs": 137.454,
+          "completedAt": "2026-12-06T12:48:30.923Z"
+        },
+        {
+          "index": 104,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x753CBb45Ee9EdFAa7C4D086281F5ad5828bBA0Be",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:30.791Z",
+          "result": "0x0",
+          "elapsedMs": 166.962,
+          "completedAt": "2026-12-06T12:48:30.959Z"
+        },
+        {
+          "index": 105,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xEc1c1B7832AE78AbFF1a84992a42ca658e47519d",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:30.794Z",
+          "result": "0x0",
+          "elapsedMs": 345.203,
+          "completedAt": "2026-12-06T12:48:31.139Z"
+        },
+        {
+          "index": 106,
+          "method": "eth_getBalance",
+          "params": [
+            "0x416c302B9a49f07C27A401327BA4e72E7984717B",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:30.917Z",
+          "result": "0x0",
+          "elapsedMs": 138.375,
+          "completedAt": "2026-12-06T12:48:31.055Z"
+        },
+        {
+          "index": 107,
+          "method": "eth_getBalance",
+          "params": [
+            "0xB30c0dd4F8f9ccC1e1C5A98fD531BBf7f91D4574",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:30.923Z",
+          "result": "0x0",
+          "elapsedMs": 129.79,
+          "completedAt": "2026-12-06T12:48:31.053Z"
+        },
+        {
+          "index": 108,
+          "method": "eth_getBalance",
+          "params": [
+            "0x753CBb45Ee9EdFAa7C4D086281F5ad5828bBA0Be",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:30.959Z",
+          "result": "0x0",
+          "elapsedMs": 230.45,
+          "completedAt": "2026-12-06T12:48:31.189Z"
+        },
+        {
+          "index": 109,
+          "method": "eth_getCode",
+          "params": [
+            "0x37d928DfAB4Cf3b28eE50195Ebb871aA7Bf9fa71",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:31.053Z",
+          "result": "0x",
+          "elapsedMs": 170.989,
+          "completedAt": "2026-12-06T12:48:31.224Z"
+        },
+        {
+          "index": 110,
+          "method": "eth_getBalance",
+          "params": [
+            "0xEc1c1B7832AE78AbFF1a84992a42ca658e47519d",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:31.140Z",
+          "result": "0x0",
+          "elapsedMs": 132.954,
+          "completedAt": "2026-12-06T12:48:31.272Z"
+        },
+        {
+          "index": 111,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x37d928DfAB4Cf3b28eE50195Ebb871aA7Bf9fa71",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:31.224Z",
+          "result": "0x0",
+          "elapsedMs": 161.12,
+          "completedAt": "2026-12-06T12:48:31.385Z"
+        },
+        {
+          "index": 112,
+          "method": "eth_getBalance",
+          "params": [
+            "0x37d928DfAB4Cf3b28eE50195Ebb871aA7Bf9fa71",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:31.385Z",
+          "result": "0x0",
+          "elapsedMs": 124.13,
+          "completedAt": "2026-12-06T12:48:31.509Z"
+        },
+        {
+          "index": 113,
+          "method": "eth_getCode",
+          "params": [
+            "0x37d928DfAB4Cf3b28eE50195Ebb871aA7Bf9fa71",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:31.509Z",
+          "result": "0x",
+          "elapsedMs": 124.158,
+          "completedAt": "2026-12-06T12:48:31.634Z"
+        },
+        {
+          "index": 114,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x37d928DfAB4Cf3b28eE50195Ebb871aA7Bf9fa71",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:31.634Z",
+          "result": "0x0",
+          "elapsedMs": 149.17,
+          "completedAt": "2026-12-06T12:48:31.783Z"
+        },
+        {
+          "index": 115,
+          "method": "eth_getBalance",
+          "params": [
+            "0x37d928DfAB4Cf3b28eE50195Ebb871aA7Bf9fa71",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:31.783Z",
+          "result": "0x0",
+          "elapsedMs": 120.678,
+          "completedAt": "2026-12-06T12:48:31.904Z"
+        },
+        {
+          "index": 116,
+          "method": "eth_getCode",
+          "params": [
+            "0x22DCBec42C8a103Fe0FE8ee6d7Aa43fd6dC186a4",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:31.906Z",
+          "result": "0x",
+          "elapsedMs": 145.107,
+          "completedAt": "2026-12-06T12:48:32.051Z"
+        },
+        {
+          "index": 117,
+          "method": "eth_getCode",
+          "params": [
+            "0xc2976998D70A1D5228d96092d5545f1055A7ABd3",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:31.907Z",
+          "result": "0x",
+          "elapsedMs": 142.34,
+          "completedAt": "2026-12-06T12:48:32.049Z"
+        },
+        {
+          "index": 118,
+          "method": "eth_getCode",
+          "params": [
+            "0x2eFFE59033e2BCe57d2E1076767e6C19865DF4eC",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:31.907Z",
+          "result": "0x",
+          "elapsedMs": 148.266,
+          "completedAt": "2026-12-06T12:48:32.055Z"
+        },
+        {
+          "index": 119,
+          "method": "eth_getCode",
+          "params": [
+            "0x99E8970878Dfc33311e20ceE2cDe31765DB12043",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:31.908Z",
+          "result": "0x",
+          "elapsedMs": 163.996,
+          "completedAt": "2026-12-06T12:48:32.072Z"
+        },
+        {
+          "index": 120,
+          "method": "eth_getCode",
+          "params": [
+            "0xc2976998D70A1D5228d96092d5545f1055A7ABd3",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:32.049Z",
+          "result": "0x",
+          "elapsedMs": 169.917,
+          "completedAt": "2026-12-06T12:48:32.219Z"
+        },
+        {
+          "index": 121,
+          "method": "eth_getCode",
+          "params": [
+            "0x22DCBec42C8a103Fe0FE8ee6d7Aa43fd6dC186a4",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:32.052Z",
+          "result": "0x",
+          "elapsedMs": 174.518,
+          "completedAt": "2026-12-06T12:48:32.226Z"
+        },
+        {
+          "index": 122,
+          "method": "eth_getCode",
+          "params": [
+            "0x2eFFE59033e2BCe57d2E1076767e6C19865DF4eC",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:32.056Z",
+          "result": "0x",
+          "elapsedMs": 166.035,
+          "completedAt": "2026-12-06T12:48:32.222Z"
+        },
+        {
+          "index": 123,
+          "method": "eth_getCode",
+          "params": [
+            "0x99E8970878Dfc33311e20ceE2cDe31765DB12043",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:32.072Z",
+          "result": "0x",
+          "elapsedMs": 152.615,
+          "completedAt": "2026-12-06T12:48:32.224Z"
+        },
+        {
+          "index": 124,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xc2976998D70A1D5228d96092d5545f1055A7ABd3",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:32.219Z",
+          "result": "0x0",
+          "elapsedMs": 133.846,
+          "completedAt": "2026-12-06T12:48:32.353Z"
+        },
+        {
+          "index": 125,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x2eFFE59033e2BCe57d2E1076767e6C19865DF4eC",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:32.222Z",
+          "result": "0x0",
+          "elapsedMs": 127.014,
+          "completedAt": "2026-12-06T12:48:32.349Z"
+        },
+        {
+          "index": 126,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x99E8970878Dfc33311e20ceE2cDe31765DB12043",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:32.224Z",
+          "result": "0x0",
+          "elapsedMs": 153.391,
+          "completedAt": "2026-12-06T12:48:32.378Z"
+        },
+        {
+          "index": 127,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x22DCBec42C8a103Fe0FE8ee6d7Aa43fd6dC186a4",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:32.226Z",
+          "result": "0x0",
+          "elapsedMs": 277.622,
+          "completedAt": "2026-12-06T12:48:32.504Z"
+        },
+        {
+          "index": 128,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x2eFFE59033e2BCe57d2E1076767e6C19865DF4eC",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:32.349Z",
+          "result": "0x0",
+          "elapsedMs": 130.189,
+          "completedAt": "2026-12-06T12:48:32.479Z"
+        },
+        {
+          "index": 129,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xc2976998D70A1D5228d96092d5545f1055A7ABd3",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:32.353Z",
+          "result": "0x0",
+          "elapsedMs": 145.57,
+          "completedAt": "2026-12-06T12:48:32.499Z"
+        },
+        {
+          "index": 130,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x99E8970878Dfc33311e20ceE2cDe31765DB12043",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:32.378Z",
+          "result": "0x0",
+          "elapsedMs": 140.031,
+          "completedAt": "2026-12-06T12:48:32.518Z"
+        },
+        {
+          "index": 131,
+          "method": "eth_getBalance",
+          "params": [
+            "0x2eFFE59033e2BCe57d2E1076767e6C19865DF4eC",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:32.480Z",
+          "result": "0x0",
+          "elapsedMs": 133.965,
+          "completedAt": "2026-12-06T12:48:32.613Z"
+        },
+        {
+          "index": 132,
+          "method": "eth_getBalance",
+          "params": [
+            "0xc2976998D70A1D5228d96092d5545f1055A7ABd3",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:32.499Z",
+          "result": "0x0",
+          "elapsedMs": 135.401,
+          "completedAt": "2026-12-06T12:48:32.634Z"
+        },
+        {
+          "index": 133,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x22DCBec42C8a103Fe0FE8ee6d7Aa43fd6dC186a4",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:32.504Z",
+          "result": "0x0",
+          "elapsedMs": 136.171,
+          "completedAt": "2026-12-06T12:48:32.640Z"
+        },
+        {
+          "index": 134,
+          "method": "eth_getBalance",
+          "params": [
+            "0x99E8970878Dfc33311e20ceE2cDe31765DB12043",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:32.518Z",
+          "result": "0x0",
+          "elapsedMs": 138.094,
+          "completedAt": "2026-12-06T12:48:32.656Z"
+        },
+        {
+          "index": 135,
+          "method": "eth_getBalance",
+          "params": [
+            "0x2eFFE59033e2BCe57d2E1076767e6C19865DF4eC",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:32.614Z",
+          "result": "0x0",
+          "elapsedMs": 145.362,
+          "completedAt": "2026-12-06T12:48:32.759Z"
+        },
+        {
+          "index": 136,
+          "method": "eth_getBalance",
+          "params": [
+            "0xc2976998D70A1D5228d96092d5545f1055A7ABd3",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:32.635Z",
+          "result": "0x0",
+          "elapsedMs": 126.546,
+          "completedAt": "2026-12-06T12:48:32.761Z"
+        },
+        {
+          "index": 137,
+          "method": "eth_getBalance",
+          "params": [
+            "0x22DCBec42C8a103Fe0FE8ee6d7Aa43fd6dC186a4",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:32.640Z",
+          "result": "0x0",
+          "elapsedMs": 130.197,
+          "completedAt": "2026-12-06T12:48:32.770Z"
+        },
+        {
+          "index": 138,
+          "method": "eth_getBalance",
+          "params": [
+            "0x99E8970878Dfc33311e20ceE2cDe31765DB12043",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:32.656Z",
+          "result": "0x0",
+          "elapsedMs": 133.193,
+          "completedAt": "2026-12-06T12:48:32.790Z"
+        },
+        {
+          "index": 139,
+          "method": "eth_getCode",
+          "params": [
+            "0x8E90EDd1bC709fb0ea56Cf0Ef467bbCa932d16bB",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:32.759Z",
+          "result": "0x",
+          "elapsedMs": 146.58,
+          "completedAt": "2026-12-06T12:48:32.906Z"
+        },
+        {
+          "index": 140,
+          "method": "eth_getCode",
+          "params": [
+            "0xf5a9b7d880FF265F074377225e2Ba3457D599a63",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:32.761Z",
+          "result": "0x",
+          "elapsedMs": 165.043,
+          "completedAt": "2026-12-06T12:48:32.926Z"
+        },
+        {
+          "index": 141,
+          "method": "eth_getBalance",
+          "params": [
+            "0x22DCBec42C8a103Fe0FE8ee6d7Aa43fd6dC186a4",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:32.770Z",
+          "result": "0x0",
+          "elapsedMs": 152.298,
+          "completedAt": "2026-12-06T12:48:32.923Z"
+        },
+        {
+          "index": 142,
+          "method": "eth_getCode",
+          "params": [
+            "0xe5A9C78Dba6429Ebc50058c936D2b4CA1262A8d9",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:32.790Z",
+          "result": "0x",
+          "elapsedMs": 152.409,
+          "completedAt": "2026-12-06T12:48:32.942Z"
+        },
+        {
+          "index": 143,
+          "method": "eth_getCode",
+          "params": [
+            "0x8E90EDd1bC709fb0ea56Cf0Ef467bbCa932d16bB",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:32.906Z",
+          "result": "0x",
+          "elapsedMs": 143.775,
+          "completedAt": "2026-12-06T12:48:33.049Z"
+        },
+        {
+          "index": 144,
+          "method": "eth_getCode",
+          "params": [
+            "0xeC8B552e56A9314cCa097B6A55E87B2117dc1773",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:32.923Z",
+          "result": "0x",
+          "elapsedMs": 138.365,
+          "completedAt": "2026-12-06T12:48:33.061Z"
+        },
+        {
+          "index": 145,
+          "method": "eth_getCode",
+          "params": [
+            "0xf5a9b7d880FF265F074377225e2Ba3457D599a63",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:32.926Z",
+          "result": "0x",
+          "elapsedMs": 146.617,
+          "completedAt": "2026-12-06T12:48:33.073Z"
+        },
+        {
+          "index": 146,
+          "method": "eth_getCode",
+          "params": [
+            "0xe5A9C78Dba6429Ebc50058c936D2b4CA1262A8d9",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:32.942Z",
+          "result": "0x",
+          "elapsedMs": 149.655,
+          "completedAt": "2026-12-06T12:48:33.092Z"
+        },
+        {
+          "index": 147,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x8E90EDd1bC709fb0ea56Cf0Ef467bbCa932d16bB",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:33.050Z",
+          "result": "0x0",
+          "elapsedMs": 146.476,
+          "completedAt": "2026-12-06T12:48:33.196Z"
+        },
+        {
+          "index": 148,
+          "method": "eth_getCode",
+          "params": [
+            "0xeC8B552e56A9314cCa097B6A55E87B2117dc1773",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:33.061Z",
+          "result": "0x",
+          "elapsedMs": 245.018,
+          "completedAt": "2026-12-06T12:48:33.306Z"
+        },
+        {
+          "index": 149,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xf5a9b7d880FF265F074377225e2Ba3457D599a63",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:33.073Z",
+          "result": "0x0",
+          "elapsedMs": 139.295,
+          "completedAt": "2026-12-06T12:48:33.212Z"
+        },
+        {
+          "index": 150,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xe5A9C78Dba6429Ebc50058c936D2b4CA1262A8d9",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:33.092Z",
+          "result": "0x0",
+          "elapsedMs": 209.5,
+          "completedAt": "2026-12-06T12:48:33.301Z"
+        },
+        {
+          "index": 151,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x8E90EDd1bC709fb0ea56Cf0Ef467bbCa932d16bB",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:33.196Z",
+          "result": "0x0",
+          "elapsedMs": 148.544,
+          "completedAt": "2026-12-06T12:48:33.345Z"
+        },
+        {
+          "index": 152,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xf5a9b7d880FF265F074377225e2Ba3457D599a63",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:33.213Z",
+          "result": "0x0",
+          "elapsedMs": 173.737,
+          "completedAt": "2026-12-06T12:48:33.386Z"
+        },
+        {
+          "index": 153,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xe5A9C78Dba6429Ebc50058c936D2b4CA1262A8d9",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:33.301Z",
+          "result": "0x0",
+          "elapsedMs": 127.916,
+          "completedAt": "2026-12-06T12:48:33.429Z"
+        },
+        {
+          "index": 154,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xeC8B552e56A9314cCa097B6A55E87B2117dc1773",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:33.307Z",
+          "result": "0x0",
+          "elapsedMs": 142.929,
+          "completedAt": "2026-12-06T12:48:33.449Z"
+        },
+        {
+          "index": 155,
+          "method": "eth_getBalance",
+          "params": [
+            "0x8E90EDd1bC709fb0ea56Cf0Ef467bbCa932d16bB",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:33.346Z",
+          "result": "0x0",
+          "elapsedMs": 156.961,
+          "completedAt": "2026-12-06T12:48:33.503Z"
+        },
+        {
+          "index": 156,
+          "method": "eth_getBalance",
+          "params": [
+            "0xf5a9b7d880FF265F074377225e2Ba3457D599a63",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:33.386Z",
+          "result": "0x11c37937e080000",
+          "elapsedMs": 228.775,
+          "completedAt": "2026-12-06T12:48:33.615Z"
+        },
+        {
+          "index": 157,
+          "method": "eth_getBalance",
+          "params": [
+            "0xe5A9C78Dba6429Ebc50058c936D2b4CA1262A8d9",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:33.430Z",
+          "result": "0x0",
+          "elapsedMs": 179.288,
+          "completedAt": "2026-12-06T12:48:33.609Z"
+        },
+        {
+          "index": 158,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xeC8B552e56A9314cCa097B6A55E87B2117dc1773",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:33.450Z",
+          "result": "0x0",
+          "elapsedMs": 160.941,
+          "completedAt": "2026-12-06T12:48:33.611Z"
+        },
+        {
+          "index": 159,
+          "method": "eth_getBalance",
+          "params": [
+            "0x8E90EDd1bC709fb0ea56Cf0Ef467bbCa932d16bB",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:33.503Z",
+          "result": "0x0",
+          "elapsedMs": 155.844,
+          "completedAt": "2026-12-06T12:48:33.659Z"
+        },
+        {
+          "index": 160,
+          "method": "eth_getBalance",
+          "params": [
+            "0xe5A9C78Dba6429Ebc50058c936D2b4CA1262A8d9",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:33.609Z",
+          "result": "0x0",
+          "elapsedMs": 151.034,
+          "completedAt": "2026-12-06T12:48:33.760Z"
+        },
+        {
+          "index": 161,
+          "method": "eth_getBalance",
+          "params": [
+            "0xeC8B552e56A9314cCa097B6A55E87B2117dc1773",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:33.611Z",
+          "result": "0x0",
+          "elapsedMs": 162.74,
+          "completedAt": "2026-12-06T12:48:33.773Z"
+        },
+        {
+          "index": 162,
+          "method": "eth_getBalance",
+          "params": [
+            "0xf5a9b7d880FF265F074377225e2Ba3457D599a63",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:33.615Z",
+          "result": "0x11c37937e080000",
+          "elapsedMs": 162.683,
+          "completedAt": "2026-12-06T12:48:33.778Z"
+        },
+        {
+          "index": 163,
+          "method": "eth_getCode",
+          "params": [
+            "0xFfF3D5B3C6E4Dfb8E4305DA067B3998cE7C1A63c",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:33.659Z",
+          "result": "0x",
+          "elapsedMs": 152.295,
+          "completedAt": "2026-12-06T12:48:33.811Z"
+        },
+        {
+          "index": 164,
+          "method": "eth_getBalance",
+          "params": [
+            "0xeC8B552e56A9314cCa097B6A55E87B2117dc1773",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:33.774Z",
+          "result": "0x0",
+          "elapsedMs": 118.869,
+          "completedAt": "2026-12-06T12:48:33.892Z"
+        },
+        {
+          "index": 165,
+          "method": "eth_getCode",
+          "params": [
+            "0xFfF3D5B3C6E4Dfb8E4305DA067B3998cE7C1A63c",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:33.811Z",
+          "result": "0x",
+          "elapsedMs": 130.214,
+          "completedAt": "2026-12-06T12:48:33.942Z"
+        },
+        {
+          "index": 166,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xFfF3D5B3C6E4Dfb8E4305DA067B3998cE7C1A63c",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:33.942Z",
+          "result": "0x0",
+          "elapsedMs": 190.366,
+          "completedAt": "2026-12-06T12:48:34.132Z"
+        },
+        {
+          "index": 167,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xFfF3D5B3C6E4Dfb8E4305DA067B3998cE7C1A63c",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:34.132Z",
+          "result": "0x0",
+          "elapsedMs": 128.23,
+          "completedAt": "2026-12-06T12:48:34.260Z"
+        },
+        {
+          "index": 168,
+          "method": "eth_getBalance",
+          "params": [
+            "0xFfF3D5B3C6E4Dfb8E4305DA067B3998cE7C1A63c",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:34.261Z",
+          "result": "0x0",
+          "elapsedMs": 116.963,
+          "completedAt": "2026-12-06T12:48:34.378Z"
+        },
+        {
+          "index": 169,
+          "method": "eth_getBalance",
+          "params": [
+            "0xFfF3D5B3C6E4Dfb8E4305DA067B3998cE7C1A63c",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:34.378Z",
+          "result": "0x0",
+          "elapsedMs": 123.768,
+          "completedAt": "2026-12-06T12:48:34.501Z"
+        },
+        {
+          "index": 170,
+          "method": "eth_getCode",
+          "params": [
+            "0xB30c0dd4F8f9ccC1e1C5A98fD531BBf7f91D4574",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:34.502Z",
+          "result": "0x",
+          "elapsedMs": 150.54,
+          "completedAt": "2026-12-06T12:48:34.653Z"
+        },
+        {
+          "index": 171,
+          "method": "eth_getCode",
+          "params": [
+            "0x753CBb45Ee9EdFAa7C4D086281F5ad5828bBA0Be",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:34.503Z",
+          "result": "0x",
+          "elapsedMs": 145.46,
+          "completedAt": "2026-12-06T12:48:34.649Z"
+        },
+        {
+          "index": 172,
+          "method": "eth_getCode",
+          "params": [
+            "0x416c302B9a49f07C27A401327BA4e72E7984717B",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:34.505Z",
+          "result": "0x",
+          "elapsedMs": 149.909,
+          "completedAt": "2026-12-06T12:48:34.655Z"
+        },
+        {
+          "index": 173,
+          "method": "eth_getCode",
+          "params": [
+            "0xEc1c1B7832AE78AbFF1a84992a42ca658e47519d",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:34.506Z",
+          "result": "0x",
+          "elapsedMs": 150.824,
+          "completedAt": "2026-12-06T12:48:34.657Z"
+        },
+        {
+          "index": 174,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x753CBb45Ee9EdFAa7C4D086281F5ad5828bBA0Be",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:34.649Z",
+          "result": "0x0",
+          "elapsedMs": 121.508,
+          "completedAt": "2026-12-06T12:48:34.770Z"
+        },
+        {
+          "index": 175,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xB30c0dd4F8f9ccC1e1C5A98fD531BBf7f91D4574",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:34.653Z",
+          "result": "0x0",
+          "elapsedMs": 132.778,
+          "completedAt": "2026-12-06T12:48:34.786Z"
+        },
+        {
+          "index": 176,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x416c302B9a49f07C27A401327BA4e72E7984717B",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:34.655Z",
+          "result": "0x0",
+          "elapsedMs": 132.627,
+          "completedAt": "2026-12-06T12:48:34.788Z"
+        },
+        {
+          "index": 177,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xEc1c1B7832AE78AbFF1a84992a42ca658e47519d",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:34.657Z",
+          "result": "0x0",
+          "elapsedMs": 126.485,
+          "completedAt": "2026-12-06T12:48:34.783Z"
+        },
+        {
+          "index": 178,
+          "method": "eth_getBalance",
+          "params": [
+            "0x753CBb45Ee9EdFAa7C4D086281F5ad5828bBA0Be",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:34.771Z",
+          "result": "0x0",
+          "elapsedMs": 149.086,
+          "completedAt": "2026-12-06T12:48:34.920Z"
+        },
+        {
+          "index": 179,
+          "method": "eth_getBalance",
+          "params": [
+            "0xEc1c1B7832AE78AbFF1a84992a42ca658e47519d",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:34.783Z",
+          "result": "0x0",
+          "elapsedMs": 139.77,
+          "completedAt": "2026-12-06T12:48:34.923Z"
+        },
+        {
+          "index": 180,
+          "method": "eth_getBalance",
+          "params": [
+            "0xB30c0dd4F8f9ccC1e1C5A98fD531BBf7f91D4574",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:34.786Z",
+          "result": "0x0",
+          "elapsedMs": 139.844,
+          "completedAt": "2026-12-06T12:48:34.926Z"
+        },
+        {
+          "index": 181,
+          "method": "eth_getBalance",
+          "params": [
+            "0x416c302B9a49f07C27A401327BA4e72E7984717B",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:34.788Z",
+          "result": "0x0",
+          "elapsedMs": 166.129,
+          "completedAt": "2026-12-06T12:48:34.954Z"
+        },
+        {
+          "index": 182,
+          "method": "eth_getCode",
+          "params": [
+            "0x753CBb45Ee9EdFAa7C4D086281F5ad5828bBA0Be",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:34.920Z",
+          "result": "0x",
+          "elapsedMs": 340.139,
+          "completedAt": "2026-12-06T12:48:35.260Z"
+        },
+        {
+          "index": 183,
+          "method": "eth_getCode",
+          "params": [
+            "0xEc1c1B7832AE78AbFF1a84992a42ca658e47519d",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:34.923Z",
+          "result": "0x",
+          "elapsedMs": 339.761,
+          "completedAt": "2026-12-06T12:48:35.263Z"
+        },
+        {
+          "index": 184,
+          "method": "eth_getCode",
+          "params": [
+            "0xB30c0dd4F8f9ccC1e1C5A98fD531BBf7f91D4574",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:34.926Z",
+          "result": "0x",
+          "elapsedMs": 346.712,
+          "completedAt": "2026-12-06T12:48:35.272Z"
+        },
+        {
+          "index": 185,
+          "method": "eth_getCode",
+          "params": [
+            "0x416c302B9a49f07C27A401327BA4e72E7984717B",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:34.954Z",
+          "result": "0x",
+          "elapsedMs": 313.308,
+          "completedAt": "2026-12-06T12:48:35.267Z"
+        },
+        {
+          "index": 186,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x753CBb45Ee9EdFAa7C4D086281F5ad5828bBA0Be",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:35.260Z",
+          "result": "0x0",
+          "elapsedMs": 472.279,
+          "completedAt": "2026-12-06T12:48:35.733Z"
+        },
+        {
+          "index": 187,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xEc1c1B7832AE78AbFF1a84992a42ca658e47519d",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:35.263Z",
+          "result": "0x0",
+          "elapsedMs": 472.388,
+          "completedAt": "2026-12-06T12:48:35.736Z"
+        },
+        {
+          "index": 188,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x416c302B9a49f07C27A401327BA4e72E7984717B",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:35.267Z",
+          "result": "0x0",
+          "elapsedMs": 470.548,
+          "completedAt": "2026-12-06T12:48:35.738Z"
+        },
+        {
+          "index": 189,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0xB30c0dd4F8f9ccC1e1C5A98fD531BBf7f91D4574",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:35.272Z",
+          "result": "0x0",
+          "elapsedMs": 741.223,
+          "completedAt": "2026-12-06T12:48:36.014Z"
+        },
+        {
+          "index": 190,
+          "method": "eth_getBalance",
+          "params": [
+            "0x753CBb45Ee9EdFAa7C4D086281F5ad5828bBA0Be",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:35.733Z",
+          "result": "0x0",
+          "elapsedMs": 146.916,
+          "completedAt": "2026-12-06T12:48:35.880Z"
+        },
+        {
+          "index": 191,
+          "method": "eth_getBalance",
+          "params": [
+            "0xEc1c1B7832AE78AbFF1a84992a42ca658e47519d",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:35.736Z",
+          "result": "0x0",
+          "elapsedMs": 295.339,
+          "completedAt": "2026-12-06T12:48:36.031Z"
+        },
+        {
+          "index": 192,
+          "method": "eth_getBalance",
+          "params": [
+            "0x416c302B9a49f07C27A401327BA4e72E7984717B",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:35.738Z",
+          "result": "0x0",
+          "elapsedMs": 284.01,
+          "completedAt": "2026-12-06T12:48:36.022Z"
+        },
+        {
+          "index": 193,
+          "method": "eth_getCode",
+          "params": [
+            "0x37d928DfAB4Cf3b28eE50195Ebb871aA7Bf9fa71",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:35.880Z",
+          "result": "0x",
+          "elapsedMs": 136.286,
+          "completedAt": "2026-12-06T12:48:36.016Z"
+        },
+        {
+          "index": 194,
+          "method": "eth_getBalance",
+          "params": [
+            "0xB30c0dd4F8f9ccC1e1C5A98fD531BBf7f91D4574",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:36.014Z",
+          "result": "0x0",
+          "elapsedMs": 142.645,
+          "completedAt": "2026-12-06T12:48:36.156Z"
+        },
+        {
+          "index": 195,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x37d928DfAB4Cf3b28eE50195Ebb871aA7Bf9fa71",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:36.016Z",
+          "result": "0x0",
+          "elapsedMs": 158.279,
+          "completedAt": "2026-12-06T12:48:36.174Z"
+        },
+        {
+          "index": 196,
+          "method": "eth_getBalance",
+          "params": [
+            "0x37d928DfAB4Cf3b28eE50195Ebb871aA7Bf9fa71",
+            "latest"
+          ],
+          "startedAt": "2026-12-06T12:48:36.175Z",
+          "result": "0x0",
+          "elapsedMs": 272.851,
+          "completedAt": "2026-12-06T12:48:36.447Z"
+        },
+        {
+          "index": 197,
+          "method": "eth_getCode",
+          "params": [
+            "0x37d928DfAB4Cf3b28eE50195Ebb871aA7Bf9fa71",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:36.447Z",
+          "result": "0x",
+          "elapsedMs": 267.128,
+          "completedAt": "2026-12-06T12:48:36.715Z"
+        },
+        {
+          "index": 198,
+          "method": "eth_getTransactionCount",
+          "params": [
+            "0x37d928DfAB4Cf3b28eE50195Ebb871aA7Bf9fa71",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:36.715Z",
+          "result": "0x0",
+          "elapsedMs": 131.408,
+          "completedAt": "2026-12-06T12:48:36.846Z"
+        },
+        {
+          "index": 199,
+          "method": "eth_getBalance",
+          "params": [
+            "0x37d928DfAB4Cf3b28eE50195Ebb871aA7Bf9fa71",
+            "pending"
+          ],
+          "startedAt": "2026-12-06T12:48:36.846Z",
+          "result": "0x0",
+          "elapsedMs": 145.641,
+          "completedAt": "2026-12-06T12:48:36.992Z"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Tiny sequential sample(s), warm endpoint possible; not a future performance or TTL guarantee.",
+    "Empty history is an explicit memory assumption, not evidence about production ledger history.",
+    "Only prefix0 is publicly measured; future prefix2/4 retained histories remain synthetic.",
+    "Source provenance and ten reviewed module bytes are checked before any network request."
+  ]
+}

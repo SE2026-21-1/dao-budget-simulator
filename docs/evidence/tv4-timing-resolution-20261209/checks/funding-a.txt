@@ -1,0 +1,17 @@
+✔ funding 2-row boundaries retain original six identities, raw attempts and full-budget reserves (1817.711619ms)
+✔ funding 3-row boundaries retain original six identities, raw attempts and full-budget reserves (1134.519726ms)
+✔ funding 6-row boundaries retain original six identities, raw attempts and full-budget reserves (761.967446ms)
+✔ clean expiry at original row1 requires fresh authority and continues only to original boundary2 (403.417604ms)
+✔ post-LOADING_SIGNER durable write is followed by complete public and expiry gates before private callback (607.455802ms)
+✔ expiry across intent/signature/signed persistence/send gates never dispatches a replacement (812.908582ms)
+✔ late final factual K2 completes a segment and all6 without any late sign/send or fee selection (896.862088ms)
+✔ a signature computed before a throwing callback remains a real signing-unknown HOLD with no resend (143.526247ms)
+✔ unknown, pending and included tails HOLD; accepted lost response joins only independent canonical K2 and is never resent (946.376059ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8114.805762

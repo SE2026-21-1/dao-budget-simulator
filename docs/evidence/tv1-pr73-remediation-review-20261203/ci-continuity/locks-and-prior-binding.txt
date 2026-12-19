@@ -1,0 +1,188 @@
+=== root package-lock.json ===
+{
+  "lockfileVersion": 3,
+  "requires": true,
+  "root": {
+    "name": "dao-budget-simulator",
+    "version": "0.0.0",
+    "dependencies": {
+      "ethers": "6.17.0",
+      "pg": "8.23.1",
+      "swagger-ui-dist": "5.36.0"
+    },
+    "devDependencies": {
+      "@apidevtools/swagger-parser": "13.1.0",
+      "@types/node": "^24.0.0",
+      "@types/pg": "^8.0.0",
+      "ajv": "8.20.0",
+      "ajv-formats": "3.0.1",
+      "tsx": "4.23.15",
+      "typescript": "~5.9.3"
+    },
+    "engines": {
+      "node": ">=24"
+    }
+  },
+  "ethers": {
+    "version": "6.17.0",
+    "resolved": "https://registry.npmjs.org/ethers/-/ethers-6.17.0.tgz",
+    "integrity": "sha512-BpyrpIPJ3ydEVow8zGaz1DuPS7YU8DcWxuBnY9a0UA/lvAPwrMr+EPXsfrul628SRaekPNeIM4UFh/91GWZang==",
+    "funding": [
+      {
+        "type": "individual",
+        "url": "https://github.com/sponsors/ethers-io/"
+      },
+      {
+        "type": "individual",
+        "url": "https://www.buymeacoffee.com/ricmoo"
+      }
+    ],
+    "license": "MIT",
+    "dependencies": {
+      "@adraffy/ens-normalize": "1.11.1",
+      "@noble/curves": "1.2.0",
+      "@noble/hashes": "1.3.2",
+      "@types/node": "22.7.5",
+      "aes-js": "4.0.0-beta.5",
+      "tslib": "2.7.0",
+      "ws": "8.21.0"
+    },
+    "engines": {
+      "node": ">=14.0.0"
+    }
+  }
+}
+=== frontend package-lock.json ===
+{
+  "lockfileVersion": 3,
+  "requires": true,
+  "root": {
+    "name": "frontend",
+    "version": "0.0.0",
+    "dependencies": {
+      "@tailwindcss/vite": "^4.3.3",
+      "react": "^19.2.8",
+      "react-dom": "^19.2.8",
+      "react-router": "^8.4.0",
+      "tailwindcss": "^4.3.3",
+      "viem": "^2.57.10"
+    },
+    "devDependencies": {
+      "@types/node": "^24.13.3",
+      "@types/react": "^19.2.18",
+      "@types/react-dom": "^19.2.7",
+      "@vitejs/plugin-react": "^6.1.1",
+      "happy-dom": "^21.0.4",
+      "oxlint": "^1.81.0",
+      "typescript": "~6.0.2",
+      "vite": "^8.3.0",
+      "vitest": "^4.1.12"
+    }
+  },
+  "typescript": {
+    "version": "6.0.3",
+    "resolved": "https://registry.npmjs.org/typescript/-/typescript-6.0.3.tgz",
+    "integrity": "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==",
+    "devOptional": true,
+    "license": "Apache-2.0",
+    "bin": {
+      "tsc": "bin/tsc",
+      "tsserver": "bin/tsserver"
+    },
+    "engines": {
+      "node": ">=14.17"
+    }
+  },
+  "vite": {
+    "version": "8.3.4",
+    "resolved": "https://registry.npmjs.org/vite/-/vite-8.3.4.tgz",
+    "integrity": "sha512-IftLE8phJhdNRIGNEV4JCCvfNScoZQVfcXaN8TQropWGJtOHcu+iAB9pHcuGvmEb/kddw0LBe/jS8ztdC6xdiQ==",
+    "license": "MIT",
+    "dependencies": {
+      "lightningcss": "^1.33.0",
+      "picomatch": "^4.0.7",
+      "postcss": "^8.5.29",
+      "rolldown": "~1.2.12",
+      "tinyglobby": "^0.2.17"
+    },
+    "bin": {
+      "vite": "bin/vite.js"
+    },
+    "engines": {
+      "node": "^20.19.0 || >=22.12.0"
+    },
+    "funding": {
+      "url": "https://github.com/vitejs/vite?sponsor=1"
+    },
+    "optionalDependencies": {
+      "fsevents": "~2.3.3"
+    },
+    "peerDependencies": {
+      "@types/node": "^20.19.0 || >=22.12.0",
+      "@vitejs/devtools": "^0.7.1",
+      "esbuild": "^0.27.0 || ^0.28.0",
+      "jiti": ">=1.21.0",
+      "less": "^4.0.0",
+      "sass": "^1.70.0",
+      "sass-embedded": "^1.70.0",
+      "stylus": ">=0.54.8",
+      "sugarss": "^5.0.0",
+      "terser": "^5.16.0",
+      "tsx": "^4.8.1",
+      "yaml": "^2.4.2"
+    },
+    "peerDependenciesMeta": {
+      "@types/node": {
+        "optional": true
+      },
+      "@vitejs/devtools": {
+        "optional": true
+      },
+      "esbuild": {
+        "optional": true
+      },
+      "jiti": {
+        "optional": true
+      },
+      "less": {
+        "optional": true
+      },
+      "sass": {
+        "optional": true
+      },
+      "sass-embedded": {
+        "optional": true
+      },
+      "stylus": {
+        "optional": true
+      },
+      "sugarss": {
+        "optional": true
+      },
+      "terser": {
+        "optional": true
+      },
+      "tsx": {
+        "optional": true
+      },
+      "yaml": {
+        "optional": true
+      }
+    }
+  }
+}
+=== complete simulator TypeScript path set ===
+simulator/comparison.ts
+simulator/engine.ts
+simulator/formatting.ts
+simulator/index.ts
+simulator/scenarios.ts
+simulator/snapshot.ts
+simulator/types.ts
+simulator/validation.ts
+=== original source-bound evidence references and sha256 ===
+b0ce4d94af435714df91bbc2859a677704d098be221de160350c3235895d9156  /tmp/tv1-sc10-dev-89a3f79/docs/evidence/tv1-pr73-consumer-review-20261203/source-continuity.txt
+7b8485012f90737a794cc1a8b592e8078410730194b3ccebca926e78f59775fa  /tmp/tv1-sc10-dev-89a3f79/docs/evidence/tv1-pr73-consumer-review-20261203/consumer-static.md
+d9e193d79fb8f5feb1467eead5ff21df106eb499a80558bc10451d3ed4f40ff5  /tmp/tv1-sc10-dev-89a3f79/docs/evidence/tv1-pr73-consumer-review-20261203/REPORT.md
+01d1f448337479345c017aae4f2843f674e3e7bb83a1103602ebfdf907e4a461  /tmp/tv1-sc10-dev-89a3f79/docs/evidence/tv1-pr73-consumer-review-20261203/sdk-semantics-review.txt
+6a59059a2ef00805621f69d731b2ec8c92b4f505959a775d3855b64aad36f539  /tmp/tv1-sc10-dev-89a3f79/docs/evidence/tv1-pr73-consumer-review-20261203/sdk-adversarial.stdout.json

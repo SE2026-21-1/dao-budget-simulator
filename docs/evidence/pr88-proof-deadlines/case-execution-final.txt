@@ -1,0 +1,52 @@
+✔ profile-driven nonzero nonces, variable values/gas and full funding K2; readonly complete never quotes (2095.687015ms)
+▶ F85-TV2-01 post-loading persistence rechecks expiry and public state before private load
+  ✔ exact-expiry (269.746322ms)
+  ✔ after-expiry (234.23188ms)
+  ✔ anchor (212.017998ms)
+  ✔ actor (220.542109ms)
+  ✔ async-gate-expiry (176.963566ms)
+✔ F85-TV2-01 post-loading persistence rechecks expiry and public state before private load (1116.239524ms)
+▶ F85-TV2-02 final authorized funding receipt crosses expiry and persists factual completion
+  ✔ 300000 (4310.260885ms)
+  ✔ 300001 (4164.925625ms)
+✔ F85-TV2-02 final authorized funding receipt crosses expiry and persists factual completion (8477.562393ms)
+▶ F85 funding completion status never replaces full bootstrap prerequisite proof
+  ✔ partial (1098.29556ms)
+  ✔ pending (879.294956ms)
+  ✔ unknown (756.535875ms)
+  ✔ missing-identity (682.116352ms)
+  ✔ wrong-identity (641.686477ms)
+  ✔ K2 (580.123692ms)
+  ✔ reorg (585.851982ms)
+  ✔ changed-receipt (662.901281ms)
+✔ F85 funding completion status never replaces full bootstrap prerequisite proof (5889.712152ms)
+✔ F85 whole BOOTSTRAP retains terminal expiry guard after its final K2 receipt (3302.578009ms)
+✔ strict raw approvals and duplicate keys fail before attempt, RPC or signer (135.540004ms)
+✔ attempt population failure and journal reservation failure never load signer (93.531039ms)
+✔ expiry after journal, signature and signed persistence freezes fail-stop state with no send (315.355563ms)
+✔ post-sign drift, fee and gas budgets fail before submission without replacements (433.486757ms)
+✔ raw signed identity substitution is rejected and never persisted (119.231208ms)
+✔ unknown and accepted/lost submission are never retried; canonical partial prefix is reviewable only (311.69873ms)
+✔ unsigned intents block suffix proposals even with unchanged nonce and a confirmed prefix (233.482054ms)
+✔ clean confirmed-prefix suffix proposals bind original approvals and cannot spend (168.867255ms)
+✔ reorg, wrong signature, nonce drift, receipt budget excess and journal gaps block readonly reconciliation (3536.272224ms)
+✔ noncanonical RPC quantity, expired authority, and missing bootstrap prerequisite fail closed (114.285039ms)
+✔ durable case/stage lock survives alternate output/profile and retains populated failure metadata (219.893709ms)
+✔ path aliases/symlinks/overwrites reject before ledger creation; production root cannot be overridden (93.616007ms)
+✔ attempt-only inspection is proof-bound, cannot reset guard, and rejects any private capability flag (268.270721ms)
+✔ pending and included-not-K2 identities are readonly holds, never suffix authority (367.759905ms)
+✔ 17 bootstrap actions require separate authority, funding proof and prefix callbacks; no funding authority crossover (2479.507436ms)
+✔ post-sign failure retains signed hash and monotonic actual send flag remains false (135.49311ms)
+✔ unsigned-persistence nonce drift and attempt-write expiry never invoke signer (241.812197ms)
+✔ durable journal inode replacement cannot be overwritten by a later persistence (54.671794ms)
+✔ caller buffer mutations after reservation cannot alter owned profile, map or authority (567.568691ms)
+✔ signature computed then callback throws is a signing-unknown hold, including stale durable intent and failed failure-persistence (321.364692ms)
+✔ cached bootstrap state cannot hide a new head or pending-state change after signing (1540.073256ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33607.298455

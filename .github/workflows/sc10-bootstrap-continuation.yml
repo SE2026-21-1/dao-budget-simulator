@@ -12,6 +12,9 @@ on:
       - 'tests/helpers/sc10-case-fork.mjs'
       - 'docs/sc10-bootstrap-continuation.md'
       - 'docs/evidence/sc10-bootstrap-continuation-20261205/**'
+      - '.github/actions/setup-sc10-node/**'
+      - '.github/actions/build-sc10-source/**'
+      - '.github/actions/install-foundry/**'
       - '.github/workflows/sc10-bootstrap-continuation.yml'
 permissions:
   contents: read
@@ -28,22 +31,9 @@ jobs:
           EVENT: ${{ github.event_name }}
           ASSOCIATED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: printf 'event=%s\nassociated_head=%s\nactual_checkout=%s\n' "$EVENT" "$ASSOCIATED_HEAD" "$(git rev-parse HEAD)"
-      - uses: actions/setup-node@v7.1.0
-        with:
-          node-version: '24.15.0'
-          cache: npm
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - uses: actions/checkout@v7.0.1
-        with:
-          ref: e17ef61a8a51518005c38b0808cdc06fe7a68bbf
-          path: deployment-source
-          submodules: recursive
-          persist-credentials: false
+      - uses: ./.github/actions/setup-sc10-node
       - uses: ./.github/actions/install-foundry
-      - name: Build pinned source only
-        run: |
-          ln -s "$GITHUB_WORKSPACE/node_modules" deployment-source/node_modules
-          forge build --root deployment-source
+      - uses: ./.github/actions/build-sc10-source
       - name: Syntax, retained ledger and continuation fixtures
         env:
           SC10_SOURCE_ROOT: ${{ github.workspace }}/deployment-source

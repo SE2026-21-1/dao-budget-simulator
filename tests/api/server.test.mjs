@@ -606,6 +606,18 @@ test('BE05 on migrations 001–004 derives freshness from checkpoint and retaine
     assert.equal(chainDelay.body.context.sync.lagBlocks, '1');
     await legacy.query('UPDATE checkpoints SET observed_head_block=3,updated_at=clock_timestamp() WHERE deployment_id=$1', [d]);
     assert.equal((await health()).body.context.sync.status, 'synced');
+    // Neither endpoint hash proves continuity: a gap after or before H must close serving.
+    await legacy.query(`INSERT INTO indexed_blocks(deployment_id,block_number,block_hash,parent_hash,block_timestamp)
+      VALUES ($1,5,$2,$3,1045)`, [d, hash(5), hash(4)]);
+    await legacy.query('UPDATE checkpoints SET observed_head_block=5,block_number=5,block_hash=$2 WHERE deployment_id=$1', [d, hash(5)]);
+    assert.equal((await health()).status, 200);
+    for (const height of [4, 2]) {
+      const removed = await legacy.query('DELETE FROM indexed_blocks WHERE deployment_id=$1 AND block_number=$2 RETURNING block_timestamp', [d, height]);
+      assert.equal((await health()).status, 503);
+      await legacy.query(`INSERT INTO indexed_blocks(deployment_id,block_number,block_hash,parent_hash,block_timestamp)
+        VALUES ($1,$2,$3,$4,$5)`, [d, height, hash(height), hash(height - 1), removed.rows[0].block_timestamp]);
+      assert.equal((await health()).status, 200);
+    }
   } finally {
     if (api?.listening) await new Promise((resolve) => api.close(resolve));
     await legacy.end();

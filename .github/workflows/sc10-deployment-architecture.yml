@@ -12,6 +12,7 @@ on:
       - 'scripts/qa05_zero_reverse_pipeline.mjs'
       - 'tests/smoke/qa05-replay.test.mjs'
       - 'tests/sc10-deployment-coordinator.test.mjs'
+      - 'tests/sc10-operator.test.mjs'
       - 'tests/sc10-manifest-export.test.mjs'
       - 'tests/sc10-local-rehearsal.test.mjs'
       - 'tests/helpers/sc10-bootstrap-synthetic.mjs'
@@ -23,6 +24,10 @@ on:
       - 'tests/helpers/sc10-funding-continuation-fork.mjs'
       - 'tests/sc10-bootstrap-continuation-fork.test.mjs'
       - 'indexer/be06/**'
+      - 'package*.json'
+      - '.github/actions/setup-sc10-node/**'
+      - '.github/actions/build-sc10-source/**'
+      - '.github/actions/install-foundry/**'
       - '.github/workflows/sc10-deployment-architecture.yml'
   workflow_dispatch:
 permissions:
@@ -38,22 +43,9 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7.1.0
-        with:
-          node-version: '24.15.0'
-          cache: npm
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - uses: actions/checkout@v7.0.1
-        with:
-          ref: e17ef61a8a51518005c38b0808cdc06fe7a68bbf
-          path: deployment-source
-          submodules: recursive
-          persist-credentials: false
+      - uses: ./.github/actions/setup-sc10-node
       - uses: ./.github/actions/install-foundry
-      - name: Build immutable contract source, not application HEAD
-        run: |
-          ln -s "$GITHUB_WORKSPACE/node_modules" deployment-source/node_modules
-          forge build --root deployment-source
+      - uses: ./.github/actions/build-sc10-source
       - name: Record actual checkout and contract source separately
         run: |
           mkdir -p reports
@@ -76,11 +68,7 @@ jobs:
         with:
           submodules: recursive
           persist-credentials: false
-      - uses: actions/setup-node@v7.1.0
-        with:
-          node-version: '24.15.0'
-          cache: npm
-      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: ./.github/actions/setup-sc10-node
       - run: npm ci --ignore-scripts --no-audit --no-fund --prefix frontend
       - uses: ./.github/actions/install-foundry
       - run: forge build
@@ -90,12 +78,7 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/sc10-tools" --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.56.1 @embedded-postgres/linux-x64@18.4.0-beta.17
           npm rebuild --prefix "$RUNNER_TEMP/sc10-tools" @embedded-postgres/linux-x64
-      - uses: actions/checkout@v7.0.1
-        with:
-          ref: e17ef61a8a51518005c38b0808cdc06fe7a68bbf
-          path: deployment-source
-          submodules: recursive
-          persist-credentials: false
+      - uses: ./.github/actions/build-sc10-source
       - name: Offline Option C — retained journals through strict BE06 and Chrome
         env:
           SC10_OPTION_C_LOCAL: '1'
@@ -103,8 +86,6 @@ jobs:
           SC10_PG_BIN: ${{ runner.temp }}/sc10-tools/node_modules/@embedded-postgres/linux-x64/native/bin
           QA07_PLAYWRIGHT_MODULE: ${{ runner.temp }}/sc10-tools/node_modules/playwright/index.mjs
         run: |
-          ln -s "$GITHUB_WORKSPACE/node_modules" deployment-source/node_modules
-          forge build --root deployment-source
           export SC10_CASE_ANVIL="$(command -v anvil)" QA07_CHROME_BIN="$(command -v google-chrome)"
           node tests/helpers/sc10-fork-basis.mjs --offline
           node --import tsx --test tests/sc10-checkpoint.test.mjs

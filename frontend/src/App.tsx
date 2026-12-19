@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BrowserRouter, Link, NavLink, Route, Routes, matchPath, useLocation } from "react-router";
+import { BrowserRouter, Link, NavLink, Route, Routes, useMatch, useLocation } from "react-router";
 import DashboardPage from "./pages/DashboardPage";
 import ProposalListPage from "./pages/ProposalListPage";
 import ProposalDetailPage from "./pages/ProposalDetailPage";
@@ -30,7 +30,7 @@ function AppContent() {
   const location = useLocation();
   const isDashboard = location.pathname === "/";
   const isApiDocs = location.pathname === "/api-docs";
-  const isWhatIf = matchPath("/what-if", location.pathname) !== null;
+  const isWhatIf = useMatch("/what-if") !== null;
   const [menuOpen, setMenuOpen] = useState(false);
   const noticeSession = useMemo(() => ({ message: wallet.notice }), [wallet.notice]);
   const [dismissedNotice, setDismissedNotice] = useState<typeof noticeSession | null>(null);

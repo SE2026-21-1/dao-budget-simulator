@@ -92,6 +92,25 @@ it("renders the disconnected shell without a global wallet panel or requesting a
   expect(session.discover).not.toHaveBeenCalled();
 });
 
+it.each([
+  { api: "", chainId: null, label: "Fixture ngoại tuyến", source: "Dữ liệu mô phỏng (fixture)" },
+  { api: "https://api.example.test", chainId: null, label: "chưa xác minh (API chỉ đọc)", source: "Dữ liệu API" },
+  { api: "http://localhost:3000", chainId: 31337, label: "Local testnet (31337)", source: "Dữ liệu API" },
+  { api: "https://api.example.test", chainId: 11155111, label: "Sepolia testnet", source: "Dữ liệu API" },
+  { api: "https://api.example.test", chainId: 1, label: "chưa xác minh testnet", source: "Dữ liệu API" },
+])("separates testnet warning and data source: $label", async ({ api, chainId, label, source }) => {
+  session.apiBaseUrl = api;
+  session.deployment = chainId === null ? null : { chainId, govToken: session.token, chain: { name: "Configured network" } };
+  await act(async () => root.render(<App />));
+  const banner = container.querySelector(".demo-banner[role='note']")!;
+  expect(banner.textContent).toContain("Mô phỏng trên mạng thử nghiệm — không dùng tài sản thật.");
+  expect(banner.textContent).toContain(label);
+  expect(banner.textContent).toContain(`Nguồn: ${source}`);
+  if (chainId !== 11155111) expect(banner.textContent).not.toContain("Sepolia");
+  expect(session.send).not.toHaveBeenCalled();
+  expect(session.connect).not.toHaveBeenCalled();
+});
+
 it("closes the keyboard menu with Escape, returns focus, and leaves the governance section mounted", async () => {
   await navigate("/governance");
   const panel = container.querySelector("#wallet-panel");
@@ -222,7 +241,7 @@ it("opens What-if through the mobile menu with active navigation and no API or w
   expect(session.send).not.toHaveBeenCalled();
 });
 
-it.each([false, true].flatMap(configured => ["/what-if", "/what-if/", "/WHAT-IF", "/WHAT-IF/?mode=offline#editor"].map(path => ({ configured, path }))))("supports direct What-if $path with transaction warnings hidden (deployment: $configured)", async ({ configured, path }) => {
+it.each([false, true].flatMap(configured => ["/what-if", "/what-if/", "/WHAT-IF", "/WHAT-IF/?mode=offline#editor", "/what%2Dif", "/WHAT%2dIF/?mode=offline#editor"].map(path => ({ configured, path }))))("supports direct What-if $path with transaction warnings hidden (deployment: $configured)", async ({ configured, path }) => {
   const fetch = vi.fn();
   vi.stubGlobal("fetch", fetch);
   session.apiBaseUrl = "https://api.example.test";
@@ -235,6 +254,7 @@ it.each([false, true].flatMap(configured => ["/what-if", "/what-if/", "/WHAT-IF"
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
   expect(container.querySelector('#primary-navigation a[aria-current="page"]')?.getAttribute("href")).toBe("/what-if");
+  expect(container.querySelector('#primary-navigation a[href="/what-if"]')?.classList.contains("active")).toBe(true);
   expect(container.querySelector(".demo-banner")?.textContent).toBe("Mô phỏng giả định — Không thay đổi trạng thái blockchain, không yêu cầu kết nối ví.");
   expect(container.querySelector("#main-content h1")?.textContent).toContain("What-if");
   expect(container.querySelector("#main-content > .notice")).toBeNull();

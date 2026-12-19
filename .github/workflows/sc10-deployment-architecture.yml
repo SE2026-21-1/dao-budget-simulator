@@ -18,7 +18,9 @@ on:
       - 'tests/helpers/sc10-option-c*.mjs'
       - 'tests/helpers/sc10-case-fork.mjs'
       - 'tests/helpers/sc10-checkpoint*.mjs'
-      - 'tests/sc10-checkpoint.test.mjs'
+      - 'tests/sc10-checkpoint*.test.mjs'
+      - 'scripts/sc10_checkpoint*.mjs'
+      - 'scripts/sc10_bootstrap_continuation_cli.mjs'
       - 'tests/helpers/sc10-fork-basis.mjs'
       - 'tests/helpers/sc10-funding-continuation-fork.mjs'
       - 'tests/sc10-bootstrap-continuation-fork.test.mjs'
@@ -107,7 +109,7 @@ jobs:
           forge build --root deployment-source
           export SC10_CASE_ANVIL="$(command -v anvil)" QA07_CHROME_BIN="$(command -v google-chrome)"
           node tests/helpers/sc10-fork-basis.mjs --offline
-          node --import tsx --test tests/sc10-checkpoint.test.mjs
+          node --import tsx --test tests/sc10-checkpoint*.test.mjs
           node --import tsx tests/helpers/sc10-fork-basis.mjs --offline-checkpoint
           node --import tsx --test --test-name-pattern='Option C' tests/sc10-bootstrap-continuation-fork.test.mjs
       - uses: actions/upload-artifact@v7.0.2

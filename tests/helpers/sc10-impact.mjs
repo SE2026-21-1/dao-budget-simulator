@@ -57,12 +57,10 @@ async function frame(rpc, profile, confirmedPrefix, protectedAddresses, previous
     check(isHexString(pending.miner, 20), 'PENDING_UNKNOWN_BENEFICIARY');
     check(!protectedAddresses.has(lower(pending.miner)), 'PENDING_DIRECT_BENEFICIARY');
   }
-  if (pending.withdrawals !== undefined) {
-    check(Array.isArray(pending.withdrawals), 'PENDING_UNKNOWN_WITHDRAWALS');
-    for (const row of pending.withdrawals) {
-      check(isHexString(row?.address, 20), 'PENDING_UNKNOWN_WITHDRAWALS');
-      check(!protectedAddresses.has(lower(row.address)), 'PENDING_DIRECT_WITHDRAWAL');
-    }
+  check(Array.isArray(pending.withdrawals), 'PENDING_UNKNOWN_WITHDRAWALS');
+  for (const row of pending.withdrawals) {
+    check(isHexString(row?.address, 20), 'PENDING_UNKNOWN_WITHDRAWALS');
+    check(!protectedAddresses.has(lower(row.address)), 'PENDING_DIRECT_WITHDRAWAL');
   }
   const senders = new Map(), endpoints = new Set();
   for (const tx of pending.transactions) {

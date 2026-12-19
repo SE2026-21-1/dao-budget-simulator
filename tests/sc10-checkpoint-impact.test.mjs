@@ -79,6 +79,25 @@ test('a visible replacement, partial candidate or newly competing signer at the 
   await assert.rejects(impactGate(observation(0, i => i ? [{ ...payment, from: accounts.deployer }] : [])), /DIRECT_SENDER/);
 });
 
+test('empty pending blocks require explicit withdrawal coverage at entry and close', async () => {
+  assert.equal((await impactGate(observation(0))).status, 'NOT_AUTHORIZED');
+  for (const sample of [1, 2]) {
+    for (const withdrawals of [undefined, null, [{ address: accounts.A }]]) {
+      const f = observation(0);
+      let seen = 0;
+      alter(f, (method, [tag], block) => {
+        if (method === 'eth_getBlockByNumber' && tag === 'pending' && ++seen === sample) {
+          if (withdrawals === undefined) delete block.withdrawals;
+          else block.withdrawals = withdrawals;
+        }
+        return block;
+      });
+      await assert.rejects(impactGate(f), withdrawals ? /PENDING_DIRECT_WITHDRAWAL/ : /PENDING_UNKNOWN_WITHDRAWALS/);
+      assert.equal(seen, sample);
+    }
+  }
+});
+
 test('a fee recipient or withdrawal into an actor is relevant even without a direct transfer', async () => {
   for (const credit of [{ miner: accounts.deployer }, { withdrawals: [{ address: accounts.A }] }]) {
     const f = observation(0, () => [payment]);

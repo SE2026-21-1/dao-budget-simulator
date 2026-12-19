@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { execFileSync, fork as spawnChild } from 'node:child_process';
 import { once } from 'node:events';
 import { openBootstrap } from '../../scripts/sc10_checkpoint.mjs';
+import { bounded } from '../../scripts/sc10_bootstrap_schedule.mjs';
+import { measureGrant } from './sc10-grant-meter.mjs';
 import { runDemo } from './sc10-option-c-demo.mjs';
 import { appendFile, cp, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -17,7 +19,9 @@ import { readVerifiedManifestBundle } from '../../indexer/be06/bundle.ts';
 import { createOfflineCase, buildSyntheticCase, SOURCE_ROOT } from './sc10-case-fork.mjs';
 import { fundingCampaign, encode, noAuthority } from './sc10-funding-continuation-fork.mjs';
 
-const helperSha = '02c19b9da2c3ad238d1c51faaad681ac7a9d0ef4';
+// Synthetic wire pin, not the operational helper. Cold intake independently recomputes it.
+import { rehearsalPin } from './sc10-option-c-pin.mjs';
+const helperSha = await rehearsalPin();
 const applicationReleaseSource = '3a6ffc8e653d160de042afb6d541899a9dfe2e48';
 
 async function coldProcess(fork, options, approved) {
@@ -39,13 +43,23 @@ async function coldProcess(fork, options, approved) {
   } finally { if (child.exitCode === null && !child.signalCode) child.kill('SIGKILL'); }
 }
 
-async function execute(run, boundaries) {
+async function execute(run, boundaries, metrics) {
   let proof;
   for (const end of boundaries) {
     const segment = await run.grant();
     assert.equal(segment.toPrefix, end);
-    await segment.execute();
+    const label = `${run.base.schedule ? 'B' : 'F'}${segment.fromPrefix}-${end}`;
+    const metric = await measureGrant(segment, label);
+    const start = performance.now();
     proof = await run.reconcile();
+    metric.externalReconciliationMs = performance.now() - start;
+    metrics.push(metric);
+    console.log('GRANT', label, metric.dispatch.rpc, metric.dispatch.waves, metric.model.requiredMs, metric.model.minMarginMs);
+    if (run.base.schedule && [3, 8, 13].includes(end)) {
+      assert.equal(proof.status, 'PREFIX_K2_REVIEWABLE');
+      await assert.rejects(exportBootstrapManifest({ ...run.base, approvedHistorySha256: proof.historySha256,
+        root: SOURCE_ROOT, output: join(run.directory, `premature-${end}`) }), /Bootstrap export refused/);
+    }
     noAuthority(proof);
     assert.equal(proof.confirmedPrefix, end, proof.errorCode);
     const signs = segment.stats.signs;
@@ -147,15 +161,22 @@ export async function rehearse(t, campaign) {
     const invalid = await funding.grant(undefined, { totalBudgetWei: String(BigInt(plan.budget.totalBudgetWei) + 1n) });
     await assert.rejects(invalid.execute());
     assert.equal(invalid.stats.loads, 0);
-    const funded = await execute(funding, plan.reviewBoundaries.FUNDING);
+    const metrics = [];
+    const funded = await execute(funding, plan.reviewBoundaries.FUNDING, metrics);
     const bytes = copyFundingCampaignEvidenceBytes(encode(funded.fundingEvidence));
     await writeFile(join(fork.directory, 'funding.json'), bytes, { flag: 'wx', mode: 0o600 });
     const evidence = JSON.parse(await readFile(join(fork.directory, 'funding.json')));
     const snapshot = await fork.snapshot();
-    for (const fault of ['hard-crash-after-claim', 'before-journal', 'ambiguous-submission']) {
-      const held = await campaign(fork, fixture, evidence, fault, { helperSha });
+    const rehearsal = { helperSha, schedule: bounded };
+    const before = await campaign(fork, fixture, evidence, 'before-claim', rehearsal);
+    const unused = await before.grant('before-claim');
+    await assert.rejects(unused.execute(), error => error.failureEvidence.phase === 'RESERVING_ATTEMPT');
+    assert.deepEqual(await before.store.readHistory(), []);
+    for (const fault of ['hard-crash-after-claim', 'before-journal', 'expiry-before-sign', 'after-signed-persist', 'ambiguous-submission']) {
+      const held = await campaign(fork, fixture, evidence, fault, rehearsal);
       const attempt = await held.grant(fault);
       await assert.rejects(attempt.execute());
+      assert.equal(attempt.stats.signs, ['after-signed-persist', 'ambiguous-submission'].includes(fault) ? 1 : 0);
       const proof = await held.reconcile();
       noAuthority(proof);
       assert.ok(!['PREFIX_K2_REVIEWABLE', 'COMPLETE_K2'].includes(proof.status));
@@ -164,9 +185,20 @@ export async function rehearse(t, campaign) {
       assert.equal(attempt.stats.signs, signs);
       assert.equal(fork.report.sends.length, 6);
     }
-    const run = await campaign(fork, fixture, evidence, 'option-bootstrap', { helperSha });
+    const run = await campaign(fork, fixture, evidence, 'option-bootstrap', rehearsal);
+    const probe = await run.grant();
+    const original = JSON.parse(probe.authorityBytes);
+    for (const delta of [{ toPrefix: 5 }, { fromPrefix: 1 }, { scheduleVersion: undefined },
+      { caseId: 'historical' }, { helperSha: '0'.repeat(64) }, { totalBudgetWei: '1' },
+      { expiresAt: new Date(Date.parse(original.expiresAt) + 1).toISOString() }]) {
+      const bytes = encode({ ...original, ...delta });
+      Object.assign(probe.options, { authorityBytes: bytes, approvedAuthoritySha256: sha256(bytes) });
+      await assert.rejects(probe.execute(), error => error.failureEvidence.phase === 'VALIDATING');
+    }
+    assert.equal(probe.stats.loads, 0);
+    assert.deepEqual(await run.store.readHistory(), []);
     assert.equal(run.base.approvedFundingJournalSha256, sha256(bytes));
-    const bootstrap = await execute(run, plan.reviewBoundaries.BOOTSTRAP);
+    const bootstrap = await execute(run, bounded.ends, metrics);
     const rows = await accounting(fork, fixture.profile, evidence, bootstrap);
     const bundle = join(fork.directory, 'local-only-bundle');
     const options = { ...run.base, root: SOURCE_ROOT, approvedHistorySha256: bootstrap.historySha256 };
@@ -192,9 +224,17 @@ export async function rehearse(t, campaign) {
     noAuthority(reorg);
     assert.ok(['BLOCKED', 'HOLD'].includes(reorg.status));
     assert.equal(fork.report.sends.length, 30);
+    // Separate branch after reverting the demo: actual local admission but no response.
+    const lost = await campaign(fork, fixture, evidence, 'lost-response', rehearsal);
+    const accepted = await lost.grant('lost-response');
+    await assert.rejects(accepted.execute());
+    assert.equal(accepted.stats.sends, 1);
+    assert.equal((await lost.reconcile()).status, 'BLOCKED');
+    await assert.rejects(accepted.execute());
+    assert.equal(accepted.stats.sends, 1);
     assert.equal(t.signal.aborted, false);
     const report = { scope: fork.report.classification, checkout: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
-      identities: plan.identities, profile: plan.profileSha256, accounts: plan.accountsSha256, budget: plan.budget,
+      schedule: bounded, metrics, identities: plan.identities, profile: plan.profileSha256, accounts: plan.accountsSha256, budget: plan.budget,
       fundingHistory: funded.historySha256, fundingJournal: sha256(bytes), bootstrapHistory: bootstrap.historySha256,
       manifest: exported.manifestSha256, provenanceSha256, rows, rejected, reorg: reorg.status, intake, writer, restart, demo };
     await fork.save('option-c.json', report);

@@ -3,6 +3,7 @@ import test from 'node:test';
 import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { toQuantity } from 'ethers';
+import { nextBootstrap } from '../scripts/sc10_bootstrap_schedule.mjs';
 import { SOURCE, sha256 } from '../scripts/sc10_case_profile.mjs';
 import { executeCaseStage, executeBootstrapSegment, reconcileBootstrapCampaign } from '../scripts/sc10_case_execution.mjs';
 import { createSyntheticCaseReservations, createSyntheticBootstrapContinuationStore } from '../scripts/sc10_case_journal.mjs';
@@ -55,21 +56,22 @@ async function fundingStage(fork, fixture, { expireAtLastReceipt = false } = {})
   return funded;
 }
 
-async function campaign(fork, fixture, funded, name, { grantStartAt = 0, helperSha = 'b'.repeat(40) } = {}) {
+async function campaign(fork, fixture, funded, name, { grantStartAt = 0, helperSha = 'b'.repeat(40), schedule } = {}) {
+  const impact = schedule && await import('./helpers/sc10-impact.mjs');
   const ttl = fixture.profile.policy.ttlSeconds;
   const directory = join(fork.directory, name); await mkdir(directory, { mode: 0o700 });
   const fundingJournalBytes = encode(funded), approvedFundingJournalSha256 = sha256(fundingJournalBytes);
   const campaignId = `synthetic-${name}`;
-  const store = await createSyntheticBootstrapContinuationStore({ ledgerDirectory: join(directory, 'ledger'),
+  const store = await createSyntheticBootstrapContinuationStore({ schedule, ledgerDirectory: join(directory, 'ledger'),
     caseId: fixture.profile.caseId, profileSha256: fixture.context.profileSha256, accountsSha256: fixture.context.accountsSha256,
     deploymentSource: SOURCE, helperSha, deployer: fixture.accounts.deployer, campaignId, fundingJournalSha256: approvedFundingJournalSha256,
     inputPaths: ['synthetic-profile.json', 'synthetic-accounts.json', 'synthetic-basis.json'].map(file => join(fork.directory, file)) });
-  const base = { ...fixture.approval, fundingJournalBytes, approvedFundingJournalSha256, helperSha, campaignId, store, rpc: fork.rpc, bootstrapAudit: audit };
+  const base = { ...fixture.approval, schedule, fundingJournalBytes, approvedFundingJournalSha256, helperSha, campaignId, store, rpc: fork.rpc, bootstrapAudit: audit };
   let clock, stats, latestJournal, latestAttempt;
   async function grant(fault, supplied = {}) {
     const proof = await reconcileBootstrapCampaign(base); noAuthority(proof);
     assert.equal(proof.status, 'PREFIX_K2_REVIEWABLE', `Fresh prefix proof: ${proof.errorCode}`);
-    const fromPrefix = proof.confirmedPrefix, toPrefix = [5, 10, 15, 17].find(end => end > fromPrefix);
+    const fromPrefix = proof.confirmedPrefix, toPrefix = nextBootstrap(fromPrefix, schedule);
     const now = Math.max(Date.now(), grantStartAt); clock = now; stats = { loads: 0, signs: 0, sends: 0 }; latestJournal = undefined; latestAttempt = undefined;
     const anchor = await fork.rpc('eth_getBlockByNumber', [toQuantity(BigInt(await fork.rpc('eth_blockNumber')) - 2n), false]);
     const authorityBytes = encode({ format: `dao-budget-sc10-bootstrap-segment-authority-v${ttl === 480 ? 2 : 1}`, caseId: fixture.profile.caseId, campaignId,
@@ -79,13 +81,18 @@ async function campaign(fork, fixture, funded, name, { grantStartAt = 0, helperS
       fundingOutflowCapWei: fixture.profile.fundingOutflowCapWei, totalBudgetWei: fixture.profile.totalBudgetWei,
       anchor: { number: String(BigInt(anchor.number)), hash: anchor.hash }, custodyExclusiveUse: 'CONFIRMED_BY_OWNER', backup: 'CONFIRMED_BY_OWNER',
       sixSignerTrust: 'CONFIRMED_BY_OWNER', fundingJournalSha256: approvedFundingJournalSha256,
+      ...(schedule ? { scheduleVersion: schedule.version } : {}),
       fromPrefix, toPrefix, historySha256: proof.historySha256, prefixProofSha256: proof.prefixProofSha256, ...supplied });
     let injected = false;
     const controlledStore = { ...store, claim: async input => {
+      if (fault === 'before-claim') throw new Error('STOP_BEFORE_CLAIM');
       const lease = await store.claim(input);
       if (fault === 'hard-crash-after-claim') throw new Error('SIMULATED_PROCESS_STOP_AFTER_DURABLE_CLAIM');
       return { ...lease,
-        persistAttempt: async value => { await lease.persistAttempt(value); latestAttempt = value; },
+        persistAttempt: async value => {
+          await lease.persistAttempt(value); latestAttempt = value;
+          if (fault === 'expiry-before-sign' && value.phase === 'PRE_SIGN_PERSISTED_GATE') clock = now + ttl * 1000;
+        },
         persistJournal: async value => {
           if (fault === 'before-journal') throw new Error('SIMULATED_JOURNAL_WRITE_FAILURE');
           await lease.persistJournal(value); latestJournal = value;
@@ -101,6 +108,7 @@ async function campaign(fork, fixture, funded, name, { grantStartAt = 0, helperS
       assert.equal(durable.unsigned.from, signed.from); assert.equal(durable.unsigned.valueWei, String(signed.value));
     });
     const options = { ...base, store: controlledStore, authorityBytes, approvedAuthoritySha256: sha256(authorityBytes), clock: () => clock,
+      impactAudit: impact?.createImpactGate(SOURCE_ROOT),
       confirmationOptions: { pollMs: 1, timeoutMs: 10000 },
       rpc: async (method, params = []) => {
         if (method === 'eth_sendRawTransaction') {
@@ -126,7 +134,7 @@ async function campaign(fork, fixture, funded, name, { grantStartAt = 0, helperS
 }
 
 test('Option C: offline retained funding through strict intake and same-H application', {
-  skip: process.env.SC10_OPTION_C_LOCAL !== '1', timeout: 600000,
+  skip: process.env.SC10_OPTION_C_LOCAL !== '1', timeout: 900000,
 }, async t => {
   const { rehearse } = await import('./helpers/sc10-option-c.mjs');
   await rehearse(t, campaign);

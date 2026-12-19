@@ -1,4 +1,5 @@
 import { performance } from 'node:perf_hooks';
+import { legacyEnds } from './sc10_bootstrap_schedule.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { CaseError, SOURCE, sha256, validateCaseProfile } from './sc10_case_profile.mjs';
 import { copyPublicJsonBytes, parsePublicJson } from './sepolia_public_json.mjs';
@@ -37,7 +38,7 @@ export function buildDeploymentPlan(options) {
     // These are proposed review boundaries, not a reinterpretation of retained authorities/journals.
     reviewBoundaries: { FUNDING: transactionScoped ? [1, 2, 3, 4, 5, 6]
       : Array.from({ length: 6 / segmentSize }, (_, i) => (i + 1) * segmentSize),
-    BOOTSTRAP: transactionScoped ? Array.from({ length: 17 }, (_, i) => i + 1) : [5, 10, 15, 17] },
+    BOOTSTRAP: transactionScoped ? Array.from({ length: 17 }, (_, i) => i + 1) : legacyEnds },
     executionCompatibility: transactionScoped ? 'NOT_EXECUTABLE_REQUIRES_SEPARATE_REVIEWED_IMPLEMENTATION' : 'EXISTING_AUTHORITY_REQUIRED',
     operations: operations.map((operation, index) => ({ index, stage: operation.stage, operationId: operation.id,
       operationSha256: sha256(JSON.stringify(operation)), predecessor: index ? operations[index - 1].id : null })),

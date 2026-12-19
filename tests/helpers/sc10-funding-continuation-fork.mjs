@@ -22,12 +22,12 @@ export function admitDurableSigned(journal, signed) {
     valueWei: String(signed.value), nonce: String(signed.nonce), gasLimit: String(signed.gasLimit), gasPriceWei: String(signed.gasPrice) });
 }
 
-export async function fundingCampaign(fork, fixture, name, { segmentSize = 2, helperSha = 'f'.repeat(40) } = {}) {
+export async function fundingCampaign(fork, fixture, name, { segmentSize = 2, helperSha = 'f'.repeat(40), r2 = false } = {}) {
   const ttl = fixture.profile.policy.ttlSeconds;
   const directory = join(fork.directory, name);
   await mkdir(directory, { mode: 0o700 });
   const ledgerDirectory = join(directory, 'ledger'), campaignId = `synthetic-${name}`;
-  const store = await createSyntheticFundingContinuationStore({ ledgerDirectory, campaignId, segmentSize,
+  const store = await createSyntheticFundingContinuationStore({ ledgerDirectory, campaignId, segmentSize, r2,
     caseId: fixture.profile.caseId, profileSha256: fixture.context.profileSha256,
     accountsSha256: fixture.context.accountsSha256, deploymentSource: SOURCE, helperSha,
     deployer: fixture.accounts.deployer,
@@ -58,8 +58,7 @@ export async function fundingCampaign(fork, fixture, name, { segmentSize = 2, he
       anchor: { number: String(BigInt(anchor.number)), hash: anchor.hash },
       custodyExclusiveUse: 'CONFIRMED_BY_OWNER', backup: 'CONFIRMED_BY_OWNER',
       fromPrefix, toPrefix, historySha256: proof.historySha256, prefixProofSha256: proof.prefixProofSha256, ...supplied });
-    const controlledStore = { ...store, claim: async request => {
-      const lease = await store.claim(request);
+    const instrument = lease => {
       // No lease escapes this simulated process stop; only the actual claim remains.
       if (fault === 'hard-crash-after-claim') throw new Error('SYNTHETIC_PROCESS_STOP_AFTER_CLAIM');
       return { ...lease,
@@ -79,7 +78,12 @@ export async function fundingCampaign(fork, fixture, name, { segmentSize = 2, he
           if (fault === 'hard-before-seal') throw new Error('SYNTHETIC_PROCESS_STOP_BEFORE_SEAL');
           return lease.finish();
         } };
-    } };
+    };
+    const controlledStore = { ...store, claim: async request => instrument(await store.claim(request)),
+      async recoverBeforeCapability() {
+        const restored = await store.recoverBeforeCapability();
+        return { ...restored, lease: instrument(restored.lease) };
+      } };
     fork.beginScenario(`${name}-prefix-${fromPrefix}`, signed => admitDurableSigned(journal, signed));
     const options = { ...base, store: controlledStore, authorityBytes, approvedAuthoritySha256: sha256(authorityBytes),
       clock: () => clock, confirmationOptions: { pollMs: 1, timeoutMs: 10000 },

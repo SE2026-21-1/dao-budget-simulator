@@ -37,6 +37,33 @@ allowance, endpoint evidence and exact pins before separate activation and case
 authorization. Rollback: disable candidate, retain claims and reconcile read-only;
 never fall back to an old grant. Historical UNKNOWN/HOLD, prefix=null, no reuse.
 
+### D3-A08-r2 — đề xuất thử nghiệm, không activation
+
+Chỉ rehearsal `SC10_OPTION_C_R2=1` cùng TX-r1 synthetic. Không đổi CLI,
+installation, policy pin hay quyền vận hành. [Đề xuất TV1](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7864781265)
+và [refresh/recovery](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7865053512)
+cần quyết định riêng. Giữ TX-r1, lịch sử HOLD, không cấp quyền ví hoặc chi.
+
+- Thay yêu cầu chứng minh từng transfer nền vô can bằng kiểm tra xung đột
+  trực tiếp và trạng thái bảo vệ ở latest/pending. Nền phức tạp chưa phân
+  loại **không** là proven unrelated. Miner null không phải bằng chứng
+  beneficiary an toàn. Thiếu withdrawals, drift, lệch RPC, xung đột hay
+  thiếu proof bắt buộc → HOLD. Không bảo đảm snapshot nguyên tử, private pool
+  hay ảnh hưởng gián tiếp ngoài các getter đã đo.
+- Tối đa hai lần lấy lại observation read-only khi timeout/429 hoặc head
+  tiến đúng ancestry (giới hạn 16 block mỗi khoảng); kiểm lại từ đầu gate,
+  không reset quote, không lặp approval/load/sign/send. Hết thời gian hoặc
+  margin → dừng. Chỉ tái dùng delta bất biến trong grant sau kiểm canonical;
+  cold và final audit độc lập vẫn đầy đủ.
+- Chỉ recovery tường minh từ claim gốc còn hạn: replay ledger, terminal
+  ABORT loại trừ CAPABILITY trên cùng row; giữ các lần abort trong intent
+  mới, không tái dùng quyết định, không gia hạn session. Kiểm lại prefix K2
+  và accounting trước quyết định mới. Thiếu journal/attempt hợp lệ, ghi dở,
+  FAIL_STOP, đã vào capability mà chưa K2 → HOLD, chỉ đối soát, không resend.
+- Trước khi áp dụng cần review đúng revision, endpoint phân biệt pending,
+  map và getter thực, clock/margin thực, pin, chấp nhận rủi ro quan sát và
+  quyền case riêng. Rollback: không chọn rehearsal r2; giữ nguyên hồ sơ.
+
 ## Existing implementation and historical decisions
 
 **Architecture boundary13/12/2026:** [SC10 ADR/draft r1](sc10-deployment-architecture.md)

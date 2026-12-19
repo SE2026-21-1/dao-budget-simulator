@@ -56,13 +56,13 @@ async function fundingStage(fork, fixture, { expireAtLastReceipt = false } = {})
   return funded;
 }
 
-async function campaign(fork, fixture, funded, name, { grantStartAt = 0, helperSha = 'b'.repeat(40), schedule } = {}) {
+async function campaign(fork, fixture, funded, name, { grantStartAt = 0, helperSha = 'b'.repeat(40), schedule, r2 = false } = {}) {
   const impact = schedule && await import('./helpers/sc10-impact.mjs');
   const ttl = fixture.profile.policy.ttlSeconds;
   const directory = join(fork.directory, name); await mkdir(directory, { mode: 0o700 });
   const fundingJournalBytes = encode(funded), approvedFundingJournalSha256 = sha256(fundingJournalBytes);
   const campaignId = `synthetic-${schedule && process.env.SC10_OPTION_C_PERMITS === '1' ? 'tx-' : ''}${name}`;
-  const store = await createSyntheticBootstrapContinuationStore({ schedule, ledgerDirectory: join(directory, 'ledger'),
+  const store = await createSyntheticBootstrapContinuationStore({ schedule, r2, ledgerDirectory: join(directory, 'ledger'),
     caseId: fixture.profile.caseId, profileSha256: fixture.context.profileSha256, accountsSha256: fixture.context.accountsSha256,
     deploymentSource: SOURCE, helperSha, deployer: fixture.accounts.deployer, campaignId, fundingJournalSha256: approvedFundingJournalSha256,
     inputPaths: ['synthetic-profile.json', 'synthetic-accounts.json', 'synthetic-basis.json'].map(file => join(fork.directory, file)) });
@@ -84,9 +84,7 @@ async function campaign(fork, fixture, funded, name, { grantStartAt = 0, helperS
       ...(schedule ? { scheduleVersion: schedule.version } : {}),
       fromPrefix, toPrefix, historySha256: proof.historySha256, prefixProofSha256: proof.prefixProofSha256, ...supplied });
     let injected = false;
-    const controlledStore = { ...store, claim: async input => {
-      if (fault === 'before-claim') throw new Error('STOP_BEFORE_CLAIM');
-      const lease = await store.claim(input);
+    const instrument = lease => {
       if (fault === 'hard-crash-after-claim') throw new Error('SIMULATED_PROCESS_STOP_AFTER_DURABLE_CLAIM');
       return { ...lease,
         persistAttempt: async value => {
@@ -100,6 +98,13 @@ async function campaign(fork, fixture, funded, name, { grantStartAt = 0, helperS
           if (fault === 'expiry-between-operations' && confirmed === 2 && !injected) { injected = true; clock = now + ttl * 1000 + 1; }
           if (fault === 'after-signed-persist' && value.records.at(-1)?.status === 'SIGNED') clock = now + ttl * 1000 + 1;
         } };
+    };
+    const controlledStore = { ...store, async claim(input) {
+      if (fault === 'before-claim') throw new Error('STOP_BEFORE_CLAIM');
+      return instrument(await store.claim(input));
+    }, async recoverBeforeCapability() {
+      const restored = await store.recoverBeforeCapability();
+      return { ...restored, lease: instrument(restored.lease) };
     } };
     fork.beginScenario(`${name}-prefix-${fromPrefix}`, async signed => {
       const durable = latestJournal?.records.at(-1); assert.equal(durable?.status, 'SIGNED'); assert.equal(durable.transactionHash, signed.hash);
@@ -108,7 +113,7 @@ async function campaign(fork, fixture, funded, name, { grantStartAt = 0, helperS
       assert.equal(durable.unsigned.from, signed.from); assert.equal(durable.unsigned.valueWei, String(signed.value));
     });
     const options = { ...base, store: controlledStore, authorityBytes, approvedAuthoritySha256: sha256(authorityBytes), clock: () => clock,
-      impactAudit: impact?.createImpactGate(SOURCE_ROOT),
+      impactAudit: impact?.createImpactGate(SOURCE_ROOT, { r2 }),
       confirmationOptions: { pollMs: 1, timeoutMs: 10000 },
       rpc: async (method, params = []) => {
         if (method === 'eth_sendRawTransaction') {

@@ -144,11 +144,11 @@ export async function observe({ rpc, cp, index, op, accounts, contracts, code, b
   };
   const head = await frame();
   // Only a previously verified row may emit DAO logs during bootstrap.
-  if (index < 23 && BigInt(head.number) > BigInt(cp.number)) {
+  const reads = [];
+  if (index < 23 && BigInt(head.number) > BigInt(cp.number)) reads.push(async () => {
     const logs = await rpc('eth_getLogs', [{ fromBlock: toQuantity(BigInt(cp.number) + 1n), toBlock: head.number, address: [...targets] }]);
     assert.deepEqual(logs, [], 'UNEXPECTED_DELTA');
-  }
-  const reads = [];
+  });
   const b = index - 6;
   const dependencies = all ? Object.keys(accounts) : [op.role, ...(op.recipientRole ? [op.recipientRole] : [])];
   for (const tag of [head.number, 'pending']) {
@@ -170,7 +170,7 @@ export async function observe({ rpc, cp, index, op, accounts, contracts, code, b
       data: op.data, value: toQuantity(op.valueWei) }, 'pending']);
     assert.ok(BigInt(estimate) > 0n && (BigInt(estimate) * 120n + 99n) / 100n <= BigInt(op.gasLimit), 'ESTIMATE');
   });
-  await group(reads);
+  await group(reads, 16);
   const end = await frame();
   assert.ok(head.hash === end.hash && head.number === end.number, 'HEAD_CHANGED_IN_LIVE_GATE');
   return end;

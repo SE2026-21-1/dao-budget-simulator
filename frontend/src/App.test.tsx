@@ -266,6 +266,20 @@ it.each([false, true].flatMap(configured => ["/what-if", "/what-if/", "/WHAT-IF"
   expect(session.send).not.toHaveBeenCalled();
 });
 
+it.each(["/what-if-extra", "/what-if/child"])("does not label unmatched route %s as offline What-if", async (path) => {
+  await act(async () => {
+    window.history.replaceState(null, "", path);
+    root.render(<App />);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
+  const link = container.querySelector<HTMLAnchorElement>('#primary-navigation a[href="/what-if"]')!;
+  expect(link.hasAttribute("aria-current")).toBe(false);
+  expect(link.classList.contains("active")).toBe(false);
+  expect(container.querySelector("#main-content h1")?.textContent).toBe("Không tìm thấy trang");
+  expect(container.querySelector(".demo-banner")?.textContent).toContain("Mô phỏng trên mạng thử nghiệm");
+  expect(container.querySelector(".demo-banner")?.textContent).toContain("Nguồn: Dữ liệu mô phỏng (fixture)");
+});
+
 it("opens account management at the real focusable Governance section without duplicating account or GOV state", async () => {
   await act(async () => {
     session.account = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";

@@ -16,6 +16,7 @@ import { operationForActions } from "../chain/governanceActions";
 import { WalletProvider } from "../chain/wallet";
 import type { InjectedProvider } from "../chain/walletProviders";
 import { deferred } from "../test/deferred";
+import { TransactionProvider } from "../chain/useTransaction";
 
 const state = vi.hoisted(() => ({
   deployment: {
@@ -140,10 +141,10 @@ async function mount(initial: ProposalCollection) {
   state.proposalState = actions.find((action) => action.proposalState === initial.proposals[0].state)!.rpcState;
   state.loadProposals.mockResolvedValueOnce(initial);
   await act(async () => {
-    root.render(<WalletProvider><MemoryRouter initialEntries={[`/proposals/${proposalId}`]}>
-      <Link to="/proposals/2">Other proposal</Link>
-      <Routes><Route path="/proposals/:id" element={<ProposalDetailPage />} /></Routes>
-    </MemoryRouter></WalletProvider>);
+    root.render(<WalletProvider><TransactionProvider><MemoryRouter initialEntries={[`/proposals/${proposalId}`]}>
+      <Link to="/proposals/2">Other proposal</Link><Link to="/other">Leave detail</Link><Link to={`/proposals/${proposalId}`}>Original proposal</Link>
+      <Routes><Route path="/proposals/:id" element={<ProposalDetailPage />} /><Route path="/other" element={<p>Other page</p>} /></Routes>
+    </MemoryRouter></TransactionProvider></WalletProvider>);
   });
 }
 
@@ -416,6 +417,32 @@ describe("canonical detail verification lifecycle", () => {
 });
 
 describe("receipt confirmation is not merely status=success", () => {
+  it.each(actions)("refreshes the current detail after remount and verified $functionName recheck", async ({ proposalState, label }) => {
+    const initial = collection(proposalState);
+    const canonical = collection(proposalState, true);
+    state.loadProposals.mockResolvedValue(initial);
+    await mount(initial);
+    state.rpc.waitForTransactionReceipt.mockResolvedValueOnce({ ...confirmedReceipt(), logs: [] });
+    await click(label);
+    expect(container.textContent).toContain("Receipt thành công; chưa xác minh");
+    for (let index = 0; index < 2; index++) {
+      await act(async () => { [...container.querySelectorAll("a")].find(element => element.textContent === "Leave detail")!.click(); });
+      await act(async () => { [...container.querySelectorAll("a")].find(element => element.textContent === "Original proposal")!.click(); });
+      expect(container.textContent).toContain(hash);
+      expect(button(label).disabled).toBe(true);
+    }
+    const reads = state.loadProposals.mock.calls.length;
+    const detailReads = state.loadProposalSnapshot.mock.calls.length;
+    state.loadProposals.mockResolvedValue(canonical);
+    await click("Kiểm tra lại receipt");
+    expect(container.textContent).toContain("Giao dịch đã được xác nhận.");
+    expect(state.loadProposals).toHaveBeenCalledTimes(reads + 1);
+    expect(state.loadProposalSnapshot).toHaveBeenCalledTimes(detailReads + 1);
+    expectSnapshot(canonical);
+    expect(sends()).toHaveLength(1);
+    expect(state.rpc.waitForTransactionReceipt.mock.calls.map(([request]) => request.hash)).toEqual([hash, hash]);
+  });
+
   it.each(["missing event", "wrong emitter", "wrong receipt-block state"] as const)("retains hash and rejects %s before displaying success", async (failure) => {
     const snapshot = collection("Active");
     await mount(snapshot);

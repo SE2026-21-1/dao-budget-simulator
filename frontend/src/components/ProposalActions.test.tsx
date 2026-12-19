@@ -16,6 +16,7 @@ const state = vi.hoisted(() => ({
   preflight: vi.fn(),
   send: vi.fn(),
   run: vi.fn(),
+  view: vi.fn(),
 }));
 vi.mock("../chain/config", () => ({ deployment: { chainId: 31337, deploymentId: "test", governor: "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }, transactionUrl: vi.fn() }));
 vi.mock("../chain/wallet", () => ({
@@ -26,7 +27,10 @@ vi.mock("../chain/wallet", () => ({
 }));
 vi.mock("../chain/transactions", () => ({ assertWritable: vi.fn(), governorAbi: [], treasuryAbi: [], sendGovernor: state.send }));
 vi.mock("../chain/governanceActions", () => ({ preflightGovernanceAction: state.preflight, verifyGovernanceOutcome: vi.fn() }));
-vi.mock("../chain/useTransaction", () => ({ useTransaction: () => ({ busy: state.busy, phase: "idle", hash: null, error: null, run: state.run }) }));
+vi.mock("../chain/useTransaction", () => ({ useTransaction: (key: string, view: unknown) => {
+  state.view(key, view);
+  return { busy: state.busy, phase: "idle", hash: null, error: null, run: state.run };
+} }));
 
 const account = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const proposal: Proposal = { proposalId: "1", requestId: "2", title: "Proposal", body: null, description: "Description", amount: "1", state: "Active", proposer: account, recipient: account, snapshot: "10", deadline: "200" };
@@ -68,7 +72,8 @@ describe("proposal action presentation", () => {
     expect(button().textContent).toBe("Xác nhận bỏ phiếu");
     await act(async () => button().click());
     expect(state.preflight).toHaveBeenCalledWith("vote", expect.objectContaining({ proposalId: "1" }), account, support, expect.anything(), expect.anything());
-    expect(state.run.mock.calls[0][1]).toBe(confirmed);
+    expect(state.run.mock.calls[0][1]).toBeUndefined();
+    expect(state.view).toHaveBeenLastCalledWith("proposal:31337:test:1", expect.objectContaining({ scope: expect.any(String), onReceipt: confirmed }));
     expect(state.pastVotingPower).toHaveBeenCalledWith(account, "10");
   });
 

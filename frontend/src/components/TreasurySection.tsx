@@ -49,7 +49,10 @@ type DirectionFilter = "all" | "in" | "out" | "self";
 
 export default function TreasurySection({ context, snapshotSignal, onConfirmed, onSnapshotError }: { context: FixtureContext; snapshotSignal: AbortSignal; onConfirmed: () => void; onSnapshotError: (error: unknown) => void }) {
   const wallet = useWallet();
-  const transaction = useTransaction("treasury-deposit");
+  const transaction = useTransaction("treasury-deposit", {
+    scope: `${context.dataKind}:${context.chainId}:${context.deploymentId}:${deployment?.chainId}:${deployment?.deploymentId}:${deployment?.treasury}:${deployment?.budToken}:${wallet.account?.toLowerCase()}:${wallet.chainId}`,
+    onReceipt: onConfirmed,
+  });
   const [loaded, setLoaded] = useState<{ context: FixtureContext; summary?: Summary; transfers?: Transfer[]; signal?: AbortSignal; error?: string }>();
   const [amount, setAmount] = useState("");
   const [historyState, setHistoryState] = useState<{ context: FixtureContext; page: number; direction: DirectionFilter }>({ context, page: 0, direction: "all" });
@@ -103,7 +106,7 @@ export default function TreasurySection({ context, snapshotSignal, onConfirmed, 
         const session = walletSession(wallet.account!, AbortSignal.any([snapshotSignal, loaded!.signal!]));
         await verifyDeployment();
         return sendTokenTransaction(session, "transfer", [treasuryAddress, parsed]);
-      }, onConfirmed, (receipt) => verifyTokenOutcome(receipt, intent));
+      }, undefined, (receipt) => verifyTokenOutcome(receipt, intent));
     } catch (cause) { setDepositError(cause instanceof Error ? cause.message : "Không gửi được BUD."); }
   };
 

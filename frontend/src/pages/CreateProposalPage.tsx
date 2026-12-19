@@ -23,6 +23,11 @@ function CreateIcon({ kind }: { kind: "shield" | "coin" | "file" | "paste" }) {
   return <svg className="create-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={paths[kind]} /></svg>;
 }
 
+function editDraftField(current: CreateProposalDraft, name: "title" | "body" | "recipient" | "amount", value: string): CreateProposalDraft {
+  if (current[name] === value) return current;
+  return { ...current, [name]: value, ...(current.identified ? { requestId: newRequestId(), identified: false } : {}) };
+}
+
 function CreateProposalPage() {
   const wallet = useWallet();
   // Identity, not just account text: A → B → A must not revive an old review.
@@ -35,6 +40,11 @@ function CreateProposalPage() {
   const summaryController = useRef<AbortController | null>(null);
   const submitLock = useRef(false);
   const pasteRequest = useRef(0);
+  const mounted = useRef(false);
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   const [formError, setFormError] = useState<string | null>(null);
   const [pasteStatus, setPasteStatus] = useState("");
   const [touched, setTouched] = useState<Set<string>>(() => new Set());
@@ -69,16 +79,14 @@ function CreateProposalPage() {
   }
 
   function changeField(name: "title" | "body" | "recipient" | "amount", value: string) {
-    if (transaction.busy || submittedId !== null) return;
-    updateDraft(current => {
-      if (current[name] === value) return current;
-      return { ...current, [name]: value, ...(current.identified ? { requestId: newRequestId(), identified: false } : {}) };
-    });
+    if (transaction.busy || submitLock.current || submittedId !== null) return;
+    pasteRequest.current++;
+    updateDraft(current => current.submittedId === null ? editDraftField(current, name, value) : current);
     setReview(null);
   }
 
   function startNewDraft() {
-    if (transaction.busy) return;
+    if (transaction.busy || submitLock.current) return;
     updateDraft(emptyProposalDraft);
     pasteRequest.current++;
     setReview(null);
@@ -124,25 +132,33 @@ function CreateProposalPage() {
   const reviewing = review?.key === reviewKey && review.signal === loadedSummary?.signal && review.walletScope === walletScope;
   const locked = transaction.busy;
   const pasteKey = `${reviewKey}:${locked}`;
-  const currentPaste = useRef({ key: pasteKey, walletScope });
+  const currentPaste = useRef({ key: pasteKey, walletScope, scope: draftScope, draft, locked: locked || submittedId !== null });
   useLayoutEffect(() => {
-    currentPaste.current = { key: pasteKey, walletScope };
-  }, [pasteKey, walletScope]);
+    currentPaste.current = { key: pasteKey, walletScope, scope: draftScope, draft, locked: locked || submittedId !== null };
+  }, [pasteKey, walletScope, draftScope, draft, locked, submittedId]);
   const ready = canReadEligibility && result?.eligible === true;
 
   async function pasteRecipient() {
+    if (!mounted.current || currentPaste.current.locked || submitLock.current) return;
     const request = ++pasteRequest.current;
-    const key = pasteKey;
+    const owner = currentPaste.current;
+    const isCurrent = () => mounted.current && request === pasteRequest.current
+      && owner.key === currentPaste.current.key && owner.walletScope === currentPaste.current.walletScope
+      && owner.scope === currentPaste.current.scope && owner.draft === currentPaste.current.draft
+      && !currentPaste.current.locked && !submitLock.current;
     setPasteStatus("");
     try {
       const value = await navigator.clipboard.readText();
-      if (request !== pasteRequest.current || key !== currentPaste.current.key || walletScope !== currentPaste.current.walletScope) return;
-      changeField("recipient", value);
+      if (!isCurrent()) return;
+      // Recheck ownership inside the retained store's functional update too:
+      // a queued state change must not let old clipboard data edit a new intent.
+      updateDraft(current => isCurrent() && current === owner.draft && current.submittedId === null
+        ? editDraftField(current, "recipient", value) : current);
       setTouched(previous => new Set(previous).add("recipient"));
       setReview(null);
       setPasteStatus("Đã dán. Hãy kiểm tra địa chỉ.");
     } catch {
-      if (request === pasteRequest.current && key === currentPaste.current.key && walletScope === currentPaste.current.walletScope) setPasteStatus("Không đọc được clipboard. Hãy dán bằng Ctrl+V hoặc thao tác dán thông thường.");
+      if (isCurrent()) setPasteStatus("Không đọc được clipboard. Hãy dán bằng Ctrl+V hoặc thao tác dán thông thường.");
     }
   }
 
@@ -150,6 +166,7 @@ function CreateProposalPage() {
     event.preventDefault();
     if (submitLock.current || transaction.busy || submittedId !== null) return;
     submitLock.current = true;
+    pasteRequest.current++;
     setFormError(null);
     try {
       if (!reviewing || (event.nativeEvent as SubmitEvent).submitter?.id !== "create-proposal-submit") throw new Error("Hãy xem lại nội dung và chọn Ký và tạo đề xuất.");

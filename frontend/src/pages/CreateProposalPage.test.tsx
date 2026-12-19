@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act } from "react";
+import { act, useLayoutEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { Link, MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -12,7 +12,7 @@ import type * as Transactions from "../chain/transactions";
 import { proposalIdForActions, treasuryAbi } from "../chain/transactions";
 import { deferred } from "../test/deferred";
 import { TransactionProvider } from "../chain/useTransaction";
-import { CreateProposalDraftProvider } from "./createProposalDraft";
+import { CreateProposalDraftProvider, useCreateProposalDraft, type CreateProposalDraft } from "./createProposalDraft";
 
 const state = vi.hoisted(() => ({
   account: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" as string | null,
@@ -122,8 +122,16 @@ function field(name: "title" | "body" | "recipient" | "amount") {
   if (!result) throw new Error(`Missing field: ${name}`);
   return result;
 }
+let observedDraft: CreateProposalDraft;
+function DraftObserver() {
+  const scope = JSON.stringify([state.account?.toLowerCase(), state.chainId, null, state.deployment.chainId, state.deployment.deploymentId, state.deployment.governor, state.deployment.treasury]);
+  const { draft } = useCreateProposalDraft(scope);
+  useLayoutEffect(() => { observedDraft = draft; }, [draft]);
+  return null;
+}
 function TestApp() {
   return <MemoryRouter initialEntries={["/proposals/new"]}><TransactionProvider><CreateProposalDraftProvider>
+    <DraftObserver />
     <Link to="/proposals">Danh sách thử nghiệm</Link><Link to="/proposals/new">Tạo đề xuất thử nghiệm</Link>
     <Routes><Route path="/proposals/new" element={<CreateProposalPage />} /><Route path="/proposals" element={<h1>Danh sách</h1>} /></Routes>
   </CreateProposalDraftProvider></TransactionProvider></MemoryRouter>;
@@ -723,6 +731,133 @@ describe("create request lifecycle boundaries", () => {
     expect(button("Ký và tạo đề xuất").disabled).toBe(false);
     await click("Ký và tạo đề xuất");
     expect(state.send).toHaveBeenCalledTimes(2);
+    expect(proposalLink()?.getAttribute("href")).toBe(`/proposals/${sentPayload().id}`);
+  });
+});
+
+describe("clipboard lifetime transaction safety", () => {
+  it("ignores an old mount's clipboard after remount with an unresolved transaction, preserving the request and read-only recovery", async () => {
+    const clipboard = deferred<string>();
+    state.readClipboard.mockReturnValueOnce(clipboard.promise);
+    state.receipt.mockImplementationOnce(async () => ({ ...confirmedReceipt(), logs: [] }));
+    await render();
+    await click("Dán địa chỉ người nhận");
+    await leaveAndReturn();
+    await fill();
+    await click("Tiếp tục: xem lại");
+    const originalRequest = requestId();
+    await click("Ký và tạo đề xuất");
+    expect(text()).toContain("Chưa xác định kết quả giao dịch.");
+    expect(text()).toContain(hash);
+    expect(button("Tạo đề xuất mới").disabled).toBe(true);
+    await act(async () => clipboard.resolve(otherAccount));
+    for (const [name, value] of Object.entries({ title, body, recipient, amount })) {
+      expect(field(name as Parameters<typeof field>[0]).value).toBe(value);
+    }
+    expect(observedDraft.requestId).toBe(originalRequest);
+    expect(text()).toContain(hash);
+    expect(text()).toContain("Chưa xác định kết quả giao dịch.");
+    expect(button("Tạo đề xuất mới").disabled).toBe(true);
+    expect(container.querySelector("fieldset")?.disabled).toBe(true);
+    await act(async () => container.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+    expect(state.send).toHaveBeenCalledTimes(1);
+    await click("Kiểm tra lại receipt");
+    expect(proposalLink()?.getAttribute("href")).toBe(`/proposals/${sentPayload().id}`);
+    expect(observedDraft.requestId).toBe(originalRequest);
+    expect(state.send).toHaveBeenCalledTimes(1);
+    await click("Tạo đề xuất mới");
+    expect(field("recipient").value).toBe("");
+    expect(container.querySelector(".transaction-status")).toBeNull();
+  });
+
+  it("does not publish a clipboard result after unmount while the page remains absent", async () => {
+    const clipboard = deferred<string>();
+    state.readClipboard.mockReturnValueOnce(clipboard.promise);
+    await render(); await fill();
+    await click("Dán địa chỉ người nhận");
+    await act(async () => container.querySelector<HTMLAnchorElement>('a[href="/proposals"]')!.click());
+    await act(async () => clipboard.resolve(otherAccount));
+    expect(observedDraft.recipient).toBe(recipient);
+    await act(async () => container.querySelector<HTMLAnchorElement>('a[href="/proposals/new"]')!.click());
+    expect(field("recipient").value).toBe(recipient);
+    expect(state.send).not.toHaveBeenCalled();
+  });
+});
+
+describe("current clipboard ownership", () => {
+  it.each(["title", "body", "recipient", "amount"] as const)("invalidates pending paste after a manual %s edit", async name => {
+    const clipboard = deferred<string>();
+    state.readClipboard.mockReturnValueOnce(clipboard.promise);
+    await render(); await fill(); await click("Tiếp tục: xem lại");
+    await click("Chỉnh sửa"); await click("Dán địa chỉ người nhận");
+    const replacement = name === "amount" ? "3" : name === "recipient" ? otherAccount : `${name === "title" ? title : body} mới`;
+    await act(async () => change(name, replacement));
+    const current = observedDraft;
+    await act(async () => clipboard.resolve("0x7777777777777777777777777777777777777777"));
+    expect(observedDraft).toBe(current);
+    expect(field(name).value).toBe(replacement);
+    expect(field("recipient").value).toBe(name === "recipient" ? otherAccount : recipient);
+    expect(state.send).not.toHaveBeenCalled();
+  });
+
+  it.each(["account", "network"] as const)("discards a pending clipboard through a %s round trip", async kind => {
+    const clipboard = deferred<string>();
+    state.readClipboard.mockReturnValueOnce(clipboard.promise);
+    await render(); await fill();
+    await click("Dán địa chỉ người nhận");
+    if (kind === "account") state.account = otherAccount;
+    else state.chainId = 1;
+    await render();
+    await fill({ recipient: otherAccount });
+    await act(async () => clipboard.resolve("0x7777777777777777777777777777777777777777"));
+    expect(field("recipient").value).toBe(otherAccount);
+    state.account = account; state.chainId = 31337;
+    await render();
+    expect(field("recipient").value).toBe(recipient);
+    expect(state.send).not.toHaveBeenCalled();
+  });
+
+  it("lets only the newest clipboard request publish when promises finish out of order", async () => {
+    const first = deferred<string>(), second = deferred<string>();
+    state.readClipboard.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+    await render(); await fill();
+    await click("Dán địa chỉ người nhận"); await click("Dán địa chỉ người nhận");
+    await act(async () => second.resolve(otherAccount));
+    expect(field("recipient").value).toBe(otherAccount);
+    const current = observedDraft;
+    await act(async () => first.resolve("0x7777777777777777777777777777777777777777"));
+    expect(observedDraft).toBe(current);
+    expect(field("recipient").value).toBe(otherAccount);
+    expect(text()).toContain("Đã dán.");
+  });
+
+  it("ignores late clipboard rejection after unmount without replacing current feedback", async () => {
+    const clipboard = deferred<string>();
+    state.readClipboard.mockReturnValueOnce(clipboard.promise);
+    await render(); await fill();
+    await click("Dán địa chỉ người nhận");
+    await leaveAndReturn();
+    await act(async () => clipboard.reject(new Error("Clipboard denied")));
+    expect(field("recipient").value).toBe(recipient);
+    expect(text()).not.toContain("Không đọc được clipboard");
+    expect(state.send).not.toHaveBeenCalled();
+  });
+
+  it("keeps valid clipboard input functional and signs only the reviewed new recipient", async () => {
+    const clipboard = deferred<string>();
+    state.readClipboard.mockReturnValueOnce(clipboard.promise);
+    await render(); await fill(); await click("Tiếp tục: xem lại");
+    const original = requestId();
+    await click("Chỉnh sửa"); await click("Dán địa chỉ người nhận");
+    await act(async () => clipboard.resolve(otherAccount));
+    expect(field("recipient").value).toBe(otherAccount);
+    expect(text()).toContain("Đã dán.");
+    await click("Tiếp tục: xem lại");
+    expect(requestId()).not.toBe(original);
+    await click("Ký và tạo đề xuất");
+    const decoded = decodeFunctionData({ abi: treasuryAbi, data: sentPayload().calldatas[0] });
+    expect(String(decoded.args?.[1]).toLowerCase()).toBe(otherAccount);
+    expect(state.send).toHaveBeenCalledTimes(1);
     expect(proposalLink()?.getAttribute("href")).toBe(`/proposals/${sentPayload().id}`);
   });
 });

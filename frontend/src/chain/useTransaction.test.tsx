@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act, useLayoutEffect } from "react";
+import { act, StrictMode, useLayoutEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Hash, TransactionReceipt } from "viem";
@@ -28,6 +28,11 @@ function IntentHarness({ intent }: { intent: string }) {
   useLayoutEffect(() => { controller = transaction; }, [transaction]);
   return <TransactionStatus {...transaction} />;
 }
+function MountedView({ scope, onReceipt }: { scope: string; onReceipt: (receipt: TransactionReceipt) => void | Promise<void> }) {
+  const transaction = useTransaction("mounted-view", { scope, onReceipt });
+  useLayoutEffect(() => { controller = transaction; }, [transaction]);
+  return <TransactionStatus {...transaction} />;
+}
 beforeEach(async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   rpc.wait.mockReset().mockResolvedValue(receipt());
@@ -38,6 +43,83 @@ beforeEach(async () => {
 afterEach(async () => { await act(async () => root.unmount()); container.remove(); vi.unstubAllGlobals(); });
 
 describe("FR12 transaction evidence", () => {
+  it("notifies only the latest mounted view after the original verifier succeeds, without replay", async () => {
+    const originalView = vi.fn();
+    const currentView = vi.fn();
+    const durable = vi.fn();
+    const verify = vi.fn().mockRejectedValueOnce(new Error("Missing original intent event")).mockResolvedValue(undefined);
+    const send = vi.fn().mockResolvedValue(hash);
+    await act(async () => root.render(<StrictMode><TransactionProvider><MountedView scope="account:chain:deployment" onReceipt={originalView} /></TransactionProvider></StrictMode>));
+    await act(async () => { await controller.run(send, durable, verify); });
+    expect(controller.phase).toBe("unresolved");
+    expect(originalView).not.toHaveBeenCalled();
+    await act(async () => root.render(<StrictMode><TransactionProvider>{null}</TransactionProvider></StrictMode>));
+    await act(async () => root.render(<StrictMode><TransactionProvider><MountedView scope="account:chain:deployment" onReceipt={currentView} /></TransactionProvider></StrictMode>));
+    expect(controller.hash).toBe(hash);
+    await act(async () => { await Promise.all([controller.recheck(), controller.recheck()]); });
+    expect(controller.phase).toBe("success");
+    expect(verify).toHaveBeenCalledTimes(2);
+    expect(originalView).not.toHaveBeenCalled();
+    expect(currentView).toHaveBeenCalledExactlyOnceWith(receipt());
+    expect(durable).toHaveBeenLastCalledWith(receipt());
+    await act(async () => root.render(<StrictMode><TransactionProvider>{null}</TransactionProvider></StrictMode>));
+    await act(async () => root.render(<StrictMode><TransactionProvider><MountedView scope="account:chain:deployment" onReceipt={currentView} /></TransactionProvider></StrictMode>));
+    await act(async () => { await controller.recheck(); });
+    expect(currentView).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(rpc.wait).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(["other-account:chain:deployment", "account:other-chain:deployment", "account:chain:other-deployment"])("keeps original verification without refreshing a mismatched %s view", async scope => {
+    const originalView = vi.fn();
+    const otherView = vi.fn();
+    const verification = deferred<void>();
+    const verify = vi.fn(() => verification.promise);
+    const durable = vi.fn();
+    const send = vi.fn().mockResolvedValue(hash);
+    await act(async () => root.render(<TransactionProvider><MountedView scope="account:chain:deployment" onReceipt={originalView} /></TransactionProvider>));
+    let result: Promise<TransactionReceipt | null>;
+    await act(async () => { result = controller.run(send, durable, verify); });
+    await act(async () => root.render(<TransactionProvider><MountedView scope={scope} onReceipt={otherView} /></TransactionProvider>));
+    await act(async () => { verification.resolve(); await result; });
+    expect(controller.phase).toBe("success");
+    expect(originalView).not.toHaveBeenCalled();
+    expect(otherView).not.toHaveBeenCalled();
+    expect(durable).toHaveBeenCalledExactlyOnceWith(receipt());
+    expect(verify).toHaveBeenCalledExactlyOnceWith(receipt());
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("captures origin scope before a pending signature and rechecks with its original verifier", async () => {
+    const onReceipt = vi.fn();
+    const signature = deferred<Hash>();
+    const verify = vi.fn().mockRejectedValueOnce(new Error("Missing event")).mockResolvedValue(undefined);
+    const send = vi.fn(() => signature.promise);
+    await act(async () => root.render(<TransactionProvider><MountedView scope="origin" onReceipt={onReceipt} /></TransactionProvider>));
+    let result: Promise<TransactionReceipt | null>;
+    await act(async () => { result = controller.run(send, undefined, verify); });
+    await act(async () => root.render(<TransactionProvider><MountedView scope="other" onReceipt={onReceipt} /></TransactionProvider>));
+    await act(async () => { signature.resolve(hash); await result; });
+    await act(async () => { await controller.recheck(); });
+    expect(controller.phase).toBe("success");
+    expect(onReceipt).not.toHaveBeenCalled();
+    expect(verify).toHaveBeenCalledTimes(2);
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("preserves verified success when the current refresh fails and never retries it automatically", async () => {
+    const refresh = vi.fn().mockRejectedValue(new Error("Backend unavailable"));
+    const durable = vi.fn();
+    await act(async () => root.render(<TransactionProvider><MountedView scope="origin" onReceipt={refresh} /></TransactionProvider>));
+    await act(async () => { await controller.run(async () => hash, durable); });
+    expect(controller.phase).toBe("success");
+    expect(controller.error).toContain("chưa tải được dữ liệu Backend");
+    expect(durable).toHaveBeenCalledExactlyOnceWith(receipt());
+    await act(async () => { await controller.recheck(); });
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(rpc.wait).toHaveBeenCalledTimes(1);
+  });
+
   it.each([
     { cause: { code: 4001 } },
     { code: -32603, data: { originalError: { code: 4001 } } },

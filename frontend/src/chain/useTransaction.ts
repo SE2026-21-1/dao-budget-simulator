@@ -1,4 +1,4 @@
-import { createContext, createElement, useContext, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, createElement, useCallback, useContext, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Hash, TransactionReceipt } from "viem";
 import { isWalletRejection, ReceiptRevertedError, TransactionReplacedError, transactionErrorMessage, waitForReceipt, type TransactionPhase } from "./transactions";
 
@@ -15,12 +15,23 @@ export interface TransactionController {
   ) => Promise<TransactionReceipt | null>;
 }
 
+interface TransactionView {
+  scope: string;
+  onReceipt: (receipt: TransactionReceipt) => Promise<void> | void;
+}
+
 type Snapshot = Pick<TransactionController, "phase" | "hash" | "error">;
 interface TransactionStore {
   getSnapshot: () => Snapshot;
   subscribe: (listener: () => void) => () => void;
-  run: TransactionController["run"];
+  run: (
+    send: () => Promise<Hash>,
+    afterReceipt?: (receipt: TransactionReceipt) => Promise<void> | void,
+    verifyReceipt?: (receipt: TransactionReceipt) => Promise<void> | void,
+    scope?: string,
+  ) => Promise<TransactionReceipt | null>;
   recheck: TransactionController["recheck"];
+  subscribeReceipt: (view: TransactionView) => () => void;
 }
 
 // App-lifetime receipt tracking only: never store send, a wallet session, or
@@ -28,6 +39,7 @@ interface TransactionStore {
 function createTransactionStore(): TransactionStore {
   let snapshot: Snapshot = { phase: "idle", hash: null, error: null };
   const listeners = new Set<() => void>();
+  const receiptListeners = new Set<TransactionView>();
   const update = (patch: Partial<Snapshot>) => {
     snapshot = { ...snapshot, ...patch };
     listeners.forEach(listener => listener());
@@ -37,6 +49,7 @@ function createTransactionStore(): TransactionStore {
     hash: Hash;
     afterReceipt?: (receipt: TransactionReceipt) => Promise<void> | void;
     verifyReceipt?: (receipt: TransactionReceipt) => Promise<void> | void;
+    scope?: string;
   } | null = null;
 
   const confirm = async () => {
@@ -57,8 +70,15 @@ function createTransactionStore(): TransactionStore {
       await attempt.verifyReceipt?.(receipt);
       unresolved = null;
       update({ phase: "success" });
+      // Durable publication belongs to the original request. UI invalidation
+      // belongs only to the currently mounted view of that request's scope.
       try { await attempt.afterReceipt?.(receipt); }
       catch { update({ error: "Đã xác nhận trên chain; chưa tải được dữ liệu Backend. Hãy tải dữ liệu mới nhất, không gửi lại giao dịch." }); }
+      for (const view of Array.from(receiptListeners)) {
+        if (!receiptListeners.has(view) || view.scope !== attempt.scope) continue;
+        try { await view.onReceipt(receipt); }
+        catch { update({ error: "Đã xác nhận trên chain; chưa tải được dữ liệu Backend. Hãy tải dữ liệu mới nhất, không gửi lại giao dịch." }); }
+      }
       return receipt;
     } catch (cause) {
       if (cause instanceof ReceiptRevertedError) {
@@ -87,13 +107,13 @@ function createTransactionStore(): TransactionStore {
     finally { running = false; }
   };
 
-  const run: TransactionController["run"] = async (send, afterReceipt, verifyReceipt) => {
+  const run: TransactionStore["run"] = async (send, afterReceipt, verifyReceipt, scope) => {
     if (running || unresolved) return null;
     running = true;
     update({ phase: "signing", hash: null, error: null });
     try {
       const submitted = await send();
-      unresolved = { hash: submitted, afterReceipt, verifyReceipt };
+      unresolved = { hash: submitted, afterReceipt, verifyReceipt, scope };
       update({ hash: submitted, phase: "submitted" });
       return await confirm();
     } catch (cause) {
@@ -105,6 +125,7 @@ function createTransactionStore(): TransactionStore {
   return {
     getSnapshot: () => snapshot,
     subscribe: listener => { listeners.add(listener); return () => { listeners.delete(listener); }; },
+    subscribeReceipt: view => { receiptListeners.add(view); return () => { receiptListeners.delete(view); }; },
     run, recheck,
   };
 }
@@ -116,17 +137,24 @@ export function TransactionProvider({ children }: { children: ReactNode }) {
   return createElement(TransactionContext.Provider, { value: stores }, children);
 }
 
-export function useTransaction(key?: string): TransactionController {
+export function useTransaction(key?: string, view?: TransactionView): TransactionController {
   const stores = useContext(TransactionContext);
   const [local] = useState(() => new Map<string, TransactionStore>());
   const registry = stores && key ? stores : local;
-  const scope = key ?? "";
-  let store = registry.get(scope);
+  const storeKey = key ?? "";
+  let store = registry.get(storeKey);
   if (!store) {
     store = createTransactionStore();
-    registry.set(scope, store);
+    registry.set(storeKey, store);
   }
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot);
+  const scope = view?.scope;
+  const onReceipt = view?.onReceipt;
+  useLayoutEffect(() => {
+    if (scope === undefined || !onReceipt) return;
+    return store.subscribeReceipt({ scope, onReceipt });
+  }, [store, scope, onReceipt]);
+  const run = useCallback<TransactionController["run"]>((send, afterReceipt, verifyReceipt) => store.run(send, afterReceipt, verifyReceipt, scope), [store, scope]);
   const busy = snapshot.phase === "signing" || snapshot.phase === "submitted" || snapshot.phase === "confirming" || snapshot.phase === "unresolved" || snapshot.phase === "replaced";
-  return { ...snapshot, busy, run: store.run, recheck: store.recheck };
+  return { ...snapshot, busy, run, recheck: store.recheck };
 }

@@ -1,0 +1,89 @@
+{
+  "review": {"head": "624d652", "base": "89a3f790", "worktree": "/tmp/dao-pr80-tv1-review", "productionEdits": false, "liveRpc": false, "realSecrets": false},
+  "scope": ["D canonical K2 membership", "F remainder authorization"],
+  "reviewed": [
+    "scripts/reconcile_sepolia_native_funding.mjs:1-308",
+    "scripts/fund_sepolia_native.mjs:28-242,352-398",
+    "scripts/governance_sepolia.mjs:29-70,130-138",
+    "scripts/receipt.mjs:1-75",
+    "tests/sepolia-native-funding-reconciliation.test.mjs:1-417",
+    "tests/sepolia-native-funding.test.mjs:1-542",
+    "docs/sc10-native-funding-reconciliation.md:1-178",
+    "docs/sc10-native-funding-human.md:1-159"
+  ],
+  "execution": {
+    "command": "PATH=/tmp/pr80-runtime/node-v24.15.0-linux-x64/bin:$PATH python3 /tmp/pr80-tv1-evidence/offline.py node /tmp/pr80-tv1-evidence/canonical-remainder/probes.mjs",
+    "runtime": "Node v24.15.0",
+    "guard": "Kernel libseccomp denies socket syscall, inherited across fork/exec; independent parent/child AF_INET socket construction both EPERM; no connection attempted.",
+    "finalExit": 0,
+    "probeCount": 33,
+    "finalAssertionFailures": 0,
+    "rawLogs": ["run.stdout", "run.stderr", "run.exit", "guard.stdout", "guard.stderr", "guard.exit"],
+    "structuredEvidence": ["results.json", "rpc-traces.json"],
+    "earlierAttempts": [
+      {"logs": "attempt1.{stdout,stderr,exit}", "exit": 1, "cause": "Supplemental fixture mixed Number 5000 and BigInt block; corrected to 5000n."},
+      {"logs": "attempt2.{stdout,stderr,exit}", "exit": 1, "cause": "Supplemental expectation assumed nonce drift precedes recipient balance drift for truncated journal; actual fail-closed error ACTOR_BALANCE_DRIFT recorded instead."}
+    ]
+  },
+  "findings": [
+    {
+      "id": "F80-TV1-01",
+      "severity": "P2",
+      "owner": "Main (primary reproduction)",
+      "disposition": "Agree blocking current-canonical-verdict defect; not a demand for consensus finality.",
+      "location": "scripts/fund_sepolia_native.mjs:224-231; gate:104-137",
+      "rootCause": "Current-session receipts receive historical CONFIRMED_K2 status then are never independently re-observed by subsequent or final gate. Only inherited remainder canonicalPrefix is reverified at gates.",
+      "parentReportedRepro": "After sixth confirmed persistence and before final public gate, natural reorg reincludes the same six envelopes in nonce order in block199/head200, leaving old anchor and all balances/nonces unchanged. Final gate returns FUNDED_K2 with stale receipt blocks and only one descendant on current inclusions.",
+      "fixDirection": "Reobserve session signed identities/receipt canonical membership and K2 before final FUNDED_K2 verdict (and continuation as applicable); preserve fail-stop/no-resend and unchanged confirmation requirement.",
+      "distinction": "The reorg occurs before the existing final gate and would be visible to a receipt reread. This differs from inevitable changes after the final observation or verdict. Parent owns its exact raw repro evidence."
+    }
+  ],
+  "D": {
+    "disposition": "Core inherited-prefix canonical membership and identity checks passed independent adversarial probes; session final-verdict defect above remains.",
+    "source": "reconcile:108-140,166-178,228-251; governance_sepolia:41-69",
+    "observedFailClosed": [
+      "unsupported EIP1559 type, chainless legacy identity, wrong nonce, calldata, contract creation destination, gas limit, zero price, sender",
+      "wrong canonical transaction index/member; wrong canonical block number",
+      "receipt changes at mandatory reread; prefix reorg during balance snapshot; remainder anchor reorg during snapshot",
+      "inherited two-transaction prefix naturally reincluded in nonce order in one near-head block before reservation, after reservation, after signing, or after signed-hash fsync: PREFIX_NOT_K2, no suffix submission"
+    ]
+  },
+  "F": {
+    "disposition": "No independent remainder-authorization bypass found within trusted owner approvals and pinned honest RPC assumptions.",
+    "source": "reconcile:65-105,187-227; fund:167-195,197-221,369-389",
+    "observedPass": "Exact two-transaction inherited prefix submits only absolute suffix nonces2,3,4,5, one new reservation and one synthetic unlock.",
+    "observedFailClosed": [
+      "old original packet digest cannot authorize a remainder",
+      "forged prefix spending, malformed source journal digest, replenished outflow cap, changed suffix nonce, changed unsigned attestations all fail before journal reservation or unlock",
+      "raw journal byte tampering with old approved digest fails with zero RPC calls",
+      "new-digest journal with forged signing price, noncontiguous record, missing signed identity or additional private field blocks",
+      "truncating a journal with actual on-chain prefix fails state snapshot drift"
+    ]
+  },
+  "limitationsNotAdditionalFindings": [
+    {
+      "name": "K2 is an observation, not finality",
+      "evidence": "waitConfirmed-head-regression-after-K2-sample",
+      "observed": "Unchanged production waitConfirmed can return after descendant-only head regression202->201 for a transaction in block200, if regression happens after its K2 head sample. Only one descendant then remains.",
+      "disposition": "TOCTOU limitation in unchanged helper, not a separate PR defect or justification to weaken K2. Distinct from the parent finding's omitted final session observation."
+    },
+    {
+      "name": "Approved sanitized journal completeness",
+      "source": "reconcile:187-227; runbook reconciliation:85-90",
+      "evidence": "journal-completeness-is-owner-trust-boundary",
+      "observed": "An approved AWAITING_SIGNER record without a hash blocks UNKNOWN_SIGNING_STATE. Removing that record and explicitly approving new sanitized export bytes while chain state is untouched yields k0 remainder.",
+      "disposition": "An undisclosed offline signature cannot be recovered from public RPC. Owner must supply complete immutable export; runbook explicitly forbids removing uncertain records. Not an authorization bypass by unapproved bytes."
+    },
+    {
+      "name": "Remainder source journal digest is provenance",
+      "source": "reconcile:67-84; fund:163-170",
+      "evidence": "source-journal-digest-is-provenance-not-live-input",
+      "observed": "Changing journalSha256 to another well-formed digest and explicitly approving the entire new remainder passes structural validation. Execution has no source journal bytes input; prefix is independently re-observed.",
+      "disposition": "Fresh owner approval covers complete remainder bytes, not old journal authority. Do not interpret digest syntax validation as authenticating a source file that execution never receives."
+    },
+    {
+      "name": "RPC trust",
+      "disposition": "Synthetic injected RPC tests cover returned identity, membership and consistency logic, not consensus validation against a Byzantine provider. No live endpoint, real account map, signer or CLI happy path was exercised by this worker; parent owns integration."
+    }
+  ]
+}

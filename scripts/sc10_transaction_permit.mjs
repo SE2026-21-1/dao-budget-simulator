@@ -1,6 +1,7 @@
 // Inventory is storage, never a spending grant. Direct requires a detached decision.
 import { CaseError, sha256 } from './sc10_case_profile.mjs';
 import { verifyDecision } from './sc10_tx_operator.mjs';
+import { hostClockObservation } from './sc10_clock_preflight.mjs';
 
 export const orderFormat = 'sc10-offline-inventory-v1';
 export const directFormat = 'sc10-direct-inventory-v1';
@@ -74,6 +75,29 @@ export function verifyPermits(order, journal) {
   }
 }
 
+// The same comparison must cover the original quote. Its current, age-grown
+// error conservatively covers both ends; a newer sample cannot reset the TTL.
+export function directMargin(order, observation, phase, approval, signGateMs, executionNow) {
+  const { currentErrorBoundUs, coverageFromMs, observedAt, status } = observation;
+  check(status === 'MEASURED_NOT_AUTHORIZED' && Number.isSafeInteger(currentErrorBoundUs) && currentErrorBoundUs > 0 &&
+    Number.isSafeInteger(coverageFromMs), 'CLOCK_BOUND_REQUIRED');
+  const now = Date.parse(observedAt), errorMs = Math.ceil(currentErrorBoundUs / 1000);
+  const latest = Math.max(now, executionNow ?? now) + errorMs;
+  const open = Date.parse(order.createdAt), close = Date.parse(order.expiresAt);
+  check(coverageFromMs <= now && now - errorMs >= open && latest < close, 'AUTHORITY_EXPIRED_OR_FUTURE');
+  if (!phase) return close - latest;
+  const { quotedAt, issuedAt, expiresAt } = approval;
+  check(coverageFromMs <= quotedAt && quotedAt <= now && quotedAt - errorMs >= open, 'CLOCK_QUOTE_NOT_COVERED');
+  check(issuedAt === undefined || now - errorMs >= issuedAt, 'PERMIT_EXPIRED_OR_FUTURE');
+  const deadline = Math.min(close, expiresAt, quotedAt - errorMs + order.review.quoteMs);
+  check(phase !== 'sign' || (Number.isFinite(signGateMs) && signGateMs >= 0), 'SIGN_GATE_TIMING_REQUIRED');
+  const floor = phase === 'sign' ? Math.max(order.review.signMs, 2 * signGateMs + order.review.dispatchMs)
+    : order.review[`${phase}Ms`];
+  const margin = deadline - latest - floor;
+  check(margin > 0, 'INSUFFICIENT_OPERATOR_MARGIN');
+  return margin;
+}
+
 export async function requestPermit(order, journal, decide, clock, quotedAt) {
   const i = journal.records.length - 1;
   check(isInventory(order) && i === journal.permits.length && i >= 0 &&
@@ -83,18 +107,21 @@ export async function requestPermit(order, journal, decide, clock, quotedAt) {
     transaction: structuredClone(journal.records[i]), requestedAt, quotedAt, prefix: journal.fromPrefix + i })));
   validate(order, approval, expected);
   check(approval.issuedAt >= requestedAt && (!order.review || approval.quotedAt === quotedAt), 'PERMIT_PREAPPROVED');
-  const current = () => {
+  const current = (phase, signGateStart) => {
+    check(intent(journal, i) === expected, 'PERMIT_INTENT_DRIFT');
+    const observation = order.format === directFormat && hostClockObservation();
     const now = clock();
     check(now >= approval.issuedAt && now < approval.expiresAt, 'PERMIT_EXPIRED_OR_FUTURE');
-    check(intent(journal, i) === expected, 'PERMIT_INTENT_DRIFT');
+    if (observation) directMargin(order, observation, phase ?? 'load', approval,
+      phase === 'sign' ? now - signGateStart : undefined, now);
+    else if (phase && order.review) check(approval.expiresAt - now >= order.review[`${phase}Ms`], 'INSUFFICIENT_OPERATOR_MARGIN');
   };
   current();
   journal.permits.push(approval);
   let next = 'load';
-  return phase => {
+  return (phase, signGateStart) => {
     check(next !== null && phase === next, 'PERMIT_ALREADY_USED');
-    current();
-    if (order.review) check(approval.expiresAt - clock() >= order.review[`${phase}Ms`], 'INSUFFICIENT_OPERATOR_MARGIN');
+    current(phase, signGateStart);
     next = phase === 'load' ? 'sign' : phase === 'sign' ? 'dispatch' : null;
   };
 }

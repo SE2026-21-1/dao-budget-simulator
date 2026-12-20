@@ -1,5 +1,6 @@
 import { performance } from 'node:perf_hooks';
-import { orderFormat, directFormat, isInventory, requestPermit, verifyPermits, verifyActivePermits } from './sc10_transaction_permit.mjs';
+import { orderFormat, directFormat, directMargin, isInventory, requestPermit, verifyPermits, verifyActivePermits } from './sc10_transaction_permit.mjs';
+import { hostClockObservation } from './sc10_clock_preflight.mjs';
 import { freshCase, operatorKey, requireActivation } from './sc10_tx_operator.mjs';
 import { isDirectStore } from './sc10_case_journal.mjs';
 import { observationGate } from './sc10_observation.mjs';
@@ -35,6 +36,7 @@ function checkRoute(authority, own, store) {
   if (direct) {
     requireActivation(authority);
     check(isDirectStore(store) && own.clock === undefined, 'FIXED_CASE_LEDGER_REQUIRED');
+    directMargin(authority, hostClockObservation());
   } else if (own.schedule) {
     check(!freshCase(authority.caseId) && !isDirectStore(store), 'OFFLINE_SCHEDULE_ONLY');
   }
@@ -792,12 +794,20 @@ function transactionGate(own, rpc, clock, authority, journal, context, observe) 
     quotedAt = undefined;
     const started = clock();
     const result = await gate(phase);
-    if (phase === 'sign') {
+    if (authority.format === directFormat && phase !== 'sign') {
+      const observation = hostClockObservation();
+      if (phase) directMargin(authority, observation, phase, journal.permits.at(-1), undefined, clock());
+      else if (quotedAt !== undefined) directMargin(authority, observation, 'load',
+        { quotedAt, expiresAt: Date.parse(authority.expiresAt) });
+      else directMargin(authority, observation);
+    } else if (phase === 'sign') {
       // Two more public gates surround signed persistence and submission.
       // Decline before signing if even the observed gate cost won't fit.
       const now = clock();
       check(journal.permits.at(-1).expiresAt - now >= 2 * (now - started) + authority.review.dispatchMs,
         'INSUFFICIENT_OPERATOR_MARGIN');
+      // Recompute through the final clock read inside the Direct sign permit.
+      if (authority.format === directFormat) return started;
     }
     return result;
   };
@@ -1017,8 +1027,10 @@ export async function executeBootstrapSegment(options) {
       permit?.('load');
       const signer = inventory ? await load() : sharedSigner;
       phase = 'PRE_SIGN_PERSISTED_GATE'; flags.signCapabilityEntered = true; await lease.persistAttempt(attempt());
-      await gate('sign'); if (!own.store.r2) await estimate(rpc, context, operation, price); unexpired(authority, clock);
-      permit?.('sign');
+      const signGateStart = await gate('sign');
+      if (!own.store.r2) await estimate(rpc, context, operation, price);
+      unexpired(authority, clock);
+      permit?.('sign', signGateStart);
       phase = 'SIGNING'; flags.signAttempted = true; record.signAttempted = true;
       let raw = await signer(transaction); signedIdentity(raw, transaction);
       const hashValue = await submitSignedTransaction(async (method, params) => {
@@ -1707,8 +1719,10 @@ export async function executeFundingSegment(options) {
       permit?.('load');
       const signer = inventory ? await load() : sharedSigner;
       phase = 'PRE_SIGN_PERSISTED_GATE'; flags.signCapabilityEntered = true; await lease.persistAttempt(attempt());
-      await gate('sign'); if (!own.store.r2) await estimate(rpc, context, operation, price); admitFunding(authority, clock, index);
-      permit?.('sign');
+      const signGateStart = await gate('sign');
+      if (!own.store.r2) await estimate(rpc, context, operation, price);
+      admitFunding(authority, clock, index);
+      permit?.('sign', signGateStart);
       phase = 'SIGNING'; flags.signAttempted = true; record.signAttempted = true;
       let raw = await signer(transaction); signedIdentity(raw, transaction);
       const hashValue = await submitSignedTransaction(async (method, params) => {

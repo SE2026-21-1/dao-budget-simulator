@@ -10,7 +10,7 @@ import { readonlyRpc } from '../scripts/sc10_case_cli.mjs';
 import { PROFILE_TTL480 } from '../scripts/sc10_authority_policy.mjs';
 import { buildDeploymentPlan } from '../scripts/sc10_deployment_coordinator.mjs';
 import { reviewPacket } from '../scripts/sc10_tx_packet.mjs';
-import { requestPermit, verifyActivePermits } from '../scripts/sc10_transaction_permit.mjs';
+import { directMargin, requestPermit, verifyActivePermits } from '../scripts/sc10_transaction_permit.mjs';
 import { encode, fundingFixture } from './helpers/sc10-funding-synthetic.mjs';
 
 const caseId = 'sc10-fresh-00000000-0000-4000-8000-000000000001';
@@ -57,16 +57,48 @@ test('Direct binds witnessed enrollment, installation, decision and absolute clo
   const journal = { ...order, chainId: '11155111', claimSha256: sha256('claim'), authoritySha256: sha256(encode(order)),
     aborts: [], permits: [], records: [{ operationId: id, status: 'AWAITING_SIGNER', signAttempted: false,
       unsigned: { from, to, nonce, data, valueWei, gasLimit, gasPriceWei: '1' } }] };
-  let now = 1100;
-  const permit = await requestPermit(order, journal, decide, () => now, 1020);
-  assert.equal(journal.permits[0].expiresAt, 1450);
-  verifyActivePermits(order, structuredClone(journal));
-  permit('load'); permit('sign'); now = 1450;
-  assert.throws(() => permit('dispatch'), /PERMIT_EXPIRED/);
-  journal.claimSha256 = sha256('substitute');
-  assert.throws(() => verifyActivePermits(order, journal), /PERMIT_NOT_APPROVED/);
+  // A valid detached signature is reviewable but cannot grant a live permit
+  // without independently bounded time, even on a synchronized host.
+  let detached;
+  await assert.rejects(requestPermit(order, journal, async input => (detached = await decide(input)),
+    () => 1100, 1020), { code: 'CLOCK_BOUND_REQUIRED' });
+  assert.deepEqual(journal.permits, []);
+  assert.equal(detached.expiresAt, 1450);
+  const cold = { ...journal, permits: [detached] };
+  verifyActivePermits(order, cold);
+  cold.claimSha256 = sha256('substitute');
+  assert.throws(() => verifyActivePermits(order, cold), /PERMIT_NOT_APPROVED/);
   assert.throws(() => make('BOOTSTRAP', 16), /PREFIX_NOT_AUTHORIZED/);
   assert.equal(make('BOOTSTRAP', 15).toPrefix, 17);
+});
+
+const observation = ms => ({ observedAt: new Date(ms).toISOString(), status: 'MEASURED_NOT_AUTHORIZED',
+  currentErrorBoundUs: 1001, coverageFromMs: 1010 });
+
+test('Direct checks the uncertain opening, original quote coverage and both edges of the session', () => {
+  const order = setup().make('FUNDING'), approval = { quotedAt: 1020, issuedAt: 1100, expiresAt: 1450 };
+  assert.throws(() => directMargin(order, { ...observation(1001), coverageFromMs: 995 }), /AUTHORITY_EXPIRED/);
+  assert.throws(() => directMargin(order, observation(1448)), /AUTHORITY_EXPIRED/);
+  assert.throws(() => directMargin(order, observation(1101), 'load', approval), /PERMIT_EXPIRED/);
+  assert.equal(directMargin(order, observation(1102), 'load', approval), 266);
+  assert.throws(() => directMargin(order, observation(1102), 'sign', approval), /SIGN_GATE_TIMING_REQUIRED/);
+  assert.throws(() => directMargin(order, observation(1380), 'sign', approval, 25, 1388), /INSUFFICIENT_OPERATOR_MARGIN/);
+  assert.throws(() => directMargin(order, { ...observation(1150), coverageFromMs: 1021 }, 'load', approval), /QUOTE_NOT_COVERED/);
+  for (const patch of [{ currentErrorBoundUs: null }, { currentErrorBoundUs: 0 }, { status: 'HOLD' }])
+    assert.throws(() => directMargin(order, { ...observation(1150), ...patch }, 'load', approval), /CLOCK_BOUND_REQUIRED/);
+});
+
+test('Direct rejects equality at each remaining-path floor for session, approval and error-adjusted quote', () => {
+  const order = setup().make('FUNDING');
+  for (const [sessionClose, expiresAt, deadline] of [[1450, 1450, 1450], [1600, 1410, 1410], [1600, 1520, 1518]]) {
+    const approval = { quotedAt: 1020, issuedAt: 1100, expiresAt };
+    const session = { ...order, expiresAt: new Date(sessionClose).toISOString() };
+    for (const [phase, cost, gate] of [['load', 80, 0], ['sign', 20, 0], ['sign', 70, 30], ['dispatch', 10, 0]]) {
+      const atFloor = deadline - 2 - cost;
+      assert.equal(directMargin(session, observation(atFloor - 1), phase, approval, gate), 1);
+      assert.throws(() => directMargin(session, observation(atFloor), phase, approval, gate), /INSUFFICIENT_OPERATOR_MARGIN/);
+    }
+  }
 });
 
 for (const stage of ['FUNDING', 'BOOTSTRAP']) test(`Direct ${stage} refuses valid inventory before access, even in local mode`, async t => {

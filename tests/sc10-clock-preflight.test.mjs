@@ -22,6 +22,31 @@ test('remote minus local includes both legs; sample uncertainty is not a current
   assert.equal(result.admission, 'HOLD');
 });
 
+const comparison = { source: 'independent.example', sampleUnixUs: packet[11], checkedAtMs: now - 500,
+  elapsedUs: 500000, offsetUs: 200, uncertaintyUs: 3000, maxAgeUs: 1500000, driftPpm: 25, correctionUs: 22500 };
+
+test('conditional bound rounds outward and grows with sample age, never authorizes', () => {
+  const result = clockObservation(sync, source, now, comparison);
+  // |offset| + path/root uncertainty + ceil(1.095 s × 25 ppm) + correction + reference.
+  assert.equal(result.currentErrorBoundUs, 101029);
+  assert.equal(result.coverageFromMs, now - 500);
+  assert.equal(result.admission, 'HOLD');
+  const later = clockObservation(sync, source, now + 400, { ...comparison, elapsedUs: 900000 });
+  assert.equal(later.currentErrorBoundUs, 101039);
+});
+
+test('missing limits, stale comparison, mismatched source or sample, UTC disagreement and clock jumps leave no bound', () => {
+  for (const patch of [{ source: '' }, { source: source[1].data }, { sampleUnixUs: packet[11] + 1 },
+    { checkedAtMs: now + 1 }, { checkedAtMs: now - 1100, elapsedUs: 1100000 },
+    { driftPpm: undefined }, { driftPpm: -1 }, { correctionUs: 0 }, { uncertaintyUs: Infinity },
+    { maxAgeUs: 1094999 }, { maxAgeUs: 1095000, elapsedUs: 500001 },
+    { elapsedUs: 520000 }, { elapsedUs: 470000 }, { offsetUs: 150000 }]) {
+    assert.equal(clockObservation(sync, source, now, { ...comparison, ...patch }).currentErrorBoundUs, null);
+  }
+  assert.equal(clockObservation(sync, source, now + 1000,
+    { ...comparison, elapsedUs: 1500000, maxAgeUs: 3000000 }).currentErrorBoundUs, null);
+});
+
 test('sync flag alone, malformed or ignored samples and impossible time order never qualify', () => {
   assert.equal(clockObservation(sync, [], now).reason, 'TELEMETRY_UNAVAILABLE');
   assert.equal(clockObservation([sync[0], { type: 'b', data: false }], source, now).reason, 'NOT_SYNCHRONIZED');

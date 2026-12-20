@@ -12,6 +12,13 @@ const monotonic = () => Number(process.hrtime.bigint()) / 1e6;
 export function createPreparedClock({ binary, onMargin, sample = telemetry, acquire = acquireNts, elapsed = monotonic } = {}) {
   let session, order, last, report, claim, prefix, q, quotedAt, previous;
   let offer;
+  // Intersect every guarded session window on the same monotonic timeline.
+  // Even an accepted slew must never buy time on a later K2 row.
+  let opens = -Infinity, closes = Infinity;
+  function restrictSession(anchor) {
+    opens = Math.max(opens, anchor.mono + (Date.parse(order.createdAt) + guard - anchor.wall));
+    closes = Math.min(closes, anchor.mono + (Date.parse(order.expiresAt) - guard - anchor.wall));
+  }
   function observe(point = sample()) {
     check(point?.synced === true && [point.mono, point.boot, point.wall].every(Number.isFinite) &&
       point.bootId && Number.isSafeInteger(point.pid), 'CLOCK_TELEMETRY_REQUIRED');
@@ -33,13 +40,14 @@ export function createPreparedClock({ binary, onMargin, sample = telemetry, acqu
     previous = mono;
     const anchor = report?.anchor ?? session;
     const utc = anchor.wall + (mono - anchor.mono);
-    check(utc - guard >= Date.parse(order.createdAt) && utc + guard < Date.parse(order.expiresAt), 'AUTHORITY_EXPIRED_OR_FUTURE');
+    check(mono >= opens && mono < closes, 'AUTHORITY_EXPIRED_OR_FUTURE');
     return utc;
   }
   function start(authority) {
     check(!session, 'CLOCK_RESTART');
     order = authority;
     session = observe();
+    restrictSession(session);
     now();
   }
   async function prepare(journal, operation, screen) {
@@ -60,6 +68,7 @@ export function createPreparedClock({ binary, onMargin, sample = telemetry, acqu
     // Refuse a session that expired during acquisition, even if the next
     // sample moves UTC slightly backwards. Never re-anchor inside a row.
     observe(fresh.anchor); now();
+    restrictSession(fresh.anchor);
     report = fresh;
     now();
   }
@@ -82,7 +91,7 @@ export function createPreparedClock({ binary, onMargin, sample = telemetry, acqu
     observe();
     const utc = now();
     check(approval.issuedAt === undefined || utc - guard >= approval.issuedAt, 'PERMIT_EXPIRED_OR_FUTURE');
-    const remainingMs = Math.min(order.review.quoteMs - (previous - q), Date.parse(order.expiresAt) - utc - guard,
+    const remainingMs = Math.min(order.review.quoteMs - (previous - q), closes - previous,
       approval.expiresAt - utc - guard);
     const floorMs = phase === 'sign' ? Math.max(order.review.signMs, 2 * (utc - signStart) + order.review.dispatchMs)
       : order.review[`${phase}Ms`];

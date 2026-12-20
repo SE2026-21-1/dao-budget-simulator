@@ -221,6 +221,38 @@ for (const [delay, code] of [[39500, 'INSUFFICIENT_OPERATOR_MARGIN'], [60000, 'I
   assert.deepEqual(f.counts(), [1, 0, 0, 0]);
 });
 
+for (const shifts of [[-4], [0, -4], [4, -4]]) {
+  test(`prepared re-anchor ${shifts} preserves the earliest guarded close through K2`, async () => {
+    let t = 0, shift = 0, row = 0;
+    const sample = () => ({ synced: true, pid: 1, bootId: 'same', mono: 100 + t, boot: 100 + t, wall: 10000 + t + shift });
+    const clock = createPreparedClock({ sample, elapsed: () => 100 + t, acquire: async () => {
+      t = row ? 8000 : 7000;
+      shift = shifts[row];
+      return { mode: 'EMPIRICAL_NTS', oldestMs: 7000, anchor: sample() };
+    } });
+    const journal = { caseId: 'synthetic', chainId: '11155111', claimSha256: 'a'.repeat(64),
+      fromPrefix: 0, records: [], permits: [] };
+    clock.start({ stage: 'FUNDING', caseId: journal.caseId, createdAt: new Date(1000).toISOString(),
+      expiresAt: new Date(20000).toISOString(), review: { quoteMs: 5000, dispatchMs: 10 } });
+    let approval;
+    for (; row < shifts.length; row++) {
+      await clock.prepare(journal, { id: `funding.${row}` }, async () => {});
+      const quotedAt = clock.quote();
+      assert.equal(quotedAt, 10000 + t + shift);
+      approval = { quotedAt, issuedAt: row ? 18100 : 17100, expiresAt: 20000 };
+      journal.permits.push(approval);
+      if (row + 1 < shifts.length) journal.records.push({ status: 'CONFIRMED_K2' });
+    }
+    const deadline = 9500 - Math.max(0, ...shifts);
+    t = deadline - 11;
+    assert.equal(clock.margin(journal, 'dispatch', approval), 1);
+    t++;
+    assert.throws(() => clock.margin(journal, 'dispatch', approval), { code: 'INSUFFICIENT_OPERATOR_MARGIN' });
+    t = deadline;
+    assert.throws(clock, { code: 'AUTHORITY_EXPIRED_OR_FUTURE' });
+  });
+}
+
 test('prepared sign checks the cost of two remaining gates even when the static floor fits', async t => {
   const f = await prepared(t);
   let advanced = false;

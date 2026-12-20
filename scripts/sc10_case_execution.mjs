@@ -212,15 +212,29 @@ async function actors(rpc, context, stage, prefix, journal, { pendingRecord = fa
   if (stage === 'FUNDING') await emptyCreations(rpc, context);
   return balances;
 }
-async function fee(rpc, context, stage) {
+// A type-0 offer has one price, not an independently adjustable priority fee.
+export function directGasPrice(review, suggestion, base, cap, fixed) {
+  const tip = reviewedTip(review);
+  const floor = (9n * base + 7n) / 8n + tip;
+  const offer = suggestion > floor ? suggestion : floor;
+  check(offer <= cap && (fixed === undefined || fixed <= cap), 'FEE_CAP_EXCEEDED');
+  if (fixed === undefined) return offer;
+  check(fixed >= base + tip, 'SIGNED_PRICE_BELOW_REVIEWED_TIP');
+  return fixed;
+}
+
+async function fee(rpc, context, stage, order, fixed) {
   const quote = quantity(await rpc('eth_gasPrice')), block = await rpc('eth_getBlockByNumber', ['pending', false]);
-  const base = quantity(block?.baseFeePerGas), floor = (base * 9n + 7n) / 8n;
+  const base = quantity(block?.baseFeePerGas);
+  if (order?.format === directFormat)
+    return directGasPrice(order.review, quote, base, uint(context.profile.policy.feeCapWei), fixed);
+  const floor = (base * 9n + 7n) / 8n;
   const price = stage === 'FUNDING' && floor > quote ? floor : quote;
   check(price > 0n && price <= uint(context.profile.policy.feeCapWei), 'FEE_CAP_EXCEEDED');
   check(stage !== 'BOOTSTRAP' || quote >= base, 'SIGNED_PRICE_BELOW_BASE_FEE');
   return price;
 }
-async function estimate(rpc, context, operation, price) {
+async function estimate(rpc, context, operation, price, order) {
   const tx = { from: operation.from, ...(operation.to === null ? {} : { to: operation.to }), data: operation.data,
     value: toQuantity(uint(operation.valueWei)), nonce: toQuantity(uint(operation.nonce)), gasPrice: toQuantity(price) };
   const estimate = quantity(await rpc('eth_estimateGas', [tx, 'pending']));
@@ -229,8 +243,17 @@ async function estimate(rpc, context, operation, price) {
     / BigInt(policy.gasPaddingDenominator) <= uint(operation.gasLimit), 'GAS_HEADROOM_EXCEEDED');
   const block = await rpc('eth_getBlockByNumber', ['pending', false]);
   check(quantity(block?.gasLimit) >= uint(operation.gasLimit), 'BLOCK_GAS_LIMIT_EXCEEDED');
-  check(quantity(block?.baseFeePerGas) <= price, 'SIGNED_PRICE_BELOW_BASE_FEE');
+  const base = quantity(block?.baseFeePerGas);
+  check(base <= price, 'SIGNED_PRICE_BELOW_BASE_FEE');
+  if (order?.format === directFormat)
+    directGasPrice(order.review, 0n, base, uint(policy.feeCapWei), price);
 }
+export async function estimateOffer(rpc, context, order, operation, fixed) {
+  const market = await fee(rpc, context, order.stage, order, fixed);
+  if (operation) await estimate(rpc, context, operation, fixed ?? market, order);
+  return market;
+}
+
 function unsignedRecord(operation, price) { return { from: operation.from, to: operation.to, data: operation.data,
   valueWei: operation.valueWei, nonce: operation.nonce, gasLimit: operation.gasLimit, gasPriceWei: String(price) }; }
 function unsignedTransaction(record) {
@@ -1002,8 +1025,8 @@ export async function executeBootstrapSegment(options) {
       const tail = journal.records[confirmed.length];
       if (tail) {
         if (own.store.r2) {
-          await fee(rpc, context, 'BOOTSTRAP');
-          await estimate(rpc, context, context.profile.bootstrap[proof.confirmedPrefix], uint(tail.unsigned.gasPriceWei));
+          const fixed = uint(tail.unsigned.gasPriceWei);
+          await estimateOffer(rpc, context, authority, context.profile.bootstrap[proof.confirmedPrefix], fixed);
         }
         checkedSegmentRecord(context, tail, proof.confirmedPrefix);
         check(journal.records.length === confirmed.length + 1 && ['AWAITING_SIGNER', 'SIGNED'].includes(tail.status)
@@ -1629,8 +1652,7 @@ export async function prepareTimingObservation(options, beginQuote) {
       quotedAt = Math.floor(clock());
       beginQuote();
     }
-    const market = await fee(read, context, order.stage);
-    await estimate(read, context, operation, price ?? market);
+    const market = await estimateOffer(read, context, order, operation, price);
     if (!bootstrap) {
       requirePrefix(await fundingCampaignProof({ ...own, rpc: read }, context, history, [], verified, true,
         initialBalancesWei, undefined, undefined, true));

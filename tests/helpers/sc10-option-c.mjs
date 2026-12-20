@@ -1,4 +1,4 @@
-// Only imported by the opt-in offline test. No private inputs, external RPC or live grants.
+// Synthetic loopback only. Prepared acceptance opts into NTS, never upstream RPC or live grants.
 import assert from 'node:assert/strict';
 import { execFileSync, fork as spawnChild } from 'node:child_process';
 import { once } from 'node:events';
@@ -6,14 +6,20 @@ import { openBootstrap } from '../../scripts/sc10_checkpoint.mjs';
 import { bounded } from '../../scripts/sc10_bootstrap_schedule.mjs';
 import { measureGrant } from './sc10-grant-meter.mjs';
 import { orderFormat } from '../../scripts/sc10_transaction_permit.mjs';
-import { generateKeyPairSync, sign } from 'node:crypto';
+import { generateKeyPairSync, randomInt, sign } from 'node:crypto';
+import { createInterface } from 'node:readline/promises';
+import { setTimeout as delay } from 'node:timers/promises';
+import { syncBuiltinESMExports } from 'node:module';
+import fs from 'node:fs';
+import { tmpdir } from 'node:os';
 import { operatorAdapter } from '../../scripts/sc10_tx_operator.mjs';
 import { reviewPacket } from '../../scripts/sc10_tx_packet.mjs';
 import { fundingFrame, fundingFrameR2 } from './sc10-impact.mjs';
 import { runDemo } from './sc10-option-c-demo.mjs';
-import { appendFile, cp, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { ZeroHash } from 'ethers';
+import { appendFile, cp, readFile, realpath, statfs, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { Wallet, ZeroHash, encryptKeystoreJson } from 'ethers';
+import { readCasePrivateFile } from '../../scripts/sc10_case_signers.mjs';
 import { PROFILE_TTL480 } from '../../scripts/sc10_authority_policy.mjs';
 import { sha256 } from '../../scripts/sc10_case_profile.mjs';
 import { outputNew } from '../../scripts/sc10_case_cli.mjs';
@@ -73,16 +79,281 @@ function prepareSegment(segment, operator) {
     },
     rpc: async (method, params) => {
       const result = await rpc(method, params);
-      if (method === 'eth_sendRawTransaction') elapsed += 250_000;
+      if (method === 'eth_sendRawTransaction' && !options.preparedClock) elapsed += 250_000;
       return result;
     } });
   segment.authorityBytes = bytes;
   return segment;
 }
 
+// Cast 1.8.5 uses eth-keystore 0.5.0: log2(N)=13, r=8, p=1, dklen=32.
+// Encrypt only the public fixture role, never a supplied path, password or wallet.
+const scrypt = { N: 8192, r: 8, p: 1 };
+async function testKey(fixture, directory, stage, prefix) {
+  const { role, from } = fixture.profile[stage.toLowerCase()][prefix];
+  const wallet = fixture.wallets[role];
+  assert.equal(wallet.address, from);
+  const password = 'SC10_PUBLIC_SYNTHETIC_ONLY';
+  const path = join(directory, 'synthetic-target.json');
+  const store = await encryptKeystoreJson({ address: from, privateKey: wallet.privateKey }, password, { scrypt });
+  const { n, r, p, dklen } = JSON.parse(store).Crypto.kdfparams;
+  assert.deepEqual({ N: n, r, p, dklen }, { ...scrypt, dklen: 32 });
+  await writeFile(path, store, { mode: 0o600, flag: 'wx' });
+  return async () => {
+    const loaded = await Wallet.fromEncryptedJson((await readCasePrivateFile(path)).toString(), password);
+    assert.equal(loaded.address, from);
+    // The existing fixture signer looks this up by address at the actual sign gate.
+    fixture.wallets[role] = loaded;
+  };
+}
+
+// Measure real sync() calls within each store operation, not a surrogate write.
+// Only scratch handles are instrumented; restore the builtin even on a failed gate.
+async function meterPersistence(directory, run) {
+  const open = fs.promises.open;
+  let active;
+  fs.promises.open = async (...args) => {
+    const handle = await open(...args);
+    const entry = active;
+    if (entry && typeof args[0] === 'string' && args[0].startsWith(directory + '/')) {
+      const sync = handle.sync.bind(handle);
+      handle.sync = async () => {
+        const start = performance.now();
+        await sync();
+        entry.syncMs.push(performance.now() - start);
+      };
+    }
+    return handle;
+  };
+  syncBuiltinESMExports();
+  try {
+    return await run(async (entry, write) => {
+      assert.equal(active, undefined);
+      active = entry;
+      const start = performance.now();
+      try { return await write(); }
+      finally { entry.ms = performance.now() - start; active = undefined; }
+    });
+  } finally {
+    fs.promises.open = open;
+    syncBuiltinESMExports();
+  }
+}
+
+// A fresh REJECT token can never be a Direct decision, signature or password.
+// Time the response alone, independently of the synthetic operator and KDF.
+async function rejectChallenge(screen, timeoutMs) {
+  const terminal = createInterface({ input: process.stdin, output: process.stderr, terminal: true, historySize: 0 });
+  try {
+    const token = `REJECT-${randomInt(100000, 1000000)}`;
+    process.stderr.write(`\nSYNTHETIC ONLY / NO SEND\n${screen}\n`);
+    const start = performance.now();
+    const answer = await terminal.question(`Nhập ${token} rồi Enter (không nhập mật khẩu): `,
+      { signal: AbortSignal.timeout(timeoutMs) });
+    assert.ok(answer === token, 'INVALID_TEST_RESPONSE');
+    return performance.now() - start;
+  } finally { terminal.close(); }
+}
+
+async function preparedDryRun(segment, prefix, { fixture, directory, human, t }) {
+  const { createPreparedClock } = await import('../../scripts/sc10_prepared_clock.mjs');
+  const { options, stats } = segment;
+  const { rpc, loadSigner, decide, store } = options;
+  const order = JSON.parse(segment.authorityBytes);
+  const { stage, review } = order;
+  const prior = prefix - segment.fromPrefix;
+  assert.equal(prior, 1);
+  const target = () => stats.sends === prior;
+  const unlock = await testKey(fixture, directory, stage, prefix);
+  const gates = {}, writes = [];
+  const result = { prefix, mode: human ? 'INVALID_TTY_CHALLENGE' : 'AUTOMATED_REHEARSAL_NOT_HUMAN',
+    operatorReactionMs: null, scrypt, gates, writes, blocked: 0 };
+  const { quoteMs, loadMs, signMs, dispatchMs } = review;
+  result.review = { quoteMs, loadMs, signMs, dispatchMs };
+  let gate, opened, inflight = 0, q, quotedAt, screen, signedHash, k2;
+  const since = start => performance.now() - start;
+  function begin(name) {
+    assert.equal(inflight, 0);
+    assert.ok(!gates[name], 'No duplicate quote or gate');
+    gate = gates[name] = { rpc: 0, waves: 0, estimateMs: [] };
+    opened = performance.now();
+  }
+  function end() {
+    assert.equal(inflight, 0);
+    gate.ms = since(opened);
+  }
+  const clock = createPreparedClock({ binary: process.env.SC10_TEST_CHRONYD,
+    onMargin({ phase, remainingMs, floorMs }) {
+      if (q === undefined || result.blocked) return;
+      gate.margin = { phase, remainingMs, floorMs, marginMs: remainingMs - floorMs };
+    } });
+  options.preparedClock = clock;
+  options.prepareScreen = async input => {
+    if (!target()) return;
+    assert.ok(k2 && !screen);
+    assert.equal(input.chainId, '11155111');
+    assert.equal(input.caseId, order.caseId);
+    assert.equal(input.stage, stage);
+    assert.equal(input.prefix, prefix);
+    assert.equal(input.claimSha256, segment.journal.claimSha256);
+    const { from, to, nonce, data, valueWei, gasLimit, id } = input.operation;
+    screen = { chainId: input.chainId, caseId: input.caseId, claimSha256: input.claimSha256, stage, prefix,
+      operationId: id, unsigned: { from, to, nonce, data, valueWei, gasLimit },
+      feeCapWei: order.feeCapWei, totalBudgetWei: order.totalBudgetWei, sessionClose: order.expiresAt };
+    const preview = JSON.stringify(screen);
+    if (human) process.stderr.write(`\nSYNTHETIC PREVIEW / NO SEND\n${preview}\n`);
+  };
+  options.onQuoteStart = timestamp => {
+    if (!target()) return;
+    assert.ok(screen && q === undefined);
+    end();
+    q = performance.now();
+    quotedAt = timestamp;
+    result.k2ToQuoteMs = q - k2;
+    const { mode, acquisitionMs, intervals } = clock.evidence();
+    const observed = Number(process.hrtime.bigint()) / 1e6;
+    result.acquisitionMs = acquisitionMs;
+    result.clock = { mode, intervals: intervals.map(({ host, lowMs, highMs, samples, lastMs }) =>
+      ({ host, lowMs, highMs, samples: samples.length, lastAgeAtQuoteCallbackMs: observed - lastMs })) };
+    begin('quote');
+  };
+  options.rpc = async (method, params) => {
+    if (!target()) return rpc(method, params);
+    if (method === 'eth_sendRawTransaction') {
+      result.blocked++;
+      result.stopAtMs = since(q);
+      end();
+      throw new Error('DRY_RUN_NO_TRANSPORT');
+    }
+    // Receipt polling before the predecessor is durably K2 is not target work.
+    if (!k2) return rpc(method, params);
+    if (gate === gates.quote && !gate.rpc) assert.equal(method, 'eth_gasPrice');
+    gate.rpc++;
+    // A wave is a contiguous group of overlapping reads, not an RTT model.
+    if (!inflight++) gate.waves++;
+    const start = performance.now();
+    try {
+      const value = await rpc(method, params);
+      if (signedHash && params?.[0] === signedHash && value === null) {
+        if (method === 'eth_getTransactionByHash') gate.absentTransaction = true;
+        if (method === 'eth_getTransactionReceipt') gate.absentReceipt = true;
+      }
+      return value;
+    } finally {
+      if (method === 'eth_estimateGas') gate.estimateMs.push(since(start));
+      inflight--;
+    }
+  };
+  options.decide = async input => {
+    const started = performance.now();
+    if (target()) {
+      end();
+      result.quoteMs = since(q);
+      assert.equal(input.quotedAt, quotedAt);
+      assert.equal(input.prefix, prefix);
+      result.operationId = input.transaction.operationId;
+      assert.equal(result.operationId, screen.operationId);
+      const { gasPriceWei, ...unsigned } = input.transaction.unsigned;
+      assert.deepEqual(unsigned, screen.unsigned);
+      assert.equal(input.claimSha256, screen.claimSha256);
+      const cutoff = Math.min(Date.parse(order.expiresAt), quotedAt + review.quoteMs);
+      const maxWei = String(BigInt(unsigned.gasLimit) * BigInt(gasPriceWei) + BigInt(unsigned.valueWei));
+      const marginMs = input.displayMargin({ expiresAt: cutoff });
+      const finalScreen = JSON.stringify({ ...screen, gasPriceWei, maxWei, marginMs, intent: input.intent,
+        quotedAt: new Date(quotedAt).toISOString(), cutoff: new Date(cutoff).toISOString() });
+      if (human) result.operatorReactionMs = await rejectChallenge(finalScreen, Math.ceil(marginMs));
+    }
+    const decision = await decide(input);
+    // The fixture issues at requestedAt. Do not backdate or waive UTC_early
+    // for immediate machine decisions, including the loopback predecessor.
+    const wait = performance.now();
+    const remaining = 510 - (wait - started);
+    if (remaining > 0) await delay(Math.ceil(remaining));
+    if (target()) {
+      if (remaining > 0) result.notBeforeWaitMs = since(wait);
+      result.decisionAtMs = since(q);
+      assert.equal(decision.expiresAt, Math.min(Date.parse(order.expiresAt), quotedAt + review.quoteMs));
+    }
+    return decision;
+  };
+  options.loadSigner = async input => {
+    if (!target()) return loadSigner(input);
+    result.loadAtMs = since(q);
+    const start = performance.now();
+    await unlock();
+    const signer = await loadSigner(input);
+    result.testKeyLoadMs = since(start);
+    return async tx => {
+      end();
+      result.signAtMs = since(q);
+      const start = performance.now();
+      const raw = await signer(tx);
+      result.syntheticSignMs = since(start);
+      return raw;
+    };
+  };
+  await delay(510); // Session created by grant() must also satisfy UTC_early.
+  const failure = await meterPersistence(directory, async measure => {
+    const persist = (kind, write) => {
+      const entry = { kind, syncMs: [] };
+      writes.push(entry);
+      return measure(entry, write);
+    };
+    options.store = { ...store, async claim(request) {
+      const lease = await persist('segmentClaim', () => store.claim(request));
+      return { ...lease,
+        acquireCapability(index) {
+          if (!target()) return lease.acquireCapability(index);
+          end();
+          return persist('capability', () => lease.acquireCapability(index));
+        },
+        async persistAttempt(value) {
+          if (!target() || !q || result.blocked) return lease.persistAttempt(value);
+          const name = { PRE_SIGN_PERSISTED_GATE: 'sign', SIGNED_PERSISTED_GATE: 'dispatch1', SUBMISSION_GATE: 'dispatch2' }[value.phase];
+          if (name === 'dispatch2') end();
+          await persist(value.phase, () => lease.persistAttempt(value));
+          if (name) begin(name);
+        },
+        async persistJournal(journal) {
+          const row = journal.records.at(-1);
+          if (!row) return persist('initialJournal', () => lease.persistJournal(journal));
+          if (row.status === 'CONFIRMED_K2' && journal.records.length === prior) {
+            await lease.persistJournal(journal);
+            k2 = performance.now();
+            begin('prepare');
+          } else if (target() && journal.status !== 'FAIL_STOP' && journal.records.length === prior + 1) {
+            await persist(row.status, () => lease.persistJournal(journal));
+            if (row.status === 'AWAITING_SIGNER') begin('load');
+            if (row.status === 'SIGNED') signedHash = row.transactionHash;
+          } else await lease.persistJournal(journal);
+        } };
+    } };
+    try { await segment.execute(); } catch (error) { return error; }
+  });
+  if (failure?.failureEvidence?.phase !== 'SUBMITTING' || result.blocked !== 1) {
+    t.diagnostic(JSON.stringify({ ...result, phase: failure?.failureEvidence?.phase, errorCode: failure?.code,
+      clockHold: failure?.diagnostics }));
+    assert.fail(`Prepared no-send HOLD: ${failure?.failureEvidence?.phase} / ${failure?.code}`);
+  }
+  assert.deepEqual([stats.loads, stats.signs, stats.sends], [prior + 1, prior + 1, prior]);
+  assert.ok(signedHash && result.acquisitionMs > 0 && result.testKeyLoadMs > 0 && result.syntheticSignMs > 0);
+  assert.ok(writes.every(entry => entry.syncMs.length > 0));
+  const postQuoteWrites = writes.filter(entry => !['segmentClaim', 'initialJournal'].includes(entry.kind));
+  result.postQuoteStoreMs = postQuoteWrites.reduce((sum, entry) => sum + entry.ms, 0);
+  result.postQuoteFsyncMs = postQuoteWrites.reduce((sum, entry) => entry.syncMs.reduce((a, b) => a + b, sum), 0);
+  assert.ok(gates.quote.estimateMs.length);
+  for (const name of ['load', 'sign', 'dispatch1', 'dispatch2']) {
+    const gate = gates[name];
+    assert.ok(gate.rpc && gate.waves && gate.margin?.marginMs > 0, name);
+    if (name.startsWith('dispatch')) assert.ok(gate.absentTransaction && gate.absentReceipt, name);
+  }
+  return result;
+}
+
 // Same funded state, independent scratch claims. Stop before transport,
 // including on the legacy control. Times use real monotonic elapsed time.
-async function dryRun(segment, prefix = segment.fromPrefix) {
+async function dryRun(segment, prefix = segment.fromPrefix, acceptance) {
+  if (acceptance) return preparedDryRun(segment, prefix, acceptance);
   const { options } = segment;
   const { rpc, loadSigner, decide, clock, store } = options;
   const prior = prefix - segment.fromPrefix, origin = performance.now();
@@ -139,13 +410,13 @@ async function dryRun(segment, prefix = segment.fromPrefix) {
   return { ...result, rpcCount, waves };
 }
 
-async function execute(run, boundaries, metrics, prepare, stopAt) {
+async function execute(run, boundaries, metrics, prepare, stopAt, acceptance) {
   let proof;
   for (const end of boundaries) {
     const segment = prepare(await run.grant());
     assert.equal(segment.toPrefix, end);
     const label = `${run.base.schedule ? 'B' : 'F'}${segment.fromPrefix}-${end}`;
-    if (stopAt !== undefined && stopAt < end) return dryRun(segment, stopAt);
+    if (stopAt !== undefined && stopAt < end) return dryRun(segment, stopAt, acceptance);
     if (permits) {
       if (r2 && !segment.fromPrefix) {
         // Stop after row zero is K2, before approving row one. Re-enter
@@ -275,10 +546,19 @@ async function negativeExports(options, bundle, digest, directory) {
 
 export async function rehearse(t, campaign, stopAt) {
   if (stopAt !== undefined) assert.ok(r2 && ['F1', 'B16'].includes(stopAt));
+  const prepared = stopAt !== undefined && process.env.SC10_PREPARED_ACCEPTANCE === '1';
+  const human = process.env.SC10_TEST_TTY === '1';
+  if (prepared) {
+    const root = await realpath(tmpdir());
+    assert.ok(!`${root}/`.startsWith(resolve(import.meta.dirname, '../..') + '/'), 'Scratch must be outside the checkout');
+    assert.ok([0xef53, 0x9123683e, 0x58465342].includes((await statfs(root)).type >>> 0), 'Real disk required');
+    if (human) assert.ok(process.stdin.isTTY && process.stderr.isTTY, 'Interactive TTY required');
+  }
   const fork = await createOfflineCase();
   t.diagnostic(`Local only: ${fork.directory}`);
   try {
     const fixture = await buildSyntheticCase(fork, PROFILE_TTL480);
+    const acceptance = prepared && { t, fixture, directory: fork.directory, human };
     const operationalPolicySha256 = sha256(await readFile('scripts/sc10_authority_policy.mjs'));
     const plan = buildDeploymentPlan({ ...fixture.approval, helperSource: helperSha, operationalPolicySha256, applicationReleaseSource });
     noAuthority(plan);
@@ -287,7 +567,8 @@ export async function rehearse(t, campaign, stopAt) {
       { helper: helperSha, policy: operationalPolicySha256, application: applicationReleaseSource });
     const { privateKey, publicKey } = generateKeyPairSync('ed25519');
     const review = { publicKey: publicKey.export({ type: 'spki', format: 'der' }).toString('hex'),
-      packetSha256: sha256(JSON.stringify(packet, null, 2) + '\n'), quoteMs: 60000, loadMs: 20000, signMs: 5000, dispatchMs: 1000 };
+      packetSha256: sha256(JSON.stringify(packet, null, 2) + '\n'), quoteMs: 60000, loadMs: 20000,
+      signMs: prepared ? 13000 : 5000, dispatchMs: prepared ? 3000 : 1000 };
     const operator = { review, ...operatorAdapter(packet, review, sha256(JSON.stringify(review)),
       ({ message }) => sign(null, Buffer.from(message), privateKey).toString('hex')) };
     const prepare = segment => prepareSegment(segment, operator);
@@ -297,7 +578,7 @@ export async function rehearse(t, campaign, stopAt) {
     assert.equal(invalid.stats.loads, 0);
     const metrics = [];
     if (stopAt === 'F1') {
-      const result = await dryRun(prepare(await funding.grant()), 1);
+      const result = await dryRun(prepare(await funding.grant()), 1, acceptance);
       assert.equal(fork.report.sends.length, 1);
       return result;
     }
@@ -309,7 +590,7 @@ export async function rehearse(t, campaign, stopAt) {
     const rehearsal = { helperSha, schedule: bounded, r2 };
     if (stopAt === 'B16') {
       const run = await campaign(fork, fixture, evidence, 'dry-b16', rehearsal);
-      const result = await execute(run, bounded.ends, metrics, prepare, 16);
+      const result = await execute(run, bounded.ends, metrics, prepare, 16, acceptance);
       assert.equal(fork.report.sends.length, 22);
       return result;
     }

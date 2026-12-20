@@ -138,8 +138,15 @@ async function campaign(fork, fixture, funded, name, { grantStartAt = 0, helperS
   return { base, store, grant, reconcile: () => reconcileBootstrapCampaign(base), directory };
 }
 
+const preparedAcceptance = process.env.SC10_PREPARED_ACCEPTANCE === '1';
+if (process.env.SC10_TEST_TTY === '1') assert.ok(preparedAcceptance, 'TTY requires prepared no-send mode');
+if (preparedAcceptance) {
+  for (const name of ['SC10_OPTION_C_LOCAL', 'SC10_OPTION_C_PERMITS', 'SC10_OPTION_C_R2']) assert.equal(process.env[name], '1', name);
+  assert.notEqual(process.env[ALLOW_RPC_ENV], '1');
+}
+
 test('Option C: offline retained funding through strict intake and same-H application', {
-  skip: process.env.SC10_OPTION_C_LOCAL !== '1', timeout: 900000,
+  skip: preparedAcceptance || process.env.SC10_OPTION_C_LOCAL !== '1', timeout: 900000,
 }, async t => {
   const { rehearse } = await import('./helpers/sc10-option-c.mjs');
   await rehearse(t, campaign);
@@ -152,6 +159,11 @@ for (const row of ['F1', 'B16']) test(`Direct no-send ${row}`, {
   const { rehearse } = await import('./helpers/sc10-option-c.mjs');
   const result = await rehearse(t, campaign, row);
   assert.equal(result.operationId, row === 'F1' ? 'funding.1' : 'bootstrap.16');
+  if (preparedAcceptance) {
+    assert.equal(result.blocked, 1);
+    if (process.env.SC10_TEST_TTY === '1') assert.ok(result.operatorReactionMs > 0);
+    else assert.equal(result.operatorReactionMs, null);
+  }
   t.diagnostic(JSON.stringify({ row, scope: 'SYNTHETIC_ANVIL_TARGET_NOT_SENT', ...result }));
 });
 

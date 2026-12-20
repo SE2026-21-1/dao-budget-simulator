@@ -65,7 +65,8 @@ export function operatorAdapter(packet, review, approvedReviewSha256, ask) {
     packet.status === 'TX_R1_REVIEW_ONLY' && packet.chainId === '11155111' && packet.confirmations === 2 &&
     packet.inventory.length === 23 && typeof ask === 'function', 'OPERATOR_PIN_MISMATCH');
   const snapshot = structuredClone(packet);
-  return Object.freeze({ approvedReviewSha256, async decide({ order, transaction, intent, requestedAt, quotedAt, prefix }) {
+  return Object.freeze({ approvedReviewSha256, async decide({ order, transaction, intent, requestedAt, quotedAt, prefix,
+    claimSha256, displayMargin }) {
     const row = snapshot.inventory[order.stage === 'FUNDING' ? prefix : 6 + prefix];
     check(['FUNDING', 'BOOTSTRAP'].includes(order.stage) && digest(order.review) === approvedReviewSha256 &&
       order.caseId === snapshot.caseId && order.feeCapWei === snapshot.budget.feeCapWei &&
@@ -78,7 +79,10 @@ export function operatorAdapter(packet, review, approvedReviewSha256, ask) {
     const expiresAt = Math.min(Date.parse(order.expiresAt), quotedAt + order.review.quoteMs);
     check(expiresAt - requestedAt >= order.review.loadMs, 'INSUFFICIENT_OPERATOR_MARGIN');
     const challenge = { decision: 'APPROVE_ONCE', operator: order.owner, intent, quotedAt, issuedAt: requestedAt, expiresAt };
-    const signature = await ask({ chainId: snapshot.chainId, order, transaction, prefix, challenge: { ...challenge },
+    const { valueWei, gasLimit, gasPriceWei } = transaction.unsigned;
+    const maximumWei = String(BigInt(valueWei) + BigInt(gasLimit) * BigInt(gasPriceWei));
+    const signature = await ask({ chainId: snapshot.chainId, order, transaction, prefix, claimSha256,
+      maximumWei, displayMargin, challenge: { ...challenge },
       message: decisionBytes(challenge).toString() });
     return { ...challenge, signature };
   } });

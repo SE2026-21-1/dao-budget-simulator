@@ -1,6 +1,7 @@
 import { performance } from 'node:perf_hooks';
 import { orderFormat, directFormat, directMargin, isInventory, requestPermit, verifyPermits, verifyActivePermits } from './sc10_transaction_permit.mjs';
 import { hostClockObservation } from './sc10_clock_preflight.mjs';
+import { createPreparedClock, preparedCase } from './sc10_prepared_clock.mjs';
 import { freshCase, operatorKey, requireActivation, reviewedTip } from './sc10_tx_operator.mjs';
 import { isDirectStore } from './sc10_case_journal.mjs';
 import { observationGate } from './sc10_observation.mjs';
@@ -36,7 +37,7 @@ function checkRoute(authority, own, store) {
   if (direct) {
     requireActivation(authority);
     check(isDirectStore(store) && own.clock === undefined, 'FIXED_CASE_LEDGER_REQUIRED');
-    directMargin(authority, hostClockObservation());
+    if (authority.caseId !== preparedCase) directMargin(authority, hostClockObservation());
   } else if (own.schedule) {
     check(!freshCase(authority.caseId) && !isDirectStore(store), 'OFFLINE_SCHEDULE_ONLY');
   }
@@ -247,8 +248,9 @@ async function estimate(rpc, context, operation, price, order) {
   if (order?.format === directFormat)
     directGasPrice(order.review, 0n, base, uint(policy.feeCapWei), price);
 }
-export async function estimateOffer(rpc, context, order, operation, fixed) {
+export async function estimateOffer(rpc, context, order, operation, fixed, pinOffer) {
   const market = await fee(rpc, context, order.stage, order, fixed);
+  pinOffer?.(market);
   if (operation) await estimate(rpc, context, operation, fixed ?? market, order);
   return market;
 }
@@ -792,31 +794,59 @@ async function campaignProof(options, context, history, activeRecords = [], veri
     initialBalancesWei, prefixProofSha256: segmentProofSha(context, options.approvedFundingJournalSha256, records, initialBalancesWei),
     proof: { balancesWei, accounting, bootstrapProof } };
 }
+function segmentClock(own, authority) {
+  let clock;
+  if (authority.format === directFormat && authority.caseId === preparedCase) {
+    check(own.store.r2 && authority.accountsSha256 === '75e53db2d6aaa023d47493cb92e61404dc444859c9d7db18cd33b0b653197d8b',
+      'INVALID_DIRECT_INVENTORY');
+    clock = createPreparedClock();
+  } else if (authority.format === orderFormat && own.store.r2 && own.preparedClock) {
+    // Synthetic route only. No caller clock, sample or binary override on Direct.
+    clock = own.preparedClock;
+  } else return executionClock(own.clock);
+  check(typeof own.prepareScreen === 'function', 'PREPARED_SCREEN_REQUIRED');
+  clock.start(authority);
+  return clock;
+}
+
 function transactionGate(own, rpc, clock, authority, journal, context, observe) {
   // Phase labels belong to observationGate, never to the quote callback.
   if (!own.store.r2) return () => observe();
-  let quotedAt;
+  let quotedAt, preparing = false;
   const beginQuote = () => {
     if (quotedAt === undefined) {
-      quotedAt = Math.floor(clock());
+      quotedAt = clock.quote ? clock.quote() : Math.floor(clock());
       own.onQuoteStart?.(quotedAt);
     }
     return quotedAt;
   };
   const gate = observationGate(rpc, clock, authority, journal, async read => {
-    const proof = await observe(beginQuote, read);
+    const proof = await observe(clock.prepare && !preparing ? undefined : beginQuote, read);
+    if (clock.prepare && !preparing) return proof;
     if (proof.price !== undefined) return proof;
     if (proof.confirmedPrefix !== authority.fromPrefix + journal.records.length) return;
     const operation = stageOperations(context, authority.stage)[proof.confirmedPrefix];
     beginQuote();
-    const price = await estimateOffer(read, context, authority, operation);
+    const price = await estimateOffer(read, context, authority, operation, undefined, clock.pinOffer);
     return { price, quotedAt };
   }, () => quotedAt);
   return async phase => {
-    quotedAt = undefined;
+    preparing = phase === 'quote';
+    if (preparing) {
+      phase = undefined;
+      if (clock.prepare) {
+        const operation = stageOperations(context, authority.stage)[authority.fromPrefix + journal.records.length];
+        await clock.prepare(journal, operation, own.prepareScreen);
+      }
+    }
+    if (!clock.prepare || !phase) quotedAt = undefined;
     const started = clock();
     const result = await gate(phase);
-    if (authority.format === directFormat && phase !== 'sign') {
+    if (clock.margin) {
+      if (phase) clock.margin(journal, phase, journal.permits.at(-1), started);
+      else if (preparing) clock.margin(journal, 'load', { quotedAt, expiresAt: Date.parse(authority.expiresAt) });
+      if (phase === 'sign') return started;
+    } else if (authority.format === directFormat && phase !== 'sign') {
       const observation = hostClockObservation();
       if (phase) directMargin(authority, observation, phase, journal.permits.at(-1), undefined, clock());
       else if (quotedAt !== undefined) directMargin(authority, observation, 'load',
@@ -910,7 +940,7 @@ export async function executeBootstrapSegment(options) {
     if (inventory) check(typeof own.decide === 'function', 'OPERATOR_DECISION_REQUIRED');
     if (own.schedule) check((direct || process.env.SC10_OPTION_C_LOCAL === '1') && typeof own.impactAudit === 'function'
       && own.store.schedule === bounded, 'OFFLINE_SCHEDULE_ONLY');
-    const clock = executionClock(own.clock);
+    const clock = segmentClock(own, authority);
     unexpired(authority, clock);
     const recovered = await recoverAttempt(own, authority, flags);
     const history = await ownedSegmentHistory(own.store, recovered), historySha256 = segmentHistorySha(history);
@@ -1008,7 +1038,7 @@ export async function executeBootstrapSegment(options) {
     };
     const critical = transactionGate(own, rpc, clock, authority, journal, context, observe);
     const gate = async phase => {
-      if (own.store.r2 && !phase) {
+      if (own.store.r2 && (!phase || phase === 'quote')) {
         const records = predecessor.records.concat(journal.records.filter(isConfirmed));
         const aggregate = segmentAggregate(context, predecessor.initialBalancesWei, records);
         await audit(own.impactAudit.prepare, context, aggregate, (...args) => {
@@ -1028,7 +1058,7 @@ export async function executeBootstrapSegment(options) {
     if (!inventory) check(typeof sharedSigner === 'function', 'SIGNER_REQUIRED');
     for (let index = authority.fromPrefix + journal.records.length; index < authority.toPrefix; index++) {
       const operation = context.profile.bootstrap[index];
-      phase = 'PRE_SIGN_GATE'; const quote = await gate();
+      phase = 'PRE_SIGN_GATE'; const quote = await gate(own.store.r2 ? 'quote' : undefined);
       const quotedAt = authority.review ? quote.quotedAt ?? Math.floor(clock()) : undefined;
       const price = quote.price ?? await fee(rpc, context, 'BOOTSTRAP');
       if (!own.store.r2) await estimate(rpc, context, operation, price);
@@ -1651,7 +1681,7 @@ export async function executeFundingSegment(options) {
     // carry the owner's explicit raw-approved policy. Never supply defaults.
     check(authority.format !== 'dao-budget-sc10-funding-segment-authority-v3'
       || Object.hasOwn(authority, 'deadlineAdmission'), 'DEADLINE_ADMISSION_REQUIRED');
-    const clock = executionClock(own.clock); unexpired(authority, clock);
+    const clock = segmentClock(own, authority); unexpired(authority, clock);
     const recovered = await recoverAttempt(own, authority, flags);
     const history = await ownedFundingHistory(own.store, recovered), historySha256 = segmentHistorySha(history), verifiedSignatures = new Set();
     if (own.schedule) check(history.every(entry => sameRoute(entry, authority)),
@@ -1693,14 +1723,19 @@ export async function executeFundingSegment(options) {
       const confirmed = journal.records.filter(record => record.status === 'CONFIRMED_K2');
       const nextOperation = context.profile.funding[authority.fromPrefix + confirmed.length];
       const frame = inventory && await openFundingFrame(own, read, context.profile, nextOperation);
-      // Recheck the market cap every time, but simulate the approved price once
-      // an intent exists. A retry may change the offer, never the quote start.
+      // Recheck the market cap every time. Prepared retries retain q and the
+      // first offer, including when the initial estimate did not complete.
       const tail = journal.records[confirmed.length];
-      const quotedAt = beginQuote?.();
-      const fixed = tail ? uint(tail.unsigned.gasPriceWei) : undefined;
-      const price = await estimateOffer(read, context, authority, nextOperation, fixed);
-      const proof = await fundingCampaignProof({ ...own, rpc: read }, context, history, confirmed, verifiedSignatures, true,
+      const verify = () => fundingCampaignProof({ ...own, rpc: read }, context, history, confirmed, verifiedSignatures, true,
         predecessor.initialBalancesWei, undefined, undefined, own.store.r2 === true);
+      const prepared = clock.prepare && await verify();
+      const quotedAt = beginQuote?.();
+      let price;
+      if (!clock.prepare || beginQuote || tail) {
+        const fixed = tail ? uint(tail.unsigned.gasPriceWei) : undefined;
+        price = await estimateOffer(read, context, authority, nextOperation, fixed, beginQuote && clock.pinOffer);
+      }
+      const proof = prepared || await verify();
       check(['PREFIX_K2_REVIEWABLE', 'COMPLETE_K2'].includes(proof.status)
         && proof.confirmedPrefix === authority.fromPrefix + confirmed.length, 'PREFIX_REOBSERVATION_DRIFT');
       if (!confirmed.length) check(proof.prefixProofSha256 === authority.prefixProofSha256, 'PREFIX_PROOF_MISMATCH');
@@ -1725,7 +1760,7 @@ export async function executeFundingSegment(options) {
     if (!inventory) check(typeof sharedSigner === 'function', 'SIGNER_REQUIRED');
     for (let index = authority.fromPrefix + journal.records.length; index < authority.toPrefix; index++) {
       const operation = context.profile.funding[index];
-      phase = 'PRE_SIGN_GATE'; const quote = await gate();
+      phase = 'PRE_SIGN_GATE'; const quote = await gate(own.store.r2 ? 'quote' : undefined);
       const quotedAt = authority.review ? quote.quotedAt ?? Math.floor(clock()) : undefined;
       const price = quote.price ?? await fee(rpc, context, 'FUNDING');
       if (!own.store.r2) await estimate(rpc, context, operation, price);

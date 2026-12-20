@@ -10,8 +10,10 @@ Không deployment authorization, không funding/signing/broadcast. Owner/operato
 ### Checklist trước ceremony (#106)
 
 - [ ] [Hồ sơ TX-r1](sc10-plan-a-packet.md) `sc10-fresh-txr1-20261219-01`
-  chỉ OPEN. Đối chiếu bản cài/pin đã review, enrollment public key operator,
-  clock, allowance, endpoint và chấp nhận rủi ro theo packet. Phải có quyết định
+  chỉ OPEN. Đối chiếu đúng công cụ custody đã review và dependency offline.
+  [TV1 phân biệt ceremony với activation](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7864792711):
+  enrollment, clock, allowance và RPC thuộc vận hành; không yêu cầu map chưa
+  sinh, DNS hay backend live để tạo offline. Phải có quyết định
   riêng **WALLET CEREMONY** của owner cho đúng hồ sơ, SHA công cụ và hai người.
   Không cấp quyền funding, ký, broadcast, deployment hay release. Không dùng
   lại ví, tài sản, journal hoặc evidence custody của case UNKNOWN/HOLD.
@@ -30,6 +32,12 @@ Không deployment authorization, không funding/signing/broadcast. Owner/operato
   tại SHA đã review, có object e17, `nvm use 24.15.0`, `npm ci` theo lockfile.
   Kiểm tra RAM khả dụng cho KDF, swap đã mã hóa hoặc tắt, không hibernate,
   không sync/record. Tắt mạng trước khi gắn thiết bị và mở terminal riêng.
+- [ ] Kiểm tra **trước** cùng TV1: `lsblk -e7 -o NAME,TYPE,FSTYPE,RM,SIZE,MOUNTPOINTS`,
+  `findmnt -T <thư-mục>`, `swapon --show`, `free -h`, quyền và chuỗi thiết bị
+  của từng mount. Quy trình custody yêu cầu mã hóa và độc lập vật lý; CLI
+  chỉ kiểm đường dẫn, quyền, `st_dev` khác nhau và loại tmpfs. Không có quy
+  định phải dùng hai USB; nếu ổ trong chưa chứng minh mã hóa thì không tính
+  nó là nơi lưu chính. Không dùng máy có swap không được bảo vệ.
 - [ ] Hai thiết bị vật lý bền vững mã hóa độc lập, ví dụ SSD nội bộ và USB
   riêng LUKS + ext4; không phải hai phân vùng cùng ổ, tmpfs, FAT/exFAT,
   NTFS hay ổ mạng. Mỗi ổ có sẵn một thư mục rỗng 0700 của TV4 ngoài Git,

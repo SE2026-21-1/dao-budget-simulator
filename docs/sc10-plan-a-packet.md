@@ -6,6 +6,24 @@ Theo [ADR §12](sc10-deployment-architecture.md#12-option-c--selected-operator-r
 
 [TX-r1 và A08-r2 Direct](sc10-authority-policy.md): 6 F + 17 B cần **23 quyết định riêng từng giao dịch**, không có grant chung. 7 D do người dùng xác nhận riêng. Việc duyệt policy hay source không kích hoạt vận hành. [Các chốt của TV1](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7872338852) áp dụng trước khi dùng hồ sơ thật.
 
+### Quyền và thứ tự phụ thuộc
+
+| Mốc | Căn cứ, bằng chứng cần có trước khi qua mốc | Quyết định / đối chiếu |
+|---|---|---|
+| 1. Tạo offline | [OPEN không phải clearance](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7864792711). [#106](sepolia-account-preparation.md): đúng SHA đã review, máy offline, hai thiết bị mã hóa độc lập, kênh phục hồi, TV1 tại TTY, quyền WALLET CEREMONY riêng cho liên kết hồ sơ ↔ UUID. Không đòi map hay allowance trước khi sinh ví. | TV4 owner, TV1 witness |
+| 2. Công khai map | Đã đối chiếu 9/9 bản restore, hai ID và digest độc lập, loại trừ lịch sử, duplicate và CREATE. Duyệt riêng người nhận và phạm vi chia sẻ map/calldata, kể cả gửi đến RPC. | TV4 + TV1 |
+| 3. Nhận vốn | §3: hai frame trên map được phép, route đã được chấp nhận, #109 mô phỏng 30 hàng, pin packet, nguồn/giá/cap/dự phòng và quyền nhận ETH riêng. Đây chưa phải quyền gửi sáu F. | TV4 owner + TV2 accounting, TV1 kiểm route |
+| 4. Ký/gửi F | [TX-r1](sc10-authority-policy.md): bản cài, enrollment, clock, allowance đã kiểm, vốn ngoài K2, activation và quyền chi; từng hàng có proof, quote, approval, claim, journal gốc. | TV4 + nhóm duyệt activation, TV2 đối soát |
+| 5. Deploy B | §2–4: F 6/6 K2, export khớp ledger gốc, quyền B riêng; lặp mốc 4 từng hàng B, kiểm dependency/code/role và K2 trước hàng sau. | TV4 + TV1 + TV2 |
+| 6. Activate FE/BE | [Runbook](cicd.md): B 17/17 K2, role cuối, manifest + 5 ABI, strict BE06, rebuild DB mới, runtime cùng deployment/H/hash/revision, HTTPS và rollback đã thử, quyền cutover. | TV2 + TV3 + TV4, owner hạ tầng |
+| 7. Nghiệm thu | [Yêu cầu gốc](requirements/DAO_Budget_Simulator_Requirements_Nhom_4.md): demo Sepolia thật với 7 xác nhận ví riêng, Executed một lần, Defeated không chi; QA và bàn giao bằng chứng, không thay bằng rehearsal. | TV1–TV4 / người nghiệm thu |
+
+Gỡ điều kiện vòng trong checklist nháp #120, không giảm điều kiện activation.
+Trong khi chuẩn bị máy có thể review source, kiểm route công khai và staging.
+Sau mốc 2 có thể chạy simulation và chuẩn bị pin song song. Phép đo dùng
+predecessor thật chỉ làm khi predecessor đã tồn tại hợp lệ; không cấp vốn,
+ký hoặc tạo predecessor chỉ để lấy số đo.
+
 ## 1. Định danh trước triển khai
 
 | Trường | Giá trị để đối chiếu |
@@ -161,6 +179,84 @@ node scripts/sc10_tx_direct.mjs verify-enrollment --enrollment "$ENROLLMENT" --a
 - **Route PENDING**: trước nhận ETH, từ helper đã đối chiếu, chạy `node tests/helpers/sc10-r2-probe.mjs --publicnode --case-id "$CASE_ID" --accounts "$ACCOUNTS" --approve-accounts-sha256 "$ACCOUNTS_SHA256"`. Cần hai frame hợp lệ và bằng chứng phân biệt nonce, balance, code, `eth_call`; HOLD nếu không có chứng cứ. Lệnh này không ước lượng thời gian ký. Khi có trạng thái tiền nhiệm K2 và quyền đo riêng, đo từ trước fee RPC qua quyết định, fsync, revalidation và tới ngay trước transport. F1/B16 trong harness **đếm từ 0** (`funding.1`, `bootstrap.16`), tương ứng F2/B17 trong bảng trên.
 - **Intake**: `reconcile`, `inventory`, `export-funding`, `seal-checkpoint`, `export-checkpoint` dùng `common`, hai pin commit, enrollment và digest như trên, `--stage FUNDING|BOOTSTRAP`, `--plan`, `--approve-plan-sha256`, `--review`, `--approve-review-sha256`, `--output` mới. Bootstrap thêm `--funding-journal` và `--approve-funding-journal-sha256`, phải trùng cả ledger F gốc. `inventory` thêm `--session` công khai với ID `sessionId` mới, `createdAt`/`expiresAt` ISO UTC tuyệt đối, `custodyExclusiveUse` và `backup` (B thêm `sixSignerTrust`) chỉ ghi `CONFIRMED_BY_OWNER` sau xác nhận. Checkpoint thêm `--approve-history-sha256`, export thêm `--checkpoint` và `--approve-checkpoint-sha256`. Hai campaign là `direct-funding-<caseId>` và `direct-bootstrap-<caseId>`.
 - **Private entry khóa**: mỗi hàng chỉ đọc keystore của đúng role theo config #106, một anonymous pipe riêng FD `3 + offset` trong segment, kể cả recovery. Chỉ nhập chữ ký phê duyệt rời trên TTY sau khi so thông điệp và intent; không nhập mật khẩu ở prompt đó. Không truyền bí mật bằng tham số, file công khai hoặc biến môi trường.
+
+### Pending code — đề nghị riêng, chưa áp dụng
+
+[Execution API](https://ethereum.github.io/execution-apis/api/methods/eth_getCode/)
+và [Cast](https://getfoundry.sh/cast/reference/code/) cho chọn tag. [Geth](https://github.com/ethereum/go-ethereum/blob/master/eth/api_backend.go#L243-L272)
+lấy state từ pending block; không chứng minh [gateway PublicNode](https://ethereum.publicnode.com/)
+định tuyến từng method như Geth. Nếu `getCode` âm thầm dùng latest thì có
+thể bỏ sót code mới hoặc delegation trước khi ký. Yêu cầu phân biệt tag
+thuộc [D3](sc10-authority-policy.md#d3-a08-r2--phạm-vi-direct-trên-sepolia-không-activation)
+và [kiểm route](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7872338852),
+không phải tiêu chí gốc buộc quan sát CREATE/7702. Hai loại này là cách
+tìm **mẫu đổi code**, không phải cách duy nhất. Đổi endpoint cần pin và
+kiểm lại, không suy từ tên nhà cung cấp.
+
+- **Hiện hành:** probe giữ `HOLD` nếu không thấy `getCode(pending)` khác
+  latest đúng địa chỉ và identity có thể giải thích. Không có mẫu hoặc hai
+  tag bằng nhau = **UNPROVEN**, không phải UNSUPPORTED. Nếu có mẫu thì giữ
+  hash, dự đoán địa chỉ từ sender/nonce hoặc authority, H/parent, so code
+  trước/sau và đối chiếu receipt, index, block hash canonical và K2 khi có;
+  không đồng nhất inclusion của giao dịch nền với việc deploy case.
+- **Đề nghị TV1–TV4 quyết định, chỉ testnet, không có cờ bypass:** thay
+  riêng yêu cầu phải bắt gặp đổi code nền trước nhận vốn bằng hai frame
+  ổn định trên map thật với pending child, nonce/balance phân biệt, code
+  `0x` đủ 9+5 tại H−2/latest/pending và kiểm chéo `eth_call` cùng lượt
+  thực thi `NUMBER` + `EXTCODEHASH` của 14 địa chỉ và [đối chứng có code](https://eips.ethereum.org/EIPS/eip-4788).
+  Phải đúng số block từng tag, hash đối chứng khớp code canonical, toàn bộ
+  địa chỉ mới trống. Không đổi kết luận về khả năng phân biệt riêng của
+  `getCode`; một RPC vẫn có thể trả header mới trên state cũ, che thay đổi
+  thoáng qua hoặc không thấy giao dịch riêng tư.
+- Giữ mọi đọc `getCode`, collision/nonce/balance, authorization, estimate,
+  simulation, receipt/log/K2 và audit độc lập. Nếu chọn phương án thay thế,
+  trước activation phải kiểm chéo tương tự tại gate trên **trạng thái theo
+  prefix** (code đã deploy khớp canonical đã xác minh, không áp điều kiện
+  trống cho contract đã tạo). Probe hiện chỉ cho baseline trước funding.
+  Thiếu, mâu thuẫn, hash lạ, drift hoặc reorg: HOLD. Không tự đổi policy.
+
+### Clock và dry-run không gửi
+
+`node scripts/sc10_clock_preflight.mjs` đọc D-Bus systemd-timesyncd, không
+chỉnh giờ. Lưu UTC, server, tuổi mẫu, offset, jitter, RTT và khoảng cách gốc.
+`sampleUncertaintyUs = RTT/2 + rootDelay/2 + rootDispersion` là ước lượng
+của **mẫu trước hiệu chỉnh**, không phải sai số hiện tại. `NTPSynchronized=yes`
+và exit 0 không đủ. TV4 + TV1 phải đối chiếu nguồn UTC độc lập, duyệt độ
+tuổi tối đa, biên drift và sai số đo/hiệu chỉnh. Tính biên E từ trị tuyệt
+đối offset + bất định mẫu + drift theo tuổi + bất định hiệu chỉnh, bao cả
+sai số nguồn đối chiếu. Trước từng thao tác, `now−E` không sớm hơn lúc
+mở, `now+E+chi phí còn lại` phải nhỏ hơn hạn sớm nhất của session, approval
+và `quotedAt−E_quote+quoteMs`. Không có biên, mẫu cũ, clock nhảy hoặc
+không đủ dư địa: HOLD. Wrapper còn khóa, kiểm sync không thực thi biên này.
+
+Lệnh dưới chỉ sau quyền đọc case, với mảng `common` ở trên, review tham số
+thử độc lập và đúng inventory của prefix K2. `STAGE` là FUNDING hoặc
+BOOTSTRAP. Không gửi chữ ký, không thay đổi ledger:
+
+```bash
+(
+  set -eu
+  extra=()
+  if [[ $STAGE == BOOTSTRAP ]]; then
+    extra=(--funding-journal "$FUNDING_JOURNAL" --approve-funding-journal-sha256 "$FUNDING_JOURNAL_SHA256")
+  fi
+  node scripts/sc10_tx_direct.mjs timing "${common[@]}" "${extra[@]}" \
+    --approve-helper-head "$HELPER_SHA" --application-release-source "$APP_SHA" \
+    --enrollment "$ENROLLMENT" --approve-enrollment-sha256 "$ENROLLMENT_SHA256" \
+    --stage "$STAGE" --plan "$PLAN" --approve-plan-sha256 "$PLAN_SHA256" \
+    --review "$REVIEW" --approve-review-sha256 "$REVIEW_SHA256" \
+    --inventory "$INVENTORY" --approve-inventory-sha256 "$INVENTORY_SHA256" \
+    --simulate-approval-ms "$SIMULATED_MS" --timing-only READ_ONLY_NO_SEND
+)
+```
+
+Chỉ đầu segment đã seal: prefix đếm từ 0 F 0/2/4, B 0/3/5/8/10/13/15.
+F0 cần vốn deployer đã đối soát; F1/B16 giữa segment chỉ có evidence Anvil,
+không dựng predecessor hoặc mở claim để đo. Đo từ trước fee RPC, gồm estimate,
+retry, delay mô phỏng, fsync mẫu unsigned tạm và bốn lượt kiểm lại. Không
+đo người thật, KDF, ghi journal/claim thật, ký, truy vấn signed tail hoặc
+transport. Không dùng làm allowance. Chỉ chốt floor và quote khi có chi phí
+từng bước thực tế và biên sai số đã duyệt; không gia hạn quote khi retry.
 
 ### Kiểm tra từng giao dịch và dừng
 

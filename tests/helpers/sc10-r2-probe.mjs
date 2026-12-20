@@ -4,7 +4,7 @@
 // Two public observations. No wallet, signer, profile, alternate route or activation.
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
-import { getCreateAddress, id, isHexString, toQuantity, verifyAuthorization, ZeroAddress } from 'ethers';
+import { getCreateAddress, id, isHexString, keccak256, toBeHex, toQuantity, verifyAuthorization, ZeroAddress, ZeroHash } from 'ethers';
 import { SEPOLIA, validateRoleMap } from '../../scripts/governance_sepolia.mjs';
 import { freshAccountCheck } from '../../scripts/prepare_fresh_sepolia_accounts.mjs';
 import { flags, readPublic } from '../../scripts/sc10_case_cli.mjs';
@@ -37,8 +37,27 @@ const block = (tag, full = false) => ['eth_getBlockByNumber', [tag, full]];
 const receipt = hash => ['eth_getTransactionReceipt', [hash]];
 const methods = ['eth_getTransactionCount', 'eth_getBalance', 'eth_getCode'];
 const state = (address, tag) => methods.map(method => [method, [address, tag]]);
-// Simulated initcode returns NUMBER as a word, without relying on a deployed contract.
-const number = tag => ['eth_call', [{ data: '0x4360005260206000f3' }, tag]];
+// EIP-4788 is a nonempty control. Read NUMBER and all EXTCODEHASH words in
+// one simulated execution per tag. This tests eth_call, not getCode routing.
+const beaconRoots = '0x000f3df6d732807ef1319fb7b8bb8522d0beac02';
+function codeFrame(addresses) {
+  assert.ok(addresses.length === 14 && addresses.every(address => isHexString(address, 20)));
+  let data = '0x43600052'; // mstore(0, number())
+  for (const [i, address] of [beaconRoots, ...addresses].entries()) {
+    data += `73${address.slice(2)}3f61${toBeHex(32 * (i + 1), 2).slice(2)}52`;
+  }
+  return { data: `${data}6102006000f3` }; // return(0, 16 * 32)
+}
+
+export function checkCodeFrame(result, height, control) {
+  if (!isHexString(result, 512) || !isHexString(control, true) || control === '0x') return 'MISSING';
+  const word = i => `0x${result.slice(2 + 64 * i, 66 + 64 * i).toLowerCase()}`;
+  if (BigInt(word(0)) !== BigInt(height) || word(1) !== keccak256(control)) return 'INCONSISTENT';
+  // EIP-1052 distinguishes nonexistent accounts from accounts with empty code.
+  const empty = keccak256('0x');
+  for (let i = 2; i < 16; i++) if (word(i) !== ZeroHash && word(i) !== empty) return 'NONEMPTY';
+  return 'EMPTY';
+}
 
 async function batch(reads) {
   const response = await fetch(SEPOLIA.rpc, {
@@ -155,8 +174,10 @@ async function observe({ accounts, creates }) {
   const sample = anchor.transactions[0];
   assert.ok(isHexString(sample, 32), 'No public receipt sample at K2');
   const current = await batch(addresses.flatMap(address => [...state(address, 'latest'), ...state(address, 'pending')]));
-  const [first, historicalNumber, latestNumber, pendingNumber, ...witnesses] = await batch([
-    receipt(sample), ...[anchorTag, 'latest', 'pending'].map(number),
+  const frame = codeFrame(addresses);
+  const [first, control, ...results] = await batch([
+    receipt(sample), ['eth_getCode', [beaconRoots, tip.number]],
+    ...[anchorTag, 'latest', 'pending'].map(tag => ['eth_call', [frame, tag]]),
     ...targets.flatMap(({ address }) => tags.map(tag => ['eth_getCode', [address, tag]])),
     ...(sender ? tags.flatMap(tag => state(sender, tag)) : []),
   ]);
@@ -172,6 +193,8 @@ async function observe({ accounts, creates }) {
     if (!validState(value, i)) missing[i % 3]++;
     else if (value !== (i % 3 === 2 ? '0x' : '0x0')) nonempty++;
   }
+  const codeFrames = [H - 2, H, H + 1].map((height, i) => checkCodeFrame(results[i], height, control));
+  const witnesses = results.slice(3);
   const senderState = witnesses.slice(targets.length * 3);
   const [pinnedNonce, pinnedBalance, , nonce, balance, , nextNonce, nextBalance] = senderState;
   const codeResult = codeEvidence(stable, targets, witnesses);
@@ -189,9 +212,8 @@ async function observe({ accounts, creates }) {
     callsOrBlobsOrCreates: txs.filter(tx => tx.type === '0x3' || tx.to === null || tx.input !== '0x').length,
     directEndpoints: direct, directCredits: credits, authorizations: txs.reduce((n, tx) => n + (tx.authorizationList?.length ?? 0), 0),
     protectedReads: historical.length + current.length, missingNonceBalanceCode: missing, nonempty,
-    historical: historical.every(validState) && isHexString(historicalNumber, 32) && Number(historicalNumber) === H - 2,
-    numberWitness: stable && isHexString(latestNumber, 32) && isHexString(pendingNumber, 32) &&
-      Number(latestNumber) === H && Number(pendingNumber) === H + 1,
+    historical: historical.every(validState) && codeFrames[0] === 'EMPTY',
+    codeFrames, numberWitness: stable && codeFrames[1] === 'EMPTY' && codeFrames[2] === 'EMPTY',
     senderNonce: [nonce, nextNonce], senderReadsComplete: senderState.every(validState),
     nonceWitness: stable && !!sender && validQuantity(nonce) && nonce === pinnedNonce && nonce === txs[0].nonce &&
       validQuantity(nextNonce) && BigInt(nextNonce) > BigInt(nonce),

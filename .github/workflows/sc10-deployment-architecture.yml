@@ -25,6 +25,9 @@ on:
       - 'scripts/sc10_tx_*.mjs'
       - 'tests/helpers/sc10-r2-probe.mjs'
       - 'tests/sc10-r2-probe.test.mjs'
+      - 'scripts/sc10_clock_preflight.mjs'
+      - 'tests/sc10-clock-preflight.test.mjs'
+      - 'tests/sc10-tx-timing.test.mjs'
       - 'scripts/sc10_case_journal.mjs'
       - 'tests/helpers/sc10-case-fork.mjs'
       - 'tests/helpers/sc10-checkpoint*.mjs'
@@ -122,7 +125,7 @@ jobs:
           forge build --root deployment-source
           export SC10_CASE_ANVIL="$(command -v anvil)" QA07_CHROME_BIN="$(command -v google-chrome)"
           node tests/helpers/sc10-fork-basis.mjs --offline
-          node --import tsx --test tests/sc10-checkpoint*.test.mjs tests/sc10-r2-probe.test.mjs
+          node --import tsx --test tests/sc10-checkpoint*.test.mjs tests/sc10-r2-probe.test.mjs tests/sc10-clock-preflight.test.mjs tests/sc10-tx-timing.test.mjs
           node --import tsx tests/helpers/sc10-fork-basis.mjs --offline-checkpoint
           node --import tsx --test --test-name-pattern='Option C|Direct no-send' tests/sc10-bootstrap-continuation-fork.test.mjs
       - uses: actions/upload-artifact@v7.0.2

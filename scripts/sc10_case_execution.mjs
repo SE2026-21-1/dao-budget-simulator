@@ -848,6 +848,19 @@ export async function reconcileBootstrapCampaign(options) {
   }
 }
 
+async function boundedObservation(own, context, rpc, fundingRows, records, initialBalancesWei, verifiedSignatures) {
+  const aggregate = segmentAggregate(context, initialBalancesWei, records);
+  const rows = async () => {
+    await reobservePrefix(rpc, fundingRows, (row, i) => fundingRecord(context, row, i), verifiedSignatures);
+    await reobservePrefix(rpc, records, (row, i) => checkedSegmentRecord(context, row, i), verifiedSignatures);
+    campaignAccounting(context, { records: fundingRows }, aggregate, records.length);
+  };
+  const checks = [rows, () => actors(rpc, context, 'BOOTSTRAP', records.length, aggregate),
+    () => audit(own.impactAudit, context, aggregate, rpc, records.length)];
+  await mapProofReads(checks, run => run(), own.store.r2 ? 3 : 1);
+  return { status: 'PREFIX_K2_REVIEWABLE', confirmedPrefix: records.length,
+    prefixProofSha256: segmentProofSha(context, own.approvedFundingJournalSha256, records, initialBalancesWei) };
+}
 /** One exact newly authorized boundary. Never retries, resumes, resets or invokes its successor. */
 export async function executeBootstrapSegment(options) {
   let own, context, authority, lease, journal, phase = 'VALIDATING', authoritySha256 = null;
@@ -935,20 +948,8 @@ export async function executeBootstrapSegment(options) {
       }
       return auditedProof;
     };
-    const boundedProof = async (confirmed, rpc) => {
-      const records = predecessor.records.concat(confirmed);
-      const aggregate = segmentAggregate(context, predecessor.initialBalancesWei, records);
-      const rows = async () => {
-        await reobservePrefix(rpc, fundingRows, (row, i) => fundingRecord(context, row, i), verifiedSignatures);
-        await reobservePrefix(rpc, records, (row, i) => checkedSegmentRecord(context, row, i), verifiedSignatures);
-        campaignAccounting(context, { records: fundingRows }, aggregate, records.length);
-      };
-      const checks = [rows, () => actors(rpc, context, 'BOOTSTRAP', records.length, aggregate),
-        () => audit(own.impactAudit, context, aggregate, rpc, records.length)];
-      await mapProofReads(checks, run => run(), own.store.r2 ? 3 : 1);
-      return { status: 'PREFIX_K2_REVIEWABLE', confirmedPrefix: records.length,
-        prefixProofSha256: segmentProofSha(context, own.approvedFundingJournalSha256, records, predecessor.initialBalancesWei) };
-    };
+    const boundedProof = (confirmed, rpc) => boundedObservation(own, context, rpc, fundingRows,
+      predecessor.records.concat(confirmed), predecessor.initialBalancesWei, verifiedSignatures);
     const observe = async (_beginQuote, rpc = checkedRpc(own.rpc)) => {
       unexpired(authority, clock); await chainGate(rpc, authority.anchor);
       const confirmed = journal.records.filter(record => record.status === 'CONFIRMED_K2');
@@ -1531,6 +1532,69 @@ export async function reconcileFundingCampaign(options) {
     return freeze({ status: 'BLOCKED', confirmedPrefix: 0, errorCode: safe(error).code, canSign: false, canSend: false, canResume: false });
   }
 }
+
+// Public reads only. No claim, recovery, permit, signed identity or transport capability.
+// Keep the first fee timestamp across retries AND subsequent unsigned reobservations.
+export async function prepareTimingObservation(options, beginQuote) {
+  const bootstrap = options.stage === 'BOOTSTRAP';
+  const { own, context } = (bootstrap ? segmentInputs : fundingInputs)(options);
+  const order = (bootstrap ? segmentAuthority : fundingAuthority)(context, own, own.authorityBytes, own.approvedAuthoritySha256);
+  check(order.format === directFormat && order.stage === options.stage && own.schedule === bounded &&
+    freshCase(context.profile.caseId) && isDirectStore(options.store) && hash(own.approvedReviewSha256), 'INVALID_DIRECT_INVENTORY');
+  checkOperatorPin(order, own);
+  const clock = executionClock(), rpc = checkedRpc(own.rpc);
+  unexpired(order, clock);
+  const history = await (bootstrap ? ownedSegmentHistory : ownedFundingHistory)(own.store);
+  check(segmentHistorySha(history) === order.historySha256 && history.every(entry =>
+    sameRoute(entry, order) && entry.journal.status === 'SEGMENT_K2'), 'TIMING_HISTORY_HOLD');
+  const sessions = new Set(), verified = new Set();
+  retainSession(sessions, order);
+  await chainGate(rpc, order.anchor);
+  const predecessor = bootstrap ? await campaignProof(own, context, history, [], verified, undefined, sessions)
+    : await fundingCampaignProof(own, context, history, [], verified, true, undefined, undefined, sessions);
+  const requirePrefix = proof => check(proof.status === 'PREFIX_K2_REVIEWABLE' &&
+    proof.confirmedPrefix === order.fromPrefix && proof.prefixProofSha256 === order.prefixProofSha256, 'PREFIX_NOT_AUTHORIZED');
+  requirePrefix(predecessor);
+  const { initialBalancesWei, records } = predecessor;
+  const operation = stageOperations(context, order.stage)[order.fromPrefix];
+  let fundingRows;
+  if (bootstrap) {
+    const funding = parsePublicJson(own.fundingJournalBytes);
+    check(funding.helperSha === own.helperSha && funding.segmentSize === 2 && funding.history?.length === 3,
+      'BOUNDED_FUNDING_BINDING');
+    const entries = funding.history.map(retainedFundingEntry);
+    fundingRows = entries.flatMap(entry => entry.journal.records);
+    check(entries.every(entry => sameRoute(entry, order)) && fundingRows.length === 6 && fundingRows.every(isConfirmed),
+      'BOUNDED_FUNDING_HOLD');
+    await audit(own.impactAudit.prepare, context, segmentAggregate(context, initialBalancesWei, records), rpc, records.length);
+  } else if (!history.length) {
+    check(quantity(await rpc('eth_getBalance', [context.accounts.deployer, toQuantity(uint(order.anchor.number))]))
+      === uint(initialBalancesWei.deployer), 'ANCHORED_DEPLOYER_BALANCE_DRIFT');
+  }
+  let quotedAt, price;
+  const gate = observationGate(rpc, clock, order, { permits: [] }, async read => {
+    await chainGate(read, order.anchor);
+    const frame = !bootstrap && await own.pendingFrame(read, context.profile, operation);
+    if (bootstrap) requirePrefix(await boundedObservation(own, context, read, fundingRows, records, initialBalancesWei, verified));
+    if (quotedAt === undefined) {
+      quotedAt = Math.floor(clock());
+      beginQuote();
+    }
+    const market = await fee(read, context, order.stage);
+    await estimate(read, context, operation, price ?? market);
+    if (!bootstrap) {
+      requirePrefix(await fundingCampaignProof({ ...own, rpc: read }, context, history, [], verified, true,
+        initialBalancesWei, undefined, undefined, true));
+      await own.pendingFrame(read, context.profile, operation, frame);
+    }
+    return market;
+  }, () => quotedAt);
+  return { order, clock, async quote() {
+    price = await gate();
+    return { quotedAt, operationId: operation.id, unsigned: unsignedRecord(operation, price) };
+  }, refresh: gate };
+}
+
 /** Execute exactly one fresh funding boundary. No adoption, retry, resend or successor. */
 export async function executeFundingSegment(options) {
   let own, context, authority, lease, journal, attempt, authoritySha256 = null, phase = 'VALIDATING', sealingAttempted = false;

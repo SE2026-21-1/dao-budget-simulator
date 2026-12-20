@@ -150,10 +150,12 @@ async function main([command, ...args]) {
     return { status: 'REVIEW_ONLY', pins, installationSha256: digest(pins) };
   }
   const execute = command === 'execute' || command === 'recover-before-capability';
+  const timing = command === 'timing';
   const checkpoint = ['seal-checkpoint', 'export-checkpoint'].includes(command);
-  check(execute || checkpoint || ['reconcile', 'inventory', 'export-funding'].includes(command), 'UNKNOWN_DIRECT_COMMAND');
+  check(execute || timing || checkpoint || ['reconcile', 'inventory', 'export-funding'].includes(command), 'UNKNOWN_DIRECT_COMMAND');
   const a = flags(args, [...commonFlags, ...pinFlags, ...enrollmentFlags, '--stage', '--plan', '--approve-plan-sha256',
-    '--review', '--approve-review-sha256', ...(execute ? ['--inventory', '--approve-inventory-sha256', '--signer-config'] : ['--output']),
+    '--review', '--approve-review-sha256', ...(execute || timing ? ['--inventory', '--approve-inventory-sha256'] : []),
+    ...(timing ? ['--simulate-approval-ms', '--timing-only'] : execute ? ['--signer-config'] : ['--output']),
     ...(command === 'inventory' ? ['--session'] : []), ...(checkpoint ? ['--approve-history-sha256'] : []),
     ...(command === 'export-checkpoint' ? ['--checkpoint', '--approve-checkpoint-sha256'] : [])],
   ['--funding-journal', '--approve-funding-journal-sha256']);
@@ -181,6 +183,13 @@ async function main([command, ...args]) {
     ...(bootstrap ? { fundingJournalBytes: await originalFunding(await readPublic(a['--funding-journal']),
       createDirectStore({ ...binding, stage: 'FUNDING', campaignId: `direct-funding-${caseId}` })), approvedFundingJournalSha256,
       bootstrapAudit: value => auditCaseBootstrapPrefix({ ...value, root }) } : { segmentSize: 2 }) };
+  if (timing) {
+    check(a['--timing-only'] === 'READ_ONLY_NO_SEND', 'TIMING_ACK_REQUIRED');
+    const { measureDirectTiming } = await import('./sc10_tx_timing.mjs');
+    return measureDirectTiming({ ...options, stage, authorityBytes: await readPublic(a['--inventory']),
+      approvedAuthoritySha256: a['--approve-inventory-sha256'], pendingFrame: fundingFrameR2,
+      impactAudit: createImpactGate(root, { r2: true, direct: true }) }, a['--simulate-approval-ms']);
+  }
   if (execute) {
     const authorityBytes = await readPublic(a['--inventory']), approvedAuthoritySha256 = a['--approve-inventory-sha256'];
     const order = parsePublicJson(authorityBytes);

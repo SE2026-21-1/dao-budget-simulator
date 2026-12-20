@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { getAddress, getCreateAddress, id, ZeroAddress } from 'ethers';
+import { concat, getAddress, getCreateAddress, id, keccak256, toBeHex, ZeroAddress, ZeroHash } from 'ethers';
 import { ROLES, sha256, SOURCE } from '../scripts/sc10_case_profile.mjs';
-import { approvedMap, checkHistory, checkReceipt, codeEvidence, summarize } from './helpers/sc10-r2-probe.mjs';
+import { approvedMap, checkCodeFrame, checkHistory, checkReceipt, codeEvidence, summarize } from './helpers/sc10-r2-probe.mjs';
 
 const caseId = 'sc10-fresh-11111111-2222-4333-8444-555555555555';
 const accounts = Object.fromEntries(ROLES.map(role => [role, getAddress(`0x${id(`probe:${role}`).slice(-40)}`)]));
@@ -33,6 +33,19 @@ test('a newly pinned map still excludes both archived actor and CREATE sets', as
       getCreateAddress({ from: archived.deployer, nonce: 10 })]) {
       assert.throws(() => approve(encode({ ...map, accounts: { ...accounts, A } })), { code: 'HISTORICAL_ADDRESS_OVERLAP' });
     }
+  }
+});
+
+test('one EVM frame binds height and a nonempty control to all nine actors and five CREATE slots', () => {
+  const control = '0x6000';
+  const words = [toBeHex(21, 32), keccak256(control), keccak256('0x'), ...Array(13).fill(ZeroHash)];
+  assert.equal(checkCodeFrame(concat(words), 21, control), 'EMPTY');
+  assert.equal(checkCodeFrame(concat(words), 20, control), 'INCONSISTENT');
+  assert.equal(checkCodeFrame(concat(words), 21, '0x00'), 'INCONSISTENT');
+  assert.equal(checkCodeFrame(concat(words), 21, '0x'), 'MISSING');
+  assert.equal(checkCodeFrame(concat(words.slice(0, -1)), 21, control), 'MISSING');
+  for (const i of [2, 10, 11, 15]) {
+    assert.equal(checkCodeFrame(concat(words.with(i, id('unexpected code'))), 21, control), 'NONEMPTY');
   }
 });
 

@@ -5,6 +5,7 @@ import { Transaction, getCreateAddress, id, isHexString, toBeHex, toQuantity, ve
 import { auditCaseBootstrapPrefix } from '../../scripts/sc10_case_bootstrap.mjs';
 import { CaseError, quantity, sha256 } from '../../scripts/sc10_case_profile.mjs';
 import { createTipDelta, verifyDelta } from '../../scripts/sc10_checkpoint_delta.mjs';
+import { beaconRoots, codeFrame, checkCodeFrame } from '../../scripts/sc10_code_frame.mjs';
 import { mapProofReads } from '../../scripts/sc10_independent_reads.mjs';
 
 const check = (ok, code) => { if (!ok) throw new CaseError(code); };
@@ -127,10 +128,71 @@ async function advanced(rpc, tip, height, parentHash) {
   closeFrame(tip, next);
 }
 
+function checkAncestry(tip, anchor, middle) {
+  const h = quantity(tip.number);
+  check(anchor?.number === toQuantity(h - 2n) && middle?.number === toQuantity(h - 1n) &&
+    isHexString(anchor.hash, 32) && middle.parentHash === anchor.hash && isHexString(middle.hash, 32) &&
+    tip.parentHash === middle.hash, 'CHECKPOINT_ANCESTRY');
+}
+
+// The engine's actor and funding-collision passes retain both live getCode
+// tags. Bootstrap dependencies also check pinned H and pending CREATE bytes.
+// Add H-2 for all, literal latest for bootstrap slots, and one EVM execution
+// per tag. Only the independent e17 audit supplies deployed runtime identities.
+async function checkpointCode(rpc, profile, tip, proof) {
+  const actors = Object.values(profile.manifestTemplate.accounts);
+  const addresses = [...actors, ...profile.creates.map(c => c.address)];
+  const expected = actors.map(() => null);
+  for (const [index, { role }] of profile.creates.entries()) {
+    expected.push(proof && index < proof.confirmedPrefix ? proof.identities[role].runtimeKeccak256 : null);
+  }
+  const call = codeFrame(addresses), h = quantity(tip.number);
+  const tags = [toQuantity(h - 2n), 'latest', 'pending'];
+  const [control, results] = await mapProofReads([
+    () => rpc('eth_getCode', [beaconRoots, tip.number]),
+    () => mapProofReads(tags, tag => rpc('eth_call', [call, tag])),
+    () => mapProofReads(addresses, async (address, i) => {
+      const slot = i - actors.length;
+      const identity = slot >= 0 && proof?.identities[profile.creates[slot].role];
+      const verify = code => check(identity ? sha256(code) === identity.runtimeSha256 : code === '0x',
+        slot < 0 ? 'ACTOR_CODE_DRIFT' : 'CHECKPOINT_CODE_DRIFT');
+      verify(await rpc('eth_getCode', [address, tags[0]]));
+      if (proof && slot >= 0) verify(await rpc('eth_getCode', [address, 'latest']));
+    }, addresses.length),
+  ], read => read());
+  const heights = [h - 2n, h, h + 1n];
+  let advancedTo = h;
+  for (const [index, height] of heights.entries()) {
+    const value = results[index];
+    const status = checkCodeFrame(value, height, control, expected);
+    if (status === 'MATCH') continue;
+    // A real extension may straddle live tags. Never refresh a bad hash,
+    // malformed frame, stale NUMBER or contradiction at the pinned height.
+    if (index && status === 'INCONSISTENT') {
+      const number = BigInt(value.slice(0, 66));
+      if (number > height && checkCodeFrame(value, number, control, expected) === 'MATCH') {
+        const head = number - (index === 2 ? 1n : 0n);
+        if (head > advancedTo) advancedTo = head;
+        continue;
+      }
+    }
+    throw new CaseError(`CHECKPOINT_CODE_FRAME_${status}`);
+  }
+  if (advancedTo > h) await advanced(rpc, tip, toQuantity(advancedTo));
+  return 'MATCH';
+}
+
 export async function fundingFrameR2(rpc, profile, operation, previous) {
   const addresses = new Set([...Object.values(profile.manifestTemplate.accounts), ...profile.creates.map(c => c.address)].map(lower));
   const result = await frame(rpc, profile, operation, addresses, previous?.senders, true);
   if (previous) closeFrame(previous.tip, result.tip);
+  else if (operation?.stage === 'FUNDING') {
+    const h = quantity(result.tip.number);
+    const [anchor, middle, code] = await Promise.all([header(rpc, toQuantity(h - 2n)),
+      header(rpc, toQuantity(h - 1n)), checkpointCode(rpc, profile, result.tip)]);
+    checkAncestry(result.tip, anchor, middle);
+    result.codeFrame = code;
+  }
   return result;
 }
 
@@ -344,9 +406,7 @@ function incrementalImpact(root, direct) {
       baseline = undefined;
       throw new CaseError('CHECKPOINT_ORPHANED');
     }
-    check(anchor?.number === toQuantity(h - 2n) && middle?.number === toQuantity(h - 1n) &&
-      isHexString(anchor.hash, 32) && middle.parentHash === anchor.hash && isHexString(middle.hash, 32) &&
-      tip.parentHash === middle.hash, 'CHECKPOINT_ANCESTRY');
+    checkAncestry(tip, anchor, middle);
     if (tip.number === base.tip.number) assert.deepEqual(tip, base.tip, 'CHECKPOINT_HEAD_DRIFT');
     try {
       if (direct) {
@@ -373,11 +433,12 @@ function incrementalImpact(root, direct) {
       check(quantity(await rpc('eth_getTransactionCount', [address, anchor.number])) === BigInt(expected), 'ACTOR_NONCE_DRIFT');
       check(await rpc('eth_getCode', [address, anchor.number]) === '0x', 'ACTOR_CODE_DRIFT');
     }, 8);
+    const code = direct && await checkpointCode(rpc, profile, tip, base.proof);
     await dependencies(rpc, tip, base, false, true, direct ? undefined : anchor);
     const { tip: end, senders: _, ...closing } = await frame(rpc, profile, next, protectedAddresses, senders, true);
     closeFrame(tip, end);
     if (direct) base.verified = tip;
-    return Object.freeze({ ...base.proof, observationTip: { number: tip.number, hash: tip.hash },
+    return Object.freeze({ ...base.proof, ...(direct && { codeFrame: code }), observationTip: { number: tip.number, hash: tip.hash },
       pendingObservations: Object.freeze([Object.freeze(opening), Object.freeze(closing)]) });
   };
   return Object.assign(impact, { prepare });

@@ -1,13 +1,13 @@
 # SC10 — chuẩn bị tài khoản offline cho TV4
 
-**ACCOUNT PREPARATION TOOLKIT READY — TV4 LOCAL EXECUTION PENDING.**
+**Option C — [ceremony đã hoàn tất](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7881091923), không chạy lại.**
 Không deployment authorization, không funding/signing/broadcast. Owner/operator
 @dung0611 đã [nhận trách nhiệm và preparation source](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7240590072);
 điều đó không tự xác nhận custody của sáu signer hoặc nguồn native ETH.
 
-## Option C — case độc lập, chưa được cấp phép
+## Option C — chỉ được đo read-only và mô phỏng fork cô lập
 
-### Checklist trước ceremony (#106)
+### Checklist trước ceremony (#106) — lưu để đối chiếu, không phải lệnh chạy mới
 
 - [ ] [Hồ sơ TX-r1](sc10-plan-a-packet.md) `sc10-fresh-txr1-20261219-01`
   chỉ OPEN. Đối chiếu đúng công cụ custody đã review và dependency offline.

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ContractFactory, Interface, Transaction, ZeroAddress, ZeroHash, getAddress, getCreateAddress, id, toQuantity } from 'ethers';
+import { ContractFactory, Interface, Transaction, ZeroAddress, ZeroHash, getAddress, getCreateAddress, id, keccak256, toQuantity } from 'ethers';
 import { CaseError, SOURCE, sha256, quantity } from './sc10_case_profile.mjs';
 import { reconcileBootstrapCampaign } from './sc10_case_execution.mjs';
 import { mapProofReads, readBootstrapActors } from './sc10_independent_reads.mjs';
@@ -191,7 +191,8 @@ async function observeState({ rpc, profile, artifacts, config, prefix, block, re
     if (index >= prefix) { assert.equal(code, '0x', `${key}: unexpected code before CREATE`); continue; }
     assert.equal(normalized(code, artifacts[key].deployedBytecode.immutableReferences),
       normalized(artifacts[key].deployedBytecode.object, artifacts[key].deployedBytecode.immutableReferences), `${key}: runtime identity differs`);
-    identities[key] = { address: addresses[key], runtimeSha256: sha256(code),
+    // EXTCODEHASH commits to the full canonical runtime, including immutable values.
+    identities[key] = { address: addresses[key], runtimeSha256: sha256(code), runtimeKeccak256: keccak256(code),
       normalizedRuntimeSha256: sha256(normalized(code, artifacts[key].deployedBytecode.immutableReferences)) };
   }
   // One plan per anchored observation; never share values with the other pass.

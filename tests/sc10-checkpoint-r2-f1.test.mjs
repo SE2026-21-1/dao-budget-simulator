@@ -4,7 +4,8 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { Transaction, Wallet, id, toQuantity } from 'ethers';
+import { Transaction, Wallet, ZeroHash, concat, id, keccak256, toBeHex, toQuantity } from 'ethers';
+import { beaconRoots, codeFrame } from '../scripts/sc10_code_frame.mjs';
 import { PROFILE_TTL480 } from '../scripts/sc10_authority_policy.mjs';
 import { bounded } from '../scripts/sc10_bootstrap_schedule.mjs';
 import { executeFundingSegment } from '../scripts/sc10_case_execution.mjs';
@@ -85,6 +86,13 @@ async function model(t, waveMs = 0, offset = 0) {
     await wave;
     const [tag, full] = params;
     if (method === 'eth_blockNumber') return toQuantity(height());
+    if (method === 'eth_getCode' && tag === beaconRoots) return '0x6000';
+    if (method === 'eth_call' && !tag.to) {
+      assert.deepEqual(tag, codeFrame([...Object.values(f.accounts), ...f.profile.creates.map(c => c.address)]));
+      const number = full === 'pending' ? height() + 1 : full === 'latest' ? height() : Number(full);
+      const result = concat([toBeHex(number, 32), keccak256('0x6000'), ...Array(14).fill(ZeroHash)]);
+      return saved.onCodeFrame ? saved.onCodeFrame(result, full) : result;
+    }
     if (method === 'eth_getBlockByNumber') {
       if (tag === 'latest') return block(height());
       if (tag === 'pending') return { ...await options.rpc(method, params), number: toQuantity(height() + 1),
@@ -142,6 +150,25 @@ for (const waveMs of [105, 113]) for (const offset of [0, 3000, 6000, 9000])
     for (const phase of ['load', 'sign', 'signed', 'dispatch'])
       assert.ok(result.permits[1].expiresAt - marks[phase].now >= review[phase === 'signed' ? 'dispatchMs' : `${phase}Ms`]);
   });
+
+for (const [boundary, counts] of [
+  ['load', [2, 1, 1, 1]], ['sign', [2, 2, 1, 1]], ['signed', [2, 2, 2, 1]], ['dispatch', [2, 2, 2, 1]],
+]) test(`F1 refuses fresh pending code drift at ${boundary} without entering the next capability`, async t => {
+  const f = await model(t);
+  f.saved.onCodeFrame = (result, tag) => {
+    if (tag !== 'pending' || f.decisions.length !== 2) return result;
+    const phase = f.saved.loads === 1 ? 'load' : f.saved.signs === 1 ? 'sign' : f.marks.signed ? 'dispatch' : 'signed';
+    return phase === boundary ? result.slice(0, -64) + id('unexpected CREATE').slice(2) : result;
+  };
+  await assert.rejects(f.execute(), { code: 'CHECKPOINT_CODE_FRAME_NONEMPTY' });
+  assert.deepEqual(f.counts(), counts);
+  const journal = f.saved.journals.at(-1);
+  assert.equal(journal.records[0].status, 'CONFIRMED_K2');
+  if (counts[2] === 2) {
+    assert.match(journal.records[1].transactionHash, /^0x[0-9a-f]{64}$/);
+    assert.equal(journal.failure.phase, boundary === 'signed' ? 'SIGNED_PERSISTED_GATE' : 'SUBMISSION_GATE');
+  }
+});
 
 test('F1 timeout after first fee: retry reprices the offer without renewing time or changing an approved estimate', async t => {
   const f = await model(t), approved = 120000000n, prices = [];

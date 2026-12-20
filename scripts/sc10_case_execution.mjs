@@ -867,7 +867,8 @@ async function boundedObservation(own, context, rpc, fundingRows, records, initi
   };
   const checks = [rows, () => actors(rpc, context, 'BOOTSTRAP', records.length, aggregate),
     () => audit(own.impactAudit, context, aggregate, rpc, records.length)];
-  await mapProofReads(checks, run => run(), own.store.r2 ? 3 : 1);
+  const [, , impact] = await mapProofReads(checks, run => run(), own.store.r2 ? 3 : 1);
+  if (own.store.r2) check(impact?.codeFrame === 'MATCH', 'CHECKPOINT_CODE_FRAME_MISSING');
   return { status: 'PREFIX_K2_REVIEWABLE', confirmedPrefix: records.length,
     prefixProofSha256: segmentProofSha(context, own.approvedFundingJournalSha256, records, initialBalancesWei) };
 }
@@ -1545,6 +1546,12 @@ export async function reconcileFundingCampaign(options) {
   }
 }
 
+async function openFundingFrame(own, read, profile, operation) {
+  const frame = await own.pendingFrame(read, profile, operation);
+  if (own.store.r2) check(frame?.codeFrame === 'MATCH', 'CHECKPOINT_CODE_FRAME_MISSING');
+  return frame;
+}
+
 // Public reads only. No claim, recovery, permit, signed identity or transport capability.
 // Keep the first fee timestamp across retries AND subsequent unsigned reobservations.
 export async function prepareTimingObservation(options, beginQuote) {
@@ -1586,7 +1593,7 @@ export async function prepareTimingObservation(options, beginQuote) {
   let quotedAt, price;
   const gate = observationGate(rpc, clock, order, { permits: [] }, async read => {
     await chainGate(read, order.anchor);
-    const frame = !bootstrap && await own.pendingFrame(read, context.profile, operation);
+    const frame = !bootstrap && await openFundingFrame(own, read, context.profile, operation);
     if (bootstrap) requirePrefix(await boundedObservation(own, context, read, fundingRows, records, initialBalancesWei, verified));
     if (quotedAt === undefined) {
       quotedAt = Math.floor(clock());
@@ -1664,7 +1671,7 @@ export async function executeFundingSegment(options) {
       unexpired(authority, clock); await chainGate(read, authority.anchor);
       const confirmed = journal.records.filter(record => record.status === 'CONFIRMED_K2');
       const nextOperation = context.profile.funding[authority.fromPrefix + confirmed.length];
-      const frame = inventory && await own.pendingFrame(read, context.profile, nextOperation);
+      const frame = inventory && await openFundingFrame(own, read, context.profile, nextOperation);
       // Recheck the market cap every time, but simulate the approved price once
       // an intent exists. A retry may change the offer, never the quote start.
       const tail = journal.records[confirmed.length];

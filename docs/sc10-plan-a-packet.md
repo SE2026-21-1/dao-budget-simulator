@@ -1,6 +1,6 @@
 # SC10 · Plan A — phiếu triển khai Sepolia cho Option C
 
-**HOLD — phiếu chuẩn bị, không phải manifest hay quyền tạo ví, cấp tiền, ký, gửi, deploy hoặc release.** [Hồ sơ `sc10-fresh-txr1-20261219-01`](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7867318760) chỉ OPEN. TV4 `dung0611` vận hành; TV1 `nvdungmim` chứng kiến. Dự toán ở §3 dùng dữ liệu synthetic, **không phải số tiền cần chuyển**.
+**HOLD — phiếu chuẩn bị, không phải manifest hay quyền cấp tiền, ký, gửi, deploy hoặc release.** [Hồ sơ `sc10-fresh-txr1-20261219-01`](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7867318760): TV4 `dung0611` vận hành; TV1 `nvdungmim` chứng kiến. Đã hoàn tất ceremony. Không tạo lại ví. Dự toán ở §3 **không phải số tiền cần chuyển**.
 
 Theo [ADR §12](sc10-deployment-architecture.md#12-option-c--selected-operator-route-not-live-authority-17-december), case `sc10-new-20261205t083534z` vẫn `UNKNOWN/HOLD`, `prefix=null`, `recoverability=UNCONFIRMED`. Giữ nguyên ví, tài sản, nghĩa vụ và ledger cũ. Không chuyển số dư, nối lịch sử hay dùng quyền cũ. `TIMING_NO_GO` thuộc đường legacy, không phải kết quả đo TX-r1.
 
@@ -31,7 +31,7 @@ ký hoặc tạo predecessor chỉ để lấy số đo.
 | Mạng | Sepolia `11155111`, genesis `0x25a5cc106eea7138acab33231d7160d69cb777ee0c2c553fcddf5138993e6dd9`, `https://ethereum-sepolia-rpc.publicnode.com`, K = 2 block con |
 | `deploymentSource` | `e17ef61a8a51518005c38b0808cdc06fe7a68bbf`, checkout sạch riêng; không thay bằng Dev, SHA helper hay PR |
 | Build e17 | Node 24.15.0, ethers 6.17.0, Foundry (Forge/Cast/Anvil) 1.8.5, solc `0.8.37+commit.f401782d`, Osaka, optimizer 200, metadata IPFS; forge-std `f3dae6e6ee381f25eb6a246f7da9b85c91a68219`, OpenZeppelin 5.4.0 `c64a1edb67b6e3f4a15cca8909c9482ad33a02b0` |
-| Hồ sơ → `caseId` **PENDING** | [Ceremony #106](sepolia-account-preparation.md) sinh `sc10-fresh-<UUIDv4>`. TV4 và TV1 ghi độc lập liên kết hồ sơ trên → UUID, SHA-256 nguyên bytes `recovered/accounts.json`, SHA công cụ, giờ và witness. Dùng đúng `caseId` của ceremony cho simulation, profile, plan, ledger và payload. Không truyền tên hồ sơ thay UUID, không thêm trường vào map. |
+| Hồ sơ → `caseId` | [Đối chiếu độc lập và quyền đo PublicNode](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7881091923): `sc10-fresh-39e1460e-7899-431f-812f-7516ffa2385d`. Dùng đúng `caseId` và pin SHA-256 nguyên bytes `recovered/accounts.json` giữ riêng cho simulation, profile, plan, ledger và payload. Không truyền tên hồ sơ thay UUID, không thêm trường vào map. |
 | Kiểm chứng đã có | [Lượt offline 17/12](evidence/tv4-option-c-local-20261217.json): app `3a6ffc8e653d160de042afb6d541899a9dfe2e48`, harness `781e366a4edd6017061a508ce65dc1218dcec673`; strict bundle → PostgreSQL 18.4, 5 role, compare equal H73, API/Chrome cùng snapshot, **0 proposal**. Không phải Sepolia, bản cài hay bằng chứng cho thay đổi #106. |
 | Bindings vận hành **PENDING** | Hai campaign ID F/B; `helperSource`, `applicationReleaseSource`, SHA-256 [mã policy](../scripts/sc10_authority_policy.mjs) cho `operationalPolicySha256` của plan; revision Direct, digest wrapper/bản cài, enrollment và pin operator, route, clock, quote/allowance. SHA-256 map/basis/provenance/manifest mô phỏng/profile/plan/packet và lịch sử. Không tự duyệt pin từ HEAD hoặc dùng digest mã thay quyết định vận hành. |
 
@@ -92,28 +92,22 @@ JS
 
 ## 3. Preflight, đối soát và phục hồi
 
-### Phân bổ Sepolia ETH — tham khảo, không cấp quyền
+### Phân bổ Sepolia ETH — chờ TV2 đối soát, không cấp quyền
 
-Nguồn: [#109, replay synthetic ngày 18/12](https://github.com/SE2026-21-1/dao-budget-simulator/pull/109), PublicNode H `0xbc9da6`. Chỉ tính **30 hàng lượt thứ hai** sau khi hoàn nguyên snapshot Anvil, không cộng lượt tính thử. Theo profile, từng hàng `limit=ceil(estimate×120/100)`. Tính bằng số nguyên wei: mỗi sender có phí trần `G=Σ(limit×500000000)`, dự phòng `ceil(G/20)` **ngoài** padding gas, phân bổ `G+ceil(G/20)`. Đơn giá trần 0,5 gwei, không phải quote. Các cột tiền dưới đây đều là ETH.
+[Bảng từng giao dịch và từng sender của case mới](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7883057088)
+thay dự toán synthetic. Chỉ tính lượt exact sau khi revert snapshot, không
+cộng lượt sizing. Từng hàng `limit=ceil(estimate×120/100)`. Từng sender
+`G=Σ(limit×500000000)` wei, dự phòng `ceil(G/20)` ngoài padding gas.
+`deployer` trả cả sáu phí F. Gốc F là chuyển nội bộ, không cộng lại vào
+`totalBudgetWei`. `reserveAfterFundingWei` còn bao gồm chi phí bootstrap
+của deployer, không phải riêng dự phòng. Đối soát từng receipt theo
+`gasUsed×effectiveGasPrice` và giữ đủ cho phần còn lại kể cả demo.
 
-| Ví (khóa chính xác) | Hàng phải trả gas | Nhận ETH nội bộ | Gas đã padding | Phí trần | Dự phòng 5% | Phân bổ |
-|---|---|---|---:|---:|---:|---:|
-| `deployer` | F1–6, B1–12 | — | 73.202.299 | 0,0366011495 | 0,001830057475 | 0,038431206975 |
-| `funding` | B17 | F5 | 170.399 | 0,0000851995 | 0,000004259975 | 0,000089459475 |
-| `A` | B13, D1–2 | F1 | 968.220 | 0,00048411 | 0,0000242055 | 0,0005083155 |
-| `B` | B14, D3 | F2 | 617.642 | 0,000308821 | 0,00001544105 | 0,00032426205 |
-| `C` | B15 | F3 | 429.094 | 0,000214547 | 0,00001072735 | 0,00022527435 |
-| `D` | B16, D6–7 | F4 | 968.249 | 0,0004841245 | 0,000024206225 | 0,000508330725 |
-| `caller` | D4–5 | F6 | 923.669 | 0,0004618345 | 0,000023091725 | 0,000484926225 |
-| `recipient` | — | — | 0 | 0 | 0 | 0 |
-| `outsider` | — | — | 0 | 0 | 0 | 0 |
-| **Tổng** | **30** | **6 lần** | **77.279.572** | **0,038639786** | **0,0019319893** | **0,0405717753** |
+Trần kế hoạch 0,05 ETH. Nguồn ETH, phí lấy vốn, số dư khả dụng, mức cần
+nạp và quyền nhận vốn vẫn PENDING. Chỉ sau quyền riêng mới được nhận ETH
+vào deployer, lưu chứng từ và đối soát K2 trước F1. Không dùng tài sản cũ.
 
-- `deployer` là bên trả cả 6 phí F, **không phải** ví `funding` (giữ BUD). Với đầu vào sạch, số F chuyển cho mỗi ví bằng cột phân bổ tương ứng. Tổng gốc F **0,002140568325** là chuyển nội bộ, không cộng thêm vào `totalBudgetWei` = **40571775300000000**. `recipient` chỉ nhận BUD; không tính giao dịch âm từ `outsider`.
-- TV2 đối chiếu theo stage: F 1.493.220 gas / 0,00074661 ETH; B 73.595.854 / 0,036797927; D 2.190.498 / 0,001095249. `fundingOutflowCapWei` = gốc + phí F = **2887178325000000**. Nếu bắt đầu bằng tổng phân bổ và chi F ở trần, deployer còn `reserveAfterFundingWei` = **37684596975000000** (gồm phí B còn lại của deployer, không chỉ 5%).
-- Còn **0,0094282247 ETH** dưới trần kế hoạch **0,05 ETH**. Nguồn độc lập, phí lấy vốn, ETH khả dụng, số cần nạp và phê duyệt chi thật: **PENDING**. Sau khi có quyền riêng mới được nhận vốn vào deployer, lưu bằng chứng K2 trước F1. Không tính tiền case cũ. Mỗi hàng đối soát giá trị chuyển, phí thực `gasUsed×effectiveGasPrice`, số dư và dự phòng cho các hàng còn lại kể cả demo. Không đặt lại ngân sách theo segment.
-
-### Tính lại sau ceremony — PENDING
+### Kiểm chứng simulation và lập packet sau ceremony
 
 1. **TV4 + TV1:** chỉ sau quyền ceremony, kiểm custody, restore, liên kết UUID ở §1, map `dao-budget-sepolia-accounts-v1`, `signerOwner=dung0611`. Chín ví và năm CREATE khác nhau, khác 0, loại cả hai bộ cũ và CREATE liên quan. Không đưa bí mật, keystore, log riêng hay raw signed bytes vào packet/VM/Git.
 2. **TV1 + TV4:** checkout e17 với submodule đệ quy, `npm ci`, `forge build`; helper cài theo lock riêng. [CLI](../scripts/sc10_case_cli.mjs) so 10 module e17 và provenance. Đối chiếu `sourceHashes` và `artifacts` như §2. Không thay build hoặc cấp quyền dựa vào mẫu.
@@ -176,11 +170,15 @@ node scripts/sc10_tx_direct.mjs verify-enrollment --enrollment "$ENROLLMENT" --a
 
 - **Enrollment PENDING**: chỉ sau quyền riêng. TV1 xác thực TV4 và đưa challenge mới (32 byte hex thường), chứng kiến proof bằng khóa phê duyệt Ed25519 riêng, không phải khóa ví. File công khai chỉ có `dossier, operator, witness, publicKey, challenge, signature`; `publicKey` là SPKI DER hex thường. Chữ ký hex thường trên UTF-8 của `JSON.stringify(["SC10/TX-r1/ENROLL",dossier,"dung0611","nvdungmim",publicKey,challenge])`. Giữ SHA-256 nguyên file độc lập; self-sign không xác thực danh tính. Không đưa khóa bí mật vào wrapper.
 - **Review PENDING**: so tree, e17, application, helper, policy, wrapper, impact, lock, runtime và endpoint; giữ `installationSha256` ngoài máy chạy. Review JSON có `publicKey, enrollmentSha256, installationSha256, packetSha256, quoteMs, loadMs, signMs, dispatchMs`. Pin SHA-256 của `JSON.stringify(review)` UTF-8 đúng thứ tự, không newline. Không đặt mặc định thời gian. Kiểm NTP, lệch đồng hồ và thời gian thật với người duyệt; mẫu mô phỏng không dùng làm allowance.
-- **Route PENDING**: trước nhận ETH, từ helper đã đối chiếu, chạy `node tests/helpers/sc10-r2-probe.mjs --publicnode --case-id "$CASE_ID" --accounts "$ACCOUNTS" --approve-accounts-sha256 "$ACCOUNTS_SHA256"`. Cần hai frame hợp lệ và bằng chứng phân biệt nonce, balance, code, `eth_call`; HOLD nếu không có chứng cứ. Lệnh này không ước lượng thời gian ký. Khi có trạng thái tiền nhiệm K2 và quyền đo riêng, đo từ trước fee RPC qua quyết định, fsync, revalidation và tới ngay trước transport. F1/B16 trong harness **đếm từ 0** (`funding.1`, `bootstrap.16`), tương ứng F2/B17 trong bảng trên.
+- **Route PENDING**: trước nhận ETH, từ helper đã đối chiếu, chạy `node tests/helpers/sc10-r2-probe.mjs --publicnode --case-id "$CASE_ID" --accounts "$ACCOUNTS" --approve-accounts-sha256 "$ACCOUNTS_SHA256"`. Yêu cầu hai frame theo quyết định bên dưới. Lệnh này không ước lượng thời gian ký. Khi có trạng thái tiền nhiệm K2 và quyền đo riêng, đo từ trước fee RPC qua quyết định, fsync, revalidation và tới ngay trước transport. F1/B16 trong harness **đếm từ 0** (`funding.1`, `bootstrap.16`), tương ứng F2/B17 trong bảng trên.
 - **Intake**: `reconcile`, `inventory`, `export-funding`, `seal-checkpoint`, `export-checkpoint` dùng `common`, hai pin commit, enrollment và digest như trên, `--stage FUNDING|BOOTSTRAP`, `--plan`, `--approve-plan-sha256`, `--review`, `--approve-review-sha256`, `--output` mới. Bootstrap thêm `--funding-journal` và `--approve-funding-journal-sha256`, phải trùng cả ledger F gốc. `inventory` thêm `--session` công khai với ID `sessionId` mới, `createdAt`/`expiresAt` ISO UTC tuyệt đối, `custodyExclusiveUse` và `backup` (B thêm `sixSignerTrust`) chỉ ghi `CONFIRMED_BY_OWNER` sau xác nhận. Checkpoint thêm `--approve-history-sha256`, export thêm `--checkpoint` và `--approve-checkpoint-sha256`. Hai campaign là `direct-funding-<caseId>` và `direct-bootstrap-<caseId>`.
 - **Private entry khóa**: mỗi hàng chỉ đọc keystore của đúng role theo config #106, một anonymous pipe riêng FD `3 + offset` trong segment, kể cả recovery. Chỉ nhập chữ ký phê duyệt rời trên TTY sau khi so thông điệp và intent; không nhập mật khẩu ở prompt đó. Không truyền bí mật bằng tham số, file công khai hoặc biến môi trường.
 
-### Pending code — đề nghị riêng, chưa áp dụng
+### Pending code — policy 4/4, chưa kích hoạt
+
+[Quyết định và ba phiếu độc lập](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7882982815)
+chỉ áp dụng cho [UUID và map đã đối chiếu](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7881091923).
+`OBSERVED_NOT_AUTHORIZED` là kết quả đo route, không cấp quyền nhận vốn.
 
 [Execution API](https://ethereum.github.io/execution-apis/api/methods/eth_getCode/)
 và [Cast](https://getfoundry.sh/cast/reference/code/) cho chọn tag. [Geth](https://github.com/ethereum/go-ethereum/blob/master/eth/api_backend.go#L243-L272)
@@ -193,13 +191,13 @@ không phải tiêu chí gốc buộc quan sát CREATE/7702. Hai loại này là
 tìm **mẫu đổi code**, không phải cách duy nhất. Đổi endpoint cần pin và
 kiểm lại, không suy từ tên nhà cung cấp.
 
-- **Hiện hành:** probe giữ `HOLD` nếu không thấy `getCode(pending)` khác
+- **Ngoài phạm vi quyết định:** probe giữ `HOLD` nếu không thấy `getCode(pending)` khác
   latest đúng địa chỉ và identity có thể giải thích. Không có mẫu hoặc hai
   tag bằng nhau = **UNPROVEN**, không phải UNSUPPORTED. Nếu có mẫu thì giữ
   hash, dự đoán địa chỉ từ sender/nonce hoặc authority, H/parent, so code
   trước/sau và đối chiếu receipt, index, block hash canonical và K2 khi có;
   không đồng nhất inclusion của giao dịch nền với việc deploy case.
-- **Đề nghị TV1–TV4 quyết định, chỉ testnet, không có cờ bypass:** thay
+- **Đã duyệt, chỉ testnet, không có cờ bypass:** thay
   riêng yêu cầu phải bắt gặp đổi code nền trước nhận vốn bằng hai frame
   ổn định trên map thật với pending child, nonce/balance phân biệt, code
   `0x` đủ 9+5 tại H−2/latest/pending và kiểm chéo `eth_call` cùng lượt
@@ -209,10 +207,10 @@ kiểm lại, không suy từ tên nhà cung cấp.
   `getCode`; một RPC vẫn có thể trả header mới trên state cũ, che thay đổi
   thoáng qua hoặc không thấy giao dịch riêng tư.
 - Giữ mọi đọc `getCode`, collision/nonce/balance, authorization, estimate,
-  simulation, receipt/log/K2 và audit độc lập. Nếu chọn phương án thay thế,
-  trước activation phải kiểm chéo tương tự tại gate trên **trạng thái theo
-  prefix** (code đã deploy khớp canonical đã xác minh, không áp điều kiện
-  trống cho contract đã tạo). Probe hiện chỉ cho baseline trước funding.
+  simulation, receipt/log/K2 và audit độc lập. Trước load, ký và dispatch
+  ở cả hai stage Direct, kiểm chéo **theo prefix**: actor và slot chưa tạo
+  trống; slot đã tạo khớp Keccak-256 runtime canonical đã xác minh độc lập.
+  Probe chỉ cho baseline trước funding. Cần review và pin mới trước activation.
   Thiếu, mâu thuẫn, hash lạ, drift hoặc reorg: HOLD. Không tự đổi policy.
 
 ### Clock và dry-run không gửi
@@ -227,7 +225,10 @@ tuổi tối đa, biên drift và sai số đo/hiệu chỉnh. Tính biên E t�
 sai số nguồn đối chiếu. Trước từng thao tác, `now−E` không sớm hơn lúc
 mở, `now+E+chi phí còn lại` phải nhỏ hơn hạn sớm nhất của session, approval
 và `quotedAt−E_quote+quoteMs`. Không có biên, mẫu cũ, clock nhảy hoặc
-không đủ dư địa: HOLD. Wrapper còn khóa, kiểm sync không thực thi biên này.
+không đủ dư địa: HOLD. Direct yêu cầu biên bao phủ từ trước quote,
+tính cả sai số ở hai đầu và giữ dư địa trước ký lớn hơn chi phí hai
+gate quan sát cộng allowance dispatch. Chưa có đối chiếu UTC và biên
+được duyệt cho máy thật: wrapper vẫn khóa; không nhập biên qua CLI.
 
 Lệnh dưới chỉ sau quyền đọc case, với mảng `common` ở trên, review tham số
 thử độc lập và đúng inventory của prefix K2. `STAGE` là FUNDING hoặc

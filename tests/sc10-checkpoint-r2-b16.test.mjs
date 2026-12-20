@@ -39,6 +39,10 @@ function scenario(t, density, latency = 0, direct = false) {
     await wave;
     const [arg] = params;
     if (method === 'eth_blockNumber') return toQuantity(state.height);
+    if (method === 'eth_call' && !arg.to) {
+      const tag = params[1] === 'pending' ? toQuantity(state.height + 1) : params[1] === 'latest' ? toQuantity(state.height) : params[1];
+      return read(method, [arg, tag]);
+    }
     if (method === 'eth_getBlockByNumber') {
       if (arg === 'pending') return { number: toQuantity(state.height + 1), parentHash: id(`block-${state.height}`),
         stateRoot: id('pending'), miner: null, withdrawals: [], gasLimit: '0x3938700', baseFeePerGas: '0x1',

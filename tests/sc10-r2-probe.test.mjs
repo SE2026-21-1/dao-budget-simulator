@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { concat, getAddress, getCreateAddress, id, keccak256, toBeHex, ZeroAddress, ZeroHash } from 'ethers';
 import { ROLES, sha256, SOURCE } from '../scripts/sc10_case_profile.mjs';
-import { approvedMap, checkCodeFrame, checkHistory, checkReceipt, codeEvidence, summarize } from './helpers/sc10-r2-probe.mjs';
+import { approvedMap, checkHistory, checkReceipt, codeEvidence, summarize } from './helpers/sc10-r2-probe.mjs';
+import { checkCodeFrame } from '../scripts/sc10_code_frame.mjs';
 
 const caseId = 'sc10-fresh-11111111-2222-4333-8444-555555555555';
 const accounts = Object.fromEntries(ROLES.map(role => [role, getAddress(`0x${id(`probe:${role}`).slice(-40)}`)]));
@@ -18,6 +19,7 @@ test('only separately pinned, exact public ceremony bytes can select a probe sub
   assert.equal(subject.creates[0].address, getCreateAddress({ from: accounts.deployer, nonce: 6 }));
   assert.throws(() => approvedMap(caseId, Buffer.concat([bytes, Buffer.from('\n')]), sha256(bytes)), /Unapproved/);
   assert.throws(() => approvedMap('sc10-old', bytes, sha256(bytes)));
+  assert.throws(() => approvedMap('sc10-fresh-39e1460e-7899-431f-812f-7516ffa2385d', bytes, sha256(bytes)), /Wrong ceremony binding/);
   for (const patch of [{ signerOwner: 'other' }, { approvedSourceCommit: '0'.repeat(40) }, { chainId: '1' },
     { extra: true }, { accounts: { ...accounts, A: accounts.B } }, { accounts: { ...accounts, A: ZeroAddress } },
     { accounts: { ...accounts, A: subject.creates[4].address } }]) {
@@ -67,16 +69,30 @@ test('equal, missing or unstable code never proves pending; delegation must matc
 });
 
 test('missing evidence or a single dirty protected read blocks an otherwise positive observation pair', () => {
+  const dossierCase = 'sc10-fresh-39e1460e-7899-431f-812f-7516ffa2385d';
   const sample = { stable: true, historical: true, full: true, r2: { result: 'PASS' }, nonempty: 0,
+    child: true, canonicalK2: true, pendingParent: id('tip'), hash: id('tip'), protectedReads: 126,
+    codeFrames: ['EMPTY', 'EMPTY', 'EMPTY'],
     missingNonceBalanceCode: [0, 0, 0], numberWitness: true, balanceWitness: true, nonceWitness: true,
     senderReadsComplete: true, codeWitness: false, codeResult: 'EQUAL' };
   const positive = { ...sample, codeResult: 'CREATE', codeWitness: true };
   assert.equal(summarize([sample, sample]), 'HOLD');
+  assert.equal(summarize([sample, sample], caseId), 'HOLD');
+  assert.equal(summarize([sample], dossierCase), 'HOLD');
+  assert.equal(summarize([{ ...sample, nonceWitness: false }, { ...sample, balanceWitness: false,
+    codeResult: 'NO_CANDIDATE' }], dossierCase), 'OBSERVED_NOT_AUTHORIZED');
+  for (const patch of [{ nonceWitness: false }, { balanceWitness: false }, { pendingParent: id('fork') },
+    { child: false }, { canonicalK2: false }, { protectedReads: 125 }, { codeFrames: ['EMPTY', 'EMPTY'] },
+    { codeFrames: ['EMPTY', 'EMPTY', 'INCONSISTENT'] }, { codeResult: undefined }]) {
+    const bad = { ...sample, ...patch };
+    assert.equal(summarize([bad, bad], dossierCase), 'HOLD');
+  }
   assert.equal(summarize([positive, sample]), 'OBSERVED_NOT_AUTHORIZED');
   for (const patch of [{ nonempty: 1 }, { missingNonceBalanceCode: [0, 0, 1] }, { stable: false },
     { historical: false }, { numberWitness: false }, { senderReadsComplete: false },
     { r2: { result: 'HOLD' } }, { codeResult: 'INCONSISTENT' }]) {
     assert.equal(summarize([positive, { ...sample, ...patch }]), 'HOLD');
+    assert.equal(summarize([sample, { ...sample, ...patch }], dossierCase), 'HOLD');
   }
 });
 

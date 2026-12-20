@@ -2,7 +2,7 @@ import { performance } from 'node:perf_hooks';
 import { orderFormat, directFormat, directMargin, isInventory, requestPermit, verifyPermits, verifyActivePermits } from './sc10_transaction_permit.mjs';
 import { hostClockObservation } from './sc10_clock_preflight.mjs';
 import { createPreparedClock, preparedCase } from './sc10_prepared_clock.mjs';
-import { freshCase, operatorKey, requireActivation } from './sc10_tx_operator.mjs';
+import { freshCase, operatorKey, requireActivation, reviewedTip } from './sc10_tx_operator.mjs';
 import { isDirectStore } from './sc10_case_journal.mjs';
 import { observationGate } from './sc10_observation.mjs';
 import { bounded, nextBootstrap } from './sc10_bootstrap_schedule.mjs';
@@ -248,8 +248,9 @@ async function estimate(rpc, context, operation, price, order) {
   if (order?.format === directFormat)
     directGasPrice(order.review, 0n, base, uint(policy.feeCapWei), price);
 }
-export async function estimateOffer(rpc, context, order, operation, fixed) {
+export async function estimateOffer(rpc, context, order, operation, fixed, pinOffer) {
   const market = await fee(rpc, context, order.stage, order, fixed);
+  pinOffer?.(market);
   if (operation) await estimate(rpc, context, operation, fixed ?? market, order);
   return market;
 }
@@ -826,9 +827,7 @@ function transactionGate(own, rpc, clock, authority, journal, context, observe) 
     if (proof.confirmedPrefix !== authority.fromPrefix + journal.records.length) return;
     const operation = stageOperations(context, authority.stage)[proof.confirmedPrefix];
     beginQuote();
-    const price = await fee(read, context, authority.stage);
-    clock.pinOffer?.(price);
-    await estimate(read, context, operation, price);
+    const price = await estimateOffer(read, context, authority, operation, undefined, clock.pinOffer);
     return { price, quotedAt };
   }, () => quotedAt);
   return async phase => {
@@ -1724,8 +1723,8 @@ export async function executeFundingSegment(options) {
       const confirmed = journal.records.filter(record => record.status === 'CONFIRMED_K2');
       const nextOperation = context.profile.funding[authority.fromPrefix + confirmed.length];
       const frame = inventory && await openFundingFrame(own, read, context.profile, nextOperation);
-      // Recheck the market cap every time, but simulate the approved price once
-      // an intent exists. A retry may change the offer, never the quote start.
+      // Recheck the market cap every time. Prepared retries retain q and the
+      // first offer, including when the initial estimate did not complete.
       const tail = journal.records[confirmed.length];
       const verify = () => fundingCampaignProof({ ...own, rpc: read }, context, history, confirmed, verifiedSignatures, true,
         predecessor.initialBalancesWei, undefined, undefined, own.store.r2 === true);
@@ -1733,9 +1732,8 @@ export async function executeFundingSegment(options) {
       const quotedAt = beginQuote?.();
       let price;
       if (!clock.prepare || beginQuote || tail) {
-        price = await fee(read, context, 'FUNDING');
-        if (beginQuote) clock.pinOffer?.(price);
-        if (nextOperation) await estimate(read, context, nextOperation, tail ? uint(tail.unsigned.gasPriceWei) : price);
+        const fixed = tail ? uint(tail.unsigned.gasPriceWei) : undefined;
+        price = await estimateOffer(read, context, authority, nextOperation, fixed, beginQuote && clock.pinOffer);
       }
       const proof = prepared || await verify();
       check(['PREFIX_K2_REVIEWABLE', 'COMPLETE_K2'].includes(proof.status)

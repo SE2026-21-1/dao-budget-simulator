@@ -13,7 +13,8 @@ import { parsePublicJson } from './sepolia_public_json.mjs';
 import { freshAccountCheck } from './prepare_fresh_sepolia_accounts.mjs';
 import { reviewPacket } from './sc10_tx_packet.mjs';
 import { freshCase, operatorAdapter, requireActivation } from './sc10_tx_operator.mjs';
-import { directFormat } from './sc10_transaction_permit.mjs';
+import { directFormat, directMargin } from './sc10_transaction_permit.mjs';
+import { hostClockObservation } from './sc10_clock_preflight.mjs';
 import { bounded, nextBootstrap } from './sc10_bootstrap_schedule.mjs';
 import { createDirectStore } from './sc10_case_journal.mjs';
 import { executeFundingSegment, executeBootstrapSegment, reconcileFundingCampaign,
@@ -86,21 +87,18 @@ export function bindOperator({ input, pins, enrollment, review, approvedReviewSh
   return operatorAdapter(packet, review, approvedReviewSha256, ask);
 }
 
-function clockCheck() {
-  check(execFileSync('/usr/bin/timedatectl', ['show', '-p', 'NTPSynchronized', '--value'],
-    { encoding: 'utf8', timeout: 2000, stdio: ['ignore', 'pipe', 'ignore'] }).trim() === 'yes', 'CLOCK_NOT_SYNCHRONIZED');
-}
-
 function ask({ chainId, order, transaction, prefix, challenge, message }) {
-  clockCheck();
-  check(process.stdin.isTTY && process.stderr.isTTY && Date.now() + order.review.loadMs <= challenge.expiresAt,
-    'PRIVATE_TTY_OR_MARGIN_REQUIRED');
+  check(process.stdin.isTTY && process.stderr.isTTY, 'PRIVATE_TTY_REQUIRED');
   console.error(JSON.stringify({ dossier, chainId, order, transaction, prefix, challenge, message }, null, 2));
+  // A challenge is not yet an approval. Check issuance after the human reply.
+  const { quotedAt, expiresAt } = challenge;
+  const timeout = directMargin(order, hostClockObservation(), 'load', { quotedAt, expiresAt }) - 1;
+  check(timeout > 0, 'INSUFFICIENT_OPERATOR_MARGIN');
   // Public detached signature only. Never accept passwords, keys or blanket confirmation here.
   return execFileSync('/bin/bash', ['--noprofile', '--norc', '-c',
     'IFS= read -r -p "APPROVE_ONCE: detached Ed25519 hex (empty = stop): " answer && printf %s "$answer"'],
   { stdio: ['inherit', 'pipe', 'inherit'], env: {}, encoding: 'utf8', maxBuffer: 129,
-    timeout: Math.max(1, challenge.expiresAt - Date.now() - order.review.loadMs) });
+    timeout });
 }
 
 export function inventory(context, proof, stage, review, helperSha, anchor, session, fundingJournalSha256) {
@@ -196,7 +194,7 @@ async function main([command, ...args]) {
     check(sha256(authorityBytes) === approvedAuthoritySha256 && order.format === directFormat &&
       order.caseId === caseId && order.stage === stage, 'INVALID_DIRECT_INVENTORY');
     requireActivation(order);
-    clockCheck();
+    directMargin(order, hostClockObservation());
     check(process.stdin.isTTY && process.stderr.isTTY, 'PRIVATE_TTY_REQUIRED');
     const run = bootstrap ? executeBootstrapSegment : executeFundingSegment;
     const result = await run({ ...options, ...operator, authorityBytes, approvedAuthoritySha256, rpc: executionRpc(),

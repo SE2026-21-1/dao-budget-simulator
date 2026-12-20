@@ -23,6 +23,7 @@ on:
       - 'scripts/sc10_case_execution.mjs'
       - 'scripts/sc10_transaction_permit.mjs'
       - 'scripts/sc10_tx_*.mjs'
+      - 'scripts/sc10_code_frame.mjs'
       - 'tests/helpers/sc10-r2-probe.mjs'
       - 'tests/sc10-r2-probe.test.mjs'
       - 'scripts/sc10_clock_preflight.mjs'

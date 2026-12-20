@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { AbiCoder, ContractFactory, Interface, Transaction, Wallet, ZeroAddress, ZeroHash, getCreateAddress, id, keccak256, toQuantity } from 'ethers';
+import { AbiCoder, ContractFactory, Interface, Transaction, Wallet, ZeroAddress, ZeroHash, concat, getCreateAddress, id, keccak256, toBeHex, toQuantity } from 'ethers';
+import { beaconRoots, codeFrame } from '../../scripts/sc10_code_frame.mjs';
 import { SOURCE, ENDPOINT, ROLES, sha256, validateCaseProfile } from '../../scripts/sc10_case_profile.mjs';
 import { auditCaseBootstrapPrefix } from '../../scripts/sc10_case_bootstrap.mjs';
 
@@ -125,6 +126,7 @@ function fixture(prefix) {
         + BigInt(profile.bootstrap.slice(0, prefixAt(at(params[1]))).filter(op => op.role === role).length));
     }
     if (method === 'eth_getCode') {
+      if (params[0] === beaconRoots) return '0x6000';
       const index = keys.findIndex(key => addresses[key] === lower(params[0]));
       return index >= 0 && index < prefixAt(at(params[1])) ? artifacts[keys[index]].deployedBytecode.object : '0x';
     }
@@ -135,6 +137,12 @@ function fixture(prefix) {
         && (!filter.topics || filter.topics[0].includes(log.topics[0]))));
     }
     if (method === 'eth_call') {
+      if (!params[0].to) {
+        assert.deepEqual(params[0], codeFrame([...Object.values(accounts), ...profile.creates.map(c => c.address)]));
+        const height = params[1] === 'pending' ? tip + 1 : at(params[1]);
+        return concat([toBeHex(height, 32), keccak256('0x6000'), ...roleNames.map(() => keccak256('0x')),
+          ...keys.map((key, i) => i < prefixAt(height) ? keccak256(artifacts[key].deployedBytecode.object) : ZeroHash)]);
+      }
       const key = keys.find(key => addresses[key] === lower(params[0].to)), iface = interfaces[key];
       const parsed = iface.parseTransaction({ data: params[0].data });
       const n = prefixAt(at(params[1])), name = parsed.name;

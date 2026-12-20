@@ -1,5 +1,6 @@
 import { performance } from 'node:perf_hooks';
-import { orderFormat, directFormat, isInventory, requestPermit, verifyPermits, verifyActivePermits } from './sc10_transaction_permit.mjs';
+import { orderFormat, directFormat, directMargin, isInventory, requestPermit, verifyPermits, verifyActivePermits } from './sc10_transaction_permit.mjs';
+import { hostClockObservation } from './sc10_clock_preflight.mjs';
 import { freshCase, operatorKey, requireActivation } from './sc10_tx_operator.mjs';
 import { isDirectStore } from './sc10_case_journal.mjs';
 import { observationGate } from './sc10_observation.mjs';
@@ -35,6 +36,7 @@ function checkRoute(authority, own, store) {
   if (direct) {
     requireActivation(authority);
     check(isDirectStore(store) && own.clock === undefined, 'FIXED_CASE_LEDGER_REQUIRED');
+    directMargin(authority, hostClockObservation());
   } else if (own.schedule) {
     check(!freshCase(authority.caseId) && !isDirectStore(store), 'OFFLINE_SCHEDULE_ONLY');
   }
@@ -792,12 +794,20 @@ function transactionGate(own, rpc, clock, authority, journal, context, observe) 
     quotedAt = undefined;
     const started = clock();
     const result = await gate(phase);
-    if (phase === 'sign') {
+    if (authority.format === directFormat && phase !== 'sign') {
+      const observation = hostClockObservation();
+      if (phase) directMargin(authority, observation, phase, journal.permits.at(-1), undefined, clock());
+      else if (quotedAt !== undefined) directMargin(authority, observation, 'load',
+        { quotedAt, expiresAt: Date.parse(authority.expiresAt) });
+      else directMargin(authority, observation);
+    } else if (phase === 'sign') {
       // Two more public gates surround signed persistence and submission.
       // Decline before signing if even the observed gate cost won't fit.
       const now = clock();
       check(journal.permits.at(-1).expiresAt - now >= 2 * (now - started) + authority.review.dispatchMs,
         'INSUFFICIENT_OPERATOR_MARGIN');
+      // Recompute through the final clock read inside the Direct sign permit.
+      if (authority.format === directFormat) return started;
     }
     return result;
   };
@@ -857,7 +867,8 @@ async function boundedObservation(own, context, rpc, fundingRows, records, initi
   };
   const checks = [rows, () => actors(rpc, context, 'BOOTSTRAP', records.length, aggregate),
     () => audit(own.impactAudit, context, aggregate, rpc, records.length)];
-  await mapProofReads(checks, run => run(), own.store.r2 ? 3 : 1);
+  const [, , impact] = await mapProofReads(checks, run => run(), own.store.r2 ? 3 : 1);
+  if (own.store.r2) check(impact?.codeFrame === 'MATCH', 'CHECKPOINT_CODE_FRAME_MISSING');
   return { status: 'PREFIX_K2_REVIEWABLE', confirmedPrefix: records.length,
     prefixProofSha256: segmentProofSha(context, own.approvedFundingJournalSha256, records, initialBalancesWei) };
 }
@@ -1017,8 +1028,10 @@ export async function executeBootstrapSegment(options) {
       permit?.('load');
       const signer = inventory ? await load() : sharedSigner;
       phase = 'PRE_SIGN_PERSISTED_GATE'; flags.signCapabilityEntered = true; await lease.persistAttempt(attempt());
-      await gate('sign'); if (!own.store.r2) await estimate(rpc, context, operation, price); unexpired(authority, clock);
-      permit?.('sign');
+      const signGateStart = await gate('sign');
+      if (!own.store.r2) await estimate(rpc, context, operation, price);
+      unexpired(authority, clock);
+      permit?.('sign', signGateStart);
       phase = 'SIGNING'; flags.signAttempted = true; record.signAttempted = true;
       let raw = await signer(transaction); signedIdentity(raw, transaction);
       const hashValue = await submitSignedTransaction(async (method, params) => {
@@ -1533,6 +1546,12 @@ export async function reconcileFundingCampaign(options) {
   }
 }
 
+async function openFundingFrame(own, read, profile, operation) {
+  const frame = await own.pendingFrame(read, profile, operation);
+  if (own.store.r2) check(frame?.codeFrame === 'MATCH', 'CHECKPOINT_CODE_FRAME_MISSING');
+  return frame;
+}
+
 // Public reads only. No claim, recovery, permit, signed identity or transport capability.
 // Keep the first fee timestamp across retries AND subsequent unsigned reobservations.
 export async function prepareTimingObservation(options, beginQuote) {
@@ -1574,7 +1593,7 @@ export async function prepareTimingObservation(options, beginQuote) {
   let quotedAt, price;
   const gate = observationGate(rpc, clock, order, { permits: [] }, async read => {
     await chainGate(read, order.anchor);
-    const frame = !bootstrap && await own.pendingFrame(read, context.profile, operation);
+    const frame = !bootstrap && await openFundingFrame(own, read, context.profile, operation);
     if (bootstrap) requirePrefix(await boundedObservation(own, context, read, fundingRows, records, initialBalancesWei, verified));
     if (quotedAt === undefined) {
       quotedAt = Math.floor(clock());
@@ -1652,7 +1671,7 @@ export async function executeFundingSegment(options) {
       unexpired(authority, clock); await chainGate(read, authority.anchor);
       const confirmed = journal.records.filter(record => record.status === 'CONFIRMED_K2');
       const nextOperation = context.profile.funding[authority.fromPrefix + confirmed.length];
-      const frame = inventory && await own.pendingFrame(read, context.profile, nextOperation);
+      const frame = inventory && await openFundingFrame(own, read, context.profile, nextOperation);
       // Recheck the market cap every time, but simulate the approved price once
       // an intent exists. A retry may change the offer, never the quote start.
       const tail = journal.records[confirmed.length];
@@ -1707,8 +1726,10 @@ export async function executeFundingSegment(options) {
       permit?.('load');
       const signer = inventory ? await load() : sharedSigner;
       phase = 'PRE_SIGN_PERSISTED_GATE'; flags.signCapabilityEntered = true; await lease.persistAttempt(attempt());
-      await gate('sign'); if (!own.store.r2) await estimate(rpc, context, operation, price); admitFunding(authority, clock, index);
-      permit?.('sign');
+      const signGateStart = await gate('sign');
+      if (!own.store.r2) await estimate(rpc, context, operation, price);
+      admitFunding(authority, clock, index);
+      permit?.('sign', signGateStart);
       phase = 'SIGNING'; flags.signAttempted = true; record.signAttempted = true;
       let raw = await signer(transaction); signedIdentity(raw, transaction);
       const hashValue = await submitSignedTransaction(async (method, params) => {

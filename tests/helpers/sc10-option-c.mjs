@@ -360,6 +360,23 @@ export async function rehearse(t, campaign, stopAt) {
         assert.deepEqual(attempt.stats, { loads: 0, signs: 0, sends: 0 });
       }
     }
+    if (r2) for (const [phase, loads, signs] of [
+      ['LOADING_SIGNER', 0, 0], ['PRE_SIGN_PERSISTED_GATE', 1, 0],
+      ['SIGNED_PERSISTED_GATE', 1, 1], ['SUBMISSION_GATE', 1, 1],
+    ]) {
+      const held = await campaign(fork, fixture, evidence, `missing-code-${phase}`, rehearsal);
+      const attempt = prepare(await held.grant());
+      const { rpc } = attempt.options;
+      attempt.options.rpc = async (method, params) => {
+        if (method === 'eth_sendRawTransaction') throw new Error('UNEXPECTED_TRANSPORT');
+        if (attempt.journal?.permits.length && attempt.attempt.phase === phase &&
+          method === 'eth_call' && !params[0].to && params[1] === 'pending') return null;
+        return rpc(method, params);
+      };
+      await assert.rejects(attempt.execute(), { code: 'CHECKPOINT_CODE_FRAME_MISSING' });
+      assert.deepEqual(attempt.stats, { loads, signs, sends: 0 });
+      if (signs) assert.match(attempt.journal.records[0].transactionHash, /^0x[0-9a-f]{64}$/);
+    }
     const run = await campaign(fork, fixture, evidence, 'option-bootstrap', rehearsal);
     const probe = prepare(await run.grant());
     const original = JSON.parse(probe.authorityBytes);

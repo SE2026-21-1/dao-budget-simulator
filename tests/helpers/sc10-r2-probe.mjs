@@ -4,7 +4,8 @@
 // Two public observations. No wallet, signer, profile, alternate route or activation.
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
-import { getCreateAddress, id, isHexString, keccak256, toBeHex, toQuantity, verifyAuthorization, ZeroAddress, ZeroHash } from 'ethers';
+import { getCreateAddress, id, isHexString, toQuantity, verifyAuthorization, ZeroAddress } from 'ethers';
+import { beaconRoots, checkCodeFrame, codeFrame } from '../../scripts/sc10_code_frame.mjs';
 import { SEPOLIA, validateRoleMap } from '../../scripts/governance_sepolia.mjs';
 import { freshAccountCheck } from '../../scripts/prepare_fresh_sepolia_accounts.mjs';
 import { flags, readPublic } from '../../scripts/sc10_case_cli.mjs';
@@ -12,9 +13,15 @@ import { sha256, SOURCE } from '../../scripts/sc10_case_profile.mjs';
 import { parsePublicJson } from '../../scripts/sepolia_public_json.mjs';
 import { fundingFrame, fundingFrameR2 } from './sc10-impact.mjs';
 
+const witnessedCase = 'sc10-fresh-39e1460e-7899-431f-812f-7516ffa2385d';
+// SHA-256 of UTF-8 caseId:accountsSha256, no newline. A caller-selected
+// replacement digest must not extend the group's decision to another map.
+const witnessedBinding = 'cf860010c5fb353101253e912c7b85c979d58a55aff383107c91d24e88a4454c';
+
 export function approvedMap(caseId, bytes, accountsSha256) {
   assert.match(caseId, /^sc10-fresh-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   assert.ok(sha256(bytes) === accountsSha256, 'Unapproved map bytes');
+  if (caseId === witnessedCase) assert.equal(sha256(`${caseId}:${accountsSha256}`), witnessedBinding, 'Wrong ceremony binding');
   const map = parsePublicJson(bytes);
   const accounts = validateRoleMap(map, SOURCE);
   assert.equal(map.signerOwner, 'dung0611');
@@ -37,27 +44,6 @@ const block = (tag, full = false) => ['eth_getBlockByNumber', [tag, full]];
 const receipt = hash => ['eth_getTransactionReceipt', [hash]];
 const methods = ['eth_getTransactionCount', 'eth_getBalance', 'eth_getCode'];
 const state = (address, tag) => methods.map(method => [method, [address, tag]]);
-// EIP-4788 is a nonempty control. Read NUMBER and all EXTCODEHASH words in
-// one simulated execution per tag. This tests eth_call, not getCode routing.
-const beaconRoots = '0x000f3df6d732807ef1319fb7b8bb8522d0beac02';
-function codeFrame(addresses) {
-  assert.ok(addresses.length === 14 && addresses.every(address => isHexString(address, 20)));
-  let data = '0x43600052'; // mstore(0, number())
-  for (const [i, address] of [beaconRoots, ...addresses].entries()) {
-    data += `73${address.slice(2)}3f61${toBeHex(32 * (i + 1), 2).slice(2)}52`;
-  }
-  return { data: `${data}6102006000f3` }; // return(0, 16 * 32)
-}
-
-export function checkCodeFrame(result, height, control) {
-  if (!isHexString(result, 512) || !isHexString(control, true) || control === '0x') return 'MISSING';
-  const word = i => `0x${result.slice(2 + 64 * i, 66 + 64 * i).toLowerCase()}`;
-  if (BigInt(word(0)) !== BigInt(height) || word(1) !== keccak256(control)) return 'INCONSISTENT';
-  // EIP-1052 distinguishes nonexistent accounts from accounts with empty code.
-  const empty = keccak256('0x');
-  for (let i = 2; i < 16; i++) if (word(i) !== ZeroHash && word(i) !== empty) return 'NONEMPTY';
-  return 'EMPTY';
-}
 
 async function batch(reads) {
   const response = await fetch(SEPOLIA.rpc, {
@@ -223,12 +209,18 @@ async function observe({ accounts, creates }) {
   };
 }
 
-export function summarize(samples) {
-  const clean = samples.every(s => s.stable && s.historical && s.full && s.r2.result === 'PASS' &&
-    s.numberWitness && s.senderReadsComplete && !s.nonempty && !s.missingNonceBalanceCode.some(Boolean) &&
-    !['MISSING', 'INCONSISTENT'].includes(s.codeResult));
-  const distinct = ['nonceWitness', 'balanceWitness', 'codeWitness'].every(key => samples.some(s => s[key]));
-  return clean && distinct ? 'OBSERVED_NOT_AUTHORIZED' : 'HOLD';
+// Called only after checkHistory links the two canonical tips. The substitution
+// is scoped to the single witnessed dossier, never a generic probe override.
+export function summarize(samples, caseId) {
+  const clean = samples.length === 2 && samples.every(s =>
+    s.stable && s.child && s.pendingParent === s.hash && s.canonicalK2 && s.historical && s.full &&
+    s.r2?.result === 'PASS' && s.numberWitness && s.senderReadsComplete && s.protectedReads === 126 &&
+    s.nonempty === 0 && s.missingNonceBalanceCode?.length === 3 && s.missingNonceBalanceCode.every(n => n === 0) &&
+    s.codeFrames?.length === 3 && s.codeFrames.every(result => result === 'EMPTY') &&
+    ['NO_CANDIDATE', 'EQUAL', 'CREATE', 'EIP7702'].includes(s.codeResult));
+  const distinct = ['nonceWitness', 'balanceWitness'].every(key => samples.some(s => s[key]));
+  const substitute = caseId === witnessedCase;
+  return clean && distinct && (substitute || samples.some(s => s.codeWitness)) ? 'OBSERVED_NOT_AUTHORIZED' : 'HOLD';
 }
 
 if (import.meta.main) {
@@ -244,7 +236,9 @@ if (import.meta.main) {
   assert.ok(advanced > 0 && advanced <= 5, 'No bounded extension observed');
   const history = await batch(Array.from({ length: advanced + 1 }, (_, i) => block(toQuantity(first.H + i))));
   checkHistory(history, first.H, first.hash, second.hash);
-  const status = summarize([first, second]);
-  console.log(JSON.stringify({ advanced, canonicalExtension: true, transactions: first.transactions + second.transactions, status }));
+  const status = summarize([first, second], caseId);
+  const pendingGetCode = first.codeWitness || second.codeWitness ? 'DIFFERENCE_OBSERVED' : 'UNPROVEN';
+  console.log(JSON.stringify({ advanced, canonicalExtension: true, transactions: first.transactions + second.transactions,
+    pendingGetCode, status }));
   if (caseId && status === 'HOLD') process.exitCode = 1;
 }

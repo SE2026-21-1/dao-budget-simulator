@@ -64,6 +64,17 @@ và [refresh/recovery](https://github.com/SE2026-21-1/dao-budget-simulator/issue
   map và getter thực, clock/margin thực, pin, chấp nhận rủi ro quan sát và
   quyền case riêng. Rollback: không chọn rehearsal r2; giữ nguyên hồ sơ.
 
+### Direct: bằng chứng route cho pending code
+
+[Phê duyệt 4/4](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7882982815)
+chỉ cho dossier `sc10-fresh-txr1-20261219-01`, chưa kích hoạt.
+Thay riêng mẫu đổi code nền bằng [hai frame kiểm chéo](sc10-plan-a-packet.md#pending-code--policy-44-chưa-kích-hoạt).
+Không đồng nhất kết quả `eth_call` với khả năng phân biệt tag của `eth_getCode`.
+RPC có thể trả state cũ hoặc bỏ sót thay đổi thoáng qua. Vẫn đọc code trực tiếp;
+trước load, ký và dispatch, đối chiếu actor và slot chưa tạo trống, slot đã
+deploy đúng Keccak-256 của runtime canonical đã kiểm theo prefix. Thiếu bằng
+chứng hoặc mâu thuẫn: HOLD, đối soát, không gửi lại.
+
 ### Direct: kiểm tra trực tiếp giữa hai lần audit
 
 [Chỉ đạo TV1](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7868280376).

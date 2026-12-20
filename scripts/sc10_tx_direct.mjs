@@ -201,7 +201,7 @@ async function main([command, ...args]) {
     const admission = { ...options, authorityBytes, approvedAuthoritySha256, activationBytes: await readPublic(a['--activation']),
       ...(!bootstrap && { intakeBytes: await readPublic(a['--intake-k2']) }) };
     requireActivation(admission);
-    directMargin(order, hostClockObservation());
+    if (order.caseId !== preparedCase) directMargin(order, hostClockObservation());
     check(process.stdin.isTTY && process.stderr.isTTY, 'PRIVATE_TTY_REQUIRED');
     const run = bootstrap ? executeBootstrapSegment : executeFundingSegment;
     const result = await run({ ...admission, ...operator, rpc: executionRpc(),

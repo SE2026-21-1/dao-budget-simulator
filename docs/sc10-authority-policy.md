@@ -29,20 +29,20 @@ the exact UTF-8 challenge only on explicit approval. Quote age starts before fee
 RPC, including decision time and persistence. No default deadline or renewal.
 Rehearsal uses ephemeral synthetic credentials and simulated time; this is not
 real operator enrollment, trusted host time or live allowance calibration.
-No operational CLI, wrapper, signer, policy pin or historical journal migration.
-TV1 reviews identity, expiry, recovery and A08; TV2 ledger, budget and BE06;
-TV3 handoff only after complete verification. Group/owner must accept
-residual visibility risk, review the operator adapter, deadline
+The [Direct wrapper](sc10-plan-a-packet.md#adapter-direct--chưa-kích-hoạt) is locked.
+No operational pin or historical journal migration. TV1 reviews identity, expiry,
+recovery and A08; TV2 ledger, budget and BE06; TV3 handoff. The accepted
+testnet risk is not a substitute for review of the actual operator adapter,
 allowance, endpoint evidence and exact pins before separate activation and case
 authorization. Rollback: disable candidate, retain claims and reconcile read-only;
 never fall back to an old grant. Historical UNKNOWN/HOLD, prefix=null, no reuse.
 
-### D3-A08-r2 — đề xuất thử nghiệm, không activation
+### D3-A08-r2 — phạm vi Direct trên Sepolia, không activation
 
-Chỉ rehearsal `SC10_OPTION_C_R2=1` cùng TX-r1 synthetic. Không đổi CLI,
-installation, policy pin hay quyền vận hành. [Đề xuất TV1](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7864781265)
+`SC10_OPTION_C_R2=1` chỉ dùng trong rehearsal TX-r1 synthetic.
+[Đề xuất TV1](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7864781265)
 và [refresh/recovery](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7865053512)
-cần quyết định riêng. Giữ TX-r1, lịch sử HOLD, không cấp quyền ví hoặc chi.
+áp dụng theo phạm vi Direct bên dưới. Giữ TX-r1, lịch sử HOLD, không cấp quyền ví hoặc chi.
 
 - Thay yêu cầu chứng minh từng transfer nền vô can bằng kiểm tra xung đột
   trực tiếp và trạng thái bảo vệ ở latest/pending. Nền phức tạp chưa phân
@@ -64,11 +64,12 @@ cần quyết định riêng. Giữ TX-r1, lịch sử HOLD, không cấp quyề
   map và getter thực, clock/margin thực, pin, chấp nhận rủi ro quan sát và
   quyền case riêng. Rollback: không chọn rehearsal r2; giữ nguyên hồ sơ.
 
-### Delta cần duyệt riêng: kiểm tra trực tiếp giữa hai lần audit
+### Direct: kiểm tra trực tiếp giữa hai lần audit
 
 [Chỉ đạo TV1](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7868280376).
-**PROPOSED, chỉ thử trong rehearsal r2 cô lập.** Phiếu r2 giữ coverage
-không tự phê duyệt thay đổi này. Không đổi mặc định vận hành.
+**[APPROVED 4/4, chỉ Sepolia testnet](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7879153115)**,
+hồ sơ `sc10-fresh-txr1-20261219-01`. Đây là phiếu riêng về thay đổi
+coverage và rủi ro, không đổi mặc định vận hành.
 
 | Phạm vi | Giữ coverage | Phương án trực tiếp |
 |---|---|---|
@@ -81,9 +82,8 @@ không tự phê duyệt thay đổi này. Không đổi mặc định vận hà
 có thể không bị phát hiện trước thao tác kế tiếp. Không coi `getLogs=[]`
 là bằng chứng độc lập. Audit sâu phát hiện muộn không thể hoàn tác giao dịch.
 Thiếu dữ liệu, sai hash/parent, log ngoài kế hoạch, drift hoặc tail chưa rõ:
-HOLD, giữ journal, đối soát, không resend. Cần TV1 duyệt getter/quyền,
-TV2 duyệt coverage/accounting, TV3 duyệt handoff và owner chấp nhận rủi ro
-trước bất kỳ activation nào. Không dùng kết quả mô hình làm allowance thật.
+HOLD, giữ journal, đối soát, không resend. Phạm vi phiếu không bao gồm
+duyệt bản cài, quyền vận hành hay handoff thật. Không dùng kết quả mô hình làm allowance thật.
 
 ## Existing implementation and historical decisions
 

@@ -1,8 +1,10 @@
-// Inactive proposal: only the synthetic Option C adapter supplies decisions.
+// Inventory is storage, never a spending grant. Direct requires a detached decision.
 import { CaseError, sha256 } from './sc10_case_profile.mjs';
 import { verifyDecision } from './sc10_tx_operator.mjs';
 
 export const orderFormat = 'sc10-offline-inventory-v1';
+export const directFormat = 'sc10-direct-inventory-v1';
+export const isInventory = order => order.format === orderFormat || order.format === directFormat;
 const check = (ok, code) => { if (!ok) throw new CaseError(code); };
 const digest = value => sha256(JSON.stringify(value));
 
@@ -33,7 +35,7 @@ function validate(order, approval, expected) {
 // Every abandoned challenge remains in the signed lineage. A new decision
 // cannot be substituted with an old one, even at the same price and clock.
 export function verifyActivePermits(order, journal) {
-  check(order.format === orderFormat && Array.isArray(journal.aborts) &&
+  check(isInventory(order) && Array.isArray(journal.aborts) &&
     journal.permits.length === journal.records.length && journal.records.length <= order.toPrefix - order.fromPrefix,
   'PERMIT_HISTORY_HOLD');
   const prior = [], barriers = new Set();
@@ -60,7 +62,8 @@ export function verifyActivePermits(order, journal) {
 }
 
 export function verifyPermits(order, journal) {
-  if (order.format !== orderFormat) return;
+  if (!isInventory(order)) return;
+  if (order.format === directFormat) check(order.review && Array.isArray(journal.aborts), 'PERMIT_HISTORY_HOLD');
   check(journal.status !== 'FAIL_STOP' && Array.isArray(journal.permits) &&
     journal.permits.length === journal.records.length && journal.records.length === order.toPrefix - order.fromPrefix,
   'PERMIT_HISTORY_HOLD');
@@ -73,7 +76,7 @@ export function verifyPermits(order, journal) {
 
 export async function requestPermit(order, journal, decide, clock, quotedAt) {
   const i = journal.records.length - 1;
-  check(order.format === orderFormat && i === journal.permits.length && i >= 0 &&
+  check(isInventory(order) && i === journal.permits.length && i >= 0 &&
     journal.records[i].status === 'AWAITING_SIGNER' && i < order.toPrefix - order.fromPrefix, 'PERMIT_ALREADY_USED');
   const expected = intent(journal, i), requestedAt = Math.floor(clock());
   const approval = Object.freeze(structuredClone(await decide({ intent: expected, order,

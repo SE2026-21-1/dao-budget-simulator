@@ -82,14 +82,27 @@ function prepareSegment(segment, operator) {
 
 // Same funded state, independent scratch claims. Stop before transport,
 // including on the legacy control. Times use real monotonic elapsed time.
-async function dryRun(segment) {
+async function dryRun(segment, prefix = segment.fromPrefix) {
   const { options } = segment;
-  const { rpc, loadSigner, decide } = options;
+  const { rpc, loadSigner, decide, clock, store } = options;
+  const prior = prefix - segment.fromPrefix, origin = performance.now();
   let pending = 0, start, rpcCount = 0, waves = 0;
-  if (options.store.r2) options.onQuoteStart = () => { start = performance.now(); };
+  const target = () => segment.stats.sends === prior;
+  options.clock = () => clock() + Math.floor(performance.now() - origin);
+  if (store.r2) options.onQuoteStart = () => {
+    if (target() && result.quoteMs === undefined) start = performance.now();
+  };
   const elapsed = () => Math.ceil(performance.now() - start);
-  const result = { r2: !!options.store.r2 };
+  const result = { r2: !!store.r2, prefix };
+  options.store = { ...store, async claim(input) {
+    const lease = await store.claim(input);
+    return { ...lease, async persistJournal(journal) {
+      await lease.persistJournal(journal);
+      if (target() && journal.records[prior]?.status === 'AWAITING_SIGNER') result.persistMs = elapsed();
+    } };
+  } };
   options.rpc = async (method, params) => {
+    if (!target()) return rpc(method, params);
     if (method === 'eth_sendRawTransaction') {
       result.dispatchMs = elapsed();
       throw new Error('DRY_RUN_NO_TRANSPORT');
@@ -99,29 +112,40 @@ async function dryRun(segment) {
     if (!pending++) waves++;
     try { return await rpc(method, params); } finally { pending--; }
   };
-  options.decide = input => {
+  options.decide = async input => {
+    if (!target()) return decide(input);
+    assert.equal(input.prefix, prefix);
     assert.ok(Number.isFinite(start));
+    result.operationId = input.transaction.operationId;
+    result.quoteMs = elapsed();
     result.windowMs = Math.min(Date.parse(input.order.expiresAt) - input.quotedAt, input.order.review.quoteMs);
-    return decide(input);
+    const decision = await decide(input);
+    result.approvalMs = elapsed();
+    return decision;
   };
   options.loadSigner = async input => {
+    if (!target()) return loadSigner(input);
     result.loadMs = elapsed();
     const signer = await loadSigner(input);
     return transaction => { result.signMs = elapsed(); return signer(transaction); };
   };
-  await assert.rejects(segment.execute());
-  assert.deepEqual(segment.stats, { loads: 1, signs: 1, sends: 0 });
+  await assert.rejects(segment.execute(), error => error.failureEvidence?.phase === 'SUBMITTING');
+  const { loads, signs, sends } = segment.stats;
+  assert.deepEqual([loads, signs, sends], [prior + 1, prior + 1, prior]);
+  const timeline = ['quoteMs', 'approvalMs', 'persistMs', 'loadMs', 'signMs', 'dispatchMs'].map(k => result[k]);
+  assert.ok(timeline.every((value, i) => Number.isFinite(value) && (!i || value >= timeline[i - 1])));
   const { review } = JSON.parse(segment.authorityBytes);
   for (const key of ['loadMs', 'signMs', 'dispatchMs']) assert.ok(result.windowMs - result[key] >= review[key], key);
   return { ...result, rpcCount, waves };
 }
 
-async function execute(run, boundaries, metrics, prepare) {
+async function execute(run, boundaries, metrics, prepare, stopAt) {
   let proof;
   for (const end of boundaries) {
     const segment = prepare(await run.grant());
     assert.equal(segment.toPrefix, end);
     const label = `${run.base.schedule ? 'B' : 'F'}${segment.fromPrefix}-${end}`;
+    if (stopAt !== undefined && stopAt < end) return dryRun(segment, stopAt);
     if (permits) {
       if (r2 && !segment.fromPrefix) {
         // Stop after row zero is K2, before approving row one. Re-enter
@@ -249,7 +273,8 @@ async function negativeExports(options, bundle, digest, directory) {
   return rejected;
 }
 
-export async function rehearse(t, campaign) {
+export async function rehearse(t, campaign, stopAt) {
+  if (stopAt !== undefined) assert.ok(r2 && ['F1', 'B16'].includes(stopAt));
   const fork = await createOfflineCase();
   t.diagnostic(`Local only: ${fork.directory}`);
   try {
@@ -271,12 +296,23 @@ export async function rehearse(t, campaign) {
     await assert.rejects(invalid.execute());
     assert.equal(invalid.stats.loads, 0);
     const metrics = [];
+    if (stopAt === 'F1') {
+      const result = await dryRun(prepare(await funding.grant()), 1);
+      assert.equal(fork.report.sends.length, 1);
+      return result;
+    }
     const funded = await execute(funding, plan.reviewBoundaries.FUNDING, metrics, prepare);
     const bytes = copyFundingCampaignEvidenceBytes(encode(funded.fundingEvidence));
     await writeFile(join(fork.directory, 'funding.json'), bytes, { flag: 'wx', mode: 0o600 });
     const evidence = JSON.parse(await readFile(join(fork.directory, 'funding.json')));
     const snapshot = await fork.snapshot();
     const rehearsal = { helperSha, schedule: bounded, r2 };
+    if (stopAt === 'B16') {
+      const run = await campaign(fork, fixture, evidence, 'dry-b16', rehearsal);
+      const result = await execute(run, bounded.ends, metrics, prepare, 16);
+      assert.equal(fork.report.sends.length, 22);
+      return result;
+    }
     const dryRuns = [];
     if (r2) for (const enabled of [false, true]) {
       const scratch = await campaign(fork, fixture, evidence, `dry-${enabled}`, { ...rehearsal, r2: enabled });

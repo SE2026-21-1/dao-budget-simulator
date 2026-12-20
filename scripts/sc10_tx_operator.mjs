@@ -8,7 +8,12 @@ const digest = value => sha256(JSON.stringify(value));
 const positive = value => Number.isSafeInteger(value) && value > 0;
 
 export function operatorKey(review) {
-  check(review && Object.keys(review).sort().join() === 'dispatchMs,loadMs,packetSha256,publicKey,quoteMs,signMs' &&
+  const direct = review && Object.hasOwn(review, 'enrollmentSha256');
+  if (direct) check([review.enrollmentSha256, review.installationSha256].every(value =>
+    typeof value === 'string' && /^[0-9a-f]{64}$/.test(value)), 'INVALID_OPERATOR_POLICY');
+  check(review && Object.keys(review).sort().join() === (direct
+    ? 'dispatchMs,enrollmentSha256,installationSha256,loadMs,packetSha256,publicKey,quoteMs,signMs'
+    : 'dispatchMs,loadMs,packetSha256,publicKey,quoteMs,signMs') &&
     /^[0-9a-f]{64}$/.test(review.packetSha256) && typeof review.publicKey === 'string' &&
     /^[0-9a-f]{88}$/.test(review.publicKey) && [review.loadMs, review.signMs, review.dispatchMs, review.quoteMs].every(positive) &&
     review.quoteMs > review.loadMs && review.loadMs >= review.signMs && review.signMs >= review.dispatchMs, 'INVALID_OPERATOR_POLICY');
@@ -16,6 +21,16 @@ export function operatorKey(review) {
   check(key.asymmetricKeyType === 'ed25519' && key.export({ type: 'spki', format: 'der' }).toString('hex') === review.publicKey,
     'INVALID_OPERATOR_KEY');
   return key;
+}
+
+export const freshCase = id => /^sc10-fresh-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id);
+
+// Deliberately empty until a separately reviewed case activation. The pin
+// excludes the helper revision (which must independently pin this file).
+const activatedCases = new Set();
+export function requireActivation(order) {
+  check(activatedCases.has(digest([order.caseId, order.accountsSha256, order.owner,
+    order.review?.publicKey, order.review?.enrollmentSha256, order.stage])), 'DIRECT_NOT_ACTIVATED');
 }
 
 // Both execution and cold verification reconstruct these exact bytes, including

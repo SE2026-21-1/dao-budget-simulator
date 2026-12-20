@@ -6,7 +6,8 @@ import { userInfo } from 'node:os';
 import { createHash } from 'node:crypto';
 import { reserveFundingJournal } from './fund_sepolia_native.mjs';
 import { CaseError, SOURCE } from './sc10_case_profile.mjs';
-import { orderFormat, verifyActivePermits } from './sc10_transaction_permit.mjs';
+import { isInventory, verifyActivePermits } from './sc10_transaction_permit.mjs';
+import { freshCase } from './sc10_tx_operator.mjs';
 import { getAddress } from 'ethers';
 
 export const CASE_ATTEMPT_LEDGER_DIRECTORY = join(userInfo().homedir, '.local/state/dao-budget-simulator/sc10-case-attempts');
@@ -206,7 +207,7 @@ const privateFlags = ['signerLoadAttempted', 'signCapabilityEntered', 'signAttem
 const k2 = row => row.status === 'CONFIRMED_K2' && /^0x[0-9a-f]{64}$/.test(row.transactionHash)
   && row.receipt?.transactionHash === row.transactionHash && row.signAttempted === true;
 
-// Synthetic r2 only. Every mutation competes for the SAME next O_EXCL slot,
+// Every r2 mutation competes for the SAME next O_EXCL slot,
 // including an abort racing a live worker's approval write or capability entry.
 // Never reopen a mutable journal on takeover: that would leave the old writer
 // able to rename a stale snapshot over a newer worker's evidence.
@@ -217,7 +218,7 @@ function capabilityLog(directory, claimed, bindingKeys, hold) {
   const equal = (actual, keys) => check(keys.every(key => actual[key] === claim[key]), hold);
   const verify = journal => {
     const order = JSON.parse(journal.authorityRaw);
-    check(order.format === orderFormat && digest(journal.authorityRaw) === claim.authoritySha256, hold);
+    check(isInventory(order) && digest(journal.authorityRaw) === claim.authoritySha256, hold);
     equal(order, [...bindingKeys.filter(key => !['deployer', 'chainId'].includes(key)),
       'fromPrefix', 'toPrefix', 'historySha256', 'prefixProofSha256']);
     verifyActivePermits(order, journal);
@@ -349,8 +350,24 @@ function capabilityLog(directory, claimed, bindingKeys, hold) {
   } };
 }
 
-function continuationStore(options, ledgerDirectory, descriptor, r2 = false) {
-  if (r2) check(ledgerDirectory !== CASE_ATTEMPT_LEDGER_DIRECTORY, 'OFFLINE_SCHEDULE_ONLY');
+const directStores = new WeakSet();
+export const isDirectStore = store => directStores.has(store);
+
+export function createDirectStore(options) {
+  check(freshCase(options.caseId) && options.ledgerDirectory === undefined &&
+    ['FUNDING', 'BOOTSTRAP'].includes(options.stage), 'INVALID_DIRECT_STORE');
+  const bootstrap = options.stage === 'BOOTSTRAP';
+  const descriptor = bootstrap ? { ...bootstrapContinuationDescriptor, schedule: bounded,
+    bindingKeys: [...continuationBindingKeys, 'scheduleVersion'] } : fundingContinuationDescriptor;
+  const store = continuationStore({ ...options, segmentSize: 2, scheduleVersion: bounded.version },
+    CASE_ATTEMPT_LEDGER_DIRECTORY, descriptor, true, true);
+  const fixed = Object.freeze({ ...store, schedule: bounded });
+  directStores.add(fixed);
+  return fixed;
+}
+
+function continuationStore(options, ledgerDirectory, descriptor, r2 = false, direct = false) {
+  if (r2 && !direct) check(ledgerDirectory !== CASE_ATTEMPT_LEDGER_DIRECTORY, 'OFFLINE_SCHEDULE_ONLY');
   const { stage, bindingKeys: continuationBindingKeys, minimumInputs, total, requireAttempt } = descriptor;
   const continuationHold = `${stage}_CONTINUATION_HOLD`;
   const continuationEqual = (actual, expected, keys) => {

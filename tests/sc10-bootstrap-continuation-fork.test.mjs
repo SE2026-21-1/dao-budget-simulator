@@ -145,6 +145,16 @@ test('Option C: offline retained funding through strict intake and same-H applic
   await rehearse(t, campaign);
 });
 
+// Independent disposable chains. Only the K2 predecessors use loopback transport.
+for (const row of ['F1', 'B16']) test(`Direct no-send ${row}`, {
+  skip: process.env.SC10_OPTION_C_LOCAL !== '1' || process.env.SC10_OPTION_C_R2 !== '1', timeout: 900000,
+}, async t => {
+  const { rehearse } = await import('./helpers/sc10-option-c.mjs');
+  const result = await rehearse(t, campaign, row);
+  assert.equal(result.operationId, row === 'F1' ? 'funding.1' : 'bootstrap.16');
+  t.diagnostic(JSON.stringify({ row, scope: 'SYNTHETIC_ANVIL_TARGET_NOT_SENT', ...result }));
+});
+
 test('synthetic segmented bootstrap requires explicit owned-fork permission', async () => {
   await assert.rejects(createOwnedCaseFork(), /allowRPCReadOnly/);
 });

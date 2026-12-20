@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict';
+import { generateKeyPairSync, sign } from 'node:crypto';
+import test from 'node:test';
+import { bindOperator, inventory, verifyEnrollment } from '../scripts/sc10_tx_direct.mjs';
+import { executeBootstrapSegment, executeFundingSegment } from '../scripts/sc10_case_execution.mjs';
+import { createDirectStore } from '../scripts/sc10_case_journal.mjs';
+import { bounded } from '../scripts/sc10_bootstrap_schedule.mjs';
+import { ENDPOINT, SOURCE, sha256, validateCaseProfile } from '../scripts/sc10_case_profile.mjs';
+import { readonlyRpc } from '../scripts/sc10_case_cli.mjs';
+import { PROFILE_TTL480 } from '../scripts/sc10_authority_policy.mjs';
+import { buildDeploymentPlan } from '../scripts/sc10_deployment_coordinator.mjs';
+import { reviewPacket } from '../scripts/sc10_tx_packet.mjs';
+import { requestPermit, verifyActivePermits } from '../scripts/sc10_transaction_permit.mjs';
+import { encode, fundingFixture } from './helpers/sc10-funding-synthetic.mjs';
+
+const caseId = 'sc10-fresh-00000000-0000-4000-8000-000000000001';
+function setup() {
+  const { options } = fundingFixture(2, PROFILE_TTL480, { caseId });
+  const context = validateCaseProfile(options);
+  const pins = { helper: options.helperSha, policy: 'a'.repeat(64), application: 'b'.repeat(40),
+    deploymentSource: SOURCE, endpoint: ENDPOINT, chainId: '11155111', wrapper: 'c'.repeat(64) };
+  const planBytes = encode(buildDeploymentPlan({ ...options, helperSource: pins.helper, operationalPolicySha256: pins.policy,
+    applicationReleaseSource: pins.application, strategy: 'TRANSACTION_SCOPED_PROPOSED' }));
+  const input = { ...options, planBytes, approvedPlanSha256: sha256(planBytes) };
+  const packet = reviewPacket(input, pins);
+  const pair = generateKeyPairSync('ed25519');
+  const signature = message => sign(null, Buffer.from(message), pair.privateKey).toString('hex');
+  const publicKey = pair.publicKey.export({ format: 'der', type: 'spki' }).toString('hex');
+  const dossier = 'sc10-fresh-txr1-20261219-01', operator = 'dung0611', witness = 'nvdungmim', challenge = 'd'.repeat(64);
+  const enrollment = encode({ dossier, operator, witness, publicKey, challenge,
+    signature: signature(JSON.stringify(['SC10/TX-r1/ENROLL', dossier, operator, witness, publicKey, challenge])) });
+  const review = { publicKey, enrollmentSha256: sha256(enrollment), installationSha256: sha256(encode(pins)),
+    packetSha256: sha256(JSON.stringify(packet, null, 2) + '\n'), quoteMs: 500, loadMs: 80, signMs: 20, dispatchMs: 10 };
+  const config = { input, pins, enrollment, review, approvedReviewSha256: sha256(encode(review)) };
+  const session = { sessionId: 'synthetic-only', createdAt: new Date(1000).toISOString(), expiresAt: new Date(1450).toISOString(),
+    custodyExclusiveUse: 'CONFIRMED_BY_OWNER', backup: 'CONFIRMED_BY_OWNER' };
+  const proof = { status: 'PREFIX_K2_REVIEWABLE', confirmedPrefix: 0, historySha256: sha256('[]'), prefixProofSha256: sha256('proof') };
+  const anchor = { number: '10', hash: '0x' + 'a'.repeat(64) };
+  const make = (stage, prefix = 0) => inventory(context, { ...proof, confirmedPrefix: prefix }, stage, review, pins.helper, anchor,
+    stage === 'FUNDING' ? session : { ...session, sixSignerTrust: session.backup }, sha256('{}'));
+  return { config, context, make, ask: ({ message }) => signature(message) };
+}
+
+test('Direct binds witnessed enrollment, installation, decision and absolute close independently', async () => {
+  const { config, context, make, ask } = setup();
+  const { enrollment, review, pins } = config;
+  assert.equal(verifyEnrollment(enrollment, review.enrollmentSha256), review.publicKey);
+  for (const patch of [{ operator: 'other' }, { witness: 'other' }, { challenge: 'f'.repeat(64) }, { extra: true }]) {
+    const bytes = encode({ ...JSON.parse(enrollment), ...patch });
+    assert.throws(() => verifyEnrollment(bytes, sha256(bytes)), /INVALID_ENROLLMENT/);
+  }
+  assert.throws(() => bindOperator({ ...config, pins: { ...pins, wrapper: 'e'.repeat(64) } }, ask), /INSTALLATION_PIN/);
+  assert.throws(() => bindOperator({ ...config, review: { ...review, loadMs: 79 } }, ask), /OPERATOR_PIN/);
+  const order = make('FUNDING');
+  const { decide } = bindOperator(config, ask);
+  const { id, from, to, nonce, data, valueWei, gasLimit } = context.profile.funding[0];
+  const journal = { ...order, chainId: '11155111', claimSha256: sha256('claim'), authoritySha256: sha256(encode(order)),
+    aborts: [], permits: [], records: [{ operationId: id, status: 'AWAITING_SIGNER', signAttempted: false,
+      unsigned: { from, to, nonce, data, valueWei, gasLimit, gasPriceWei: '1' } }] };
+  let now = 1100;
+  const permit = await requestPermit(order, journal, decide, () => now, 1020);
+  assert.equal(journal.permits[0].expiresAt, 1450);
+  verifyActivePermits(order, structuredClone(journal));
+  permit('load'); permit('sign'); now = 1450;
+  assert.throws(() => permit('dispatch'), /PERMIT_EXPIRED/);
+  journal.claimSha256 = sha256('substitute');
+  assert.throws(() => verifyActivePermits(order, journal), /PERMIT_NOT_APPROVED/);
+  assert.throws(() => make('BOOTSTRAP', 16), /PREFIX_NOT_AUTHORIZED/);
+  assert.equal(make('BOOTSTRAP', 15).toPrefix, 17);
+});
+
+for (const stage of ['FUNDING', 'BOOTSTRAP']) test(`Direct ${stage} refuses valid inventory before access, even in local mode`, async t => {
+  const { config, make, context } = setup();
+  const order = make(stage), authorityBytes = encode(order);
+  const binding = { ...order, deployer: context.accounts.deployer, inputPaths: ['/profile', '/accounts', '/inventory', '/plan'] };
+  assert.throws(() => createDirectStore({ ...binding, ledgerDirectory: '/tmp/alternative' }), /INVALID_DIRECT_STORE/);
+  const store = createDirectStore(binding);
+  const denied = t.mock.fn(() => { throw new Error('unexpected capability'); });
+  const execute = stage === 'FUNDING' ? executeFundingSegment : executeBootstrapSegment;
+  await assert.rejects(execute({ ...config.input, store, schedule: bounded, clock: undefined, campaignId: order.campaignId,
+    authorityBytes, approvedAuthoritySha256: sha256(authorityBytes), approvedReviewSha256: config.approvedReviewSha256,
+    fundingJournalBytes: encode({}), approvedFundingJournalSha256: sha256('{}'), bootstrapAudit: denied,
+    rpc: denied, loadSigner: denied, decide: denied }), { code: 'DIRECT_NOT_ACTIVATED' });
+  assert.equal(denied.mock.callCount(), 0);
+});
+
+test('single and batch reads expose HTTP 429 to bounded refresh without transport-level retries', async t => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 429 }));
+  const rpc = readonlyRpc();
+  await assert.rejects(rpc('eth_blockNumber'), { status: 429 });
+  await assert.rejects(rpc('eth_call', [{ data: '0x' }, '0xa']), { status: 429 });
+  assert.throws(() => rpc('eth_sendRawTransaction'), /READ_ONLY_METHOD_DENIED/);
+  assert.equal(fetch.mock.callCount(), 2);
+});

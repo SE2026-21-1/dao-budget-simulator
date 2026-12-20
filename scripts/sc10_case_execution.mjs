@@ -1,5 +1,7 @@
 import { performance } from 'node:perf_hooks';
-import { orderFormat, requestPermit, verifyPermits, verifyActivePermits } from './sc10_transaction_permit.mjs';
+import { orderFormat, directFormat, isInventory, requestPermit, verifyPermits, verifyActivePermits } from './sc10_transaction_permit.mjs';
+import { freshCase, operatorKey, requireActivation } from './sc10_tx_operator.mjs';
+import { isDirectStore } from './sc10_case_journal.mjs';
 import { observationGate } from './sc10_observation.mjs';
 import { bounded, nextBootstrap } from './sc10_bootstrap_schedule.mjs';
 import { Transaction, toQuantity } from 'ethers';
@@ -24,10 +26,34 @@ function iso(value) { check(typeof value === 'string' && Number.isFinite(Date.pa
 function stageOperations(context, stage) { check(stage === 'FUNDING' || stage === 'BOOTSTRAP', 'INVALID_EXECUTION_STAGE'); return context.profile[stage.toLowerCase()]; }
 function checkOperatorPin(authority, options) {
   if (authority.review !== undefined || options.approvedReviewSha256 !== undefined)
-    check(authority.format === orderFormat && authority.review && sha256(JSON.stringify(authority.review)) === options.approvedReviewSha256,
+    check(isInventory(authority) && authority.review && sha256(JSON.stringify(authority.review)) === options.approvedReviewSha256,
       'OPERATOR_PIN_MISMATCH');
 }
+function checkRoute(authority, own, store) {
+  checkOperatorPin(authority, own);
+  const direct = authority.format === directFormat;
+  if (direct) {
+    requireActivation(authority);
+    check(isDirectStore(store) && own.clock === undefined, 'FIXED_CASE_LEDGER_REQUIRED');
+  } else if (own.schedule) {
+    check(!freshCase(authority.caseId) && !isDirectStore(store), 'OFFLINE_SCHEDULE_ONLY');
+  }
+  return direct;
+}
+
+function sameRoute(entry, authority) {
+  const previous = parsePublicJson(entry.journal.authorityRaw);
+  return isInventory(authority) ? previous.format === authority.format : !isInventory(previous);
+}
+
 function authorityTime(context, authority) {
+  if (authority.format === directFormat) {
+    check(freshCase(authority.caseId) && authority.campaignId === `direct-${authority.stage.toLowerCase()}-${authority.caseId}`
+      && authority.owner === 'dung0611' && authority.review?.enrollmentSha256 && context.profile.format === PROFILE_TTL480
+      && iso(authority.createdAt) < iso(authority.expiresAt), 'INVALID_DIRECT_INVENTORY');
+    operatorKey(authority.review);
+    return;
+  }
   if (authority.format === orderFormat) {
     check(/^sc10-synthetic-owned-fork-\d+$/.test(authority.caseId) && authority.campaignId.startsWith('synthetic-tx-')
       && context.profile.format === PROFILE_TTL480 && iso(authority.createdAt) < iso(authority.expiresAt), 'INVALID_OFFLINE_INVENTORY');
@@ -60,7 +86,7 @@ function validateAuthority(context, bytes, digest, stage, helperSha, prerequisit
   return freeze(authority);
 }
 function unexpired(authority, clock) { const now = clock(); check(Number.isFinite(now) && now >= iso(authority.createdAt)
-  && now < iso(authority.expiresAt) && (authority.format === orderFormat ||
+  && now < iso(authority.expiresAt) && (isInventory(authority) ||
     now - iso(authority.createdAt) < authorityLifetimeSeconds(authority.format) * 1000),
   'AUTHORITY_EXPIRED_OR_FUTURE'); }
 
@@ -570,7 +596,8 @@ function segmentInputs(options) {
   check(own.store && typeof own.store.readHistory === 'function' && typeof own.store.claim === 'function', 'CONTINUATION_STORE_REQUIRED');
   check(typeof own.bootstrapAudit === 'function', 'BOOTSTRAP_AUDIT_REQUIRED');
   if (own.schedule !== undefined) check(own.schedule === bounded && context.profile.format === PROFILE_TTL480
-    && /^sc10-synthetic-owned-fork-\d+$/.test(context.profile.caseId) && own.campaignId.startsWith('synthetic-'),
+    && ((/^sc10-synthetic-owned-fork-\d+$/.test(context.profile.caseId) && own.campaignId.startsWith('synthetic-'))
+      || (freshCase(context.profile.caseId) && own.campaignId === `direct-bootstrap-${context.profile.caseId}` && hash(own.approvedReviewSha256))),
   'OFFLINE_SCHEDULE_ONLY');
   return { own, context };
 }
@@ -590,7 +617,7 @@ function segmentRange(from, to, schedule) {
 }
 function segmentAuthority(context, options, bytes, digest) {
   const authority = parsePublicJson(approved(bytes, digest, 'AUTHORITY_SHA_MISMATCH'));
-  const inventory = authority.format === orderFormat;
+  const inventory = isInventory(authority);
   if (inventory) check(options.schedule === bounded, 'OFFLINE_SCHEDULE_ONLY');
   keys(authority, ['format', 'caseId', 'campaignId', 'profileSha256', 'accountsSha256', 'deploymentSource', 'helperSha',
     ...(inventory && authority.review ? ['review'] : []),
@@ -653,7 +680,7 @@ function campaignAccounting(context, funding, aggregate, prefix) {
   return { fundingOutflowWei: String(fundingOutflow), spentWei, remainingReserveWei };
 }
 function retainSession(sessions, authority) {
-  if (authority.format !== orderFormat) return;
+  if (!isInventory(authority)) return;
   const pin = authority.review ? sha256(JSON.stringify(authority.review)) : null;
   if (sessions.size === 0) sessions.reviewPin = pin;
   check(sessions.reviewPin === pin, 'OPERATOR_PIN_MISMATCH');
@@ -689,6 +716,10 @@ async function campaignProof(options, context, history, activeRecords = [], veri
     for (const key of ['fromPrefix', 'toPrefix', 'historySha256', 'authoritySha256', 'prefixProofSha256'])
       check(journal[key] === claim[key], 'SEGMENT_CLAIM_BINDING_MISMATCH');
     const authority = segmentAuthority(context, options, journal.authorityRaw, journal.authoritySha256);
+    if (authority.format === directFormat || (options.schedule && freshCase(context.profile.caseId))) {
+      check(authority.format === directFormat && options.schedule === bounded, 'MIXED_AUTHORITY');
+      checkOperatorPin(authority, options);
+    }
     retainSession(sessions, authority);
     verifyPermits(authority, journal);
     for (const key of ['fromPrefix', 'toPrefix', 'historySha256', 'prefixProofSha256'])
@@ -781,8 +812,8 @@ async function stopBeforeCapability(lease, journal, failure) {
 }
 
 async function recoverAttempt(own, authority, flags) {
-  check(!own.store.r2 || (authority.format === orderFormat && authority.review && own.schedule === bounded &&
-    process.env.SC10_OPTION_C_LOCAL === '1'), 'OFFLINE_SCHEDULE_ONLY');
+  check(!own.store.r2 || (isInventory(authority) && authority.review && own.schedule === bounded &&
+    (authority.format === directFormat || process.env.SC10_OPTION_C_LOCAL === '1')), 'OFFLINE_SCHEDULE_ONLY');
   if (!own.recoverBeforeCapability) return;
   check(own.store.r2 === true, 'RECOVERY_NOT_SUPPORTED');
   const restored = await own.store.recoverBeforeCapability();
@@ -817,6 +848,19 @@ export async function reconcileBootstrapCampaign(options) {
   }
 }
 
+async function boundedObservation(own, context, rpc, fundingRows, records, initialBalancesWei, verifiedSignatures) {
+  const aggregate = segmentAggregate(context, initialBalancesWei, records);
+  const rows = async () => {
+    await reobservePrefix(rpc, fundingRows, (row, i) => fundingRecord(context, row, i), verifiedSignatures);
+    await reobservePrefix(rpc, records, (row, i) => checkedSegmentRecord(context, row, i), verifiedSignatures);
+    campaignAccounting(context, { records: fundingRows }, aggregate, records.length);
+  };
+  const checks = [rows, () => actors(rpc, context, 'BOOTSTRAP', records.length, aggregate),
+    () => audit(own.impactAudit, context, aggregate, rpc, records.length)];
+  await mapProofReads(checks, run => run(), own.store.r2 ? 3 : 1);
+  return { status: 'PREFIX_K2_REVIEWABLE', confirmedPrefix: records.length,
+    prefixProofSha256: segmentProofSha(context, own.approvedFundingJournalSha256, records, initialBalancesWei) };
+}
 /** One exact newly authorized boundary. Never retries, resumes, resets or invokes its successor. */
 export async function executeBootstrapSegment(options) {
   let own, context, authority, lease, journal, phase = 'VALIDATING', authoritySha256 = null;
@@ -828,16 +872,16 @@ export async function executeBootstrapSegment(options) {
     ({ own, context } = segmentInputs(options));
     authoritySha256 = sha256(own.authorityBytes);
     authority = segmentAuthority(context, own, own.authorityBytes, own.approvedAuthoritySha256);
-    const inventory = authority.format === orderFormat;
-    checkOperatorPin(authority, own);
+    const inventory = isInventory(authority);
+    const direct = checkRoute(authority, own, options.store);
     if (inventory) check(typeof own.decide === 'function', 'OPERATOR_DECISION_REQUIRED');
-    if (own.schedule) check(process.env.SC10_OPTION_C_LOCAL === '1' && typeof own.impactAudit === 'function'
+    if (own.schedule) check((direct || process.env.SC10_OPTION_C_LOCAL === '1') && typeof own.impactAudit === 'function'
       && own.store.schedule === bounded, 'OFFLINE_SCHEDULE_ONLY');
     const clock = executionClock(own.clock);
     unexpired(authority, clock);
     const recovered = await recoverAttempt(own, authority, flags);
     const history = await ownedSegmentHistory(own.store, recovered), historySha256 = segmentHistorySha(history);
-    if (own.schedule) check(history.every(entry => (parsePublicJson(entry.journal.authorityRaw).format === orderFormat) === inventory),
+    if (own.schedule) check(history.every(entry => sameRoute(entry, authority)),
       'MIXED_AUTHORITY');
     if (own.schedule && !inventory) check(!history.some(entry => parsePublicJson(entry.journal.authorityRaw).sessionId === authority.sessionId),
       'SESSION_ALREADY_USED');
@@ -879,7 +923,7 @@ export async function executeBootstrapSegment(options) {
     if (own.schedule) {
       check(funding.helperSha === own.helperSha && funding.segmentSize === 2 && admitted.history?.length === 3,
         'BOUNDED_FUNDING_BINDING');
-      check(admitted.history.every(entry => (parsePublicJson(entry.journal.authorityRaw).format === orderFormat) === inventory),
+      check(admitted.history.every(entry => sameRoute(entry, authority)),
         'MIXED_AUTHORITY');
       fundingRows = admitted.history.flatMap(entry => entry.journal.records);
       check(fundingRows.length === 6 && fundingRows.every(isConfirmed), 'BOUNDED_FUNDING_HOLD');
@@ -904,20 +948,8 @@ export async function executeBootstrapSegment(options) {
       }
       return auditedProof;
     };
-    const boundedProof = async (confirmed, rpc) => {
-      const records = predecessor.records.concat(confirmed);
-      const aggregate = segmentAggregate(context, predecessor.initialBalancesWei, records);
-      const rows = async () => {
-        await reobservePrefix(rpc, fundingRows, (row, i) => fundingRecord(context, row, i), verifiedSignatures);
-        await reobservePrefix(rpc, records, (row, i) => checkedSegmentRecord(context, row, i), verifiedSignatures);
-        campaignAccounting(context, { records: fundingRows }, aggregate, records.length);
-      };
-      const checks = [rows, () => actors(rpc, context, 'BOOTSTRAP', records.length, aggregate),
-        () => audit(own.impactAudit, context, aggregate, rpc, records.length)];
-      await mapProofReads(checks, run => run(), own.store.r2 ? 3 : 1);
-      return { status: 'PREFIX_K2_REVIEWABLE', confirmedPrefix: records.length,
-        prefixProofSha256: segmentProofSha(context, own.approvedFundingJournalSha256, records, predecessor.initialBalancesWei) };
-    };
+    const boundedProof = (confirmed, rpc) => boundedObservation(own, context, rpc, fundingRows,
+      predecessor.records.concat(confirmed), predecessor.initialBalancesWei, verifiedSignatures);
     const observe = async (_beginQuote, rpc = checkedRpc(own.rpc)) => {
       unexpired(authority, clock); await chainGate(rpc, authority.anchor);
       const confirmed = journal.records.filter(record => record.status === 'CONFIRMED_K2');
@@ -1082,7 +1114,7 @@ function fundingInputs(options) {
 }
 function fundingAuthority(context, options, bytes, digest) {
   const authority = parsePublicJson(approved(bytes, digest, 'AUTHORITY_SHA_MISMATCH'));
-  const inventory = authority.format === orderFormat;
+  const inventory = isInventory(authority);
   if (inventory) check(options.segmentSize === 2, 'OFFLINE_SCHEDULE_ONLY');
   const version2 = authority.format === 'dao-budget-sc10-funding-segment-authority-v2';
   const version3 = authority.format === 'dao-budget-sc10-funding-segment-authority-v3';
@@ -1216,7 +1248,7 @@ function fundingRetainedShape(entry) {
     'claimIdentity', 'journalIdentity', 'attemptIdentity', 'directoryIdentity', 'fileIdentity'], 'INVALID_FUNDING_SEAL_SCHEMA');
   keys(journal, ['format', ...FUNDING_BINDING_KEYS, 'confirmations', 'ordinal', 'claimSha256', 'authorityRaw', 'authoritySha256',
     'historySha256', 'prefixProofSha256', 'fromPrefix', 'toPrefix', 'initialBalancesWei', 'records', 'status',
-    ...(parsePublicJson(journal.authorityRaw).format === orderFormat ? ['permits', ...(journal.aborts ? ['aborts'] : [])] : []),
+    ...(isInventory(parsePublicJson(journal.authorityRaw)) ? ['permits', ...(journal.aborts ? ['aborts'] : [])] : []),
     ...(journal.failure !== undefined ? ['failure'] : [])], 'INVALID_FUNDING_JOURNAL_SCHEMA');
   const identity = value => typeof value === 'string' && /^\d+:\d+$/.test(value);
   check(['directoryIdentity', 'fileIdentity'].every(key => identity(claim[key]))
@@ -1249,6 +1281,10 @@ async function fundingCampaignProof(options, context, history, activeRecords = [
       && Array.isArray(journal.records) && ['SEGMENT_K2', 'FUNDING_K2', 'FAIL_STOP'].includes(journal.status), 'INVALID_SEGMENT_JOURNAL');
     for (const key of FUNDING_RANGE_KEYS) check(journal[key] === claim[key], 'SEGMENT_CLAIM_BINDING_MISMATCH');
     const authority = fundingAuthority(context, options, journal.authorityRaw, journal.authoritySha256);
+    if (authority.format === directFormat || (options.schedule && freshCase(context.profile.caseId))) {
+      check(authority.format === directFormat && options.schedule === bounded, 'MIXED_AUTHORITY');
+      checkOperatorPin(authority, options);
+    }
     retainSession(sessions, authority);
     verifyPermits(authority, journal);
     for (const key of FUNDING_RANGE_KEYS.filter(key => key !== 'authoritySha256'))
@@ -1398,7 +1434,7 @@ export function copyFundingCampaignEvidenceBytes(bytes) {
     if (journal.failure !== undefined) check(JSON.stringify(journal.failure) === JSON.stringify(attempt), 'FUNDING_FAILURE_ATTEMPT_MISMATCH');
     const authority = parsePublicJson(journal.authorityRaw);
     const age = authorityLifetimeSeconds(authority.format);
-    const context = { profile: { format: age === 480 || authority.format === orderFormat ? PROFILE_TTL480 : PROFILE_TTL300,
+    const context = { profile: { format: age === 480 || isInventory(authority) ? PROFILE_TTL480 : PROFILE_TTL300,
       caseId: bundle.caseId, owner: authority.owner, policy: { feeCapWei: authority.feeCapWei, ttlSeconds: age },
       fundingOutflowCapWei: authority.fundingOutflowCapWei, totalBudgetWei: authority.totalBudgetWei },
       profileSha256: bundle.profileSha256, accountsSha256: bundle.accountsSha256, accounts: { deployer: bundle.deployer } };
@@ -1444,6 +1480,9 @@ function retainedFundingEntry(entry) {
 async function fundingPrerequisite(options, context, bytes, digest, rpc, currentState, verifiedSignatures = new Set(), admitted, sessions) {
   const own = admitted ? bytes : copyPublicJsonBytes(bytes);
   const value = admitted ? admitted.funding : parsePublicJson(own);
+  if (options.schedule && freshCase(context.profile.caseId))
+    check(value.format === 'dao-budget-sc10-funding-campaign-evidence-v1' && value.helperSha === options.helperSha
+      && value.campaignId === `direct-funding-${context.profile.caseId}`, 'BOUNDED_FUNDING_BINDING');
   if (value.format === 'dao-budget-sc10-funding-campaign-evidence-v1') {
     if (value.campaignId?.startsWith('synthetic-tx-')) check(options.schedule === bounded, 'OFFLINE_SCHEDULE_ONLY');
     if (!admitted) {
@@ -1493,6 +1532,69 @@ export async function reconcileFundingCampaign(options) {
     return freeze({ status: 'BLOCKED', confirmedPrefix: 0, errorCode: safe(error).code, canSign: false, canSend: false, canResume: false });
   }
 }
+
+// Public reads only. No claim, recovery, permit, signed identity or transport capability.
+// Keep the first fee timestamp across retries AND subsequent unsigned reobservations.
+export async function prepareTimingObservation(options, beginQuote) {
+  const bootstrap = options.stage === 'BOOTSTRAP';
+  const { own, context } = (bootstrap ? segmentInputs : fundingInputs)(options);
+  const order = (bootstrap ? segmentAuthority : fundingAuthority)(context, own, own.authorityBytes, own.approvedAuthoritySha256);
+  check(order.format === directFormat && order.stage === options.stage && own.schedule === bounded &&
+    freshCase(context.profile.caseId) && isDirectStore(options.store) && hash(own.approvedReviewSha256), 'INVALID_DIRECT_INVENTORY');
+  checkOperatorPin(order, own);
+  const clock = executionClock(), rpc = checkedRpc(own.rpc);
+  unexpired(order, clock);
+  const history = await (bootstrap ? ownedSegmentHistory : ownedFundingHistory)(own.store);
+  check(segmentHistorySha(history) === order.historySha256 && history.every(entry =>
+    sameRoute(entry, order) && entry.journal.status === 'SEGMENT_K2'), 'TIMING_HISTORY_HOLD');
+  const sessions = new Set(), verified = new Set();
+  retainSession(sessions, order);
+  await chainGate(rpc, order.anchor);
+  const predecessor = bootstrap ? await campaignProof(own, context, history, [], verified, undefined, sessions)
+    : await fundingCampaignProof(own, context, history, [], verified, true, undefined, undefined, sessions);
+  const requirePrefix = proof => check(proof.status === 'PREFIX_K2_REVIEWABLE' &&
+    proof.confirmedPrefix === order.fromPrefix && proof.prefixProofSha256 === order.prefixProofSha256, 'PREFIX_NOT_AUTHORIZED');
+  requirePrefix(predecessor);
+  const { initialBalancesWei, records } = predecessor;
+  const operation = stageOperations(context, order.stage)[order.fromPrefix];
+  let fundingRows;
+  if (bootstrap) {
+    const funding = parsePublicJson(own.fundingJournalBytes);
+    check(funding.helperSha === own.helperSha && funding.segmentSize === 2 && funding.history?.length === 3,
+      'BOUNDED_FUNDING_BINDING');
+    const entries = funding.history.map(retainedFundingEntry);
+    fundingRows = entries.flatMap(entry => entry.journal.records);
+    check(entries.every(entry => sameRoute(entry, order)) && fundingRows.length === 6 && fundingRows.every(isConfirmed),
+      'BOUNDED_FUNDING_HOLD');
+    await audit(own.impactAudit.prepare, context, segmentAggregate(context, initialBalancesWei, records), rpc, records.length);
+  } else if (!history.length) {
+    check(quantity(await rpc('eth_getBalance', [context.accounts.deployer, toQuantity(uint(order.anchor.number))]))
+      === uint(initialBalancesWei.deployer), 'ANCHORED_DEPLOYER_BALANCE_DRIFT');
+  }
+  let quotedAt, price;
+  const gate = observationGate(rpc, clock, order, { permits: [] }, async read => {
+    await chainGate(read, order.anchor);
+    const frame = !bootstrap && await own.pendingFrame(read, context.profile, operation);
+    if (bootstrap) requirePrefix(await boundedObservation(own, context, read, fundingRows, records, initialBalancesWei, verified));
+    if (quotedAt === undefined) {
+      quotedAt = Math.floor(clock());
+      beginQuote();
+    }
+    const market = await fee(read, context, order.stage);
+    await estimate(read, context, operation, price ?? market);
+    if (!bootstrap) {
+      requirePrefix(await fundingCampaignProof({ ...own, rpc: read }, context, history, [], verified, true,
+        initialBalancesWei, undefined, undefined, true));
+      await own.pendingFrame(read, context.profile, operation, frame);
+    }
+    return market;
+  }, () => quotedAt);
+  return { order, clock, async quote() {
+    price = await gate();
+    return { quotedAt, operationId: operation.id, unsigned: unsignedRecord(operation, price) };
+  }, refresh: gate };
+}
+
 /** Execute exactly one fresh funding boundary. No adoption, retry, resend or successor. */
 export async function executeFundingSegment(options) {
   let own, context, authority, lease, journal, attempt, authoritySha256 = null, phase = 'VALIDATING', sealingAttempted = false;
@@ -1501,9 +1603,9 @@ export async function executeFundingSegment(options) {
     ({ own, context } = fundingInputs(options));
     authoritySha256 = sha256(own.authorityBytes);
     authority = fundingAuthority(context, own, own.authorityBytes, own.approvedAuthoritySha256);
-    const inventory = authority.format === orderFormat;
-    checkOperatorPin(authority, own);
-    if (inventory) check(process.env.SC10_OPTION_C_LOCAL === '1' && own.schedule === bounded &&
+    const inventory = isInventory(authority);
+    const direct = checkRoute(authority, own, options.store);
+    if (inventory) check((direct || process.env.SC10_OPTION_C_LOCAL === '1') && own.schedule === bounded &&
       typeof own.decide === 'function' && typeof own.pendingFrame === 'function', 'OFFLINE_SCHEDULE_ONLY');
     // Historical V3 evidence may omit admission, but a new execution must
     // carry the owner's explicit raw-approved policy. Never supply defaults.
@@ -1512,7 +1614,7 @@ export async function executeFundingSegment(options) {
     const clock = executionClock(own.clock); unexpired(authority, clock);
     const recovered = await recoverAttempt(own, authority, flags);
     const history = await ownedFundingHistory(own.store, recovered), historySha256 = segmentHistorySha(history), verifiedSignatures = new Set();
-    if (own.schedule) check(history.every(entry => (parsePublicJson(entry.journal.authorityRaw).format === orderFormat) === inventory),
+    if (own.schedule) check(history.every(entry => sameRoute(entry, authority)),
       'MIXED_AUTHORITY');
     check(authority.historySha256 === historySha256, 'HISTORY_SHA_MISMATCH');
     phase = 'PUBLIC_GATE'; flags.publicRpcAttempted = true;

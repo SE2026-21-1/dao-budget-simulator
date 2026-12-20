@@ -3,7 +3,7 @@
 ## ADR — Một đường triển khai frontend trên OpenStack (16/12/2026)
 
 **Quyết định TV4:** dùng VM `dao-demo-fe-01` (Ubuntu 22.04), Nginx và Cloudflare
-Tunnel đã có. GitHub Actions build một lần; VM 1 GiB chỉ kéo và kiểm artifact,
+Tunnel đã có. GitHub Actions build một lần; VM chỉ kéo và kiểm artifact,
 không cần runner, Node, Docker hoặc SSH public. Hai hệ thống build/hosting sẽ
 khiến source, runtime, cache và rollback có thể khác nhau cho cùng một release.
 
@@ -39,6 +39,56 @@ flowchart LR
 
 ## Hướng dẫn triển khai và chuyển domain
 
+**Candidate chưa kích hoạt.** Giữ hai hostname độc lập theo
+[đường đi thực đo](plan-a-infra.md). Trình duyệt tải FE rồi **tự gọi** API
+qua HTTPS. `/api` cùng origin sẽ cần một đường FE → BE mới: `127.0.0.1`
+trên FE không phải loopback BE; mở API ra mạng VM hoặc proxy vòng qua
+edge sẽ thay ranh giới truy cập và quy ước URL của app. Không mở cổng,
+không thêm `proxy_pass` hoặc wildcard CORS. [Nginx](../deploy/frontend/nginx.conf)
+chỉ phục vụ `current` cho apex, preview và `localhost`, chuyển hướng `www`;
+`/healthz` trả `ok`, `/api` và `/backend` trả 404.
+
+Dùng **Networking → Tunnels → Published application routes** trên hai
+tunnel đang nhận cấu hình từ xa. Hai mẫu dưới là mô hình **riêng từng
+tunnel** để kiểm tra offline; không cài file local, chép token, thay toàn
+bộ cấu hình hay tạo connector mới. Đối chiếu UUID và route thực tế trước;
+giữ nguyên các cài đặt khác, không đặt path filter hay override HTTP Host.
+
+**FE** — giữ preview, thêm apex và `www` trước catch-all:
+
+```yaml
+ingress:
+  - hostname: dao-budget-simulator.xyz
+    service: http://127.0.0.1:80
+  - hostname: www.dao-budget-simulator.xyz
+    service: http://127.0.0.1:80
+  - hostname: fe-preview.dao-budget-simulator.xyz
+    service: http://127.0.0.1:80
+  - service: http_status:404
+```
+
+**BE** — chỉ sửa service của `api` từ `http://127.0.0.1:3000` sau duyệt BE
+và khi stack mới đã đạt loopback. Mô hình này loại các route ngoài phạm vi;
+không dùng nó để ghi đè rule `rpc` diễn tập. Không bật lại upstream RPC
+nội bộ; owner cần rà soát và cách ly route cũ trước khi tái sử dụng cổng.
+
+```yaml
+ingress:
+  - hostname: api.dao-budget-simulator.xyz
+    service: http://127.0.0.1:3001
+  - service: http_status:404
+```
+
+Kiểm từng mẫu lưu riêng bằng `cloudflared tunnel --config "$file" ingress validate`
+và `cloudflared tunnel --config "$file" ingress rule "https://$host/$path"`.
+Kỳ vọng đúng host → service, host lạ → 404. Đây không phải kiểm DNS hay TLS.
+[Compose Sepolia](../deploy/compose.sepolia.yml) đặt `API_CORS_ORIGINS` đúng
+`https://dao-budget-simulator.xyz,https://fe-preview.dao-budget-simulator.xyz`.
+Dùng [approved_runtime](../deploy/frontend/README.md#selecting-a-release-and-runtime)
+`live` với `VITE_API_BASE_URL=https://api.dao-budget-simulator.xyz` **không**
+`/api`, `11155111`/`Sepolia`, tên deployment BE và năm địa chỉ từ cùng packet.
+Không pin runtime nếu thiếu packet hoặc trước khi API HTTPS đạt.
+
 1. **Kiểm tra chỉ đọc.** Đối chiếu VM, dung lượng, dịch vụ, connector, hostname,
    DNS/TLS, release hiện tại và cấu hình runtime thực tế. Ghi lại route, TTL và
    cấu hình trước thay đổi ở nơi riêng; xác định người có quyền và cửa sổ rollback.
@@ -49,7 +99,9 @@ flowchart LR
    artifact `tv4-frontend-<SHA>` còn hạn, ID, kích thước và SHA-256. Artifact
    tồn tại không chứng minh test đạt. Chỉ cập nhật policy sau khi được duyệt;
    không chọn `latest`, PR build hoặc coi mọi push là lệnh deploy.
-3. **Xác minh origin và staging.** Kiểm archive, runtime công khai, `nginx -t`
+3. **BE trước, FE sau.** Cần [quyền BE và rebuild riêng](#openstack-be--chuẩn-bị-sepolia-chưa-kích-hoạt).
+   Kiểm API ở `:3001` rồi mới đổi route BE, kiểm lại HTTPS theo cùng runbook.
+   Kiểm archive, runtime công khai, `nginx -t`
    trước reload khi đổi cấu hình, chuyển release atomic, smoke loopback với Host
    đích rồi HTTPS `fe-preview.dao-budget-simulator.xyz`. Hai hostname dùng cùng
    `current`: sau cutover, đổi release cũng đổi apex; không thử fixture trên
@@ -59,16 +111,20 @@ flowchart LR
    trên FE. Anvil `31337` chỉ cho development/local/rehearsal. Sepolia cần
    [#20 và phê duyệt riêng](sepolia-deployment.md); CI/CD không cấp quyền ký,
    chi gas hoặc broadcast.
-5. **Chỉ khi owner duyệt cutover** và bản thay thế đạt đúng chức năng yêu cầu,
-   gắn `dao-budget-simulator.xyz` vào tunnel FE hiện có tới `localhost:80`.
-   Đối chiếu route/DNS xung đột trong zone trước khi đổi; không động tới `api`,
-   mail hoặc các record khác. Kiểm riêng traffic `www` và giữ hành vi redirect
-   cần thiết đã được duyệt. Lặp [smoke công khai](test-plan.md#9-nghiệm-thu-frontend-openstack)
-   trên apex, so SHA/digest với origin và theo dõi lỗi sau thay đổi.
+5. **Chỉ khi owner duyệt cutover** và preview live đạt, kiểm chứng chỉ edge,
+   ép HTTPS, không cache hay biến đổi HTML/runtime/release/API. Thay A apex
+   và CNAME `www` của Netlify bằng CNAME proxied tới **cùng**
+   `<UUID-FE>.cfargotunnel.com` (apex flattening). [Dashboard có thể tự tạo
+   DNS khi thêm route](https://developers.cloudflare.com/tunnel/concepts/routing/):
+   xử lý xung đột trong cửa sổ này, không thay `api`, mail hoặc nameserver.
+   `www` phải 301 tới `https://dao-budget-simulator.xyz$request_uri`. Lặp
+   [smoke công khai](test-plan.md#9-nghiệm-thu-frontend-openstack) trên apex,
+   so SHA/digest với origin, kiểm CORS và theo dõi lỗi qua thời gian TTL cũ.
 6. **Nếu lỗi**, dừng promotion, khôi phục release OpenStack đã kiểm bằng
-   `previous` và smoke lại. Lỗi ingress xử lý bằng bản sao cấu hình route/DNS
-   trong cửa sổ thay đổi được duyệt; rollback file không sửa DNS. Nếu chưa có
-   bản phục hồi đã thử, không cutover. Không build lại từ HEAD để rollback.
+   `previous` cùng deployment Sepolia và smoke lại. Khôi phục đúng các route,
+   giá trị DNS, TTL và trạng thái proxy đã lưu **chỉ theo phương án owner duyệt**;
+   không mặc định dùng lại Netlify hay chuyển live về `:3000` Anvil. Nếu chưa
+   có phương án đã thử cho cả FE/BE, không cutover. Không build lại từ HEAD.
 7. **Owner xử lý dịch vụ cũ** sau khi xác nhận đúng VM, HTTPS, không còn traffic
    hoặc chức năng phụ thuộc và có đường phục hồi. Kiểm riêng site/domain, hooks,
    GitHub App, environment/secrets và required checks; chỉ vô hiệu hóa phần
@@ -211,14 +267,21 @@ mỗi service. Health lỗi không tự restart container đang chạy.
 "${dc[@]}" run --rm --no-deps -T indexer node deploy/preflight.mjs
 "${dc[@]}" up -d --wait --wait-timeout 300 indexer api
 "${dc[@]}" ps
+base=http://127.0.0.1:3001  # sau duyệt và đổi route, lặp với https://api.dao-budget-simulator.xyz
 for origin in https://dao-budget-simulator.xyz https://fe-preview.dao-budget-simulator.xyz https://other.invalid; do
-  curl -sSiG http://127.0.0.1:3001/api/health -H "Origin: $origin" \
-    --data-urlencode chainId=11155111 --data-urlencode "deploymentId=$deployment_name"
+  for endpoint in health summary; do
+    request=(-q -sSiG --max-time 15 -H "Origin: $origin" --data-urlencode chainId=11155111
+      --data-urlencode "deploymentId=${deployment_name:?}" "$base/api/$endpoint")
+    curl "${request[@]}" -X OPTIONS -H 'Access-Control-Request-Method: GET' \
+      -H 'Access-Control-Request-Headers: content-type'
+    curl "${request[@]}"
+  done
 done
 ```
 
-`$deployment_name` lấy từ report. Hai origin đầu cần 200 và
-`Access-Control-Allow-Origin` đúng origin; origin khác cần 403, không ACAO.
+`$deployment_name` lấy từ report. Hai origin đầu cần OPTIONS 204 (cho GET,
+`content-type`), GET 200 JSON, `Vary: Origin` và `Access-Control-Allow-Origin`
+đúng origin; origin khác cần 403 cho cả hai, không ACAO.
 Yêu cầu `database=up`, `indexer=synced`, `publication=ready`, đúng chain/name,
 heartbeat mới, raw và projection cùng H/hash, K2, revision và các
 [endpoint đọc](api.md) cùng snapshot; ghi riêng cảnh báo decode. Không

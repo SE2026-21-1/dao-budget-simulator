@@ -542,6 +542,7 @@ export async function exportCaseBootstrapManifest(options) {
     approvedProfileSha256: options.approvedProfileSha256, approvedAccountsSha256: options.approvedAccountsSha256,
     approvedFundingJournalSha256: options.approvedFundingJournalSha256,
     helperSha: options.helperSha, campaignId: options.campaignId, schedule: options.schedule,
+    approvedReviewSha256: options.approvedReviewSha256,
   };
   const root = options.root, approvedHistorySha256 = options.approvedHistorySha256, transport = options.rpc;
   assert.match(approvedHistorySha256, /^[0-9a-f]{64}$/, 'Exact approved retained history is required');

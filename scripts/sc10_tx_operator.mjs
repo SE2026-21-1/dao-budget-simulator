@@ -25,14 +25,6 @@ export function operatorKey(review) {
 
 export const freshCase = id => /^sc10-fresh-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id);
 
-// Deliberately empty until a separately reviewed case activation. The pin
-// excludes the helper revision (which must independently pin this file).
-const activatedCases = new Set();
-export function requireActivation(order) {
-  check(activatedCases.has(digest([order.caseId, order.accountsSha256, order.owner,
-    order.review?.publicKey, order.review?.enrollmentSha256, order.stage])), 'DIRECT_NOT_ACTIVATED');
-}
-
 // Both execution and cold verification reconstruct these exact bytes, including
 // the digest of the quoted row, original claim and preceding canonical proof.
 export function decisionBytes({ intent, operator, quotedAt, issuedAt, expiresAt }) {

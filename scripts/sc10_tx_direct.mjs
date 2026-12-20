@@ -12,7 +12,8 @@ import { CaseError, ENDPOINT, SOURCE, sha256 } from './sc10_case_profile.mjs';
 import { parsePublicJson } from './sepolia_public_json.mjs';
 import { freshAccountCheck } from './prepare_fresh_sepolia_accounts.mjs';
 import { reviewPacket } from './sc10_tx_packet.mjs';
-import { freshCase, operatorAdapter, requireActivation } from './sc10_tx_operator.mjs';
+import { freshCase, operatorAdapter } from './sc10_tx_operator.mjs';
+import { dossier, requireActivation } from './sc10_tx_activation.mjs';
 import { directFormat, directMargin } from './sc10_transaction_permit.mjs';
 import { hostClockObservation } from './sc10_clock_preflight.mjs';
 import { bounded, nextBootstrap } from './sc10_bootstrap_schedule.mjs';
@@ -28,7 +29,6 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const check = (ok, code) => { if (!ok) throw new CaseError(code); };
 const encode = value => Buffer.from(JSON.stringify(value, null, 2) + '\n');
 const digest = value => sha256(JSON.stringify(value));
-const dossier = 'sc10-fresh-txr1-20261219-01';
 const hex = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 const readHash = async file => sha256(await readFile(new URL(file, import.meta.url)));
 
@@ -153,10 +153,10 @@ async function main([command, ...args]) {
   check(execute || timing || checkpoint || ['reconcile', 'inventory', 'export-funding'].includes(command), 'UNKNOWN_DIRECT_COMMAND');
   const a = flags(args, [...commonFlags, ...pinFlags, ...enrollmentFlags, '--stage', '--plan', '--approve-plan-sha256',
     '--review', '--approve-review-sha256', ...(execute || timing ? ['--inventory', '--approve-inventory-sha256'] : []),
-    ...(timing ? ['--simulate-approval-ms', '--timing-only'] : execute ? ['--signer-config'] : ['--output']),
+    ...(timing ? ['--simulate-approval-ms', '--timing-only'] : execute ? ['--signer-config', '--activation'] : ['--output']),
     ...(command === 'inventory' ? ['--session'] : []), ...(checkpoint ? ['--approve-history-sha256'] : []),
     ...(command === 'export-checkpoint' ? ['--checkpoint', '--approve-checkpoint-sha256'] : [])],
-  ['--funding-journal', '--approve-funding-journal-sha256']);
+  ['--funding-journal', '--approve-funding-journal-sha256', ...(execute ? ['--intake-k2'] : [])]);
   const stage = a['--stage'], bootstrap = stage === 'BOOTSTRAP', helperSha = a['--approve-helper-head'];
   check((bootstrap || stage === 'FUNDING') && (!checkpoint || bootstrap) && !(bootstrap && command === 'export-funding') &&
     ['--funding-journal', '--approve-funding-journal-sha256'].every(key => Boolean(a[key]) === bootstrap), 'INVALID_DIRECT_STAGE');
@@ -173,9 +173,11 @@ async function main([command, ...args]) {
     pins, enrollment: await readPublic(a['--enrollment']), review, approvedReviewSha256: a['--approve-review-sha256'] }, ask);
   const campaignId = `direct-${stage.toLowerCase()}-${caseId}`, root = a['--source-root'];
   const approvedFundingJournalSha256 = a['--approve-funding-journal-sha256'];
+  check(Boolean(a['--intake-k2']) === (execute && !bootstrap), 'INVALID_DIRECT_STAGE');
   const binding = { caseId, helperSha, deploymentSource: SOURCE, deployer: context.accounts.deployer,
     profileSha256: context.profileSha256, accountsSha256: context.accountsSha256,
-    inputPaths: ['--profile', '--accounts', '--plan', '--review', '--enrollment', '--funding-journal', '--inventory'].filter(k => a[k]).map(k => a[k]) };
+    inputPaths: ['--profile', '--accounts', '--plan', '--review', '--enrollment', '--funding-journal', '--inventory',
+      '--activation', '--intake-k2'].filter(k => a[k]).map(k => a[k]) };
   const store = createDirectStore({ ...binding, stage, campaignId, fundingJournalSha256: approvedFundingJournalSha256 });
   const options = { ...input, store, campaignId, helperSha, root, schedule: bounded, approvedReviewSha256: operator.approvedReviewSha256,
     ...(bootstrap ? { fundingJournalBytes: await originalFunding(await readPublic(a['--funding-journal']),
@@ -193,11 +195,13 @@ async function main([command, ...args]) {
     const order = parsePublicJson(authorityBytes);
     check(sha256(authorityBytes) === approvedAuthoritySha256 && order.format === directFormat &&
       order.caseId === caseId && order.stage === stage, 'INVALID_DIRECT_INVENTORY');
-    requireActivation(order);
+    const admission = { ...options, authorityBytes, approvedAuthoritySha256, activationBytes: await readPublic(a['--activation']),
+      ...(!bootstrap && { intakeBytes: await readPublic(a['--intake-k2']) }) };
+    requireActivation(admission);
     directMargin(order, hostClockObservation());
     check(process.stdin.isTTY && process.stderr.isTTY, 'PRIVATE_TTY_REQUIRED');
     const run = bootstrap ? executeBootstrapSegment : executeFundingSegment;
-    const result = await run({ ...options, ...operator, authorityBytes, approvedAuthoritySha256, rpc: executionRpc(),
+    const result = await run({ ...admission, ...operator, rpc: executionRpc(),
       recoverBeforeCapability: command === 'recover-before-capability', pendingFrame: fundingFrameR2,
       impactAudit: createImpactGate(root, { r2: true, direct: true }),
       loadSigner: current => {

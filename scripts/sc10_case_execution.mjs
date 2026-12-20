@@ -1,7 +1,8 @@
 import { performance } from 'node:perf_hooks';
 import { orderFormat, directFormat, directMargin, isInventory, requestPermit, verifyPermits, verifyActivePermits } from './sc10_transaction_permit.mjs';
 import { hostClockObservation } from './sc10_clock_preflight.mjs';
-import { freshCase, operatorKey, requireActivation } from './sc10_tx_operator.mjs';
+import { freshCase, operatorKey } from './sc10_tx_operator.mjs';
+import { requireActivation } from './sc10_tx_activation.mjs';
 import { isDirectStore } from './sc10_case_journal.mjs';
 import { observationGate } from './sc10_observation.mjs';
 import { bounded, nextBootstrap } from './sc10_bootstrap_schedule.mjs';
@@ -34,7 +35,7 @@ function checkRoute(authority, own, store) {
   checkOperatorPin(authority, own);
   const direct = authority.format === directFormat;
   if (direct) {
-    requireActivation(authority);
+    requireActivation(own);
     check(isDirectStore(store) && own.clock === undefined, 'FIXED_CASE_LEDGER_REQUIRED');
     directMargin(authority, hostClockObservation());
   } else if (own.schedule) {

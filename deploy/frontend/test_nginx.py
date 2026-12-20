@@ -102,6 +102,14 @@ class PreviewNginx(unittest.TestCase):
         self.assertEqual(headers["Location"], "https://dao-budget-simulator.xyz" + path)
         self.assertEqual(self.request(path, host="fe-preview.dao-budget-simulator.xyz")[0], 200)
 
+    def test_origin_health_is_not_the_spa(self):
+        for host in ("dao-budget-simulator.xyz", "fe-preview.dao-budget-simulator.xyz"):
+            with self.subTest(host=host):
+                status, headers, body = self.request("/healthz", host=host)
+                self.assertEqual((status, body), (200, b"ok\n"))
+                self.assertIn("text/plain", headers["Content-Type"])
+                self.assertEqual(headers["Cache-Control"], "no-store")
+
     def test_spa_route_and_no_store(self):
         for path in ("/", "/proposals/123", "/index.html"):
             with self.subTest(path=path):
@@ -134,7 +142,7 @@ class PreviewNginx(unittest.TestCase):
         for path in ("/assets/missing.js", "/assets/missing-Ab12Cd34.js", "/missing.css",
                      "/runtime-missing.js", "/.env",
                      "/.git/config", "/nested/.env", "/state.json", "/previous", "/releases/test",
-                     "/backend/api/health", "/api/health"):
+                     "/backend", "/backend/api/health", "/api", "/api/health", "/api/summary?chainId=11155111"):
             with self.subTest(path=path):
                 status, headers, body = self.request(path)
                 self.assertEqual(status, 404)

@@ -11,7 +11,7 @@ Deployment grants no DNS change, chain transaction, funding or Sepolia approval.
 ## Architecture and trust boundaries
 
 * The VM needs Python 3 with its standard library, an already running Nginx, and
-  systemd. The existing tunnel continues to connect to `localhost:80` unchanged.
+  systemd. The existing preview route connects to `http://127.0.0.1:80`.
 * `cd/agent.py` pulls only the exact operator-approved GitHub Actions artifact.
   It verifies the repository, numeric workflow identity, workflow path and Git
   blob, successful completed trusted **Dev push**, source SHA, all required job

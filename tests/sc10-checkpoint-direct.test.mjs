@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import test from 'node:test';
 import { bindOperator, inventory, verifyEnrollment } from '../scripts/sc10_tx_direct.mjs';
-import { directGasPrice, executeBootstrapSegment, executeFundingSegment } from '../scripts/sc10_case_execution.mjs';
+import { directGasPrice, estimateOffer, executeBootstrapSegment, executeFundingSegment } from '../scripts/sc10_case_execution.mjs';
+import { directFormat } from '../scripts/sc10_transaction_permit.mjs';
 import { createDirectStore } from '../scripts/sc10_case_journal.mjs';
 import { bounded } from '../scripts/sc10_bootstrap_schedule.mjs';
 import { ENDPOINT, SOURCE, sha256, validateCaseProfile } from '../scripts/sc10_case_profile.mjs';
@@ -52,6 +53,38 @@ test('Direct type-0 quote rounds up below-base suggestions and never reprices an
   assert.throws(() => directGasPrice(review, cap + 1n, 1n, cap), /FEE_CAP/);
   assert.throws(() => directGasPrice(review, 1n, 444444444n, cap), /FEE_CAP/);
   assert.throws(() => directGasPrice(review, 1n, 1n, cap, cap + 1n), /FEE_CAP/);
+});
+
+for (const stage of ['FUNDING', 'BOOTSTRAP']) test(`Direct ${stage}: enforce the final pending floor before capability`, async t => {
+  const order = { format: directFormat, stage, review: { approvedTipWei: 7 } };
+  const context = { profile: { policy: { feeCapWei: '500000000', gasPaddingNumerator: 120, gasPaddingDenominator: 100 } } };
+  const row = { from: '0x' + '11'.repeat(20), to: stage === 'FUNDING' ? '0x' + '22'.repeat(20) : null,
+    data: '0x', nonce: '0', valueWei: '0', gasLimit: '25200' };
+  const enter = t.mock.fn();
+  async function gate(updatedBase, fixed = 495000007n, initial = 440000000n) {
+    const calls = [];
+    const rpc = async (method, params) => {
+      calls.push(method);
+      if (method === 'eth_gasPrice') return '0x1';
+      if (method === 'eth_estimateGas') {
+        assert.equal(BigInt(params[0].gasPrice), fixed);
+        assert.equal(params[1], 'pending');
+        return '0x5208';
+      }
+      assert.deepEqual(params, ['pending', false]);
+      return { baseFeePerGas: '0x' + (calls.length === 2 ? initial : updatedBase).toString(16), gasLimit: '0x100000' };
+    };
+    const price = await estimateOffer(rpc, context, order, row, fixed);
+    assert.deepEqual(calls, ['eth_gasPrice', 'eth_getBlockByNumber', 'eth_estimateGas', 'eth_getBlockByNumber']);
+    enter(price);
+  }
+  await assert.rejects(gate(450000000n), { code: 'FEE_CAP_EXCEEDED' });
+  await assert.rejects(gate(440000001n, 440000007n), { code: 'SIGNED_PRICE_BELOW_REVIEWED_TIP' });
+  assert.equal(enter.mock.callCount(), 0);
+  await gate(444444438n); // ceil(9*base/8) + 7 == cap
+  await gate(430000000n);
+  await gate(0n, 7n, 0n);
+  assert.deepEqual(enter.mock.calls.map(c => c.arguments[0]), [495000007n, 495000007n, 7n]);
 });
 
 test('Direct requires a separately pinned positive integer tip, never an RPC default', () => {

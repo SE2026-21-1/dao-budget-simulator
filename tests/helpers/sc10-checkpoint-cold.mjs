@@ -16,7 +16,7 @@ process.once('message', async ({ directory, url, pins, approved, root }) => {
   const input = { ...pins, schedule: bounded, profileBytes: await readFile(path('synthetic-profile.json')),
     accountsBytes: await readFile(path('synthetic-accounts.json')), fundingJournalBytes: await readFile(path('funding.json')) };
   const context = validateCaseProfile(input);
-  const store = await createSyntheticBootstrapContinuationStore({ schedule: bounded, ledgerDirectory: path('option-bootstrap/ledger'),
+  const store = await createSyntheticBootstrapContinuationStore({ schedule: bounded, r2: pins.r2, ledgerDirectory: path('option-bootstrap/ledger'),
     caseId: context.profile.caseId, profileSha256: context.profileSha256, accountsSha256: context.accountsSha256,
     deploymentSource: SOURCE, helperSha: pins.helperSha, deployer: context.accounts.deployer, campaignId: pins.campaignId,
     fundingJournalSha256: pins.approvedFundingJournalSha256,

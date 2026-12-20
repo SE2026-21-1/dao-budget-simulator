@@ -6,7 +6,10 @@
 
 [Chính sách đã duyệt 4/4](sc10-authority-policy.md) tách 23 quyết định F/B khỏi 7 thao tác ví demo.
 Không dùng kết quả timing legacy để cấp hoặc từ chối quyền cho TX-r1.
-Owner phải duyệt riêng case ID mới, operator, witness và phạm vi ceremony offline.
+[Hồ sơ `sc10-fresh-txr1-20261219-01`](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-7867318760):
+TV4 operator, TV1 witness, **chỉ OPEN hồ sơ**. Trước ceremony cần quyết định
+riêng của owner, bản cài/pin đã review, enrollment public key operator, clock
+và allowance đã kiểm chứng, endpoint và rủi ro quan sát được chấp nhận.
 Dùng [quy trình custody](sepolia-account-preparation.md) với hai thiết bị riêng,
 kiểm tra restore và đối chiếu đủ 9 địa chỉ với danh sách loại trừ trước simulation.
 Không gửi bí mật lên GitHub/VM. Map, simulation, budget, pin và quyền funding vẫn PENDING.

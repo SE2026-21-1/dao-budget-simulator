@@ -9,7 +9,7 @@ import { orderFormat } from '../../scripts/sc10_transaction_permit.mjs';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import { operatorAdapter } from '../../scripts/sc10_tx_operator.mjs';
 import { reviewPacket } from '../../scripts/sc10_tx_packet.mjs';
-import { fundingFrame } from './sc10-impact.mjs';
+import { fundingFrame, fundingFrameR2 } from './sc10-impact.mjs';
 import { runDemo } from './sc10-option-c-demo.mjs';
 import { appendFile, cp, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -31,7 +31,7 @@ const applicationReleaseSource = '3a6ffc8e653d160de042afb6d541899a9dfe2e48';
 
 async function coldProcess(fork, options, approved) {
   const { approvedProfileSha256, approvedAccountsSha256, approvedFundingJournalSha256, approvedHistorySha256, campaignId } = options;
-  const pins = { approvedProfileSha256, approvedAccountsSha256, approvedFundingJournalSha256, approvedHistorySha256, campaignId, helperSha };
+  const pins = { approvedProfileSha256, approvedAccountsSha256, approvedFundingJournalSha256, approvedHistorySha256, campaignId, helperSha, r2 };
   const start = performance.now();
   const child = spawnChild(new URL('./sc10-checkpoint-cold.mjs', import.meta.url), [], { execArgv: [], env: { PATH: process.env.PATH } });
   const exit = once(child, 'exit');
@@ -51,6 +51,7 @@ async function coldProcess(fork, options, approved) {
 // A synthetic operator, not a default decision in the engine. The inventory
 // closes independently; advance past each permit during receipt observation.
 const permits = process.env.SC10_OPTION_C_PERMITS === '1';
+const r2 = permits && process.env.SC10_OPTION_C_R2 === '1';
 function prepareSegment(segment, operator) {
   if (!permits) return segment;
   const { options } = segment;
@@ -63,7 +64,7 @@ function prepareSegment(segment, operator) {
   let elapsed = 0;
   const { clock, rpc } = options;
   Object.assign(options, { authorityBytes: bytes, approvedAuthoritySha256: sha256(bytes), schedule: bounded,
-    pendingFrame: fundingFrame, clock: () => clock() + elapsed,
+    pendingFrame: options.store.r2 ? fundingFrameR2 : fundingFrame, clock: () => clock() + elapsed,
     approvedReviewSha256: operator.approvedReviewSha256,
     decide: input => {
       assert.equal(input.transaction.status, 'AWAITING_SIGNER');
@@ -79,6 +80,42 @@ function prepareSegment(segment, operator) {
   return segment;
 }
 
+// Same funded state, independent scratch claims. Stop before transport,
+// including on the legacy control. Times use real monotonic elapsed time.
+async function dryRun(segment) {
+  const { options } = segment;
+  const { rpc, loadSigner, decide } = options;
+  let pending = 0, start, rpcCount = 0, waves = 0;
+  if (options.store.r2) options.onQuoteStart = () => { start = performance.now(); };
+  const elapsed = () => Math.ceil(performance.now() - start);
+  const result = { r2: !!options.store.r2 };
+  options.rpc = async (method, params) => {
+    if (method === 'eth_sendRawTransaction') {
+      result.dispatchMs = elapsed();
+      throw new Error('DRY_RUN_NO_TRANSPORT');
+    }
+    if (!options.store.r2 && method === 'eth_gasPrice') start ??= performance.now();
+    rpcCount++;
+    if (!pending++) waves++;
+    try { return await rpc(method, params); } finally { pending--; }
+  };
+  options.decide = input => {
+    assert.ok(Number.isFinite(start));
+    result.windowMs = Math.min(Date.parse(input.order.expiresAt) - input.quotedAt, input.order.review.quoteMs);
+    return decide(input);
+  };
+  options.loadSigner = async input => {
+    result.loadMs = elapsed();
+    const signer = await loadSigner(input);
+    return transaction => { result.signMs = elapsed(); return signer(transaction); };
+  };
+  await assert.rejects(segment.execute());
+  assert.deepEqual(segment.stats, { loads: 1, signs: 1, sends: 0 });
+  const { review } = JSON.parse(segment.authorityBytes);
+  for (const key of ['loadMs', 'signMs', 'dispatchMs']) assert.ok(result.windowMs - result[key] >= review[key], key);
+  return { ...result, rpcCount, waves };
+}
+
 async function execute(run, boundaries, metrics, prepare) {
   let proof;
   for (const end of boundaries) {
@@ -86,8 +123,26 @@ async function execute(run, boundaries, metrics, prepare) {
     assert.equal(segment.toPrefix, end);
     const label = `${run.base.schedule ? 'B' : 'F'}${segment.fromPrefix}-${end}`;
     if (permits) {
+      if (r2 && !segment.fromPrefix) {
+        // Stop after row zero is K2, before approving row one. Re-enter
+        // explicitly with the original claim, never re-sign the prefix.
+        const { decide } = segment.options;
+        segment.options.decide = input => {
+          if (input.prefix === 1) throw new Error('STOP_BEFORE_APPROVAL');
+          return decide(input);
+        };
+        await assert.rejects(segment.execute(), { recovery: 'NEW_DECISION_REQUIRED' });
+        assert.equal(segment.stats.sends, 1);
+        segment.options.decide = decide;
+        segment.options.recoverBeforeCapability = true;
+      }
       const result = await segment.execute();
       assert.equal(result.permits.length, end - segment.fromPrefix);
+      if (r2 && !segment.fromPrefix) {
+        assert.equal(result.aborts.length, 1);
+        assert.equal(result.aborts[0].index, 1);
+        assert.equal(result.aborts[0].permit, null);
+      }
       assert.equal(segment.stats.loads, result.permits.length);
       assert.ok(result.permits.every(p => p.expiresAt < segment.options.clock()));
       metrics.push({ segment: label, permits: result.permits.length, status: result.status });
@@ -211,7 +266,7 @@ export async function rehearse(t, campaign) {
     const operator = { review, ...operatorAdapter(packet, review, sha256(JSON.stringify(review)),
       ({ message }) => sign(null, Buffer.from(message), privateKey).toString('hex')) };
     const prepare = segment => prepareSegment(segment, operator);
-    const funding = await fundingCampaign(fork, fixture, permits ? 'tx-funding' : 'option-funding', { helperSha });
+    const funding = await fundingCampaign(fork, fixture, permits ? 'tx-funding' : 'option-funding', { helperSha, r2 });
     const invalid = prepare(await funding.grant(undefined, { totalBudgetWei: String(BigInt(plan.budget.totalBudgetWei) + 1n) }));
     await assert.rejects(invalid.execute());
     assert.equal(invalid.stats.loads, 0);
@@ -221,7 +276,13 @@ export async function rehearse(t, campaign) {
     await writeFile(join(fork.directory, 'funding.json'), bytes, { flag: 'wx', mode: 0o600 });
     const evidence = JSON.parse(await readFile(join(fork.directory, 'funding.json')));
     const snapshot = await fork.snapshot();
-    const rehearsal = { helperSha, schedule: bounded };
+    const rehearsal = { helperSha, schedule: bounded, r2 };
+    const dryRuns = [];
+    if (r2) for (const enabled of [false, true]) {
+      const scratch = await campaign(fork, fixture, evidence, `dry-${enabled}`, { ...rehearsal, r2: enabled });
+      dryRuns.push(await dryRun(prepare(await scratch.grant())));
+      assert.equal(fork.report.sends.length, 6);
+    }
     const before = await campaign(fork, fixture, evidence, 'before-claim', rehearsal);
     const unused = prepare(await before.grant('before-claim'));
     await assert.rejects(unused.execute(), error => error.failureEvidence.phase === 'RESERVING_ATTEMPT');
@@ -312,7 +373,7 @@ export async function rehearse(t, campaign) {
     assert.equal(accepted.stats.sends, 1);
     assert.equal(t.signal.aborted, false);
     const report = { scope: fork.report.classification, checkout: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
-      schedule: bounded, metrics, identities: plan.identities, profile: plan.profileSha256, accounts: plan.accountsSha256, budget: plan.budget,
+      schedule: bounded, metrics, dryRuns, identities: plan.identities, profile: plan.profileSha256, accounts: plan.accountsSha256, budget: plan.budget,
       fundingHistory: funded.historySha256, fundingJournal: sha256(bytes), bootstrapHistory: bootstrap.historySha256,
       manifest: exported.manifestSha256, provenanceSha256, rows, rejected, reorg: reorg.status, intake, writer, restart, demo };
     await fork.save('option-c.json', report);

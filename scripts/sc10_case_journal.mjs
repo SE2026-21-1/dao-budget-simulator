@@ -6,6 +6,7 @@ import { userInfo } from 'node:os';
 import { createHash } from 'node:crypto';
 import { reserveFundingJournal } from './fund_sepolia_native.mjs';
 import { CaseError, SOURCE } from './sc10_case_profile.mjs';
+import { orderFormat, verifyActivePermits } from './sc10_transaction_permit.mjs';
 import { getAddress } from 'ethers';
 
 export const CASE_ATTEMPT_LEDGER_DIRECTORY = join(userInfo().homedir, '.local/state/dao-budget-simulator/sc10-case-attempts');
@@ -195,7 +196,161 @@ async function continuationRead(path, selfBound = true) {
   } finally { await handle.close(); }
 }
 
-function continuationStore(options, ledgerDirectory, descriptor) {
+const sameJson = (left, right) => JSON.stringify(left) === JSON.stringify(right);
+const reserved = 'RESERVED_BEFORE_SIGNER';
+const rowStates = ['AWAITING_SIGNER', 'SIGNED', 'SUBMITTED', 'CONFIRMED_K2'];
+const reservationFlags = ['attemptReservationAttempted', 'publicRpcAttempted', 'attemptPopulated',
+  'journalReservationAttempted', 'journalPopulated'];
+const privateFlags = ['signerLoadAttempted', 'signCapabilityEntered', 'signAttempted', 'signedIdentityPersisted',
+  'submitCapabilityEntered'];
+const k2 = row => row.status === 'CONFIRMED_K2' && /^0x[0-9a-f]{64}$/.test(row.transactionHash)
+  && row.receipt?.transactionHash === row.transactionHash && row.signAttempted === true;
+
+// Synthetic r2 only. Every mutation competes for the SAME next O_EXCL slot,
+// including an abort racing a live worker's approval write or capability entry.
+// Never reopen a mutable journal on takeover: that would leave the old writer
+// able to rename a stale snapshot over a newer worker's evidence.
+function capabilityLog(directory, claimed, bindingKeys, hold) {
+  const claim = claimed.value, size = claim.toPrefix - claim.fromPrefix;
+  const initial = () => ({ sequence: 0, head: claimed.sha256, capabilities: 0 });
+  let state = initial();
+  const equal = (actual, keys) => check(keys.every(key => actual[key] === claim[key]), hold);
+  const verify = journal => {
+    const order = JSON.parse(journal.authorityRaw);
+    check(order.format === orderFormat && digest(journal.authorityRaw) === claim.authoritySha256, hold);
+    equal(order, [...bindingKeys.filter(key => !['deployer', 'chainId'].includes(key)),
+      'fromPrefix', 'toPrefix', 'historySha256', 'prefixProofSha256']);
+    verifyActivePermits(order, journal);
+  };
+  const validateJournal = (value, prior) => {
+    equal(value, [...bindingKeys, ...continuationClaimKeys]);
+    const { records, permits, aborts, status } = value;
+    check(value.format === `dao-budget-sc10-${claim.stage.toLowerCase()}-segment-journal-v1`
+      && value.claimSha256 === claimed.sha256 && value.confirmations === '2'
+      && Array.isArray(records) && Array.isArray(permits) && permits.length === records.length
+      && records.length <= size && records.length <= prior.capabilities + 1
+      && sameJson(aborts, prior.journal?.aborts ?? []) && (status === 'FAIL_STOP' || !Object.hasOwn(value, 'failure')), hold);
+    const old = prior.journal;
+    if (old) {
+      check(sameJson(old.initialBalancesWei, value.initialBalancesWei) && old.authorityRaw === value.authorityRaw
+        && (old.status === reserved || old.status === status) && records.length >= old.records.length, hold);
+      for (const [i, row] of old.records.entries()) {
+        const current = records[i], step = rowStates.indexOf(current.status) - rowStates.indexOf(row.status);
+        check((step === 0 || step === 1) && sameJson(old.permits[i], permits[i]) && row.operationId === current.operationId
+          && sameJson(row.unsigned, current.unsigned) && (!row.transactionHash || row.transactionHash === current.transactionHash)
+          && (!k2(row) || sameJson(row, current)), hold);
+      }
+    }
+    check(records.every((row, i) => i < prior.capabilities
+      ? k2(row) || (i === records.length - 1 && (row.status === 'AWAITING_SIGNER'
+        || (['SIGNED', 'SUBMITTED'].includes(row.status) && row.signAttempted && /^0x[0-9a-f]{64}$/.test(row.transactionHash))))
+      : row.status === 'AWAITING_SIGNER' && row.signAttempted === false && !Object.hasOwn(row, 'transactionHash')
+        && !Object.hasOwn(row, 'receipt')), hold);
+    if (status !== reserved && status !== 'FAIL_STOP') {
+      check(status === (claim.toPrefix === (claim.stage === 'FUNDING' ? 6 : 17) ? `${claim.stage}_K2` : 'SEGMENT_K2')
+        && records.length === size && records.every(k2), hold);
+    }
+  };
+  // The reducer runs both before a live append and on independent cold replay.
+  // The per-row witness makes a missing/truncated decision (or lost witness)
+  // a HOLD rather than an apparently unused capability.
+  const advance = async (prior, action, value, files, retainedStep) => {
+    const writing = !files;
+    const { attempt, journal, capabilities, sequence } = prior;
+    const next = { ...prior, sequence: sequence + 1 };
+    const event = { claimSha256: claimed.sha256, previousSha256: prior.head, action };
+    const decision = action === 'CAPABILITY' || action === 'ABORT';
+    check(Boolean(prior.aborted) === (action === 'RECOVER'), hold);
+    if (action === 'ATTEMPT') {
+      equal(value, [...bindingKeys, 'authoritySha256', 'ordinal']);
+      check(value.claimSha256 === claimed.sha256
+        && ['dao-budget-sc10-case-attempt-v1', 'dao-budget-sc10-case-failure-v1'].includes(value.format)
+        && (attempt?.format !== 'dao-budget-sc10-case-failure-v1' || value.format === attempt.format), hold);
+      for (const [key, flag] of Object.entries(attempt ?? {})) if (flag === true) check(value[key] === true, hold);
+      event.value = next.attempt = value;
+    } else if (action === 'JOURNAL') {
+      validateJournal(value, prior);
+      event.value = next.journal = value;
+    } else if (decision) {
+      check(attempt?.format === 'dao-budget-sc10-case-attempt-v1'
+        && reservationFlags.every(key => attempt[key] === true)
+        && privateFlags.every(key => attempt[key] === (capabilities > 0))
+        && typeof attempt.submitAttempted === 'boolean' && (capabilities || !attempt.submitAttempted)
+        && journal?.status === reserved && !Object.hasOwn(journal, 'failure') && capabilities < size
+        && value === claim.fromPrefix + capabilities && journal.records.length >= capabilities
+        && journal.records.slice(0, capabilities).every(k2), hold);
+      const permit = journal.permits[capabilities];
+      if (action === 'CAPABILITY') { check(permit, hold); next.capabilities++; }
+      if (writing) verify(journal);
+      event.value = value;
+      event.attemptSha256 = digest(continuationBytes(attempt));
+      event.journalSha256 = digest(continuationBytes(journal));
+      event.permitSha256 = permit ? digest(continuationBytes(permit)) : null;
+    } else {
+      check(action === 'RECOVER', hold);
+      next.journal = { ...journal, records: journal.records.slice(0, capabilities), permits: journal.permits.slice(0, capabilities),
+        aborts: [...journal.aborts, prior.aborted] };
+      if (writing) verify(next.journal);
+      delete next.aborted;
+    }
+    const commit = async (name, body, retained) => {
+      const path = join(directory, name);
+      if (writing) {
+        const created = await continuationCreate(path, body);
+        check((await continuationRead(path)).sha256 === created.sha256, hold);
+        return created.sha256;
+      }
+      check(files.delete(name), hold);
+      retained ??= await continuationRead(path);
+      check(retained.bytes.equals(continuationBytes({ ...body, fileIdentity: retained.identity })), hold);
+      return retained.sha256;
+    };
+    next.head = await commit(`step-${sequence}.json`, event, retainedStep);
+    if (decision) {
+      const barrierSha256 = await commit(`row-${value}-${journal.aborts.length}.json`,
+        { claimSha256: claimed.sha256, action, index: value, stepSha256: next.head });
+      if (action === 'ABORT') next.aborted = { index: value, record: journal.records[capabilities] ?? null,
+        permit: journal.permits[capabilities] ?? null, barrierSha256 };
+    }
+    return next;
+  };
+  const replay = async (sealed = false) => {
+    const files = new Set(await readdir(directory));
+    for (const name of sealed ? ['claim.json', 'attempt.json', 'journal.json', 'seal.json'] : ['claim.json'])
+      check(files.delete(name), hold);
+    let current = initial();
+    while (files.size) {
+      const name = `step-${current.sequence}.json`;
+      check(files.has(name), hold);
+      const step = await continuationRead(join(directory, name));
+      current = await advance(current, step.value.action, step.value.value, files, step);
+    }
+    return current;
+  };
+  const append = async (action, value) => {
+    if (action === 'CAPABILITY' || action === 'ABORT') {
+      const actual = await replay();
+      check(actual.head === state.head && sameJson(actual.aborted, state.aborted), hold);
+    }
+    state = await advance(state, action, value);
+    if (state.aborted) return structuredClone(state.aborted);
+  };
+  const snapshots = async sealed => {
+    const actual = await replay(sealed);
+    check((sealed || actual.head === state.head) && !actual.aborted && actual.attempt && actual.journal
+      && actual.journal.status !== reserved, hold);
+    return actual;
+  };
+  return { append, snapshots, recover: async () => {
+    state = await replay();
+    if (!state.aborted) state = await advance(state, 'ABORT', claim.fromPrefix + state.capabilities);
+    await append('RECOVER');
+    return { journal: structuredClone(state.journal), attempt: structuredClone(state.attempt) };
+  } };
+}
+
+function continuationStore(options, ledgerDirectory, descriptor, r2 = false) {
+  if (r2) check(ledgerDirectory !== CASE_ATTEMPT_LEDGER_DIRECTORY, 'OFFLINE_SCHEDULE_ONLY');
   const { stage, bindingKeys: continuationBindingKeys, minimumInputs, total, requireAttempt } = descriptor;
   const continuationHold = `${stage}_CONTINUATION_HOLD`;
   const continuationEqual = (actual, expected, keys) => {
@@ -270,6 +425,15 @@ function continuationStore(options, ledgerDirectory, descriptor) {
     retainedParents = [...new Map([...(retainedParents ?? []), ...parents].map(item => [item.path, item])).values()];
     return parents;
   };
+  const checkClaim = (claimed, info, history, prefix) => {
+    const claim = claimed.value;
+    continuationEqual(claim, binding, continuationBindingKeys);
+    check(claim.format === format('segment-claim') && claim.ordinal === history.length
+      && claim.directoryIdentity === inode(info) && claim.fromPrefix === prefix
+      && claim.toPrefix === nextBoundary(prefix)
+      && claim.historySha256 === continuationHistoryHash(history)
+      && continuationHash(claim.authoritySha256) && continuationHash(claim.prefixProofSha256), continuationHold);
+  };
   const readInternal = async activeDirectory => {
     await preflight();
     try { await lstat(ledgerDirectory); } catch (error) { if (error.code === 'ENOENT') return []; throw error; }
@@ -282,7 +446,7 @@ function continuationStore(options, ledgerDirectory, descriptor) {
     }
     await ancestors(campaignDirectory); const campaignInfo = await privateDirectory(campaignDirectory);
     const descriptor = await continuationRead(descriptorPath);
-    check(descriptor.value.format === format('campaign')
+    check(descriptor.value.format === format('campaign') && descriptor.value.r2 === (r2 ? true : undefined)
       && descriptor.value.directoryIdentity === inode(campaignInfo)
       && descriptor.value.ledgerIdentity === inode(ledgerInfo) && Array.isArray(descriptor.value.ledgerParents), continuationHold);
     const ledgerParents = await ancestors(ledgerDirectory);
@@ -309,17 +473,12 @@ function continuationStore(options, ledgerDirectory, descriptor) {
       const directory = join(campaignDirectory, name), info = await privateDirectory(directory);
       const files = (await readdir(directory)).sort();
       check(files.includes('claim.json') && files.includes('journal.json') && files.includes('seal.json')
-        && files.every(file => ['claim.json', 'journal.json', 'attempt.json', 'seal.json'].includes(file)), continuationHold);
+        && (r2 || files.every(file => ['claim.json', 'journal.json', 'attempt.json', 'seal.json'].includes(file))), continuationHold);
       const claimed = await continuationRead(join(directory, 'claim.json'));
       const journal = await continuationRead(join(directory, 'journal.json'), false);
       const sealed = await continuationRead(join(directory, 'seal.json'));
       const claim = claimed.value, seal = sealed.value;
-      continuationEqual(claim, binding, continuationBindingKeys);
-      check(claim.format === format('segment-claim') && claim.ordinal === ordinal
-        && claim.directoryIdentity === inode(info) && claim.fromPrefix === prefix
-        && claim.toPrefix === nextBoundary(prefix)
-        && claim.historySha256 === continuationHistoryHash(history)
-        && continuationHash(claim.authoritySha256) && continuationHash(claim.prefixProofSha256), continuationHold);
+      checkClaim(claimed, info, history, prefix);
       continuationEqual(journal.value, binding, continuationBindingKeys);
       continuationEqual(journal.value, claim, continuationClaimKeys);
       check(journal.value.format === format('segment-journal')
@@ -343,6 +502,11 @@ function continuationStore(options, ledgerDirectory, descriptor) {
         check(attempt.sha256 === seal.attemptSha256 && attempt.identity === seal.attemptIdentity, continuationHold);
         continuationEqual(attempt.value, binding, requireAttempt ? continuationBindingKeys : ['caseId', 'profileSha256', 'stage']);
       } else check(!files.includes('attempt.json'), continuationHold);
+      if (r2) {
+        const retained = await capabilityLog(directory, claimed, continuationBindingKeys, continuationHold).snapshots(true);
+        check(sameJson(retained.attempt, attempt?.value) && sameJson(retained.journal, journal.value)
+          && (journal.value.status !== 'FAIL_STOP' || (ordinal === segments.length - 1 && !activeDirectory)), continuationHold);
+      }
       history.push({ claim, claimSha256: claimed.sha256, journalBytes: Buffer.from(journal.bytes), journalSha256: journal.sha256, seal,
         ...(requireAttempt ? { attemptBytes: Buffer.from(attempt.bytes), attemptSha256: attempt.sha256 } : {}) });
       prefix += journal.value.records.length;
@@ -362,6 +526,7 @@ function continuationStore(options, ledgerDirectory, descriptor) {
       && request.toPrefix === nextBoundary(prefix)
       && request.historySha256 === continuationHistoryHash(history)
       && continuationHash(request.authoritySha256) && continuationHash(request.prefixProofSha256), continuationHold);
+    if (r2 && previous) check(priorJournal.status !== 'FAIL_STOP', continuationHold);
     if (previous) check(priorJournal.records.every(record => ['SIGNED', 'SUBMITTED', 'CONFIRMED_K2'].includes(record.status)
       && typeof record.transactionHash === 'string' && /^0x[0-9a-fA-F]{64}$/.test(record.transactionHash)), continuationHold);
     await unchanged(parents);
@@ -381,7 +546,7 @@ function continuationStore(options, ledgerDirectory, descriptor) {
         const file = await continuationRead(path, false);
         fences.push({ path, identity: file.identity, sha256: file.sha256 });
       }
-      await continuationCreate(descriptorPath, { format: format('campaign'),
+      await continuationCreate(descriptorPath, { format: format('campaign'), ...(r2 ? { r2: true } : {}),
         ...binding, directoryIdentity: inode(campaignInfo), ledgerIdentity: inode(ledgerInfo),
         ledgerParents: await ancestors(ledgerDirectory), fences });
       await continuationSyncDirectory(dirname(ledgerDirectory));
@@ -392,7 +557,15 @@ function continuationStore(options, ledgerDirectory, descriptor) {
     const directoryIdentity = inode(await privateDirectory(directory));
     const claimed = await continuationCreate(join(directory, 'claim.json'), {
       format: format('segment-claim'), ...binding, ordinal, ...request, directoryIdentity });
+    return makeLease(directory, claimed);
+  };
+  const makeLease = (directory, claimed, log = r2 ? capabilityLog(directory, claimed, continuationBindingKeys, continuationHold) : null) => {
+    const request = claimed.value, { ordinal, directoryIdentity } = request;
     const claimSha256 = claimed.sha256;
+    const update = (action, value) => serialize(() => hold(async () => {
+      await verifyLease();
+      return log.append(action, value);
+    }));
     let sealed = false, sealFailed = false, previousAttempt = {}, persistAttemptFile, persistJournalFile;
     let journalIdentity, attemptIdentity, journalSha256, attemptSha256;
     const verifyLease = async () => {
@@ -413,6 +586,7 @@ function continuationStore(options, ledgerDirectory, descriptor) {
     };
     const persistAttempt = value => {
       const snapshot = structuredClone(value);
+      if (log) return update('ATTEMPT', snapshot);
       return serialize(() => hold(async () => {
         await verifyLease(); continuationEqual(snapshot, binding, requireAttempt ? continuationBindingKeys : ['caseId', 'profileSha256', 'stage']);
         for (const [key, prior] of Object.entries(previousAttempt)) if (prior === true
@@ -432,6 +606,7 @@ function continuationStore(options, ledgerDirectory, descriptor) {
     };
     const persistJournal = value => {
       const snapshot = structuredClone(value);
+      if (log) return update('JOURNAL', snapshot);
       return serialize(() => hold(async () => {
         await verifyLease(); continuationEqual(snapshot, binding, continuationBindingKeys);
         continuationEqual(snapshot, claimed.value, continuationClaimKeys);
@@ -449,6 +624,20 @@ function continuationStore(options, ledgerDirectory, descriptor) {
     };
     const finish = () => serialize(() => hold(async () => {
       await verifyLease();
+      if (log) {
+        // Materialize the original journal/attempt/seal schema only at a
+        // terminal state. Incomplete materialization cannot be taken over.
+        const terminal = await log.snapshots(false);
+        persistAttemptFile = await guardedJournal(join(directory, 'attempt.json'));
+        await persistAttemptFile(terminal.attempt);
+        persistJournalFile = await guardedJournal(join(directory, 'journal.json'));
+        await persistJournalFile(terminal.journal);
+        const a = await continuationRead(join(directory, 'attempt.json'), false);
+        const j = await continuationRead(join(directory, 'journal.json'), false);
+        check(sameJson(a.value, terminal.attempt) && sameJson(j.value, terminal.journal), continuationHold);
+        attemptIdentity = a.identity; attemptSha256 = a.sha256;
+        journalIdentity = j.identity; journalSha256 = j.sha256;
+      }
       const journal = await continuationRead(join(directory, 'journal.json'), false);
       check(journal.identity === journalIdentity && journal.sha256 === journalSha256, continuationHold);
       if (requireAttempt) check(persistAttemptFile && journal.value.confirmations === '2'
@@ -465,10 +654,26 @@ function continuationStore(options, ledgerDirectory, descriptor) {
       if (requireAttempt) sealFailed = true;
       throw error;
     }));
-    return Object.freeze({ ordinal, claimSha256, persistAttempt, persistJournal, finish });
+    return Object.freeze({ ordinal, claimSha256, persistAttempt, persistJournal, finish, ...(log ? {
+      acquireCapability: index => update('CAPABILITY', index),
+      abortBeforeCapability: index => update('ABORT', index),
+    } : {}) });
+  };
+  const recoverBeforeCapability = async () => {
+    await preflight(); await ancestors(campaignDirectory);
+    const segments = (await readdir(campaignDirectory)).filter(name => /^segment-\d{6}$/.test(name)).sort();
+    check(segments.length, continuationHold);
+    const directory = join(campaignDirectory, segments.at(-1)), history = await readInternal(directory);
+    check(segments.at(-1) === `segment-${String(history.length).padStart(6, '0')}`, continuationHold);
+    const info = await privateDirectory(directory), claimed = await continuationRead(join(directory, 'claim.json'));
+    checkClaim(claimed, info, history, history.at(-1)?.claim.toPrefix ?? 0);
+    const log = capabilityLog(directory, claimed, continuationBindingKeys, continuationHold);
+    const active = await log.recover();
+    return { history, ...active, lease: makeLease(directory, claimed, log) };
   };
   return Object.freeze({
     readHistory: () => serialize(() => hold(readInternal)),
+    ...(r2 ? { r2: true, recoverBeforeCapability: () => serialize(() => hold(recoverBeforeCapability)) } : {}),
     claim: value => {
       const request = Object.fromEntries(['fromPrefix', 'toPrefix', 'historySha256', 'authoritySha256', 'prefixProofSha256'].map(key => [key, value[key]]));
       return serialize(() => hold(() => claimInternal(request)));
@@ -487,10 +692,10 @@ export function createSyntheticBootstrapContinuationStore(options) {
   if (options.schedule !== undefined) {
     check(options.schedule === bounded && options.ledgerDirectory !== CASE_ATTEMPT_LEDGER_DIRECTORY, 'OFFLINE_SCHEDULE_ONLY');
     const store = continuationStore({ ...options, scheduleVersion: bounded.version }, options.ledgerDirectory,
-      { ...bootstrapContinuationDescriptor, schedule: bounded, bindingKeys: [...continuationBindingKeys, 'scheduleVersion'] });
+      { ...bootstrapContinuationDescriptor, schedule: bounded, bindingKeys: [...continuationBindingKeys, 'scheduleVersion'] }, options.r2 === true);
     return Object.freeze({ ...store, schedule: bounded });
   }
-  return continuationStore(options, options.ledgerDirectory, bootstrapContinuationDescriptor);
+  return continuationStore(options, options.ledgerDirectory, bootstrapContinuationDescriptor, options.r2 === true);
 }
 
 /** Fixed production FUNDING fences, independent of output and campaign names. */
@@ -501,5 +706,5 @@ export function createFundingContinuationStore(options) {
 
 /** Synthetic fixture injection only, never a production CLI option. */
 export function createSyntheticFundingContinuationStore(options) {
-  return continuationStore(options, options.ledgerDirectory, fundingContinuationDescriptor);
+  return continuationStore(options, options.ledgerDirectory, fundingContinuationDescriptor, options.r2 === true);
 }

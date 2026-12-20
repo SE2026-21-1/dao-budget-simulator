@@ -7,12 +7,21 @@ const check = (ok, code) => { if (!ok) throw new CaseError(code); };
 const digest = value => sha256(JSON.stringify(value));
 const positive = value => Number.isSafeInteger(value) && value > 0;
 
+// Integer wei per gas, pinned in the independent Direct review. Neither the
+// provider suggestion nor a synthetic rehearsal can choose this minimum.
+export function reviewedTip(review) {
+  const tip = review?.approvedTipWei;
+  check(positive(tip) && tip <= 500000000, 'INVALID_APPROVED_TIP');
+  return BigInt(tip);
+}
+
 export function operatorKey(review) {
   const direct = review && Object.hasOwn(review, 'enrollmentSha256');
+  if (direct) reviewedTip(review);
   if (direct) check([review.enrollmentSha256, review.installationSha256].every(value =>
     typeof value === 'string' && /^[0-9a-f]{64}$/.test(value)), 'INVALID_OPERATOR_POLICY');
   check(review && Object.keys(review).sort().join() === (direct
-    ? 'dispatchMs,enrollmentSha256,installationSha256,loadMs,packetSha256,publicKey,quoteMs,signMs'
+    ? 'approvedTipWei,dispatchMs,enrollmentSha256,installationSha256,loadMs,packetSha256,publicKey,quoteMs,signMs'
     : 'dispatchMs,loadMs,packetSha256,publicKey,quoteMs,signMs') &&
     /^[0-9a-f]{64}$/.test(review.packetSha256) && typeof review.publicKey === 'string' &&
     /^[0-9a-f]{88}$/.test(review.publicKey) && [review.loadMs, review.signMs, review.dispatchMs, review.quoteMs].every(positive) &&

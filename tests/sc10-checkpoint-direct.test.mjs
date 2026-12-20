@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import test from 'node:test';
 import { bindOperator, inventory, verifyEnrollment } from '../scripts/sc10_tx_direct.mjs';
-import { executeBootstrapSegment, executeFundingSegment } from '../scripts/sc10_case_execution.mjs';
+import { directGasPrice, estimateOffer, executeBootstrapSegment, executeFundingSegment } from '../scripts/sc10_case_execution.mjs';
+import { directFormat } from '../scripts/sc10_transaction_permit.mjs';
 import { createDirectStore } from '../scripts/sc10_case_journal.mjs';
 import { bounded } from '../scripts/sc10_bootstrap_schedule.mjs';
 import { ENDPOINT, SOURCE, sha256, validateCaseProfile } from '../scripts/sc10_case_profile.mjs';
@@ -31,7 +32,8 @@ function setup() {
   const enrollment = encode({ dossier, operator, witness, publicKey, challenge,
     signature: signature(JSON.stringify(['SC10/TX-r1/ENROLL', dossier, operator, witness, publicKey, challenge])) });
   const review = { publicKey, enrollmentSha256: sha256(enrollment), installationSha256: sha256(encode(pins)),
-    packetSha256: sha256(JSON.stringify(packet, null, 2) + '\n'), quoteMs: 500, loadMs: 80, signMs: 20, dispatchMs: 10 };
+    packetSha256: sha256(JSON.stringify(packet, null, 2) + '\n'), approvedTipWei: 1,
+    quoteMs: 500, loadMs: 80, signMs: 20, dispatchMs: 10 };
   const config = { input, pins, enrollment, review, approvedReviewSha256: sha256(encode(review)) };
   const session = { sessionId: 'synthetic-only', createdAt: new Date(1000).toISOString(), expiresAt: new Date(1450).toISOString(),
     custodyExclusiveUse: 'CONFIRMED_BY_OWNER', backup: 'CONFIRMED_BY_OWNER' };
@@ -41,6 +43,60 @@ function setup() {
     stage === 'FUNDING' ? session : { ...session, sixSignerTrust: session.backup }, sha256('{}'));
   return { config, context, make, ask: ({ message }) => signature(message) };
 }
+
+test('Direct type-0 quote rounds up below-base suggestions and never reprices an approved row', () => {
+  const cap = 500000000n, review = { approvedTipWei: 7 };
+  const price = directGasPrice(review, 290501n, 321275n, cap);
+  assert.equal(price, 361442n);
+  assert.equal(directGasPrice(review, cap, 321275n, cap), cap);
+  assert.equal(directGasPrice(review, 410000n, price - 7n, cap, price), price);
+  assert.throws(() => directGasPrice(review, 310000n, price - 6n, cap, price), /BELOW_REVIEWED_TIP/);
+  assert.throws(() => directGasPrice(review, cap + 1n, 1n, cap), /FEE_CAP/);
+  assert.throws(() => directGasPrice(review, 1n, 444444444n, cap), /FEE_CAP/);
+  assert.throws(() => directGasPrice(review, 1n, 1n, cap, cap + 1n), /FEE_CAP/);
+});
+
+for (const stage of ['FUNDING', 'BOOTSTRAP']) test(`Direct ${stage}: enforce the final pending floor before capability`, async t => {
+  const order = { format: directFormat, stage, review: { approvedTipWei: 7 } };
+  const context = { profile: { policy: { feeCapWei: '500000000', gasPaddingNumerator: 120, gasPaddingDenominator: 100 } } };
+  const row = { from: '0x' + '11'.repeat(20), to: stage === 'FUNDING' ? '0x' + '22'.repeat(20) : null,
+    data: '0x', nonce: '0', valueWei: '0', gasLimit: '25200' };
+  const enter = t.mock.fn();
+  async function gate(updatedBase, fixed = 495000007n, initial = 440000000n) {
+    const calls = [];
+    const rpc = async (method, params) => {
+      calls.push(method);
+      if (method === 'eth_gasPrice') return '0x1';
+      if (method === 'eth_estimateGas') {
+        assert.equal(BigInt(params[0].gasPrice), fixed);
+        assert.equal(params[1], 'pending');
+        return '0x5208';
+      }
+      assert.deepEqual(params, ['pending', false]);
+      return { baseFeePerGas: '0x' + (calls.length === 2 ? initial : updatedBase).toString(16), gasLimit: '0x100000' };
+    };
+    const price = await estimateOffer(rpc, context, order, row, fixed);
+    assert.deepEqual(calls, ['eth_gasPrice', 'eth_getBlockByNumber', 'eth_estimateGas', 'eth_getBlockByNumber']);
+    enter(price);
+  }
+  await assert.rejects(gate(450000000n), { code: 'FEE_CAP_EXCEEDED' });
+  await assert.rejects(gate(440000001n, 440000007n), { code: 'SIGNED_PRICE_BELOW_REVIEWED_TIP' });
+  assert.equal(enter.mock.callCount(), 0);
+  await gate(444444438n); // ceil(9*base/8) + 7 == cap
+  await gate(430000000n);
+  await gate(0n, 7n, 0n);
+  assert.deepEqual(enter.mock.calls.map(c => c.arguments[0]), [495000007n, 495000007n, 7n]);
+});
+
+test('Direct requires a separately pinned positive integer tip, never an RPC default', () => {
+  const { config, ask } = setup();
+  for (const approvedTipWei of [undefined, null, '1', -1, 0, 0.1, 500000001]) {
+    const review = { ...config.review, approvedTipWei };
+    assert.throws(() => bindOperator({ ...config, review, approvedReviewSha256: sha256(encode(review)) }, ask),
+      /INVALID_APPROVED_TIP/);
+  }
+  assert.throws(() => bindOperator({ ...config, review: { ...config.review, approvedTipWei: 2 } }, ask), /OPERATOR_PIN/);
+});
 
 test('Direct binds witnessed enrollment, installation, decision and absolute close independently', async () => {
   const { config, context, make, ask } = setup();
@@ -67,6 +123,9 @@ test('Direct binds witnessed enrollment, installation, decision and absolute clo
   assert.equal(detached.expiresAt, 1450);
   const cold = { ...journal, permits: [detached] };
   verifyActivePermits(order, cold);
+  const repriced = structuredClone(cold);
+  repriced.records[0].unsigned.gasPriceWei = '2';
+  assert.throws(() => verifyActivePermits(order, repriced), /PERMIT_NOT_APPROVED/);
   cold.claimSha256 = sha256('substitute');
   assert.throws(() => verifyActivePermits(order, cold), /PERMIT_NOT_APPROVED/);
   assert.throws(() => make('BOOTSTRAP', 16), /PREFIX_NOT_AUTHORIZED/);

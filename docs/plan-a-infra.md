@@ -1,5 +1,21 @@
 # Plan A §9 — hai VM OpenStack hiện có
 
+## 20/12/2026, 02:39–02:41 UTC · HOLD, chỉ đọc
+
+Libvirt báo cả hai VM `running`; SSH kiểm hostname khớp, hai timer CD `disabled/inactive`. Không thay đổi guest, DNS, connector hay release.
+
+| Đích | Kết quả |
+|---|---|
+| `dao-demo-01` | `/` còn 12 GiB; RAM available 1416/1963 MiB, không swap. Docker active, PostgreSQL và API healthy nhưng indexer exited 0, Anvil exited 2. Chỉ thấy API `127.0.0.1:3000`, chưa có `:3001`. Health `31337/dao-demo-anvil` **lagging**, block 19, confirmations 0. Không phải DB Sepolia hoặc bằng chứng restore. |
+| CORS và tunnel BE | Cùng GET health loopback: Origin apex 200 với ACAO đúng, Origin preview **403** `INVALID_ARGUMENT` “Origin không được cấu hình.” Đây là allowlist API cũ, không phải lỗi Nginx. Qua HTTPS cả hai Origin lại gặp **530/1033** trước API. Named connector `:20242/ready` 200, 4 kết nối HA; connector cũ `*:20241` 503, 0 kết nối. Không suy được tunnel đích từ A proxied: owner cần đối chiếu hostname → tunnel → connector trong zone, kiểm soát truy cập metrics wildcard; không tự restart. |
+| `dao-demo-fe-01` | `/` còn 1,6 GiB; RAM available 273/454 MiB, swap dùng 13/511 MiB. Nginx 1.18 và cloudflared active, `:20241/ready` 200. SHA-256 file `dao-frontend-preview.conf` trùng [candidate](../deploy/frontend/nginx.conf); guest vẫn có listener wildcard `:80`, cần kiểm security group, không mặc định đây là host chỉ mở loopback. Với Host apex/preview deep link trả 200, `www` 301 giữ path/query. |
+| HTTPS preview | `/proposals/123?tab=details` 200. SHA-256 `index.html`, `release.json`, `runtime-config.js` khớp `current` `3a6ffc8e653d160de042afb6d541899a9dfe2e48`; runtime fixture `908fc1f06c3b7e286e7a316bacbf2ab46fe4c222a39e61981d523b0a554c44f7` giống `previous` `6447755`. Không có rollback live đã kiểm. |
+| DNS/HTTPS chính | Apex A `75.2.60.5`, `www` CNAME `dao-budget-simulator.netlify.app.` vẫn dẫn tới Netlify. Apex `/` 200 nhưng `/release.json` và deep link trên 404; runtime chỉ là comment. `www` 301 về apex. Sửa Nginx một mình không chuyển được traffic. |
+
+Dùng [candidate ingress và cổng chuyển](cicd.md#hướng-dẫn-triển-khai-và-chuyển-domain); chưa duyệt cutover.
+
+## Mốc lịch sử trước khi VM hoạt động lại
+
 **18/12/2026, 06:07–06:09 UTC · Chưa thể chuyển sang Sepolia.** Không khởi động VM, sửa runtime, đọc secret, đổi pin/DNS hay kích hoạt CD. Không dùng Netlify làm đích triển khai.
 
 | Đo chỉ đọc | Kết quả |

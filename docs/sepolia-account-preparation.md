@@ -7,14 +7,61 @@ Không deployment authorization, không funding/signing/broadcast. Owner/operato
 
 ## Option C — case độc lập, chưa được cấp phép
 
-Chỉ sau khi phạm vi assurance mới được chấp nhận, người giữ ví cho phép tạo
-và bản công cụ chính xác được review. Không dùng lại case, signer, journal
-hay ETH đang HOLD. Đây không phải lệnh funding. Máy Linux tin cậy offline,
-checkout sạch có Git object e17 và dependency `npm ci` đã chuẩn bị trước,
-Node 24.15.0, ethers 6.17.0, Cast 1.8.5. Không dùng terminal ghi hình, CI,
-agent hoặc thư mục đồng bộ. Hai thư mục tuyệt đối ngoài Git, thuộc operator,
-0700 trên hai thiết bị bền vững đã mã hóa, không phải tmpfs hay hai phân vùng
-cùng ổ; script chỉ kiểm tra khác device ID, không chứng minh độc lập vật lý.
+### Checklist trước ceremony (#106)
+
+- [ ] [Hồ sơ TX-r1](sc10-plan-a-packet.md) `sc10-fresh-txr1-20261219-01`
+  chỉ OPEN. Đối chiếu bản cài/pin đã review, enrollment public key operator,
+  clock, allowance, endpoint và chấp nhận rủi ro theo packet. Phải có quyết định
+  riêng **WALLET CEREMONY** của owner cho đúng hồ sơ, SHA công cụ và hai người.
+  Không cấp quyền funding, ký, broadcast, deployment hay release. Không dùng
+  lại ví, tài sản, journal hoặc evidence custody của case UNKNOWN/HOLD.
+- [ ] TV4 `dung0611` giữ độc quyền cả chín ví; TV1 `nvdungmim` chứng kiến
+  từ trước lúc tạo đến khi đối chiếu restore. Bố trí trực tiếp tại máy offline:
+  TV1 phải tự nhập login và xác nhận tại TTY, không xem passphrase. Không
+  nhập thay, chia sẻ màn hình, remote shell, ghi hình, CI hoặc agent. CLI
+  chỉ kiểm login khác owner, không xác thực TV1. Nếu không bố trí được: HOLD.
+- [ ] Tách ID hồ sơ khỏi `caseId` do CLI sinh `sc10-fresh-<UUID>` **trước**
+  prompt đầu. Quyết định phải cho phép liên kết 1:1 này; cả hai ghi ngay hai
+  ID và giờ UTC vào biên bản độc lập, dùng đúng ID sinh ra cho config và
+  các bước kỹ thuật sau. Không có cờ `--case-id`, không đổi tên/sửa file.
+  Nếu bắt buộc trùng nguyên văn ID đã mở: dừng trước tạo.
+- [ ] Máy Linux riêng tin cậy, Bash, Git, GNU coreutils, `/proc/self/fd`,
+  Node 24.15.0, Cast 1.8.5, ethers 6.17.0. Trước khi offline: checkout sạch
+  tại SHA đã review, có object e17, `nvm use 24.15.0`, `npm ci` theo lockfile.
+  Kiểm tra RAM khả dụng cho KDF, swap đã mã hóa hoặc tắt, không hibernate,
+  không sync/record. Tắt mạng trước khi gắn thiết bị và mở terminal riêng.
+- [ ] Hai thiết bị vật lý bền vững mã hóa độc lập, ví dụ SSD nội bộ và USB
+  riêng LUKS + ext4; không phải hai phân vùng cùng ổ, tmpfs, FAT/exFAT,
+  NTFS hay ổ mạng. Mỗi ổ có sẵn một thư mục rỗng 0700 của TV4 ngoài Git,
+  đường dẫn tuyệt đối chuẩn, không lồng nhau/symlink, tổ tiên thuộc root
+  hoặc TV4 và không cho người khác ghi. Kiểm tra mount thật, quyền ghi,
+  quota, dung lượng và inode trên **cả hai**: chính chứa 18 stores, backup
+  9, mỗi file tối đa 1 MiB, cộng metadata, log và dư địa filesystem.
+  Khác device ID không chứng minh độc lập vật lý hoặc mã hóa.
+- [ ] Chuẩn bị kênh phục hồi mật khẩu độc lập với cả hai ổ. Hai passphrase
+  mạnh mới, một cho sáu bootstrap và một khác cho ba demo. Chỉ nhập ở
+  prompt ẩn, không argv/env/file plaintext/clipboard. Không hạ KDF.
+
+Kiểm tra không tạo ví, từ root checkout đã cài dependency:
+
+```bash
+node -v
+npm ls ethers --depth=0
+cast --version
+git cat-file -t e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+node --check scripts/prepare_fresh_sepolia_accounts.mjs
+node scripts/prepare_fresh_sepolia_accounts.mjs --help
+node --test tests/sepolia-fresh-accounts.test.mjs
+```
+
+Test synthetic kiểm parser stdout Cast, loại trừ, storage, config và từ chối
+non-TTY/secret argv; không chứng minh tạo, backup hay restore thật.
+
+### HUMAN ONLY — chỉ sau khi đủ checklist và quyền WALLET CEREMONY
+
+Chạy một lần từ root checkout offline trong Bash riêng, không pipe/redirect.
+Đối chiếu SHA từ quyết định độc lập, không lấy HEAD tự duyệt. Nếu chưa đủ
+điều kiện, không nhập xác nhận. Chuỗi xác nhận không thay thế quyết định.
 
 ```bash
 (
@@ -22,15 +69,72 @@ cùng ổ; script chỉ kiểm tra khác device ID, không chứng minh độc l
   set +x +a
   umask 077
   ulimit -c 0
-  unset CAST_PASSWORD ETH_PASSWORD NODE_OPTIONS
-  test -t 0 && test -t 1 || exit 1
-  read -r -p 'SHA công cụ đã review: ' reviewed
+  unset CAST_PASSWORD ETH_PASSWORD NODE_OPTIONS NODE_PATH
+  export GIT_NO_LAZY_FETCH=1 GIT_OPTIONAL_LOCKS=0
+  [[ -t 0 && -t 1 && -t 2 && -z ${CI:-} && $EUID != 0 ]]
+  [[ $(uname -s) == Linux && -d /proc/self/fd && -x /bin/bash ]]
+  [[ $(node -v) == v24.15.0 && $(node -p 'require("ethers").version') == 6.17.0 ]]
+  cast_version=$(cast --version)
+  [[ ${cast_version%%$'\n'*} == 'cast Version: 1.8.5' ]]
+  IFS= read -r -p 'SHA công cụ trong quyết định WALLET CEREMONY: ' reviewed
   [[ $reviewed =~ ^[0-9a-f]{40}$ && $(git rev-parse HEAD) == "$reviewed" ]]
-  read -r -p 'Thư mục riêng: ' local
-  read -r -p 'Thư mục backup độc lập: ' backup
+  git cat-file -e 'e17ef61a8a51518005c38b0808cdc06fe7a68bbf^{commit}'
+  changes=$(git status --porcelain --untracked-files=all)
+  [[ -z $changes && $(git rev-parse --show-toplevel) == "$PWD" ]]
+  IFS= read -r -p 'Thư mục riêng: ' local
+  IFS= read -r -p 'Thư mục backup độc lập: ' backup
+  node --input-type=module -e '
+    import {checkStorage} from "./scripts/prepare_fresh_sepolia_accounts.mjs";
+    await checkStorage(process.argv[1], process.argv[2])' -- "$local" "$backup"
+  [[ -w $local && -w $backup ]]
+  df -h -- "$local" "$backup"
+  df -i -- "$local" "$backup"
+  IFS= read -r -p 'Đủ checklist, TV1 có mặt, đã được cấp quyền (WALLET CEREMONY sc10-fresh-txr1-20261219-01): ' scope
+  [[ $scope == 'WALLET CEREMONY sc10-fresh-txr1-20261219-01' ]]
   node scripts/prepare_fresh_sepolia_accounts.mjs --private-parent "$local" --backup-parent "$backup"
+  IFS= read -r -p 'Case ID CLI đã ghi nhận cùng TV1: ' id
+  [[ $id =~ ^sc10-fresh-[0-9a-f-]{36}$ ]]
+  cmp -s "$local/$id/recovered/accounts.json" "$backup/$id/accounts.json"
+  cmp -s "$local/$id/custody.jsonl" "$backup/$id/custody.jsonl"
+  sha256sum < "$local/$id/recovered/accounts.json"
+  sha256sum < "$local/$id/custody.jsonl"
 )
 ```
+
+### Đối chiếu tại chỗ và bàn giao
+
+1. TV4 kiểm ID/SHA rồi xác nhận `CREATE TESTNET WALLETS`; TV1 nhập
+   `nvdungmim`, xác nhận `PRESENT BEFORE CREATION`. Đối chiếu từng role
+   theo **thứ tự tạo** `A B C D funding deployer caller recipient outsider`.
+   Đúng chín role e17: nhãn Deployer/Funding/Caller/Recipient/Outsider phải
+   viết thường trong map; A–D viết hoa. Thứ tự map là `deployer funding
+   A B C D caller recipient outsider`. `funding` giữ BUD, **deployer** mới
+   là sender F1–6. Không đổi role theo thứ tự hiển thị.
+2. Kiểm 9 actor + 5 CREATE khác nhau, khác zero, không giao cả hai bộ actor
+   lịch sử và CREATE cũ nonce 0–4, 6–10. GOV/BUD/Treasury/Timelock/Governor
+   tại nonce 6–10 chỉ là dự đoán nếu deployer bắt đầu nonce 0 và gửi 6 prefund.
+3. CLI tạo dưới `<caseId>/` trên ổ chính `original/{bootstrap,demo}`, `expected.json`;
+   nhập lại hai mật khẩu để xác minh và sao lưu sang ổ phụ `encrypted/{bootstrap,demo}`
+   cùng `accounts.json`. TV4 **thử lấy lại** mật khẩu qua kênh riêng trước khi
+   xác nhận `PASSWORDS RECOVERED SEPARATELY`. Nhập lại để restore từ ổ phụ
+   vào `recovered/` trên ổ chính, rồi nhập lại để kiểm tra mở đủ 9 ví.
+   Thư mục 0700, file 0600. Không copy thủ công hoặc dùng workflow legacy.
+4. Chỉ xác nhận `EXCLUSIVE CUSTODY AND RECOVERY` (TV4) và `WITNESSED CREATION
+   AND RECOVERY` (TV1) nếu đúng sự thật. Yêu cầu exit 0, status
+   `OFFLINE_RECOVERY_PASS_NOT_AUTHORIZED`, hai `cmp` thành công và hai hash
+   cuối khớp lần lượt `accountsSha256`, `custodySha256`. TV1 giữ bản ghi riêng:
+   hai ID, UTC bắt đầu/kết thúc, người tham gia, SHA công cụ/e17, chain,
+   digest, kết quả 9/9, exclusion, backup/restore và mọi gián đoạn. Tháo ổ
+   an toàn, cất riêng. Chỉ bàn giao map nguyên bytes và biên bản public đã
+   lọc; không gửi đường dẫn, log thô, config, keystore hay bí mật.
+5. Trên máy online **khác**, sau quyền chỉ đọc, kiểm lại digest và exclusion,
+   chain/genesis/endpoint theo [packet](sc10-plan-a-packet.md). Ghi nhận UTC,
+   H/hash canonical trước và sau, nonce/balance/code tại H và pending cho cả
+   14 địa chỉ trước funding. Yêu cầu trạng thái mới (nonce và số dư 0, code
+   `0x`), đối chiếu pending parent và khả năng quan sát pending thật; hai kết
+   quả giống nhau không chứng minh hỗ trợ. Bất thường, reorg, thiếu bằng chứng
+   hoặc lỗi bất kỳ bước nào: HOLD, bảo toàn cả hai bộ, không retry. Chỉ sau
+   đó tính lại simulation, nonce, gas, reserve và budget theo map thật.
 
 Cast 1.8.5 ghi đúng một địa chỉ trần lên stdout khi pipe; không lấy nhãn
 `Address:` từ stderr. `KEYSTORE_SYNCED` chỉ ghi nhận file đã sync, chưa
@@ -39,16 +143,8 @@ hoặc bị ngắt sau `CAST_START`, kể cả thiếu dòng log tiếp theo, fi
 đã tồn tại: HOLD toàn bộ case, giữ nguyên hai bộ và log, không tạo lại,
 ghi đè, xóa hoặc sử dụng.
 
-Người chứng kiến có mặt trước lần tạo đầu tiên, giữ riêng mốc giờ, case ID,
-SHA công cụ, digest map và biên bản đối chiếu. Lời khai trong `custody.jsonl`
-không tự xác minh người khai. Cast tạo từng V3 riêng, cùng mật khẩu mạnh mới
-cho deployer/funding/A–D, mật khẩu khác cho caller/recipient/outsider. Chỉ
-nhập ở prompt ẩn; lưu và thử lấy lại mật khẩu qua kênh độc lập. Tool kiểm tra
-địa chỉ, sao lưu có kiểm chứng, phục hồi từ bản sao và mở khóa lại cả chín.
-Chỉ chia sẻ `recovered/accounts.json` và digest đã đối chiếu; giữ riêng toàn
-bộ thư mục, hai cấu hình signer và log. Lỗi/ngắt: bảo toàn cả hai bộ, không
-chạy lại hoặc dùng phần đã tạo. `OFFLINE_RECOVERY_PASS_NOT_AUTHORIZED` không
-phải quyền sử dụng ví. Đối chiếu lại hash log hai bản, tách thiết bị backup,
+Giữ riêng cả hai cấu hình `funding-signers.json`, `bootstrap-signers.json`;
+`custody.jsonl` không tự xác minh danh tính hay quyền dùng ví. Sau ceremony
 ghi nhận liên tục mọi lần truy cập và mọi khoảng trống. Trước giao dịch phải
 có preflight công khai, simulation riêng, profile mới, ledger và thẩm quyền
 riêng. Không dùng quy trình cũ bên dưới để tiếp tục một case đang HOLD.

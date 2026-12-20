@@ -39,6 +39,36 @@ flowchart LR
 
 ## Hướng dẫn triển khai và chuyển domain
 
+**Candidate chưa kích hoạt** cho tunnel FE hiện có, tương ứng với
+[Nginx](../deploy/frontend/nginx.conf). Đây là các mục Published application
+routes để đối chiếu trong dashboard, không phải file thay thế toàn bộ tunnel:
+
+```yaml
+ingress:
+  - hostname: dao-budget-simulator.xyz
+    service: http://localhost:80
+  - hostname: www.dao-budget-simulator.xyz
+    service: http://localhost:80
+  - hostname: fe-preview.dao-budget-simulator.xyz
+    service: http://localhost:80
+  - service: http_status:404
+```
+
+Giữ preview hiện có và các route khác, thêm đúng hai hostname trước catch-all;
+không override HTTP Host. Bật HTTPS ở edge, bỏ cache HTML/runtime/release và
+biến đổi HTML. `www` phải 301 về `https://dao-budget-simulator.xyz$request_uri`,
+không phải origin gọi API. Khi được duyệt, thay A apex và CNAME `www` của
+Netlify bằng record proxied tới **cùng tunnel FE đã xác minh** (apex flattening);
+nếu dashboard tự tạo DNS khi thêm route thì coi đó là bước cutover, không
+thao tác trước. Lưu giá trị, TTL và trạng thái proxy cũ để phục hồi cả hai.
+
+Tách riêng tunnel BE: xác minh `api` vào đúng named connector trước khi đổi
+đích từ `http://127.0.0.1:3000` sang `http://127.0.0.1:3001` sau duyệt BE.
+[Compose Sepolia](../deploy/compose.sepolia.yml) đã cho phép chính xác HTTPS
+apex và preview; kiểm cả hai ở loopback và HTTPS, không thêm wildcard hay
+CORS ở Nginx. 530/1033 chưa kiểm được CORS; 403 do Origin ở API phải xử lý
+tại allowlist của đúng stack, không chuyển live về Anvil.
+
 1. **Kiểm tra chỉ đọc.** Đối chiếu VM, dung lượng, dịch vụ, connector, hostname,
    DNS/TLS, release hiện tại và cấu hình runtime thực tế. Ghi lại route, TTL và
    cấu hình trước thay đổi ở nơi riêng; xác định người có quyền và cửa sổ rollback.

@@ -215,6 +215,23 @@ kiểm lại, không suy từ tên nhà cung cấp.
 
 ### Clock và dry-run không gửi
 
+**Ứng viên Direct riêng dossier này — chưa kích hoạt.** Xem
+[policy](sc10-authority-policy.md#simplified-testnet-clock--prepared-execution--ứng-viên-chưa-kích-hoạt).
+Kiểm đồng bộ hệ điều hành khi mở phiên. Sau audit, simulation, K2, kiểm ngân sách
+và xem trước ý định, lấy ba mẫu NTS mỗi nguồn PTB và Netnod với Chrony 4.5 `-Q`
+không chỉnh giờ, PID/socket riêng. `node scripts/sc10_nts.mjs` chỉ chẩn đoán,
+không cấp phép; Direct dùng `/usr/sbin/chronyd`, không nhận report hoặc binary
+từ caller. Phải kiểm pin Chrony, Python 3, helper và review trước vận hành.
+Hai khoảng phải giao nhau và bao ngoài nằm trong ±500 ms; mẫu cuối từng nguồn
+không quá 15 giây tại q. Không thay bằng SNTP, HTTP Date hoặc timestamp block.
+Sau q kiểm estimate và đúng giá, đối chiếu chain/case/claim/prefix, người gửi,
+nonce, đích hoặc CREATE, data, value, gas, tổng tối đa và cutoff trước quyết định.
+Màn hình chuẩn bị không phải ủy quyền. Giữ 23 quyết định và 7 xác nhận demo.
+Chưa duyệt allowance người/KDF/ghi bền hoặc quyền nhận vốn. Lệnh timing unsigned
+bên dưới chỉ đo đường đọc, không thay acceptance no-send hoặc admission.
+
+**Clock cũ — giữ cho các case khác:**
+
 `node scripts/sc10_clock_preflight.mjs` đọc D-Bus systemd-timesyncd, không
 chỉnh giờ. Lưu UTC, server, tuổi mẫu, offset, jitter, RTT và khoảng cách gốc.
 `sampleUncertaintyUs = RTT/2 + rootDelay/2 + rootDispersion` là ước lượng

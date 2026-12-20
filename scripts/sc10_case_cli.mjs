@@ -52,7 +52,7 @@ function caseRpc(execute) {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, redirect: 'error',
         signal: AbortSignal.timeout(15000), body: JSON.stringify(entries.map(entry => entry.request)),
       });
-      if (!response.ok) throw new CaseError('RPC_BATCH_HTTP_FAILURE');
+      if (!response.ok) throw Object.assign(new CaseError('RPC_BATCH_HTTP_FAILURE'), { status: response.status });
       const rows = await response.json();
       const remaining = new Map(entries.map(entry => [entry.request.id, entry]));
       if (!Array.isArray(rows) || rows.length !== entries.length) throw new CaseError('INVALID_RPC_BATCH');
@@ -71,7 +71,14 @@ function caseRpc(execute) {
   return (method, params = []) => {
     if (!readMethods.has(method) && !(execute && ['eth_gasPrice', 'eth_estimateGas', 'eth_sendRawTransaction'].includes(method)))
       throw new CaseError(execute ? 'EXECUTION_METHOD_DENIED' : 'READ_ONLY_METHOD_DENIED');
-    if (method !== 'eth_call' || !/^0x(?:0|[1-9a-f][0-9a-f]*)$/.test(params[1])) return single(method, params);
+    if (method !== 'eth_call' || !/^0x(?:0|[1-9a-f][0-9a-f]*)$/.test(params[1])) {
+      if (method === 'eth_sendRawTransaction') return single(method, params);
+      return single(method, params).catch(error => {
+        // The pinned e17 transport asserts HTTP status before parsing JSON.
+        if (error.code === 'ERR_ASSERTION' && error.message === `${method}: HTTP 429`) error.status = 429;
+        throw error;
+      });
+    }
     if (!queue || queue.size === 8) {
       const batch = queue = new Map();
       queueMicrotask(() => flush(batch));

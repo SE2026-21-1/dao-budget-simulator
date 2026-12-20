@@ -28,19 +28,22 @@ function validateStore(bytes,expected){
  const scrypt=crypto.kdf==='scrypt'&&Number.isSafeInteger(k.n)&&k.n>=2&&k.n<=1048576&&(BigInt(k.n)&BigInt(k.n-1))===0n&&Number.isSafeInteger(k.r)&&k.r>=1&&k.r<=32&&Number.isSafeInteger(k.p)&&k.p>=1&&k.p<=16&&k.dklen===32&&128*k.n*k.r<=512*1024*1024;
  const pbkdf2=crypto.kdf==='pbkdf2'&&Number.isSafeInteger(k.c)&&k.c>=1&&k.c<=10000000&&k.prf==='hmac-sha256'&&k.dklen===32;assert(scrypt||pbkdf2);return bytes.toString('utf8');
 }
-async function passwordFromAnonymousFd(){
- assert(/^pipe:\[\d+\]$/.test(await readlink('/proc/self/fd/3')));const h=await open('/proc/self/fd/3',constants.O_RDONLY|constants.O_NONBLOCK);const chunks=[];let size=0;
+async function passwordFromAnonymousFd(fd){
+ const path=`/proc/self/fd/${fd}`;
+ assert(/^pipe:\[\d+\]$/.test(await readlink(path)));const h=await open(path,constants.O_RDONLY|constants.O_NONBLOCK);const chunks=[];let size=0;
  try{assert((await h.stat()).isFIFO());const deadline=Date.now()+30000;for(;;){assert(Date.now()<deadline);const b=Buffer.alloc(1024);let bytesRead;try{({bytesRead}=await h.read(b,0,b.length,null));}catch(error){if(error.code==='EAGAIN'){await new Promise(r=>setTimeout(r,10));continue;}throw error;}if(!bytesRead)break;size+=bytesRead;assert(size<=4096);chunks.push(b.subarray(0,bytesRead));}const bytes=Buffer.concat(chunks);const text=bytes.toString('utf8').replace(/\r?\n$/,'');bytes.fill(0);assert(text.length>0&&!/[\r\n\u0000]/.test(text));return text;}finally{for(const b of chunks)b.fill(0);await h.close();}
 }
-/** FUNDING loads only deployer; BOOTSTRAP loads exactly six bootstrap wallets in one trusted process. */
-export async function loadCaseSigner({context,stage,configPath}){
+/** Legacy stage load or one TX-r1 row from the same validated stage config. */
+export async function loadCaseSigner({context,stage,configPath},row){
  let password;const texts=[];
  try{
   assert(['FUNDING','BOOTSTRAP'].includes(stage));const config=parsePublicJson(await readCasePrivateFile(configPath));exact(config,['format','caseId','owner','deploymentSource','accountsSha256','signers']);
   assert.equal(config.format,'dao-budget-sc10-case-signers-v1');assert.equal(config.caseId,context.profile.caseId);assert.equal(config.owner,context.profile.owner);assert.equal(config.deploymentSource,SOURCE);assert.equal(config.accountsSha256,context.accountsSha256);
   const roles=stage==='FUNDING'?['deployer']:BOOTSTRAP_SIGNERS;exact(config.signers,roles);const identities=new Set();
-  for(const role of roles){exact(config.signers[role],['path']);const path=config.signers[role].path;const bytes=await readCasePrivateFile(path);const info=await lstat(path);const identity=`${info.dev}:${info.ino}`;assert(!identities.has(identity));identities.add(identity);texts.push({role,text:validateStore(bytes,context.accounts[role])});}
-  password=await passwordFromAnonymousFd();const wallets=new Map();
+  // A TX-r1 load gets only this row's key and its own EOF-delimited pipe.
+  if(row)assert(roles.includes(row.role)&&Number.isInteger(row.fd)&&row.fd>=3&&row.fd<=5);
+  for(const role of row?[row.role]:roles){exact(config.signers[role],['path']);const path=config.signers[role].path;const bytes=await readCasePrivateFile(path);const info=await lstat(path);const identity=`${info.dev}:${info.ino}`;assert(!identities.has(identity));identities.add(identity);texts.push({role,text:validateStore(bytes,context.accounts[role])});}
+  password=await passwordFromAnonymousFd(row?.fd??3);const wallets=new Map();
   for(const entry of texts){const wallet=await Wallet.fromEncryptedJson(entry.text,password);assert.equal(wallet.address,context.accounts[entry.role]);wallets.set(wallet.address,wallet);entry.text=undefined;}
   return async({from,...unsigned})=>{const wallet=wallets.get(from);if(!wallet)throw new CaseError('UNAPPROVED_SIGNER');return wallet.signTransaction(unsigned);};
  }catch{throw new CaseError('CASE_SIGNER_LOAD_FAILED');}

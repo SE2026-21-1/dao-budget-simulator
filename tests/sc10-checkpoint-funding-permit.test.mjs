@@ -6,6 +6,7 @@ import { bounded } from '../scripts/sc10_bootstrap_schedule.mjs';
 import { PROFILE_TTL480 } from '../scripts/sc10_authority_policy.mjs';
 import { sha256 } from '../scripts/sc10_case_profile.mjs';
 import { orderFormat } from '../scripts/sc10_transaction_permit.mjs';
+import { originalFunding } from '../scripts/sc10_tx_direct.mjs';
 import { executeFundingSegment, reconcileFundingCampaign, copyFundingCampaignEvidenceBytes } from '../scripts/sc10_case_execution.mjs';
 
 process.env.SC10_OPTION_C_LOCAL = '1';
@@ -47,11 +48,14 @@ test('F2 cannot refresh an expired F0 session; new decisions succeed; retained r
   assert.deepEqual(f.counts(), [3, 6, 6, 6]);
   const bundle = structuredClone((await reconcileFundingCampaign(f.options)).fundingEvidence);
   copyFundingCampaignEvidenceBytes(encode(bundle));
+  const exported = encode(bundle);
+  assert.deepEqual(await originalFunding(exported, f.options.store), exported);
   f.rewrite(1, (journal, attempt, entry) => {
     journal.authorityRaw = JSON.stringify({ ...JSON.parse(journal.authorityRaw), sessionId: 'same' });
     entry.claim.authoritySha256 = attempt.authoritySha256 = journal.authoritySha256 = sha256(journal.authorityRaw);
     entry.claimSha256 = entry.seal.claimSha256 = journal.claimSha256 = attempt.claimSha256 = sha256(JSON.stringify(entry.claim) + '\n');
   });
+  await assert.rejects(originalFunding(exported, f.options.store), { code: 'ORIGINAL_FUNDING_MISMATCH' });
   const { journalBytes, attemptBytes, ...entry } = f.entries[1];
   bundle.history[1] = { ...entry, journalRaw: journalBytes.toString(), attemptRaw: attemptBytes.toString() };
   assert.throws(() => copyFundingCampaignEvidenceBytes(encode(bundle)), { code: 'SESSION_ALREADY_USED' });

@@ -1,14 +1,14 @@
 // Test-only E: one owned, manually mined node and public synthetic actors.
-// Two observations, no post-sign observation or live grant. This deliberately
-// provides different assurance and must not replace any operational gate.
+// Session and exact approvals are synthetic. No production grant or route.
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { id, Interface, toQuantity, Transaction } from 'ethers';
+import { AbiCoder, getAddress, id, Interface, keccak256, toBeHex, toQuantity, Transaction, ZeroHash } from 'ethers';
 import { PROFILE_TTL480 } from '../../scripts/sc10_authority_policy.mjs';
 import { readLogPages } from '../../scripts/sc10_log_pages.mjs';
 import { buildSyntheticCase, createOfflineCase } from './sc10-case-fork.mjs';
 import { verifyReceipt } from './sc10-checkpoint.mjs';
-import { approve, prepareGate, remaining } from './sc10-academic-gates.mjs';
+import { prepareGate } from './sc10-academic-gates.mjs';
+import { guardDispatch, signFloor, syntheticSession } from './sc10-sequential-guard.mjs';
 import { openLedger } from './sc10-academic-ledger.mjs';
 import { anchor, audit, confirmed, digest, header, reconcile, transaction } from './sc10-academic-proof.mjs';
 import { createState } from './sc10-academic-state.mjs';
@@ -40,38 +40,76 @@ async function dispatch(node, op, { raw, hash }, admit) {
 }
 
 async function decide(node, env, ledger, reopen, wallet) {
-  const { rpc, context } = env;
-  const gate = prepareGate(env, ledger);
+  const { rpc, context, authority } = env;
+  const gate = prepareGate(env, await reopen());
   const { index, op, scope } = gate;
+  authority.prepare(scope, index, op, wallet);
   await gate.observe(rpc);
   const q = performance.now(), deadline = q + 60000;
   const price = await gate.offer(rpc);
-  const intent = { scope, op, chain: context.profile.chainId, q, deadline, price: String(price), tip: 1,
+  const intent = { scope, op, session: authority.session, chain: context.profile.chainId, q, deadline, price: String(price), tip: 1,
     maximumWei: String(BigInt(op.valueWei) + BigInt(op.gasLimit) * price),
     create: op.createdRole ? context.profile.creates[index - 6].address : null };
-  const intentSha256 = approve(context, scope, index, intent);
-  remaining(performance.now(), deadline, 20000);
-  await ledger.append({ index, phase: 'APPROVED', intent, intentSha256 });
-  await gate.observe(rpc, price);
-  remaining(performance.now(), deadline, 13000);
-  assert.equal(digest(intent), intentSha256);
+  await ledger.append(authority.issue(scope, index, intent));
+  const approval = (await reopen()).entries.at(-1);
+  authority.live(deadline, 20000);
+  const start = performance.now();
+  const frame = await gate.observe(rpc, price);
+  authority.check(approval, index, intent);
+  authority.live(deadline, signFloor(performance.now() - start));
   const signed = await sign(wallet, op, price);
-  // append syncs the file and directory. Reopen against the external seal
-  // inside admission, not just against the writer's in-memory entries.
+  const started = performance.now();
   await ledger.append({ index, phase: 'SIGNED', transactionHash: signed.hash });
-  await dispatch(node, op, signed, async hash => {
-    const entries = (await reopen()).entries;
-    assert.deepEqual(entries.at(-1), { index, phase: 'SIGNED', transactionHash: hash });
-    assert.equal(entries.at(-2).intentSha256, intentSha256);
-    remaining(performance.now(), deadline, 3000);
-  });
+  const seal = ledger.seal;
+  await dispatch(node, op, signed, () =>
+    guardDispatch({ ...env, offer: gate.offer }, reopen, intent, frame, signed, seal, started));
 }
 
 // Separate, non-authorizing governance simulation, using the seven case
 // operations and local voting/timelock intervals of the option C fixture.
+function verifyDemoEvents(profile, abi, contracts, index, receipt, block) {
+  const { config, accounts } = profile.manifestTemplate;
+  const proposal = profile.demo[index < 5 ? 0 : 5];
+  const [targets, values, data, description] = abi.Governor.decodeFunctionData('propose', proposal.data);
+  const encode = (types, args) => keccak256(AbiCoder.defaultAbiCoder().encode(types, args));
+  const types = ['address[]', 'uint256[]', 'bytes[]', 'bytes32'];
+  const args = [targets, values, data];
+  const proposalId = encode(types, [...args, id(description)]);
+  const event = (key, name, ...fields) => ({ address: contracts[key], ...abi[key].encodeEventLog(name, fields) });
+  const expected = [];
+  if (index === 0 || index === 5) {
+    const start = BigInt(block.timestamp) + BigInt(config.votingDelay);
+    expected.push(event('Governor', 'ProposalCreated', proposalId, proposal.from, targets, values, [''], data,
+      start, start + BigInt(config.votingPeriod), description));
+  } else if (index === 3 || index === 4) {
+    const salt = toBeHex((BigInt(contracts.Governor) << 96n) ^ BigInt(id(description)), 32);
+    const operation = encode([...types, 'bytes32'], [...args, ZeroHash, salt]);
+    const call = [operation, 0, targets[0], values[0], data[0]];
+    if (index === 3) {
+      expected.push(event('Timelock', 'CallScheduled', ...call, ZeroHash, config.minDelay),
+        event('Timelock', 'CallSalt', operation, salt),
+        event('Governor', 'ProposalQueued', proposalId, BigInt(block.timestamp) + BigInt(config.minDelay)));
+    } else {
+      const amount = 1000n * 10n ** 18n;
+      expected.push(event('BUD', 'Transfer', contracts.Treasury, accounts.recipient, amount),
+        event('Treasury', 'BudgetDisbursed', id(`${description} | requestId`), accounts.recipient, amount),
+        event('Timelock', 'CallExecuted', ...call), event('Governor', 'ProposalExecuted', proposalId));
+    }
+  } else {
+    const weight = { 1: 400n, 2: 300n, 6: 100n }[index];
+    expected.push(event('Governor', 'VoteCast', profile.demo[index].from, proposalId, 1, weight * 10n ** 18n, ''));
+  }
+  assert.deepEqual(receipt.logs.map(log => {
+    assert.equal(log.removed, false);
+    assert.equal(log.transactionHash, receipt.transactionHash);
+    assert.equal(log.blockHash, block.hash);
+    return { address: getAddress(log.address), topics: log.topics, data: log.data };
+  }), expected, `D${index + 1} events`);
+}
+
 async function governance(node, rpc, { profile, accounts, wallets, source }) {
   const contracts = Object.fromEntries(profile.creates.map(c => [c.role, c.address]));
-  const abi = Object.fromEntries(['Governor', 'Treasury', 'BUD'].map(k => [k, new Interface(source.artifacts[k].abi)]));
+  const abi = Object.fromEntries(['Governor', 'Treasury', 'BUD', 'Timelock'].map(k => [k, new Interface(source.artifacts[k].abi)]));
   const price = BigInt(profile.policy.feeCapWei);
   const transactions = [];
   assert.equal(profile.demo.length, 7);
@@ -86,9 +124,11 @@ async function governance(node, rpc, { profile, accounts, wallets, source }) {
     const { hash } = signed;
     await dispatch(node, op, signed, () => assert.equal(node.report.sends.length, 23 + i));
     const receipt = await rpc('eth_getTransactionReceipt', [hash]);
+    const block = await header(rpc, receipt.blockNumber);
     const fee = verifyReceipt(op, hash, await rpc('eth_getTransactionByHash', [hash]), receipt,
-      await header(rpc, receipt.blockNumber), await rpc('eth_blockNumber'),
+      block, await rpc('eth_blockNumber'),
       await rpc('eth_getTransactionReceipt', [hash]), price);
+    verifyDemoEvents(profile, abi, contracts, i, receipt, block);
     transactions.push({ operationId: op.id, hash, blockHash: receipt.blockHash, feeWei: String(fee) });
   }
   await node.rpc('anvil_mine', ['0x130']);
@@ -131,16 +171,19 @@ export async function sequentialDemo() {
     const rpc = (method, params) => method === 'eth_getLogs' ? readLogPages(read, params) : read(method, params);
     const fixture = await buildSyntheticCase({ save: node.save, rpc: (method, params) =>
       method.startsWith('anvil_') ? node.rpc(method, params) : rpc(method, params) }, PROFILE_TTL480);
-    const { profile, context, source, wallets } = fixture;
-    const plan = [...profile.funding, ...profile.bootstrap];
+    const { context, source, wallets } = fixture;
+    const { profile } = context;
+    const plan = Object.freeze([...profile.funding, ...profile.bootstrap]);
     const binding = { chainId: profile.chainId, genesis: source.SEPOLIA.genesisHash, localGenesis: node.anchor.hash,
       caseId: profile.caseId, source: profile.deploymentSource, profileSha256: context.profileSha256,
       accountsSha256: context.accountsSha256, policy: 'OFFLINE_SEQUENTIAL_E_ONLY', config: digest(profile.manifestTemplate),
       addresses: profile.creates.map(c => c.address), start: anchor(await header(rpc, 'latest')) };
-    const env = { context, plan, state: await createState(profile, source), binding, rpc, trace };
+    const authority = syntheticSession(context, binding);
+    const env = { context, plan, state: await createState(profile, source), binding, rpc, trace, authority };
     const directory = join(node.directory, 'sequential-ledger');
     let ledger = await openLedger(directory, binding, null);
     const reopen = () => openLedger(directory, binding, ledger.seal);
+    await audit(env, ledger);
     const audits = [];
     let proof;
     const deploymentStart = performance.now();

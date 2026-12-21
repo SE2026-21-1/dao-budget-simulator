@@ -33,7 +33,7 @@ export function prepareGate({ context, plan, state, binding }, ledger) {
     delete cursor.pendingScan;
     if (!pending) {
       await extend(rpc, scope, cursor.end, open.tip, [], cursor, () => verifyFrame(rpc, open, price, signedHash));
-      return;
+      return open;
     }
     assert.deepEqual(await pinned(rpc, cursor.end), cursor.end, 'PREFIX_REORG');
     const prior = { has: key => cursor.seen.has(key) || cursor.prior?.has(key) };
@@ -49,6 +49,7 @@ export function prepareGate({ context, plan, state, binding }, ledger) {
     }
     for (const key of trial.seen) cursor.seen.add(key);
     cursor.end = trial.end;
+    return open;
   }
   async function pinned(rpc, point) {
     const { number, hash } = await header(rpc, point.number);

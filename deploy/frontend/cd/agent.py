@@ -23,8 +23,9 @@ import zipfile
 
 REPOSITORY = "SE2026-21-1/dao-budget-simulator"
 WORKFLOW = ".github/workflows/ci.yml"
-# Reviewed config.ts implements runtime ?? import.meta.env and fixture disables API/writes.
-RUNTIME_BLOB = "b71f0d148c3691057ab028aefa56265258a6f431"
+# Candidate config.ts: runtime precedence, fixture isolation and five distinct addresses.
+# Installing this pin still requires independent source/agent review; never auto-update it.
+RUNTIME_BLOB = "24b28a17d8173f94c6d37bc5c0b61643c546048a"
 RUNTIME_PATH = "frontend/src/chain/config.ts"
 RUNTIME = b'globalThis.__DAO_PUBLIC_CONFIG__=Object.freeze({"VITE_DATA_SOURCE":"fixture"});\n'
 API_ORIGIN = "https://api.dao-budget-simulator.xyz"

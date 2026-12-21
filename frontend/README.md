@@ -36,6 +36,30 @@ cấu hình frontend. Với chain local mới do người chạy sở hữu, hel
 cần artifacts `forge build`, dependency submodule recursive đúng revision và Anvil
 unforked chain 31337 còn rỗng. Manifest này chưa tự đăng ký metadata API/indexer.
 
+### Handoff Sepolia trước cutover
+
+Không thay fixture bằng địa chỉ giả. Sau B17 K2, nhận bundle exporter có
+`complete.json`, manifest, proof/provenance và **năm ABI** GOV/BUD/Treasury/
+Timelock/Governor; đối chiếu digest, creation receipts/deployment blocks, runtime
+code identity (chuẩn hóa đúng immutable references) và final-role audit theo
+pipeline hiện có. TV2 nhập manifest vào DB mới, strict BE06 và xuất API snapshot
+canonical cùng H/hash/revision trước khi duyệt runtime frontend.
+
+Runtime public lấy chain ID `11155111`, deployment ID, năm địa chỉ **khác nhau,
+không zero**, RPC và API endpoint từ cùng handoff được duyệt. Không có mặc định
+localhost/Anvil ở chế độ live. Explorer dùng `https://sepolia.etherscan.io` khi
+được cấu hình. ABI frontend hiện dùng Governor/Treasury đầy đủ và token subset;
+không cần import ABI Timelock không dùng, nhưng phải đối chiếu đủ năm ABI trong
+bundle với compiler/source đã pin, không tự thay ABI từ mạng.
+
+`verifyDeployment()` kiểm chain ID, code không rỗng của năm contract và liên kết
+Governor/Treasury/token/Timelock; **không** tự chứng thực runtime hash hay rebuild
+BE06 trong browser. Hai bằng chứng này vẫn thuộc exporter/audit và TV2 trước
+cutover. Ví có thể dùng RPC khác public client nhưng phải cùng chain/account/
+deployment; receipt và intent vẫn được đối chiếu, lỗi API không fallback fixture.
+CD kiểm exact Git blob của `chain/config.ts`: source thay đổi cần review/re-pin
+agent riêng, không tự cập nhật pin hoặc đổi cấu hình trên máy vận hành.
+
 ## Route và tính nhất quán
 
 | Route | Hành vi |

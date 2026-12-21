@@ -21,16 +21,23 @@ export function requireActivation(input) {
 // Pure offline verification with an independently supplied Ed25519 public
 // KeyObject. No return token or mutable registration consumed by Direct.
 export function verifyStageEvidence(root, input, now) {
+  check(root && input.activationBytes instanceof Uint8Array && input.activationBytes.length <= 2048);
+  const grant = parsePublicJson(input.activationBytes);
+  check(grant && Object.keys(grant).sort().join() === 'inventorySha256,issuer,prerequisiteSha256,signature,stage' &&
+    typeof grant.signature === 'string' && /^[a-f0-9]{128}$/.test(grant.signature));
+  const message = stageMessage(root, input, grant, now);
+  check(verify(null, message, root.publicKey, Buffer.from(grant.signature, 'hex')));
+}
+
+// Offline encoding only. Direct never consumes a caller's choice of root.
+export function stageMessage(root, input, grant, now) {
   check(root?.publicKey?.type === 'public' && root.publicKey.asymmetricKeyType === 'ed25519' &&
     root.issuer === 'nvdungmim' && freshCase(root.caseId) && hash(root.accountsSha256));
-  const { authorityBytes, activationBytes, approvedAuthoritySha256, approvedReviewSha256,
+  const { authorityBytes, approvedAuthoritySha256, approvedReviewSha256,
     approvedFundingJournalSha256, fundingJournalBytes } = input;
-  check(activationBytes instanceof Uint8Array && activationBytes.length <= 2048 &&
-    authorityBytes instanceof Uint8Array && sha256(authorityBytes) === approvedAuthoritySha256);
-  const order = parsePublicJson(authorityBytes), grant = parsePublicJson(activationBytes);
-  check(grant && Object.keys(grant).sort().join() === 'inventorySha256,issuer,prerequisiteSha256,signature,stage' &&
-    grant.issuer === root.issuer && grant.inventorySha256 === approvedAuthoritySha256 &&
-    hash(grant.prerequisiteSha256) && typeof grant.signature === 'string' && /^[a-f0-9]{128}$/.test(grant.signature));
+  check(authorityBytes instanceof Uint8Array && sha256(authorityBytes) === approvedAuthoritySha256);
+  const order = parsePublicJson(authorityBytes);
+  check(grant.issuer === root.issuer && grant.inventorySha256 === approvedAuthoritySha256 && hash(grant.prerequisiteSha256));
   const { stage, review, fromPrefix, toPrefix } = order;
   check(order.format === directFormat && order.caseId === root.caseId && order.accountsSha256 === root.accountsSha256 &&
     order.deploymentSource === SOURCE && order.owner === 'dung0611' && hash(order.profileSha256) &&
@@ -66,5 +73,9 @@ export function verifyStageEvidence(root, input, now) {
   }
   const message = JSON.stringify(['SC10/TX-r1/STAGE/v1', dossier, '11155111', root.issuer, stage,
     approvedAuthoritySha256, funding ? 'EXTERNAL_INTAKE_RECONCILED_K2' : 'F6_COMPLETE_K2', grant.prerequisiteSha256]);
-  check(verify(null, Buffer.from(message), root.publicKey, Buffer.from(grant.signature, 'hex')));
+  return Buffer.from(message);
+}
+
+export function pinnedStageMessage(input, grant) {
+  return stageMessage(trustedAuthority, input, grant, Date.now());
 }

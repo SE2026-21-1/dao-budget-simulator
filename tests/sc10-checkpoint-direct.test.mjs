@@ -224,7 +224,10 @@ test('one installation: profile → plan → packet → enrollment → 3 F and 7
     // still requires originalFunding and a canonical chain replay.
     const dependency = stage === 'BOOTSTRAP' ? encode({ status: 'COMPLETE_K2', stage: 'FUNDING', chainId: '11155111',
       confirmations: '2', caseId, helperSha: f.config.pins.helper, profileSha256: f.context.profileSha256,
-      accountsSha256: f.context.accountsSha256, history: history.map(j => ({ claim: { toPrefix: j.toPrefix }, journal: j })) }) : undefined;
+      format: 'dao-budget-sc10-funding-campaign-evidence-v1', deploymentSource: SOURCE, segmentSize: 2,
+      campaignId: `direct-funding-${caseId}`, historySha256: sha256(encode(history)), prefixProofSha256: sha256('F proof'),
+      accountsSha256: f.context.accountsSha256,
+      history: history.map(j => ({ claim: { fromPrefix: j.fromPrefix, toPrefix: j.toPrefix }, journal: j })) }) : undefined;
     for (const prefix of stage === 'FUNDING' ? [0, 2, 4] : [0, ...bounded.ends.slice(0, -1)]) {
       const order = { ...f.make(stage, prefix), sessionId: `${stage}-${prefix}`, historySha256: sha256(encode(history)) };
       if (dependency) order.fundingJournalSha256 = sha256(dependency);

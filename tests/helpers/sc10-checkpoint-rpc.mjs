@@ -18,6 +18,18 @@ const byHash = hash => ['eth_getBlockByHash', [hash, false]];
 const valid = ok => { if (!ok) throw new Error('Invalid sample'); };
 class Stop extends Error {}
 
+// The sample is transaction zero, so both paths start at block log index zero.
+function receiptLogs(row, next) {
+  valid(Array.isArray(row.logs) && (row.status === '0x1' || (row.status === '0x0' && !row.logs.length)));
+  for (const log of row.logs) {
+    valid(log.removed === false && log.blockNumber === row.blockNumber && log.blockHash === row.blockHash &&
+      log.transactionHash === row.transactionHash && log.transactionIndex === row.transactionIndex &&
+      log.logIndex === toQuantity(next++) && isHexString(log.address, 20) && isHexString(log.data, true) &&
+      Array.isArray(log.topics) && log.topics.length <= 4 && log.topics.every(topic => isHexString(topic, 32)));
+  }
+  return next;
+}
+
 export async function inspectRoute(endpoint, { post = fetch, pause = delay } = {}) {
   const url = new URL(endpoint);
   valid(url.protocol === 'https:' && !url.username && !url.password && !url.hash);
@@ -153,6 +165,7 @@ export async function inspectRoute(endpoint, { post = fetch, pause = delay } = {
       valid(tx);
       const first = await request(['eth_getTransactionReceipt', [tx]]);
       checkReceipt(anchor, first, await request(['eth_getTransactionReceipt', [tx]]));
+      receiptLogs(first, 0);
       const body = await request(['eth_getTransactionByHash', [tx]]);
       valid(body.hash === tx && body.blockHash === anchor.hash && body.transactionIndex === '0x0');
       return first;
@@ -161,8 +174,12 @@ export async function inspectRoute(endpoint, { post = fetch, pause = delay } = {
       valid(receipt);
       const rows = await request(['eth_getBlockReceipts', [tag]]);
       valid(Array.isArray(rows) && rows.length === anchor.transactions.length && isDeepStrictEqual(rows[0], receipt));
-      valid(rows.every((r, i) => r.blockHash === anchor.hash && r.blockNumber === tag && r.transactionIndex === toQuantity(i) &&
-        r.transactionHash === anchor.transactions[i] && Array.isArray(r.logs) && ['0x0', '0x1'].includes(r.status)));
+      let next = 0;
+      for (const [i, row] of rows.entries()) {
+        valid(row.blockHash === anchor.hash && row.blockNumber === tag && row.transactionIndex === toQuantity(i) &&
+          row.transactionHash === anchor.transactions[i]);
+        next = receiptLogs(row, next);
+      }
     });
     async function logs(from, to) {
       const rows = await request(['eth_getLogs', [{ address: beaconRoots, fromBlock: toQuantity(from), toBlock: toQuantity(to) }]]);

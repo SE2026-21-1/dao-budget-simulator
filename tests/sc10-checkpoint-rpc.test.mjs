@@ -111,6 +111,35 @@ test('HTTP 200 cannot hide wrong tags, partial batches, receipts, unavailable st
   }
 });
 
+test('matching receipt copies cannot authenticate contradictory logs, including later block slots', async () => {
+  function withLogs(position, change) {
+    return run((q, response) => {
+      const row = response.result;
+      if (q.method === 'eth_getBlockByNumber' && q.params[0] === toQuantity(height - 2))
+        row.transactions.push(hash(43));
+      if (!['eth_getTransactionReceipt', 'eth_getBlockReceipts'].includes(q.method)) return response;
+      if (Array.isArray(row)) row.push({ ...row[0], transactionHash: hash(43), transactionIndex: '0x1' });
+      for (const [i, receipt] of [].concat(row).entries()) {
+        const { blockHash, blockNumber, transactionHash, transactionIndex } = receipt;
+        receipt.logs = [{ blockHash, blockNumber, transactionHash, transactionIndex, logIndex: toQuantity(i),
+          address: '0x' + '11'.repeat(20), topics: [], data: '0x', removed: false, ...(i === position && change) }];
+      }
+      return response;
+    });
+  }
+  assert.equal((await withLogs(0, {})).status, 'SAMPLE_ONLY_NOT_AUTHORIZED');
+  for (const position of [0, 1]) for (const change of [
+    { removed: true, blockHash: hash(1), transactionHash: hash(2) }, { removed: true }, { removed: undefined },
+    { blockHash: hash(1) }, { blockNumber: '0x7' }, { transactionIndex: '0x2' }, { transactionHash: hash(2) },
+    { logIndex: '0x3' }, { data: '0x1' }, { topics: ['0x'] },
+  ]) {
+    const report = await withLogs(position, change);
+    assert.equal(report.status, 'INCOMPLETE');
+    assert.equal(report.checks.receipt, position ? 'OBSERVED' : 'UNPROVEN');
+    assert.equal(report.checks.blockReceipts, 'UNPROVEN');
+  }
+});
+
 test('CLI rejects endpoint arguments, insecure schemes, userinfo and multiline configuration without echo', () => {
   const path = fileURLToPath(new URL('./helpers/sc10-checkpoint-rpc.mjs', import.meta.url));
   for (const [flag, input] of [[url, ''], ['--stdin', 'http://example.invalid/private-token'],

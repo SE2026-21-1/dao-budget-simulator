@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import childProcess from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import test from 'node:test';
 import { validateNts, validateNts6 } from '../scripts/sc10_nts.mjs';
+import { withPinnedChrony } from '../scripts/sc10_chrony_pin.mjs';
 import { createPreparedClock } from '../scripts/sc10_prepared_clock.mjs';
 import { ntsFixture } from './helpers/sc10-nts-fixture.mjs';
 
@@ -254,4 +255,20 @@ test('Chrony timeouts hold both fixed transports without retry, fallback or scra
       assert.equal(existsSync(options.cwd), false);
     }
   }
+});
+
+test('standalone diagnostic rejects unverified executables before acquisition', {
+  skip: process.platform !== 'linux' || process.arch !== 'x64'
+}, async t => {
+  const dir = mkdtempSync('/tmp/sc10-test-pin-');
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const binary = `${dir}/chronyd`;
+  writeFileSync(binary, Buffer.alloc(306232), { mode: 0o500 });
+  symlinkSync(binary, `${dir}/link`);
+  t.mock.method(process, 'getuid', () => 1000);
+  t.mock.method(process, 'geteuid', () => 1000);
+  for (const path of [undefined, 'chronyd', dir, `${dir}/link`, binary])
+    await assert.rejects(withPinnedChrony(path, assert.fail), { code: 'NTS_BINARY_PIN' });
+  t.mock.method(process, 'geteuid', () => 0);
+  await assert.rejects(withPinnedChrony(binary, assert.fail), { code: 'NTS_CONFIGURATION' });
 });

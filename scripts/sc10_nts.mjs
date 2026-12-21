@@ -206,6 +206,12 @@ export async function diagnoseNts6() {
   return diagnostic(await acquire('/usr/sbin/chronyd', 6));
 }
 
+// Explicit standalone diagnostic. Missing or invalid pins never fall back.
+export async function diagnosePinnedNts6(path) {
+  const { withPinnedChrony } = await import('./sc10_chrony_pin.mjs');
+  return withPinnedChrony(path, async binary => diagnostic(await acquire(binary, 6)));
+}
+
 async function acquire(binary, family) {
   if (process.getuid() === 0 || process.geteuid() === 0 || !isAbsolute(binary)) hold('NTS_CONFIGURATION');
   const user = userInfo().username;

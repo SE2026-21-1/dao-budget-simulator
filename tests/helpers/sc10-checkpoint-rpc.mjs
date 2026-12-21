@@ -1,0 +1,200 @@
+// Inactive, address-free except for the public EIP-4788 control. Supply one
+// authorized HTTPS endpoint by private pipe, never argv, dotenv or a report.
+import { isDeepStrictEqual } from 'node:util';
+import { setTimeout as delay } from 'node:timers/promises';
+import { isHexString, toQuantity } from 'ethers';
+import { SEPOLIA } from '../../scripts/governance_sepolia.mjs';
+import { beaconRoots } from '../../scripts/sc10_code_frame.mjs';
+import { quantity } from '../../scripts/sc10_case_profile.mjs';
+import { checkHistory, checkReceipt } from './sc10-r2-probe.mjs';
+
+// Independent TV1/TV4 observation: #20 issuecomment-7883578384. Not a
+// substitute for genesis or permission to route any case through this host.
+const checkpoint = '0xbcd3b0';
+const checkpointHash = '0xb063369363a8d7fd7f6573ef0cce570b725febc3db8e698084542953860a826d';
+const numberCall = { data: '0x4360005260206000f3' };
+const block = (tag, full = false) => ['eth_getBlockByNumber', [tag, full]];
+const byHash = hash => ['eth_getBlockByHash', [hash, false]];
+const valid = ok => { if (!ok) throw new Error('Invalid sample'); };
+class Stop extends Error {}
+
+export async function inspectRoute(endpoint, { post = fetch, pause = delay } = {}) {
+  const url = new URL(endpoint);
+  valid(url.protocol === 'https:' && !url.username && !url.password && !url.hash);
+  const checks = {}, metrics = {};
+  let calls = 0, posts = 0, maxMs = 0, stage;
+  async function request(...reads) {
+    if (posts) await pause(500);
+    const batch = reads.map(([method, params = []]) => ({ jsonrpc: '2.0', method, params, id: ++calls }));
+    const single = batch.length === 1;
+    const start = performance.now();
+    const signal = AbortSignal.timeout(10000);
+    let payload;
+    posts++;
+    try {
+      const response = await post(url, { method: 'POST', redirect: 'error', signal,
+        headers: { 'content-type': 'application/json' }, body: JSON.stringify(single ? batch[0] : batch) });
+      if (!response.ok) throw new Stop(response.status === 429 ? 'RATE_LIMIT' : 'HTTP_FAILURE');
+      const chunks = [];
+      let size = 0;
+      for await (const chunk of response.body) {
+        size += chunk.length;
+        if (size > 8 * 1024 * 1024) throw new Stop('RESPONSE_LIMIT');
+        chunks.push(chunk);
+      }
+      payload = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    } catch (error) {
+      if (error instanceof Stop) throw error;
+      throw new Stop(signal.aborted || error.name === 'TimeoutError' ? 'TIMEOUT' : 'TRANSPORT_OR_JSON');
+    } finally { maxMs = Math.max(maxMs, Math.ceil(performance.now() - start)); }
+    const rows = single ? [payload] : payload;
+    if ([].concat(payload).some(row => [429, -32005, -32016].includes(row?.error?.code))) throw new Stop('RATE_LIMIT');
+    valid(Array.isArray(rows) && rows.length === batch.length);
+    const results = new Map();
+    for (const row of rows) {
+      valid(row?.jsonrpc === '2.0' && !results.has(row.id) && !Object.hasOwn(row, 'error') && row.result != null);
+      results.set(row.id, row.result);
+    }
+    const values = batch.map(({ id }) => { valid(results.has(id)); return results.get(id); });
+    return single ? values[0] : values;
+  }
+  async function check(name, inspect, required = false) {
+    stage = name;
+    try {
+      const result = await inspect();
+      checks[name] = 'OBSERVED';
+      return result;
+    } catch (error) {
+      checks[name] = 'UNPROVEN';
+      if (error instanceof Stop) throw error;
+      if (required) throw new Stop('IDENTITY_OR_ANCHOR');
+    }
+  }
+  let stop;
+  try {
+    await check('chain', async () => valid(await request(['eth_chainId']) === toQuantity(SEPOLIA.chainId)), true);
+    await check('checkpoint', async () => {
+      const h = await request(block(checkpoint));
+      valid(h.number === checkpoint && h.hash === checkpointHash);
+    }, true);
+    for (const [name, read] of [['genesisNumber', block('0x0')], ['genesisHash', byHash(SEPOLIA.genesisHash)]]) {
+      await check(name, async () => {
+        const h = await request(read);
+        if (h.number !== '0x0' || h.hash !== SEPOLIA.genesisHash) throw new Stop('WRONG_GENESIS');
+      });
+    }
+    const tip = await check('latest', async () => {
+      const h = await request(block('latest'));
+      valid(quantity(h.number) > quantity(checkpoint) && isHexString(h.hash, 32) && Array.isArray(h.transactions));
+      metrics.height = Number(quantity(h.number));
+      metrics.blockGasLimit = Number(quantity(h.gasLimit));
+      metrics.baseFeeWei = quantity(h.baseFeePerGas).toString();
+      valid(Number.isSafeInteger(metrics.height) && Number.isSafeInteger(metrics.blockGasLimit));
+      return h;
+    }, true);
+    const height = metrics.height - 2, tag = toQuantity(height);
+    await check('pendingChild', async () => {
+      const p = await request(block('pending', true));
+      valid(p.number === toQuantity(height + 3) && p.parentHash === tip.hash && Array.isArray(p.withdrawals) &&
+        Array.isArray(p.transactions) && p.transactions.length && p.transactions.every(t => isHexString(t?.hash, 32)));
+      valid(await request(['eth_call', [numberCall, 'pending']]) === '0x' + BigInt(p.number).toString(16).padStart(64, '0'));
+      valid((await request(block('latest'))).hash === tip.hash);
+    });
+    await check('finalized', async () => {
+      const f = await request(block('finalized'));
+      valid(quantity(f.number) >= quantity(checkpoint) && quantity(f.number) <= BigInt(height) && isHexString(f.hash, 32));
+      valid((await request(block(f.number))).hash === f.hash);
+      metrics.finalizedHeight = Number(quantity(f.number));
+      metrics.finalizedHash = f.hash;
+    });
+    const anchor = await check('ancestry', async () => {
+      const h = await request(block(tag));
+      valid(isHexString(h.hash, 32) && Array.isArray(h.transactions) && h.transactions.every(t => isHexString(t, 32)));
+      checkHistory([h, await request(block(toQuantity(height + 1))), tip], height, h.hash, tip.hash);
+      const same = await request(byHash(h.hash));
+      valid(same.number === tag && same.hash === h.hash && same.parentHash === h.parentHash);
+      return h;
+    }, true);
+    metrics.sampleTransactions = anchor.transactions.length;
+    metrics.receiptWavesAtFour = Math.ceil(anchor.transactions.length / 4);
+    // Model only: sustain one similar block per 12s slot, before any
+    // revalidation, unrelated calls, retries, quotas or protocol overhead.
+    metrics.minimumReceiptReadsPerSecond = anchor.transactions.length / 12;
+    await check('batch', async () => {
+      const [chain, head, gas] = await request(['eth_chainId'], ['eth_blockNumber'], ['eth_gasPrice']);
+      valid(chain === toQuantity(SEPOLIA.chainId) && quantity(head) >= BigInt(metrics.height));
+      metrics.gasPriceWei = quantity(gas).toString();
+    });
+    for (const target of ['latest', 'pending']) await check(`${target}State`, async () => {
+      const [code, balance, nonce] = await request(['eth_getCode', [beaconRoots, target]],
+        ['eth_getBalance', [beaconRoots, target]], ['eth_getTransactionCount', [beaconRoots, target]]);
+      valid(isHexString(code, true) && code !== '0x');
+      quantity(balance);
+      quantity(nonce);
+    });
+    for (const [name, target] of [['historical', checkpoint], ['confirmed', tag]]) await check(name, async () => {
+      const code = await request(['eth_getCode', [beaconRoots, target]]);
+      valid(isHexString(code, true) && code !== '0x');
+      valid(await request(['eth_call', [numberCall, target]]) === '0x' + BigInt(target).toString(16).padStart(64, '0'));
+      quantity(await request(['eth_getBalance', [beaconRoots, target]]));
+      quantity(await request(['eth_getTransactionCount', [beaconRoots, target]]));
+      valid(isHexString(await request(['eth_getStorageAt', [beaconRoots, '0x0', target]]), 32));
+    });
+    await check('estimate', async () => valid(quantity(await request(['eth_estimateGas', [numberCall, 'pending']])) > 0n));
+    await check('declaredGas', async () => {
+      valid(metrics.blockGasLimit >= 35325107);
+      const word = await request(['eth_call', [{ ...numberCall, gas: toQuantity(35325107) }, tag]]);
+      valid(word === '0x' + BigInt(height).toString(16).padStart(64, '0'));
+    });
+    const tx = anchor.transactions[0];
+    const receipt = await check('receipt', async () => {
+      valid(tx);
+      const first = await request(['eth_getTransactionReceipt', [tx]]);
+      checkReceipt(anchor, first, await request(['eth_getTransactionReceipt', [tx]]));
+      const body = await request(['eth_getTransactionByHash', [tx]]);
+      valid(body.hash === tx && body.blockHash === anchor.hash && body.transactionIndex === '0x0');
+      return first;
+    });
+    await check('blockReceipts', async () => {
+      valid(receipt);
+      const rows = await request(['eth_getBlockReceipts', [tag]]);
+      valid(Array.isArray(rows) && rows.length === anchor.transactions.length && isDeepStrictEqual(rows[0], receipt));
+      valid(rows.every((r, i) => r.blockHash === anchor.hash && r.blockNumber === tag && r.transactionIndex === toQuantity(i) &&
+        r.transactionHash === anchor.transactions[i] && Array.isArray(r.logs) && ['0x0', '0x1'].includes(r.status)));
+    });
+    async function logs(from, to) {
+      const rows = await request(['eth_getLogs', [{ address: beaconRoots, fromBlock: toQuantity(from), toBlock: toQuantity(to) }]]);
+      // The EIP-4788 system contract emits no events. This is only a range probe.
+      valid(Array.isArray(rows) && rows.length === 0);
+    }
+    await check('logs16', () => logs(height - 15, height));
+    await check('logsPaged', async () => {
+      for (let i = height - 15; i <= height; i += 4) await logs(i, i + 3);
+    });
+    await check('canonicalClose', async () => valid((await request(block(tag))).hash === anchor.hash &&
+      (await request(block(tip.number))).hash === tip.hash), true);
+  } catch (error) {
+    if (!(error instanceof Stop)) throw error;
+    stop = { stage, reason: error.message };
+  }
+  return { status: stop || Object.values(checks).includes('UNPROVEN') ? 'INCOMPLETE' : 'SAMPLE_ONLY_NOT_AUTHORIZED',
+    stop, checks, metrics: { ...metrics, posts, calls, maxMs } };
+}
+
+if (import.meta.main) {
+  try {
+    valid(process.argv.length === 3 && process.argv[2] === '--stdin' && !process.stdin.isTTY);
+    let input = '';
+    for await (const chunk of process.stdin.setEncoding('utf8')) {
+      input += chunk;
+      valid(input.length <= 4096);
+    }
+    valid(!/\s/.test(input.trim()));
+    const report = await inspectRoute(input.trim());
+    console.log(JSON.stringify(report, null, 2));
+    if (report.status === 'INCOMPLETE') process.exitCode = 1;
+  } catch {
+    console.error('RPC_PROBE_REFUSED');
+    process.exitCode = 1;
+  }
+}

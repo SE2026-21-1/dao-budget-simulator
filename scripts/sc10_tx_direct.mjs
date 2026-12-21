@@ -16,6 +16,7 @@ import { freshCase, operatorAdapter } from './sc10_tx_operator.mjs';
 import { dossier, requireActivation } from './sc10_tx_activation.mjs';
 import { directFormat, directMargin } from './sc10_transaction_permit.mjs';
 import { hostClockObservation } from './sc10_clock_preflight.mjs';
+import { preparedCase } from './sc10_prepared_clock.mjs';
 import { bounded, nextBootstrap } from './sc10_bootstrap_schedule.mjs';
 import { createDirectStore } from './sc10_case_journal.mjs';
 import { executeFundingSegment, executeBootstrapSegment, reconcileFundingCampaign,
@@ -87,12 +88,14 @@ export function bindOperator({ input, pins, enrollment, review, approvedReviewSh
   return operatorAdapter(packet, review, approvedReviewSha256, ask);
 }
 
-function ask({ chainId, order, transaction, prefix, challenge, message }) {
+function ask({ chainId, order, transaction, prefix, claimSha256, maximumWei, displayMargin, challenge, message }) {
   check(process.stdin.isTTY && process.stderr.isTTY, 'PRIVATE_TTY_REQUIRED');
-  console.error(JSON.stringify({ dossier, chainId, order, transaction, prefix, challenge, message }, null, 2));
+  console.error(JSON.stringify({ dossier, chainId, order, transaction, prefix, claimSha256, maximumWei,
+    destination: transaction.unsigned.to ?? 'CREATE', challenge, message }, null, 2));
   // A challenge is not yet an approval. Check issuance after the human reply.
   const { quotedAt, expiresAt } = challenge;
-  const timeout = directMargin(order, hostClockObservation(), 'load', { quotedAt, expiresAt }) - 1;
+  const timeout = Math.floor(order.caseId === preparedCase ? displayMargin(challenge)
+    : directMargin(order, hostClockObservation(), 'load', { quotedAt, expiresAt })) - 1;
   check(timeout > 0, 'INSUFFICIENT_OPERATOR_MARGIN');
   // Public detached signature only. Never accept passwords, keys or blanket confirmation here.
   return execFileSync('/bin/bash', ['--noprofile', '--norc', '-c',
@@ -198,11 +201,12 @@ async function main([command, ...args]) {
     const admission = { ...options, authorityBytes, approvedAuthoritySha256, activationBytes: await readPublic(a['--activation']),
       ...(!bootstrap && { intakeBytes: await readPublic(a['--intake-k2']) }) };
     requireActivation(admission);
-    directMargin(order, hostClockObservation());
+    if (order.caseId !== preparedCase) directMargin(order, hostClockObservation());
     check(process.stdin.isTTY && process.stderr.isTTY, 'PRIVATE_TTY_REQUIRED');
     const run = bootstrap ? executeBootstrapSegment : executeFundingSegment;
     const result = await run({ ...admission, ...operator, rpc: executionRpc(),
       recoverBeforeCapability: command === 'recover-before-capability', pendingFrame: fundingFrameR2,
+      prepareScreen: screen => console.error(JSON.stringify({ dossier, status: 'PREVIEW_NOT_APPROVED', ...screen }, null, 2)),
       impactAudit: createImpactGate(root, { r2: true, direct: true }),
       loadSigner: current => {
         const offset = current.journal.records.length - 1;

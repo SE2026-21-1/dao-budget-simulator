@@ -103,12 +103,18 @@ export async function requestPermit(order, journal, decide, clock, quotedAt) {
   check(isInventory(order) && i === journal.permits.length && i >= 0 &&
     journal.records[i].status === 'AWAITING_SIGNER' && i < order.toPrefix - order.fromPrefix, 'PERMIT_ALREADY_USED');
   const expected = intent(journal, i), requestedAt = Math.floor(clock());
+  const transaction = structuredClone(journal.records[i]);
   const approval = Object.freeze(structuredClone(await decide({ intent: expected, order,
-    transaction: structuredClone(journal.records[i]), requestedAt, quotedAt, prefix: journal.fromPrefix + i })));
+    transaction, requestedAt, quotedAt, prefix: journal.fromPrefix + i,
+    claimSha256: journal.claimSha256,
+    displayMargin: clock.margin && (challenge => clock.margin(journal, 'load',
+      { quotedAt, expiresAt: challenge.expiresAt })) })));
+  if (clock.margin) check(intent(journal, i, transaction) === expected, 'OPERATOR_ROW_MISMATCH');
   validate(order, approval, expected);
   check(approval.issuedAt >= requestedAt && (!order.review || approval.quotedAt === quotedAt), 'PERMIT_PREAPPROVED');
   const current = (phase, signGateStart) => {
     check(intent(journal, i) === expected, 'PERMIT_INTENT_DRIFT');
+    if (clock.margin) return clock.margin(journal, phase ?? 'load', approval, signGateStart);
     const observation = order.format === directFormat && hostClockObservation();
     const now = clock();
     check(now >= approval.issuedAt && now < approval.expiresAt, 'PERMIT_EXPIRED_OR_FUTURE');

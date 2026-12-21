@@ -64,6 +64,24 @@ và [refresh/recovery](https://github.com/SE2026-21-1/dao-budget-simulator/issue
   map và getter thực, clock/margin thực, pin, chấp nhận rủi ro quan sát và
   quyền case riêng. Rollback: không chọn rehearsal r2; giữ nguyên hồ sơ.
 
+### Simplified Testnet Clock + Prepared Execution — ứng viên, chưa kích hoạt
+
+[Đề xuất TV1](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7884318505)
+chỉ cho `sc10-fresh-txr1-20261219-01` ↔ `sc10-fresh-39e1460e-7899-431f-812f-7516ffa2385d`,
+Sepolia 11155111. Không chuyển phiếu thử nghiệm thành quyền vận hành.
+Sau chuẩn bị, kiểm hai nguồn NTS độc lập trước mỗi hàng. Guard ±500 ms
+là tiêu chí thực nghiệm, không phải chứng minh sai số tuyệt đối. Chấp nhận
+rủi ro sai lệch chung và drift nhỏ không phát hiện; không dùng cho chain clock.
+Tuổi quote tính bằng monotonic từ trước RPC phí đầu tiên, không reset khi retry.
+UTC neo + elapsed ±500 ms ràng buộc đầu mở và đóng session/permit. Chỉ đi tiếp khi
+`min(quoteMs − elapsed, sessionClose − UTC_late, permitClose − UTC_late) > floor`;
+trước ký, `floor = max(signMs, 2 × gateMs + dispatchMs)`. Giữ nguyên TTL.
+Mất đồng bộ, thiếu telemetry, đổi boot/process/claim, suspend, rollback, step,
+đổi ý định hay giá: dừng. Không dùng lại permit qua restart. Trước capability
+chỉ ABORT bền theo D3 trên claim gốc còn hạn, kiểm lại K2, NTS và phê duyệt mới.
+Sau capability hoặc ACK mơ hồ chỉ đối soát. Không ký/gửi lại. Không thay đổi
+ledger, receipt/log/K2, quyền riêng từng giao dịch hoặc case lịch sử.
+
 ### Direct: bằng chứng route cho pending code
 
 [Phê duyệt 4/4](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7882982815)

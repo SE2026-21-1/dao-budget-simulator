@@ -17,6 +17,9 @@ import { operatorAdapter } from '../scripts/sc10_tx_operator.mjs';
 import { reviewPacket } from '../scripts/sc10_tx_packet.mjs';
 import { encode, fundingFixture } from './helpers/sc10-funding-synthetic.mjs';
 import { fundingFrameR2 } from './helpers/sc10-impact.mjs';
+import { createPreparedClock } from '../scripts/sc10_prepared_clock.mjs';
+import { validateNts } from '../scripts/sc10_nts.mjs';
+import { ntsFixture } from './helpers/sc10-nts-fixture.mjs';
 
 process.env.SC10_OPTION_C_LOCAL = '1';
 const outside = new Wallet(id('SC10_F1_PUBLIC_BACKGROUND_FIXTURE'));
@@ -68,6 +71,7 @@ async function model(t, waveMs = 0, offset = 0) {
   const snapshot = () => ({ calls, waves, now: saved.now, head: height(), wall: performance.now() });
   const lease = inner => ({ ...inner,
     async persistJournal(value) {
+      saved.beforeWrite?.(value);
       await inner.persistJournal(value);
       saved.journals.push(value);
       if (value.records.length === 1 && value.records[0].status === 'CONFIRMED_K2') marks.start ??= snapshot();
@@ -120,11 +124,214 @@ async function model(t, waveMs = 0, offset = 0) {
           const restored = await disk.recoverBeforeCapability();
           return { ...restored, lease: lease(restored.lease) };
         } },
-      decide(input) { decisions.push(input); return op.decide(input); } });
+      ...saved.prepared,
+      decide(input) {
+        decisions.push(input);
+        saved.onDecision?.(input);
+        return op.decide(input);
+      } });
   };
   return { ...f, decisions, fees, marks, execute, snapshot, store, review: op.review,
     counts: () => [decisions.length, saved.loads, saved.signs, saved.sends] };
 }
+
+// Exercise the original claim, permit, persistence and capability boundaries.
+// A clock can be injected only in this synthetic inventory, never in Direct.
+async function prepared(t) {
+  const f = await model(t), { saved } = f;
+  saved.now += 1000;
+  const sample = () => ({ wall: saved.now, mono: saved.now, boot: saved.now,
+    synced: true, bootId: 'boot', pid: 100, ...saved.fault });
+  const screens = [], origins = [];
+  saved.prepared = {
+    prepareScreen: row => screens.push(row),
+    onQuoteStart: q => origins.push(q),
+    makeClock: () => createPreparedClock({ elapsed: () => saved.now, sample, async acquire() {
+      const data = ntsFixture();
+      saved.mutate?.(data);
+      const report = validateNts(data.start, data.sources, data.anchor);
+      return { ...report, anchor: sample(), oldestMs: saved.now - (saved.age ?? 100) };
+    } }),
+  };
+  saved.prepared.preparedClock = saved.prepared.makeClock();
+  saved.onDecision = () => { saved.now += 501; };
+  return { ...f, screens, origins };
+}
+
+for (const [code, mutate] of [
+  ['NTS_SOURCE_INVALID', ({ sources }) => sources.pop()],
+  ['NTS_AUTHENTICATION_FAILED', ({ sources }) => { sources[0].log = sources[0].log.replace('111 111', '111 011'); }],
+  ['NTS_DISAGREE', ({ sources }) => { sources[0].log = sources[0].log.replaceAll('1.000e-02', '3.000e-01'); }],
+  ['NTS_OFFSET', ({ sources }) => { sources[0].log = sources[0].log.replaceAll('1.000e-02', '4.500e-01'); }],
+]) test(`prepared row refuses ${code} before fee or private access`, async t => {
+  const f = await prepared(t);
+  f.saved.mutate = mutate;
+  await assert.rejects(f.execute(), { code });
+  assert.deepEqual(f.counts(), [0, 0, 0, 0]);
+  assert.equal(f.saved.rpc.includes('eth_gasPrice'), false);
+});
+
+test('prepared sample must still be fresh at the first fee, not only at acquisition', async t => {
+  const f = await prepared(t);
+  f.saved.age = 15001;
+  await assert.rejects(f.execute(), { code: 'NTS_STALE' });
+  assert.deepEqual(f.counts(), [0, 0, 0, 0]);
+});
+
+for (const [code, fault] of [
+  ['CLOCK_ROLLBACK', now => ({ wall: now - 2000 })],
+  ['CLOCK_STEP', now => ({ wall: now + 2000 })],
+  ['CLOCK_SUSPEND', now => ({ boot: now + 2000 })],
+  ['CLOCK_RESTART', () => ({ pid: 101 })],
+  ['CLOCK_RESTART', () => ({ bootId: 'another' })],
+  ['CLOCK_TELEMETRY_REQUIRED', () => ({ synced: false })],
+  ['CLOCK_TELEMETRY_REQUIRED', () => ({ mono: NaN })],
+]) test(`prepared ${code} after approval blocks load`, async t => {
+  const f = await prepared(t);
+  f.saved.beforeWrite = value => {
+    if (value.permits.length) f.saved.fault = fault(f.saved.now);
+  };
+  await assert.rejects(f.execute(), { code });
+  assert.deepEqual(f.counts(), [1, 0, 0, 0]);
+});
+
+test('prepared retry keeps q, age 15s is inclusive, K2 needs a new clock and decision', async t => {
+  const f = await prepared(t);
+  f.saved.age = 15000;
+  let retry = true;
+  f.saved.onRpc = method => {
+    if (retry && method === 'eth_estimateGas') {
+      retry = false;
+      f.saved.now += 1000;
+      throw Object.assign(new Error('read timeout'), { code: 'ETIMEDOUT' });
+    }
+  };
+  const result = await f.execute();
+  assert.deepEqual(f.screens.map(s => s.operation.id), ['funding.0', 'funding.1']);
+  assert.deepEqual(f.origins, result.permits.map(p => p.quotedAt));
+  assert.equal(result.permits[0].issuedAt - f.origins[0], 1000);
+  assert.deepEqual(f.counts(), [2, 2, 2, 2]);
+});
+
+for (const [delay, code] of [[39500, 'INSUFFICIENT_OPERATOR_MARGIN'], [60000, 'INSUFFICIENT_OPERATOR_MARGIN'],
+  [480000, 'AUTHORITY_EXPIRED_OR_FUTURE']]) test(`prepared late decision (${delay}ms) cannot enter load`, async t => {
+  const f = await prepared(t);
+  f.saved.onDecision = () => { f.saved.now += delay; };
+  await assert.rejects(f.execute(), { code });
+  assert.deepEqual(f.counts(), [1, 0, 0, 0]);
+});
+
+for (const shifts of [[-4], [0, -4], [4, -4]]) {
+  test(`prepared re-anchor ${shifts} preserves the earliest guarded close through K2`, async () => {
+    let t = 0, shift = 0, row = 0;
+    const sample = () => ({ synced: true, pid: 1, bootId: 'same', mono: 100 + t, boot: 100 + t, wall: 10000 + t + shift });
+    const clock = createPreparedClock({ sample, elapsed: () => 100 + t, acquire: async () => {
+      t = row ? 8000 : 7000;
+      shift = shifts[row];
+      return { mode: 'EMPIRICAL_NTS', oldestMs: 7000, anchor: sample() };
+    } });
+    const journal = { caseId: 'synthetic', chainId: '11155111', claimSha256: 'a'.repeat(64),
+      fromPrefix: 0, records: [], permits: [] };
+    clock.start({ stage: 'FUNDING', caseId: journal.caseId, createdAt: new Date(1000).toISOString(),
+      expiresAt: new Date(20000).toISOString(), review: { quoteMs: 5000, dispatchMs: 10 } });
+    let approval;
+    for (; row < shifts.length; row++) {
+      await clock.prepare(journal, { id: `funding.${row}` }, async () => {});
+      const quotedAt = clock.quote();
+      assert.equal(quotedAt, 10000 + t + shift);
+      approval = { quotedAt, issuedAt: row ? 18100 : 17100, expiresAt: 20000 };
+      journal.permits.push(approval);
+      if (row + 1 < shifts.length) journal.records.push({ status: 'CONFIRMED_K2' });
+    }
+    const deadline = 9500 - Math.max(0, ...shifts);
+    t = deadline - 11;
+    assert.equal(clock.margin(journal, 'dispatch', approval), 1);
+    t++;
+    assert.throws(() => clock.margin(journal, 'dispatch', approval), { code: 'INSUFFICIENT_OPERATOR_MARGIN' });
+    t = deadline;
+    assert.throws(clock, { code: 'AUTHORITY_EXPIRED_OR_FUTURE' });
+  });
+}
+
+test('prepared sign checks the cost of two remaining gates even when the static floor fits', async t => {
+  const f = await prepared(t);
+  let advanced = false;
+  f.saved.onRpc = method => {
+    if (method === 'eth_gasPrice' && f.saved.loads === 1 && !advanced) {
+      advanced = true;
+      f.saved.now += 20000;
+    }
+  };
+  await assert.rejects(f.execute(), { code: 'INSUFFICIENT_OPERATOR_MARGIN' });
+  assert.deepEqual(f.counts(), [1, 1, 0, 0]);
+});
+
+for (const [field, replacement] of [['gasPriceWei', '1'], ['nonce', '99'], ['data', '0x01']])
+  test(`prepared operator refuses substituted ${field} before load`, async t => {
+    const f = await prepared(t);
+    f.saved.onDecision = input => {
+      f.saved.now += 501;
+      input.transaction.unsigned[field] = replacement;
+    };
+    await assert.rejects(f.execute(), { code: 'OPERATOR_ROW_MISMATCH' });
+    assert.deepEqual(f.counts(), [1, 0, 0, 0]);
+  });
+
+test('prepared discontinuity after signed hash persistence blocks transport', async t => {
+  const f = await prepared(t);
+  f.saved.beforeWrite = journal => {
+    if (journal.records.at(-1)?.status === 'SIGNED') f.saved.fault = { boot: f.saved.now + 9000 };
+  };
+  await assert.rejects(f.execute(), { code: 'CLOCK_SUSPEND' });
+  assert.deepEqual(f.counts(), [1, 1, 1, 0]);
+});
+
+test('prepared estimate retry cannot silently substitute a new fee', async t => {
+  const f = await prepared(t);
+  f.saved.onRpc = method => {
+    if (method === 'eth_estimateGas') {
+      f.saved.quote += 1n;
+      throw Object.assign(new Error('timeout'), { code: 'ETIMEDOUT' });
+    }
+  };
+  await assert.rejects(f.execute(), { code: 'PREPARED_PRICE_DRIFT' });
+  assert.deepEqual(f.counts(), [0, 0, 0, 0]);
+});
+
+test('prepared explicit pre-load recovery obtains a new observation and decision on the original claim', async t => {
+  const f = await prepared(t);
+  f.saved.onDecision = () => { f.saved.now += 41000; };
+  await assert.rejects(f.execute(), { recovery: 'NEW_DECISION_REQUIRED' });
+  f.saved.prepared.preparedClock = f.saved.prepared.makeClock();
+  f.saved.onDecision = () => { f.saved.now += 501; };
+  const result = await f.execute(true);
+  assert.equal(result.aborts.length, 1);
+  assert.equal(f.screens[0].claimSha256, f.screens[1].claimSha256);
+  assert.notEqual(f.decisions[0].intent, f.decisions[1].intent);
+  assert.ok(f.origins[1] > f.origins[0]);
+  assert.deepEqual(f.counts(), [3, 2, 2, 2]);
+});
+
+test('prepared unknown submission is never retried even after restart', async t => {
+  const f = await prepared(t);
+  f.saved.mode = 'ACCEPTED_LOST';
+  await assert.rejects(f.execute());
+  f.saved.prepared.preparedClock = f.saved.prepared.makeClock();
+  await assert.rejects(f.execute(true));
+  assert.deepEqual(f.counts(), [1, 1, 1, 1]);
+});
+
+test('prepared signed persistence failure leaves transport closed and recovery refused', async t => {
+  const f = await prepared(t);
+  f.saved.beforeWrite = value => {
+    if (value.records.at(-1)?.status === 'SIGNED') throw new Error('fsync failed');
+  };
+  await assert.rejects(f.execute(), { code: 'CASE_OPERATION_FAILED' });
+  assert.deepEqual(f.counts(), [1, 1, 1, 0]);
+  f.saved.prepared.preparedClock = f.saved.prepared.makeClock();
+  await assert.rejects(f.execute(true));
+  assert.deepEqual(f.counts(), [1, 1, 1, 0]);
+});
 
 for (const waveMs of [105, 113]) for (const offset of [0, 3000, 6000, 9000])
   test(`F1 after F0 K2: 12s heads, ${waveMs}ms waves, ${offset}ms offset`, async t => {

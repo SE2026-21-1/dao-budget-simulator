@@ -261,6 +261,7 @@ def approved_installation(descriptor_path=DESCRIPTOR, root=ROOT, runner=subproce
                   'docs/evidence/pr88-readiness-preparation/profile-candidate.json',
                   'handoff/sc10-funding-222/dao-sc10-funding-222-timing-policy.json',
                   'scripts/sc10_case_cli.mjs', 'scripts/sc10_case_execution.mjs',
+                  'scripts/sc10_log_pages.mjs',
                   'scripts/sc10_funding_continuation_cli.mjs'])
     require(command([node, '--version']) == (NODE_VERSION + '\n').encode(),
             'Trusted executable is not Node 24.15.0')

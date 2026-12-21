@@ -188,11 +188,16 @@ async function emptyCreations(rpc, context) {
       && quantity(observations[i + 2]) === 0n, 'CREATE_ADDRESS_COLLISION');
   }
 }
-async function actors(rpc, context, stage, prefix, journal, { pendingRecord = false, initial = false } = {}) {
+async function actors(rpc, context, stage, prefix, journal, { pendingRecord = false, initial = false, overlapCreates = false } = {}) {
   const nonces = expectedNonces(context, stage, prefix), balances = {}, expected = journal?.initialBalancesWei ? expectedBalances(context, journal, prefix) : null;
-  const observations = await readIndependent(rpc, ROLES.flatMap(role =>
+  const readActors = () => readIndependent(rpc, ROLES.flatMap(role =>
     ['eth_getCode', 'eth_getTransactionCount', 'eth_getBalance'].flatMap(method =>
       ['latest', 'pending'].map(tag => [method, [context.accounts[role], tag]]))));
+  // Only within one admitted funding observation: disjoint address groups,
+  // four workers each. Drain both groups before leaving the enclosing frame.
+  const observations = overlapCreates
+    ? (await mapProofReads([readActors, () => emptyCreations(rpc, context)], run => run()))[0]
+    : await readActors();
   for (const [index, role] of ROLES.entries()) {
     const offset = index * 6;
     check(observations[offset] === '0x' && observations[offset + 1] === '0x', 'ACTOR_CODE_DRIFT');
@@ -210,7 +215,7 @@ async function actors(rpc, context, stage, prefix, journal, { pendingRecord = fa
       .reduce((sum, op) => sum + uint(op.valueWei) + uint(op.gasLimit) * uint(context.profile.policy.feeCapWei), 0n);
     if (!pendingRecord) check(balance >= remaining + (stage === 'FUNDING' && role === 'deployer' ? uint(context.profile.reserveAfterFundingWei) : 0n), 'INSUFFICIENT_PRESERVED_RESERVE');
   }
-  if (stage === 'FUNDING') await emptyCreations(rpc, context);
+  if (stage === 'FUNDING' && !overlapCreates) await emptyCreations(rpc, context);
   return balances;
 }
 // A type-0 offer has one price, not an independently adjustable priority fee.
@@ -1370,7 +1375,9 @@ async function fundingCampaignProof(options, context, history, activeRecords = [
     anchors.push(authority.anchor); await chainGate(rpc, authority.anchor);
     if (ordinal === 0) check(quantity(await rpc('eth_getBalance', [context.accounts.deployer, toQuantity(uint(authority.anchor.number))]))
       === uint(initialBalancesWei.deployer), 'ANCHORED_DEPLOYER_BALANCE_DRIFT');
-    if (admitted && journal.status !== 'FAIL_STOP' && journal.records.every(isConfirmed)) {
+    // The r2 frame follows full predecessor admission. Parallelize only
+    // sealed rows in this pass; the independent aggregate pass below stays.
+    if ((admitted || insideObservation) && journal.status !== 'FAIL_STOP' && journal.records.every(isConfirmed)) {
       const start = records.length;
       await reobservePrefix(rpc, journal.records, (record, i) => fundingRecord(context, record, start + i), verifiedSignatures);
       records.push(...journal.records);
@@ -1402,7 +1409,7 @@ async function fundingCampaignProof(options, context, history, activeRecords = [
   const aggregate = fundingAggregate(context, initialBalancesWei, records);
   await reobservePrefix(rpc, records, (record, index) => fundingRecord(context, record, index), verifiedSignatures);
   const accounting = fundingAccounting(context, aggregate, records.length);
-  const balancesWei = currentState ? await actors(rpc, context, 'FUNDING', records.length, aggregate)
+  const balancesWei = currentState ? await actors(rpc, context, 'FUNDING', records.length, aggregate, { overlapCreates: insideObservation })
     : Object.fromEntries(Object.entries(expectedBalances(context, aggregate, records.length)).map(([role, value]) => [role, String(value)]));
   for (const anchor of anchors) await chainGate(rpc, anchor);
   return { status: records.length === 6 ? 'COMPLETE_K2' : 'PREFIX_K2_REVIEWABLE', confirmedPrefix: records.length, records,
@@ -1442,7 +1449,7 @@ function publicFundingReceipt(receipt) {
         keys(log, ['address', 'topics', 'data', 'blockNumber', 'transactionHash', 'transactionIndex', 'blockHash',
           'logIndex', 'removed', ...(log?.blockTimestamp !== undefined ? ['blockTimestamp'] : [])], 'INVALID_FUNDING_PUBLIC_LOG');
         check(typeof log.address === 'string' && /^0x[0-9a-fA-F]{40}$/.test(log.address)
-          && Array.isArray(log.topics) && log.topics.every(topic => typeof topic === 'string' && /^0x[0-9a-fA-F]{64}$/.test(topic))
+          && Array.isArray(log.topics) && log.topics.length <= 4 && log.topics.every(topic => typeof topic === 'string' && /^0x[0-9a-fA-F]{64}$/.test(topic))
           && typeof log.data === 'string' && /^0x(?:[0-9a-fA-F]{2})*$/.test(log.data)
           && log.removed === false && same(log.transactionHash, receipt.transactionHash)
           && same(log.blockHash, receipt.blockHash)

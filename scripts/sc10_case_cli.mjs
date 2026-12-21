@@ -12,6 +12,7 @@ import {auditCaseBootstrapPrefix} from './sc10_case_bootstrap.mjs';
 import {loadCaseSigner,readCasePrivateFile} from './sc10_case_signers.mjs';
 import {parsePublicJson} from './sepolia_public_json.mjs';
 import {createRpc,loadProject} from './governance_local.mjs';
+import {readLogPages} from './sc10_log_pages.mjs';
 const helperRoot=fileURLToPath(new URL('../',import.meta.url));
 const reviewed=['governance_sepolia.mjs','governance_local.mjs','governance_operations.mjs','receipt.mjs','deploy_sepolia.mjs','check_roles_sepolia.mjs','preflight_sepolia.mjs','sepolia_cli.mjs','check_sepolia_readonly.mjs','smoke_lifecycle.mjs'];
 const readMethods=new Set(['eth_chainId','eth_blockNumber','eth_getBlockByNumber','eth_getBlockByHash','eth_getTransactionByHash','eth_getTransactionReceipt','eth_getBalance','eth_getTransactionCount','eth_getCode','eth_getStorageAt','eth_getLogs','eth_call']);
@@ -35,7 +36,7 @@ async function verifySource(context,root){
  for(const name of reviewed)assert((await readFile(join(root,'scripts',name))).equals(await readFile(join(helperRoot,'scripts',name))));
  const project=await loadProject(root);assert.deepEqual(project.provenance,context.profile.manifestTemplate.provenance);
 }
-function verifyHelper(head){assert.match(head,/^[0-9a-f]{40}$/);const git=args=>execFileSync('git',args,{cwd:helperRoot,stdio:['ignore','pipe','ignore']});assert.equal(git(['rev-parse','HEAD']).toString().trim(),head);git(['diff','--quiet','HEAD','--']);for(const name of ['profile','execution','journal','bootstrap','signers','cli'])git(['ls-files','--error-unmatch',`scripts/sc10_case_${name}.mjs`]);}
+function verifyHelper(head){assert.match(head,/^[0-9a-f]{40}$/);const git=args=>execFileSync('git',args,{cwd:helperRoot,stdio:['ignore','pipe','ignore']});assert.equal(git(['rev-parse','HEAD']).toString().trim(),head);git(['diff','--quiet','HEAD','--']);for(const name of ['profile','execution','journal','bootstrap','signers','cli'])git(['ls-files','--error-unmatch',`scripts/sc10_case_${name}.mjs`]);git(['ls-files','--error-unmatch','scripts/sc10_log_pages.mjs']);}
 function flags(argv,required,optional=[]){const out={};assert.equal(argv.length%2,0);for(let i=0;i<argv.length;i+=2){assert([...required,...optional].includes(argv[i])&&!Object.hasOwn(out,argv[i])&&argv[i+1]);out[argv[i]]=argv[i+1];}for(const key of required)assert(out[key]);return out;}
 async function common(args){const profileBytes=await readPublic(args['--profile']),accountsBytes=await readPublic(args['--accounts']);const input={profileBytes,accountsBytes,approvedProfileSha256:args['--approve-profile-sha256'],approvedAccountsSha256:args['--approve-accounts-sha256']};const context=validateCaseProfile(input);await verifySource(context,args['--source-root']);return {input,context};}
 const commonFlags=['--profile','--accounts','--approve-profile-sha256','--approve-accounts-sha256','--source-root'];
@@ -43,10 +44,15 @@ const commonFlags=['--profile','--accounts','--approve-profile-sha256','--approv
 // actor observation, receipt, header, or latest/pending request. No retries.
 function caseRpc(execute) {
   const single = createRpc(ENDPOINT);
+  function read(method, params) {
+    return single(method, params).catch(error => {
+      // The pinned e17 transport asserts HTTP status before parsing JSON.
+      if (error.code === 'ERR_ASSERTION' && error.message === `${method}: HTTP 429`) error.status = 429;
+      throw error;
+    });
+  }
   let queue, nextId = 0;
-  async function flush(batch) {
-    if (queue === batch) queue = undefined;
-    const entries = [...batch.values()];
+  async function flush(entries) {
     try {
       const response = await fetch(ENDPOINT, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, redirect: 'error',
@@ -71,17 +77,19 @@ function caseRpc(execute) {
   return (method, params = []) => {
     if (!readMethods.has(method) && !(execute && ['eth_gasPrice', 'eth_estimateGas', 'eth_sendRawTransaction'].includes(method)))
       throw new CaseError(execute ? 'EXECUTION_METHOD_DENIED' : 'READ_ONLY_METHOD_DENIED');
-    if (method !== 'eth_call' || !/^0x(?:0|[1-9a-f][0-9a-f]*)$/.test(params[1])) {
-      if (method === 'eth_sendRawTransaction') return single(method, params);
-      return single(method, params).catch(error => {
-        // The pinned e17 transport asserts HTTP status before parsing JSON.
-        if (error.code === 'ERR_ASSERTION' && error.message === `${method}: HTTP 429`) error.status = 429;
-        throw error;
+    if (method === 'eth_getLogs') return readLogPages(read, params);
+    if (method === 'eth_sendRawTransaction') return single(method, params);
+    if (method !== 'eth_call' || !/^0x(?:0|[1-9a-f][0-9a-f]*)$/.test(params[1])) return read(method, params);
+    if (!queue) {
+      queue = new Map();
+      queueMicrotask(() => {
+        // Forget the entire turn before dispatch. An identical request in
+        // the next pass is a fresh observation even if this POST is pending.
+        const entries = [...queue.values()];
+        queue = undefined;
+        for (let i = 0; i < entries.length; i += 8)
+          void flush(entries.length <= 8 ? entries : entries.slice(i, i + 8));
       });
-    }
-    if (!queue || queue.size === 8) {
-      const batch = queue = new Map();
-      queueMicrotask(() => flush(batch));
     }
     const key = JSON.stringify(params);
     if (!queue.has(key)) queue.set(key, { ...Promise.withResolvers(),

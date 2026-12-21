@@ -5,6 +5,11 @@ on:
   pull_request:
     paths:
       - 'scripts/sc10_independent_reads.mjs'
+      - 'scripts/sc10_case_cli.mjs'
+      - 'scripts/sc10_log_pages.mjs'
+      - 'tests/sc10-log-pages.test.mjs'
+      - 'tests/helpers/sc10-transport-cost.mjs'
+      - 'tests/sc10-transport-cost.test.mjs'
       - 'scripts/sc10_measure_funding_latency.mjs'
       - 'scripts/sc10_measure_fake_overhead.mjs'
       - 'scripts/sc10_case_execution.mjs'
@@ -53,6 +58,7 @@ jobs:
         run: |
           bash -n handoff/sc10-funding-222/dao-sc10-funding-222.sh
           node --check scripts/sc10_independent_reads.mjs
+          node --test tests/sc10-log-pages.test.mjs tests/sc10-transport-cost.test.mjs
           node --check scripts/sc10_case_execution.mjs
           node --check scripts/sc10_funding_budget.mjs
           node --check scripts/sc10_authority_policy.mjs

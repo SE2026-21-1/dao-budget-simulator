@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { id, toQuantity, toBeHex } from 'ethers';
-import { createIncrementalDelta, verifyDelta } from '../scripts/sc10_checkpoint_delta.mjs';
+import { createIncrementalDelta, createTipDelta, verifyDelta } from '../scripts/sc10_checkpoint_delta.mjs';
 
 function fixture(height = 3, density = 2) {
   const addresses = Array.from({ length: 5 }, (_, i) => toBeHex(i + 1, 20));
@@ -114,6 +114,18 @@ test('duplicate transaction across 16-block chunks cannot evade full or incremen
   f.blocks[18].transactions[0] = f.row(2).transactionHash;
   await assert.rejects(verify(f.request()), /DUPLICATE_TRANSACTION/);
   await assert.rejects(verifyDelta(f.request()), /DUPLICATE_TRANSACTION/);
+});
+
+test('unrelated LOG5 cannot seed cold or incremental evidence even if protected logs match', async () => {
+  const f = fixture();
+  f.event(2);
+  const log = f.row(2).logs[0];
+  log.address = toBeHex(999, 20);
+  log.topics = Array(5).fill(id('topic'));
+  for (const verify of [createTipDelta(), createIncrementalDelta(), verifyDelta])
+    await assert.rejects(verify(f.request()), /DELTA_LOG_ENCODING/);
+  log.topics.pop();
+  assert.equal((await createTipDelta()(f.request())).logs, 1);
 });
 
 test('duplicate log coordinate rejected even when journal, receipts and eth_getLogs agree', async () => {

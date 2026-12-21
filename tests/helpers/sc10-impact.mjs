@@ -139,20 +139,24 @@ function checkAncestry(tip, anchor, middle) {
 // tags. Bootstrap dependencies also check pinned H and pending CREATE bytes.
 // Add H-2 for all, literal latest for bootstrap slots, and one EVM execution
 // per tag. Only the independent e17 audit supplies deployed runtime identities.
-async function checkpointCode(rpc, profile, tip, proof) {
+function codePlan(profile, proof) {
   const actors = Object.values(profile.manifestTemplate.accounts);
   const addresses = [...actors, ...profile.creates.map(c => c.address)];
   const expected = actors.map(() => null);
   for (const [index, { role }] of profile.creates.entries()) {
     expected.push(proof && index < proof.confirmedPrefix ? proof.identities[role].runtimeKeccak256 : null);
   }
-  const call = codeFrame(addresses), h = quantity(tip.number);
+  return { addresses, actorCount: actors.length, expected, call: Object.freeze(codeFrame(addresses)) };
+}
+
+async function checkpointCode(rpc, profile, tip, proof, plan = codePlan(profile, proof)) {
+  const { addresses, actorCount, expected, call } = plan, h = quantity(tip.number);
   const tags = [toQuantity(h - 2n), 'latest', 'pending'];
   const [control, results] = await mapProofReads([
     () => rpc('eth_getCode', [beaconRoots, tip.number]),
     () => mapProofReads(tags, tag => rpc('eth_call', [call, tag])),
     () => mapProofReads(addresses, async (address, i) => {
-      const slot = i - actors.length;
+      const slot = i - actorCount;
       const identity = slot >= 0 && proof?.identities[profile.creates[slot].role];
       const verify = code => check(identity ? sha256(code) === identity.runtimeSha256 : code === '0x',
         slot < 0 ? 'ACTOR_CODE_DRIFT' : 'CHECKPOINT_CODE_DRIFT');
@@ -302,7 +306,7 @@ const word = n => toBeHex(n, 32);
 
 async function dependencies(rpc, tip, { proof, calls, confirmed }, freshAudit, r2, anchor) {
   const tags = anchor ? [anchor.number, tip.number, 'pending'] : freshAudit ? ['pending'] : [tip.number, 'pending'];
-  await mapProofReads(calls, async ({ to, data, expected }) => {
+  const getters = () => mapProofReads(calls, async ({ to, data, expected }) => {
     for (const tag of tags) {
       if (tag === 'pending' && data === clock) continue;
       const block = tag === anchor?.number ? anchor : tip;
@@ -316,7 +320,7 @@ async function dependencies(rpc, tip, { proof, calls, confirmed }, freshAudit, r
       check(value === wanted, tag === 'pending' ? 'PENDING_DEPENDENCY_DRIFT' : 'CHECKPOINT_DEPENDENCY_DRIFT');
     }
   }, r2 ? 16 : 8);
-  await mapProofReads(proof.createIdentities, async ({ predicted, role, actual }) => {
+  const creations = () => mapProofReads(proof.createIdentities, async ({ predicted, role, actual }) => {
     for (const tag of anchor ? tags : [tip.number, 'pending']) {
       const code = await rpc('eth_getCode', [predicted, tag]);
       check(actual ? sha256(code) === proof.identities[role].runtimeSha256 : code === '0x', 'CHECKPOINT_CODE_DRIFT');
@@ -326,6 +330,9 @@ async function dependencies(rpc, tip, { proof, calls, confirmed }, freshAudit, r
       check(quantity(await rpc('eth_getBalance', [predicted, tag])) === 0n, 'CREATE_BALANCE_DRIFT');
     }
   }, 5);
+  // Direct only: independent predicates inside the same open/close frame.
+  // Preserve numbered-before-pending order and drain outstanding readers.
+  await mapProofReads([getters, creations], run => run(), r2 && !anchor ? 2 : 1);
 }
 
 async function canonical({ rpc, journal }, proof, tip, addresses) {
@@ -390,13 +397,17 @@ function incrementalImpact(root, direct) {
     const observation = await audit({ ...request, rpc: anchored, root }, tip, true);
     bodies.clear(); blocks.clear();
     check((await header(rpc, tip.number))?.hash === tip.hash, 'CHECKPOINT_ORPHANED');
-    baseline = { ...observation, identity, tip, advance, addresses, verified: tip };
+    // Compute only immutable inputs before quote. The scope includes the
+    // complete context and journal; no live code, pending or getter result is reused.
+    const protectedAddresses = new Set([...Object.values(profile.manifestTemplate.accounts), ...addresses].map(lower));
+    const plan = direct && codePlan(profile, observation.proof);
+    baseline = { ...observation, identity, tip, advance, addresses, protectedAddresses, plan, verified: tip };
   }
   const impact = async request => {
     await prepare(request);
     const { rpc, context: { profile }, confirmedPrefix } = request;
     const base = baseline;
-    const protectedAddresses = new Set([...Object.values(profile.manifestTemplate.accounts), ...base.addresses].map(lower));
+    const { protectedAddresses } = base;
     const next = profile.bootstrap[confirmedPrefix];
     const { tip, senders, ...opening } = await frame(rpc, profile, next, protectedAddresses, undefined, true);
     const h = quantity(tip.number);
@@ -433,7 +444,7 @@ function incrementalImpact(root, direct) {
       check(quantity(await rpc('eth_getTransactionCount', [address, anchor.number])) === BigInt(expected), 'ACTOR_NONCE_DRIFT');
       check(await rpc('eth_getCode', [address, anchor.number]) === '0x', 'ACTOR_CODE_DRIFT');
     }, 8);
-    const code = direct && await checkpointCode(rpc, profile, tip, base.proof);
+    const code = direct && await checkpointCode(rpc, profile, tip, base.proof, base.plan);
     await dependencies(rpc, tip, base, false, true, direct ? undefined : anchor);
     const { tip: end, senders: _, ...closing } = await frame(rpc, profile, next, protectedAddresses, senders, true);
     closeFrame(tip, end);

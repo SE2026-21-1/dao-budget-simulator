@@ -20,6 +20,25 @@ test('numbered calls correlate by id only inside one batch, never across passes 
   assert.throws(() => rpc('eth_sendRawTransaction', []), /READ_ONLY_METHOD_DENIED/);
 });
 
+test('same-turn numbered duplicates across the eighth slot share only their own snapshot', async t => {
+  const posts = [], barrier = deferred();
+  t.mock.method(globalThis, 'fetch', async (_, { body }) => {
+    const batch = JSON.parse(body);
+    posts.push(batch);
+    const pass = posts.length;
+    if (pass === 1) await barrier.promise;
+    return Response.json(batch.map(({ id }) => ({ jsonrpc: '2.0', id, result: `0x0${pass}` })));
+  });
+  const rpc = readonlyRpc();
+  const call = (i, block = '0x1') => rpc('eth_call', [{ data: `0x0${i}` }, block]);
+  const first = Promise.all([...Array.from({ length: 8 }, (_, i) => call(i)), call(0), call(0, '0x2')]);
+  await turn();
+  assert.equal(await call(0), '0x03');
+  barrier.resolve();
+  assert.deepEqual(await first, [...Array(9).fill('0x01'), '0x02']);
+  assert.deepEqual(posts.map(batch => batch.length), [8, 1, 1]);
+});
+
 for (const fault of ['duplicate', 'missing', 'wrong-id', 'error', 'timeout', 'interrupted', '502']) {
   test(`batch ${fault} rejects every consumer without retry`, async t => {
     const fetch = t.mock.method(globalThis, 'fetch', async (_, { body }) => {

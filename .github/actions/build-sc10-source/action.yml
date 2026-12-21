@@ -1,0 +1,15 @@
+name: Build SC10 deployment source
+description: Build immutable contracts separately from the helper checkout using the installed Foundry toolchain
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v7.0.1
+      with:
+        ref: e17ef61a8a51518005c38b0808cdc06fe7a68bbf
+        path: deployment-source
+        submodules: recursive
+        persist-credentials: false
+    - shell: bash
+      run: |
+        ln -s "$GITHUB_WORKSPACE/node_modules" deployment-source/node_modules
+        forge build --root deployment-source

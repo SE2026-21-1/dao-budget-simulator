@@ -66,6 +66,22 @@ describe("BE05 proposal pagination", () => {
     await expect(loadProposals()).rejects.toThrow(/Snapshot API không khớp/);
   });
 
+  it.each(["", false, 0, undefined])("rejects a malformed terminal cursor %s instead of publishing the snapshot", async (nextCursor) => {
+    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse({
+      ...pages[0], pagination: { totalCount: pages[0].data.length, nextCursor },
+    })));
+    await expect(loadProposals()).rejects.toThrow(/Cursor/);
+  });
+
+  it("stops before requesting another page once the advertised total is reached", async () => {
+    const fetch = vi.fn(async () => jsonResponse({
+      ...pages[0], pagination: { totalCount: pages[0].data.length, nextCursor: "extra-page" },
+    }));
+    vi.stubGlobal("fetch", fetch);
+    await expect(loadProposals()).rejects.toThrow(/Cursor/);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   it("rejects repeated IDs even when the server count is 45", async () => {
     let call = 0;
     vi.stubGlobal("fetch", vi.fn(async () => {

@@ -55,8 +55,11 @@ test('RPC retries are bounded, exponential, jittered and interruptible', async (
     const start=Date.now();
     await assert.rejects(new HttpRpc(url,1000,{maxAttempts:3,baseDelayMs:20,maxDelayMs:100,random:()=>{randomCalls++;return 1;}}).call('eth_chainId',[]));
     assert.equal(attempts,3);assert.equal(randomCalls,2);assert.ok(Date.now()-start>=55);
-    const c=new AbortController(); setTimeout(()=>c.abort(),30);
-    await assert.rejects(new HttpRpc(url,1000,{signal:c.signal,baseDelayMs:2000}).call('eth_chainId',[]), /stopped/);
+    const c=new AbortController();
+    // Cancel after the failed request schedules backoff, not while connecting.
+    const rpc = new HttpRpc(url, 1000, { signal: c.signal, baseDelayMs: 2000,
+      random: () => { queueMicrotask(() => c.abort()); return 1; } });
+    await assert.rejects(rpc.call('eth_chainId',[]), /stopped during backoff/);
     assert.equal(attempts,4);
   } finally { server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r())); }
 });
@@ -79,16 +82,17 @@ test('recovery config validates bounded window and polling interval',()=>{
 
 test('invalid RPC JSON/ID is permanent; shutdown aborts an in-flight response',async()=>{
   let requests=0,mode='json';
+  const c=new AbortController();
   const server=createServer(async(req,res)=>{
     let raw='';for await(const chunk of req)raw+=chunk;const b=JSON.parse(raw);requests++;
-    if(mode==='stall')return;
+    if(mode==='stall'){ c.abort(); return; }
     res.end(mode==='json'?'invalid-json':JSON.stringify({jsonrpc:'2.0',id:b.id+1,result:'0x0'}));
   });
   server.listen(0,'127.0.0.1');await once(server,'listening');
   const url=`http://127.0.0.1:${(server.address() as {port:number}).port}`;
   try{
     for(mode of ['json','id'])await assert.rejects(new HttpRpc(url).call('eth_chainId',[]),e=>e instanceof RpcError&&!e.retryable);
-    assert.equal(requests,2);mode='stall';const c=new AbortController();setTimeout(()=>c.abort(),30);
+    assert.equal(requests,2);mode='stall';
     await assert.rejects(new HttpRpc(url,5000,{signal:c.signal}).call('eth_chainId',[]),/stopped/);assert.equal(requests,3);
   }finally{server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));}
 });

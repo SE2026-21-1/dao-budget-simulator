@@ -1,5 +1,7 @@
 # DAO Budget Simulator
 
+[Kiến trúc và vận hành hiện hành](docs/architecture.md) · [CLI chỉ đọc](docs/operator.md) · [Đo RPC SC10](docs/sc10-rpc.md). Sepolia vẫn **TIMING_NO_GO**; không dùng hướng dẫn lịch sử làm quyền thực thi.
+
 Mô phỏng quản lý ngân sách DAO: proposal → voting → queue → timelock → giải ngân BUD.
 Chỉ dùng local/testnet, không dùng tiền thật. Source chung đã có GOV/BUD,
 Treasury, Governor/Timelock, worker/recovery, PostgreSQL projection/read API và UI ví.

@@ -28,6 +28,7 @@ on:
       - 'docs/evidence/pr88-overhead-adjudication/**'
       - 'docs/evidence/pr88-remaining-path/**'
       - 'handoff/sc10-funding-222/**'
+      - '.github/actions/setup-sc10-node/**'
       - '.github/workflows/sc10-funding-latency.yml'
 permissions:
   contents: read
@@ -44,11 +45,7 @@ jobs:
           EVENT: ${{ github.event_name }}
           ASSOCIATED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: printf 'event=%s\nassociated_head=%s\nactual_checkout=%s\n' "$EVENT" "$ASSOCIATED_HEAD" "$(git rev-parse HEAD)"
-      - uses: actions/setup-node@v7.1.0
-        with:
-          node-version: '24.15.0'
-          cache: npm
-      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: ./.github/actions/setup-sc10-node
       - name: Syntax and fake-only read scheduling/authority regressions
         run: |
           bash -n handoff/sc10-funding-222/dao-sc10-funding-222.sh

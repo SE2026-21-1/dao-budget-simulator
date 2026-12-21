@@ -128,7 +128,7 @@ async function scan({ rpc, from, to, addresses, receipts }, seen, confirmed = tr
         assert.ok(isHexString(log.address, 20) && log.transactionHash === hash && log.blockNumber === block.number &&
           log.blockHash === block.hash && log.transactionIndex === r.transactionIndex && log.removed === false, 'DELTA_LOG_IDENTITY');
         assert.equal(quantity(log.logIndex), nextLog++, 'DELTA_LOG_INDEX');
-        if (!confirmed) assert.ok(Array.isArray(log.topics) && log.topics.every(t => isHexString(t, 32)) &&
+        assert.ok(Array.isArray(log.topics) && log.topics.length <= 4 && log.topics.every(t => isHexString(t, 32)) &&
           isHexString(log.data, true), 'DELTA_LOG_ENCODING');
         if (!targets.has(log.address.toLowerCase())) continue;
         assert.ok(expected, 'UNEXPECTED_DELTA');

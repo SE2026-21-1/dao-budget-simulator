@@ -79,6 +79,8 @@ for (const [name, change, failure] of [
   ['hidden protected log', (rows, addr) => [rows[0], { ...rows[1], logs: [event(rows[1], addr)] }], /Unexpected contract event|UNEXPECTED_DELTA/],
   ['duplicate unrelated log index', rows => rows.map(r => ({ ...r, logs: [event(r)] })), /canonical log coordinate|DELTA_LOG_INDEX/],
   ['removed log', rows => [{ ...rows[0], logs: [{ ...event(rows[0]), removed: true }] }, rows[1]], /Removed audit log|DELTA_LOG_IDENTITY/],
+  ['unrelated LOG5', rows => [{ ...rows[0], logs: [{ ...event(rows[0]), topics: Array(5).fill(id('event')) }] }, rows[1]],
+    /Invalid history log topic count|DELTA_LOG_ENCODING/],
   ['bad data', rows => [{ ...rows[0], logs: [{ ...event(rows[0]), data: '0x1' }] }, rows[1]], /Invalid history log encoding|DELTA_LOG_ENCODING/],
   ['unsupported', () => { throw new Error('METHOD_NOT_FOUND'); }, /METHOD_NOT_FOUND/],
   ['rate limit', () => { throw new Error('HTTP 429'); }, /HTTP 429/],

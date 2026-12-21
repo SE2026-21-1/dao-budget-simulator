@@ -21,6 +21,7 @@ const freeze = value => {
 };
 const fingerprint = log => {
   assert.equal(log.removed, false, 'Removed audit log');
+  assert.ok(Array.isArray(log.topics) && log.topics.length <= 4, 'Invalid history log topic count');
   return [lower(log.address), q(log.blockNumber).toString(), hash(log.blockHash), hash(log.transactionHash),
     q(log.transactionIndex).toString(), q(log.logIndex).toString(), log.topics.map(hash), log.data.toLowerCase()];
 };

@@ -2,7 +2,7 @@
 // bound. This diagnostic does not authorize a row or change legacy admission.
 import { execFile, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
-import { isIPv4 } from 'node:net';
+import { isIPv4, isIPv6, SocketAddress } from 'node:net';
 import { userInfo } from 'node:os';
 import { isAbsolute } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -60,15 +60,31 @@ function continuous(a, b) {
     hold('CLOCK_DISCONTINUITY');
 }
 
+function peerAddress(ip, family) {
+  if (family === 4) {
+    if (!isIPv4(ip)) hold('NTS_SAMPLE_INVALID');
+    return ip;
+  }
+  // No scope, dotted tail or alternate IPv4 encoding. SocketAddress parses
+  // to 16 bytes and renders that value canonically, so spelling cannot split
+  // one peer into two identities. Retain the original text in the raw log.
+  if (!isIPv6(ip) || ip.includes('%') || ip.includes('.')) hold('NTS_SAMPLE_INVALID');
+  const address = new SocketAddress({ address: ip, family: 'ipv6' }).address;
+  if (address.includes('.') || address.startsWith('::ffff:') || /^::(?:[\da-f]{1,4}:)?[\da-f]{0,4}$/.test(address))
+    hold('NTS_SAMPLE_INVALID');
+  return address;
+}
+
 // Chrony 4.5 rawmeasurements. Keep the original rows, including the UTC
 // second, NTP tests and kernel RX flag. The seconds field dates a measurement;
 // it is NOT the resolution of Chrony's separately computed offset.
-function measurement(row) {
+function measurement(row, family) {
   const fields = row.trim().split(/\s+/);
-  const [date, time, ip, leap, stratum, tests123, tests567, testsABCD] = fields;
+  const [date, time, peer, leap, stratum, tests123, tests567, testsABCD] = fields;
+  const ip = peerAddress(peer, family);
   const utcMs = Date.parse(`${date}T${time}Z`);
   if (fields.length !== 20 || !Number.isFinite(utcMs) ||
-    new Date(utcMs).toISOString() !== `${date}T${time}.000Z` || !isIPv4(ip) || leap !== 'N' ||
+    new Date(utcMs).toISOString() !== `${date}T${time}.000Z` || leap !== 'N' ||
     !/^(?:[1-9]|1[0-5])$/.test(stratum) || tests123 !== '111' || testsABCD !== '1111' ||
     fields[17] !== '4B' || fields[18] !== 'D' || fields[19] !== 'K') hold('NTS_SAMPLE_INVALID');
   // RFC 5905 test 5 is authentication. Each isolated process has exactly one
@@ -86,7 +102,7 @@ function measurement(row) {
     rootDelayMs, rootDispersionMs, roundingMs };
 }
 
-function interval(start, source, anchor, host) {
+function interval(start, source, anchor, host, family) {
   if (source?.host !== host || typeof source.log !== 'string') hold('NTS_SOURCE_INVALID');
   const { log, output, capture, logWallMs } = source;
   if (typeof output !== 'string' || !/chronyd version 4\.5 starting \([^\n]*\+NTS\b/.test(output) ||
@@ -100,7 +116,7 @@ function interval(start, source, anchor, host) {
   if (!Number.isFinite(logWallMs) || logWallMs < start.wall || logWallMs > capture.wall) hold('NTS_CAPTURE_INVALID');
   const rows = log.trim().split('\n');
   if (rows.length !== 3) hold('NTS_SAMPLE_COUNT');
-  const samples = rows.map(measurement);
+  const samples = rows.map(row => measurement(row, family));
   const ip = samples[0].ip;
   // Observed last log write -> local capture plus the clock-read brackets.
   // This does not claim a guaranteed kernel RX -> userspace latency.
@@ -133,16 +149,24 @@ function interval(start, source, anchor, host) {
 // Pure evidence check for fault injection/review. Operational callers must
 // acquire their own evidence; no caller-supplied report or bound is loaded.
 export function validateNts(start, sources, anchor) {
+  return validate(start, sources, anchor, 4);
+}
+
+export function validateNts6(start, sources, anchor) {
+  return validate(start, sources, anchor, 6);
+}
+
+function validate(start, sources, anchor, family) {
   checkClock(start);
   checkClock(anchor);
   continuous(start, anchor);
   if (!Array.isArray(sources) || sources.length !== hosts.length) hold('NTS_SOURCE_INVALID');
-  const intervals = hosts.map((host, i) => interval(start, sources[i], anchor, host));
+  const intervals = hosts.map((host, i) => interval(start, sources[i], anchor, host, family));
   if (intervals[0].ip === intervals[1].ip) hold('NTS_SOURCE_INVALID');
   // Require agreement across all six samples, not just overlapping hulls
   // produced by mutually inconsistent observations.
   const samples = intervals.flatMap(i => i.samples);
-  const report = Object.freeze({ mode: 'EMPIRICAL_NTS', start: Object.freeze(start), anchor: Object.freeze(anchor),
+  const report = Object.freeze({ mode: 'EMPIRICAL_NTS', family, start: Object.freeze(start), anchor: Object.freeze(anchor),
     acquisitionMs: anchor.mono - start.mono, oldestMs: Math.min(...intervals.map(i => i.lastMs)),
     intervals: Object.freeze(intervals) });
   function reject(code) {
@@ -156,12 +180,12 @@ export function validateNts(start, sources, anchor) {
   return report;
 }
 
-async function collect(binary, host, user) {
+async function collect(binary, host, user, family) {
   const dir = mkdtempSync('/tmp/sc10-nts-');
   try {
     // Supplying directives directly avoids reading the daemon's config. -Q
     // disables clock control; never use -q, restart a service or run as root.
-    const { stdout, stderr } = await run(binary, ['-4', '-Q', '-t', '15', '-u', user,
+    const { stdout, stderr } = await run(binary, [`-${family}`, '-Q', '-t', '15', '-u', user,
       `server ${host} iburst nts maxsamples 3`, 'authselectmode require', 'port 0', 'cmdport 0',
       `bindcmdaddress ${dir}/c.sock`, `pidfile ${dir}/c.pid`, 'log rawmeasurements', 'logbanner 0', `logdir ${dir}`],
     { cwd: dir, env: { LC_ALL: 'C' }, timeout: 17000, maxBuffer: 65536 });
@@ -174,21 +198,36 @@ async function collect(binary, host, user) {
 }
 
 export async function acquireNts(binary = '/usr/sbin/chronyd') {
+  return acquire(binary, 4);
+}
+
+// Inactive diagnostic only. Neither Direct nor the CLI selects a family.
+export async function diagnoseNts6() {
+  return diagnostic(await acquire('/usr/sbin/chronyd', 6));
+}
+
+async function acquire(binary, family) {
   if (process.getuid() === 0 || process.geteuid() === 0 || !isAbsolute(binary)) hold('NTS_CONFIGURATION');
   const user = userInfo().username;
   const start = telemetry();
-  const results = await Promise.allSettled(hosts.map(host => collect(binary, host, user)));
+  const results = await Promise.allSettled(hosts.map(host => collect(binary, host, user, family)));
   for (const result of results) {
     if (result.status === 'rejected') {
       if (result.reason instanceof CaseError) throw result.reason;
-      hold('NTS_ACQUISITION_FAILED');
+      const error = new CaseError('NTS_ACQUISITION_FAILED');
+      error.diagnostics = { family, acquisitionMs: Number(process.hrtime.bigint()) / 1e6 - start.mono,
+        sources: results.map((r, i) => ({
+          host: hosts[i], status: r.status === 'fulfilled' ? 'COLLECTED' :
+            r.reason.killed && r.reason.signal === 'SIGTERM' ? 'TIMEOUT' : 'FAILED'
+        })) };
+      throw error;
     }
   }
-  return validateNts(start, results.map(r => r.value), telemetry());
+  return validate(start, results.map(r => r.value), telemetry(), family);
 }
 
-function diagnostic({ mode, acquisitionMs, intervals, anchor, oldestMs }) {
-  return { mode, acquisitionMs, oldestAgeMs: anchor.mono - oldestMs,
+function diagnostic({ mode, family, acquisitionMs, intervals, anchor, oldestMs }) {
+  return { mode, family, acquisitionMs, oldestAgeMs: anchor.mono - oldestMs,
     intervals: intervals.map(({ host, lowMs, highMs, captureDelayMs, samples }) =>
       ({ host, lowMs, highMs, captureDelayMs, samples })) };
 }

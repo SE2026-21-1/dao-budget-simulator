@@ -121,4 +121,20 @@ Những thao tác Against/Abstain/cancel/network switch và negative manifest đ
 kiểm bởi source/unit regression, không phải tất cả đều đã thao tác trong ca UI
 hai proposal này. Chưa browser/BE06 cùng E11155111, chưa ví extension/Sepolia.
 
+### CI container input correction
+
+CI đầu của #139 tại `088ea59` có lỗi thực ở
+[container job156923042336](https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/50843928292/job/156923042336):
+TS2307 cho `shared/abi/{GovernanceToken,BudgetGovernor}.json` từ test mới.
+Local checkout có đủ file nhưng Dockerfile chỉ COPY ba shared ABI.
+Sửa tối thiểu `deploy/Dockerfile.frontend:14`: thêm đúng hai ABI có sẵn vào
+build-stage COPY. Không đổi ABI bytes, runtime image logic hoặc production FE.
+Không sửa/thu hẹp test hoặc bỏ test khỏi TypeScript build để né lỗi.
+
+Kiểm hẹp sau sửa dùng directory disposable chứa đúng các COPY input của build
+stage, dependency lockfile đã cài và `VITE_CONTAINER_RUNTIME=1 npm run build
+--prefix <stage>/frontend`; output giữ trong `container-input-build.log`.
+Đây là compile/bundle với input container, không giả Docker/Compose smoke local;
+CI HEAD mới được theo dõi riêng trên PR. Kết quả CI đầu không bị đổi thành PASS.
+
 Handoff cụ thể và artifact/runtime/rollback: [TV3 → TV4 checklist](../../tv3-e-sequential-handoff.md).

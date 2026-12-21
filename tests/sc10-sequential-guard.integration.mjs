@@ -5,7 +5,9 @@ import { toQuantity, Transaction, ZeroHash } from 'ethers';
 import { PROFILE_TTL480 } from '../scripts/sc10_authority_policy.mjs';
 import { buildSyntheticCase, createOfflineCase } from './helpers/sc10-case-fork.mjs';
 import { openLedger } from './helpers/sc10-academic-ledger.mjs';
-import { anchor, digest, header, reconcile, transaction } from './helpers/sc10-academic-proof.mjs';
+import { anchor, digest, header, reconcile } from './helpers/sc10-academic-proof.mjs';
+import { wallets as outside } from './helpers/sc10-bootstrap-synthetic.mjs';
+import { sign } from './helpers/sc10-sequential-demo.mjs';
 import { prepareGate, remaining } from './helpers/sc10-academic-gates.mjs';
 import { guardDispatch, signFloor, syntheticSession } from './helpers/sc10-sequential-guard.mjs';
 
@@ -14,6 +16,15 @@ test('strict pre-sign margin charges slow observation twice, no quote reset', ()
   assert.throws(() => remaining(41000, 60000, signFloor(8000)), /DEADLINE/);
   remaining(40999, 60000, signFloor(8000));
 });
+
+async function payment(value, nonce = 0) {
+  const tx = Transaction.from(await outside.A.signTransaction({ type: 2, chainId: 11155111, nonce,
+    to: outside.B.address, gasLimit: 21000n, value, maxFeePerGas: 10n, maxPriorityFeePerGas: 1n }));
+  return { hash: tx.hash, from: tx.from, to: tx.to, type: '0x2', chainId: toQuantity(tx.chainId),
+    nonce: toQuantity(nonce), gas: '0x5208', value: toQuantity(value), input: '0x', accessList: [],
+    maxFeePerGas: '0xa', maxPriorityFeePerGas: '0x1', r: tx.signature.r, s: tx.signature.s,
+    yParity: toQuantity(tx.signature.yParity) };
+}
 
 test('owned F1: one synthetic approval and signature, read-only fault probes, no send', async t => {
   const node = await createOfflineCase();
@@ -49,14 +60,56 @@ test('owned F1: one synthetic approval and signature, read-only fault probes, no
   await node.rpc('anvil_mine', ['0x11']);
   await gate.prime(node.rpc);
   await node.rpc('anvil_mine', ['0x1']);
-  const frame = await gate.observe(node.rpc, price);
-  const raw = await wallets.deployer.signTransaction(transaction(op, price));
-  const hash = Transaction.from(raw).hash;
+  const first = await payment(1), replacement = await payment(2), unrelated = await payment(1, 1);
+  function pending(...frames) {
+    let index = 0;
+    return async (method, params) => {
+      const value = await node.rpc(method, params);
+      return method === 'eth_getBlockByNumber' && params[0] === 'pending' && params[1] === true
+        ? { ...value, transactions: frames[index++] } : value;
+    };
+  }
+  const frame = await gate.observe(pending([], [first]), price);
+  // Advance monotonic time inside raw decode, then across the actual SIGNED
+  // append. Neither the recovery nor the durable write may restart the clock.
+  let now = Math.ceil(performance.now());
+  const clock = t.mock.method(performance, 'now', () => now);
+  const from = Transaction.from;
+  const decode = t.mock.method(Transaction, 'from', function (value) {
+    if (typeof value === 'string') now += 6000;
+    return from.call(this, value);
+  });
+  const signed = await sign(wallets.deployer, op, price);
+  decode.mock.restore();
+  const { raw, hash, started } = signed;
   await ledger.append({ index: 0, phase: 'SIGNED', transactionHash: hash });
+  now += 4000;
+  const inspect = (read, record) => guardDispatch({ ...env, offer, record }, read, intent, frame,
+    signed, ledger.seal, started);
+  await assert.rejects(inspect(reopen), /GUARD_DEADLINE/);
+  // Inject the remaining delay at write-ahead or at the last seal verification.
+  for (const elapsed of [9999, 10000, 10001]) {
+    for (const atWrite of [true, false]) {
+      now = started + 6000;
+      let reads = 0;
+      const result = inspect(async () => {
+        const disk = await reopen();
+        if (++reads === 2 && !atWrite) now = started + elapsed;
+        return disk;
+      }, async () => { if (atWrite) now = started + elapsed; });
+      if (elapsed < 10000) await result;
+      else await assert.rejects(result, /GUARD_DEADLINE/);
+    }
+  }
+  clock.mock.restore();
   assert.throws(() => prepareGate(env, ledger), /UNRESOLVED_TAIL/);
   await assert.rejects(reconcile(env, ledger), /MISSING_RECEIPT_RECONCILE/);
   const probe = (rpc, seal = ledger.seal, started = performance.now(), bytes = raw) =>
     guardDispatch({ ...env, offer, rpc }, reopen, intent, frame, { raw: bytes, hash }, seal, started);
+  await assert.rejects(probe(pending([replacement], [replacement])), { code: 'PENDING_REPLACEMENT' });
+  await assert.rejects(probe(pending([], [replacement])), { code: 'PENDING_REPLACEMENT' });
+  await assert.rejects(probe(pending([unrelated], [await payment(2, 1)])), { code: 'PENDING_REPLACEMENT' });
+  await probe(pending([unrelated], [first]));
   await assert.rejects(probe(node.rpc, '0'.repeat(64)), /SIGNED_SEAL/);
   await assert.rejects(probe(node.rpc, ledger.seal, performance.now() - 10000), /GUARD_DEADLINE/);
   const other = Transaction.from(raw);

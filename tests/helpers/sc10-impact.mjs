@@ -114,8 +114,11 @@ function classify(pending, protectedAddresses, previous, missingBeneficiary) {
       tx.to === null || BigInt(tx.to) <= 0xffffn || tx.accessList?.length) complex++;
     if (tx.blockHash !== null || tx.blockNumber !== null || tx.transactionIndex !== null) optionalInclusion++;
   }
-  // No transaction, even a simple transfer, is labelled proven unrelated.
-  return { senders, total: senders.size, unclassified: senders.size, complex, optionalInclusion, missingBeneficiary };
+  // Counts describe only this candidate. A temporarily absent sender/nonce
+  // must still match its first observed hash if it returns at this head.
+  const total = senders.size;
+  if (previous) for (const [key, hash] of previous) senders.set(key, hash);
+  return { senders, total, unclassified: total, complex, optionalInclusion, missingBeneficiary };
 }
 
 // Only an observed advance may ask the outer engine to check ancestry and

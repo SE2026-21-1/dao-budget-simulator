@@ -42,6 +42,13 @@ function check(result, reason, status = 'HOLD') {
   for (const flag of ['canSign', 'canSend', 'canResume']) assert.equal(result[flag], false);
 }
 
+async function snapshot(root) {
+  const hashes = {};
+  for (const dir of [join(root, 'sequential-ledger'), join(root, 'witness'), join(root, 'witness.pins'), `${root}.review`])
+    for (const name of await readdir(dir)) hashes[join(dir, name)] = sha256(await readFile(join(dir, name)));
+  return hashes;
+}
+
 // The child alone owns the ledger writer and signing key of the witness.
 // Keep the owned Anvil transport in the parent so SIGKILL cannot orphan it.
 async function crash(node, fixture, stop, target = 0) {
@@ -61,9 +68,9 @@ async function crash(node, fixture, stop, target = 0) {
   const writer = worker('writer', root);
   const exit = once(writer, 'exit');
   let ordinal = 0, latestPin;
-  async function reply() {
+  async function reply(archive = true) {
     const [message] = await once(writer, 'message', { signal: AbortSignal.timeout(10000) });
-    if (message.pin) {
+    if (message.pin && archive) {
       await outputNew(join(`${root}.review`, String(++ordinal)), message.pin);
       latestPin = message.pin;
     }
@@ -78,8 +85,9 @@ async function crash(node, fixture, stop, target = 0) {
     const reopen = () => openLedger(ledgerDir, binding, seal);
     async function record(row, gap = false) {
       writer.send({ row, gap });
-      const response = await reply();
-      if (gap) assert.ok(response.gap);
+      const response = await reply(gap !== 'review');
+      if (gap === 'review') assert.match(response.pin, /^[0-9a-f]{64}$/);
+      else if (gap) assert.equal(response.gap, gap);
       else seal = response.seal;
     }
     for (let index = 0; index <= target; index++) {
@@ -96,19 +104,28 @@ async function crash(node, fixture, stop, target = 0) {
       if (stop === 'APPROVED') break;
       const frame = await gate.observe(node.rpc, price);
       const raw = await wallet.signTransaction(transaction(op, price));
+      if (stop === 'UNJOURNALED_SIGNATURE') break;
       const hash = Transaction.from(raw).hash, started = performance.now();
-      await record({ index, phase: 'SIGNED', transactionHash: hash }, stop === 'GAP');
+      await record({ index, phase: 'SIGNED', transactionHash: hash }, stop === 'GAP' && 'ledger');
       if (stop === 'GAP' || stop === 'SIGNED') break;
       if (stop === 'HEAD') await node.rpc('anvil_mine', ['0x1']);
       node.beginScenario(`${stop}:${op.id}`, async tx => {
         assert.equal(tx.hash, hash);
         await guardDispatch({ ...env, offer, record: async event => {
           assert.equal(event, 'DISPATCHING');
+          if (stop === 'WITNESS_GAP' || stop === 'REVIEW_GAP') {
+            await record(undefined, stop === 'WITNESS_GAP' ? 'witness' : 'review');
+            throw new Error('INTERRUPTED_MARKER');
+          }
           await record();
         } }, reopen, intent, frame, { raw, hash }, seal, started);
         if (stop === 'TIMEOUT') throw new Error('TIMEOUT');
       });
       const send = node.rpc('eth_sendRawTransaction', [raw]);
+      if (stop === 'WITNESS_GAP' || stop === 'REVIEW_GAP') {
+        await assert.rejects(send, /INTERRUPTED_MARKER/);
+        break;
+      }
       if (stop === 'HEAD' || stop === 'TIMEOUT') {
         await assert.rejects(send, stop === 'HEAD' ? { code: 'CHECKPOINT_HEAD_CHANGED' } : /TIMEOUT/);
         break;
@@ -135,14 +152,23 @@ test('offline E: SIGKILL, independent pins, cold reads only; never reopen a clai
   t.after(async () => { await node.close(); await rm(node.directory, { recursive: true, force: true }); });
   const fixture = await buildSyntheticCase(node, PROFILE_TTL480);
   const { deployer } = fixture.accounts;
-  for (const [stop, reason] of [['APPROVED', 'APPROVED_ONLY'], ['GAP', 'INTEGRITY'], ['SIGNED', 'PRE_TRANSPORT'],
-    ['HEAD', 'PRE_TRANSPORT'], ['TIMEOUT', 'OUTCOME_UNKNOWN']]) {
+  for (const [stop, reason] of [['APPROVED', 'APPROVED_ONLY'], ['UNJOURNALED_SIGNATURE', 'APPROVED_ONLY'],
+    ['GAP', 'INTEGRITY'], ['SIGNED', 'PRE_TRANSPORT'], ['HEAD', 'PRE_TRANSPORT'],
+    ['WITNESS_GAP', 'INTEGRITY'], ['REVIEW_GAP', 'INTEGRITY'], ['TIMEOUT', 'OUTCOME_UNKNOWN']]) {
     await t.test(stop, async () => {
       const { root, directory, ledgerDir, binding, review } = await crash(node, fixture, stop);
+      const before = await snapshot(root);
       const result = await restart(root, node.rpc);
       check(result, reason);
+      assert.deepEqual(await snapshot(root), before);
+      if (reason === 'APPROVED_ONLY') {
+        assert.equal(result.event, 'APPROVED');
+        assert.equal(result.transactionHash, null);
+      }
       assert.equal(node.report.sends.length, 0);
       if (stop === 'SIGNED') {
+        check(await review((m, p) => m === 'eth_getTransactionByHash' ? { hash: p[0] } : node.rpc(m, p)),
+          'TRANSPORT_CONFLICT');
         await assert.rejects(createWitness(directory, binding), { code: 'EEXIST' });
         check(await recover(directory, { binding, context: fixture.context, rpc: node.rpc }), 'INTEGRITY');
         check(await review(undefined, '0'.repeat(64)), 'INTEGRITY');
@@ -155,6 +181,22 @@ test('offline E: SIGKILL, independent pins, cold reads only; never reopen a clai
       if (stop === 'TIMEOUT') {
         const inject = (method, value) => review((m, p) => m === method ? value(p) : node.rpc(m, p));
         check(await inject('eth_getTransactionByHash', ([hash]) => ({ hash })), 'HASH_ONLY');
+        // Project an unresolved mempool observation across more than one
+        // 16-block audit window, then let the provider forget it entirely.
+        const pending = (method, params) => {
+          if (method === 'eth_getTransactionByHash' && params[0] === result.transactionHash)
+            return { hash: params[0], blockHash: null, blockNumber: null, transactionIndex: null };
+          if (method === 'eth_getTransactionCount' && params[0] === deployer && params[1] === 'pending') return '0x1';
+          return node.rpc(method, params);
+        };
+        check(await review(pending), 'HASH_ONLY');
+        await node.rpc('anvil_mine', ['0x12']);
+        const delayed = await restart(root, pending);
+        check(delayed, 'HASH_ONLY');
+        assert.equal(delayed.pin, result.pin);
+        assert.deepEqual(await restart(root, node.rpc), result);
+        assert.deepEqual(await snapshot(root), before);
+        assert.equal(node.report.sends.length, 0);
         check(await review((m, p) => m === 'eth_getTransactionCount' && p[0] === deployer && p[1] === 'pending'
           ? '0x1' : node.rpc(m, p)), 'NONCE_DRIFT');
         check(await inject('eth_getTransactionReceipt', () => { throw new Error('provider timeout'); }), 'UNRESOLVED');
@@ -169,8 +211,8 @@ test('offline E: SIGKILL, independent pins, cold reads only; never reopen a clai
   }
 
   await t.test('F1–F6 prefix + lost B1 ACK: full replay and read-only K2, drift and rollback', async () => {
-    const { root, directory, ledgerDir, review } = await crash(node, fixture, 'LOST_ACK', 6);
-    const before = await snapshot();
+    const { root, directory, review } = await crash(node, fixture, 'LOST_ACK', 6);
+    const before = await snapshot(root);
     await node.rpc('anvil_mine', ['0x12']); // restart beyond the 16-block delta limit
     const result = await restart(root, node.rpc);
     check(result, 'OBSERVED_K2', 'REVIEW_ONLY');
@@ -179,6 +221,14 @@ test('offline E: SIGKILL, independent pins, cold reads only; never reopen a clai
     const hash = node.report.sends.at(-1).hash;
     assert.equal(result.transactionHash, hash);
     const receipt = await node.rpc('eth_getTransactionReceipt', [hash]);
+    check(await review((m, p) => m === 'eth_getTransactionByHash' && p[0] === hash
+      ? null : node.rpc(m, p)), 'MISSING_TRANSACTION');
+    check(await review((m, p) => m === 'eth_getTransactionReceipt' && p[0] === hash
+      ? { ...receipt, status: '0x0', logs: [], contractAddress: null } : node.rpc(m, p)), 'REVERTED');
+    check(await review(async (m, p) => {
+      const value = await node.rpc(m, p);
+      return m === 'eth_getTransactionByHash' && p[0] === hash ? { ...value, blockHash: ZeroHash } : value;
+    }), 'REORG');
     check(await review((m, p) => m === 'eth_getBlockByNumber' && p[0] === 'latest'
       ? header(node.rpc, receipt.blockNumber) : node.rpc(m, p)), 'RECEIPT_PRE_K2');
     check(await review(async (m, p) => {
@@ -187,7 +237,7 @@ test('offline E: SIGKILL, independent pins, cold reads only; never reopen a clai
     }), 'REORG');
     check(await review((m, p) => m === 'eth_getTransactionReceipt' && p[0] === node.report.sends[0].hash
       ? null : node.rpc(m, p)), 'UNRESOLVED');
-    assert.deepEqual(await snapshot(), before);
+    assert.deepEqual(await snapshot(root), before);
     assert.equal(node.report.sends.length, 7);
     assert.equal(node.report.remoteMutations, 0);
     const dispatch = join(directory, '27.json');
@@ -197,12 +247,5 @@ test('offline E: SIGKILL, independent pins, cold reads only; never reopen a clai
     await writeFile(dispatch, bytes);
     await writeFile(join(`${directory}.pins`, '27.json'), sha256(bytes));
     check(await review(undefined, sha256(bytes)), 'INTEGRITY');
-
-    async function snapshot() {
-      const hashes = {};
-      for (const dir of [ledgerDir, directory, `${directory}.pins`])
-        for (const name of await readdir(dir)) hashes[join(dir, name)] = sha256(await readFile(join(dir, name)));
-      return hashes;
-    }
   });
 });

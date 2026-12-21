@@ -16,14 +16,17 @@ const directory = join(root, 'witness');
 if (mode === 'writer') {
   const ledger = await openLedger(join(root, 'sequential-ledger'), binding, null);
   const witness = await createWitness(directory, binding);
-  async function record(event) {
-    const pin = await witness.record(ledger, event);
+  async function record(event, interrupt) {
+    const pin = await witness.record(ledger, event, interrupt);
     process.send({ pin, seal: ledger.seal });
   }
   process.on('message', async ({ row, gap }) => {
     if (row) await ledger.append(row);
-    if (gap) process.send({ gap: true });
-    else await record(row?.phase ?? 'DISPATCHING');
+    if (gap === 'ledger') process.send({ gap });
+    else if (gap === 'witness') {
+      assert.equal(row, undefined);
+      await record('DISPATCHING', () => new Promise(() => process.send({ gap })));
+    } else await record(row?.phase ?? 'DISPATCHING');
   });
   await record('START');
 } else {

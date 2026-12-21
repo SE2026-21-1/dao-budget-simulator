@@ -3,7 +3,7 @@ import test from 'node:test';
 import { Transaction, ZeroAddress, id, toQuantity } from 'ethers';
 import { accounts, fixture, interfaces } from './helpers/sc10-bootstrap-synthetic.mjs';
 import { syntheticActors } from './helpers/sc10-case-fork.mjs';
-import { createImpactGate, impactGate } from './helpers/sc10-impact.mjs';
+import { createImpactGate, fundingFrameR2, impactGate } from './helpers/sc10-impact.mjs';
 
 // Separate public test actors, not the nine in the bootstrap fixture.
 const { wallets } = syntheticActors();
@@ -72,6 +72,23 @@ for (const [name, change, error] of [
   ['omitted destination', () => ({ to: undefined }), /PENDING_UNKNOWN/],
 ]) test(`pending impact HOLD: ${name}`, () => assert.rejects(impactGate(observation(0,
   (_, f) => [{ ...payment, ...change(f) }])), error));
+
+test('fixed-head R2 retains sender/nonce history across gaps without freezing candidate counts', async () => {
+  for (const frames of [[[], [payment], [replacement], [replacement]],
+    [[payment], [], [], [replacement]], [[], [payment], [], [replacement]]]) {
+    const f = observation(0, i => frames[i]);
+    const read = previous => fundingFrameR2(f.rpc, f.context.profile, undefined, previous);
+    let previous;
+    for (const transactions of frames) {
+      if (transactions[0] === replacement) {
+        await assert.rejects(read(previous), { code: 'PENDING_REPLACEMENT' });
+        break;
+      }
+      previous = await read(previous);
+      assert.equal(previous.total, transactions.length);
+    }
+  }
+});
 
 test('a visible replacement, partial candidate or newly competing signer at the closing frame stops the gate', async () => {
   await assert.rejects(impactGate(observation(0, i => [i ? replacement : payment])), /PENDING_REPLACEMENT/);

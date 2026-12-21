@@ -4,8 +4,22 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { sequentialDemo } from './helpers/sc10-sequential-demo.mjs';
 
+import { digest } from './helpers/sc10-academic-proof.mjs';
+
 test('offline E: 23 sequential confirmations, exported bootstrap and two governance outcomes', async t => {
-  const { metrics, demo, audits, directory, seal } = await sequentialDemo();
+  const reviewed = [];
+  const { metrics, demo, audits, directory, seal } = await sequentialDemo({
+    reviewSegment(point) {
+      reviewed.push(point);
+      return { point: digest(point), claim: `synthetic-${point.start}` };
+    }
+  });
+  assert.equal(new Set(audits.map(a => a.session)).size, 7);
+  for (const [i, next] of reviewed.slice(1).entries()) {
+    assert.equal(next.start, audits[i].count);
+    assert.equal(next.seal, audits[i].seal);
+    assert.equal(next.audit, audits[i].proof);
+  }
   assert.deepEqual(audits.map(a => a.count), [6, 11, 16, 17, 18, 22, 23]);
   assert.equal(audits.at(-1).seal, seal);
   const load = async name => JSON.parse(await readFile(join(directory, name), 'utf8'));

@@ -29,6 +29,10 @@ export function rowsFromTrace({ phases, waves }) {
     }
     const ms = end.at - p.at;
     rows.at(-1)[p.name] = { ms, reads, cu, local: Math.max(0, ms - wire), waves: group.map(w => w.cu) };
+    if (p.name === 'sign' && end.rawAt !== undefined) {
+      assert.ok(p.at <= end.rawAt && end.rawAt <= end.at);
+      rows.at(-1).sign.decodeMs = end.at - end.rawAt;
+    }
   }
   assert.equal(rows.length, 23);
   assert.equal(rows.filter(r => r.audit).length, 7);
@@ -44,8 +48,11 @@ function project(row, rtt, human, phase, io, aligned, lag, campaign) {
   const pace = campaign?.pace ?? accountPacer();
   let now = campaign?.now ?? 0, due = 0, peak = 0, charge = 0, left = 0;
   const starts = [], charges = [];
+  let inQuote = false, queuedMs = 0, preflightWait = 0, deltaCu = 0;
   function send(cu) {
     const start = aligned ? pace(now, cu) : Math.max(now, due);
+    if (inQuote) queuedMs += start - now;
+    else preflightWait += start - now;
     while (left < starts.length && start >= starts[left] + 10000) charge -= charges[left++];
     charge += cu;
     peak = Math.max(peak, charge);
@@ -55,22 +62,29 @@ function project(row, rtt, human, phase, io, aligned, lag, campaign) {
     due = start + cu * 1000 / 240;
     return start;
   }
-  row.preflight.waves.forEach(send);
+  if (!campaign?.atQuote) row.preflight.waves.forEach(send);
   if (campaign) {
-    now += row.preflight.local;
+    if (!campaign.atQuote) now += row.preflight.local;
     phase = (phase + now) % slot;
   }
   const q = now;
+  inQuote = true;
   const deadline = Math.min(campaign?.expires ?? Infinity, q + 60000);
   const height = at => Math.floor((phase + at - q) / slot);
-  const result = { row: row.row, rtt, human, phase, signed: false };
+  const margins = {};
+  const result = { row: row.row, rtt, human, phase, signed: false, margins, preflightWait,
+    q, creditAtQuote: aligned ? pace.available(q) : undefined };
   const done = stop => {
     if (campaign) campaign.now = now;
-    return { ...result, stop, peak, elapsed: now - q };
+    return { ...result, stop, peak, elapsed: now - q, queuedMs, deltaCu };
   };
   row.quote.waves.forEach(send);
-  now += human + io.approval;
+  // Optional fixed review slot: no exact approval before its scheduled
+  // release. Never shorten a slow review or restart the quote.
+  result.reviewHold = Math.max(0, (campaign?.reviewSlot ?? 0) - human);
+  now += human + result.reviewHold + io.approval;
   if (campaign) now += row.quote.local;
+  margins.approval = deadline - now - 20000;
   if (deadline - now <= 20000) return done('approval_floor');
   now += io.load;
   const age = h => phase + now - q - h * slot + lag;
@@ -79,6 +93,7 @@ function project(row, rtt, human, phase, io, aligned, lag, campaign) {
   function suffix(h) {
     assert.ok(h >= 0 && h <= 5);
     if (!h) return;
+    deltaCu += 520 * h + 40 * Math.min(2, h) + 60 * Math.ceil(h / 4) + 40;
     const bounds = Math.min(2, h);
     for (let n = h + bounds; n > 0; n -= 4) send(20 * Math.min(n, 4));
     for (let i = 0; i < h; i += 4) send(60);
@@ -103,6 +118,7 @@ function project(row, rtt, human, phase, io, aligned, lag, campaign) {
         now += 1000;
       }
     }
+    margins.load = deadline - now - 20000;
     if (deadline - now <= 20000) return done('load_floor');
   }
   const start = now;
@@ -115,12 +131,16 @@ function project(row, rtt, human, phase, io, aligned, lag, campaign) {
   if (height(starts.at(-1)) !== h) return done('unsigned_head');
   if (campaign) now += row.preSign.local;
   result.preSignMs = now - start;
+  margins.sign = deadline - now - signFloor(now - start);
+  margins.runway = slot - age(h) - 5000;
+  if (aligned) margins.quotaCU = pace.available(now) - row.guard.cu - 50;
   if (deadline - now <= signFloor(now - start)) return done('sign_floor');
   if (aligned && !runway(age(h), 5000)) return done('unsigned_runway');
   if (aligned && pace.available(now) < row.guard.cu + 50) return done('unsigned_quota');
+  if (campaign?.strict && queuedMs) return done('fresh_quota');
   result.signed = true;
   now += io.sign;
-  const signedAt = now;
+  const signedAt = now - (row.sign.decodeMs ?? 0);
   now += io.persistence;
   const cutoff = Math.min(signedAt + 10000, deadline - 3000);
   if (now >= cutoff) return done('signed_timeout');
@@ -131,6 +151,9 @@ function project(row, rtt, human, phase, io, aligned, lag, campaign) {
     if (changed) return done('signed_head');
   }
   now += io.guardLocal;
+  margins.guard = signedAt + 10000 - now;
+  margins.dispatch = deadline - now - 3000;
+  margins.beforeSend = slot - age(h) - 1;
   if (campaign && !runway(age(h), 1)) return done('signed_runway');
   if (aligned) {
     const at = now;
@@ -143,22 +166,44 @@ function project(row, rtt, human, phase, io, aligned, lag, campaign) {
   // A change after the last read may go unobserved: do not call it a safe stop.
   return done(height(now) === h ? 'pass' : 'dispatch_race');
 }
+// Forecast only, using the declared workload, never future RPC responses.
+// No approval, account debit, or sleeping on a speculative path.
+export function planWindow(row, rtt, human, phase, lag, state) {
+  const io = localIO(row);
+  const limit = state.atQuote ? 0 : 2 * slot;
+  for (let wait = 0; wait <= limit && state.now + wait < state.expires; wait += 125) {
+    const trial = { ...state, pace: state.pace.fork(), now: state.now + wait };
+    const outcome = project(row, rtt, human, phase, io, true, lag, trial);
+    if (outcome.stop === 'pass' && !outcome.queuedMs) return wait;
+  }
+  return null;
+}
+
+function localIO(row) {
+  return { approval: row.approval.ms, load: 124.8477, sign: row.sign.ms,
+    persistence: row.persistence.ms, guardLocal: row.guard.local };
+}
 
 // A conditional schedule, not authority: assume an independent approval is
-// available at each cut. No retries, phase selection or reset of account debt.
+// available at each cut. One attempt; planning before preflight never resets account debt.
 // Optimistic after dispatch: next-slot inclusion, two descendants, measured
 // reconcile/audit waves, no extra catch-up, no NTS or reviewer wait modelled.
-export function campaignProjection(rows, rtt, human, phase, lag = 0) {
+export function campaignProjection(rows, rtt, human, phase, lag = 0, admit = false,
+  { forecastHuman = human, reviewSlot = 0 } = {}) {
   assert.ok(rows.every(row => row.prime), 'Need a measured E qualification trace with prime');
-  const state = { pace: accountPacer(), now: 0, expires: null };
-  const cuts = [];
+  const state = { pace: accountPacer(), now: 0, expires: null, strict: admit, reviewSlot };
+  const cuts = [], decisions = [];
+  const report = (completed, result) => ({ completed, result, cuts, decisions, elapsed: state.now,
+    peak: state.pace.peak(), wait: decisions.reduce((total, d) => total + d.wait + d.preflightWait, 0) });
   let wave = 0;
   for (const [index, row] of rows.entries()) {
     if (state.expires === null) state.expires = state.now + 480000;
-    const io = { approval: row.approval.ms, load: 124.8477, sign: row.sign.ms,
-      persistence: row.persistence.ms, guardLocal: row.guard.local };
-    const result = project(row, rtt, human, phase, io, true, lag, state);
-    if (result.stop !== 'pass') return { completed: index, result, cuts };
+    const wait = admit ? planWindow(row, rtt, forecastHuman, phase, lag, state) : 0;
+    if (wait === null) return report(index, { row: row.row, signed: false, stop: 'prequote_capacity' });
+    state.now += wait;
+    const result = project(row, rtt, human, phase, localIO(row), true, lag, state);
+    decisions.push({ ...result, wait, sessionAtDispatch: state.expires - state.now });
+    if (result.stop !== 'pass') return report(index, result);
     const included = state.now + slot - (state.now + phase) % slot;
     state.now = included + 2 * slot;
     for (const stage of [row.reconcile, row.audit]) {
@@ -173,7 +218,7 @@ export function campaignProjection(rows, rtt, human, phase, lag = 0) {
       state.now += stage.local;
     }
   }
-  return { completed: rows.length, cuts };
+  return report(rows.length);
 }
 
 function summary(cases) {

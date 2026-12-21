@@ -7,8 +7,11 @@ export const slotMs = 12000;
 // Average 240 tCU/s, at most 3000 in a rolling ten seconds. Credit can accrue
 // during review, never across a new account, restart or independent worker.
 export function accountPacer() {
-  const recent = [];
-  let used = 0, last = 0, credit = 3000;
+  return bucket([], 0, 0, 3000);
+}
+
+function bucket(recent, used, last, credit) {
+  let peak = used;
   function schedule(now, cost) {
     assert.ok(Number.isFinite(now) && now >= last && Number.isInteger(cost) && cost > 0 && cost <= 500);
     let at = Math.max(now, last + (cost - credit) / 0.24);
@@ -21,8 +24,11 @@ export function accountPacer() {
     last = at;
     recent.push({ at, cost });
     used += cost;
+    peak = Math.max(peak, used);
     return at;
   }
+  schedule.fork = () => bucket(recent.slice(), used, last, credit);
+  schedule.peak = () => peak;
   // Reserve nothing until the actual requests. With one exclusive dispatcher,
   // a positive result means the entire guard + send can start without queuing.
   schedule.available = now => {
@@ -59,9 +65,21 @@ export function runway(ageMs, requiredMs) {
 // Slot budgets are scenario parameters, not certified latency bounds.
 export function admissionWindow({ now, sleep, ageOf }) {
   const pace = accountPacer();
+  let locked = false;
   return {
+    async beforePreflight(forecast) {
+      assert.ok(!locked, 'ACTIVE_QUOTE');
+      const wait = forecast(pace.fork(), now(), false);
+      assert.ok(Number.isFinite(wait) && wait >= 0 && wait <= 2 * slotMs, 'PREQUOTE_CAPACITY');
+      if (wait) await sleep(wait);
+    },
+    openQuote(forecast) {
+      assert.ok(!locked && forecast(pace.fork(), now(), true) === 0, 'PREQUOTE_CAPACITY');
+      locked = true;
+    },
     async wave(cost) {
       const at = pace.earliest(now(), cost);
+      if (locked) assert.ok(at <= now(), 'FRESH_QUOTA');
       while (now() < at) await sleep(Math.ceil(at - now()));
       const started = now();
       assert.equal(pace(started, cost), started);
@@ -89,6 +107,7 @@ export function admissionWindow({ now, sleep, ageOf }) {
       assert.ok(runway(ageOf(tip), 1), 'SIGNED_RUNWAY');
       const started = now();
       assert.equal(pace(started, 50), started, 'SIGNED_QUOTA');
+      locked = false;
     }
   };
 }

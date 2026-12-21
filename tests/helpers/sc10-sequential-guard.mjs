@@ -20,7 +20,7 @@ function inventory() {
   return digest(files.map(file => [file, sha256(readFileSync(new URL(file, import.meta.url)))]));
 }
 
-export function syntheticSession(context, binding) {
+export function syntheticSession(context, binding, segment) {
   const { profile, accounts, profileSha256, accountsSha256 } = context;
   assert.equal(profile.deploymentSource, SOURCE);
   assert.equal(binding.source, SOURCE);
@@ -41,11 +41,14 @@ export function syntheticSession(context, binding) {
     Governor: '4f736ebeb43a104c6d8d041aafeb2dfaf4497b7965aa7bcd9d04298229e0a4be',
   }, 'ARTIFACT_INVENTORY');
   const session = Object.freeze({ id: randomUUID(), inventory: inventory(), deployment: digest(binding),
+    ...(segment && { segment: Object.freeze({ ...segment }) }),
     operator: publicKey.export({ type: 'spki', format: 'der' }).toString('base64'),
     expires: performance.now() + profile.policy.ttlSeconds * 1000 });
   const issued = new Set();
+  let closed = false;
   let prepared;
   function live(deadline, floor) {
+    assert.ok(!closed, 'SESSION_CLOSED');
     remaining(performance.now(), Math.min(deadline, session.expires), floor);
   }
   function prepare(scope, index, op, wallet) {
@@ -54,6 +57,11 @@ export function syntheticSession(context, binding) {
     assert.equal(inventory(), session.inventory, 'INVENTORY');
     assert.match(ledger, /^[a-f0-9]{64}$/);
     assert.equal(prefix, index);
+    if (session.segment) {
+      const { start, end, seal } = session.segment;
+      assert.ok(index === start + issued.size && index < end, 'SESSION_SCOPE');
+      if (index === start) assert.equal(ledger, seal, 'SESSION_SEAL');
+    }
     assert.equal(op, index < 6 ? profile.funding[index] : profile.bootstrap[index - 6], 'PLAN');
     assert.equal(accounts[op.role], op.from, 'ROLE');
     assert.equal(wallet.address, op.from, 'SIGNER');
@@ -79,7 +87,7 @@ export function syntheticSession(context, binding) {
     assert.equal(entry.intentSha256, digest(entry.intent), 'JOURNAL_INTENT');
     assert.ok(verify(null, Buffer.from(entry.intentSha256, 'hex'), publicKey, Buffer.from(entry.signature, 'base64')), 'OPERATOR');
   }
-  return { session, prepare, issue, check, live };
+  return { session, prepare, issue, check, live, close() { closed = true; } };
 }
 
 export function signFloor(elapsed) {
@@ -141,7 +149,7 @@ export async function guardDispatch(env, reopen, intent, frame, signed, seal, st
     await Promise.race([inspect(), new Promise((_, reject) => {
       timer = setTimeout(() => reject(new Error('GUARD_DEADLINE')), Math.ceil(timeLeft()));
     })]);
-    assert.ok(timeLeft() > 0, 'GUARD_DEADLINE');
     authority.live(deadline, 3000);
+    assert.ok(timeLeft() > 0, 'GUARD_DEADLINE');
   } finally { clearTimeout(timer); }
 }

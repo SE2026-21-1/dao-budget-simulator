@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { outputNew } from '../../scripts/sc10_case_cli.mjs';
 import { createWitness } from './sc10-e-recovery.mjs';
 import { admissionWindow } from './sc10-e-admission.mjs';
+import { planWindow } from './sc10-e-timing.mjs';
 import { AbiCoder, getAddress, id, Interface, keccak256, toBeHex, toQuantity, Transaction, ZeroHash } from 'ethers';
 import { PROFILE_TTL480 } from '../../scripts/sc10_authority_policy.mjs';
 import { readLogPages } from '../../scripts/sc10_log_pages.mjs';
@@ -21,14 +22,15 @@ import { meter, summarize } from './sc10-academic-transport.mjs';
 
 const milestones = new Set([6, 11, 16, 17, 18, 22, 23]);
 
-async function sign(wallet, op, price) {
+export async function sign(wallet, op, price) {
   assert.equal(wallet.address, op.from);
   const request = transaction(op, price);
   const raw = await wallet.signTransaction(request);
+  const started = performance.now();
   const signed = Transaction.from(raw);
   assert.equal(signed.unsignedHash, Transaction.from(request).unsignedHash);
   assert.equal(signed.from, op.from);
-  return { raw, hash: signed.hash };
+  return { raw, hash: signed.hash, started };
 }
 
 // The owned transport calls admission after verifying its process and socket.
@@ -48,15 +50,32 @@ async function decide(node, env, ledger, reopen, wallet) {
   const { rpc, context, authority } = env;
   const gate = prepareGate(env, await reopen());
   const { index, op, scope } = gate;
+  const { admission, timing } = env.trace;
+  const forecast = (pace, now, atQuote) => {
+    const row = timing.rows[index];
+    assert.equal(row.row, index < 6 ? `F${index + 1}` : `B${index - 5}`);
+    return planWindow(row, timing.rtt, 20000, timing.phase, timing.lag ?? 0,
+      { pace, now, atQuote, expires: now + (authority.session.expires - performance.now()) });
+  };
+  if (admission) await admission.beforePreflight(forecast);
   authority.prepare(scope, index, op, wallet);
   await gate.prime(rpc);
   await gate.observe(rpc);
+  admission?.openQuote(forecast);
   env.trace.mark('quote');
   const q = performance.now(), deadline = q + 60000;
   const price = await gate.offer(rpc);
   const intent = { scope, op, session: authority.session, chain: context.profile.chainId, q, deadline, price: String(price), tip: 1,
     maximumWei: String(BigInt(op.valueWei) + BigInt(op.gasLimit) * price),
     create: op.createdRole ? context.profile.creates[index - 6].address : null };
+  if (admission) {
+    // Synthetic test clock only. Hold early input until the predeclared
+    // review slot, not until quota recovers. No permit exists at this point.
+    const release = timing.now() + 20000;
+    await timing.sleep(Math.max(20000, timing.human));
+    assert.ok(timing.now() >= release, 'EARLY_APPROVAL');
+    authority.live(deadline, 20000);
+  }
   env.trace.mark('approval');
   await ledger.append(authority.issue(scope, index, intent));
   await env.record('APPROVED');
@@ -77,8 +96,8 @@ async function decide(node, env, ledger, reopen, wallet) {
   authority.live(deadline, signFloor(performance.now() - start));
   env.trace.mark('sign');
   const signed = await sign(wallet, op, price);
-  const started = performance.now();
-  env.trace.mark('persistence');
+  const { started } = signed;
+  env.trace.mark('persistence', started);
   await ledger.append({ index, phase: 'SIGNED', transactionHash: signed.hash });
   await env.record('SIGNED');
   const seal = ledger.seal;
@@ -86,9 +105,9 @@ async function decide(node, env, ledger, reopen, wallet) {
   await dispatch(node, op, signed, async () => {
     await guardDispatch({ ...env, offer: gate.offer }, reopen, intent, frame, signed, seal, started);
     env.trace.admission?.beforeSend(frame.tip);
-    assert.ok(performance.now() - started < 10000, 'GUARD_DEADLINE');
     authority.live(deadline, 3000);
     env.trace.mark('submit');
+    assert.ok(performance.now() - started < 10000, 'GUARD_DEADLINE');
   });
 }
 
@@ -187,15 +206,16 @@ function totals(waves) {
   return { rpc, posts, tCU: cu };
 }
 
-export async function sequentialDemo({ timing } = {}) {
+export async function sequentialDemo({ timing, reviewSegment }) {
   const start = performance.now();
   const node = await createOfflineCase();
   try {
     assert.equal(node.report.endpoint, null);
     assert.equal(node.report.classification, 'OFFLINE_ANVIL_WITH_SEPOLIA_GENESIS_FIXTURE_NOT_TESTNET');
-    const trace = { waves: [], stage: 'setup', admission: timing && admissionWindow(timing) };
+    const trace = { waves: [], stage: 'setup', timing, admission: timing && admissionWindow(timing) };
     const phases = [];
-    trace.mark = name => phases.push({ name, at: performance.now(), offset: trace.waves.length });
+    trace.mark = (name, rawAt) => phases.push({ name, at: performance.now(), offset: trace.waves.length,
+      ...(rawAt === undefined ? {} : { rawAt }) });
     const read = meter(node.rpc, trace);
     const rpc = (method, params) => method === 'eth_getLogs' ? readLogPages(read, params) : read(method, params);
     const fixture = await buildSyntheticCase({ save: node.save, rpc: (method, params) =>
@@ -207,8 +227,8 @@ export async function sequentialDemo({ timing } = {}) {
       caseId: profile.caseId, source: profile.deploymentSource, profileSha256: context.profileSha256,
       accountsSha256: context.accountsSha256, policy: 'OFFLINE_SEQUENTIAL_E_ONLY', config: digest(profile.manifestTemplate),
       addresses: profile.creates.map(c => c.address), start: anchor(await header(rpc, 'latest')) };
-    const authority = syntheticSession(context, binding);
-    const env = { context, plan, state: await createState(profile, source), binding, rpc, trace, authority };
+    const claims = new Set();
+    const env = { context, plan, state: await createState(profile, source), binding, rpc, trace };
     const directory = join(node.directory, 'sequential-ledger');
     let ledger = await openLedger(directory, binding, null);
     const reopen = () => openLedger(directory, binding, ledger.seal);
@@ -220,14 +240,29 @@ export async function sequentialDemo({ timing } = {}) {
       await outputNew(join(reviewer, `${ordinal++}.pin`), pin);
     };
     await env.record('START');
-    await audit(env, ledger);
+    let proof = await audit(env, ledger);
     const audits = [];
-    let proof;
+    const planHash = digest(plan);
     const deploymentStart = performance.now();
     for (const [index, op] of plan.entries()) {
+      if (!env.authority) {
+        ledger = await reopen();
+        assert.equal(ledger.entries.length, index * 3, 'UNRESOLVED_TAIL');
+        const point = { start: index, end: [...milestones].find(end => end > index), seal: ledger.seal,
+          deployment: digest(binding), plan: planHash, audit: digest(proof) };
+        const grant = await reviewSegment(Object.freeze(point));
+        assert.equal(grant.point, digest(point), 'STALE_PREFIX');
+        assert.ok(typeof grant.claim === 'string' && grant.claim && !claims.has(grant.claim), 'SESSION_CLAIM');
+        claims.add(grant.claim);
+        env.authority = syntheticSession(context, binding, { ...point, claim: grant.claim });
+      }
       trace.stage = 'decision';
       trace.mark('preflight');
       await decide(node, env, ledger, reopen, wallets[op.role]);
+      if (milestones.has(index + 1)) {
+        env.authority.close();
+        delete env.authority;
+      }
       trace.stage = 'reconcile';
       trace.mark('reconcile');
       await reconcile(env, ledger);
@@ -239,7 +274,8 @@ export async function sequentialDemo({ timing } = {}) {
         ledger = await reopen();
         const first = trace.waves.length;
         proof = await audit(env, ledger, { warm: true });
-        audits.push({ count: index + 1, seal: ledger.seal, proof: digest(proof), ...totals(trace.waves.slice(first)) });
+        audits.push({ count: index + 1, seal: ledger.seal, proof: digest(proof),
+          session: ledger.entries.at(-3).intent.session.id, ...totals(trace.waves.slice(first)) });
       }
       trace.mark('end');
     }

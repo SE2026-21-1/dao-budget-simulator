@@ -46,7 +46,7 @@ export async function createWitness(directory, binding) {
   const fingerprint = sha256(der);
   await outputNew(join(pins, 'reviewer.der'), der);
   let ordinal = 0, previous = null, lastSeal, busy = false;
-  return Object.freeze({ async record(ledger, event) {
+  return Object.freeze({ async record(ledger, event, afterCheckpoint) {
     assert.ok(!busy, 'WITNESS_BUSY');
     busy = true;
     const { seal, entries } = ledger;
@@ -67,6 +67,9 @@ export async function createWitness(directory, binding) {
     const statement = { scope, fingerprint, ordinal, event, previous, seal };
     const signature = sign(null, message(statement), privateKey).toString('base64');
     const pin = await persistCheckpoint(file(root, ordinal), { statement, signature });
+    // Fault boundary for the isolated writer: the witness is durable, but
+    // neither its local pin nor the independent reviewer's copy exists yet.
+    if (afterCheckpoint) await afterCheckpoint();
     await outputNew(file(pins, ordinal), pin);
     previous = pin;
     lastSeal = seal;
@@ -135,6 +138,8 @@ async function classify(env, disk) {
   const tail = entries.at(-1);
   if (tail?.phase !== 'SIGNED') {
     await audit(env, prefix);
+    // APPROVED is evidence of the last durable event only. A signature
+    // might have been produced before the writer could journal its hash.
     return event === 'APPROVED' ? 'APPROVED_ONLY' : 'PREFIX_VERIFIED';
   }
   const prior = prefix.entries.at(-1)?.anchor ?? binding.start;
@@ -148,10 +153,15 @@ async function classify(env, disk) {
   if (event === 'SIGNED' && (tx || receipt)) return 'TRANSPORT_CONFLICT';
   if (receipt) {
     const block = await header(rpc, receipt.blockNumber);
-    if (block?.hash !== receipt.blockHash || block.transactions[Number(quantity(receipt.transactionIndex))] !== hash ||
+    if (block?.number !== receipt.blockNumber || block.hash !== receipt.blockHash ||
+        block.transactions[Number(quantity(receipt.transactionIndex))] !== hash ||
         quantity(head.number) < quantity(receipt.blockNumber)) return 'REORG';
     if (!tx) return 'MISSING_TRANSACTION';
+    for (const field of ['blockHash', 'blockNumber', 'transactionIndex'])
+      if (tx[field] !== receipt[field]) return 'REORG';
+    assert.ok(receipt.status === '0x0' || receipt.status === '0x1');
     if (quantity(head.number) < quantity(receipt.blockNumber) + 2n) return 'RECEIPT_PRE_K2';
+    if (receipt.status === '0x0') return 'REVERTED';
     // Only a private in-memory view receives the proposed observation. No
     // ledger handle, signer, approval or writable claim escapes this function.
     const view = { entries, seal, async append(row) {

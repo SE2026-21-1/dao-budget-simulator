@@ -31,15 +31,17 @@ export function prepareGate({ context, plan, state, binding }, ledger) {
     // commit both partitions together after a successful live frame close.
     const pending = cursor.pendingScan;
     delete cursor.pendingScan;
+    let closed;
+    const close = async () => { closed = await verifyFrame(rpc, open, price, signedHash); };
     if (!pending) {
-      await extend(rpc, scope, cursor.end, open.tip, [], cursor, () => verifyFrame(rpc, open, price, signedHash));
-      return open;
+      await extend(rpc, scope, cursor.end, open.tip, [], cursor, close);
+      return closed;
     }
     assert.deepEqual(await pinned(rpc, cursor.end), cursor.end, 'PREFIX_REORG');
     const prior = { has: key => cursor.seen.has(key) || cursor.prior?.has(key) };
     const trial = { ...pending, prior };
     try {
-      await extend(rpc, scope, trial.end, open.tip, [], trial, () => verifyFrame(rpc, open, price, signedHash));
+      await extend(rpc, scope, trial.end, open.tip, [], trial, close);
     } catch (error) {
       if (trial.pendingScan) {
         for (const key of trial.pendingScan.seen) pending.seen.add(key);
@@ -49,7 +51,7 @@ export function prepareGate({ context, plan, state, binding }, ledger) {
     }
     for (const key of trial.seen) cursor.seen.add(key);
     cursor.end = trial.end;
-    return open;
+    return closed;
   }
   async function pinned(rpc, point) {
     const { number, hash } = await header(rpc, point.number);
@@ -66,7 +68,7 @@ export function prepareGate({ context, plan, state, binding }, ledger) {
     const results = await Promise.allSettled(checks);
     const error = results.find(r => r.status === 'rejected');
     if (error) throw error.reason;
-    await fundingFrameR2(rpc, profile, undefined, open);
+    return fundingFrameR2(rpc, profile, undefined, open);
   }
   async function prime(rpc) {
     const tip = await header(rpc, 'latest');

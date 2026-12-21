@@ -2,6 +2,11 @@
 // Session and exact approvals are synthetic. No production grant or route.
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
+import { mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { outputNew } from '../../scripts/sc10_case_cli.mjs';
+import { createWitness } from './sc10-e-recovery.mjs';
+import { admissionWindow } from './sc10-e-admission.mjs';
 import { AbiCoder, getAddress, id, Interface, keccak256, toBeHex, toQuantity, Transaction, ZeroHash } from 'ethers';
 import { PROFILE_TTL480 } from '../../scripts/sc10_authority_policy.mjs';
 import { readLogPages } from '../../scripts/sc10_log_pages.mjs';
@@ -44,25 +49,47 @@ async function decide(node, env, ledger, reopen, wallet) {
   const gate = prepareGate(env, await reopen());
   const { index, op, scope } = gate;
   authority.prepare(scope, index, op, wallet);
+  await gate.prime(rpc);
   await gate.observe(rpc);
+  env.trace.mark('quote');
   const q = performance.now(), deadline = q + 60000;
   const price = await gate.offer(rpc);
   const intent = { scope, op, session: authority.session, chain: context.profile.chainId, q, deadline, price: String(price), tip: 1,
     maximumWei: String(BigInt(op.valueWei) + BigInt(op.gasLimit) * price),
     create: op.createdRole ? context.profile.creates[index - 6].address : null };
+  env.trace.mark('approval');
   await ledger.append(authority.issue(scope, index, intent));
+  await env.record('APPROVED');
   const approval = (await reopen()).entries.at(-1);
   authority.live(deadline, 20000);
+  env.trace.mark('prime');
+  const primed = await gate.prime(rpc);
+  if (env.trace.admission) await env.trace.admission.align(primed, () => {
+    authority.live(deadline, 20000);
+    return header(rpc, 'latest');
+  });
+  authority.live(deadline, 20000);
+  env.trace.mark('preSign');
   const start = performance.now();
   const frame = await gate.observe(rpc, price);
   authority.check(approval, index, intent);
+  env.trace.admission?.beforeSign(frame.tip, index < 6);
   authority.live(deadline, signFloor(performance.now() - start));
+  env.trace.mark('sign');
   const signed = await sign(wallet, op, price);
   const started = performance.now();
+  env.trace.mark('persistence');
   await ledger.append({ index, phase: 'SIGNED', transactionHash: signed.hash });
+  await env.record('SIGNED');
   const seal = ledger.seal;
-  await dispatch(node, op, signed, () =>
-    guardDispatch({ ...env, offer: gate.offer }, reopen, intent, frame, signed, seal, started));
+  env.trace.mark('guard');
+  await dispatch(node, op, signed, async () => {
+    await guardDispatch({ ...env, offer: gate.offer }, reopen, intent, frame, signed, seal, started);
+    env.trace.admission?.beforeSend(frame.tip);
+    assert.ok(performance.now() - started < 10000, 'GUARD_DEADLINE');
+    authority.live(deadline, 3000);
+    env.trace.mark('submit');
+  });
 }
 
 // Separate, non-authorizing governance simulation, using the seven case
@@ -160,13 +187,15 @@ function totals(waves) {
   return { rpc, posts, tCU: cu };
 }
 
-export async function sequentialDemo() {
+export async function sequentialDemo({ timing } = {}) {
   const start = performance.now();
   const node = await createOfflineCase();
   try {
     assert.equal(node.report.endpoint, null);
     assert.equal(node.report.classification, 'OFFLINE_ANVIL_WITH_SEPOLIA_GENESIS_FIXTURE_NOT_TESTNET');
-    const trace = { waves: [], stage: 'setup' };
+    const trace = { waves: [], stage: 'setup', admission: timing && admissionWindow(timing) };
+    const phases = [];
+    trace.mark = name => phases.push({ name, at: performance.now(), offset: trace.waves.length });
     const read = meter(node.rpc, trace);
     const rpc = (method, params) => method === 'eth_getLogs' ? readLogPages(read, params) : read(method, params);
     const fixture = await buildSyntheticCase({ save: node.save, rpc: (method, params) =>
@@ -183,23 +212,36 @@ export async function sequentialDemo() {
     const directory = join(node.directory, 'sequential-ledger');
     let ledger = await openLedger(directory, binding, null);
     const reopen = () => openLedger(directory, binding, ledger.seal);
+    const witness = await createWitness(join(node.directory, 'witness'), binding);
+    const reviewer = await mkdtemp(join(tmpdir(), 'sc10-e-reviewer-'));
+    let ordinal = 0;
+    env.record = async event => {
+      const pin = await witness.record(ledger, event);
+      await outputNew(join(reviewer, `${ordinal++}.pin`), pin);
+    };
+    await env.record('START');
     await audit(env, ledger);
     const audits = [];
     let proof;
     const deploymentStart = performance.now();
     for (const [index, op] of plan.entries()) {
       trace.stage = 'decision';
+      trace.mark('preflight');
       await decide(node, env, ledger, reopen, wallets[op.role]);
       trace.stage = 'reconcile';
+      trace.mark('reconcile');
       await reconcile(env, ledger);
+      await env.record('CONFIRMED');
       assert.equal(node.report.sends.length, index + 1);
       if (milestones.has(index + 1)) {
         trace.stage = 'audit';
+        trace.mark('audit');
         ledger = await reopen();
         const first = trace.waves.length;
-        proof = await audit(env, ledger);
+        proof = await audit(env, ledger, { warm: true });
         audits.push({ count: index + 1, seal: ledger.seal, proof: digest(proof), ...totals(trace.waves.slice(first)) });
       }
+      trace.mark('end');
     }
     assert.equal(proof.confirmedPrefix, 17);
     assert.equal(proof.sourceAudits.at(-1).stage, 'final');
@@ -227,6 +269,7 @@ export async function sequentialDemo() {
     const metrics = { classification, reads, deploymentMs, finalAudit: audits.at(-1).tCU,
       sends: node.report.sends.length, elapsedMs: Math.ceil(performance.now() - start) };
     await node.save('sequential-evidence.json', { metrics, audits, demo, ledger: ledger.seal });
-    return { metrics, demo, audits, directory: node.directory, seal: ledger.seal };
+    await node.save('timing.json', { phases, waves: trace.waves });
+    return { metrics, demo, audits, directory: node.directory, reviewer, seal: ledger.seal };
   } finally { await node.close(); }
 }

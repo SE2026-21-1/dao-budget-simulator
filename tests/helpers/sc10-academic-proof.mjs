@@ -127,6 +127,19 @@ export async function extend(rpc, binding, from, to, receipts = [], history, clo
   }
 }
 
+// Scan only immutable ancestry. No pending/state reads or sign permission can
+// cross a long milestone. The caller owns this private, disposable cursor.
+export async function catchUp(rpc, scope, history, target) {
+  assert.ok(quantity(target.number) - quantity(history.end.number) <= 16n * 16n, 'AUDIT_BACKLOG');
+  while (quantity(target.number) - quantity(history.end.number) > 16n) {
+    const number = toQuantity(quantity(history.end.number) + 16n);
+    const next = await header(rpc, number);
+    assert.equal(next.number, number, 'DELTA_ANCESTRY');
+    await extend(rpc, scope, history.end, next, [], history);
+  }
+  await extend(rpc, scope, history.end, target, [], history);
+}
+
 async function inclusion(rpc, op, hash, price) {
   const [tx, r] = await Promise.all([rpc('eth_getTransactionByHash', [hash]), rpc('eth_getTransactionReceipt', [hash])]);
   assert.ok(tx && r, 'MISSING_RECEIPT_RECONCILE');
@@ -171,7 +184,22 @@ export async function reconcile({ rpc, plan, binding, state, context }, ledger) 
   const previous = records.at(-1)?.anchor ?? binding.start;
   assert.ok(quantity(receipt.blockNumber) > quantity(previous.number), 'PREFIX_ORDER');
   const history = rowHistory(binding, records);
-  await extend(rpc, { ...binding, ledger: ledger.seal, prefix: index }, previous, tip, [receipt], history);
+  const scope = { ...binding, ledger: ledger.seal, prefix: index };
+  if (quantity(tip.number) - quantity(previous.number) > 16n) {
+    const before = toQuantity(quantity(receipt.blockNumber) - 1n);
+    const boundary = await header(rpc, before);
+    assert.equal(boundary.number, before, 'DELTA_ANCESTRY');
+    await catchUp(rpc, scope, history, boundary);
+  }
+  if (quantity(tip.number) - quantity(history.end.number) > 16n) {
+    // A lost ACK can be discovered well after K2. Verify the receipt with
+    // its two descendants, then scan the remaining suffix without resubmitting.
+    const k2 = toQuantity(quantity(receipt.blockNumber) + 2n);
+    const included = await header(rpc, k2);
+    assert.equal(included.number, k2, 'DELTA_ANCESTRY');
+    await extend(rpc, scope, history.end, included, [receipt], history);
+    await catchUp(rpc, scope, history, tip);
+  } else await extend(rpc, scope, history.end, tip, [receipt], history);
   const hashes = { ...records.at(-1)?.hashes };
   if (index >= 6) {
     const runtime = await state.after(rpc, index - 5, receipt, receipt.blockNumber, hashes);
@@ -189,14 +217,17 @@ export async function reconcile({ rpc, plan, binding, state, context }, ledger) 
   confirmedHistory.set(binding, { records: digest(confirmed(ledger)), end: history.end, seen });
 }
 
-export async function audit({ context, binding, rpc, plan }, ledger) {
+export async function audit({ context, binding, rpc, plan }, ledger, { warm = false } = {}) {
   const records = confirmed(ledger), { profile, accounts, profileSha256, accountsSha256 } = context;
   assert.equal(ledger.entries.length, records.length * 3, 'UNRESOLVED_TAIL');
   const tip = await header(rpc, 'latest');
   // One ordered cold scan, not a new scanner per receipt. Preserve each
   // record's original K2 boundary as well as the final tip boundary.
   const scope = { ...binding, ledger: ledger.seal, prefix: records.length };
-  const seen = new Set(), tail = new Set(), pins = new Map();
+  // Only the same process with the exact reconciled prefix may use a warm
+  // checkpoint. Cold/restart never trusts a height, seal or receipt cache.
+  const verified = warm ? rowHistory(binding, records) : null;
+  const seen = verified?.prior ?? new Set(), tail = new Set(), pins = new Map();
   let previous = binding.start;
   for (const [index, record] of records.entries()) {
     const receipt = await inclusion(rpc, plan[index], record.transactionHash, record.unsigned.gasPriceWei);
@@ -217,12 +248,18 @@ export async function audit({ context, binding, rpc, plan }, ledger) {
     const partition = quantity(number) <= quantity(previous.number) ? seen : tail;
     for (const hash of hashes) partition.add(hash.toLowerCase());
   });
-  if (quantity(tip.number) > quantity(binding.start.number)) {
+  if (warm) {
+    for (const [height, hash] of pins) {
+      assert.deepEqual(anchor(await header(rpc, height)), { number: height, hash }, 'PREFIX_REORG');
+    }
+    pins.clear();
+    await catchUp(rpc, scope, verified, tip);
+  } else if (quantity(tip.number) > quantity(binding.start.number)) {
     await createTipDelta(cold)({ rpc: cold.rpc, binding: scope, addresses: binding.addresses,
       from: binding.start, to: tip, receipts: records.map(record => record.receipt) });
   } else assert.deepEqual(anchor(tip), binding.start, 'PREFIX_REORG');
   assert.equal(pins.size, 0, 'MISSING_ANCHOR');
-  const history = { end: anchor(tip), seen: tail, prior: seen };
+  const history = verified ?? { end: anchor(tip), seen: tail, prior: seen };
   function publish() {
     // Post-prefix blocks are rescanned if a new row starts from the last K2 pin.
     confirmedHistory.set(binding, { records: digest(records), end: previous, seen });
@@ -249,20 +286,10 @@ export async function audit({ context, binding, rpc, plan }, ledger) {
   // A long cold audit may span several blocks. Never relabel the original
   // proof as current: connect both observations and verify every later slot.
   const audited = { number: toQuantity(BigInt(proof.tipAnchor.number)), hash: proof.tipAnchor.hash };
-  async function catchUp(target) {
-    assert.ok(quantity(target.number) - quantity(history.end.number) <= 16n * 16n, 'AUDIT_BACKLOG');
-    while (quantity(target.number) - quantity(history.end.number) > 16n) {
-      const number = toQuantity(quantity(history.end.number) + 16n);
-      const next = await header(rpc, number);
-      assert.equal(next.number, number, 'DELTA_ANCESTRY');
-      await extend(rpc, scope, history.end, next, [], history);
-    }
-    await extend(rpc, scope, history.end, target, [], history);
-  }
-  await catchUp(audited);
+  await catchUp(rpc, scope, history, audited);
   for (let attempt = 0; attempt < 8; attempt++) {
     const close = anchor(await header(rpc, 'latest'));
-    await catchUp(close);
+    await catchUp(rpc, scope, history, close);
     for (const tag of [close.number, 'pending']) await actors(rpc, accounts, expected, Object.keys(accounts), tag);
     const latest = anchor(await header(rpc, 'latest'));
     if (quantity(latest.number) > quantity(close.number)) continue;

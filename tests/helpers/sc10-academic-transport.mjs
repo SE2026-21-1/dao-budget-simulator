@@ -39,6 +39,14 @@ export function meter(read, trace) {
       if (trace.pace) while (performance.now() < due) await sleep(Math.ceil(due - performance.now()));
       const methods = batch.map(item => item.method);
       const cu = methods.reduce((sum, method) => sum + costs[method], 0);
+      if (trace.admission) {
+        try { await trace.admission.wave(cu); }
+        catch (error) {
+          failed = error;
+          for (const item of [...batch, ...queue.splice(0)]) item.reject(error);
+          break;
+        }
+      }
       const start = performance.now();
       due = start + cu * 1000 / 240;
       const results = await Promise.allSettled(batch.map(async item => read(item.method, item.params)));

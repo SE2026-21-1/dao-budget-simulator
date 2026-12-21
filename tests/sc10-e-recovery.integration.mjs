@@ -1,0 +1,208 @@
+import assert from 'node:assert/strict';
+import { fork } from 'node:child_process';
+import { once } from 'node:events';
+import { appendFile, copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import test from 'node:test';
+import { Transaction, ZeroHash } from 'ethers';
+import { PROFILE_TTL480 } from '../scripts/sc10_authority_policy.mjs';
+import { outputNew } from '../scripts/sc10_case_cli.mjs';
+import { sha256 } from '../scripts/sc10_case_profile.mjs';
+import { prepareGate } from './helpers/sc10-academic-gates.mjs';
+import { openLedger } from './helpers/sc10-academic-ledger.mjs';
+import { anchor, digest, header, reconcile, transaction } from './helpers/sc10-academic-proof.mjs';
+import { createState } from './helpers/sc10-academic-state.mjs';
+import { buildSyntheticCase, createOfflineCase } from './helpers/sc10-case-fork.mjs';
+import { createWitness, recover } from './helpers/sc10-e-recovery.mjs';
+import { guardDispatch, syntheticSession } from './helpers/sc10-sequential-guard.mjs';
+
+function worker(mode, root) {
+  const { PATH, SC10_OPTION_C_LOCAL, SC10_CASE_SOURCE_ROOT } = process.env;
+  return fork(new URL('./sc10-e-recovery-worker.mjs', import.meta.url), [mode, root], {
+    execArgv: [], env: { PATH, SC10_OPTION_C_LOCAL, SC10_CASE_SOURCE_ROOT }, timeout: 40000,
+  });
+}
+
+async function restart(root, rpc) {
+  const reader = worker('reader', root);
+  let result;
+  reader.on('message', async message => {
+    if (message.result) { result = message.result; return; }
+    const { id, method, params } = message;
+    assert.match(method, /^eth_(?:get[A-Z]|chainId$|blockNumber$|call$)/);
+    reader.send({ id, value: await rpc(method, params) });
+  });
+  assert.deepEqual(await once(reader, 'exit'), [0, null]);
+  return result;
+}
+
+function check(result, reason, status = 'HOLD') {
+  assert.equal(result.reason, reason);
+  assert.equal(result.status, status);
+  for (const flag of ['canSign', 'canSend', 'canResume']) assert.equal(result[flag], false);
+}
+
+// The child alone owns the ledger writer and signing key of the witness.
+// Keep the owned Anvil transport in the parent so SIGKILL cannot orphan it.
+async function crash(node, fixture, stop, target = 0) {
+  const root = join(node.directory, stop);
+  await mkdir(root, { mode: 0o700 });
+  await mkdir(`${root}.review`, { mode: 0o700 });
+  for (const file of ['synthetic-profile.json', 'synthetic-accounts.json'])
+    await copyFile(join(node.directory, file), join(root, file));
+  const { context, wallets, source } = fixture;
+  const { profile } = context;
+  const binding = { chainId: profile.chainId, genesis: source.SEPOLIA.genesisHash, localGenesis: node.anchor.hash,
+    caseId: profile.caseId, source: profile.deploymentSource, profileSha256: context.profileSha256,
+    accountsSha256: context.accountsSha256, policy: 'OFFLINE_SEQUENTIAL_E_ONLY', config: digest(profile.manifestTemplate),
+    addresses: profile.creates.map(c => c.address), start: anchor(await header(node.rpc, 'latest')) };
+  await node.save(`${stop}/binding.json`, binding);
+  const state = await createState(profile, source);
+  const writer = worker('writer', root);
+  const exit = once(writer, 'exit');
+  let ordinal = 0, latestPin;
+  async function reply() {
+    const [message] = await once(writer, 'message', { signal: AbortSignal.timeout(10000) });
+    if (message.pin) {
+      await outputNew(join(`${root}.review`, String(++ordinal)), message.pin);
+      latestPin = message.pin;
+    }
+    return message;
+  }
+  const ledgerDir = join(root, 'sequential-ledger');
+  const directory = join(root, 'witness');
+  try {
+    let { seal } = await reply();
+    const authority = syntheticSession(context, binding);
+    const env = { binding, context, state, authority, plan: [...profile.funding, ...profile.bootstrap], rpc: node.rpc };
+    const reopen = () => openLedger(ledgerDir, binding, seal);
+    async function record(row, gap = false) {
+      writer.send({ row, gap });
+      const response = await reply();
+      if (gap) assert.ok(response.gap);
+      else seal = response.seal;
+    }
+    for (let index = 0; index <= target; index++) {
+      const gate = prepareGate(env, await reopen());
+      const { scope, op, offer } = gate;
+      const wallet = wallets[op.role];
+      authority.prepare(scope, index, op, wallet);
+      await gate.observe(node.rpc);
+      const q = performance.now(), price = await offer(node.rpc);
+      const intent = { scope, op, session: authority.session, chain: profile.chainId, q, deadline: q + 60000,
+        price: String(price), tip: 1, maximumWei: String(BigInt(op.valueWei) + BigInt(op.gasLimit) * price),
+        create: op.createdRole ? profile.creates[index - 6].address : null };
+      await record(authority.issue(scope, index, intent));
+      if (stop === 'APPROVED') break;
+      const frame = await gate.observe(node.rpc, price);
+      const raw = await wallet.signTransaction(transaction(op, price));
+      const hash = Transaction.from(raw).hash, started = performance.now();
+      await record({ index, phase: 'SIGNED', transactionHash: hash }, stop === 'GAP');
+      if (stop === 'GAP' || stop === 'SIGNED') break;
+      if (stop === 'HEAD') await node.rpc('anvil_mine', ['0x1']);
+      node.beginScenario(`${stop}:${op.id}`, async tx => {
+        assert.equal(tx.hash, hash);
+        await guardDispatch({ ...env, offer, record: async event => {
+          assert.equal(event, 'DISPATCHING');
+          await record();
+        } }, reopen, intent, frame, { raw, hash }, seal, started);
+        if (stop === 'TIMEOUT') throw new Error('TIMEOUT');
+      });
+      const send = node.rpc('eth_sendRawTransaction', [raw]);
+      if (stop === 'HEAD' || stop === 'TIMEOUT') {
+        await assert.rejects(send, stop === 'HEAD' ? { code: 'CHECKPOINT_HEAD_CHANGED' } : /TIMEOUT/);
+        break;
+      }
+      const ack = await send;
+      if (index === target && stop === 'LOST_ACK') break; // no ACK delivered to writer
+      assert.equal(ack, hash);
+      const { entries } = await reopen();
+      await reconcile(env, { entries, seal, async append(row) {
+        await record(row);
+        entries.push(row);
+      } });
+    }
+  } finally {
+    writer.kill('SIGKILL');
+    assert.deepEqual(await exit, [null, 'SIGKILL']);
+  }
+  const review = (rpc = node.rpc, expectedPin = latestPin) => recover(directory, { binding, context, state, rpc, expectedPin });
+  return { root, directory, ledgerDir, binding, review };
+}
+
+test('offline E: SIGKILL, independent pins, cold reads only; never reopen a claim', async t => {
+  const node = await createOfflineCase();
+  t.after(async () => { await node.close(); await rm(node.directory, { recursive: true, force: true }); });
+  const fixture = await buildSyntheticCase(node, PROFILE_TTL480);
+  const { deployer } = fixture.accounts;
+  for (const [stop, reason] of [['APPROVED', 'APPROVED_ONLY'], ['GAP', 'INTEGRITY'], ['SIGNED', 'PRE_TRANSPORT'],
+    ['HEAD', 'PRE_TRANSPORT'], ['TIMEOUT', 'OUTCOME_UNKNOWN']]) {
+    await t.test(stop, async () => {
+      const { root, directory, ledgerDir, binding, review } = await crash(node, fixture, stop);
+      const result = await restart(root, node.rpc);
+      check(result, reason);
+      assert.equal(node.report.sends.length, 0);
+      if (stop === 'SIGNED') {
+        await assert.rejects(createWitness(directory, binding), { code: 'EEXIST' });
+        check(await recover(directory, { binding, context: fixture.context, rpc: node.rpc }), 'INTEGRITY');
+        check(await review(undefined, '0'.repeat(64)), 'INTEGRITY');
+        const signed = join(ledgerDir, '02.json');
+        await appendFile(signed, '\n');
+        check(await review(), 'INTEGRITY');
+        await rm(signed);
+        check(await review(), 'INTEGRITY');
+      }
+      if (stop === 'TIMEOUT') {
+        const inject = (method, value) => review((m, p) => m === method ? value(p) : node.rpc(m, p));
+        check(await inject('eth_getTransactionByHash', ([hash]) => ({ hash })), 'HASH_ONLY');
+        check(await review((m, p) => m === 'eth_getTransactionCount' && p[0] === deployer && p[1] === 'pending'
+          ? '0x1' : node.rpc(m, p)), 'NONCE_DRIFT');
+        check(await inject('eth_getTransactionReceipt', () => { throw new Error('provider timeout'); }), 'UNRESOLVED');
+        // SIGNED and DISPATCHING share one ledger seal. Deleting just the
+        // latter must not turn an ambiguous attempt into PRE_TRANSPORT.
+        await rm(join(directory, '03.json'));
+        check(await review(), 'INTEGRITY');
+        await rm(join(`${directory}.pins`, '03.json'));
+        check(await review(undefined, result.pin), 'INTEGRITY');
+      }
+    });
+  }
+
+  await t.test('F1–F6 prefix + lost B1 ACK: full replay and read-only K2, drift and rollback', async () => {
+    const { root, directory, ledgerDir, review } = await crash(node, fixture, 'LOST_ACK', 6);
+    const before = await snapshot();
+    await node.rpc('anvil_mine', ['0x12']); // restart beyond the 16-block delta limit
+    const result = await restart(root, node.rpc);
+    check(result, 'OBSERVED_K2', 'REVIEW_ONLY');
+    assert.equal(result.confirmed, 6);
+    assert.equal(result.event, 'DISPATCHING');
+    const hash = node.report.sends.at(-1).hash;
+    assert.equal(result.transactionHash, hash);
+    const receipt = await node.rpc('eth_getTransactionReceipt', [hash]);
+    check(await review((m, p) => m === 'eth_getBlockByNumber' && p[0] === 'latest'
+      ? header(node.rpc, receipt.blockNumber) : node.rpc(m, p)), 'RECEIPT_PRE_K2');
+    check(await review(async (m, p) => {
+      const value = await node.rpc(m, p);
+      return m === 'eth_getBlockByNumber' && p[0] === receipt.blockNumber ? { ...value, hash: ZeroHash } : value;
+    }), 'REORG');
+    check(await review((m, p) => m === 'eth_getTransactionReceipt' && p[0] === node.report.sends[0].hash
+      ? null : node.rpc(m, p)), 'UNRESOLVED');
+    assert.deepEqual(await snapshot(), before);
+    assert.equal(node.report.sends.length, 7);
+    assert.equal(node.report.remoteMutations, 0);
+    const dispatch = join(directory, '27.json');
+    const forged = JSON.parse(await readFile(dispatch));
+    forged.signature = Buffer.alloc(64).toString('base64');
+    const bytes = JSON.stringify(forged) + '\n';
+    await writeFile(dispatch, bytes);
+    await writeFile(join(`${directory}.pins`, '27.json'), sha256(bytes));
+    check(await review(undefined, sha256(bytes)), 'INTEGRITY');
+
+    async function snapshot() {
+      const hashes = {};
+      for (const dir of [ledgerDir, directory, `${directory}.pins`])
+        for (const name of await readdir(dir)) hashes[join(dir, name)] = sha256(await readFile(join(dir, name)));
+      return hashes;
+    }
+  });
+});

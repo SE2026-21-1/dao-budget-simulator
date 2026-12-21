@@ -86,7 +86,7 @@ export function signFloor(elapsed) {
   return Math.max(13000, 2 * elapsed + 3000);
 }
 
-// Only reads inside the timeout. A late RPC completion cannot invoke transport.
+// Never race a transport call. A late read or durable marker cannot submit.
 export async function guardDispatch(env, reopen, intent, frame, signed, seal, started) {
   const { context, rpc, authority } = env;
   const { op, scope: { prefix: index }, deadline } = intent;
@@ -120,6 +120,13 @@ export async function guardDispatch(env, reopen, intent, frame, signed, seal, st
     assert.equal(genesis.hash, intent.scope.genesis, 'GENESIS');
     await Promise.all([actors(fresh, context.accounts, expected, roles, open.tip.number),
       actors(fresh, context.accounts, expected, roles, 'pending'), env.offer(fresh, price)]);
+    // Write ahead of the last frame close: fsync delay must not separate
+    // the final pending/hash/receipt checks from submission. A crash from
+    // this point is ambiguous, even if the provider never observes the hash.
+    if (env.record) {
+      assert.ok(timeLeft() > 0, 'GUARD_DEADLINE');
+      await env.record('DISPATCHING');
+    }
     const [tx, receipt, chainClose] = await Promise.all([fresh('eth_getTransactionByHash', [signed.hash]),
       fresh('eth_getTransactionReceipt', [signed.hash]), fresh('eth_chainId'),
       fundingFrameR2(fresh, context.profile, op, open)]);

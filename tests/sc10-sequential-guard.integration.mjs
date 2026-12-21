@@ -46,6 +46,9 @@ test('owned F1: one synthetic approval and signature, read-only fault probes, no
   for (const delta of [{ data: '0xab' }, { to: null }, { nonce: '1' }, { valueWei: '0' }, { gasLimit: '1' }]) {
     assert.throws(() => authority.check(approval, 0, { ...intent, op: { ...op, ...delta } }), /INTENT/);
   }
+  await node.rpc('anvil_mine', ['0x11']);
+  await gate.prime(node.rpc);
+  await node.rpc('anvil_mine', ['0x1']);
   const frame = await gate.observe(node.rpc, price);
   const raw = await wallets.deployer.signTransaction(transaction(op, price));
   const hash = Transaction.from(raw).hash;
@@ -68,6 +71,14 @@ test('owned F1: one synthetic approval and signature, read-only fault probes, no
   ]) {
     await assert.rejects(probe((m, p) => m === method ? result : node.rpc(m, p)), error);
   }
+  for (const code of ['HTTP_429', 'RPC_TIMEOUT']) {
+    await assert.rejects(probe(async (method, params) => {
+      if (method === 'eth_getTransactionReceipt') throw new Error(code);
+      return node.rpc(method, params);
+    }), new RegExp(code));
+  }
+  await assert.rejects(probe((method, params) =>
+    method === 'eth_getTransactionReceipt' ? undefined : node.rpc(method, params)), /TAIL_RECEIPT/);
   for (const [fields, error] of [
     [{ parentHash: ZeroHash }, /PENDING_FRAME/],
     [{ transactions: [{ hash, from: op.from }] }, /PENDING_DIRECT_SENDER/],

@@ -3,7 +3,7 @@ import { Transaction } from 'ethers';
 import { estimateOffer } from '../../scripts/sc10_case_execution.mjs';
 import { directFormat } from '../../scripts/sc10_transaction_permit.mjs';
 import { fundingFrameR2 } from './sc10-impact.mjs';
-import { accounting, actors, confirmed, digest, extend, header, rowHistory, transaction } from './sc10-academic-proof.mjs';
+import { accounting, actors, catchUp, confirmed, digest, extend, header, rowHistory, transaction } from './sc10-academic-proof.mjs';
 
 // Experimental time floors only; neither a real clock attestation nor a grant.
 export function remaining(now, deadline, floor) {
@@ -68,7 +68,12 @@ export function prepareGate({ context, plan, state, binding }, ledger) {
     if (error) throw error.reason;
     await fundingFrameR2(rpc, profile, undefined, open);
   }
-  return { index, op, scope, offer, observe };
+  async function prime(rpc) {
+    const tip = await header(rpc, 'latest');
+    await catchUp(rpc, scope, cursor, tip);
+    return tip;
+  }
+  return { index, op, scope, offer, observe, prime };
 }
 
 // Synthetic approval is an explicit independent comparison of the entire

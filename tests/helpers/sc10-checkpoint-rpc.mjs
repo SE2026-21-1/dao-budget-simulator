@@ -7,6 +7,7 @@ import { SEPOLIA } from '../../scripts/governance_sepolia.mjs';
 import { beaconRoots } from '../../scripts/sc10_code_frame.mjs';
 import { quantity } from '../../scripts/sc10_case_profile.mjs';
 import { checkHistory, checkReceipt } from './sc10-r2-probe.mjs';
+import { compareLogPages } from './sc10-log-pages.mjs';
 
 // Independent TV1/TV4 observation: #20 issuecomment-7883578384. Not a
 // substitute for genesis or permission to route any case through this host.
@@ -30,15 +31,17 @@ function receiptLogs(row, next) {
   return next;
 }
 
-export async function inspectRoute(endpoint, { post = fetch, pause = delay } = {}) {
+export async function inspectRoute(endpoint, { post = fetch, pause = delay, paged = false } = {}) {
   const url = new URL(endpoint);
   valid(url.protocol === 'https:' && !url.username && !url.password && !url.hash);
-  const checks = {}, metrics = {};
+  const checks = {}, metrics = paged ? { methods: {} } : {};
   let calls = 0, posts = 0, maxMs = 0, stage;
   async function request(...reads) {
+    if (calls + reads.length > 50) throw new Stop('CALL_LIMIT');
     if (posts) await pause(500);
     const batch = reads.map(([method, params = []]) => ({ jsonrpc: '2.0', method, params, id: ++calls }));
     const single = batch.length === 1;
+    if (paged) for (const { method } of batch) metrics.methods[method] = (metrics.methods[method] ?? 0) + 1;
     const start = performance.now();
     const signal = AbortSignal.timeout(10000);
     let payload;
@@ -46,7 +49,28 @@ export async function inspectRoute(endpoint, { post = fetch, pause = delay } = {
     try {
       const response = await post(url, { method: 'POST', redirect: 'error', signal,
         headers: { 'content-type': 'application/json' }, body: JSON.stringify(single ? batch[0] : batch) });
-      if (!response.ok) throw new Stop(response.status === 429 ? 'RATE_LIMIT' : 'HTTP_FAILURE');
+      if (!response.ok) {
+        metrics.httpStatus = response.status;
+        if (paged && stage === 'logs16' && response.status === 400) {
+          // This is the final request. Never retry it or turn an HTTP failure into a capability.
+          const parts = [];
+          let bytes = 0;
+          for await (const chunk of response.body) {
+            bytes += chunk.length;
+            if (bytes > 16384) break;
+            parts.push(chunk);
+          }
+          if (bytes <= 16384) {
+            let error;
+            try { error = JSON.parse(Buffer.concat(parts).toString('utf8'))?.error; }
+            catch { /* Non-JSON rejection: the status alone does not prove a range limit. */ }
+            if (Number.isSafeInteger(error?.code) && Math.abs(error.code) < 100000) metrics.rpcCode = error.code;
+            metrics.rangeLimitHint = typeof error?.message === 'string' &&
+              /(?:\b10[- ]blocks?\b|\bblock range\b|\bblocks? (?:range )?limit\b)/i.test(error.message);
+          }
+        }
+        throw new Stop(response.status === 429 ? 'RATE_LIMIT' : 'HTTP_FAILURE');
+      }
       const chunks = [];
       let size = 0;
       for await (const chunk of response.body) {
@@ -186,12 +210,29 @@ export async function inspectRoute(endpoint, { post = fetch, pause = delay } = {
       // The EIP-4788 system contract emits no events. This is only a range probe.
       valid(Array.isArray(rows) && rows.length === 0);
     }
-    await check('logs16', () => logs(height - 15, height));
+    // Opt-in: test the bounded path first, not a fallback after an HTTP failure.
+    const wide = () => check('logs16', () => logs(height - 15, height));
+    if (!paged) await wide();
+    const low = toQuantity(height - 15);
+    const lower = paged && await check('pageAnchor', async () => {
+      const h = await request(block(low));
+      valid(h.number === low && isHexString(h.hash, 32));
+      return h;
+    }, true);
     await check('logsPaged', async () => {
-      for (let i = height - 15; i <= height; i += 4) await logs(i, i + 3);
-    });
-    await check('canonicalClose', async () => valid((await request(block(tag))).hash === anchor.hash &&
-      (await request(block(tip.number))).hash === tip.hash), true);
+      // No events are expected for this public control. Empty pages are NOT a completeness proof.
+      await compareLogPages(filter => request(['eth_getLogs', [filter]]),
+        { address: beaconRoots, fromBlock: low, toBlock: tag }, []);
+    }, paged);
+    async function recheck(h) {
+      const current = await request(block(h.number));
+      valid(current.number === h.number && current.hash === h.hash);
+    }
+    await check('canonicalClose', async () => {
+      if (paged) await recheck(lower);
+      await recheck(anchor);
+      await recheck(tip);
+    }, true);
     // BE06 needs canonical hash selectors, not just historical heights.
     // Keep this separate so an unsupported selector cannot mask Direct evidence.
     await check('canonicalState', async () => {
@@ -200,8 +241,9 @@ export async function inspectRoute(endpoint, { post = fetch, pause = delay } = {
       valid(code === historicalCode);
       const word = await request(['eth_call', [numberCall, selector]]);
       valid(word === '0x' + BigInt(checkpoint).toString(16).padStart(64, '0'));
-      valid((await request(block(checkpoint))).hash === checkpointHash);
+      await recheck({ number: checkpoint, hash: checkpointHash });
     });
+    if (paged) await wide();
   } catch (error) {
     if (!(error instanceof Stop)) throw error;
     stop = { stage, reason: error.message };
@@ -212,14 +254,15 @@ export async function inspectRoute(endpoint, { post = fetch, pause = delay } = {
 
 if (import.meta.main) {
   try {
-    valid(process.argv.length === 3 && process.argv[2] === '--stdin' && !process.stdin.isTTY);
+    const paged = process.argv[2] === '--paged-stdin';
+    valid(process.argv.length === 3 && (paged || process.argv[2] === '--stdin') && !process.stdin.isTTY);
     let input = '';
     for await (const chunk of process.stdin.setEncoding('utf8')) {
       input += chunk;
       valid(input.length <= 4096);
     }
     valid(!/\s/.test(input.trim()));
-    const report = await inspectRoute(input.trim());
+    const report = await inspectRoute(input.trim(), { paged });
     console.log(JSON.stringify(report, null, 2));
     if (report.status === 'INCOMPLETE') process.exitCode = 1;
   } catch {

@@ -161,7 +161,9 @@ node scripts/sc10_tx_packet.mjs "${common[@]}" --plan "$PLAN" --approve-plan-sha
 
 ### Adapter Direct — chưa kích hoạt
 
-[Wrapper](../scripts/sc10_tx_direct.mjs) có danh sách activation rỗng, không có cờ mở khóa. Các lệnh sau chỉ kiểm tra công khai, không dùng khóa ví. Từ checkout sạch, `HELPER_SHA` và `APP_SHA` là hai commit đã chọn độc lập; không lấy HEAD để tự duyệt. Không dùng build từ PR như bản cài đã duyệt.
+[Wrapper](../scripts/sc10_tx_direct.mjs) và executor đều khóa: [trust root](../scripts/sc10_tx_activation.mjs) rỗng, không có cờ mở khóa. Mô hình đề xuất **chưa duyệt**: nhóm duyệt riêng danh tính đại diện TV1, khóa công khai Ed25519 khác operator, UUID và digest map trước khi đóng băng helper. Không lấy root từ hồ sơ. Mỗi inventory cần chữ ký rời `--activation` trên đúng bytes inventory (qua SHA-256), stage và digest bằng chứng: F dùng `--intake-k2` (biên bản đối soát vốn ngoài do người duyệt xác nhận, không tự xác minh nguồn bằng RPC), B dùng bản xuất F6 K2 kiểm với ledger gốc. Giữ cùng installation/review; grant không thay quyền nhận vốn, 23 quyết định TX-r1 hoặc K2. Recovery dùng lại inventory gốc còn hạn, không gia hạn. Không áp dụng DEMO.
+
+Các lệnh sau chỉ kiểm tra công khai, không dùng khóa ví. Từ checkout sạch, `HELPER_SHA` và `APP_SHA` là hai commit đã chọn độc lập; không lấy HEAD để tự duyệt. Không dùng build từ PR như bản cài đã duyệt.
 
 ```bash
 node scripts/sc10_tx_direct.mjs installation --approve-helper-head "$HELPER_SHA" --application-release-source "$APP_SHA"

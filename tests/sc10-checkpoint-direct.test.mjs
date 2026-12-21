@@ -13,6 +13,7 @@ import { buildDeploymentPlan } from '../scripts/sc10_deployment_coordinator.mjs'
 import { reviewPacket } from '../scripts/sc10_tx_packet.mjs';
 import { directMargin, requestPermit, verifyActivePermits } from '../scripts/sc10_transaction_permit.mjs';
 import { encode, fundingFixture } from './helpers/sc10-funding-synthetic.mjs';
+import { requireActivation, verifyStageEvidence } from '../scripts/sc10_tx_activation.mjs';
 
 const caseId = 'sc10-fresh-00000000-0000-4000-8000-000000000001';
 function setup() {
@@ -160,6 +161,101 @@ test('Direct rejects equality at each remaining-path floor for session, approval
   }
 });
 
+// Independent wire encoder. Only synthetic Ed25519 keys, never an EOA.
+function activationFixture(f) {
+  const pair = generateKeyPairSync('ed25519');
+  const issuer = 'nvdungmim', { accountsSha256, profileSha256 } = f.context;
+  const root = { issuer, publicKey: pair.publicKey, caseId, accountsSha256 };
+  const intakeBytes = encode({ status: 'EXTERNAL_INTAKE_RECONCILED_K2', chainId: '11155111', caseId,
+    accountsSha256, profileSha256, reconciliationSha256: sha256('synthetic intake') });
+  function issue(order, dependency = intakeBytes, chain = '11155111', dossier = 'sc10-fresh-txr1-20261219-01') {
+    const authorityBytes = encode(order), inventorySha256 = sha256(authorityBytes);
+    const stage = order.stage, funding = stage === 'FUNDING', prerequisiteSha256 = sha256(dependency);
+    const message = encode(['SC10/TX-r1/STAGE/v1', dossier, chain, issuer, stage, inventorySha256,
+      funding ? 'EXTERNAL_INTAKE_RECONCILED_K2' : 'F6_COMPLETE_K2', prerequisiteSha256]);
+    const signature = sign(null, message, pair.privateKey).toString('hex');
+    return { authorityBytes, approvedAuthoritySha256: inventorySha256, approvedReviewSha256: f.config.approvedReviewSha256,
+      activationBytes: encode({ inventorySha256, issuer, stage, prerequisiteSha256, signature }),
+      ...(funding ? { intakeBytes: dependency } : { fundingJournalBytes: dependency, approvedFundingJournalSha256: prerequisiteSha256 }) };
+  }
+  return { root, issue };
+}
+
+test('stage admission rejects untrusted, stale, cross-domain, incomplete and substituted evidence', () => {
+  const f = setup(), { root, issue } = activationFixture(f);
+  const order = f.make('FUNDING'), input = issue(order), grant = JSON.parse(input.activationBytes);
+  const reject = (candidate, trust = root, now = 1100) =>
+    assert.throws(() => verifyStageEvidence(trust, candidate, now), /DIRECT_NOT_ACTIVATED|Invalid public JSON/);
+  for (const activationBytes of [undefined, Buffer.from('{'), encode({}), encode({ ...grant, publicKey: 'self' }),
+    encode({ ...grant, signature: '0'.repeat(128) }), encode({ ...grant, issuer: 'dung0611' }),
+    encode({ ...grant, stage: 'BOOTSTRAP' })]) reject({ ...input, activationBytes });
+  for (const trust of [null, activationFixture(f).root, { ...root, issuer: 'other' },
+    { ...root, accountsSha256: sha256('other') }]) reject(input, trust);
+  for (const time of [999, 1450, NaN]) reject(input, root, time);
+  reject(issue(order, undefined, '1'));
+  reject(issue(order, undefined, '11155111', 'other'));
+  reject(issue(order, encode({ ...JSON.parse(input.intakeBytes), status: 'PENDING' })));
+  reject({ ...input, intakeBytes: undefined });
+  reject({ ...input, intakeBytes: encode({}) });
+  reject({ ...input, approvedReviewSha256: sha256('other') });
+  for (const patch of [{ stage: 'DEMO' }, { fromPrefix: 6, toPrefix: 8 }, { owner: 'other' },
+    { caseId: caseId.replace(/1$/, '2') }, { accountsSha256: sha256('other') }, { deploymentSource: '0'.repeat(40) }])
+    reject(issue({ ...order, ...patch }));
+  for (const patch of [{ profileSha256: sha256('other') }, { helperSha: '1'.repeat(40) }, { sessionId: 'renew' },
+    { expiresAt: new Date(1600).toISOString() }, { prefixProofSha256: sha256('other') },
+    ...['installationSha256', 'enrollmentSha256', 'packetSha256'].map(key => ({ review: { ...order.review, [key]: sha256('other') } }))]) {
+    const changed = { ...order, ...patch };
+    reject({ ...issue(changed), approvedReviewSha256: sha256(encode(changed.review)), activationBytes: input.activationBytes });
+  }
+  const b = f.make('BOOTSTRAP');
+  reject(issue(b, encode({})));
+  reject(issue(b, encode({ different: true })));
+  reject({ ...issue(b, encode({})), fundingJournalBytes: undefined });
+  reject({ ...issue(b, encode({})), activationBytes: input.activationBytes });
+  reject({ ...input, activationBytes: issue(f.make('FUNDING', 2)).activationBytes });
+  assert.throws(() => requireActivation({ ...input, root }), /DIRECT_NOT_ACTIVATED/);
+});
+
+test('one installation: profile → plan → packet → enrollment → 3 F and 7 B inventories, 23 cold decisions', async () => {
+  const f = setup(), { root, issue } = activationFixture(f), { decide } = bindOperator(f.config, f.ask);
+  const history = [], intents = new Set();
+  for (const stage of ['FUNDING', 'BOOTSTRAP']) {
+    // Model the retained F6 export as a digest dependency only. The executor
+    // still requires originalFunding and a canonical chain replay.
+    const dependency = stage === 'BOOTSTRAP' ? encode({ status: 'COMPLETE_K2', stage: 'FUNDING', chainId: '11155111',
+      confirmations: '2', caseId, helperSha: f.config.pins.helper, profileSha256: f.context.profileSha256,
+      accountsSha256: f.context.accountsSha256, history: history.map(j => ({ claim: { toPrefix: j.toPrefix }, journal: j })) }) : undefined;
+    for (const prefix of stage === 'FUNDING' ? [0, 2, 4] : [0, ...bounded.ends.slice(0, -1)]) {
+      const order = { ...f.make(stage, prefix), sessionId: `${stage}-${prefix}`, historySha256: sha256(encode(history)) };
+      if (dependency) order.fundingJournalSha256 = sha256(dependency);
+      const input = issue(order, dependency);
+      verifyStageEvidence(root, input, 1000);
+      verifyStageEvidence(root, input, 1449);
+      const journal = { ...order, chainId: '11155111', claimSha256: sha256(order.sessionId),
+        authoritySha256: input.approvedAuthoritySha256, aborts: [], permits: [], records: [] };
+      for (let i = prefix; i < order.toPrefix; i++) {
+        const { id, from, to, nonce, data, valueWei, gasLimit } = f.context.profile[stage.toLowerCase()][i];
+        const row = { operationId: id, status: 'AWAITING_SIGNER', signAttempted: false,
+          unsigned: { from, to, nonce, data, valueWei, gasLimit, gasPriceWei: '1' } };
+        journal.records.push(row);
+        let detached;
+        await assert.rejects(requestPermit(order, journal, async request => (detached = await decide(request)),
+          () => 1100, 1020), { code: 'CLOCK_BOUND_REQUIRED' });
+        assert.equal(journal.permits.length, i - prefix);
+        intents.add(detached.intent);
+        journal.permits.push(detached);
+        verifyActivePermits(order, journal);
+        assert.throws(() => verifyActivePermits(order, { ...journal, claimSha256: sha256('replay') }), /PERMIT_NOT_APPROVED/);
+        const transactionHash = '0x' + sha256(id);
+        Object.assign(row, { status: 'CONFIRMED_K2', transactionHash, receipt: { transactionHash } });
+      }
+      history.push(journal);
+    }
+  }
+  assert.equal(intents.size, 23);
+  assert.deepEqual(history.map(j => j.toPrefix), [2, 4, 6, 3, 5, 8, 10, 13, 15, 17]);
+});
+
 for (const stage of ['FUNDING', 'BOOTSTRAP']) test(`Direct ${stage} refuses valid inventory before access, even in local mode`, async t => {
   const { config, make, context } = setup();
   const order = make(stage), authorityBytes = encode(order);
@@ -168,10 +264,13 @@ for (const stage of ['FUNDING', 'BOOTSTRAP']) test(`Direct ${stage} refuses vali
   const store = createDirectStore(binding);
   const denied = t.mock.fn(() => { throw new Error('unexpected capability'); });
   const execute = stage === 'FUNDING' ? executeFundingSegment : executeBootstrapSegment;
-  await assert.rejects(execute({ ...config.input, store, schedule: bounded, clock: undefined, campaignId: order.campaignId,
-    authorityBytes, approvedAuthoritySha256: sha256(authorityBytes), approvedReviewSha256: config.approvedReviewSha256,
-    fundingJournalBytes: encode({}), approvedFundingJournalSha256: sha256('{}'), bootstrapAudit: denied,
-    rpc: denied, loadSigner: denied, decide: denied }), { code: 'DIRECT_NOT_ACTIVATED' });
+  const { root, issue } = activationFixture({ context, config });
+  const signed = issue(order, stage === 'FUNDING' ? undefined : encode({}));
+  for (const extra of [{}, { ...signed, root, trustedAuthority: root, recoverBeforeCapability: true }])
+    await assert.rejects(execute({ ...config.input, store, schedule: bounded, clock: undefined, campaignId: order.campaignId,
+      authorityBytes, approvedAuthoritySha256: sha256(authorityBytes), approvedReviewSha256: config.approvedReviewSha256,
+      ...(stage === 'BOOTSTRAP' && { fundingJournalBytes: encode({}), approvedFundingJournalSha256: sha256('{}') }),
+      ...extra, bootstrapAudit: denied, rpc: denied, loadSigner: denied, decide: denied }), { code: 'DIRECT_NOT_ACTIVATED' });
   assert.equal(denied.mock.callCount(), 0);
 });
 

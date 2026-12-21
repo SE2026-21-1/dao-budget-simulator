@@ -12,6 +12,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { syncBuiltinESMExports } from 'node:module';
 import fs from 'node:fs';
 import { tmpdir } from 'node:os';
+import { detachedReject, preparePipeLoad, routeDelay } from './sc10-route-sample.mjs';
 import { operatorAdapter } from '../../scripts/sc10_tx_operator.mjs';
 import { reviewPacket } from '../../scripts/sc10_tx_packet.mjs';
 import { fundingFrame, fundingFrameR2 } from './sc10-impact.mjs';
@@ -89,6 +90,7 @@ function prepareSegment(segment, operator) {
 // Cast 1.8.5 uses eth-keystore 0.5.0: log2(N)=13, r=8, p=1, dklen=32.
 // Encrypt only the public fixture role, never a supplied path, password or wallet.
 const scrypt = { N: 8192, r: 8, p: 1 };
+const readDelayMs = routeDelay(process.env.SC10_TEST_READ_DELAY_MS);
 async function testKey(fixture, directory, stage, prefix) {
   const { role, from } = fixture.profile[stage.toLowerCase()][prefix];
   const wallet = fixture.wallets[role];
@@ -99,6 +101,7 @@ async function testKey(fixture, directory, stage, prefix) {
   const { n, r, p, dklen } = JSON.parse(store).Crypto.kdfparams;
   assert.deepEqual({ N: n, r, p, dklen }, { ...scrypt, dklen: 32 });
   await writeFile(path, store, { mode: 0o600, flag: 'wx' });
+  if (readDelayMs) return preparePipeLoad(directory, stage, role, from, path);
   return async () => {
     const loaded = await Wallet.fromEncryptedJson((await readCasePrivateFile(path)).toString(), password);
     assert.equal(loaded.address, from);
@@ -166,8 +169,8 @@ async function preparedDryRun(segment, prefix, { fixture, directory, human, t })
   const target = () => stats.sends === prior;
   const unlock = await testKey(fixture, directory, stage, prefix);
   const gates = {}, writes = [];
-  const result = { prefix, mode: human ? 'INVALID_TTY_CHALLENGE' : 'AUTOMATED_REHEARSAL_NOT_HUMAN',
-    operatorReactionMs: null, scrypt, gates, writes, blocked: 0 };
+  const result = { prefix, mode: readDelayMs ? 'DETACHED_REJECT_FD4' : human ? 'INVALID_TTY_CHALLENGE' : 'AUTOMATED_REHEARSAL_NOT_HUMAN',
+    operatorReactionMs: null, scrypt, readDelayMs, gates, writes, blocked: 0 };
   const { quoteMs, loadMs, signMs, dispatchMs } = review;
   result.review = { quoteMs, loadMs, signMs, dispatchMs };
   let gate, opened, inflight = 0, q, quotedAt, screen, signedHash, k2;
@@ -233,6 +236,7 @@ async function preparedDryRun(segment, prefix, { fixture, directory, human, t })
     if (!inflight++) gate.waves++;
     const start = performance.now();
     try {
+      if (readDelayMs) await delay(readDelayMs);
       const value = await rpc(method, params);
       if (signedHash && params?.[0] === signedHash && value === null) {
         if (method === 'eth_getTransactionByHash') gate.absentTransaction = true;
@@ -261,7 +265,8 @@ async function preparedDryRun(segment, prefix, { fixture, directory, human, t })
       const marginMs = input.displayMargin({ expiresAt: cutoff });
       const finalScreen = JSON.stringify({ ...screen, gasPriceWei, maxWei, marginMs, intent: input.intent,
         quotedAt: new Date(quotedAt).toISOString(), cutoff: new Date(cutoff).toISOString() });
-      if (human) result.operatorReactionMs = await rejectChallenge(finalScreen, Math.ceil(marginMs));
+      if (readDelayMs) result.operatorReactionMs = await detachedReject(finalScreen, () => input.displayMargin({ expiresAt: cutoff }));
+      else if (human) result.operatorReactionMs = await rejectChallenge(finalScreen, Math.ceil(marginMs));
     }
     const decision = await decide(input);
     // The fixture issues at requestedAt. Do not backdate or waive UTC_early
@@ -548,6 +553,7 @@ export async function rehearse(t, campaign, stopAt) {
   if (stopAt !== undefined) assert.ok(r2 && ['F1', 'B16'].includes(stopAt));
   const prepared = stopAt !== undefined && process.env.SC10_PREPARED_ACCEPTANCE === '1';
   const human = process.env.SC10_TEST_TTY === '1';
+  if (readDelayMs) assert.ok(prepared && human, 'Route sample requires prepared no-send and human TTY');
   if (prepared) {
     const root = await realpath(tmpdir());
     assert.ok(!`${root}/`.startsWith(resolve(import.meta.dirname, '../..') + '/'), 'Scratch must be outside the checkout');

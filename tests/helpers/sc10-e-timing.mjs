@@ -40,9 +40,9 @@ export function rowsFromTrace({ phases, waves }) {
   return rows;
 }
 
-function project(row, rtt, human, phase, io, aligned, lag) {
-  const pace = accountPacer();
-  let now = 0, due = 0, peak = 0, charge = 0, left = 0;
+function project(row, rtt, human, phase, io, aligned, lag, campaign) {
+  const pace = campaign?.pace ?? accountPacer();
+  let now = campaign?.now ?? 0, due = 0, peak = 0, charge = 0, left = 0;
   const starts = [], charges = [];
   function send(cu) {
     const start = aligned ? pace(now, cu) : Math.max(now, due);
@@ -56,13 +56,22 @@ function project(row, rtt, human, phase, io, aligned, lag) {
     return start;
   }
   row.preflight.waves.forEach(send);
+  if (campaign) {
+    now += row.preflight.local;
+    phase = (phase + now) % slot;
+  }
   const q = now;
+  const deadline = Math.min(campaign?.expires ?? Infinity, q + 60000);
   const height = at => Math.floor((phase + at - q) / slot);
   const result = { row: row.row, rtt, human, phase, signed: false };
-  const done = stop => ({ ...result, stop, peak, elapsed: now - q });
+  const done = stop => {
+    if (campaign) campaign.now = now;
+    return { ...result, stop, peak, elapsed: now - q };
+  };
   row.quote.waves.forEach(send);
   now += human + io.approval;
-  if (now - q >= 40000) return done('approval_floor');
+  if (campaign) now += row.quote.local;
+  if (deadline - now <= 20000) return done('approval_floor');
   now += io.load;
   const age = h => phase + now - q - h * slot + lag;
   // Delta after human reaction, 236 tx/block: header(s) plus page anchors,
@@ -82,18 +91,19 @@ function project(row, rtt, human, phase, io, aligned, lag) {
     cursor = height(send(20));
     send(20);
     suffix(cursor);
+    if (campaign) now += row.prime.local;
     // No mutable observation is retained. Wait at most one slot, still
     // charged to the original q. Lag denotes publication after slot start.
     if (!runway(age(cursor), 9000)) {
       now += Math.max(0, slot - age(cursor));
       for (let i = 0; i < 4; i++) {
-        if (now - q >= 40000) return done('load_floor');
+        if (deadline - now <= 20000) return done('load_floor');
         if (height(send(20)) > cursor) break;
         if (i === 3) return done('unsigned_head_wait');
         now += 1000;
       }
     }
-    if (now - q >= 40000) return done('load_floor');
+    if (deadline - now <= 20000) return done('load_floor');
   }
   const start = now;
   const [open, heightRead, pin, ...rest] = row.preSign.waves;
@@ -103,15 +113,16 @@ function project(row, rtt, human, phase, io, aligned, lag) {
   suffix(h - cursor);
   rest.forEach(send);
   if (height(starts.at(-1)) !== h) return done('unsigned_head');
+  if (campaign) now += row.preSign.local;
   result.preSignMs = now - start;
-  if (60000 - (now - q) <= signFloor(now - start)) return done('sign_floor');
+  if (deadline - now <= signFloor(now - start)) return done('sign_floor');
   if (aligned && !runway(age(h), 5000)) return done('unsigned_runway');
   if (aligned && pace.available(now) < row.guard.cu + 50) return done('unsigned_quota');
   result.signed = true;
   now += io.sign;
   const signedAt = now;
   now += io.persistence;
-  const cutoff = Math.min(signedAt + 10000, q + 57000);
+  const cutoff = Math.min(signedAt + 10000, deadline - 3000);
   if (now >= cutoff) return done('signed_timeout');
   let changed = false;
   for (const cost of row.guard.waves) {
@@ -120,6 +131,7 @@ function project(row, rtt, human, phase, io, aligned, lag) {
     if (changed) return done('signed_head');
   }
   now += io.guardLocal;
+  if (campaign && !runway(age(h), 1)) return done('signed_runway');
   if (aligned) {
     const at = now;
     send(50);
@@ -130,6 +142,38 @@ function project(row, rtt, human, phase, io, aligned, lag) {
   if (now >= cutoff) return done('signed_timeout');
   // A change after the last read may go unobserved: do not call it a safe stop.
   return done(height(now) === h ? 'pass' : 'dispatch_race');
+}
+
+// A conditional schedule, not authority: assume an independent approval is
+// available at each cut. No retries, phase selection or reset of account debt.
+// Optimistic after dispatch: next-slot inclusion, two descendants, measured
+// reconcile/audit waves, no extra catch-up, no NTS or reviewer wait modelled.
+export function campaignProjection(rows, rtt, human, phase, lag = 0) {
+  assert.ok(rows.every(row => row.prime), 'Need a measured E qualification trace with prime');
+  const state = { pace: accountPacer(), now: 0, expires: null };
+  const cuts = [];
+  let wave = 0;
+  for (const [index, row] of rows.entries()) {
+    if (state.expires === null) state.expires = state.now + 480000;
+    const io = { approval: row.approval.ms, load: 124.8477, sign: row.sign.ms,
+      persistence: row.persistence.ms, guardLocal: row.guard.local };
+    const result = project(row, rtt, human, phase, io, true, lag, state);
+    if (result.stop !== 'pass') return { completed: index, result, cuts };
+    const included = state.now + slot - (state.now + phase) % slot;
+    state.now = included + 2 * slot;
+    for (const stage of [row.reconcile, row.audit]) {
+      if (!stage) continue;
+      if (stage === row.audit) {
+        cuts.push({ row: row.row, remainingAtClose: state.expires - state.now });
+        state.expires = null;
+      }
+      for (const cost of stage.waves) {
+        state.now = state.pace(state.now, cost) + (rtt === 'jitter' ? jitter[wave++ % jitter.length] : rtt);
+      }
+      state.now += stage.local;
+    }
+  }
+  return { completed: rows.length, cuts };
 }
 
 function summary(cases) {

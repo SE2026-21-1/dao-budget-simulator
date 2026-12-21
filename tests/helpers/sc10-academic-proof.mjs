@@ -57,7 +57,7 @@ export async function actors(rpc, accounts, expected, roles, tag) {
 // One scan only. At 20 tCU/receipt versus 500/block, select the cheaper
 // transport from the header already fetched by the scanner. Never retry via
 // the other method. Both paths still pass through #129's complete slot checks.
-function receiptReads(read) {
+function receiptReads(read, inspect) {
   const slots = new Map();
   async function rpc(method, params = []) {
     const value = await read(method, params);
@@ -70,24 +70,61 @@ function receiptReads(read) {
     const hashes = slots.get(number);
     slots.delete(number);
     assert.ok(Array.isArray(hashes), 'MISSING_BLOCK_SCOPE');
+    inspect?.(number, hashes);
     if (hashes.length > 25) return read(method, [number]);
     return mapProofReads(hashes, hash => read('eth_getTransactionReceipt', [hash]));
   }
   return { rpc, offlineBlockRpc };
 }
 
-// Reuse the repository's full slot/receipt scanner, not just eth_getLogs.
-export async function extend(rpc, binding, from, to, receipts = []) {
+// Only confirmed, fully reconciled ancestry crosses rows. A restarted process
+// must reconstruct it from the cold audit, never from the last height alone.
+const confirmedHistory = new WeakMap();
+export function rowHistory(binding, records) {
+  const prior = confirmedHistory.get(binding);
+  if (records.length) {
+    assert.equal(prior?.records, digest(records), 'COLD_REPLAY_REQUIRED');
+    assert.deepEqual(prior.end, records.at(-1).anchor, 'PREFIX_REORG');
+  }
+  return { end: records.at(-1)?.anchor ?? binding.start, seen: new Set(), prior: records.length ? prior.seen : undefined };
+}
+
+// Hashes are staged while #129 verifies each slot. Nothing is visible to
+// another gate until receipt, logs, ancestry AND the caller's frame close.
+export async function extend(rpc, binding, from, to, receipts = [], history, close) {
+  if (history) assert.deepEqual(history.end, from, 'NONCONTIGUOUS_SUFFIX');
   const span = quantity(to.number) - quantity(from.number);
   assert.ok(span >= 0n && span <= 16n, 'ANCESTRY_LIMIT');
   assert.deepEqual(anchor(await header(rpc, from.number)), from, 'PREFIX_REORG');
   if (!span) {
     assert.deepEqual(anchor(to), from, 'HEAD_MISMATCH');
     assert.equal(receipts.length, 0, 'MISSING_INCLUSION');
-    return;
+    return close?.();
   }
-  const scan = receiptReads(rpc);
+  const staged = new Set();
+  const scan = receiptReads(rpc, (_, hashes) => {
+    for (const hash of hashes) {
+      const key = hash.toLowerCase();
+      assert.ok(!history?.prior?.has(key) && !history?.seen.has(key), 'DUPLICATE_TRANSACTION');
+      staged.add(key);
+    }
+  });
   await createTipDelta(scan)({ rpc: scan.rpc, binding, addresses: binding.addresses, from, to, receipts });
+  try {
+    await close?.();
+  } catch (error) {
+    // A completed canonical scan is not permission to continue. Only its
+    // immutable evidence can survive a moving close, privately in this gate.
+    if (history && error.code === 'CHECKPOINT_HEAD_CHANGED') {
+      history.pendingScan = { end: anchor(to), seen: staged };
+    }
+    throw error;
+  }
+  if (history) {
+    assert.deepEqual(history.end, from, 'STALE_SUFFIX');
+    for (const key of staged) history.seen.add(key);
+    history.end = anchor(to);
+  }
 }
 
 async function inclusion(rpc, op, hash, price) {
@@ -133,7 +170,8 @@ export async function reconcile({ rpc, plan, binding, state, context }, ledger) 
   const tip = await header(rpc, 'latest');
   const previous = records.at(-1)?.anchor ?? binding.start;
   assert.ok(quantity(receipt.blockNumber) > quantity(previous.number), 'PREFIX_ORDER');
-  await extend(rpc, { ...binding, ledger: ledger.seal, prefix: index }, previous, tip, [receipt]);
+  const history = rowHistory(binding, records);
+  await extend(rpc, { ...binding, ledger: ledger.seal, prefix: index }, previous, tip, [receipt], history);
   const hashes = { ...records.at(-1)?.hashes };
   if (index >= 6) {
     const runtime = await state.after(rpc, index - 5, receipt, receipt.blockNumber, hashes);
@@ -146,20 +184,49 @@ export async function reconcile({ rpc, plan, binding, state, context }, ledger) 
   await ledger.append({ index, phase: 'CONFIRMED', transactionHash, receipt, anchor: anchor(tip), hashes,
     operationId: op.id, unsigned: { from: op.from, to: op.to, data: op.data, nonce: op.nonce,
       valueWei: op.valueWei, gasLimit: op.gasLimit, gasPriceWei: price } });
+  const seen = history.prior ?? new Set();
+  for (const key of history.seen) seen.add(key);
+  confirmedHistory.set(binding, { records: digest(confirmed(ledger)), end: history.end, seen });
 }
 
 export async function audit({ context, binding, rpc, plan }, ledger) {
   const records = confirmed(ledger), { profile, accounts, profileSha256, accountsSha256 } = context;
   assert.equal(ledger.entries.length, records.length * 3, 'UNRESOLVED_TAIL');
   const tip = await header(rpc, 'latest');
+  // One ordered cold scan, not a new scanner per receipt. Preserve each
+  // record's original K2 boundary as well as the final tip boundary.
+  const scope = { ...binding, ledger: ledger.seal, prefix: records.length };
+  const seen = new Set(), tail = new Set(), pins = new Map();
   let previous = binding.start;
   for (const [index, record] of records.entries()) {
     const receipt = await inclusion(rpc, plan[index], record.transactionHash, record.unsigned.gasPriceWei);
     assert.deepEqual(receipt, record.receipt, 'COLD_RECEIPT_DRIFT');
-    await extend(rpc, { ...binding, ledger: ledger.seal, prefix: index }, previous, record.anchor, [receipt]);
+    assert.ok(quantity(receipt.blockNumber) > quantity(previous.number) &&
+      quantity(receipt.blockNumber) + 2n <= quantity(record.anchor.number), 'DELTA_K2');
+    pins.set(record.anchor.number, record.anchor.hash);
     previous = record.anchor;
   }
-  await extend(rpc, { ...binding, ledger: ledger.seal, prefix: records.length }, previous, tip);
+  const cold = receiptReads(async (method, params) => {
+    const block = await rpc(method, params);
+    if (method === 'eth_getBlockByNumber' && pins.has(params[0])) {
+      assert.equal(block.hash, pins.get(params[0]), 'PREFIX_REORG');
+      pins.delete(params[0]);
+    }
+    return block;
+  }, (number, hashes) => {
+    const partition = quantity(number) <= quantity(previous.number) ? seen : tail;
+    for (const hash of hashes) partition.add(hash.toLowerCase());
+  });
+  if (quantity(tip.number) > quantity(binding.start.number)) {
+    await createTipDelta(cold)({ rpc: cold.rpc, binding: scope, addresses: binding.addresses,
+      from: binding.start, to: tip, receipts: records.map(record => record.receipt) });
+  } else assert.deepEqual(anchor(tip), binding.start, 'PREFIX_REORG');
+  assert.equal(pins.size, 0, 'MISSING_ANCHOR');
+  const history = { end: anchor(tip), seen: tail, prior: seen };
+  function publish() {
+    // Post-prefix blocks are rescanned if a new row starts from the last K2 pin.
+    confirmedHistory.set(binding, { records: digest(records), end: previous, seen });
+  }
   const expected = accounting(profile, records);
   for (const tag of [tip.number, 'pending']) {
     await actors(rpc, accounts, expected, Object.keys(accounts), tag);
@@ -171,6 +238,7 @@ export async function audit({ context, binding, rpc, plan }, ledger) {
   // The bootstrap auditor requires the deployer's six native transfers.
   if (records.length < 6) {
     assert.deepEqual(anchor(await header(rpc, 'latest')), anchor(tip), 'AUDIT_HEAD_DRIFT');
+    publish();
     return { stage: 'FUNDING', confirmedPrefix: records.length, tip: anchor(tip), ledger: ledger.seal };
   }
   const bootstrap = records.slice(6).map(record => ({ ...record, status: 'CONFIRMED_K2' }));
@@ -181,11 +249,26 @@ export async function audit({ context, binding, rpc, plan }, ledger) {
   // A long cold audit may span several blocks. Never relabel the original
   // proof as current: connect both observations and verify every later slot.
   const audited = { number: toQuantity(BigInt(proof.tipAnchor.number)), hash: proof.tipAnchor.hash };
-  const scope = { ...binding, ledger: ledger.seal, prefix: records.length };
-  await extend(rpc, scope, anchor(tip), audited);
-  const close = anchor(await header(rpc, 'latest'));
-  await extend(rpc, scope, audited, close);
-  for (const tag of [close.number, 'pending']) await actors(rpc, accounts, expected, Object.keys(accounts), tag);
-  assert.deepEqual(anchor(await header(rpc, 'latest')), close, 'AUDIT_HEAD_DRIFT');
-  return { ...proof, canonicalClose: close };
+  async function catchUp(target) {
+    assert.ok(quantity(target.number) - quantity(history.end.number) <= 16n * 16n, 'AUDIT_BACKLOG');
+    while (quantity(target.number) - quantity(history.end.number) > 16n) {
+      const number = toQuantity(quantity(history.end.number) + 16n);
+      const next = await header(rpc, number);
+      assert.equal(next.number, number, 'DELTA_ANCESTRY');
+      await extend(rpc, scope, history.end, next, [], history);
+    }
+    await extend(rpc, scope, history.end, target, [], history);
+  }
+  await catchUp(audited);
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const close = anchor(await header(rpc, 'latest'));
+    await catchUp(close);
+    for (const tag of [close.number, 'pending']) await actors(rpc, accounts, expected, Object.keys(accounts), tag);
+    const latest = anchor(await header(rpc, 'latest'));
+    if (quantity(latest.number) > quantity(close.number)) continue;
+    assert.deepEqual(latest, close, 'AUDIT_HEAD_DRIFT');
+    publish();
+    return { ...proof, canonicalClose: close };
+  }
+  assert.fail('AUDIT_HEAD_DRIFT');
 }

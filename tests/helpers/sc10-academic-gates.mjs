@@ -3,7 +3,7 @@ import { Transaction } from 'ethers';
 import { estimateOffer } from '../../scripts/sc10_case_execution.mjs';
 import { directFormat } from '../../scripts/sc10_transaction_permit.mjs';
 import { fundingFrameR2 } from './sc10-impact.mjs';
-import { accounting, actors, anchor, confirmed, digest, extend, header, transaction } from './sc10-academic-proof.mjs';
+import { accounting, actors, confirmed, digest, extend, header, rowHistory, transaction } from './sc10-academic-proof.mjs';
 
 // Experimental time floors only; neither a real clock attestation nor a grant.
 export function remaining(now, deadline, floor) {
@@ -20,13 +20,41 @@ export function prepareGate({ context, plan, state, binding }, ledger) {
   const scope = { ...binding, ledger: ledger.seal, prefix: index };
   const order = { format: directFormat, stage: op.stage, review: { approvedTipWei: 1 } };
   const offer = (rpc, price) => estimateOffer(rpc, context, order, op, price);
-  let cursor = prefix?.anchor ?? binding.start;
+  const cursor = rowHistory(binding, records);
   async function observe(rpc, price, signedHash) {
     const [chain, genesis, open] = await Promise.all([rpc('eth_chainId'), header(rpc, '0x0'),
       fundingFrameR2(rpc, profile, undefined)]);
     assert.equal(chain, '0xaa36a7', 'CHAIN');
     assert.equal(genesis.hash, binding.genesis, 'GENESIS');
-    await extend(rpc, scope, cursor, open.tip);
+    // Never carry a mutable observation or a provisional scan across gates.
+    // Recheck the tentative end hash, scan only its new descendants, then
+    // commit both partitions together after a successful live frame close.
+    const pending = cursor.pendingScan;
+    delete cursor.pendingScan;
+    if (!pending) {
+      await extend(rpc, scope, cursor.end, open.tip, [], cursor, () => verifyFrame(rpc, open, price, signedHash));
+      return;
+    }
+    assert.deepEqual(await pinned(rpc, cursor.end), cursor.end, 'PREFIX_REORG');
+    const prior = { has: key => cursor.seen.has(key) || cursor.prior?.has(key) };
+    const trial = { ...pending, prior };
+    try {
+      await extend(rpc, scope, trial.end, open.tip, [], trial, () => verifyFrame(rpc, open, price, signedHash));
+    } catch (error) {
+      if (trial.pendingScan) {
+        for (const key of trial.pendingScan.seen) pending.seen.add(key);
+        cursor.pendingScan = { end: trial.pendingScan.end, seen: pending.seen };
+      }
+      throw error;
+    }
+    for (const key of trial.seen) cursor.seen.add(key);
+    cursor.end = trial.end;
+  }
+  async function pinned(rpc, point) {
+    const { number, hash } = await header(rpc, point.number);
+    return { number, hash };
+  }
+  async function verifyFrame(rpc, open, price, signedHash) {
     const checks = [offer(rpc, price)];
     for (const tag of [open.tip.number, 'pending']) {
       checks.push(actors(rpc, accounts, expected, roles, tag));
@@ -38,7 +66,6 @@ export function prepareGate({ context, plan, state, binding }, ledger) {
     const error = results.find(r => r.status === 'rejected');
     if (error) throw error.reason;
     await fundingFrameR2(rpc, profile, undefined, open);
-    cursor = anchor(open.tip);
   }
   return { index, op, scope, offer, observe };
 }

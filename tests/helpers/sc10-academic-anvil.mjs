@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { toQuantity } from 'ethers';
+import { readLogPages } from '../../scripts/sc10_log_pages.mjs';
 import { PROFILE_TTL480 } from '../../scripts/sc10_authority_policy.mjs';
 import { quantity } from '../../scripts/sc10_case_profile.mjs';
 import { createOfflineCase, buildSyntheticCase } from './sc10-case-fork.mjs';
@@ -12,27 +12,6 @@ import { anchor, audit, confirmed, digest, header, reconcile } from './sc10-acad
 import { execute, prepareGate, remaining } from './sc10-academic-gates.mjs';
 import { meter, summarize } from './sc10-academic-transport.mjs';
 import { exerciseFailures } from './sc10-academic-faults.mjs';
-
-// Keep archive reads bounded even during the full source audit. The audit
-// independently checks ordered receipts and rechecks the canonical headers.
-function boundedLogs(read) {
-  return async (method, params) => {
-    if (method !== 'eth_getLogs') return read(method, params);
-    const [filter] = params, first = quantity(filter.fromBlock), last = quantity(filter.toBlock);
-    assert.ok(first <= last);
-    const rows = [];
-    for (let n = first; n <= last; n += 4n) {
-      const end = n + 3n < last ? n + 3n : last;
-      const page = await read(method, [{ ...filter, fromBlock: toQuantity(n), toBlock: toQuantity(end) }]);
-      assert.ok(Array.isArray(page));
-      for (const row of page) {
-        assert.ok(quantity(row.blockNumber) >= n && quantity(row.blockNumber) <= end, 'PAGE_RANGE');
-        rows.push(row);
-      }
-    }
-    return rows;
-  };
-}
 
 const milestones = new Set([6, 11, 16, 17, 18, 22, 23]);
 const label = index => index < 6 ? `F${index + 1}` : `B${index - 5}`;
@@ -54,7 +33,7 @@ export async function rehearse({ moving = true, paced = false, slots = false, fa
       binding, moving, paced, slots, audits: [], rows: [], rejected: [] };
     const trace = { waves: [], stage: 'prepare', pace: false };
     let advanced = false;
-    const rpc = boundedLogs(meter(async (method, params) => {
+    const read = meter(async (method, params) => {
       // Advance a real head in the middle of a read set. The close must force
       // a complete fresh observation without a second approval or signature.
       if (moving && !trace.slotTrial && !advanced && trace.stage === 'q' && trace.gate === 'load' && method === 'eth_estimateGas') {
@@ -66,7 +45,9 @@ export async function rehearse({ moving = true, paced = false, slots = false, fa
         await node.rpc('anvil_mine', ['0x1']);
       }
       return node.rpc(method, params);
-    }, trace));
+    }, trace);
+    const rpc = (method, params) => method === 'eth_getLogs' ? readLogPages(read, params) : read(method, params);
+    const schedule = [];
     const env = { context, plan, state, binding, rpc, trace };
     const reopen = () => openLedger(directory, binding, ledger.seal);
     async function milestone(count) {
@@ -80,6 +61,28 @@ export async function rehearse({ moving = true, paced = false, slots = false, fa
       report.audits.push({ count, seal: ledger.seal, proof: digest(proof), reads: summarize(trace.waves.slice(start)) });
       return proof;
     }
+    if (faults) {
+      // Advance a nonempty suffix during a real frame, then prove the next
+      // attempt re-pins its end without re-fetching the scanned log range.
+      const probe = prepareGate(env, ledger);
+      const ranges = [];
+      let change = true;
+      const observe = () => probe.observe(async (method, params) => {
+        if (method === 'eth_getLogs') ranges.push(params[0]);
+        if (method === 'eth_estimateGas' && change) {
+          change = false;
+          await node.rpc('anvil_mine', ['0x1']);
+        }
+        return rpc(method, params);
+      });
+      await node.rpc('anvil_mine', ['0x1']);
+      await assert.rejects(observe(), { code: 'CHECKPOINT_HEAD_CHANGED' });
+      await observe();
+      assert.equal(ranges.length, 2);
+      assert.equal(quantity(ranges[1].fromBlock), quantity(ranges[0].toBlock) + 1n);
+      report.rejected.push('MOVING_CLOSE_SUFFIX_ONLY');
+    }
+    const deploymentStart = performance.now();
     for (const [index, op] of plan.entries()) {
       const row = label(index);
       trace.stage = 'prepare';
@@ -148,6 +151,7 @@ export async function rehearse({ moving = true, paced = false, slots = false, fa
       assert.equal(node.report.sends.length, index + 1);
       if (moving && !trace.slotTrial) assert.ok(trace.refreshes >= 1, 'HEAD_ADVANCE_NOT_OBSERVED');
       const q = trace.waves.slice(start, end);
+      schedule.push({ row, waves: q, preWaves: trace.waves.slice(pre, start) });
       const result = { row, refreshes: trace.refreshes, qMs: Math.ceil(trace.qMs),
         pre: summarize(trace.waves.slice(pre, start)), actual: summarize(q),
         gates: Object.fromEntries(['quote', 'load', 'sign', 'signed', 'dispatch'].map(name =>
@@ -175,9 +179,11 @@ export async function rehearse({ moving = true, paced = false, slots = false, fa
       }
     }
     assert.equal(node.report.remoteMutations, 0);
+    report.deploymentMs = Math.ceil(performance.now() - deploymentStart);
     report.seal = ledger.seal;
     report.sends = node.report.sends.length;
     await node.save('academic-evidence.json', report);
+    await node.save('academic-waves.json', { rows: schedule });
     return report;
   } finally { await node.close(); }
 }

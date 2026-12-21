@@ -71,16 +71,29 @@ test('four-block-only endpoint rejects unpaged #134; simulated paging still chec
   assert.deepEqual(g.pages, [[2, 5], [6, 9], [10, 13], [14, 16]]);
 });
 
-test('reopening #134 at a validated anchor loses cross-boundary duplicate detection', async () => {
+test('partitioned frame, retained scanner and cold scan reject the same cross-boundary duplicate', async () => {
   const f = fixture({ duplicate: true });
   const verify = createTipDelta({ offlineBlockRpc: f.rpc });
   await verify(f.request(17));
   await assert.rejects(verify(f.request(18)), /DUPLICATE_TRANSACTION/);
   await assert.rejects(createTipDelta({ offlineBlockRpc: f.rpc })(f.request(18)), /DUPLICATE_TRANSACTION/);
   const g = fixture({ duplicate: true });
-  await extend(g.rpc, binding, point(1), point(17));
-  await extend(g.rpc, binding, point(17), point(18));
-  assert.deepEqual(g.batches, Array.from({ length: 17 }, (_, i) => 2 + i));
+  const history = { end: point(1), seen: new Set() };
+  await extend(g.rpc, binding, point(1), point(17), [], history);
+  await assert.rejects(extend(g.rpc, binding, point(17), point(18), [], history), /DUPLICATE_TRANSACTION/);
+  assert.deepEqual(history.end, point(17));
+  assert.equal(history.seen.size, 16 * 236);
+});
+
+test('failed frame cannot commit staged transactions or move the suffix boundary', async () => {
+  const f = fixture();
+  const history = { end: point(1), seen: new Set() };
+  await assert.rejects(extend(f.rpc, binding, point(1), point(3), [], history,
+    () => { throw Error('CHECKPOINT_HEAD_CHANGED'); }), /CHECKPOINT_HEAD_CHANGED/);
+  assert.equal(history.seen.size, 0);
+  await assert.rejects(extend(f.rpc, binding, point(3), point(4), [], history), /NONCONTIGUOUS_SUFFIX/);
+  await extend(f.rpc, binding, point(1), point(4), [], history);
+  assert.equal(history.seen.size, 708);
 });
 
 test('canonical end changes after dense suffix; #129 requires full replay after failure', async () => {
@@ -105,7 +118,7 @@ test('canonical end changes after dense suffix; #129 requires full replay after 
   assert.deepEqual(f.batches, Array.from({ length: 17 }, (_, i) => 2 + i));
 });
 
-test('funding audit rejects moving close, then reopening 17 blocks from start is blocked', async () => {
+test('funding cold replay covers a 17-block gap, rejecting a moving close on either side of the boundary', async () => {
   const f = fixture();
   let latest = 17;
   const rpc = async (method, params) => {
@@ -119,6 +132,6 @@ test('funding audit rejects moving close, then reopening 17 blocks from start is
   const reopen = () => audit({ rpc, binding: { ...binding, start: point(1) }, context }, { entries: [], seal: binding.ledger });
   await assert.rejects(reopen(), /AUDIT_HEAD_DRIFT/);
   latest = 18;
-  await assert.rejects(reopen(), /ANCESTRY_LIMIT/);
-  assert.equal(f.batches.length, 16);
+  await assert.rejects(reopen(), /AUDIT_HEAD_DRIFT/);
+  assert.equal(f.batches.length, 16 + 17);
 });

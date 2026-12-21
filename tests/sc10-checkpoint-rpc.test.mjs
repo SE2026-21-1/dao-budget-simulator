@@ -166,6 +166,42 @@ test('paged probe closes both endpoints and canonical state before terminal HTTP
   }
 });
 
+for (const [fault, reason] of [
+  ['hash', 'IDENTITY_OR_ANCHOR'], ['height', 'IDENTITY_OR_ANCHOR'],
+  ['unsupported + hash', 'IDENTITY_OR_ANCHOR'], ['unsupported', undefined],
+  ['malformed', 'IDENTITY_OR_ANCHOR'], ['bad JSON', 'TRANSPORT_OR_JSON'],
+  ['400', 'HTTP_FAILURE'], ['429', 'RATE_LIMIT'], ['timeout', 'TIMEOUT'],
+]) test(`checkpoint close after four valid pages: ${fault}`, async () => {
+  let checkpoints = 0;
+  const ranges = [];
+  const report = await run((q, response) => {
+    if (q.method === 'eth_getLogs') {
+      const [f] = q.params;
+      ranges.push(Number(f.toBlock) - Number(f.fromBlock) + 1);
+    }
+    if (fault.startsWith('unsupported') && q.params?.[1]?.requireCanonical)
+      return { jsonrpc: '2.0', id: q.id, error: { code: -32602, message: url } };
+    if (q.method !== 'eth_getBlockByNumber' || q.params[0] !== toQuantity(12374960) || ++checkpoints !== 2)
+      return response;
+    if (fault.endsWith('hash')) response.result.hash = hash(99);
+    if (fault === 'height') response.result.number = toQuantity(12374961);
+    if (fault === 'malformed') response.id++;
+    if (fault === 'bad JSON') return new Response(url);
+    if (fault === '400' || fault === '429') return new Response(url, { status: Number(fault) });
+    if (fault === 'timeout') throw new DOMException(url, 'TimeoutError');
+    return response;
+  }, true);
+  assert.equal(checkpoints, 2);
+  assert.equal(report.status, 'INCOMPLETE');
+  assert.equal(report.checks.logsPaged, 'OBSERVED');
+  assert.equal(report.checks.canonicalState, 'UNPROVEN');
+  assert.deepEqual(report.stop, reason ? { stage: 'canonicalState', reason } : undefined);
+  assert.deepEqual(ranges, reason ? [4, 4, 4, 4] : [4, 4, 4, 4, 16]);
+  assert.equal(report.checks.logs16, reason ? undefined : 'OBSERVED');
+  assert.ok(report.metrics.calls <= 50);
+  assert.ok(!JSON.stringify(report).includes('private-token'));
+});
+
 test('no wide request after page error, unexpected control log or lower-bound reorg', async () => {
   for (const fault of ['reorg', 'partial', 'throttle', 'unexpected']) {
     let pages = 0, reads = 0;

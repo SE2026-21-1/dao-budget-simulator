@@ -241,8 +241,16 @@ export async function inspectRoute(endpoint, { post = fetch, pause = delay, page
       valid(code === historicalCode);
       const word = await request(['eth_call', [numberCall, selector]]);
       valid(word === '0x' + BigInt(checkpoint).toString(16).padStart(64, '0'));
-      await recheck({ number: checkpoint, hash: checkpointHash });
     });
+    // A selector can be unsupported, but the numbered checkpoint must still
+    // match the pin. Close even when the optional selector returned an error.
+    try {
+      await recheck({ number: checkpoint, hash: checkpointHash });
+    } catch (error) {
+      checks.canonicalState = 'UNPROVEN';
+      if (error instanceof Stop) throw error;
+      throw new Stop('IDENTITY_OR_ANCHOR');
+    }
     if (paged) await wide();
   } catch (error) {
     if (!(error instanceof Stop)) throw error;

@@ -90,6 +90,49 @@ for (const title of ['TC01: Chi ngân sách', 'TC02: Kiểm tra quorum']) {
 JS
 ```
 
+### Chuẩn bị và đối chiếu D1/D6 offline
+
+[`sc10_demo_payload.mjs`](../scripts/sc10_demo_payload.mjs) đọc nguyên bytes của
+profile/map đã duyệt, không tạo requestId mới. D1 lấy `profile.demo[0]` (A propose),
+D6 lấy `[5]` (D propose): outer target Governor, value 0; inner target Treasury,
+value 0, `disburse(requestId, recipient, 1000 × 10^18)`.
+Giữ nguyên UTF-8 description FR03; `descriptionHash = keccak256(description)`,
+`requestId = keccak256(description + ' | requestId')`, proposalId theo
+`Governor.hashProposal(targets, values, calldatas, descriptionHash)`.
+Hai proposal có identity riêng. Nonce/gas lấy từ profile, không lấy runtime mới.
+
+Từ root repo, dùng đường dẫn absolute canonical local (parent không symlink,
+không writable bởi người khác, trừ sticky `/tmp`) và **hai digest đã được duyệt
+độc lập**, không tự lấy digest của file hiện tại làm approval:
+
+```bash
+node scripts/sc10_demo_payload.mjs prepare \
+  --profile "$PROFILE" --approve-profile-sha256 "$APPROVED_PROFILE_SHA256" \
+  --accounts "$ACCOUNTS" --approve-accounts-sha256 "$APPROVED_ACCOUNTS_SHA256" \
+  --action D1 --output "$NEW_D1_TRANSACTION" --review-output "$NEW_D1_REVIEW"
+node scripts/sc10_demo_payload.mjs verify \
+  --profile "$PROFILE" --approve-profile-sha256 "$APPROVED_PROFILE_SHA256" \
+  --accounts "$ACCOUNTS" --approve-accounts-sha256 "$APPROVED_ACCOUNTS_SHA256" \
+  --action D1 --transaction "$WALLET_UNSIGNED_EXPORT" --output "$NEW_D1_VERIFICATION"
+```
+
+Lặp với `--action D6` và file mới. `prepare` xuất unsigned JSON bảy field
+`chainId/from/to/value/data/nonce/gas`, không phải JSON-RPC request. Chỉ đối chiếu
+hoặc nhập vào màn hình chuẩn bị **chưa ký** của ví operator được TV1/TV4 cho phép;
+không dán vào provider console hoặc API gửi. Xuất lại đúng bảy field để `verify`;
+sai target, value, calldata, chain, signer, nonce hoặc gas đều bị từ chối.
+File đầu ra được tạo mới, không ghi đè; review chứa địa chỉ/map và endpoint từ
+profile, giữ local theo quy định hồ sơ, không đăng lên GitHub.
+
+Tool không có RPC, ví, khóa, ký hay gửi. Match offline **không** chứng minh nonce,
+gas, phí, balance, eligibility hoặc trạng thái on-chain hiện tại và không cấp
+quyền demo. Sau B17 K2 vẫn phải đối chiếu manifest/code/roles, chain/account của
+ví, nonce latest/pending, simulation/estimate, fee cap và từng intent với con người.
+Nếu ví chưa được duyệt hoặc không preview/export được exact calldata, chỉ dùng
+kết quả offline; TV1/TV4 chốt đường ví/quyền demo riêng trước ký.
+Không sửa profile/policy, RNG form hay thêm quyền operator vào frontend.
+Đây là readiness cho demo **sau deployment**, không là gate mới cho B1–B17.
+
 ## 3. Preflight, đối soát và phục hồi
 
 ### Phân bổ Sepolia ETH — chờ TV2 đối soát, không cấp quyền

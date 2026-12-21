@@ -16,6 +16,7 @@ const treasury = env.VITE_TREASURY_ADDRESS?.trim() ?? "";
 const govToken = env.VITE_GOV_TOKEN_ADDRESS?.trim() ?? "";
 const budToken = env.VITE_BUD_TOKEN_ADDRESS?.trim() ?? "";
 const timelock = env.VITE_TIMELOCK_ADDRESS?.trim() ?? "";
+const contractAddresses = [governor, treasury, govToken, budToken, timelock];
 
 // Preserve the documented offline default; an explicit fixture choice also
 // ignores stale API/deployment settings left by a previous local run.
@@ -28,7 +29,8 @@ export const explorerUrl = env.VITE_EXPLORER_URL?.trim().replace(/\/$/, "") ?? "
 export const apiScope = apiBaseUrl && Number.isSafeInteger(chainId) && chainId > 0 && deploymentId
   ? { chainId, deploymentId } : null;
 export const deployment = apiScope && rpcUrl &&
-  [governor, treasury, govToken, budToken, timelock].every((address) => isAddress(address) && !/^0x0{40}$/i.test(address)) && deploymentId
+  contractAddresses.every((address) => isAddress(address) && !/^0x0{40}$/i.test(address)) &&
+  new Set(contractAddresses.map((address) => address.toLowerCase())).size === contractAddresses.length
   ? {
       chainId,
       rpcUrl,

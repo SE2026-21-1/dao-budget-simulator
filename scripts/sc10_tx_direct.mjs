@@ -13,7 +13,7 @@ import { parsePublicJson } from './sepolia_public_json.mjs';
 import { freshAccountCheck } from './prepare_fresh_sepolia_accounts.mjs';
 import { reviewPacket } from './sc10_tx_packet.mjs';
 import { freshCase, operatorAdapter } from './sc10_tx_operator.mjs';
-import { dossier, requireActivation } from './sc10_tx_activation.mjs';
+import { dossier, requireActivation, validateInventory } from './sc10_tx_activation.mjs';
 import { directFormat, directMargin } from './sc10_transaction_permit.mjs';
 import { hostClockObservation } from './sc10_clock_preflight.mjs';
 import { preparedCase } from './sc10_prepared_clock.mjs';
@@ -112,16 +112,15 @@ export function inventory(context, proof, stage, review, helperSha, anchor, sess
     hex(proof.historySha256) && hex(proof.prefixProofSha256) && (bootstrap ? toPrefix && hex(fundingJournalSha256)
       : [0, 2, 4].includes(fromPrefix)), 'PREFIX_NOT_AUTHORIZED');
   const { sessionId, createdAt, expiresAt, custodyExclusiveUse, backup, sixSignerTrust } = session;
-  check(/^[A-Za-z0-9_-]{1,128}$/.test(sessionId) && typeof sessionId === 'string' &&
-    [createdAt, expiresAt].every(t => new Date(t).toISOString() === t) && Date.parse(createdAt) < Date.parse(expiresAt) &&
-    custodyExclusiveUse === 'CONFIRMED_BY_OWNER' && backup === custodyExclusiveUse &&
-    (bootstrap ? sixSignerTrust === custodyExclusiveUse : sixSignerTrust === undefined), 'INVALID_SESSION');
-  return { format: directFormat, caseId: profile.caseId, campaignId: `direct-${stage.toLowerCase()}-${profile.caseId}`,
+  check(bootstrap || sixSignerTrust === undefined, 'INVALID_SESSION');
+  const order = { format: directFormat, caseId: profile.caseId, campaignId: `direct-${stage.toLowerCase()}-${profile.caseId}`,
     stage, owner: profile.owner, deploymentSource: SOURCE, helperSha, profileSha256, accountsSha256, review,
     sessionId, createdAt, expiresAt, custodyExclusiveUse, backup, anchor, fromPrefix, toPrefix,
     feeCapWei: profile.policy.feeCapWei, totalBudgetWei: profile.totalBudgetWei, fundingOutflowCapWei: profile.fundingOutflowCapWei,
     historySha256: proof.historySha256, prefixProofSha256: proof.prefixProofSha256,
     ...(bootstrap ? { scheduleVersion: bounded.version, fundingJournalSha256, sixSignerTrust } : { segmentSize: 2 }) };
+  validateInventory(order);
+  return order;
 }
 
 // A portable funding export is not a replacement for the original fences,

@@ -204,7 +204,34 @@ node scripts/sc10_tx_packet.mjs "${common[@]}" --plan "$PLAN" --approve-plan-sha
 
 ### Adapter Direct — chưa kích hoạt
 
-[Wrapper](../scripts/sc10_tx_direct.mjs) và executor đều khóa: [trust root](../scripts/sc10_tx_activation.mjs) rỗng, không có cờ mở khóa. Mô hình đề xuất **chưa duyệt**: nhóm duyệt riêng danh tính đại diện TV1, khóa công khai Ed25519 khác operator, UUID và digest map trước khi đóng băng helper. Không lấy root từ hồ sơ. Mỗi inventory cần chữ ký rời `--activation` trên đúng bytes inventory (qua SHA-256), stage và digest bằng chứng: F dùng `--intake-k2` (biên bản đối soát vốn ngoài do người duyệt xác nhận, không tự xác minh nguồn bằng RPC), B dùng bản xuất F6 K2 kiểm với ledger gốc. Giữ cùng installation/review; grant không thay quyền nhận vốn, 23 quyết định TX-r1 hoặc K2. Recovery dùng lại inventory gốc còn hạn, không gia hạn. Không áp dụng DEMO.
+[D-ACT1 đã đủ 4/4 cho mô hình](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7890467567), **chưa xác thực khóa hoặc kích hoạt**. [Wrapper](../scripts/sc10_tx_direct.mjs) và executor đều khóa: [trust root](../scripts/sc10_tx_activation.mjs) rỗng, không lấy từ CLI, môi trường hoặc hồ sơ.
+
+**Chỉ con người TV1 nvdungmim** trên máy offline tin cậy, TTY riêng không ghi hình/log, ngoài Git và CI. Dùng thư mục mới trên thiết bị mã hóa, không đồng bộ; nhập passphrase mới trực tiếp vào OpenSSL, không qua biến hoặc đối số. Không dùng ví Ethereum hay khóa operator TV4. Chạy một lần, dừng nếu thư mục đã có:
+
+```bash
+(
+  set -eu
+  umask 077
+  mkdir -m 700 "$OFFLINE_VOLUME/sc10-tv1"
+  cd "$OFFLINE_VOLUME/sc10-tv1"
+  openssl genpkey -algorithm ED25519 -aes-256-cbc -out delegate.pem
+  openssl pkey -in delegate.pem -pubout -outform DER -out delegate.der
+  sha256sum delegate.der
+)
+```
+
+Chỉ chuyển `delegate.der` qua kênh riêng. TV2 và TV4 tự tính `sha256sum` và `node scripts/sc10_tx_delegate.mjs fingerprint --spki "$DER"` (đường dẫn tuyệt đối). Đối chiếu trực tiếp toàn bộ 64 hex với TV1 qua kênh độc lập, issuer, dossier, UUID, digest map đã chứng kiến và khác SPKI enrollment TV4. `UNAUTHENTICATED` không xác minh con người. Sau xác nhận nhóm mới review PR pin riêng, trước khi freeze một helper/installation, plan/packet và review cho F1–B17. Không công bố hồ sơ, khóa hoặc grant. Mất/nghi lộ: cách ly, giữ ledger và đối soát tail, không tự đổi root.
+
+**Chỉ sau pin và quyền vận hành riêng**, từng inventory hiện tại, không ký trước. F: TV2 kiểm nguồn/phí, receipt canonical K2 và reserve; prerequisite là JSON `status=EXTERNAL_INTAKE_RECONCILED_K2`, `chainId="11155111"`, `caseId`, `accountsSha256`, `profileSha256`, `reconciliationSha256` của bằng chứng đã đối soát. B: chỉ sau F6 COMPLETE_K2, dùng exact export đã khớp ledger gốc và replay. Không coi chữ ký là bằng chứng RPC. Từ checkout đã kiểm, dùng đường dẫn tuyệt đối ngoài repo, output mới, pin lấy độc lập:
+
+```bash
+args=(--inventory "$INVENTORY" --approve-inventory-sha256 "$INVENTORY_SHA256"
+  --stage "$STAGE" --prerequisite "$EVIDENCE" --approve-prerequisite-sha256 "$EVIDENCE_SHA256"
+  --approve-review-sha256 "$REVIEW_SHA256")
+node scripts/sc10_tx_delegate.mjs prepare "${args[@]}" --output "$MESSAGE"
+```
+
+Kiểm lại bytes, stage, prefix, phiên, helper, review và prerequisite trước khi con người ký riêng bằng OpenSSL Ed25519 `pkeyutl -sign -rawin` trên đúng file MESSAGE, không thêm newline. Chỉ mang chữ ký nhị phân 64 byte trở lại. `node scripts/sc10_tx_delegate.mjs assemble "${args[@]}" --signature "$SIG" --output "$GRANT"` xác minh lại trước khi ghi `--activation`. Cả hai lệnh từ chối khi chưa pin. Không thay 23 quyết định TV4, không DEMO, không gia hạn khi recovery.
 
 Các lệnh sau chỉ kiểm tra công khai, không dùng khóa ví. Từ checkout sạch, `HELPER_SHA` và `APP_SHA` là hai commit đã chọn độc lập; không lấy HEAD để tự duyệt. Không dùng build từ PR như bản cài đã duyệt.
 

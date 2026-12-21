@@ -24,7 +24,12 @@ function sample({ method, params: [first, tag] }) {
       return header(first === 'latest' ? height : first === 'finalized' ? height - 20 : Number(first));
     case 'eth_getBlockByHash': return header(first === SEPOLIA.genesisHash ? 0 : Number(first));
     case 'eth_blockNumber': return toQuantity(height);
-    case 'eth_call': return hash(tag === 'pending' ? height + 1 : Number(tag));
+    case 'eth_call':
+      if (typeof tag === 'object') {
+        assert.deepEqual(tag, { blockHash: header(12374960).hash, requireCanonical: true });
+        return hash(12374960);
+      }
+      return hash(tag === 'pending' ? height + 1 : Number(tag));
     case 'eth_getCode': return '0x6000';
     case 'eth_getStorageAt': return hash(0);
     case 'eth_getBalance': case 'eth_getTransactionCount': case 'eth_gasPrice': return '0x1';
@@ -90,6 +95,10 @@ test('HTTP 200 cannot hide wrong tags, partial batches, receipts, unavailable st
     ['receipt', (q, r) => q.method === 'eth_getTransactionReceipt' ? { ...r, result: null } : r],
     ['blockReceipts', (q, r) => q.method === 'eth_getBlockReceipts' ? { ...r, result: [] } : r],
     ['historical', (q, r) => q.method === 'eth_call' && q.params[1] === '0xbcd3b0' ? { ...r, result: hash(height) } : r],
+    ['canonicalState', (q, r) => q.method === 'eth_getCode' && q.params[1]?.requireCanonical ? { ...r, result: '0x6001' } : r],
+    ['canonicalState', (q, r) => q.method === 'eth_call' && q.params[1]?.requireCanonical ? { ...r, result: hash(height) } : r],
+    ['canonicalState', (q, r) => q.params?.[1]?.requireCanonical
+      ? { id: q.id, jsonrpc: '2.0', error: { code: -32000, message: url } } : r],
     ['logs16', (q, r) => q.method === 'eth_getLogs' && Number(q.params[0].toBlock) - Number(q.params[0].fromBlock) > 4
       ? { id: q.id, jsonrpc: '2.0', error: { code: -32602, message: url } } : r],
     ['canonicalClose', (q, r) => q.params?.[0] === toQuantity(height) ? { ...r, result: header(height + 1) } : r],

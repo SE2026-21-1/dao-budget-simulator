@@ -132,9 +132,11 @@ export async function inspectRoute(endpoint, { post = fetch, pause = delay } = {
       quantity(balance);
       quantity(nonce);
     });
+    let historicalCode;
     for (const [name, target] of [['historical', checkpoint], ['confirmed', tag]]) await check(name, async () => {
       const code = await request(['eth_getCode', [beaconRoots, target]]);
       valid(isHexString(code, true) && code !== '0x');
+      if (target === checkpoint) historicalCode = code;
       valid(await request(['eth_call', [numberCall, target]]) === '0x' + BigInt(target).toString(16).padStart(64, '0'));
       quantity(await request(['eth_getBalance', [beaconRoots, target]]));
       quantity(await request(['eth_getTransactionCount', [beaconRoots, target]]));
@@ -173,6 +175,16 @@ export async function inspectRoute(endpoint, { post = fetch, pause = delay } = {
     });
     await check('canonicalClose', async () => valid((await request(block(tag))).hash === anchor.hash &&
       (await request(block(tip.number))).hash === tip.hash), true);
+    // BE06 needs canonical hash selectors, not just historical heights.
+    // Keep this separate so an unsupported selector cannot mask Direct evidence.
+    await check('canonicalState', async () => {
+      const selector = { blockHash: checkpointHash, requireCanonical: true };
+      const code = await request(['eth_getCode', [beaconRoots, selector]]);
+      valid(code === historicalCode);
+      const word = await request(['eth_call', [numberCall, selector]]);
+      valid(word === '0x' + BigInt(checkpoint).toString(16).padStart(64, '0'));
+      valid((await request(block(checkpoint))).hash === checkpointHash);
+    });
   } catch (error) {
     if (!(error instanceof Stop)) throw error;
     stop = { stage, reason: error.message };

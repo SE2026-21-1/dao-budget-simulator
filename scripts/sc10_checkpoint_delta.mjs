@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { isDeepStrictEqual } from 'node:util';
 import { isHexString, toQuantity } from 'ethers';
 import { quantity } from './sc10_case_profile.mjs';
-import { mapProofReads } from './sc10_independent_reads.mjs';
+import { mapProofReads, readOfflineBlockReceipts } from './sc10_independent_reads.mjs';
 
 // RPC consistency proof, not a trustless header or receipt-trie proof. No retries.
 export async function verifyDelta(request) {
@@ -26,11 +26,11 @@ export function createIncrementalDelta() {
 
 // The tip itself isn't K2. Require every planned row to be K2, and scan
 // both unconfirmed blocks for *any* additional protected effect.
-export function createTipDelta() {
-  return cursorFor(false);
+export function createTipDelta({ offlineBlockRpc } = {}) {
+  return cursorFor(false, offlineBlockRpc);
 }
 
-function cursorFor(confirmed) {
+function cursorFor(confirmed, offlineBlockRpc) {
   let cursor, busy = false;
   return async ({ rpc, from, to, addresses, receipts, binding, collect }) => {
     if (!confirmed) for (const receipt of receipts)
@@ -60,11 +60,13 @@ function cursorFor(confirmed) {
         if (advance) {
           // Every planned receipt already matched. No protected event is
           // permitted in an extension at this identical ledger/prefix.
-          const suffix = await scan({ rpc, from: prior.end, to: end, addresses: scope.addresses, receipts: [] }, seen, confirmed);
+          const suffix = await scan({ rpc, from: prior.end, to: end, addresses: scope.addresses, receipts: [] },
+            seen, confirmed, undefined, offlineBlockRpc);
           logs += suffix.logs;
         }
       } else {
-        ({ logs } = await scan({ rpc, from: start, to: end, addresses: scope.addresses, receipts: scope.receipts }, seen, confirmed, collect));
+        ({ logs } = await scan({ rpc, from: start, to: end, addresses: scope.addresses, receipts: scope.receipts },
+          seen, confirmed, collect, offlineBlockRpc));
       }
       cursor = { scope, start, end, seen, logs };
       return { blocks: String(quantity(end.number) - quantity(start.number)), transactions: seen.size, logs };
@@ -74,7 +76,7 @@ function cursorFor(confirmed) {
   };
 }
 
-async function scan({ rpc, from, to, addresses, receipts }, seen, confirmed = true, collect) {
+async function scan({ rpc, from, to, addresses, receipts }, seen, confirmed = true, collect, offlineBlockRpc) {
   const first = quantity(from.number), last = quantity(to.number);
   assert.ok(last > first && isHexString(from.hash, 32) && isHexString(to.hash, 32), 'DELTA_RANGE');
   const targets = new Set(addresses.map(address => address.toLowerCase()));
@@ -89,28 +91,34 @@ async function scan({ rpc, from, to, addresses, receipts }, seen, confirmed = tr
       mapProofReads(numbers, header, 8),
       rpc('eth_getLogs', [{ fromBlock: numbers[0], toBlock: numbers.at(-1), address: addresses }]),
     ]);
-    const slots = [];
+    const slots = offlineBlockRpc === undefined ? [] : undefined;
     for (const [i, block] of blocks.entries()) {
       assert.ok(block?.number === numbers[i] && isHexString(block.hash, 32) && block.parentHash === parent && Array.isArray(block.transactions), 'DELTA_ANCESTRY');
       parent = block.hash;
       for (const [index, hash] of block.transactions.entries()) {
         assert.ok(isHexString(hash, 32) && !seen.has(hash.toLowerCase()), 'DUPLICATE_TRANSACTION');
         seen.add(hash.toLowerCase());
-        slots.push({ hash, index, block });
+        slots?.push({ hash, index, block });
       }
     }
-    const rows = await mapProofReads(slots, ({ hash }) => rpc('eth_getTransactionReceipt', [hash]), 8);
     const actual = [];
     let nextLog;
-    for (const [i, r] of rows.entries()) {
-      const { hash, block, index } = slots[i];
+    if (slots) {
+      const rows = await mapProofReads(slots, ({ hash }) => rpc('eth_getTransactionReceipt', [hash]), 8);
+      for (const [i, r] of rows.entries()) {
+        const { block, index, hash } = slots[i];
+        inspect(r, block, index, hash);
+      }
+    } else {
+      const batches = await mapProofReads(blocks, block => readOfflineBlockReceipts(offlineBlockRpc, block), 8);
+      for (const [i, rows] of batches.entries())
+        for (const [index, r] of rows.entries()) inspect(r, blocks[i], index, blocks[i].transactions[index]);
+    }
+    function inspect(r, block, index, hash) {
       assert.ok(r?.transactionHash === hash && r.blockHash === block.hash && r.blockNumber === block.number &&
         quantity(r.transactionIndex) === BigInt(index) && Array.isArray(r.logs), 'DELTA_RECEIPT');
       if (index === 0) nextLog = 0n;
-      if (!confirmed) {
-        assert.ok(r.status === '0x1' || (r.status === '0x0' && r.logs.length === 0), 'DELTA_STATUS');
-        collect?.(block, r);
-      }
+      if (!confirmed) assert.ok(r.status === '0x1' || (r.status === '0x0' && r.logs.length === 0), 'DELTA_STATUS');
       const expected = wanted.has(hash.toLowerCase());
       if (expected) {
         assert.equal(r.status, '0x1', 'DELTA_REVERT');
@@ -126,6 +134,7 @@ async function scan({ rpc, from, to, addresses, receipts }, seen, confirmed = tr
         assert.ok(expected, 'UNEXPECTED_DELTA');
         actual.push(log);
       }
+      if (!confirmed) collect?.(block, r);
     }
     assert.deepEqual(reported, actual, 'DELTA_LOGS');
     logs += actual.length;

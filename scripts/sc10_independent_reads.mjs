@@ -22,6 +22,15 @@ export async function mapProofReads(items, read, limit = 4) {
   return results;
 }
 
+// Offline experiment only. This checks the envelope, not the evidence:
+// both scanners must still replay every slot against the pinned header.
+export async function readOfflineBlockReceipts(offlineBlockRpc, block) {
+  const rows = await offlineBlockRpc('eth_getBlockReceipts', [block.number]);
+  if (!Array.isArray(rows) || rows.length !== block.transactions.length)
+    throw new Error('BLOCK_RECEIPT_COUNT');
+  return rows;
+}
+
 /** Parallelize disjoint addresses only; retain each address's observation order. */
 export async function readIndependent(rpc, requests) {
   return readGroups(rpc, requests);

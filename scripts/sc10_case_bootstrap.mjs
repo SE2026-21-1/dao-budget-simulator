@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ContractFactory, Interface, Transaction, ZeroAddress, ZeroHash, getAddress, getCreateAddress, id, keccak256, toQuantity } from 'ethers';
+import { ContractFactory, Interface, Transaction, ZeroAddress, ZeroHash, getAddress, getCreateAddress, id, isHexString, keccak256, toQuantity } from 'ethers';
 import { CaseError, SOURCE, sha256, quantity } from './sc10_case_profile.mjs';
 import { reconcileBootstrapCampaign } from './sc10_case_execution.mjs';
-import { mapProofReads, readBootstrapActors } from './sc10_independent_reads.mjs';
+import { mapProofReads, readBootstrapActors, readOfflineBlockReceipts } from './sc10_independent_reads.mjs';
 import { copyPublicJsonBytes } from './sepolia_public_json.mjs';
 
 const keys = ['GOV', 'BUD', 'Treasury', 'Timelock', 'Governor'];
@@ -86,8 +86,9 @@ async function signedReceipt(rpc, operation, record, height, feeCapWei) {
   return receipt;
 }
 
-async function canonicalHistory(rpc, from, to, addresses, confirmedHashes) {
+async function canonicalHistory(rpc, from, to, addresses, confirmed, offlineBlockRpc) {
   const logs = [], headers = [];
+  const seen = offlineBlockRpc === undefined ? undefined : new Set();
   let parent;
   for (let number = from; number <= to; number++) {
     const block = await rpc('eth_getBlockByNumber', [toQuantity(number), false]);
@@ -98,8 +99,17 @@ async function canonicalHistory(rpc, from, to, addresses, confirmedHashes) {
     headers.push({ number: number.toString(), hash: parent });
     assert.ok(Array.isArray(block.transactions), 'Missing canonical history transactions');
     let nextLog = 0n;
-    // Bound retained receipt bodies as well as in-flight requests. Replay in block order.
-    for (let start = 0; start < block.transactions.length; start += 16) {
+    if (seen) {
+      const receipts = await readOfflineBlockReceipts(offlineBlockRpc, block);
+      for (const [index, receipt] of receipts.entries()) {
+        const tx = hash(block.transactions[index]);
+        assert.ok(!seen.has(tx), 'Duplicate canonical transaction');
+        seen.add(tx);
+        inspectReceipt(receipt, tx, index);
+        if (confirmed.has(tx)) assert.deepEqual(receipt, confirmed.get(tx), 'Block receipt differs from signed receipt');
+      }
+    } else for (let start = 0; start < block.transactions.length; start += 16) {
+      // Default: bound retained receipt bodies as well as in-flight requests.
       const hashes = block.transactions.slice(start, start + 16).map(hash);
       const receipts = await mapProofReads(hashes, tx => rpc('eth_getTransactionReceipt', [tx]));
       for (const [offset, receipt] of receipts.entries()) {
@@ -116,18 +126,20 @@ async function canonicalHistory(rpc, from, to, addresses, confirmedHashes) {
       if (q(receipt.status) === 0n) assert.equal(receipt.logs.length, 0, 'Reverted receipt has committed logs');
       for (const log of receipt.logs) {
         fingerprint(log);
+        if (seen) assert.ok(isHexString(log.data, true), 'Invalid history log encoding');
         assert.equal(hash(log.blockHash), parent, 'Noncanonical history log');
         assert.equal(q(log.blockNumber), number, 'Wrong history log height');
         assert.equal(hash(log.transactionHash), transactionHash, 'Wrong history log transaction');
         assert.equal(q(log.transactionIndex), BigInt(index), 'Wrong history log transaction index');
         assert.equal(q(log.logIndex), nextLog++, 'Missing/duplicate canonical log coordinate');
         if (addresses.has(lower(log.address))) {
-          assert.ok(confirmedHashes.has(transactionHash), 'Unexpected contract event outside planned prefix');
+          assert.ok(confirmed.has(transactionHash), 'Unexpected contract event outside planned prefix');
           logs.push(log);
         }
       }
     }
   }
+  if (seen) for (const tx of confirmed.keys()) assert.ok(seen.has(tx), 'Missing signed transaction in history');
   return { logs, headers };
 }
 
@@ -303,11 +315,11 @@ async function observeState({ rpc, profile, artifacts, config, prefix, block, re
 }
 
 /** Read-only proof, never an execution/replay or suffix authorization. All failures fail closed. */
-export async function auditCaseBootstrapPrefix(options) {
-  return auditBootstrapPrefix(options);
+export async function auditCaseBootstrapPrefix(options, { offlineBlockRpc } = {}) {
+  return auditBootstrapPrefix(options, false, offlineBlockRpc);
 }
 
-async function auditBootstrapPrefix({ context, journal, rpc, root, confirmedPrefix }, collectDeployment = false) {
+async function auditBootstrapPrefix({ context, journal, rpc, root, confirmedPrefix }, collectDeployment = false, offlineBlockRpc) {
   try {
     assert.ok(Number.isInteger(confirmedPrefix) && confirmedPrefix >= 0 && confirmedPrefix <= 17, 'Invalid bootstrap prefix');
     assert.ok(isAbsolute(root), 'Exact pinned source root is required');
@@ -452,7 +464,7 @@ async function auditBootstrapPrefix({ context, journal, rpc, root, confirmedPref
     const actorNonces = await observeActors();
     const addresses = new Set(profile.creates.map(item => lower(item.address)));
     const history = confirmedPrefix ? await canonicalHistory(rpc, q(receipts[0].blockNumber), tipHeight, addresses,
-      new Set(receipts.map(receipt => hash(receipt.transactionHash)))) : { logs: [], headers: [] };
+      new Map(receipts.map(receipt => [hash(receipt.transactionHash), receipt])), offlineBlockRpc) : { logs: [], headers: [] };
     const confirmedHistory = { ...history, logs: history.logs.filter(log => q(log.blockNumber) <= height) };
     const candidates = [...new Set([ZeroAddress, ...addressesByRole, ...addresses].map(lower))];
     const stateInputs = { rpc, profile, artifacts, config: CONFIG, prefix: confirmedPrefix, receipts, interfaces, candidates };

@@ -354,7 +354,7 @@ function scope({ context, journal, confirmedPrefix }) {
 // Prepare once per immutable ledger prefix, not once per latest block. The
 // source audit gets a fixed height; only verified historical bodies are shared.
 // All current state, including pending, is observed again in the critical gate.
-function incrementalImpact(root, direct) {
+function incrementalImpact(root, direct, offlineBlockRpc) {
   let baseline;
   async function prepare(request) {
     const identity = scope(request);
@@ -368,7 +368,7 @@ function incrementalImpact(root, direct) {
       source: profile.deploymentSource, policy: digest(profile.policy), prefix: confirmedPrefix, ledger: identity };
     const bodies = new Map(), blocks = new Map();
     const planned = new Set(receipts.map(row => row.transactionHash));
-    const cursor = createTipDelta();
+    const cursor = createTipDelta({ offlineBlockRpc });
     const from = receipts.length ? await header(rpc, toQuantity(quantity(receipts[0].blockNumber) - 1n)) : tip;
     const advance = async (transport, to, collect) => {
       if (!receipts.length && to.number === from.number) {
@@ -446,8 +446,9 @@ function incrementalImpact(root, direct) {
 
 /** One closure per grant. Reuse only an immutable e17 baseline at an identical
  * prefix and canonical tip; never reuse pending data or skip live observations. */
-export function createImpactGate(root, { r2 = false, direct = false } = {}) {
-  if (r2) return incrementalImpact(root, direct);
+export function createImpactGate(root, { r2 = false, direct = false, offlineBlockRpc } = {}) {
+  if (offlineBlockRpc !== undefined) assert.ok(r2 && typeof offlineBlockRpc === 'function', 'Offline block transport requires R2');
+  if (r2) return incrementalImpact(root, direct, offlineBlockRpc);
   let baseline;
   return async ({ context, journal, rpc, confirmedPrefix }) => {
     const identity = scope({ context, journal, confirmedPrefix });

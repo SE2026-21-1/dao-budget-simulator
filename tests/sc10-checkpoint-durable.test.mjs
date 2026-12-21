@@ -28,7 +28,7 @@ function sample(change = (_, value) => value) {
   const blocks = { '0x1': from, '0x2': { number: '0x2', hash: id('b'), parentHash: from.hash, transactions: [] },
     '0x3': { ...to, parentHash: id('b'), transactions: [id('tx')] } };
   const coords = { transactionHash: id('tx'), blockNumber: to.number, blockHash: to.hash, transactionIndex: '0x0' };
-  const logs = [{ ...coords, removed: false, address: addresses[0], logIndex: '0x0' }];
+  const logs = [{ ...coords, removed: false, address: addresses[0], logIndex: '0x0', topics: [id('event')], data: '0x' }];
   const receipt = { ...coords, status: '0x1', logs };
   const rpc = async (method, [number] = []) => change(method, structuredClone({ eth_getBlockByNumber: blocks[number],
     eth_getTransactionReceipt: receipt, eth_getLogs: logs, eth_blockNumber: '0x5' }[method]));

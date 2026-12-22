@@ -82,7 +82,7 @@ test('one exact decision per owned Anvil transaction across review delays, expir
   assert.deepEqual(disk.entries.filter(r => r.phase === 'APPROVED').map(r => r.intent.session.segment.grant), [...grants]);
   await assert.rejects(deployment.next(() => previousAnswer), /DEPLOYMENT_COMPLETE/);
   const report = trace.report();
-  assert.ok(report.summary.peak10s <= 2550);
+  assert.ok(report.summary.peak10s <= 2400);
   await writeFile(join(deployment.directory, 'rpc.json'), JSON.stringify(report), { flag: 'wx' });
   const demo = await deployment.demo();
   assert.deepEqual(demo.proposals.map(p => [p.state, p.paid]), [['Executed', true], ['Defeated', false]]);

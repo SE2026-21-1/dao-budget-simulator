@@ -13,9 +13,12 @@ import { accountPacer } from './sc10-e-admission.mjs';
 const costs = { eth_chainId: 5, eth_blockNumber: 10, eth_getBlockByNumber: 20, eth_getBalance: 20,
   eth_getTransactionCount: 20, eth_getCode: 20, eth_getTransactionByHash: 20,
   eth_getBlockReceipts: 500, eth_getTransactionReceipt: 20, eth_call: 26, eth_gasPrice: 20, eth_estimateGas: 20, eth_getLogs: 60 };
-const capacity = 3000, rate = 0.24, windowMs = 10000, sendCU = 50;
+const capacity = 3000, rate = 0.24, sendCU = 50;
 export { costs, sendCU };
-export const operatorLimit = 2550;
+// If debit-to-arrival delays span <=500 ms, every half-open provider
+// 10 s interval maps into one client 10.5 s interval, even across waves.
+// Conditional model only: no bound on late timeouts or other account users.
+export const operatorLimit = 2400, operatorWindowMs = 10500;
 
 export function operatorReads(read, admission, trace) {
   return meter((method, params) => {
@@ -24,8 +27,9 @@ export function operatorReads(read, admission, trace) {
   }, Object.assign(trace ?? { waves: [] }, { admission }));
 }
 
-export async function operatorAdmission({ now = () => performance.now(), sleep = delay, directory, limit = capacity }) {
-  const pace = accountPacer(limit);
+export async function operatorAdmission({ now = () => performance.now(), sleep = delay, directory,
+  limit = operatorLimit, windowMs = operatorWindowMs }) {
+  const pace = accountPacer(limit, windowMs);
   // No persisted wall time or monotonic epoch. Arm the crash fence durably
   // BEFORE returning a dispatcher, never in a shutdown hook. On any reopen
   // assume a completely spent bucket and an entire rolling window of debt.
@@ -167,7 +171,10 @@ export async function operatorAdmission({ now = () => performance.now(), sleep =
         // Pre-sign resynchronization can queue, but the original q keeps running.
         const primed = await this.synchronize(prime);
         check();
-        if (!await this.align(latest, manual, primed)) continue;
+        // A dense catch-up can leave less than one poll of credit. Alignment
+        // is still unsigned synchronization: debit each poll, including waits
+        // in the original q and runway. Never queue observation/guard/send.
+        if (!await this.align(() => this.synchronize(latest), manual, primed)) continue;
         check();
         if (pace.available(elapsed()) < reserve) continue;
         try {

@@ -6,19 +6,20 @@ export const slotMs = 12000;
 
 // Average 240 tCU/s, at most 3000 in a rolling ten seconds. Credit can accrue
 // during review, never across a new account, restart or independent worker.
-export function accountPacer(limit = 3000) {
+export function accountPacer(limit = 3000, windowMs = 10000) {
+  assert.ok(Number.isSafeInteger(windowMs) && windowMs >= 10000);
   assert.ok(Number.isInteger(limit) && limit >= 500 && limit <= 3000);
-  return bucket([], 0, 0, limit, limit);
+  return bucket([], 0, 0, limit, limit, windowMs);
 }
 
-function bucket(recent, used, last, credit, limit) {
+function bucket(recent, used, last, credit, limit, windowMs) {
   let peak = used;
   function schedule(now, cost) {
     assert.ok(Number.isFinite(now) && now >= last && Number.isInteger(cost) && cost > 0 && cost <= 500);
     let at = Math.max(now, last + (cost - credit) / 0.24);
-    while (recent.length && (used + cost > limit || recent[0].at + 10000 <= at)) {
+    while (recent.length && (used + cost > limit || recent[0].at + windowMs <= at)) {
       const old = recent.shift();
-      at = Math.max(at, old.at + 10000);
+      at = Math.max(at, old.at + windowMs);
       used -= old.cost;
     }
     credit = Math.min(limit, credit + (at - last) * 0.24) - cost;
@@ -28,7 +29,7 @@ function bucket(recent, used, last, credit, limit) {
     peak = Math.max(peak, used);
     return at;
   }
-  schedule.fork = () => bucket(recent.slice(), used, last, credit, limit);
+  schedule.fork = () => bucket(recent.slice(), used, last, credit, limit, windowMs);
   schedule.peak = () => peak;
   // Reserve nothing until the actual requests. With one exclusive dispatcher,
   // a positive result means the entire guard + send can start without queuing.
@@ -36,7 +37,7 @@ function bucket(recent, used, last, credit, limit) {
     assert.ok(Number.isFinite(now) && now >= last);
     let rolling = used;
     for (const item of recent) {
-      if (item.at + 10000 > now) break;
+      if (item.at + windowMs > now) break;
       rolling -= item.cost;
     }
     return Math.min(limit - rolling, credit + (now - last) * 0.24);
@@ -46,7 +47,7 @@ function bucket(recent, used, last, credit, limit) {
     let rolling = used, at = Math.max(now, last + (cost - credit) / 0.24);
     for (const item of recent) {
       if (rolling + cost <= limit) break;
-      at = Math.max(at, item.at + 10000);
+      at = Math.max(at, item.at + windowMs);
       rolling -= item.cost;
     }
     return at;

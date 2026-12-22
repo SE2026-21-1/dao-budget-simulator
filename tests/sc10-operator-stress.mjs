@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { singleReceiptLimit } from './helpers/sc10-academic-proof.mjs';
-import { operatorAdmission, operatorLimit } from './helpers/sc10-operator-admission.mjs';
+import { operatorAdmission, operatorLimit, operatorWindowMs } from './helpers/sc10-operator-admission.mjs';
 import { operatorScan } from './helpers/sc10-operator-scan.mjs';
 import { signFloor } from './helpers/sc10-sequential-guard.mjs';
 
@@ -36,7 +36,7 @@ async function simulator(rtt, phase, lag, overhead, campaign, suffix) {
   const charges = [];
   const a = await operatorAdmission({ now: () => time, sleep: async ms => { time += ms; }, limit: operatorLimit });
   function debit(cost) {
-    while (left < charges.length && charges[left].time + 10000 <= time) rolling -= charges[left++].cost;
+    while (left < charges.length && charges[left].time + operatorWindowMs <= time) rolling -= charges[left++].cost;
     charges.push({ time, cost });
     rolling += cost;
     peak = Math.max(peak, rolling);
@@ -178,6 +178,7 @@ async function matrix(size, scan, overhead) {
     return;
   }
   const completed = campaigns.filter(c => c.completed === 23);
+  assert.equal(completed.length, campaigns.length, JSON.stringify(campaigns.filter(c => c.completed !== 23)));
   console.log(JSON.stringify({ overhead, totals, report, projected: { complete: completed.length, total: campaigns.length,
     peak: Math.max(...campaigns.map(c => c.peak)), minMs: Math.min(...completed.map(c => c.time)),
     maxMs: Math.max(...completed.map(c => c.time)), stops: campaigns.filter(c => c.completed !== 23) } }));

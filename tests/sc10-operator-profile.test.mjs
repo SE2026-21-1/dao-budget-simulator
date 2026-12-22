@@ -4,10 +4,10 @@ import { summarize } from './helpers/sc10-academic-transport.mjs';
 import { costs, operatorAdmission, operatorLimit, operatorReads } from './helpers/sc10-operator-admission.mjs';
 import { createProfile } from './helpers/sc10-operator-profile.mjs';
 
-async function fixture(limit = operatorLimit) {
+async function fixture(limit = operatorLimit, windowMs) {
   let time = 0;
   const now = () => time, advance = ms => { time += ms; };
-  const admission = await operatorAdmission({ now, sleep: advance, limit });
+  const admission = await operatorAdmission({ now, sleep: advance, limit, windowMs });
   const trace = createProfile(now);
   trace.mark(0, 'review');
   return { admission, trace, advance, rpc: read => operatorReads(read, admission, trace) };
@@ -60,7 +60,7 @@ test('an exhausted retry counts at its paced start; unissued queued reads cost n
   assert.equal(summary.cu, 1000);
   assert.equal(summary.retryCu, 500);
   assert.equal(summary.peak10s, 500);
-  assert.deepEqual(waves.map(w => w.start), [0, 10000]);
+  assert.deepEqual(waves.map(w => w.start), [0, 10500]);
 });
 
 test('no retry for a write, ambiguous disconnect, quota rejection or active-quote timeout', async () => {
@@ -91,7 +91,7 @@ function providerPeak(waves, delay, shared = []) {
 }
 
 test('client headroom does not guarantee a 3000-tCU arrival window under jitter or account sharing', async () => {
-  const { advance, rpc, trace } = await fixture();
+  const { advance, rpc, trace } = await fixture(2550, 10000);
   const read = rpc(async () => {});
   for (let i = 0; i < 5; i++) {
     await read('eth_getBlockReceipts');
@@ -110,3 +110,45 @@ test('client headroom does not guarantee a 3000-tCU arrival window under jitter 
   assert.equal(providerPeak(waves, fixed, shared), 3050);
   assert.equal(providerPeak(waves, variable, shared), 3550);
 });
+
+test('padded window contains compression, not unbounded delays or sharing', async () => {
+  const { advance, rpc, trace } = await fixture();
+  const read = rpc(async () => {});
+  for (let i = 0; i < 4; i++) await read('eth_getBlockReceipts');
+  for (let i = 0; i < 5; i++)
+    await Promise.all(Array.from({ length: 4 }, () => read('eth_getBalance')));
+  advance(10499);
+  await read('eth_getBlockReceipts');
+  await read('eth_getBlockReceipts');
+  const { summary, waves } = trace.report();
+  assert.equal(summary.peak10s, 2400);
+  assert.equal(waves.at(-1).start, 10500);
+  const shared = [{ start: 600, method: 'eth_getBlockReceipts' }];
+  for (const spread of [0, 100, 250, 499, 500]) {
+    const delay = start => start === 0 ? spread : 0;
+    assert.equal(providerPeak(waves, delay), 2400);
+    assert.equal(providerPeak(waves, delay, shared), 2900);
+    assert.equal(providerPeak(waves, delay, [...shared, ...shared]), 3400);
+  }
+  assert.equal(providerPeak(waves, start => start === 0 ? 501 : 0), 3400);
+});
+
+for (const limit of [2000, 2200, 2300, 2400, 2500, 2550, 3000]) {
+  test(`rolling boundary and full guard+send reservation at ${limit}`, async () => {
+    const { admission: a, advance } = await fixture(limit);
+    await a.beforeQuote();
+    for (let left = limit - 540; left > 0; left -= 500) await a.wave(Math.min(left, 500));
+    a.beforeSign({}, true);
+    await a.wave(489);
+    await assert.rejects(a.wave(2), /SIGNED_QUOTA/);
+    await a.wave(1);
+    a.beforeSend({});
+    await a.beforeQuote();
+    for (let left = limit - 1; left > 0; left -= 500) await a.wave(Math.min(left, 500));
+    await a.wave(1);
+    advance(10499);
+    await assert.rejects(a.wave(1), /FRESH_QUOTA/);
+    advance(1);
+    await a.wave(1);
+  });
+}

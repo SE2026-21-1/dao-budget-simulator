@@ -12,7 +12,9 @@ import { signFloor } from './helpers/sc10-sequential-guard.mjs';
 
 const rows = JSON.parse(readFileSync(new URL('../fixtures/sc10-e-10baafa-waves.json', import.meta.url)));
 function clock(time = 0) {
-  const c = { time, slept: 0, now: () => c.time, async sleep(ms) { c.slept += ms; c.time += ms; } };
+  // #144 control: unpadded full account, not the operator policy.
+  const c = { limit: 3000, windowMs: 10000, time, slept: 0, now: () => c.time,
+    async sleep(ms) { c.slept += ms; c.time += ms; } };
   return c;
 }
 async function spend(admission, cu) {
@@ -67,16 +69,16 @@ test('SIGKILL with a spent account: reopen quarantines before the first read on 
     const { operatorAdmission } = await import(process.argv[1]);
     const a = await operatorAdmission({ directory: process.argv[2], now: () => 987654321,
       sleep: () => { throw new Error('first use of isolated account'); } });
-    for (let i = 0; i < 6; i++) await a.wave(500);
+    for (const cost of [500, 500, 500, 500, 400]) await a.wave(cost);
     process.kill(process.pid, 'SIGKILL');
   `, new URL('./helpers/sc10-operator-admission.mjs', import.meta.url).href, directory], { encoding: 'utf8' });
   assert.equal(child.signal, 'SIGKILL', child.stderr);
   for (const origin of [-500, 1e12]) {
-    const c = clock(origin), a = await operatorAdmission({ ...c, directory });
-    await spend(a, 3000);
+    const c = clock(origin), a = await operatorAdmission({ now: c.now, sleep: c.sleep, directory });
+    await spend(a, 2400);
     assert.equal(c.slept, 12500);
     await a.wave(1);
-    assert.equal(c.slept, 22500);
+    assert.equal(c.slept, 23000);
   }
 });
 
@@ -86,7 +88,7 @@ function metered(admission, read) {
 
 test('four concurrent timeouts share one account; only one 20-CU retry fits the first wake', async () => {
   const c = clock();
-  const a = await operatorAdmission({ now: c.now, async sleep(ms) {
+  const a = await operatorAdmission({ ...c, async sleep(ms) {
     const until = c.now() + ms;
     await setImmediate(); // let all four workers observe the same depleted window
     c.time = Math.max(c.time, until);
@@ -103,6 +105,31 @@ test('four concurrent timeouts share one account; only one 20-CU retry fits the 
   const ids = [0, 1, 2, 3];
   assert.deepEqual(await Promise.all(ids.map(id => rpc('eth_getBalance', [id]))), ids);
   assert.deepEqual(starts, [1000, 1000, 1000, 1000, 10000, 11000, 11000, 11000]);
+});
+
+test('dense sync can queue the alignment poll, but cannot renew the quote or spend guard credit', async () => {
+  for (const deadline of [10500, 10501]) {
+    const { now, sleep } = clock();
+    const a = await operatorAdmission({ now, sleep });
+    const tip = { number: '0x3', hash: 'h3' };
+    let observed = false;
+    await a.beforeQuote();
+    const result = a.admit({
+      manual: true, funding: true,
+      check() { assert.ok(now() < deadline, 'DEADLINE'); },
+      async prime() { await spend(a, 2399); return tip; },
+      async latest() { await a.wave(20); return tip; },
+      async observe() { observed = true; await spend(a, 1360); return { tip }; }
+    });
+    if (deadline === 10500) await assert.rejects(result, /DEADLINE/);
+    else {
+      await result;
+      await spend(a, 490);
+      a.beforeSend(tip);
+    }
+    assert.equal(observed, deadline > 10500);
+    assert.equal(now(), 10500);
+  }
 });
 
 test('one settled timeout retry pays another full dense read, not another first wave', async () => {

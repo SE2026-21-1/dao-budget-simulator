@@ -35,7 +35,9 @@ const policies = {
 // bind execution context, not H's own hash; re-read H separately at close.
 const push = n => `61${toBeHex(n, 2).slice(2)}`;
 const output = 128, stride = 64 + output;
-async function checkFrame(rpc, tip, calls) {
+// Only the allowlisted caller-independent getters above can use this path.
+async function readFrame(rpc, tip, calls) {
+  assert.ok(calls.length <= 192, 'GETTER_FRAME_WIDTH');
   let data = '0x436060526001430340608052';
   for (const [i, { to, data: input }] of calls.entries()) {
     const bytes = input.slice(2), offset = 160 + i * stride;
@@ -51,39 +53,126 @@ async function checkFrame(rpc, tip, calls) {
   const word = offset => value.slice(2 + 2 * offset, 66 + 2 * offset);
   assert.equal(BigInt(`0x${word(0)}`), quantity(tip.number), 'GETTER_HEIGHT');
   assert.equal(`0x${word(32)}`, tip.parentHash, 'GETTER_PARENT');
-  for (const [i, { expected }] of calls.entries()) {
+  return calls.map((_, i) => {
     const start = 64 + stride * i;
     assert.equal(BigInt(`0x${word(start)}`), 1n, 'GETTER_REVERT');
-    const size = (expected.length - 2) / 2;
-    assert.ok(size > 0 && size <= output && BigInt(`0x${word(start + 32)}`) === BigInt(size), 'GETTER_RETURN_SIZE');
+    const size = Number(BigInt(`0x${word(start + 32)}`));
+    assert.ok(size > 0 && size <= output, 'GETTER_RETURN_SIZE');
     const offset = 2 + 2 * (start + 64);
-    assert.equal(`0x${value.slice(offset, offset + size * 2)}`, expected, 'GETTER_VALUE');
+    return `0x${value.slice(offset, offset + size * 2)}`;
+  });
+}
+
+async function checkFrame(rpc, tip, calls) {
+  const values = await readFrame(rpc, tip, calls);
+  calls.forEach(({ expected }, i) => {
+    assert.equal(values[i].length, expected.length, 'GETTER_RETURN_SIZE');
+    assert.equal(values[i], expected, 'GETTER_VALUE');
+  });
+}
+
+// One cache per owned campaign. Re-pin on every audit. Never cache mutable
+// reads, headers, pending observations, or either signing boundary.
+export function historicalGetters() {
+  const cache = new Map();
+  let hits = 0, frames = 0;
+  function open(rpc) {
+    const blocks = new Map(), queues = new Map();
+    async function fetch(tag) {
+      const tip = await rpc('eth_getBlockByNumber', [tag, false]);
+      assert.ok(tip.number === tag && isHexString(tip.hash, 32), 'GETTER_HISTORY');
+      const retained = cache.get(tag);
+      if (retained && retained.hash !== tip.hash) {
+        cache.clear();
+        throw new Error('GETTER_REORG');
+      }
+      const block = retained ?? { hash: tip.hash, values: new Map() };
+      blocks.set(tag, tip);
+      cache.set(tag, block);
+      return block;
+    }
+    async function flush(tag, queue) {
+      queues.delete(tag);
+      try {
+        const block = blocks.has(tag) ? cache.get(tag) : await fetch(tag);
+        const missing = new Map();
+        for (const item of queue) {
+          if (block.values.has(item.key) || missing.has(item.key)) hits++;
+          else missing.set(item.key, item);
+        }
+        const calls = [...missing.values()];
+        for (let i = 0; i < calls.length; i += 192) {
+          const batch = calls.slice(i, i + 192);
+          frames++;
+          const results = await readFrame(rpc, blocks.get(tag), batch);
+          batch.forEach(({ key }, j) => block.values.set(key, results[j]));
+        }
+        for (const item of queue) item.resolve(block.values.get(item.key));
+      } catch (error) {
+        cache.clear();
+        for (const item of queue) item.reject(error);
+      }
+    }
+    return {
+      get(to, data, tag) {
+        return new Promise((resolve, reject) => {
+          if (!queues.has(tag)) {
+            const queue = [];
+            queues.set(tag, queue);
+            queueMicrotask(() => flush(tag, queue));
+          }
+          queues.get(tag).push({ to, data, key: `${to}:${data}`, resolve, reject });
+        });
+      },
+      async close() {
+        for (const [tag, tip] of blocks) {
+          if ((await rpc('eth_getBlockByNumber', [tag, false]))?.hash !== tip.hash) {
+            cache.clear();
+            throw new Error('GETTER_REORG');
+          }
+        }
+      },
+    };
   }
+  return { open, stats: () => ({ hits, frames }) };
 }
 
 // A header alone does not prove an arbitrary intervening block harmless.
-// Only the owned, post-Merge, empty-block rehearsal uses this fast path.
-export async function emptySuccessor(rpc, tip) {
+// Without a protected scope only empty blocks are admissible. With a scope
+// use Direct's bounded log delta followed by fresh state and pending guards.
+export async function emptySuccessor(rpc, tip, profile) {
+  const first = quantity(tip.number) + 1n;
+  const protectedAccounts = profile && new Set([...Object.values(profile.manifestTemplate.accounts),
+    ...profile.creates.map(c => c.address)].map(address => address.toLowerCase()));
   const head = await rpc('eth_getBlockByNumber', ['latest', false]);
   const count = quantity(head.number) - quantity(tip.number);
-  assert.ok(count >= 0n && count <= 32n, 'GETTER_SUFFIX');
+  assert.ok(count >= 0n && count <= (profile ? 128n : 32n), 'GETTER_SUFFIX');
   assert.deepEqual(await rpc('eth_getBlockByNumber', [tip.number, false]), tip, 'GETTER_REORG');
   for (let n = 0n; n < count; n++) {
     const number = `0x${(quantity(tip.number) + 1n).toString(16)}`;
     const child = await rpc('eth_getBlockByNumber', [number, false]);
     assert.ok(child.number === number && child.parentHash === tip.hash && isHexString(child.hash, 32)
       && quantity(child.timestamp) > quantity(tip.timestamp), 'GETTER_ANCESTRY');
-    assert.deepEqual(child.transactions, [], 'GETTER_BUSY_SUFFIX');
-    assert.deepEqual(child.withdrawals, [], 'GETTER_WITHDRAWAL');
+    if (!profile) assert.deepEqual(child.transactions, [], 'GETTER_BUSY_SUFFIX');
+    else assert.ok(Array.isArray(child.transactions) && child.transactions.every(hash => isHexString(hash, 32)), 'GETTER_BODY');
+    if (!profile) assert.deepEqual(child.withdrawals, [], 'GETTER_WITHDRAWAL');
+    else assert.ok(Array.isArray(child.withdrawals) && child.withdrawals.every(w =>
+      isHexString(w.address, 20) && !protectedAccounts.has(w.address.toLowerCase())), 'GETTER_WITHDRAWAL');
     tip = child;
   }
   assert.deepEqual(head, tip, 'GETTER_REORG');
+  if (profile && count) {
+    const address = profile.creates.map(c => c.address);
+    assert.equal(address.length, 5);
+    const logs = await rpc('eth_getLogs', [{ address, fromBlock: `0x${first.toString(16)}`, toBlock: head.number }]);
+    assert.deepEqual(logs, [], 'UNEXPECTED_DELTA');
+  }
   return head;
 }
 
 // A successful audit supplies expected values, K2 receipt history and runtime
 // identities. Never learn a baseline from an arbitrary caller-provided read set.
-export async function canonicalBootstrap({ context, journal, confirmedPrefix, root, rpc }) {
+export async function canonicalBootstrap({ context, journal, confirmedPrefix, root, rpc, history }) {
   context = structuredClone(context);
   journal = structuredClone(journal);
   assert.equal(journal.records.length, confirmedPrefix, 'UNRESOLVED_TAIL');
@@ -93,14 +182,16 @@ export async function canonicalBootstrap({ context, journal, confirmedPrefix, ro
   quantity(tip.number);
   assert.ok(isHexString(tip.hash, 32) && isHexString(tip.parentHash, 32), 'GETTER_HEAD');
   const calls = new Map();
+  const historical = history?.open(rpc);
   async function audited(method, params = []) {
+    if (historical && method === 'eth_blockNumber') return tip.number;
     if (method !== 'eth_call') return rpc(method, params);
     const [{ to, data }, tag] = params;
     quantity(tag);
     assert.deepEqual(params, [{ to, data }, tag], 'GETTER_SCOPE');
     const iface = targets.get(to.toLowerCase()), fn = iface?.getFunction(data.slice(0, 10));
     assert.ok(fn && iface.encodeFunctionData(fn, iface.decodeFunctionData(fn, data)) === data, 'GETTER_DENIED');
-    const expected = await rpc(method, params);
+    const expected = historical ? await historical.get(to, data, tag) : await rpc(method, params);
     assert.equal(iface.encodeFunctionResult(fn, iface.decodeFunctionResult(fn, expected)), expected, 'GETTER_ENCODING');
     if (tag === tip.number) {
       const key = `${to.toLowerCase()}:${data}`;
@@ -110,26 +201,26 @@ export async function canonicalBootstrap({ context, journal, confirmedPrefix, ro
     return expected;
   }
   const proof = await auditCaseBootstrapPrefix({ context, journal, confirmedPrefix, root, rpc: audited });
+  await historical?.close();
+  if (historical) assert.deepEqual(await rpc('eth_getBlockByNumber', [tip.number, false]), tip, 'GETTER_REORG');
   assert.deepEqual(proof.tipAnchor, { number: String(quantity(tip.number)), hash: tip.hash }, 'GETTER_AUDIT_HEAD');
   assert.ok(!confirmedPrefix || calls.size, 'GETTER_EMPTY');
   const rows = [...calls.values()];
   let previous, prepared = false;
   let next = 'PRE_SIGN';
-  // Owned rehearsal only: carry the authenticated prefix across a bounded
-  // empty suffix, never across a transaction, withdrawal or signed boundary.
-  // A caller must still pass both fresh frames at the new numbered height.
+  // Re-admit only before signing; re-evaluate every expected getter at H.
   async function admitEmptySuffix() {
     assert.equal(next, 'PRE_SIGN', 'GETTER_SEQUENCE');
     next = null;
-    const head = await emptySuccessor(rpc, tip);
+    const head = await emptySuccessor(rpc, tip, historical ? profile : undefined);
     const count = quantity(head.number) - quantity(tip.number);
     tip = head;
     if (count) for (const row of rows) {
       const iface = targets.get(row.to.toLowerCase());
       const fn = iface.getFunction(row.data.slice(0, 10));
       if (fn.name === 'clock') row.expected = iface.encodeFunctionResult(fn, [quantity(tip.timestamp)]);
-      // K2 already puts the original lookback after creation. An empty
-      // suffix cannot change supply or the quorum numerator.
+      // K2 puts the original lookback after deployment. Keep the original
+      // expected supply and quorum, not values learned from a new head.
       if (['getPastTotalSupply', 'quorumNumerator', 'quorum'].includes(fn.name) && fn.inputs.length)
         row.data = iface.encodeFunctionData(fn, [quantity(tip.timestamp) - 1n]);
     }
@@ -145,7 +236,7 @@ export async function canonicalBootstrap({ context, journal, confirmedPrefix, ro
         assert.equal(quantity(await rpc('eth_getTransactionCount', [address, tag])), identity ? 1n : 0n, 'CREATE_NONCE');
         assert.equal(quantity(await rpc('eth_getBalance', [address, tag])), 0n, 'CREATE_BALANCE');
       }
-    });
+    }, profile.creates.length);
   }
   async function prepareNumbered() {
     assert.ok(!prepared && next === 'PRE_SIGN', 'GETTER_SEQUENCE');
@@ -162,12 +253,16 @@ export async function canonicalBootstrap({ context, journal, confirmedPrefix, ro
     next = null;
     const open = await fundingFrameR2(rpc, profile, undefined, previous);
     assert.deepEqual(open.tip, tip, 'GETTER_HEAD_DRIFT');
-    await checkPending(tip.number);
-    await destinations(prepared ? ['pending'] : [tip.number, 'pending']);
-    // 96 calls use <19 KiB output, below PUSH2 offsets and the initcode
-    // ceiling even at maximum input. Re-execute every getter at both gates.
-    const width = prepared ? 96 : 24;
-    for (let i = 0; i < rows.length; i += width) await checkFrame(rpc, tip, rows.slice(i, i + width));
+    // Disjoint accounts and a read-only numbered frame. Drain all started
+    // reads on failure; never overlap either R2 close or journal publication.
+    const width = prepared ? 192 : 24;
+    await mapProofReads([
+      () => checkPending(tip.number),
+      () => destinations(prepared ? ['pending'] : [tip.number, 'pending']),
+      async () => {
+        for (let i = 0; i < rows.length; i += width) await checkFrame(rpc, tip, rows.slice(i, i + width));
+      },
+    ], read => read());
     if (beforeClose) await beforeClose();
     const close = await fundingFrameR2(rpc, profile, undefined, open);
     assert.deepEqual(await rpc('eth_getBlockByNumber', [tip.number, false]), tip, 'GETTER_REORG');

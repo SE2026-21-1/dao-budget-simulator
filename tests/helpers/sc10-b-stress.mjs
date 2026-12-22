@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import { accountBudget } from '../../scripts/sc10_inactive_adapter.mjs';
 
-const slot = 12000, inventory = 480000, quarantine = 12500;
+const slot = 12000, session = 480000, quarantine = 12500, missedEvery = 64;
+const windowMs = 10500, cap = 2400, target = 1920, boundary = 1091, reserve = 50;
 const policy = { quoteMs: 60000, loadMs: 20000, signMs: 13000, dispatchMs: 3000 };
 const focus = ['B11', 'B12', 'B17'];
 const profiles = {
@@ -22,9 +23,9 @@ function compile(trace) {
     assert.ok(Number.isFinite(at) && at >= 0 && Number.isFinite(ms) && ms >= 0, 'INVALID_TIMING');
     assert.ok(method === null ? cu === 0 : Number.isSafeInteger(cu) && cu > 0 && cu <= 2400, 'INVALID_CHARGE');
     if (!rows.has(id)) rows.set(id, []);
-    if (!method || wave?.id !== id || wave.stage !== stage || at >= wave.close) {
-      wave = { id, stage, gap: Math.max(0, at - end), local: method ? 0 : ms,
-        close: method ? at + ms : at, calls: [] };
+    if (!method || event.auditStart || wave?.id !== id || wave.stage !== stage || at >= wave.close) {
+      wave = { id, stage, gap: Math.ceil(Math.max(0, at - end)), local: method ? 0 : Math.ceil(ms),
+        close: method ? at + ms : at, calls: [], auditStart: event.auditStart };
       rows.get(id).push(wave);
       timeline.push(wave);
     }
@@ -40,209 +41,285 @@ function compile(trace) {
   const campaign = new Map();
   let offset = 0;
   for (const [id, waves] of rows) {
+    const stages = waves.map(w => w.stage);
+    let cursor = -1;
+    for (const stage of ['REVIEW', 'PREPARE', 'APPROVAL', 'JOURNAL', 'ADMISSION', 'PRE_SIGN', 'SIGN',
+      'JOURNAL', 'PRE_DISPATCH', 'JOURNAL', 'SEND', 'JOURNAL', 'CONFIRM', 'JOURNAL']) {
+      cursor = stages.indexOf(stage, cursor + 1);
+      assert.notEqual(cursor, -1, `MISSING_${stage}`);
+    }
     const end = timeline.indexOf(waves.at(-1), offset);
     assert.ok(end >= offset, 'INTERLEAVED_TRANSACTIONS');
-    campaign.set(id, timeline.slice(offset, end + 1));
+    const segment = timeline.slice(offset, end + 1);
+    assert.ok(segment.every(w => w.id === id || w.stage === 'AUDIT'), 'INTERLEAVED_TRANSACTIONS');
+    campaign.set(id, segment);
     offset = end + 1;
   }
   return { rows, campaign };
 }
 
+// An occasional missed slot delays inclusion *and* either K2 successor.
+// A miss is not a new height and must never cost a fictitious child read.
+function nextBlock(n) {
+  return (n + 1) % missedEvery ? n + 1 : n + 2;
+}
+
 function replay(rows, options) {
   const { rttMs, publicationMs, jitterPct, approvalMs, persistenceMs, extraReceipts, fault } = options;
-  let now = 0, used = 0, sample = 0;
-  const budget = accountBudget(() => now), recent = [];
-  const result = { confirmed: 0, sends: 0, readmissions: 0, headChanges: 0, deadlineStops: 0,
-    signedHolds: 0, quotaWaitMs: 0, quarantines: 0 };
-  const head = () => Math.floor((now - publicationMs) / slot);
-  const latency = () => {
-    // Deterministic per-request variation, including concurrent workers.
+  const result = { confirmed: 0, sends: 0, interactions: 0, readmissions: 0, headChanges: 0, provenChildren: 0,
+    deadlineStops: 0, signedHolds: 0, quotaWaitMs: 0, alignmentMs: 0, k2WaitMs: 0, reviewDelayMs: 0,
+    quarantines: 1, restarts: 0, continuedAfterRestart: 0, peakNoncriticalCU: 0, maxCriticalMs: 0 };
+  let now = 0, arrival = 0, used = 0, sample = 0;
+  const budget = accountBudget(() => now), provider = accountBudget(() => arrival);
+  const recent = [], arrivals = [], anchors = new Map(), audits = new Map();
+  const visible = () => Math.floor((now - publicationMs) / slot);
+  const head = () => visible() - Math.floor(visible() / missedEvery);
+  // Keep the original seeded RTT stream. Model outbound legs of 25–75%
+  // of each RTT independently of jitter; requests can arrive out of order.
+  const spread = Math.ceil(rttMs * (1 + jitterPct / 100) * 0.75);
+  function issue(method, cu, critical, reserveSend) {
+    assert.equal(budget.debit(method, reserveSend), cu, 'TRACE_COST_DRIFT');
+    recent.push({ at: now, cu });
+    used += cu;
+    if (!critical) result.peakNoncriticalCU = Math.max(result.peakNoncriticalCU, used);
     sample = (sample * 1664525 + 1013904223) >>> 0;
-    return Math.round(rttMs * (1 + jitterPct / 100 * (sample / 2 ** 31 - 1)));
-  };
-  const drain = () => { now += quarantine; result.quarantines++; };
-  // Plan admission against the rolling window, then debit the real #148
-  // bucket (including refill). Never replace the account across restarts.
-  function charge(method, cu, reserve, until) {
-    assert.ok(cu + reserve <= 2400, 'INVALID_CHARGE');
+    const ms = Math.round(rttMs * (1 + jitterPct / 100 * (sample / 2 ** 31 - 1)));
+    arrivals.push({ at: now + Math.round(ms * (0.25 + (sample & 65535) / 131070)), method });
+    return ms;
+  }
+  // A full outbound-leg guard covers reordering across the rolling edge.
+  // 2400 in any 10.5s also fits a 2400 bucket refilling at 240/s. Debit
+  // both clocks continuously, including through cold starts and drains.
+  function pace(cu, limit, until) {
     for (;;) {
-      while (recent.length && recent[0].at + 10500 <= now) used -= recent.shift().cu;
-      if (used + cu + reserve <= 2400) break;
-      const next = recent[0].at + 10500;
-      if (next >= until) return false;
+      while (recent.length && recent[0].at + windowMs + spread <= now) used -= recent.shift().cu;
+      if (used + cu <= limit) return true;
+      if (!recent.length || recent[0].at + windowMs + spread >= until) return false;
+      const next = recent[0].at + windowMs + spread;
       result.quotaWaitMs += next - now;
       now = next;
     }
-    const before = budget.totals().cu;
-    budget.debit(method);
-    assert.equal(budget.totals().cu - before, cu, 'TRACE_COST_DRIFT');
-    recent.push({ at: now, cu });
-    used += cu;
+  }
+  function read(method, critical, until) {
+    const cost = method === 'eth_getLogs' ? 60 : 20;
+    if (!pace(cost, critical ? cap - reserve : target, critical ? now : until)) return false;
+    now += issue(method, cost, critical, critical);
     return true;
   }
-  drain();
-  const anchors = new Map(), audits = new Map();
-  let restarted = 0;
-  function execute(id, waves) {
-    let pin, expires = inventory, quoted = false, signed = false, sent = false;
-    let preSign, signMarginMs, criticalMs;
+  function execute(id, waves, nextId) {
+    let prepared, pin, preSign, signMarginMs, criticalMs, k2At, reviewed, quoted;
+    let signed = false, sent = false, recovered = false, expires = Infinity, admissionReads = 0;
     const stagesMs = options.detail ? {} : undefined;
-    const bootstrap = id.startsWith('B');
     function outcome(reason) {
       if (reason === 'DEADLINE') result.deadlineStops++;
       if (signed && !sent) result.signedHolds++;
+      if (preSign !== undefined) criticalMs ??= now - preSign;
+      result.maxCriticalMs = Math.max(result.maxCriticalMs, criticalMs ?? 0);
       return { id, reason, auditMs: audits.get(id) ?? 0, criticalMs, signMarginMs, stagesMs };
     }
-    function stop(reason) {
-      if (preSign !== undefined) criticalMs ??= now - preSign;
-      return outcome(reason);
-    }
-    function read(method, until) {
-      if (!charge(method, 20, 50, until)) return false;
-      now += latency();
-      return true;
-    }
-    let admissionReads = 0, prepared;
-    const paced = waves.some(w => w.stage === 'ADMISSION');
-    for (const { id: owner, stage, gap, local, calls } of waves) {
-      // Owned mining injected known empty children. The model replaces
-      // those reads with the actual number of crossed slots below.
-      if (stage === 'ADMISSION' && pin !== undefined && admissionReads >= 2) continue;
-      if (stage === 'RECOVERY' && restarted !== result.confirmed + 1) {
-        drain();
-        restarted = result.confirmed + 1;
+    function suffix(previous, tip, critical) {
+      if (previous === tip) return;
+      result.headChanges++;
+      if (previous > tip || tip - previous > 128) return 'UNPROVEN_SUFFIX';
+      for (let i = previous; i < tip; i++) {
+        if (!read('eth_getBlockByNumber', critical, expires - policy.loadMs)) return 'QUOTA';
+        if (fault === 'unproven' || fault === 'withdrawal') return 'UNPROVEN_SUFFIX';
+        result.provenChildren++;
       }
-      now += Math.ceil(gap);
+      if (!read('eth_getLogs', critical, expires - policy.loadMs)) return 'QUOTA';
+      if (critical && head() !== tip) return 'UNSTABLE_SUFFIX';
+      result.readmissions++;
+    }
+    // Conservative waits after predecessor K2, in addition to actual RPC
+    // work. Do not treat anvil_mine's runtime as elapsed governance time.
+    now += ({ D2: 63000, D4: 303000, D5: 123000, D7: 63000 })[id] ?? 0;
+    for (const { id: owner, stage, gap, local, calls, auditStart } of waves) {
+      if (stage === 'RECOVERY' && !recovered) {
+        assert.ok(sent && k2At === undefined, 'UNVERIFIED_RESTART');
+        now += quarantine;
+        result.restarts++;
+        result.quarantines++;
+        recovered = true;
+      }
+      now += gap;
       const start = now;
-      if (stage === 'AUDIT' && !anchors.has(owner)) {
-        anchors.set(owner, head());
+      const auditId = auditStart && stage === 'RECOVERY' ? nextId : owner;
+      if (auditId && (auditStart || (stage === 'AUDIT' && !anchors.has(owner)))) {
+        // Only an actual fresh audit in the trace can replace an old pin.
+        anchors.set(auditId, head());
         for (let i = 0; i < extraReceipts; i++) {
-          if (!read('eth_getTransactionReceipt', inventory)) return stop('QUOTA');
+          if (!read('eth_getTransactionReceipt', false, Infinity)) return outcome('QUOTA');
         }
       }
-      if (stage === 'PREPARE' && prepared === undefined) {
-        const previous = anchors.get(id);
-        prepared = head();
-        if (bootstrap && previous !== undefined && prepared > previous) {
-          if (prepared - previous > 32 || fault === 'unproven') return stop('UNPROVEN_SUFFIX');
-          for (let i = previous; i < prepared; i++)
-            if (!read('eth_getBlockByNumber', inventory)) return stop('QUOTA');
-          result.readmissions++;
-          result.headChanges++;
-        }
-      }
-      if (stage === 'APPROVAL' && !quoted) {
-        quoted = true;
-        expires = Math.min(inventory, now + policy.quoteMs);
+      if (stage === 'REVIEW') {
+        assert.ok(reviewed === undefined && !calls.length, 'DUPLICATE_REVIEW');
         now += approvalMs;
+        result.reviewDelayMs += approvalMs;
+        result.interactions++;
+        reviewed = now;
+        expires = reviewed + session;
+        if (fault === 'sessionExpiry') now += session;
       }
-      if (stage === 'ADMISSION') admissionReads += calls.length;
-      if (pin === undefined && (paced ? stage === 'ADMISSION'
-        : stage === 'PRE_SIGN' || (bootstrap && quoted && stage === 'JOURNAL'))) {
-        if (paced) drain();
-        // Sensitivity case: delay only the unsigned observation, never
-        // refresh the quote or wait for a new head after pinning.
-        if (options.align) now = (head() + 1) * slot + publicationMs;
-        if (now + policy.loadMs >= expires) return stop('DEADLINE');
-        const previous = prepared ?? (bootstrap ? anchors.get(id) : head());
-        assert.ok(previous !== undefined, 'MISSING_AUDIT');
-        pin = head();
-        if (fault === 'reorg') return stop('REORG');
-        if (pin !== previous) {
-          result.headChanges++;
-          // Charge the actual modeled suffix separately from the two
-          // invariant latest and old-H rechecks already in the trace.
-          if (fault === 'unproven' || pin < previous || pin - previous > 32) return stop('UNPROVEN_SUFFIX');
-          if (paced && pin - previous > 3) return stop('QUOTA');
-          for (let i = previous; i < pin; i++) {
-            if (!read('eth_getBlockByNumber', expires - policy.signMs)) return stop('QUOTA');
-          }
-          if (head() !== pin) return stop('UNSTABLE_SUFFIX');
-          result.readmissions++;
+      if (!sent && now >= expires) return outcome('DEADLINE');
+      if (stage === 'PREPARE' && prepared === undefined) {
+        assert.notEqual(reviewed, undefined, 'MISSING_REVIEW');
+        // Clear preflight debt before taking a numbered predecessor. A full
+        // bootstrap prefix can take many slots, but cannot skip any child.
+        if (!pace(target, target, expires - policy.loadMs)) return outcome('QUOTA');
+        prepared = head();
+        if (id.startsWith('B')) {
+          assert.ok(anchors.has(id), 'MISSING_AUDIT');
+          const reason = suffix(anchors.get(id), prepared, false);
+          if (reason) return outcome(reason);
         }
+      }
+      if (stage === 'APPROVAL' && quoted === undefined) {
+        // Reserve the whole quote before its first read, not between calls.
+        let quoteCU = 0;
+        for (const w of waves) if (w.stage === 'APPROVAL') for (const call of w.calls) quoteCU += call.cu;
+        if (!pace(quoteCU, target, expires - policy.loadMs)) return outcome('QUOTA');
+        quoted = now;
+        expires = Math.min(expires, quoted + policy.quoteMs);
+        if (fault === 'expiry') now += policy.quoteMs - policy.loadMs;
+      }
+      if (stage === 'ADMISSION' && pin === undefined) {
+        assert.ok(quoted !== undefined && prepared !== undefined, 'MISSING_QUOTE');
+        now += quarantine;
+        result.quotaWaitMs += quarantine;
+        // Base and loaded may use an already fresh publication. The aligned
+        // sensitivity always waits for the next slot. Never wait after pin.
+        const age = now - publicationMs - visible() * slot;
+        if (options.align || age > rttMs) {
+          now += slot - age;
+          result.alignmentMs += slot - age;
+        }
+        if (now + policy.loadMs >= expires) return outcome('DEADLINE');
+        pin = head();
+        if (fault === 'quota') {
+          // Inject competing account spend after the drain, before custody.
+          for (let i = 0; i < 40; i++) issue('eth_getLogs', 60, true, false);
+        }
+        if (pin < prepared || pin - prepared > 128) return outcome('UNPROVEN_SUFFIX');
+        const needed = 40 + 20 * (pin - prepared) + (pin > prepared ? 60 : 0) + 2 * boundary + reserve;
+        if (!pace(needed, cap, now)) return outcome('QUOTA');
       }
       if (stage === 'PRE_SIGN' && preSign === undefined) {
-        if (now + policy.loadMs >= expires) return stop('DEADLINE');
+        assert.equal(admissionReads, 2, 'MISSING_ADMISSION');
+        if (now + policy.loadMs >= expires) return outcome('DEADLINE');
+        if (head() !== pin) { result.headChanges++; return outcome('UNSTABLE_SUFFIX'); }
         preSign = now;
       }
-      if (stage === 'SIGN' && !signed) {
-        assert.ok(quoted && preSign !== undefined, 'MISSING_SIGN_GATES');
+      if (stage === 'SIGN') {
+        assert.ok(!signed && preSign !== undefined, 'MISSING_SIGN_GATES');
         signMarginMs = expires - now - Math.max(policy.signMs, 2 * (now - preSign) + policy.dispatchMs);
-        if (signMarginMs <= 0) return stop('DEADLINE');
-        if (head() !== pin) { result.headChanges++; return stop('UNSIGNED_DRIFT'); }
+        if (signMarginMs <= 0) return outcome('DEADLINE');
+        if (head() !== pin) { result.headChanges++; return outcome('UNSIGNED_DRIFT'); }
         signed = true;
       }
-      if (stage === 'JOURNAL' && (fault !== 'signedAdvance' || signed)) now += persistenceMs;
-      const alreadySent = sent;
-      let finish = now + Math.ceil(local);
+      if (stage === 'JOURNAL') now += persistenceMs;
+      if (stage === 'CONFIRM' && k2At !== undefined) {
+        result.k2WaitMs += Math.max(0, k2At - now);
+        now = Math.max(now, k2At);
+        k2At = undefined;
+      }
+      let finish = now + local;
+      const critical = pin !== undefined && !sent;
       for (const { method, cu } of calls) {
+        if (stage === 'ADMISSION') {
+          // Replace Anvil's specific child and log delta with the modeled one.
+          if (admissionReads === 2) {
+            assert.ok(['eth_getBlockByNumber', 'eth_getLogs'].includes(method));
+            continue;
+          }
+          assert.equal(method, 'eth_getBlockByNumber', 'UNEXPECTED_ADMISSION');
+          admissionReads++;
+        }
         const send = method === 'eth_sendRawTransaction';
         if (send) {
           assert.ok(stage === 'SEND' && signed && !sent, 'INVALID_DISPATCH');
           criticalMs = now - preSign;
-          if (now + policy.dispatchMs >= expires) return stop('DEADLINE');
-          if (head() !== pin) { result.headChanges++; return stop('SIGNED_DRIFT'); }
+          if (now + policy.dispatchMs >= expires) return outcome('DEADLINE');
+          if (head() !== pin) { result.headChanges++; return outcome('SIGNED_DRIFT'); }
         }
-        const until = sent ? Infinity : send ? now : expires - (signed ? policy.dispatchMs : policy.signMs);
-        if (!charge(method, cu, sent || send ? 0 : 50, until)) return stop('QUOTA');
-        finish = Math.max(finish, now + latency());
+        const limit = critical ? cap - (send ? 0 : reserve) : target;
+        if (!pace(cu, limit, critical ? now : sent ? Infinity : expires - policy.loadMs)) return outcome('QUOTA');
+        finish = Math.max(finish, now + issue(method, cu, critical, critical && !send));
         if (send) { sent = true; result.sends++; }
       }
       now = finish;
+      if (stage === 'ADMISSION' && admissionReads === 2 && prepared !== pin) {
+        if (fault === 'reorg') return outcome('REORG');
+        const reason = suffix(prepared, pin, true);
+        if (reason) return outcome(reason);
+        prepared = pin;
+      }
+      if (stage === 'SIGN') {
+        if (fault === 'signedAdvance') now += slot;
+        if (now + policy.signMs >= expires) return outcome('DEADLINE');
+      }
+      if (stage === 'SEND') {
+        if (fault === 'lostAck') return outcome('AMBIGUOUS_SUBMISSION');
+        // Inclusion and two actual successors. Confirmation consumes no
+        // signing authority, even if the session has expired in the meantime.
+        const earliest = now + (fault === 'longConfirmation' ? session : 0);
+        k2At = nextBlock(nextBlock(nextBlock(Math.floor(earliest / slot)))) * slot + publicationMs;
+        if (id === 'D7') k2At += 304000;
+      }
       if (stage === 'AUDIT') audits.set(owner, (audits.get(owner) ?? 0) + now - start);
       if (stagesMs && ['PRE_SIGN', 'SIGN', 'JOURNAL', 'PRE_DISPATCH'].includes(stage))
         stagesMs[stage] = (stagesMs[stage] ?? 0) + now - start;
-      if (sent && !alreadySent) {
-        // Inclusion in the next slot plus two successors, visible after publication.
-        now = (Math.floor(now / slot) + 3) * slot + publicationMs;
-      }
     }
-    assert.ok(sent, 'MISSING_SEND');
+    assert.ok(sent && k2At === undefined, 'MISSING_K2');
+    if (result.restarts > result.continuedAfterRestart + Number(recovered)) result.continuedAfterRestart++;
     result.confirmed++;
     return outcome('MODELED_K2');
   }
-  if (fault === 'quota') {
-    // Already admitted account traffic. No reset and no room to wait within
-    // the remaining inventory lifetime.
-    now = inventory - 1000;
-    for (let i = 0; i < 40; i++) charge('eth_getLogs', 60, 0, Infinity);
-  }
+  now += quarantine;
   let last;
-  for (const [id, waves] of rows) {
-    if (result.confirmed !== restarted && [1, 6, 12, 22].includes(result.confirmed)) drain();
-    last = execute(id, waves);
+  for (let i = 0; i < rows.length; i++) {
+    last = execute(...rows[i], rows[i + 1]?.[0]);
     if (last.reason !== 'MODELED_K2') break;
   }
-  return { ...result, ...budget.totals(), peakCU: budget.peak(), headroomCU: 2400 - budget.peak(), elapsedMs: now, last };
+  for (const event of arrivals.sort((a, b) => a.at - b.at)) {
+    arrival = event.at;
+    provider.debit(event.method);
+  }
+  const peakCU = budget.peak(), arrivalPeakCU = provider.peak();
+  return { ...result, ...budget.totals(), peakCU, headroomCU: cap - peakCU, arrivalPeakCU,
+    arrivalHeadroomCU: cap - arrivalPeakCU, elapsedMs: now, missedSlots: Math.floor(visible() / missedEvery),
+    status: result.confirmed === rows.length ? 'COMPLETE' : 'HOLD', last };
 }
 
 export function stress(trace) {
-  const { rows, campaign } = compile(trace), campaigns = [], diagnostics = [];
+  const { rows, campaign } = compile(trace), sequence = [...campaign], campaigns = [], diagnostics = [];
   for (const [profile, parameters] of Object.entries(profiles)) {
     for (const rttMs of [53, 80, 113, 162, 211]) for (const publicationMs of [0, 1000, 2000]) {
       const options = { ...parameters, rttMs, publicationMs };
-      campaigns.push({ profile, rttMs, publicationMs, ...replay(campaign, options) });
-      // Independent cold starts, not continuation past a hold or a new TTL
-      // for an existing campaign. Exercise late rows even after an early stop.
+      campaigns.push({ profile, rttMs, publicationMs, ...replay(sequence, options) });
+      // Independent cold starts, never continuation past a hold.
       if (!publicationMs) for (const id of focus) if (rows.has(id)) {
-        const { last, peakCU, quotaWaitMs, readmissions, cu, attempts } =
+        const { last, peakCU, arrivalPeakCU, quotaWaitMs, readmissions, cu, attempts } =
           replay([[id, rows.get(id)]], { ...options, detail: true });
-        diagnostics.push({ profile, rttMs, ...last, peakCU, quotaWaitMs, readmissions, cu, attempts });
+        diagnostics.push({ profile, rttMs, ...last, peakCU, arrivalPeakCU, quotaWaitMs, readmissions, cu, attempts });
       }
     }
   }
-  const first = [rows.entries().next().value];
-  const bootstrap = Array.from(rows).find(([id]) => id.startsWith('B'));
+  const baseline = { ...profiles.base, rttMs: 53, publicationMs: 0 };
   const faults = {};
-  for (const [fault, patch] of Object.entries({ reorg: {}, unproven: { approvalMs: slot },
-    signedAdvance: { persistenceMs: slot }, expiry: { approvalMs: 40000 }, quota: {} })) {
-    const needsAudit = ['reorg', 'unproven'].includes(fault);
-    if (needsAudit && !bootstrap) continue;
-    faults[fault] = replay(needsAudit ? [bootstrap] : first,
-      { ...profiles.base, rttMs: 53, publicationMs: 0, ...patch, fault });
-  }
-  return { classification: 'OFFLINE_MODEL_ONLY', providerArrivalVerified: false, inventoryMs: inventory,
-    assumptions: { inclusion: 'NEXT_SLOT_PLUS_K2', suffix: 'PROVEN_EMPTY_MAX_32_THEN_3_AT_ADMISSION',
-      diagnostics: 'ISOLATED_COLD_ROWS_NOT_CONTINUATION', approval: 'DELAY_INPUT_NOT_FORECAST' },
-    slotMs: slot, quarantineMs: quarantine, dispatchReserveCU: 50, policy, profiles, campaigns, diagnostics, faults };
+  for (const fault of ['reorg', 'unproven', 'withdrawal', 'signedAdvance', 'expiry', 'sessionExpiry', 'quota', 'lostAck'])
+    faults[fault] = replay(sequence, { ...baseline, fault });
+  const waits = {
+    delayedReview: replay(sequence, { ...baseline, approvalMs: session + slot }),
+    longConfirmation: replay(sequence, { ...baseline, fault: 'longConfirmation' }),
+  };
+  const completed = campaigns.filter(c => c.status === 'COMPLETE');
+  const holds = {};
+  for (const { status, last } of campaigns) if (status === 'HOLD') holds[last.reason] = (holds[last.reason] ?? 0) + 1;
+  return { classification: 'OFFLINE_MODEL_ONLY', providerArrivalVerified: false, sessionMs: session,
+    assumptions: { inclusion: 'NEXT_PRODUCED_BLOCK_PLUS_K2', missedEvery, arrival: 'SEEDED_25_TO_75_PERCENT_RTT',
+      suffix: 'PARENT_LINKED_DIRECT_LOG_DELTA_MAX_128_NO_PROTECTED_WITHDRAWALS', diagnostics: 'ISOLATED_COLD_ROWS_NOT_CONTINUATION',
+      approval: 'EXPLICIT_ONCE_EACH_ROW_DELAY_BEFORE_REVIEW_NOT_FORECAST' },
+    slotMs: slot, quarantineMs: quarantine, windowMs, targetCU: target, capCU: cap, dispatchReserveCU: reserve,
+    summary: { scenarios: campaigns.length, completed: completed.length, held: campaigns.length - completed.length, holds },
+    policy, profiles, campaigns, diagnostics, faults, waits };
 }

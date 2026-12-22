@@ -9,6 +9,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { quantity } from '../scripts/sc10_case_profile.mjs';
 import { prepareDemoPayload } from '../scripts/sc10_demo_payload.mjs';
 import { accountBudget } from '../scripts/sc10_inactive_adapter.mjs';
+import { historicalGetters } from '../scripts/sc10_canonical_getters.mjs';
+import { numberedRead, profileTrace } from './helpers/sc10-b-rpc.mjs';
 import { createOfflineCase, freshDisposableCase } from './helpers/sc10-case-fork.mjs';
 import { exportSynthetic } from './helpers/sc10-b-bundle.mjs';
 import { governance } from './helpers/sc10-b-demo.mjs';
@@ -19,7 +21,7 @@ import { coldRead, prefixAnchor, reconcile, starts } from './helpers/sc10-b-reco
 import { stress } from './helpers/sc10-b-stress.mjs';
 
 const label = i => i < 6 ? `F${i + 1}` : i < 23 ? `B${i - 5}` : `D${i - 22}`;
-const cuts = [1, 6, 12, 22];
+const cuts = [1, 6, 11, 12, 22, 23];
 
 // Meter actual calls before local transport. Model provider pacing separately
 // from wall time; never sleep a synthetic node to imitate a public provider.
@@ -46,19 +48,27 @@ function meter(node) {
       } else quantity(tag);
     }
     let cu;
-    try { cu = budget.debit(method, !send); }
+    const critical = send || ['ADMISSION', 'PRE_SIGN', 'PRE_DISPATCH'].includes(stage);
+    try { cu = budget.debit(method, critical && !send, critical ? 2400 : 1920); }
     catch (error) {
-      if (send || ['ADMISSION', 'PRE_SIGN', 'PRE_DISPATCH'].includes(stage) || error.message !== 'ACCOUNT_QUOTA') throw error;
+      if (critical || error.message !== 'ACCOUNT_QUOTA') throw error;
       virtual += 10500;
-      cu = budget.debit(method, true);
+      cu = budget.debit(method, false, 1920);
     }
     const event = { id, stage, method, at: elapsed(), cu, quotaMs: virtual };
+    const tag = method === 'eth_getBlockByNumber' ? params[0] : params[1];
+    event.scope = send ? 'transport' : tag === 'pending' ? 'pending' : tag?.blockHash ? 'hashPinned'
+      : typeof tag === 'string' && tag.startsWith('0x') ? 'numbered' : 'liveOrIdentity';
     if (method === 'eth_call') event.height = params[1];
     trace.push(event);
     try { return await node.rpc(method, params); } finally { event.ms = elapsed() - event.at; }
   }
   return { mark, local, trace, elapsed, budget, quarantine() { virtual += 12500; },
-    rpc(method, params) { assert.ok(method.startsWith('eth_') && method !== 'eth_sendRawTransaction'); return transport(method, params); },
+    rpc(method, params = []) {
+      assert.ok(method.startsWith('eth_') && method !== 'eth_sendRawTransaction');
+      return ['AUDIT', 'RECOVERY', 'EXPORT'].includes(stage)
+        ? numberedRead(transport, method, params) : transport(method, params);
+    },
     send(method, params) { assert.equal(method, 'eth_sendRawTransaction'); return transport(method, params); } };
 }
 
@@ -74,12 +84,14 @@ async function run(node, t, fault) {
   const { trace, rpc, send, mark, local, budget, elapsed, quarantine } = meter(node);
   const audits = {};
   const mine = n => node.rpc('anvil_mine', [toQuantity(n)]);
-  const epoch = Date.now(), now = () => epoch + Math.floor(elapsed());
+  let offset = 0, history = historicalGetters();
+  const caches = [];
+  const epoch = Date.now(), now = () => epoch + Math.floor(elapsed()) + offset;
   const { review, decide } = reviewer(structuredClone(plan), now);
   const pins = await authenticate(context, review, now());
   const initial = await rpc('eth_getBlockByNumber', ['latest', false]);
   const anchor = { number: String(quantity(initial.number)), hash: initial.hash };
-  const binding = { profileSha256, accountsSha256, pins, review, anchor, createdAt: pins.createdAt, expiresAt: pins.expiresAt,
+  const binding = { profileSha256, accountsSha256, pins, review, anchor, createdAt: pins.createdAt,
     cap: profile.policy.feeCapWei, creates: profile.creates.map(c => c.address), localGenesis: node.anchor.hash };
   const sign = custody(wallets, binding, plan);
   let disk = await ledger(directory, binding, plan), records = [], gate, advances = 0;
@@ -90,6 +102,8 @@ async function run(node, t, fault) {
     const count = records.length, pin = disk.pin(), sends = node.report.sends.length;
     mark(count - 1, 'RECOVERY');
     quarantine();
+    caches.push(history.stats());
+    history = historicalGetters();
     disk = gate = records = undefined;
     const recovered = await coldRead(directory, binding, pin, now());
     disk = await ledger(directory, binding, plan, pin);
@@ -103,7 +117,18 @@ async function run(node, t, fault) {
     }
     await actors(context, plan, records, rpc, ['latest', 'pending']);
     if (count >= 6 && count <= 23) {
-      gate = await audit(context, records, rpc);
+      const start = trace.length;
+      const height = toQuantity(BigInt(recovered.effect.tipAnchor.number));
+      let opening = true;
+      const pinned = (method, params = []) => {
+        if (opening && method === 'eth_getBlockByNumber' && params[0] === 'latest') {
+          opening = false;
+          return rpc(method, [height, false]);
+        }
+        return rpc(method, params);
+      };
+      gate = await audit(context, records, pinned, history);
+      trace[start].auditStart = true;
       assert.equal(digest(gate.proof), recovered.effect.proofSha256, 'HISTORICAL_AUDIT');
     }
     assert.equal(node.report.sends.length, sends);
@@ -115,23 +140,36 @@ async function run(node, t, fault) {
     assert.equal(disk.pin().count, index * steps.length, 'AMBIGUOUS_TAIL');
     const op = plan[index], id = label(index), previous = disk.pin().seal;
     mark(index, 'AUDIT');
-    verifyEvidence(context, review, pins, now());
-    const activation = starts.includes(index) ? segment(context, review, pins, records, previous,
-      prefixAnchor(binding, records), now()) : undefined;
-    mark(index, 'PREPARE');
-    const { admit, boundary } = await guard(context, plan, records, rpc, gate);
-    mark(index, 'APPROVAL');
-    const quotedAt = now(), price = await estimateOffer(rpc, context, orderFor(op), op);
-    const claim = await local(index, 'APPROVAL', () => decide(binding, index, previous, String(price), quotedAt,
-      ({ row, grant, quotedAt, expiresAt }) => {
+    verifyEvidence(context, review, pins, Date.parse(pins.createdAt));
+    if (index) {
+      const end = await disk.current(), last = records.at(-1);
+      assert.deepEqual(end.record, last);
+      assert.equal(end.audit, digest({ record: last, effect: end.effect }));
+      const { blockNumber, blockHash } = last.receipt;
+      assert.equal((await rpc('eth_getBlockByNumber', [blockNumber, false])).hash, blockHash, 'ORPHANED_PREFIX');
+      assert.ok(quantity(await rpc('eth_blockNumber')) >= quantity(blockNumber) + 2n, 'K2');
+    }
+    const session = await local(index, 'REVIEW', () => decide(binding, index, previous, binding.cap,
+      ({ row, grant, lifetimeMs }) => {
         assert.deepEqual(row.op, op);
         assert.equal(row.previous, previous);
         assert.equal(row.deployment, digest(binding));
-        assert.equal(grant, digest({ row, quotedAt, expiresAt }));
+        assert.equal(row.price, binding.cap);
+        assert.equal(grant, digest({ row, lifetimeMs }));
         return `APPROVE_ONCE ${grant}`;
       }));
+    const activation = starts.includes(index) ? segment(context, review, pins, records, previous,
+      prefixAnchor(binding, records), session.openedAt, now()) : undefined;
+    mark(index, 'PREPARE');
+    const { admit, boundary } = await guard(context, plan, records, rpc, gate);
+    mark(index, 'APPROVAL');
+    const claim = await session.quote(fixed => estimateOffer(rpc, context, orderFor(op), op, fixed));
+    const price = BigInt(claim.row.price);
     const cutoff = claim.approval.expiresAt;
-    const margin = floor => assert.ok(now() + floor < cutoff, 'DEADLINE');
+    const margin = floor => {
+      session.authorize(claim);
+      assert.ok(now() + floor < cutoff, 'DEADLINE');
+    };
     const persist = (phase, data) => local(index, 'JOURNAL', () => disk.append(phase, data, now()));
     margin(review.loadMs);
     await persist('CLAIMED', { ...claim, activation });
@@ -148,9 +186,9 @@ async function run(node, t, fault) {
     mark(index, 'ADMISSION');
     const before = budget.totals();
     const crossed = await admit(price);
-    // 2 * (42 pending account reads + R2 + chain + fee + estimate +
-    // at most two 96-call frames) plus dispatch. Stop before custody.
-    assert.ok(crossed <= 3 && budget.totals().cu - before.cu + 2 * 1117 + 50 <= 2400, 'DISPATCH_RESERVE');
+    // Two passes over all 14 accounts, R2, fees, estimate and a numbered
+    // getter frame each. Reserve the whole critical section before custody.
+    budget.reserve(2 * 1091 + 50);
     advances += crossed;
     margin(review.loadMs);
     const start = elapsed();
@@ -159,7 +197,7 @@ async function run(node, t, fault) {
     const signing = elapsed(), floor = Math.max(review.signMs, 2 * (signing - start) + review.dispatchMs);
     margin(floor);
     const signingMargin = cutoff - now() - floor;
-    const { raw, transactionHash } = await local(index, 'SIGN', () => sign(disk, index, now));
+    const { raw, transactionHash } = await local(index, 'SIGN', () => sign(disk, index, now, session));
     margin(review.signMs);
     const identity = { transactionHash };
     const dispatch = async (method, params) => {
@@ -193,6 +231,7 @@ async function run(node, t, fault) {
       mark(index, 'SEND');
     });
     await persist('SUBMITTED', { transactionHash: hash });
+    if (index === 0) offset += 600000; // expired before reconciliation
     mark(index, 'CONFIRM');
     const { block, record } = await reconcile(rpc, op, String(price), hash);
     if (checkEffect) checkEffect(record.receipt, block);
@@ -202,12 +241,17 @@ async function run(node, t, fault) {
     if (records.length >= 6 && records.length <= 23) {
       mark(Math.min(index + 1, 22), records.length === 23 ? 'CONFIRM' : 'AUDIT');
       const began = elapsed();
-      gate = await audit(context, records, rpc);
+      gate = await audit(context, records, rpc, history);
+      effect.tipAnchor = gate.proof.tipAnchor;
       if (records.length < 23) audits[label(index + 1)] = elapsed() - began;
       effect.proofSha256 = digest(gate.proof);
     }
     await persist('CONFIRMED_K2', { ...identity, record, effect, audit: digest({ record, effect }) });
-    if (cuts.includes(records.length)) await restart();
+    if (cuts.includes(records.length)) {
+      offset += pins.lifetimeMs;
+      assert.throws(session.active, /SESSION_EXPIRED/);
+      await restart();
+    }
     mark(index, 'CONFIRM');
     return record;
   }
@@ -254,10 +298,15 @@ async function run(node, t, fault) {
     timing.stages = stages;
   }
   const summary = { classification: 'OWNED_ANVIL_ONLY_NOT_SEPOLIA', durationMs: elapsed(), restarts, advances,
+    caches, profile: profileTrace(trace), sessions: timings.length,
     setup: 23, creations: 5, demo, bundle, ...budget.totals(), modeledPeak: budget.peak(), timings, pin: disk.pin() };
   await node.save('adapter-trace.json', trace);
   await node.save('adapter-result.json', summary);
-  await node.save('adapter-stress.json', stress(trace));
+  const model = stress(trace);
+  await node.save('adapter-stress.json', model);
+  t.diagnostic(JSON.stringify(model.summary));
+  assert.equal(model.summary.completed, 45);
+  assert.ok(model.campaigns.every(c => c.confirmed === 30 && c.sends === 30 && c.interactions === 30));
   t.diagnostic(JSON.stringify({ attempts: summary.attempts, cu: summary.cu, durationMs: summary.durationMs }));
 }
 

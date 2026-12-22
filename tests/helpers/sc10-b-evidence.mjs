@@ -92,12 +92,14 @@ export function verifyEvidence(context, review, pins, nowMs) {
     { ...input, activationBytes: encode(activation) }, nowMs);
 }
 
-// Bind each storage segment to the original session, sealed K2 prefix and
+// Bind each storage segment to a fresh single-row decision, sealed K2 prefix and
 // actual receipt anchor. The synthetic funding projection is not a Direct
 // store and is never passed to originalFunding or a live command.
-export function segment(context, review, pins, records, previous, anchor, at, retained) {
-  verifyEvidence(context, review, pins, at);
-  const { input } = admission(context, review, pins.evidence.enrollment, pins.createdAt);
+export function segment(context, review, pins, records, previous, anchor, openedAt, at, retained) {
+  // Verify the original enrollment at issuance, not as current authorization.
+  verifyEvidence(context, review, pins, Date.parse(pins.createdAt));
+  assert.ok(openedAt >= Date.parse(pins.createdAt), 'SESSION_ROLLBACK');
+  const { input } = admission(context, review, pins.evidence.enrollment, new Date(openedAt).toISOString());
   const first = JSON.parse(input.authorityBytes);
   const bootstrap = records.length >= 6;
   const stage = bootstrap ? 'BOOTSTRAP' : 'FUNDING';

@@ -1,13 +1,13 @@
 // Synthetic reviewer and public, append-only witness. The independent owner
 // keeps the last seal outside the executor. No secret or raw tx goes to disk.
 import assert from 'node:assert/strict';
-import { generateKeyPairSync, randomUUID, sign } from 'node:crypto';
+import { generateKeyPairSync, randomUUID, sign, verify } from 'node:crypto';
 import { link, mkdir, readdir, unlink, open } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Transaction, getCreateAddress, keccak256 } from 'ethers';
 import { persistCheckpoint, loadCheckpoint } from '../../scripts/sc10_checkpoint.mjs';
 import { sha256, uint } from '../../scripts/sc10_case_profile.mjs';
-import { decisionBytes, verifyDecision } from '../../scripts/sc10_tx_operator.mjs';
+import { decisionBytes, operatorKey, verifyDecision } from '../../scripts/sc10_tx_operator.mjs';
 import { enroll } from './sc10-b-evidence.mjs';
 
 export const digest = x => sha256(JSON.stringify(x));
@@ -30,35 +30,68 @@ function intent(binding, index, previous, op, price, challenge) {
     chainId: '11155111', type: 0, create, maximumWei: String(uint(op.valueWei) + uint(op.gasLimit) * uint(price)), challenge };
 }
 
+const sessionBytes = (row, openedAt, closesAt) =>
+  Buffer.from(JSON.stringify(['OPTION_B_ONE_ROW_V1', digest(row), openedAt, closesAt]));
+
+// Enrollment identifies the reviewer; it never grants spending authority.
+// Every row has a separate decision. Slow review consumes no market quote.
 export function reviewer(plan, now) {
   const pair = generateKeyPairSync('ed25519');
   const review = { publicKey: pair.publicKey.export({ format: 'der', type: 'spki' }).toString('hex'),
     packetSha256: digest(plan), quoteMs: 60000, loadMs: 20000, signMs: 13000, dispatchMs: 3000 };
   enroll(review, pair.privateKey);
   const issued = new Set();
-  return { review, async decide(binding, index, previous, price, quotedAt, reviewOnce) {
+  return { review, async decide(binding, index, previous, price, reviewOnce) {
     assert.equal(digest(plan), review.packetSha256);
     assert.ok(!issued.has(index), 'DUPLICATE_CLAIM');
     const row = intent(binding, index, previous, plan[index], price, randomUUID());
-    const expiresAt = Math.min(quotedAt + review.quoteMs, binding.expiresAt);
-    const grant = digest({ row, quotedAt, expiresAt });
-    const answer = await reviewOnce(structuredClone({ row, quotedAt, expiresAt, grant }));
+    const lifetimeMs = binding.pins.lifetimeMs;
+    const grant = digest({ row, lifetimeMs });
+    const answer = await reviewOnce(structuredClone({ row, lifetimeMs, grant }));
     assert.equal(answer, `APPROVE_ONCE ${grant}`, 'REVIEW_REQUIRED');
-    const approval = { decision: 'APPROVE_ONCE', operator: 'DISPOSABLE_REVIEWER', intent: digest(row),
-      quotedAt, issuedAt: now(), expiresAt };
-    assert.ok(expiresAt - approval.issuedAt > review.loadMs, 'EXPIRED');
+    assert.ok(!issued.has(index), 'DUPLICATE_CLAIM');
     issued.add(index);
-    approval.signature = sign(null, decisionBytes(approval), pair.privateKey).toString('hex');
-    return { row, approval };
+    const openedAt = now(), closesAt = openedAt + lifetimeMs;
+    const session = { openedAt, closesAt,
+      signature: sign(null, sessionBytes(row, openedAt, closesAt), pair.privateKey).toString('hex') };
+    let revoked = false, used = false;
+    function active() {
+      const at = now();
+      assert.ok(!revoked && at >= openedAt && at < closesAt, 'SESSION_EXPIRED_OR_REVOKED');
+    }
+    return { openedAt, active, revoke() { revoked = true; },
+      async quote(estimate) {
+        active();
+        assert.ok(!used, 'QUOTE_ALREADY_USED');
+        used = true;
+        const quotedAt = now(), expiresAt = Math.min(quotedAt + review.quoteMs, closesAt);
+        assert.equal(await estimate(uint(price)), uint(price), 'CHANGED_PRICE');
+        active();
+        const approval = { decision: 'APPROVE_ONCE', operator: 'DISPOSABLE_REVIEWER',
+          intent: digest({ row, session }), quotedAt, issuedAt: now(), expiresAt };
+        assert.ok(expiresAt - approval.issuedAt > review.loadMs, 'EXPIRED');
+        approval.signature = sign(null, decisionBytes(approval), pair.privateKey).toString('hex');
+        return { row, session, approval };
+      },
+      authorize(claim) {
+        active();
+        assert.equal(claim.session.signature, session.signature, 'SESSION_MISMATCH');
+      } };
   } };
 }
 
-export function checkClaim(binding, plan, index, previous, { row, approval }) {
+export function checkClaim(binding, plan, index, previous, { row, session, approval }) {
   assert.deepEqual(row, intent(binding, index, previous, plan[index], row.price, row.challenge), 'CLAIM_SCOPE');
   assert.equal(approval.decision, 'APPROVE_ONCE');
   assert.equal(approval.operator, 'DISPOSABLE_REVIEWER');
-  assert.equal(approval.intent, digest(row));
-  assert.equal(approval.expiresAt, Math.min(approval.quotedAt + binding.review.quoteMs, binding.expiresAt));
+  const { openedAt, closesAt, signature } = session;
+  assert.ok(Number.isSafeInteger(openedAt) && openedAt >= Date.parse(binding.createdAt)
+    && closesAt === openedAt + binding.pins.lifetimeMs && approval.quotedAt >= openedAt, 'SESSION_SCOPE');
+  assert.match(signature, /^[0-9a-f]{128}$/);
+  assert.ok(verify(null, sessionBytes(row, openedAt, closesAt), operatorKey(binding.review),
+    Buffer.from(signature, 'hex')), 'SESSION_SIGNATURE');
+  assert.equal(approval.intent, digest({ row, session }));
+  assert.equal(approval.expiresAt, Math.min(approval.quotedAt + binding.review.quoteMs, closesAt));
   verifyDecision(binding, approval);
 }
 
@@ -95,7 +128,10 @@ export async function ledger(root, binding, plan, pin) {
     }
     assert.deepEqual(await loadCheckpoint(path(0), seal), binding, 'INVENTORY');
     for (const [i, entry] of entries.entries()) {
-      if (entry.phase === 'CLAIMED') continue;
+      if (entry.phase === 'CLAIMED') {
+        if (i) assert.ok(entry.session.openedAt >= entries[i - 1].at, 'SESSION_OVERLAP');
+        continue;
+      }
       const claim = entries[entry.index * steps.length];
       assert.ok(entry.at >= entries[i - 1].at);
       if (['SIGNED', 'DISPATCHING'].includes(entry.phase)) assert.ok(entry.at < claim.approval.expiresAt, 'EXPIRED');
@@ -105,10 +141,14 @@ export async function ledger(root, binding, plan, pin) {
   }
   async function append(phase, data, at) {
     assert.ok(!unresolved, 'AMBIGUOUS_TAIL');
-    await current();
+    const last = await current();
     assert.equal(phase, steps[pin.count % steps.length], 'LEDGER_ORDER');
     const index = Math.floor(pin.count / steps.length), count = pin.count + 1;
-    if (phase === 'CLAIMED') checkClaim(binding, plan, index, pin.seal, data);
+    if (phase === 'CLAIMED') {
+      checkClaim(binding, plan, index, pin.seal, data);
+      assert.ok(index === 0 || (last.phase === 'CONFIRMED_K2' && data.session.openedAt >= last.at), 'SESSION_OVERLAP');
+      assert.ok(at >= data.approval.issuedAt && at + binding.review.loadMs < data.approval.expiresAt, 'EXPIRED');
+    }
     const temp = join(directory, `pending-${randomUUID()}`);
     const seal = await persistCheckpoint(temp, { ...data, phase, index, at, previous: pin.seal });
     await link(temp, path(count));
@@ -131,11 +171,12 @@ export async function ledger(root, binding, plan, pin) {
 // the next authenticated, unconsumed ledger row can reach a fresh wallet.
 export function custody(wallets, binding, plan) {
   const consumed = new Set();
-  return async (disk, index, now) => {
+  return async (disk, index, now, session) => {
     const claim = await disk.consume();
     assert.equal(claim.phase, 'CLAIMED');
     assert.equal(claim.index, index);
     checkClaim(binding, plan, index, claim.previous, claim);
+    session.authorize(claim);
     const op = plan[index], wallet = wallets[op.role];
     assert.equal(wallet.address, op.from);
     assert.ok(!consumed.has(index), 'DUPLICATE_SIGNATURE');

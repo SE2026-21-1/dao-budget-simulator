@@ -11,10 +11,10 @@ import { balances } from './sc10-b-recovery.mjs';
 
 export const orderFor = op => ({ stage: op.stage, format: directFormat, review: { approvedTipWei: 1 } });
 
-export function audit(context, records, rpc) {
+export function audit(context, records, rpc, history) {
   const { profileSha256, accountsSha256, profile } = context;
   const journal = { caseId: profile.caseId, stage: 'BOOTSTRAP', profileSha256, accountsSha256, records: records.slice(6) };
-  return canonicalBootstrap({ context, journal, confirmedPrefix: journal.records.length, root: SOURCE_ROOT, rpc });
+  return canonicalBootstrap({ context, journal, confirmedPrefix: journal.records.length, root: SOURCE_ROOT, rpc, history });
 }
 
 async function account(rpc, address, tag, nonce, balance, identity) {
@@ -63,13 +63,15 @@ export async function guard(context, plan, records, rpc, gate) {
     price = offer;
     if (op.stage === 'BOOTSTRAP') return gate.admitEmptySuffix();
     const old = quantity(tip.number);
-    tip = await emptySuccessor(rpc, tip);
+    tip = await emptySuccessor(rpc, tip, profile);
     return Number(quantity(tip.number) - old);
   }
   const pending = async () => {
     assert.equal(quantity(await rpc('eth_chainId')), 11155111n);
-    await estimateOffer(rpc, context, orderFor(op), op, price);
-    const state = await actors(context, plan, records, rpc, ['pending']);
+    const [, state] = await mapProofReads([
+      () => estimateOffer(rpc, context, orderFor(op), op, price),
+      () => actors(context, plan, records, rpc, ['pending']),
+    ], read => read());
     assert.equal(state[op.role].nonce, uint(op.nonce));
     assert.ok(state[op.role].balance >= uint(op.valueWei) + uint(op.gasLimit) * price, 'FUNDS');
   };
@@ -84,8 +86,7 @@ export async function guard(context, plan, records, rpc, gate) {
     if (op.stage === 'BOOTSTRAP') return gate.boundary(phase, pending, beforeClose);
     const open = await fundingFrameR2(rpc, profile, undefined, previous);
     assert.deepEqual(open.tip, tip, 'HEAD_DRIFT');
-    await pending();
-    await destinations(['pending']);
+    await mapProofReads([pending, () => destinations(['pending'])], read => read());
     if (beforeClose) await beforeClose();
     const close = await fundingFrameR2(rpc, profile, undefined, open);
     for (const frame of [previous, open]) if (frame) for (const [key, hash] of frame.senders) {

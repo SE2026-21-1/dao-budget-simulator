@@ -59,7 +59,7 @@ export function accountBudget(now) {
   const ready = last + 12500, recent = [];
   let peak = 0;
   return Object.freeze({
-    debit(method, reserveDispatch = false) {
+    debit(method, reserveDispatch = false, ceiling = 2400) {
       const at = now(), cost = method === 'eth_sendRawTransaction' ? 50 : costs[method];
       assert.ok(Number.isInteger(cost), 'UNKNOWN_CHARGE');
       assert.ok(Number.isFinite(at) && at >= last && at >= ready, 'ACCOUNT_QUARANTINE');
@@ -67,7 +67,7 @@ export function accountBudget(now) {
       last = at;
       while (recent.length && recent[0].at + 10500 <= at) used -= recent.shift().cost;
       const required = cost + (reserveDispatch ? 50 : 0);
-      assert.ok(used + required <= 2400 && credit >= required, 'ACCOUNT_QUOTA');
+      assert.ok(used + required <= Math.min(2400, ceiling) && credit >= required, 'ACCOUNT_QUOTA');
       recent.push({ at, cost });
       used += cost;
       credit -= cost;
@@ -75,6 +75,10 @@ export function accountBudget(now) {
       cu += cost;
       peak = Math.max(used, peak);
       return cost;
+    },
+    reserve(remaining) {
+      assert.ok(Number.isSafeInteger(remaining) && remaining > 0 && used + remaining <= 2400 &&
+        credit >= remaining, 'DISPATCH_RESERVE');
     },
     peak: () => peak,
     totals: () => ({ attempts, cu }),

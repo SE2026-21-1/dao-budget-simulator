@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { Worker, parentPort, workerData } from 'node:worker_threads';
+import { fork } from 'node:child_process';
 import { Transaction, getAddress, id, toBeHex, toQuantity } from 'ethers';
 import { readPublic } from '../../scripts/sc10_case_cli.mjs';
 import { quantity, uint, validateCaseProfile } from '../../scripts/sc10_case_profile.mjs';
@@ -88,36 +88,49 @@ export function prefixAnchor(binding, records) {
   return last ? { number: String(quantity(last.blockNumber)), hash: last.blockHash } : binding.anchor;
 }
 
-
-// Fresh JS isolate: the reviewer retains only the independent pin and the
-// custody service retains its one-use wallets. Neither is sent to this reader.
-if (workerData?.kind === 'option-b-read-only') {
-  const { directory, binding, pin, now } = workerData;
+// Only a reviewer-held pin and public data cross the process boundary.
+// Recovery cannot import an unconsumed session or sign/submit on restart.
+async function replay({ directory, binding, pin, now }) {
   const context = validateCaseProfile({ profileBytes: await readPublic(join(directory, 'synthetic-profile.json')),
     accountsBytes: await readPublic(join(directory, 'synthetic-accounts.json')),
     approvedProfileSha256: binding.profileSha256, approvedAccountsSha256: binding.accountsSha256 });
   const { profile } = context;
-  verifyEvidence(context, binding.review, binding.pins, now);
+  assert.ok(now >= Date.parse(binding.createdAt), 'CLOCK_ROLLBACK');
+  verifyEvidence(context, binding.review, binding.pins, Date.parse(binding.createdAt));
   const plan = [...profile.funding, ...profile.bootstrap, ...profile.demo];
   assert.equal(digest(plan), binding.review.packetSha256);
   const disk = await ledger(directory, binding, plan, pin);
   const entries = await disk.read();
+  assert.ok(entries.at(-1)?.at <= now, 'CLOCK_ROLLBACK');
   const records = history(entries, plan, binding);
   for (const index of starts) if (index < records.length) {
     const claim = entries[index * steps.length], prefix = records.slice(0, index);
     assert.ok(claim.activation, 'MISSING_ACTIVATION');
     segment(context, binding.review, binding.pins, prefix, claim.previous, prefixAnchor(binding, prefix),
-      claim.at, claim.activation);
+      claim.session.openedAt, claim.at, claim.activation);
   }
-  parentPort.postMessage({ records, effect: entries.at(-1).effect });
+  return { records, effect: entries.at(-1).effect };
+}
+
+if (import.meta.main && process.send) {
+  process.once('message', async request => {
+    const finish = result => process.send(result, () => process.disconnect());
+    try { finish(await replay(request)); }
+    catch (error) { finish({ error: error.message }); }
+  });
 }
 
 export function coldRead(directory, binding, pin, now) {
   return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL(import.meta.url), { workerData: { kind: 'option-b-read-only', directory, binding, pin, now } });
+    const worker = fork(new URL(import.meta.url), { env: {}, execArgv: [], stdio: ['ignore', 'ignore', 'inherit', 'ipc'] });
     let result;
     worker.once('message', value => { result = value; });
     worker.once('error', reject);
-    worker.once('exit', code => code || !result ? reject(new Error('COLD_READER_FAILED')) : resolve(result));
+    worker.once('close', (code, signal) => {
+      if (code !== 0 || !result || result.error)
+        reject(new Error(result?.error ?? `COLD_READER_FAILED: ${signal ?? code}`));
+      else resolve(result);
+    });
+    worker.send({ directory, binding, pin, now });
   });
 }

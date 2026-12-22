@@ -22,6 +22,7 @@ export function prepareGate({ context, plan, state, binding }, ledger) {
   const order = { format: directFormat, stage: op.stage, review: { approvedTipWei: 1 } };
   const offer = (rpc, price) => estimateOffer(rpc, context, order, op, price);
   const cursor = rowHistory(binding, records);
+  let getterParent;
   async function observe(rpc, price, signedHash, selected) {
     const [chain, genesis, open] = await Promise.all([rpc('eth_chainId'), header(rpc, '0x0'),
       fundingFrameR2(rpc, profile, undefined)]);
@@ -43,7 +44,8 @@ export function prepareGate({ context, plan, state, binding }, ledger) {
     const pending = cursor.pendingScan;
     delete cursor.pendingScan;
     let closed;
-    const close = async () => { closed = await verifyFrame(rpc, open, price, signedHash); };
+    const unsigned = selected && signedHash === undefined && price !== undefined;
+    const close = async () => { closed = await verifyFrame(rpc, open, price, signedHash, unsigned); };
     if (!pending) {
       await extend(rpc, scope, cursor.end, open.tip, [], cursor, close);
       return closed;
@@ -68,22 +70,41 @@ export function prepareGate({ context, plan, state, binding }, ledger) {
     const { number, hash } = await header(rpc, point.number);
     return { number, hash };
   }
-  async function verifyFrame(rpc, open, price, signedHash) {
+  async function verifyFrame(rpc, open, price, signedHash, unsigned) {
+    let proveAdvance;
+    const deferAdvance = unsigned ? prove => { proveAdvance = prove; } : undefined;
     const checks = [offer(rpc, price)];
     for (const tag of [open.tip.number, 'pending']) {
       checks.push(actors(rpc, accounts, expected, roles, tag));
-      if (index >= 6) checks.push(state.before(rpc, index - 5, tag, hashes, open.tip));
+      if (index >= 6) checks.push(state.before(rpc, index - 5, tag, hashes, open.tip, deferAdvance));
     }
     if (signedHash) for (const method of ['eth_getTransactionByHash', 'eth_getTransactionReceipt'])
       checks.push(rpc(method, [signedHash]).then(value => assert.equal(value, null, 'TAIL_PRESENT')));
     const results = await Promise.allSettled(checks);
     const error = results.find(r => r.status === 'rejected');
     if (error) throw error.reason;
+    if (proveAdvance) {
+      const tip = await proveAdvance();
+      // Require a coherent live close on that exact parent, retaining the
+      // opening sender/nonce set. A second split frame isn't corroboration.
+      try { await fundingFrameR2(rpc, profile, undefined, { tip, senders: open.senders }); }
+      catch (error) {
+        if (error.code === 'CHECKPOINT_HEAD_CHANGED') throw new CaseError('CHECKPOINT_HEAD_DRIFT');
+        throw error;
+      }
+      getterParent = { number: tip.number, hash: tip.hash };
+      throw new CaseError('CHECKPOINT_HEAD_CHANGED');
+    }
     const frame = await fundingFrameR2(rpc, profile, undefined, open);
     return { ...frame, price: results[0].value };
   }
   async function prime(rpc) {
     const tip = await header(rpc, 'latest');
+    if (getterParent) {
+      assert.ok(BigInt(tip.number) >= BigInt(getterParent.number), 'ADMISSION_ROLLBACK');
+      assert.deepEqual(await pinned(rpc, getterParent), getterParent, 'ADMISSION_REORG');
+      getterParent = undefined;
+    }
     if (cursor.pendingScan) {
       // A new prime abandons a provisional close, never its reorg check.
       assert.deepEqual(await pinned(rpc, cursor.pendingScan.end), cursor.pendingScan.end, 'PREFIX_REORG');

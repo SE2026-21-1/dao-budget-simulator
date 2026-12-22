@@ -2,7 +2,7 @@
 // deploying it. Only the pinned, caller-independent getters selected by
 // createState.before are routed here. No arbitrary transaction execution.
 import assert from 'node:assert/strict';
-import { isHexString, toBeHex } from 'ethers';
+import { isHexString, toBeHex, toQuantity } from 'ethers';
 
 const push = n => `61${toBeHex(n, 2).slice(2)}`;
 const output = 128, stride = 64 + output;
@@ -22,12 +22,17 @@ function frame(calls) {
   return { data: `${data}${push(64 + stride * calls.length)}6060f3` };
 }
 
-export function unpackGetters(value, count, tip, tag) {
+export function unpackGetters(value, count, tip, tag, moved) {
   assert.ok(isHexString(value, 64 + stride * count), 'GETTER_FRAME_LENGTH');
   const word = offset => value.slice(2 + 2 * offset, 66 + 2 * offset);
   const pending = tag === 'pending';
-  assert.equal(BigInt(`0x${word(0)}`), BigInt(tip.number) + (pending ? 1n : 0n), 'GETTER_HEIGHT');
-  assert.equal(`0x${word(32)}`, pending ? tip.hash : tip.parentHash, 'GETTER_PARENT');
+  const number = BigInt(`0x${word(0)}`), parent = `0x${word(32)}`;
+  const expected = BigInt(tip.number) + (pending ? 1n : 0n);
+  if (pending && moved && number > expected) moved(number - 1n, parent);
+  else {
+    assert.equal(number, expected, 'GETTER_HEIGHT');
+    assert.equal(parent, pending ? tip.hash : tip.parentHash, 'GETTER_PARENT');
+  }
   return Array.from({ length: count }, (_, i) => {
     const start = 64 + stride * i;
     assert.equal(BigInt(`0x${word(start)}`), 1n, 'GETTER_REVERT');
@@ -38,8 +43,27 @@ export function unpackGetters(value, count, tip, tag) {
   });
 }
 
+// A higher NUMBER alone proves nothing. Link the getter's exact parent back
+// to the original numbered head, within the same bound as an ancestry scan.
+async function canonicalParent(rpc, tip, height, hash) {
+  const start = BigInt(tip.number);
+  assert.ok(height - start <= 16n, 'GETTER_HEIGHT');
+  let parent;
+  for (let n = height; n >= start; n--) {
+    const number = toQuantity(n);
+    const block = await rpc('eth_getBlockByNumber', [number, false]);
+    assert.equal(block?.number, number, 'GETTER_HEIGHT');
+    assert.ok(isHexString(block.hash, 32) && block.hash === hash, 'GETTER_PARENT');
+    if (n === start) assert.deepEqual(block, tip, 'ADMISSION_REORG');
+    else assert.notEqual(block.hash, tip.hash, 'ADMISSION_REORG');
+    parent ??= block;
+    hash = block.parentHash;
+  }
+  return parent;
+}
+
 export function scopedState(state) {
-  return { ...state, before(rpc, b, tag, hashes, tip) {
+  return { ...state, before(rpc, b, tag, hashes, tip, deferAdvance) {
     const calls = [], results = Promise.withResolvers();
     function scoped(method, params) {
       if (method !== 'eth_call') return rpc(method, params);
@@ -49,7 +73,10 @@ export function scopedState(state) {
         try {
           Object.freeze(calls);
           const response = await rpc('eth_call', [frame(calls), tag]);
-          results.resolve(unpackGetters(response, calls.length, tip, tag));
+          // Decode and check every value first. Defer the proof to the gate
+          // so no role, bytecode, fee or actor failure can become a refresh.
+          const moved = deferAdvance && ((height, hash) => deferAdvance(() => canonicalParent(rpc, tip, height, hash)));
+          results.resolve(unpackGetters(response, calls.length, tip, tag, moved));
         } catch (error) { results.reject(error); }
       });
       return results.promise.then(values => values[i]);

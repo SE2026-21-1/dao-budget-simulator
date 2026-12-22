@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { outputNew } from '../../scripts/sc10_case_cli.mjs';
+import { meter, startWave } from './sc10-academic-transport.mjs';
 import { accountPacer } from './sc10-e-admission.mjs';
 
 // Same read-only vocabulary and throughput charges as academic-transport.
@@ -15,6 +16,13 @@ const costs = { eth_chainId: 5, eth_blockNumber: 10, eth_getBlockByNumber: 20, e
 const capacity = 3000, rate = 0.24, windowMs = 10000, sendCU = 50;
 export { costs, sendCU };
 export const operatorLimit = 2550;
+
+export function operatorReads(read, admission, trace) {
+  return meter((method, params) => {
+    trace?.request(method, params);
+    return admission.read(read, method, params, trace);
+  }, Object.assign(trace ?? { waves: [] }, { admission }));
+}
 
 export async function operatorAdmission({ now = () => performance.now(), sleep = delay, directory, limit = capacity }) {
   const pace = accountPacer(limit);
@@ -64,10 +72,11 @@ export async function operatorAdmission({ now = () => performance.now(), sleep =
   }
   return {
     wave,
-    async read(read, method, params) {
+    async read(read, method, params, trace) {
       assert.ok(Object.hasOwn(costs, method), 'READ_ONLY');
       assert.notEqual(phase, 'opening', 'QUOTE_OPENING');
       pending++;
+      let retryWave, started;
       try {
         for (let attempt = 0; ; attempt++) {
           try { return await read(method, params); }
@@ -79,9 +88,17 @@ export async function operatorAdmission({ now = () => performance.now(), sleep =
             // retry an application error or sleep inside a fresh quote.
             if (phase !== 'idle' || attempt) throw new Error('RPC_SLOW');
             await wave(costs[method]);
+            if (trace) {
+              started = performance.now();
+              retryWave = startWave(trace, [{ method, params }], costs[method], started);
+              retryWave.retry = true;
+            }
           }
         }
-      } finally { pending--; }
+      } finally {
+        pending--;
+        if (retryWave) retryWave.elapsed = performance.now() - started;
+      }
     },
     async beforeQuote() {
       assert.equal(phase, 'idle', 'ACTIVE_QUOTE');

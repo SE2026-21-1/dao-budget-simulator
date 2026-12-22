@@ -13,6 +13,19 @@ function totals(spans, waves) {
   for (const [method, count] of Object.entries(stats.methods))
     methodCu[method] = count * (method === send ? sendCU : costs[method]);
   assert.equal(Object.values(methodCu).reduce((sum, value) => sum + value, 0), stats.cu);
+  // rpc/methods count logical requests. attempts includes every invocation
+  // (even a failed retry); posts excludes the locally served genesis fixture.
+  // CU, methodCu and rolling peaks include all debits at their own starts.
+  const attempts = stats.rpc, retryMethods = {};
+  let retryCu = 0;
+  for (const wave of waves) {
+    if (!wave.retry) continue;
+    const [method] = wave.methods;
+    stats.rpc--;
+    stats.methods[method]--;
+    retryMethods[method] = (retryMethods[method] ?? 0) + 1;
+    retryCu += wave.cu;
+  }
   let ms = 0, wallMs = 0, duplicates = 0, withinStageDuplicates = 0;
   for (const span of spans) {
     ms += span.ms;
@@ -23,7 +36,8 @@ function totals(spans, waves) {
       duplicateMethods[method] = (duplicateMethods[method] ?? 0) + count;
     }
   }
-  return { ...stats, methodCu, duplicates, duplicateMethods, withinStageDuplicates, ms, wallMs, spans: spans.length };
+  return { ...stats, attempts, retries: attempts - stats.rpc, retryMethods, retryCu, methodCu,
+    duplicates, duplicateMethods, withinStageDuplicates, ms, wallMs, spans: spans.length };
 }
 
 function byStage(spans, waves) {
@@ -34,9 +48,9 @@ function byStage(spans, waves) {
 
 export function createProfile(now) {
   const origin = now(), wall = performance.now();
-  const waves = [], starts = [], spans = [], seen = new Map();
+  const waves = [], spans = [], seen = new Map();
   let current, lastRow;
-  const trace = { waves, stage: 'setup', mark, request, report };
+  const trace = { waves, now: () => now() - origin, stage: 'setup', mark, request, report };
 
   function finish(at, elapsed) {
     return { ...current, ms: at - current.start, wallMs: elapsed - current.wallStart,
@@ -52,8 +66,7 @@ export function createProfile(now) {
     // Sends bypass the read-only meter. Mark once at the final dispatch gate;
     // no raw transaction enters the collector. This counts attempts, not ACKs.
     if (stage === 'send') {
-      starts.push(start);
-      waves.push({ stage, methods: [send], cu: sendCU, posts: 1 });
+      waves.push({ stage, start, methods: [send], cu: sendCU, posts: 1 });
     }
   }
 
@@ -61,7 +74,6 @@ export function createProfile(now) {
   // Exact wire-parameter repetition within one row is not evidence of safe
   // reuse: latest/pending may have changed, including across stage boundaries.
   function request(method, params) {
-    if (starts.length === waves.length) starts.push(now() - origin);
     if (current.row !== lastRow) {
       seen.clear();
       lastRow = current.row;
@@ -79,14 +91,13 @@ export function createProfile(now) {
 
   function report() {
     const timeline = [...spans, finish(now() - origin, performance.now() - wall)];
-    assert.equal(starts.length, waves.length);
     const samples = [];
     for (const span of timeline) {
       for (let i = span.offset; i < span.offset + span.waves; i++) {
         const wave = waves[i];
         assert.equal(wave.stage, span.stage);
-        samples.push({ row: span.row, stage: span.stage, start: starts[i], methods: wave.methods,
-          cu: wave.cu, posts: wave.posts, elapsed: wave.elapsed ?? span.wallMs });
+        samples.push({ row: span.row, stage: span.stage, start: wave.start, methods: wave.methods,
+          cu: wave.cu, posts: wave.posts, elapsed: wave.elapsed ?? span.wallMs, retry: wave.retry });
       }
     }
     const rows = {}, grouped = Object.groupBy(samples, wave => wave.row);

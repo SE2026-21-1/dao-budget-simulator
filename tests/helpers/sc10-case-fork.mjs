@@ -291,13 +291,23 @@ export async function loadPinnedCaseSource() {
 
 /** ABI/source-generated synthetic fixture; recorded estimates are conservative inputs, not N1 proofs. */
 export async function buildSyntheticCase(fork, profileFormat = 'dao-budget-sc10-case-profile-v1') {
+  return buildCase(fork, profileFormat, syntheticActors(), false);
+}
+
+// No caller-supplied wallet, account map or key material.
+export async function freshDisposableCase(fork, profileFormat) {
+  const wallets = Object.fromEntries(ROLES.map(role => [role, Wallet.createRandom()]));
+  const accounts = Object.fromEntries(ROLES.map(role => [role, wallets[role].address]));
+  return buildCase(fork, profileFormat, { wallets, accounts }, true);
+}
+
+async function buildCase(fork, profileFormat, { accounts, wallets }, fresh) {
   const source = await loadPinnedCaseSource();
-  const { accounts, wallets } = syntheticActors();
   const recordedBytes = await readFile(PUBLIC_BASIS);
   const recorded = JSON.parse(recordedBytes);
   assert.equal(recorded.sourceCommit, SOURCE);
   assert.equal(recorded.steps.length, 30);
-  const caseId = `sc10-synthetic-owned-fork-${process.pid}`;
+  const caseId = `sc10-synthetic-owned-fork-${fresh ? accounts.deployer.slice(2).toLowerCase() : process.pid}`;
   const roleMap = { format: 'dao-budget-sepolia-accounts-v1', chainId: '11155111',
     approvedSourceCommit: SOURCE, signerOwner: 'dung0611', accounts };
   const accountsBytes = encode(roleMap);
@@ -358,7 +368,8 @@ export async function buildSyntheticCase(fork, profileFormat = 'dao-budget-sc10-
   bootstrap.push(call('BUD', 'transfer', [contracts.Treasury.address, source.CONFIG.treasurySeed], 'funding'));
   assert.equal(bootstrap.length, 17);
   const candidate = kind => {
-    const description = `${caseId} | ${kind} | source=${SOURCE} | map=${sha256(accountsBytes)} | SYNTHETIC_ONLY`;
+    const body = `${caseId} | ${kind} | source=${SOURCE} | map=${sha256(accountsBytes)} | SYNTHETIC_ONLY`;
+    const description = fresh ? JSON.stringify({ version: 1, title: `Synthetic ${kind} proposal`, body }) : body;
     const requestId = id(`${description} | requestId`);
     const targets = [contracts.Treasury.address], values = ['0'];
     const calldatas = [interfaces.Treasury.encodeFunctionData('disburse',
@@ -411,7 +422,7 @@ export async function buildSyntheticCase(fork, profileFormat = 'dao-budget-sc10-
     status: 'FULL_DISPOSABLE_FORK_SIMULATION_COMPLETE_NOT_ACTUAL_TESTNET_ACCEPTANCE',
     classification: 'PREPARATION_SIMULATION_NOT_ACTUAL_SEPOLIA_DEPLOYMENT', caseId,
     sourceCommit: SOURCE, accountsFileSha256: sha256(accountsBytes), steps, contracts,
-    syntheticFixture: { publicKnownTestKeysOnly: true, actualN1Measurements: false, recordedBasisSha256: sha256(recordedBytes) },
+    syntheticFixture: { publicKnownTestKeysOnly: !fresh, actualN1Measurements: false, recordedBasisSha256: sha256(recordedBytes) },
     realTransactionAuthority: false,
     remoteBefore: { measurements }, budget: { senders: costs, fundingTransfers,
       feeCapProposalWei: String(CAP), deployerAdditionalReserveWei: String(deployerReserve),

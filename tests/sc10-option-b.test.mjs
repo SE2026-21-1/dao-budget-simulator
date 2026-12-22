@@ -84,6 +84,24 @@ for (const prefix of [0, 5, 10, 11, 12, 16, 17]) test(`B: e17 prefix ${prefix}, 
   await assert.rejects(gate.boundary('PRE_DISPATCH', check), /SEQUENCE/);
 });
 
+for (const delta of [0n, 2n]) test(`B: pending H+1 ROOT_ZERO with divergent eth_call NUMBER H+${delta}`, async () => {
+  const f = sample(fixture(10));
+  const tip = await f.rpc('eth_getBlockByNumber', ['latest', false]);
+  let pendingCalls = 0;
+  const rpc = async (method, params = []) => {
+    if (method === 'eth_call' && params[1] === 'pending') {
+      pendingCalls++;
+      return word(BigInt(tip.number) + delta);
+    }
+    return f.rpc(method, params);
+  };
+  const gate = await canonicalBootstrap({ ...f, rpc });
+  for (const phase of ['PRE_SIGN', 'PRE_DISPATCH'])
+    await gate.boundary(phase, height => assert.equal(height, tip.number));
+  assert.equal(pendingCalls, 0);
+  assert.ok(f.state.frames > 0);
+});
+
 for (const [fault, error] of Object.entries({ height: /GETTER_HEIGHT/, parent: /GETTER_PARENT/, length: /FRAME_LENGTH/,
   revert: /GETTER_REVERT/, size: /RETURN_SIZE/, value: /GETTER_VALUE/, reorg: /GETTER_REORG/,
   advance: /HEAD_CHANGED/, withdrawal: /UNKNOWN_WITHDRAWALS/ })) test(`B: dispatch HOLD on ${fault}`, async () => {

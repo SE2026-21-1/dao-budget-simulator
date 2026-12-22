@@ -61,6 +61,26 @@ async function checkFrame(rpc, tip, calls) {
   }
 }
 
+// A header alone does not prove an arbitrary intervening block harmless.
+// Only the owned, post-Merge, empty-block rehearsal uses this fast path.
+export async function emptySuccessor(rpc, tip) {
+  const head = await rpc('eth_getBlockByNumber', ['latest', false]);
+  const count = quantity(head.number) - quantity(tip.number);
+  assert.ok(count >= 0n && count <= 32n, 'GETTER_SUFFIX');
+  assert.deepEqual(await rpc('eth_getBlockByNumber', [tip.number, false]), tip, 'GETTER_REORG');
+  for (let n = 0n; n < count; n++) {
+    const number = `0x${(quantity(tip.number) + 1n).toString(16)}`;
+    const child = await rpc('eth_getBlockByNumber', [number, false]);
+    assert.ok(child.number === number && child.parentHash === tip.hash && isHexString(child.hash, 32)
+      && quantity(child.timestamp) > quantity(tip.timestamp), 'GETTER_ANCESTRY');
+    assert.deepEqual(child.transactions, [], 'GETTER_BUSY_SUFFIX');
+    assert.deepEqual(child.withdrawals, [], 'GETTER_WITHDRAWAL');
+    tip = child;
+  }
+  assert.deepEqual(head, tip, 'GETTER_REORG');
+  return head;
+}
+
 // A successful audit supplies expected values, K2 receipt history and runtime
 // identities. Never learn a baseline from an arbitrary caller-provided read set.
 export async function canonicalBootstrap({ context, journal, confirmedPrefix, root, rpc }) {
@@ -69,7 +89,7 @@ export async function canonicalBootstrap({ context, journal, confirmedPrefix, ro
   assert.equal(journal.records.length, confirmedPrefix, 'UNRESOLVED_TAIL');
   const { profile } = context;
   const targets = new Map(profile.creates.map(({ role, address }) => [address.toLowerCase(), policies[role]]));
-  const tip = structuredClone(await rpc('eth_getBlockByNumber', ['latest', false]));
+  let tip = structuredClone(await rpc('eth_getBlockByNumber', ['latest', false]));
   quantity(tip.number);
   assert.ok(isHexString(tip.hash, 32) && isHexString(tip.parentHash, 32), 'GETTER_HEAD');
   const calls = new Map();
@@ -93,17 +113,32 @@ export async function canonicalBootstrap({ context, journal, confirmedPrefix, ro
   assert.deepEqual(proof.tipAnchor, { number: String(quantity(tip.number)), hash: tip.hash }, 'GETTER_AUDIT_HEAD');
   assert.ok(!confirmedPrefix || calls.size, 'GETTER_EMPTY');
   const rows = [...calls.values()];
-  let previous;
+  let previous, prepared = false;
   let next = 'PRE_SIGN';
-  // This is a single observation series. A failed boundary poisons the series.
-  async function boundary(phase, checkPending) {
-    assert.ok(next && phase === next, 'GETTER_SEQUENCE');
+  // Owned rehearsal only: carry the authenticated prefix across a bounded
+  // empty suffix, never across a transaction, withdrawal or signed boundary.
+  // A caller must still pass both fresh frames at the new numbered height.
+  async function admitEmptySuffix() {
+    assert.equal(next, 'PRE_SIGN', 'GETTER_SEQUENCE');
     next = null;
-    const open = await fundingFrameR2(rpc, profile, undefined, previous);
-    assert.deepEqual(open.tip, tip, 'GETTER_HEAD_DRIFT');
-    await checkPending(tip.number);
+    const head = await emptySuccessor(rpc, tip);
+    const count = quantity(head.number) - quantity(tip.number);
+    tip = head;
+    if (count) for (const row of rows) {
+      const iface = targets.get(row.to.toLowerCase());
+      const fn = iface.getFunction(row.data.slice(0, 10));
+      if (fn.name === 'clock') row.expected = iface.encodeFunctionResult(fn, [quantity(tip.timestamp)]);
+      // K2 already puts the original lookback after creation. An empty
+      // suffix cannot change supply or the quorum numerator.
+      if (['getPastTotalSupply', 'quorumNumerator', 'quorum'].includes(fn.name) && fn.inputs.length)
+        row.data = iface.encodeFunctionData(fn, [quantity(tip.timestamp) - 1n]);
+    }
+    next = 'PRE_SIGN';
+    return Number(count);
+  }
+  async function destinations(tags) {
     await mapProofReads(profile.creates, async ({ role, address }) => {
-      for (const tag of [tip.number, 'pending']) {
+      for (const tag of tags) {
         const code = await rpc('eth_getCode', [address, tag]);
         const identity = proof.identities[role];
         assert.ok(identity ? sha256(code) === identity.runtimeSha256 : code === '0x', 'GETTER_CODE_DRIFT');
@@ -111,7 +146,29 @@ export async function canonicalBootstrap({ context, journal, confirmedPrefix, ro
         assert.equal(quantity(await rpc('eth_getBalance', [address, tag])), 0n, 'CREATE_BALANCE');
       }
     });
-    for (let i = 0; i < rows.length; i += 24) await checkFrame(rpc, tip, rows.slice(i, i + 24));
+  }
+  async function prepareNumbered() {
+    assert.ok(!prepared && next === 'PRE_SIGN', 'GETTER_SEQUENCE');
+    next = null;
+    await destinations([tip.number]);
+    assert.deepEqual(await rpc('eth_getBlockByNumber', [tip.number, false]), tip, 'GETTER_REORG');
+    prepared = true;
+    next = 'PRE_SIGN';
+    return tip.number;
+  }
+  // This is a single observation series. A failed boundary poisons the series.
+  async function boundary(phase, checkPending, beforeClose) {
+    assert.ok(next && phase === next, 'GETTER_SEQUENCE');
+    next = null;
+    const open = await fundingFrameR2(rpc, profile, undefined, previous);
+    assert.deepEqual(open.tip, tip, 'GETTER_HEAD_DRIFT');
+    await checkPending(tip.number);
+    await destinations(prepared ? ['pending'] : [tip.number, 'pending']);
+    // 96 calls use <19 KiB output, below PUSH2 offsets and the initcode
+    // ceiling even at maximum input. Re-execute every getter at both gates.
+    const width = prepared ? 96 : 24;
+    for (let i = 0; i < rows.length; i += width) await checkFrame(rpc, tip, rows.slice(i, i + width));
+    if (beforeClose) await beforeClose();
     const close = await fundingFrameR2(rpc, profile, undefined, open);
     assert.deepEqual(await rpc('eth_getBlockByNumber', [tip.number, false]), tip, 'GETTER_REORG');
     assert.deepEqual(await rpc('eth_getBlockByNumber', ['latest', false]), tip, 'GETTER_HEAD_DRIFT');
@@ -125,5 +182,5 @@ export async function canonicalBootstrap({ context, journal, confirmedPrefix, ro
     if (phase === 'PRE_SIGN') next = 'PRE_DISPATCH';
     return { complex: open.complex + close.complex, missingBeneficiary: open.missingBeneficiary || close.missingBeneficiary };
   }
-  return { proof, getterCount: rows.length, boundary };
+  return { proof, getterCount: rows.length, boundary, admitEmptySuffix, prepareNumbered };
 }

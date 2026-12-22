@@ -54,26 +54,42 @@ const costs = { eth_chainId: 5, eth_blockNumber: 10, eth_getBlockByNumber: 20, e
   eth_getTransactionCount: 20, eth_getCode: 20, eth_getTransactionByHash: 20, eth_getTransactionReceipt: 20,
   eth_call: 26, eth_gasPrice: 20, eth_estimateGas: 20, eth_getLogs: 60 };
 const accounts = new WeakSet();
-export function inactiveAccount(read, now) {
+export function accountBudget(now) {
   let last = now(), credit = 0, used = 0, attempts = 0, cu = 0;
   const ready = last + 12500, recent = [];
-  const account = Object.freeze({
-    async rpc(method, params = []) {
-      assert.ok(Object.hasOwn(costs, method), 'READ_ONLY');
-      const at = now(), cost = costs[method];
+  let peak = 0;
+  return Object.freeze({
+    debit(method, reserveDispatch = false) {
+      const at = now(), cost = method === 'eth_sendRawTransaction' ? 50 : costs[method];
+      assert.ok(Number.isInteger(cost), 'UNKNOWN_CHARGE');
       assert.ok(Number.isFinite(at) && at >= last && at >= ready, 'ACCOUNT_QUARANTINE');
       credit = Math.min(2400, credit + (at - last) * 0.24);
       last = at;
       while (recent.length && recent[0].at + 10500 <= at) used -= recent.shift().cost;
-      assert.ok(used + cost <= 2400 && credit >= cost, 'ACCOUNT_QUOTA');
+      const required = cost + (reserveDispatch ? 50 : 0);
+      assert.ok(used + required <= 2400 && credit >= required, 'ACCOUNT_QUOTA');
       recent.push({ at, cost });
       used += cost;
       credit -= cost;
       attempts++;
       cu += cost;
+      peak = Math.max(used, peak);
+      return cost;
+    },
+    peak: () => peak,
+    totals: () => ({ attempts, cu }),
+  });
+}
+
+export function inactiveAccount(read, now) {
+  const budget = accountBudget(now);
+  const account = Object.freeze({
+    async rpc(method, params = []) {
+      assert.ok(Object.hasOwn(costs, method), 'READ_ONLY');
+      budget.debit(method);
       return read(method, params);
     },
-    totals: () => ({ attempts, cu }),
+    totals: budget.totals,
   });
   accounts.add(account);
   return account;

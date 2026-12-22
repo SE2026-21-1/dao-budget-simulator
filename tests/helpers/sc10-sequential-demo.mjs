@@ -35,7 +35,7 @@ export async function sign(wallet, op, price) {
 
 // The owned transport calls admission after verifying its process and socket.
 // Any error, including a lost acknowledgement, stops the run without retry.
-async function dispatch(node, op, { raw, hash }, admit) {
+export async function dispatch(node, op, { raw, hash }, admit) {
   let consumed = false;
   node.beginScenario(op.id, async tx => {
     assert.equal(consumed, false);

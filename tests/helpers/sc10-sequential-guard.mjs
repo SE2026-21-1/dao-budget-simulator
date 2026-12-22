@@ -10,8 +10,8 @@ import { accounting, actors, confirmed, digest, header, transaction } from './sc
 import { fundingFrameR2 } from './sc10-impact.mjs';
 
 // Bind the running test installation, not a claimed operational helper revision.
-function inventory() {
-  const files = ['../../package-lock.json'];
+export function inventory() {
+  const files = ['../../package-lock.json', '../../scripts/sc10_clock_sample.py'];
   for (const dir of ['../../scripts/', './']) {
     for (const name of readdirSync(new URL(dir, import.meta.url)).sort()) {
       if (name.endsWith('.mjs')) files.push(dir + name);

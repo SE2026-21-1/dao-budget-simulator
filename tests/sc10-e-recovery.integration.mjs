@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { fork } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { appendFile, copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -10,11 +11,11 @@ import { outputNew } from '../scripts/sc10_case_cli.mjs';
 import { sha256 } from '../scripts/sc10_case_profile.mjs';
 import { prepareGate } from './helpers/sc10-academic-gates.mjs';
 import { openLedger } from './helpers/sc10-academic-ledger.mjs';
-import { anchor, digest, header, reconcile, transaction } from './helpers/sc10-academic-proof.mjs';
+import { anchor, audit, digest, header, reconcile, transaction } from './helpers/sc10-academic-proof.mjs';
 import { createState } from './helpers/sc10-academic-state.mjs';
 import { buildSyntheticCase, createOfflineCase } from './helpers/sc10-case-fork.mjs';
-import { createWitness, recover } from './helpers/sc10-e-recovery.mjs';
-import { guardDispatch, syntheticSession } from './helpers/sc10-sequential-guard.mjs';
+import { createWitness, recover, resumeWitness } from './helpers/sc10-e-recovery.mjs';
+import { guardDispatch, inventory, syntheticSession } from './helpers/sc10-sequential-guard.mjs';
 
 function worker(mode, root) {
   const { PATH, SC10_OPTION_C_LOCAL, SC10_CASE_SOURCE_ROOT } = process.env;
@@ -60,6 +61,7 @@ async function crash(node, fixture, stop, target = 0) {
   const { context, wallets, source } = fixture;
   const { profile } = context;
   const binding = { chainId: profile.chainId, genesis: source.SEPOLIA.genesisHash, localGenesis: node.anchor.hash,
+    mode: 'ONE_TX', operatorInventory: inventory(),
     caseId: profile.caseId, source: profile.deploymentSource, profileSha256: context.profileSha256,
     accountsSha256: context.accountsSha256, policy: 'OFFLINE_SEQUENTIAL_E_ONLY', config: digest(profile.manifestTemplate),
     addresses: profile.creates.map(c => c.address), start: anchor(await header(node.rpc, 'latest')) };
@@ -67,9 +69,16 @@ async function crash(node, fixture, stop, target = 0) {
   const state = await createState(profile, source);
   const writer = worker('writer', root);
   const exit = once(writer, 'exit');
-  let ordinal = 0, latestPin;
+  const env = { binding, context, state, plan: [...profile.funding, ...profile.bootstrap], rpc: node.rpc };
+  let ordinal = 0, latestPin, priorAudit;
   async function reply(archive = true) {
     const [message] = await once(writer, 'message', { signal: AbortSignal.timeout(10000) });
+    if (message.auditSeal) {
+      const disk = await openLedger(ledgerDir, binding, message.auditSeal);
+      priorAudit = digest(await audit(env, disk));
+      writer.send({ proof: priorAudit });
+      return reply();
+    }
     if (message.pin && archive) {
       await outputNew(join(`${root}.review`, String(++ordinal)), message.pin);
       latestPin = message.pin;
@@ -80,8 +89,6 @@ async function crash(node, fixture, stop, target = 0) {
   const directory = join(root, 'witness');
   try {
     let { seal } = await reply();
-    const authority = syntheticSession(context, binding);
-    const env = { binding, context, state, authority, plan: [...profile.funding, ...profile.bootstrap], rpc: node.rpc };
     const reopen = () => openLedger(ledgerDir, binding, seal);
     async function record(row, gap = false) {
       writer.send({ row, gap });
@@ -94,12 +101,19 @@ async function crash(node, fixture, stop, target = 0) {
       const gate = prepareGate(env, await reopen());
       const { scope, op, offer } = gate;
       const wallet = wallets[op.role];
-      authority.prepare(scope, index, op, wallet);
       await gate.observe(node.rpc);
       const q = performance.now(), price = await offer(node.rpc);
+      const review = { scope, op, chain: profile.chainId, price: String(price), tip: 1,
+        maximumWei: String(BigInt(op.valueWei) + BigInt(op.gasLimit) * price),
+        create: op.createdRole ? profile.creates[index - 6].address : null,
+        effect: op.id, expiresAt: Date.now() + 480000, challenge: randomUUID() };
+      const point = { start: index, end: index + 1, seal, deployment: digest(binding), plan: digest(env.plan),
+        audit: priorAudit, inventory: binding.operatorInventory, review: digest(review) };
+      const authority = syntheticSession(context, binding, { ...point, claim: review.challenge, grant: digest(point) });
+      env.authority = authority;
+      authority.prepare(scope, index, op, wallet);
       const intent = { scope, op, session: authority.session, chain: profile.chainId, q, deadline: q + 60000,
-        price: String(price), tip: 1, maximumWei: String(BigInt(op.valueWei) + BigInt(op.gasLimit) * price),
-        create: op.createdRole ? profile.creates[index - 6].address : null };
+        price: review.price, tip: 1, maximumWei: review.maximumWei, create: review.create, review };
       await record(authority.issue(scope, index, intent));
       if (stop === 'APPROVED') break;
       const frame = await gate.observe(node.rpc, price);
@@ -132,6 +146,7 @@ async function crash(node, fixture, stop, target = 0) {
       }
       const ack = await send;
       if (index === target && stop === 'LOST_ACK') break; // no ACK delivered to writer
+      authority.close();
       assert.equal(ack, hash);
       const { entries } = await reopen();
       await reconcile(env, { entries, seal, async append(row) {
@@ -144,6 +159,7 @@ async function crash(node, fixture, stop, target = 0) {
     assert.deepEqual(await exit, [null, 'SIGKILL']);
   }
   const review = (rpc = node.rpc, expectedPin = latestPin) => recover(directory, { binding, context, state, rpc, expectedPin });
+  await assert.rejects(resumeWitness(directory, { ...env, expectedPin: latestPin }));
   return { root, directory, ledgerDir, binding, review };
 }
 

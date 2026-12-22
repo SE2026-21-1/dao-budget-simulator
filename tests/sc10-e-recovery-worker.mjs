@@ -16,11 +16,20 @@ const directory = join(root, 'witness');
 if (mode === 'writer') {
   const ledger = await openLedger(join(root, 'sequential-ledger'), binding, null);
   const witness = await createWitness(directory, binding);
+  let publishAudit;
   async function record(event, interrupt) {
-    const pin = await witness.record(ledger, event, interrupt);
+    let proof;
+    if (event === 'START' || event === 'CONFIRMED') {
+      const pending = Promise.withResolvers();
+      publishAudit = pending.resolve;
+      process.send({ auditSeal: ledger.seal });
+      proof = await pending.promise;
+    }
+    const pin = await witness.record(ledger, event, interrupt, proof);
     process.send({ pin, seal: ledger.seal });
   }
-  process.on('message', async ({ row, gap }) => {
+  process.on('message', async ({ row, gap, proof }) => {
+    if (proof) return publishAudit(proof);
     if (row) await ledger.append(row);
     if (gap === 'ledger') process.send({ gap });
     else if (gap === 'witness') {

@@ -4,6 +4,7 @@ import { id, toBeHex, toQuantity } from 'ethers';
 import { createTipDelta } from '../scripts/sc10_checkpoint_delta.mjs';
 import { audit, extend } from './helpers/sc10-academic-proof.mjs';
 import { meter, summarize } from './helpers/sc10-academic-transport.mjs';
+import { operatorScan } from './helpers/sc10-operator-scan.mjs';
 
 // Offline differential, no wallet, signatures, execution or wall-clock sleeps.
 const addresses = Array.from({ length: 5 }, (_, i) => toBeHex(100 + i, 20));
@@ -46,6 +47,33 @@ function paged(read) {
     return result;
   };
 }
+
+test('one-slot scan saves sparse tCU without a receipt RTT cliff at 25 transactions', async () => {
+  for (const size of [0, 1, 3, 4, 5, 24, 25, 26, 236, 250]) {
+    const { run, waves } = operatorScan(size);
+    await run();
+    const { methods, cu } = summarize(waves);
+    assert.equal(methods.eth_getTransactionReceipt ?? 0, size <= 4 ? size : 0);
+    assert.equal(methods.eth_getBlockReceipts ?? 0, size > 4 ? 1 : 0);
+    assert.equal(cu, 180 + (size <= 4 ? 20 * size : 500));
+    assert.equal(waves.length, size ? 6 : 5, `scan RTTs at ${size} transactions`);
+  }
+});
+
+test('last slot is mandatory on either side of the receipt switch, with no fallback', async () => {
+  for (const size of [4, 5, 25]) {
+    const { run, receipts, waves } = operatorScan(size);
+    receipts.at(-1).transactionIndex = '0x0';
+    await assert.rejects(run(), /DELTA_RECEIPT/);
+    const { methods } = summarize(waves);
+    assert.equal(methods.eth_getTransactionReceipt ?? 0, size === 4 ? 4 : 0);
+    assert.equal(methods.eth_getBlockReceipts ?? 0, size === 4 ? 0 : 1);
+  }
+  const { run, receipts, waves } = operatorScan(5);
+  receipts.pop();
+  await assert.rejects(run(), /BLOCK_RECEIPT_COUNT/);
+  assert.equal(summarize(waves).methods.eth_getTransactionReceipt, undefined);
+});
 
 test('quota-only cost and 211ms wave model at 236 unrelated transactions per slot', async t => {
   for (const span of [1, 7, 16]) for (const pages of [false, true]) {

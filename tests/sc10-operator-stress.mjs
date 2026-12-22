@@ -1,15 +1,18 @@
-// Run with the rpc.json emitted by sc10-operator.integration.mjs. Replay
-// the same independent rows, approval/storage costs and 236 tx/slot load as
-// #145; only the candidate's measured dependency waves and scheduling change.
+// node tests/sc10-operator-stress.mjs <operator rpc.json> [--receipts]
+// Default: paired 236 tx/slot matrices and continuous campaign projections.
+// --receipts: independent rows at each density, measuring the scan first.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { singleReceiptLimit } from './helpers/sc10-academic-proof.mjs';
 import { operatorAdmission, operatorLimit } from './helpers/sc10-operator-admission.mjs';
+import { operatorScan } from './helpers/sc10-operator-scan.mjs';
 import { signFloor } from './helpers/sc10-sequential-guard.mjs';
 
+const targeted = process.argv[3] === '--receipts';
+assert.equal(process.argv.length, targeted ? 4 : 3, 'Expected <operator rpc.json> [--receipts]');
 const trace = JSON.parse(await readFile(process.argv[2]));
 const baseline = JSON.parse(await readFile(new URL('../fixtures/sc10-e-10baafa-waves.json', import.meta.url)));
 const jitter = [150, 187.5, 150, 300, 112.5];
-const dense = [40, 60, 20, 500, 40]; // header/page, logs, page close, all receipts, canonical pins
 const rows = baseline.map(row => {
   const waves = trace.waves.filter(w => w.row === row.row);
   const stage = name => waves.filter(w => w.stage === name).map(w => w.cu);
@@ -28,7 +31,7 @@ assert.equal(rows.length, 23);
 
 // Independent rows remain the paired comparison. A separate projection
 // keeps account time, debt, jitter sequence and slot phase across 23 rows.
-async function simulator(rtt, phase, lag, overhead, campaign) {
+async function simulator(rtt, phase, lag, overhead, campaign, suffix) {
   let time = 0, rolling = 0, peak = 0, left = 0, checkpoint = 0;
   const charges = [];
   const a = await operatorAdmission({ now: () => time, sleep: async ms => { time += ms; }, limit: operatorLimit });
@@ -51,10 +54,10 @@ async function simulator(rtt, phase, lag, overhead, campaign) {
     let attempt = 0, cursor = 0;
     const slot = at => Math.floor((at + phase) / 12000);
     if (campaign) {
-      // Charge dense history even during the previous audit, and again when
+      // Charge history even during the previous audit, and again when
       // reconciliation reconstructs the suffix from its own durable boundary.
       const target = slot(time);
-      for (let h = checkpoint; h < target; h++) await stage(dense);
+      for (let h = checkpoint; h < target; h++) await stage(suffix);
       cursor = target;
     }
     // Use the successful review, not the preceding rejected answers on F2.
@@ -64,7 +67,7 @@ async function simulator(rtt, phase, lag, overhead, campaign) {
     time += delay;
     const prime = time;
     await stage(row.prime.waves);
-    if (campaign) while (cursor < slot(prime)) { await stage(dense); cursor++; }
+    if (campaign) while (cursor < slot(prime)) { await stage(suffix); cursor++; }
     time += row.prime.local;
     await a.beforeQuote();
     const origin = campaign ? 0 : prime;
@@ -79,7 +82,7 @@ async function simulator(rtt, phase, lag, overhead, campaign) {
     async function sync() {
       const head = await latest();
       await wave(20);
-      while (cursor < head.number) { await stage(dense); cursor++; }
+      while (cursor < head.number) { await stage(suffix); cursor++; }
       return head;
     }
     await a.synchronize(sync);
@@ -97,7 +100,7 @@ async function simulator(rtt, phase, lag, overhead, campaign) {
           const head = height(await wave(row.presign[0]));
           const heightCheck = height(await wave(row.presign[1]));
           await wave(row.presign[2]);
-          while (cursor < head) { await stage(dense); cursor++; }
+          while (cursor < head) { await stage(suffix); cursor++; }
           await stage(row.presign.slice(3));
           time += row.preSign.local;
           if (head !== heightCheck || height(charges.at(-1).time) !== head)
@@ -128,7 +131,7 @@ async function simulator(rtt, phase, lag, overhead, campaign) {
       // This models load, not provider correctness or live moving audit closure.
       const target = frame.tip.number + 3;
       time = target * 12000 - phase;
-      for (let h = checkpoint; h < target; h++) await stage(dense);
+      for (let h = checkpoint; h < target; h++) await stage(suffix);
       checkpoint = target;
       await stage(row.post);
       time += row.reconcile.local + (row.audit?.local ?? 0);
@@ -137,25 +140,29 @@ async function simulator(rtt, phase, lag, overhead, campaign) {
   };
 }
 
-for (const overhead of [0, 200]) {
+async function matrix(size, scan, overhead) {
+  // Prime/sync and presign already charge extend's initial prefix pin.
+  const [pin, ...suffix] = scan;
+  assert.equal(pin, 20);
   const totals = {}, report = [], campaigns = [];
   for (const rtt of [53, 80, 113, 162, 211, 'jitter']) for (const lag of [0, 1000, 2000]) {
     const counts = {};
     let peak = 0, readmissions = 0;
     for (const row of rows) for (let phase = 0; phase < 12000; phase += 1000) {
-      const run = await simulator(rtt, phase, lag, overhead, false);
+      const run = await simulator(rtt, phase, lag, overhead, false, suffix);
       const { stop, attempt, peak: high, time } = await run(row);
-      if (stop !== 'pass') console.error({ row: row.row, phase, rtt, lag, overhead, stop, attempt, time });
+      if (stop !== 'pass') console.error({ size, row: row.row, phase, rtt, lag, overhead, stop, attempt, time });
       counts[stop] = (counts[stop] ?? 0) + 1;
       totals[stop] = (totals[stop] ?? 0) + 1;
       peak = Math.max(peak, high);
       readmissions += attempt;
     }
     assert.equal((counts.signed_hold ?? 0) + (counts.dispatch_race ?? 0), 0);
-    assert.equal(counts.pass, 276, JSON.stringify({ rtt, lag, counts }));
+    assert.equal(counts.pass, 276, JSON.stringify({ size, scan, overhead, rtt, lag, counts }));
     report.push({ rtt, lag, ...counts, peak, readmissions });
+    if (targeted) continue;
     for (let phase = 0; phase < 12000; phase += 1000) {
-      const run = await simulator(rtt, phase, lag, overhead, true);
+      const run = await simulator(rtt, phase, lag, overhead, true, suffix);
       let completed = 0, result;
       for (const row of rows) {
         result = await run(row, [5000, 10000, 15000, 20000, 22000, 25000, 30000, 45000, 60000, 120000][completed % 10]);
@@ -166,8 +173,21 @@ for (const overhead of [0, 200]) {
       campaigns.push({ rtt, lag, phase, completed, ...result });
     }
   }
+  if (targeted) {
+    console.log(JSON.stringify({ size, scan, scanCU: scan.reduce((a, b) => a + b), overhead, totals, report }));
+    return;
+  }
   const completed = campaigns.filter(c => c.completed === 23);
   console.log(JSON.stringify({ overhead, totals, report, projected: { complete: completed.length, total: campaigns.length,
     peak: Math.max(...campaigns.map(c => c.peak)), minMs: Math.min(...completed.map(c => c.time)),
     maxMs: Math.max(...completed.map(c => c.time)), stops: campaigns.filter(c => c.completed !== 23) } }));
+}
+
+const sizes = targeted ? new Set([0, 1, singleReceiptLimit - 1, singleReceiptLimit, singleReceiptLimit + 1,
+  5, 10, 15, 20, 24, 25, 26, 30, 40, 50, 100, 150, 200, 236, 250]) : [236];
+for (const size of sizes) {
+  const { run, waves } = operatorScan(size);
+  await run();
+  const scan = waves.map(wave => wave.cu);
+  for (const overhead of [0, 200]) await matrix(size, scan, overhead);
 }

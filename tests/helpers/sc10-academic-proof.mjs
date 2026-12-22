@@ -54,9 +54,13 @@ export async function actors(rpc, accounts, expected, roles, tag) {
   }));
 }
 
-// One scan only. At 20 tCU/receipt versus 500/block, select the cheaper
-// transport from the header already fetched by the scanner. Never retry via
-// the other method. Both paths still pass through #129's complete slot checks.
+// The meter dispatches four independent reads per wave. Save tCU while
+// singles fit in one RTT (0..80 vs 500); beyond that use the reserved block
+// read rather than serializing up to seven waves at the old cost crossover.
+export const singleReceiptLimit = 4;
+
+// Choose once from the pinned header. Never retry via the other method;
+// both paths still pass through #129's complete slot checks.
 function receiptReads(read, inspect) {
   const slots = new Map();
   async function rpc(method, params = []) {
@@ -71,7 +75,7 @@ function receiptReads(read, inspect) {
     slots.delete(number);
     assert.ok(Array.isArray(hashes), 'MISSING_BLOCK_SCOPE');
     inspect?.(number, hashes);
-    if (hashes.length > 25) return read(method, [number]);
+    if (hashes.length > singleReceiptLimit) return read(method, [number]);
     return mapProofReads(hashes, hash => read('eth_getTransactionReceipt', [hash]));
   }
   return { rpc, offlineBlockRpc };
@@ -228,6 +232,22 @@ function incrementalProof(binding, ledger, records) {
 
 const intermediate = count => count > 0 && count !== 6 && count < 23;
 
+function fundingProof(ledger, count, tip) {
+  return { stage: 'FUNDING', confirmedPrefix: count, tip, ledger: ledger.seal };
+}
+
+// The final cold scan verifies all inclusions and K2 anchors. Rebuild each
+// earlier commitment from that exact prefix. Full bootstrap proofs also
+// contain historical contract state; isolate their pinned RPC and cache.
+export async function historicalProof(env, ledger, records) {
+  const { binding } = env;
+  if (binding.auditMode === 'INCREMENTAL_V1' && intermediate(records.length))
+    return incrementalProof(binding, ledger, records);
+  if (records.length < 6)
+    return fundingProof(ledger, records.length, records.at(-1)?.anchor ?? binding.start);
+  return auditBoundary({ ...env, binding: structuredClone(binding) }, ledger, { atBoundary: true });
+}
+
 // Called after reopening the just-confirmed ledger. The seal authenticates
 // approvals and signatures too, not just the rows represented by rowHistory.
 export async function checkpointAudit(env, ledger) {
@@ -352,7 +372,7 @@ export async function audit({ context, binding, rpc, plan }, ledger, { warm = fa
   if (records.length < 6) {
     assert.deepEqual(anchor(await header(rpc, 'latest')), anchor(tip), 'AUDIT_HEAD_DRIFT');
     publish();
-    return { stage: 'FUNDING', confirmedPrefix: records.length, tip: anchor(tip), ledger: ledger.seal };
+    return fundingProof(ledger, records.length, anchor(tip));
   }
   const bootstrap = records.slice(6).map(record => ({ ...record, status: 'CONFIRMED_K2' }));
   const scan = receiptReads(rpc);
@@ -371,7 +391,7 @@ export async function audit({ context, binding, rpc, plan }, ledger, { warm = fa
     if (quantity(latest.number) > quantity(close.number)) continue;
     assert.deepEqual(latest, close, 'AUDIT_HEAD_DRIFT');
     publish();
-    return { ...proof, canonicalClose: close };
+    return { ...proof, canonicalClose: close, ledger: ledger.seal, recordsSha256: digest(records) };
   }
   assert.fail('AUDIT_HEAD_DRIFT');
 }

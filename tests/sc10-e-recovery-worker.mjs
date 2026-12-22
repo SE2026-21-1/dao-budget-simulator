@@ -17,7 +17,7 @@ if (mode === 'writer') {
   const ledger = await openLedger(join(root, 'sequential-ledger'), binding, null);
   const witness = await createWitness(directory, binding);
   let publishAudit;
-  async function record(event, interrupt) {
+  async function record(event, interrupt, timing) {
     let proof;
     if (event === 'START' || event === 'CONFIRMED') {
       const pending = Promise.withResolvers();
@@ -25,17 +25,17 @@ if (mode === 'writer') {
       process.send({ auditSeal: ledger.seal });
       proof = await pending.promise;
     }
-    const pin = await witness.record(ledger, event, interrupt, proof);
+    const pin = await witness.record(ledger, event, interrupt, proof, timing);
     process.send({ pin, seal: ledger.seal });
   }
-  process.on('message', async ({ row, gap, proof }) => {
+  process.on('message', async ({ row, gap, proof, timing }) => {
     if (proof) return publishAudit(proof);
     if (row) await ledger.append(row);
     if (gap === 'ledger') process.send({ gap });
     else if (gap === 'witness') {
       assert.equal(row, undefined);
-      await record('DISPATCHING', () => new Promise(() => process.send({ gap })));
-    } else await record(row?.phase ?? 'DISPATCHING');
+      await record('DISPATCHING', () => new Promise(() => process.send({ gap })), timing);
+    } else await record(row?.phase ?? 'DISPATCHING', undefined, timing);
   });
   await record('START');
 } else {

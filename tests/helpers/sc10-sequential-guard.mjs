@@ -40,10 +40,11 @@ export function syntheticSession(context, binding, segment) {
     Timelock: '7ab1952cfff5622abde02b0df708828a576835edbe8bd7f8e9f8eeb6b7b488c5',
     Governor: '4f736ebeb43a104c6d8d041aafeb2dfaf4497b7965aa7bcd9d04298229e0a4be',
   }, 'ARTIFACT_INVENTORY');
+  const opened = performance.now();
   const session = Object.freeze({ id: randomUUID(), inventory: inventory(), deployment: digest(binding),
     ...(segment && { segment: Object.freeze({ ...segment }) }),
     operator: publicKey.export({ type: 'spki', format: 'der' }).toString('base64'),
-    expires: performance.now() + profile.policy.ttlSeconds * 1000 });
+    opened, expires: opened + profile.policy.ttlSeconds * 1000 });
   const issued = new Set();
   let closed = false;
   let prepared;

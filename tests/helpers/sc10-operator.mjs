@@ -12,20 +12,16 @@ import { prepareGate } from './sc10-academic-gates.mjs';
 import { openLedger } from './sc10-academic-ledger.mjs';
 import { anchor, audit, checkpointAudit, digest, header, reconcile } from './sc10-academic-proof.mjs';
 import { createState } from './sc10-academic-state.mjs';
-import { meter } from './sc10-academic-transport.mjs';
 import { buildSyntheticCase, createOfflineCase, loadPinnedCaseSource, syntheticActors } from './sc10-case-fork.mjs';
 import { createWitness, resumeWitness } from './sc10-e-recovery.mjs';
-import { costs, operatorAdmission, operatorLimit } from './sc10-operator-admission.mjs';
+import { costs, operatorAdmission, operatorLimit, operatorReads } from './sc10-operator-admission.mjs';
 import { scopedState } from './sc10-operator-getters.mjs';
 import { operatorClock } from './sc10-operator-clock.mjs';
 import { dispatch, governance, sign } from './sc10-sequential-demo.mjs';
 import { guardDispatch, inventory, signFloor, syntheticSession } from './sc10-sequential-guard.mjs';
 
 function transport(node, admission, trace) {
-  const read = meter((method, params) => {
-    trace?.request(method, params);
-    return admission.read(node.rpc, method, params);
-  }, Object.assign(trace ?? { waves: [] }, { admission }));
+  const read = operatorReads(node.rpc, admission, trace);
   return (method, params) => method === 'eth_getLogs' ? readLogPages(read, params) : read(method, params);
 }
 
@@ -50,11 +46,11 @@ async function decide(node, env, reviewOnce, fence, publish) {
   // A moving review may include history. Do not budget that history again;
   // use the worst scoped state bound and keep the independent delta reserve.
   observationCU = Math.min(observationCU, 700);
-  const expiresAt = Math.floor(clock.check()) + profile.policy.ttlSeconds * 1000;
+  const issuedAt = Math.floor(clock.check()), expiresAt = issuedAt + profile.policy.ttlSeconds * 1000;
   const review = { scope, op, chain: profile.chainId, price: String(price), tip: 1,
     maximumWei: String(BigInt(op.valueWei) + BigInt(op.gasLimit) * price),
     create: op.createdRole ? profile.creates[index - 6].address : null,
-    effect: op.id, expiresAt, challenge: randomUUID() };
+    effect: op.id, issuedAt, expiresAt, challenge: randomUUID() };
   const point = { start: index, end: index + 1, seal: ledger.seal, deployment: digest(binding),
     plan: env.planHash, audit: env.audit, inventory: binding.operatorInventory, review: digest(review) };
   const grant = digest(point);
@@ -63,9 +59,12 @@ async function decide(node, env, reviewOnce, fence, publish) {
   mark('prepare');
   assert.equal(answer, `APPROVE_ONCE ${grant}`, 'REVIEW_REQUIRED');
   const valid = floor => {
-    assert.ok(expiresAt - clock.check() > floor, 'AUTHORIZATION_EXPIRED');
+    const wall = clock.check();
+    assert.ok(expiresAt - wall > floor, 'AUTHORIZATION_EXPIRED');
+    return wall;
   };
-  valid(20000);
+  const claimedAt = valid(20000);
+  const sample = floor => ({ wall: valid(floor), mono: performance.now() });
   const authority = syntheticSession(context, binding, { ...point, claim: review.challenge, grant });
   const wallet = env.wallets[op.role];
   try {
@@ -81,6 +80,7 @@ async function decide(node, env, reviewOnce, fence, publish) {
     const q = performance.now(), deadline = q + 60000;
     assert.equal(await offer(rpc), price, 'REVIEW_PRICE_CHANGED');
     const intent = { scope, op, session: authority.session, chain: review.chain, q, deadline,
+      claimedAt, approvedAt: sample(20000),
       price: review.price, tip: review.tip, maximumWei: review.maximumWei, create: review.create, review };
     mark('approval');
     const approval = authority.issue(scope, index, intent);
@@ -117,23 +117,25 @@ async function decide(node, env, reviewOnce, fence, publish) {
       }
     });
     assert.equal(inventory(), point.inventory, 'INVENTORY');
-    const floor = Math.max(20000, signFloor(performance.now() - start));
-    valid(floor);
+    const signing = sample(20000);
+    const floor = Math.max(20000, signFloor(signing.mono - start));
+    assert.ok(expiresAt - signing.wall > floor, 'AUTHORIZATION_EXPIRED');
     authority.live(deadline, floor);
     admission.afterPersistence(frame.tip);
     mark('sign');
     const signed = await sign(wallet, op, price);
     await ledger.append({ index, phase: 'SIGNED', transactionHash: signed.hash });
-    await record('SIGNED');
+    await record('SIGNED', { observation: start, signing, returned: signed.started });
     const seal = ledger.seal;
     mark('guard');
     await dispatch(node, op, signed, async () => {
-      await guardDispatch({ ...env, authority, offer }, reopen, intent, frame, signed, seal, signed.started);
-      valid(3000);
+      await guardDispatch({ ...env, authority, offer, record: event => record(event, sample(3000)) },
+        reopen, intent, frame, signed, seal, signed.started);
+      env.dispatchedAt = sample(3000);
       admission.beforeSend(frame.tip);
       authority.live(deadline, 3000);
-      mark('send');
       assert.ok(performance.now() - signed.started < 10000, 'GUARD_DEADLINE');
+      mark('send');
     });
   } finally { authority.close(); }
 }
@@ -182,9 +184,10 @@ async function session(node, clock, trace, expectedPin) {
     : await resumeWitness(evidence, { ...env, expectedPin });
   env.ledger = await openLedger(directory, binding, expectedPin === undefined ? null : witness.seal);
   env.reopen = () => openLedger(directory, binding, env.ledger.seal);
-  env.record = async event => {
+  env.record = async (event, timing) => {
     const pin = await witness.record(env.ledger, event, undefined,
-      ['START', 'CONFIRMED'].includes(event) ? env.audit : undefined);
+      ['START', 'CONFIRMED'].includes(event) ? env.audit : undefined,
+      event === 'CONFIRMED' ? env.dispatchedAt : timing);
     await outputNew(join(archive, String(++ordinal)), pin);
     env.pin = pin;
   };
@@ -195,6 +198,7 @@ async function session(node, clock, trace, expectedPin) {
     env.pin = expectedPin;
     env.audit = witness.audit;
   }
+  clock.check(); // Setup or a cold audit may outlast the original sync sample.
   return env;
 }
 

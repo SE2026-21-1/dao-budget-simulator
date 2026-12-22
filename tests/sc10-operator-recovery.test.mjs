@@ -59,14 +59,17 @@ async function approve(f, change, challenge = randomUUID()) {
   const { binding, ledger } = f;
   const index = ledger.entries.length / 3, op = plan[index];
   const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+  const ttl = profile.policy.ttlSeconds * 1000;
   const session = { id: randomUUID(), inventory: operatorInventory, deployment: digest(binding),
-    operator: publicKey.export({ type: 'spki', format: 'der' }).toString('base64'), expires: 480000 };
+    operator: publicKey.export({ type: 'spki', format: 'der' }).toString('base64'), opened: 0, expires: ttl };
   const price = String(fixture.saved.quote);
   const terms = { scope: { ...binding, ledger: ledger.seal, prefix: index }, op, chain: profile.chainId,
     price, tip: 1, maximumWei: String(BigInt(op.valueWei) + BigInt(op.gasLimit) * BigInt(price)), create: null };
   const intent = { ...terms, q: 1, deadline: 60001, session };
   if (binding.operatorInventory) {
-    intent.review = { ...terms, effect: op.id, expiresAt: fixture.saved.now + 480000, challenge };
+    intent.claimedAt = fixture.saved.now;
+    intent.approvedAt = { wall: fixture.saved.now, mono: 2 };
+    intent.review = { ...terms, effect: op.id, issuedAt: fixture.saved.now, expiresAt: fixture.saved.now + ttl, challenge };
     const point = { start: index, end: index + 1, seal: ledger.seal, deployment: digest(binding),
       plan: digest(plan), audit: f.proof, inventory: operatorInventory, review: digest(intent.review) };
     session.segment = { ...point, claim: challenge, grant: digest(point) };
@@ -154,6 +157,17 @@ test('a valid operator signature cannot authenticate the wrong one-transaction r
     effect: (_, p, i) => { i.review.effect = plan[1].id; },
     price: (_, p, i) => { i.review.price = '1'; },
     expiry: (_, p, i) => { i.review.expiresAt += 0.5; },
+    shortened: (_, p, i) => { i.review.expiresAt--; },
+    renewed: (_, p, i) => { i.review.expiresAt++; },
+    sessionExtension: s => { s.expires++; },
+    sessionBeforeQuote: s => { s.opened = 2; s.expires += 2; },
+    claimBeforeReview: (_, p, i) => { i.claimedAt--; },
+    claimFloor: (_, p, i) => { i.claimedAt = i.approvedAt.wall = i.review.expiresAt - 20000; },
+    approvalFloor: (_, p, i) => { i.approvedAt.mono = i.deadline - 20000; },
+    sessionFloor: (s, p, i) => {
+      i.q = s.expires - 20000; i.deadline = i.q + 60000; i.approvedAt.mono = i.q;
+    },
+    negativeQuote: (_, p, i) => { i.q = -1; i.deadline = 59999; },
   };
   for (const [name, change] of Object.entries(changes)) await t.test(name, async t => {
     const f = await start(t);
@@ -177,8 +191,12 @@ async function include(f) {
   const transactionHash = Transaction.from(raw).hash;
   const row = { index: 0, phase: 'SIGNED', transactionHash };
   await f.ledger.append(row);
-  await f.witness.record(f.ledger, 'SIGNED');
-  f.expectedPin = await f.witness.record(f.ledger, 'DISPATCHING');
+  const at = mono => ({ wall: fixture.saved.now, mono });
+  const times = { signed: { observation: 3, signing: at(4), returned: 5 }, fence: at(6), send: at(7) };
+  f.changeTime?.(times);
+  f.send = times.send;
+  await f.witness.record(f.ledger, 'SIGNED', undefined, undefined, times.signed);
+  f.expectedPin = await f.witness.record(f.ledger, 'DISPATCHING', undefined, undefined, times.fence);
   chain.saved.mode = 'INCLUDED';
   chain.saved.journals.push({ records: [{ ...row, status: row.phase }] });
   await chain.options.rpc('eth_sendRawTransaction', [raw]);
@@ -210,7 +228,7 @@ test('K2 observation cannot resume; a confirmed checkpoint survives a later head
   await assert.rejects(resumeWitness(f.directory, f), /WITNESS_RESUME/);
   await reconcile(f, f.ledger);
   f.proof = digest(await audit(f, f.ledger));
-  f.expectedPin = await f.witness.record(f.ledger, 'CONFIRMED', undefined, f.proof);
+  f.expectedPin = await f.witness.record(f.ledger, 'CONFIRMED', undefined, f.proof, f.send);
   advance();
   f.binding = structuredClone(f.binding);
   f.witness = await resumeWitness(f.directory, f);
@@ -220,8 +238,9 @@ test('K2 observation cannot resume; a confirmed checkpoint survives a later head
   await rejects(f);
 });
 
-async function incrementalRow(t) {
-  const f = await start(t, { incremental: true });
+async function incrementalRow(t, invalidAudit, changeTime) {
+  const f = await start(t, { incremental: true, invalidAudit });
+  f.changeTime = changeTime;
   await approve(f);
   const advance = await include(f);
   await reconcile(f, f.ledger);
@@ -270,7 +289,7 @@ test('incremental checkpoint scans new slots only; restart audits live and repro
   assert.deepEqual(await checkpointAudit(f, ledger), proof);
   assert.deepEqual(ranges, [['0x11', '0x11']]);
   f.proof = digest(proof);
-  f.expectedPin = await f.witness.record(ledger, 'CONFIRMED', undefined, f.proof);
+  f.expectedPin = await f.witness.record(ledger, 'CONFIRMED', undefined, f.proof, f.send);
   f.binding = structuredClone(f.binding);
   // Historical receipt drift is fatal despite the authenticated digest.
   const drift = async (m, p) => m === 'eth_getTransactionReceipt' ? { ...record.receipt, gasUsed: '0x1' } : rpc(m, p);
@@ -289,6 +308,62 @@ test('incremental checkpoint scans new slots only; restart audits live and repro
 test('incremental recovery rejects a validly signed but substituted full audit digest', async t => {
   const { f } = await incrementalRow(t);
   const other = digest(await audit(f, f.ledger));
-  f.expectedPin = await f.witness.record(f.ledger, 'CONFIRMED', undefined, other);
+  f.expectedPin = await f.witness.record(f.ledger, 'CONFIRMED', undefined, other, f.send);
   await rejects(f);
+});
+
+async function finish(f) {
+  const proof = digest(await checkpointAudit(f, f.ledger));
+  f.expectedPin = await f.witness.record(f.ledger, 'CONFIRMED', undefined, proof, f.send);
+  return proof;
+}
+
+test('valid final checkpoint never masks a signed substitution at an earlier prefix', async t => {
+  const { f } = await incrementalRow(t);
+  const otherRow = await finish(f);
+  assert.equal((await recover(f.directory, f)).reason, 'PREFIX_VERIFIED');
+  const { seal } = await resumeWitness(f.directory, f);
+  assert.equal(seal, f.ledger.seal);
+  const otherCase = await start(t, { incremental: true });
+  const foreign = await openLedger(join(otherCase.directory, 'foreign'),
+    { ...otherCase.binding, caseId: 'another-case' }, null);
+  const startProof = ledger => digest({ stage: 'FUNDING', confirmedPrefix: 0, tip: f.binding.start, ledger });
+  for (const [name, audit] of Object.entries({ altered: wrong, prefix: startProof(seal),
+    transaction: otherRow, case: startProof(foreign.seal) })) {
+    await t.test(name, async t => {
+      const { f } = await incrementalRow(t, audit);
+      await finish(f);
+      await rejects(f);
+    });
+  }
+});
+
+test('signed timeline is evaluated at use, never at cold restart', async t => {
+  const expiry = fixture.saved.now + profile.policy.ttlSeconds * 1000;
+  for (const [name, change] of Object.entries({
+    preApproval: x => { x.signed.observation = 1; },
+    signFloor: x => { x.signed.signing.wall = expiry - 20000; x.fence.wall = x.send.wall = expiry - 19000; },
+    dynamicFloor: x => {
+      x.signed.signing.mono = 20003; x.signed.returned = 20004; x.fence.mono = 20005; x.send.mono = 20006;
+    },
+    fenceRollback: x => { x.fence.mono = 4; },
+    sendRollback: x => { x.send.mono = 5; },
+    guardLimit: x => { x.send.mono = 10005; },
+    dispatchFloor: x => { x.send.wall = expiry - 3000; },
+  })) await t.test(name, async t => {
+    const { f } = await incrementalRow(t, undefined, change);
+    await finish(f);
+    await rejects(f);
+  });
+  const { f } = await incrementalRow(t, undefined, x => {
+    x.signed.signing.wall = expiry - 20001;
+    x.fence.wall = x.send.wall = expiry - 3001;
+    x.send.mono = 10004;
+  });
+  await finish(f);
+  assert.equal((await recover(f.directory, f)).reason, 'PREFIX_VERIFIED');
+  const unused = await start(t);
+  await approve(unused);
+  assert.equal((await recover(unused.directory, unused)).reason, 'APPROVED_ONLY');
+  await assert.rejects(resumeWitness(unused.directory, unused), /WITNESS_RESUME/);
 });

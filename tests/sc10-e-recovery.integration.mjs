@@ -90,8 +90,9 @@ async function crash(node, fixture, stop, target = 0) {
   try {
     let { seal } = await reply();
     const reopen = () => openLedger(ledgerDir, binding, seal);
-    async function record(row, gap = false) {
-      writer.send({ row, gap });
+    const sample = () => ({ wall: Date.now(), mono: performance.now() });
+    async function record(row, gap = false, timing) {
+      writer.send({ row, gap, timing });
       const response = await reply(gap !== 'review');
       if (gap === 'review') assert.match(response.pin, /^[0-9a-f]{64}$/);
       else if (gap) assert.equal(response.gap, gap);
@@ -102,25 +103,33 @@ async function crash(node, fixture, stop, target = 0) {
       const { scope, op, offer } = gate;
       const wallet = wallets[op.role];
       await gate.observe(node.rpc);
-      const q = performance.now(), price = await offer(node.rpc);
+      const price = await offer(node.rpc), issuedAt = Date.now();
       const review = { scope, op, chain: profile.chainId, price: String(price), tip: 1,
         maximumWei: String(BigInt(op.valueWei) + BigInt(op.gasLimit) * price),
         create: op.createdRole ? profile.creates[index - 6].address : null,
-        effect: op.id, expiresAt: Date.now() + 480000, challenge: randomUUID() };
+        effect: op.id, issuedAt, expiresAt: issuedAt + 480000, challenge: randomUUID() };
       const point = { start: index, end: index + 1, seal, deployment: digest(binding), plan: digest(env.plan),
         audit: priorAudit, inventory: binding.operatorInventory, review: digest(review) };
+      const claimedAt = Date.now();
       const authority = syntheticSession(context, binding, { ...point, claim: review.challenge, grant: digest(point) });
       env.authority = authority;
       authority.prepare(scope, index, op, wallet);
+      const q = performance.now();
+      assert.equal(await offer(node.rpc), price);
       const intent = { scope, op, session: authority.session, chain: profile.chainId, q, deadline: q + 60000,
+        claimedAt, approvedAt: sample(),
         price: review.price, tip: 1, maximumWei: review.maximumWei, create: review.create, review };
       await record(authority.issue(scope, index, intent));
       if (stop === 'APPROVED') break;
+      const observation = performance.now();
       const frame = await gate.observe(node.rpc, price);
+      const signing = sample();
       const raw = await wallet.signTransaction(transaction(op, price));
       if (stop === 'UNJOURNALED_SIGNATURE') break;
       const hash = Transaction.from(raw).hash, started = performance.now();
-      await record({ index, phase: 'SIGNED', transactionHash: hash }, stop === 'GAP' && 'ledger');
+      await record({ index, phase: 'SIGNED', transactionHash: hash }, stop === 'GAP' && 'ledger',
+        { observation, signing, returned: started });
+      let dispatchedAt;
       if (stop === 'GAP' || stop === 'SIGNED') break;
       if (stop === 'HEAD') await node.rpc('anvil_mine', ['0x1']);
       node.beginScenario(`${stop}:${op.id}`, async tx => {
@@ -128,12 +137,13 @@ async function crash(node, fixture, stop, target = 0) {
         await guardDispatch({ ...env, offer, record: async event => {
           assert.equal(event, 'DISPATCHING');
           if (stop === 'WITNESS_GAP' || stop === 'REVIEW_GAP') {
-            await record(undefined, stop === 'WITNESS_GAP' ? 'witness' : 'review');
+            await record(undefined, stop === 'WITNESS_GAP' ? 'witness' : 'review', sample());
             throw new Error('INTERRUPTED_MARKER');
           }
-          await record();
+          await record(undefined, false, sample());
         } }, reopen, intent, frame, { raw, hash }, seal, started);
         if (stop === 'TIMEOUT') throw new Error('TIMEOUT');
+        dispatchedAt = sample();
       });
       const send = node.rpc('eth_sendRawTransaction', [raw]);
       if (stop === 'WITNESS_GAP' || stop === 'REVIEW_GAP') {
@@ -150,7 +160,7 @@ async function crash(node, fixture, stop, target = 0) {
       assert.equal(ack, hash);
       const { entries } = await reopen();
       await reconcile(env, { entries, seal, async append(row) {
-        await record(row);
+        await record(row, false, dispatchedAt);
         entries.push(row);
       } });
     }

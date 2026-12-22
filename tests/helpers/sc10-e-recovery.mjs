@@ -10,8 +10,8 @@ import { quantity, sha256 } from '../../scripts/sc10_case_profile.mjs';
 import { loadCheckpoint, persistCheckpoint } from '../../scripts/sc10_checkpoint.mjs';
 import { approve } from './sc10-academic-gates.mjs';
 import { openLedger } from './sc10-academic-ledger.mjs';
-import { anchor, audit, auditBoundary, digest, header, reconcile } from './sc10-academic-proof.mjs';
-import { inventory } from './sc10-sequential-guard.mjs';
+import { anchor, audit, auditBoundary, digest, header, historicalProof, reconcile } from './sc10-academic-proof.mjs';
+import { inventory, signFloor } from './sc10-sequential-guard.mjs';
 
 const cycle = ['APPROVED', 'SIGNED', 'DISPATCHING', 'CONFIRMED'];
 const phase = i => i === 0 ? 'START' : cycle[(i - 1) % 4];
@@ -69,7 +69,7 @@ function writer(store, binding, { der, privateKey }, prior) {
   const rotationAt = prior?.count;
   const fingerprint = sha256(der);
   let ordinal = rotationAt ?? 0, previous = prior?.pin ?? null, lastSeal = prior?.seal, busy = false;
-  async function record(ledger, event, afterCheckpoint, proof) {
+  async function record(ledger, event, afterCheckpoint, proof, timing) {
     assert.ok(!busy, 'WITNESS_BUSY');
     busy = true;
     const { seal, entries } = ledger;
@@ -92,6 +92,10 @@ function writer(store, binding, { der, privateKey }, prior) {
       assert.match(proof, sha, 'WITNESS_AUDIT');
       statement.audit = proof;
     } else assert.equal(proof, undefined, 'WITNESS_AUDIT');
+    if (strict && ordinal && event !== 'APPROVED') {
+      assert.ok(timing, 'WITNESS_TIME');
+      statement.timing = timing;
+    }
     // The independent reviewer retains the old pin before restart and the
     // successor pin before proceeding. That successor authenticates both the
     // new public key and its exact predecessor. No private key crosses a cut.
@@ -111,15 +115,49 @@ function writer(store, binding, { der, privateKey }, prior) {
   return Object.freeze(prior ? { record, seal: prior.seal, audit: prior.audit } : { record });
 }
 
+// Epoch samples constrain the review; process-local monotonic samples
+// constrain the session, quote and guard. Never compare either to replay time.
+function checkTimeline(intent, ttl, times, offset) {
+  const { session, q, deadline, review, claimedAt, approvedAt } = intent;
+  const { issuedAt, expiresAt } = review;
+  assert.match(session.id, uuid);
+  assert.ok(Number.isSafeInteger(issuedAt) && issuedAt > 0 && expiresAt === issuedAt + ttl);
+  assert.ok(Number.isSafeInteger(claimedAt) && claimedAt >= issuedAt && expiresAt - claimedAt > 20000);
+  assert.ok(Number.isFinite(session.opened) && session.opened >= 0 &&
+    session.expires <= Number.MAX_SAFE_INTEGER && session.expires === session.opened + ttl);
+  assert.ok(Number.isFinite(q) && q >= session.opened && deadline === q + 60000);
+  let wall = claimedAt, mono = q;
+  function gate(sample, floor) {
+    assert.ok(Number.isSafeInteger(sample.wall) && sample.wall >= wall && expiresAt - sample.wall > floor);
+    assert.ok(Number.isFinite(sample.mono) && sample.mono >= mono &&
+      Math.min(session.expires, deadline) - sample.mono > floor);
+    ({ wall, mono } = sample);
+  }
+  gate(approvedAt, 20000);
+  if (offset >= times.length) return;
+  const { observation, signing, returned } = times[offset];
+  assert.ok(Number.isFinite(observation) && observation >= mono && observation <= signing.mono);
+  gate(signing, Math.max(20000, signFloor(signing.mono - observation)));
+  assert.ok(Number.isFinite(returned) && returned >= mono);
+  mono = returned;
+  // DISPATCHING is a fence only. CONFIRMED additionally authenticates the
+  // final admission sample taken after the fence, immediately before send.
+  for (let i = offset + 1; i < times.length && i <= offset + 2; i++) {
+    const at = times[i];
+    gate(at, 3000);
+    assert.ok(mono - returned < 10000);
+  }
+}
+
 function checkSegment(intent, point, claims) {
   const { scope, op, chain, price, tip, maximumWei, create, review, session } = intent;
-  const { expiresAt, challenge } = review;
+  const { issuedAt, expiresAt, challenge } = review;
   assert.match(challenge, uuid);
   assert.ok(!claims.has(challenge), 'WITNESS_CLAIM');
   claims.add(challenge);
   assert.ok(Number.isSafeInteger(expiresAt) && expiresAt > 0);
   assert.deepEqual(review, { scope, op, chain, price, tip, maximumWei, create,
-    effect: op.id, expiresAt, challenge }, 'WITNESS_REVIEW');
+    effect: op.id, issuedAt, expiresAt, challenge }, 'WITNESS_REVIEW');
   assert.equal(session.inventory, point.inventory, 'WITNESS_INVENTORY');
   assert.deepEqual(session.segment, { ...point, claim: challenge, grant: digest(point) }, 'WITNESS_SEGMENT');
 }
@@ -131,7 +169,7 @@ async function replay(store, binding, context) {
   assert.equal(reviewer.asymmetricKeyType, 'ed25519');
   const count = await size(store);
   assert.ok(count > 0);
-  const seals = [], audits = [];
+  const seals = [], audits = [], times = [];
   let previous = null;
   for (let ordinal = 0; ordinal < count; ordinal++) {
     const pin = (await readPublic(file(pins, ordinal))).toString();
@@ -154,6 +192,11 @@ async function replay(store, binding, context) {
       audits.push(statement.audit);
       expected.audit = statement.audit;
     }
+    if (strict && ordinal && event !== 'APPROVED') {
+      assert.ok(statement.timing, 'WITNESS_TIME');
+      expected.timing = statement.timing;
+    }
+    times.push(statement.timing);
     if (rotation !== undefined) expected.rotation = rotation;
     assert.deepEqual(statement, expected);
     assert.ok(verify(null, message(statement), reviewer, Buffer.from(signature, 'base64')));
@@ -162,7 +205,9 @@ async function replay(store, binding, context) {
     previous = pin;
   }
   const seal = seals.at(-1);
-  const { entries } = await openLedger(store.ledger, binding, seal);
+  const { entries, sealAt } = await openLedger(store.ledger, binding, seal);
+  if (strict) seals.forEach((value, ordinal) =>
+    assert.equal(value, sealAt(rows(ordinal)), 'WITNESS_PREFIX'));
   assert.equal(entries.length, rows(count - 1));
   // The authenticated witness binds the ephemeral operator, not a new grant.
   const deployment = digest(binding);
@@ -173,9 +218,7 @@ async function replay(store, binding, context) {
     assert.equal(intent.session.deployment, deployment);
     assert.match(intent.session.inventory, sha);
     if (strict) {
-      // Opening the latest ledger authenticates its own predecessors. Check
-      // that each review pinned that same prefix, not a different ledger fork.
-      assert.equal(sha256(await readPublic(file(store.ledger, i))), seals[index * 4], 'WITNESS_PREFIX');
+      checkTimeline(intent, context.profile.policy.ttlSeconds * 1000, times, index * 4 + 2);
       checkSegment(intent, { start: index, end: index + 1, seal: seals[index * 4],
         deployment, plan, audit: audits[index], inventory: binding.operatorInventory,
         review: digest(intent.review) }, claims);
@@ -189,10 +232,16 @@ async function replay(store, binding, context) {
     const operator = key(Buffer.from(intent.session.operator, 'base64'));
     assert.equal(operator.asymmetricKeyType, 'ed25519');
     assert.ok(verify(null, Buffer.from(approval, 'hex'), operator, Buffer.from(signature, 'base64')));
-    if (entries[i + 2]) assert.equal(entries[i + 2].unsigned.gasPriceWei, intent.price);
+    const confirmed = entries[i + 2];
+    if (confirmed) {
+      const { op, price } = intent;
+      assert.equal(confirmed.operationId, op.id, 'WITNESS_OPERATION');
+      assert.deepEqual(confirmed.unsigned, { from: op.from, to: op.to, data: op.data, nonce: op.nonce,
+        valueWei: op.valueWei, gasLimit: op.gasLimit, gasPriceWei: price }, 'WITNESS_TRANSACTION');
+    }
   }
   const prefix = Math.floor((count - 1) / 4);
-  return { entries, seal, count, event: phase(count - 1), pin: previous, audit: audits.at(-1),
+  return { entries, seal, count, event: phase(count - 1), pin: previous, audit: audits.at(-1), audits, sealAt,
     prefix: { entries: entries.slice(0, prefix * 3), seal: seals[prefix * 4] } };
 }
 
@@ -203,6 +252,13 @@ const reads = new Set(['eth_chainId', 'eth_blockNumber', 'eth_getBlockByNumber',
 async function auditPrefix(env, disk, atBoundary) {
   const original = await auditBoundary(env, disk.prefix, { atBoundary, reproduce: Boolean(disk.audit) });
   if (disk.audit) assert.equal(digest(original), disk.audit, 'WITNESS_AUDIT');
+  const records = [];
+  for (let i = 0; i + 1 < disk.audits.length; i++) {
+    const ledger = { seal: disk.sealAt(i * 3), get entries() { return disk.prefix.entries.slice(0, i * 3); } };
+    const proof = await historicalProof(env, ledger, records);
+    assert.equal(digest(proof), disk.audits[i], 'WITNESS_AUDIT');
+    records.push(disk.prefix.entries[i * 3 + 2]);
+  }
 }
 
 async function classify(env, disk) {

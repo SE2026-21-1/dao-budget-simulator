@@ -82,6 +82,7 @@ export async function openLedger(directory, binding, expectedSeal) {
   let writing = false;
   return Object.freeze({
     get seal() { return seals.at(-1); },
+    sealAt(ordinal) { return seals[ordinal]; },
     get entries() { return entries.slice(); },
     async append(value) {
       assert.ok(!writing, 'LEDGER_BUSY');

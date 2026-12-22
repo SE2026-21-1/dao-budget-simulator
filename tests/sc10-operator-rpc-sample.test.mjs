@@ -136,3 +136,60 @@ test('stop at the first inconsistent response, including a wholly empty log samp
     assert.equal(calls, index + 1, name);
   }
 });
+
+const marker = 'https://secret.invalid/v2/synthetic_not_a_key';
+const txHash = id('pending');
+const variants = [
+  ...[undefined, null, head + 1, '0x0abc', '0xABC', {}, marker].map(number => [{ number }, ['NUMBER_FORMAT']]),
+  ...['0x0', toQuantity(head), toQuantity(head - 1)].map(number => [{ number }, ['NUMBER_BEHIND']]),
+  [{ number: toQuantity(head + 2) }, ['NUMBER_AHEAD']],
+  [{ number: '0x' + 'f'.repeat(4096), parentHash: hash(head + 1) }, ['NUMBER_AHEAD', 'PARENT_MISMATCH']],
+  [{ number: toQuantity(head), parentHash: hash(head - 1) }, ['NUMBER_BEHIND', 'PARENT_MISMATCH']],
+  ...[undefined, null, hash(4)].map(parentHash => [{ parentHash }, ['PARENT_MISMATCH']]),
+  ...[undefined, null, '0x01'].map(stateRoot => [{ stateRoot }, ['ROOT_SHAPE']]),
+  [{ stateRoot: ZeroHash }, ['ROOT_ZERO']],
+  ...[undefined, null, {}].map(withdrawals => [{ withdrawals }, ['WITHDRAWALS_SHAPE']]),
+  [{ withdrawals: [null, { address: marker }] }, ['WITHDRAWAL_ADDRESS']],
+  ...[undefined, null, marker].map(transactions => [{ transactions }, ['TX_LIST']]),
+  [{ transactions: [txHash, txHash] }, ['TX_HASH_ONLY']],
+  ...[null, {}, { hash: ZeroHash }, { hash: marker }, ZeroHash, '0x01'].map(tx =>
+    [{ transactions: [tx] }, ['TX_HASH_INVALID']]),
+  [{ number: marker, parentHash: marker, stateRoot: ZeroHash, withdrawals: [{}],
+    transactions: [null, txHash, txHash, { hash: marker }] },
+  ['NUMBER_FORMAT', 'PARENT_MISMATCH', 'ROOT_ZERO', 'WITHDRAWAL_ADDRESS', 'TX_HASH_ONLY', 'TX_HASH_INVALID']],
+  [marker, ['NUMBER_FORMAT', 'PARENT_MISMATCH', 'ROOT_SHAPE', 'WITHDRAWALS_SHAPE', 'TX_LIST']],
+  [null, undefined],
+  [{}, []], [{ transactions: [] }, []], [{ withdrawals: [{ address: getter.to }] }, []]
+];
+
+async function replay(run, patch) {
+  const steps = fixture(), requests = [];
+  for (const step of steps) if (step.name === 'child' || step.name === 'pendingClose') {
+    step.result = patch && typeof patch === 'object' ? { ...step.result, ...patch } : patch;
+  }
+  let time = 0;
+  const report = await run({ now: () => time, sleep: async ms => { time += ms; }, post({ body }) {
+    const { id, method, params } = JSON.parse(body);
+    const { result } = steps[requests.length];
+    requests.push({ time, id, method, params });
+    return Response.json({ jsonrpc: '2.0', id, result });
+  } });
+  return { report, requests };
+}
+
+test('pending diagnostics emit only ordered predicate codes, with unchanged request prefix and charges', async () => {
+  const plan = await replay(diagnose, {});
+  for (const [patch, codes] of variants) {
+    const { report, requests } = await replay(diagnose, patch);
+    const pass = codes?.length === 0;
+    const methods = pass ? 26 : 19;
+    assert.equal(requests.length, methods);
+    assert.deepEqual(requests, plan.requests.slice(0, methods));
+    const expected = { status: pass ? 'PASS' : 'INCONCLUSIVE',
+      reason: pass ? 'SAMPLE_ONLY' : codes ? 'PENDING_CHILD' : 'INVALID_RPC',
+      methods, posts: methods, cu: pass ? 2489 : 2325, peak10s: plan.report.peak10s };
+    if (pass) Object.assign(expected, { blocks: 4, receipts: 8, logs: 8, getterPairs: 2 });
+    else if (codes) expected.codes = codes;
+    assert.deepEqual(JSON.parse(JSON.stringify(report)), expected);
+  }
+});

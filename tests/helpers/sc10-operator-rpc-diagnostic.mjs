@@ -2,7 +2,7 @@
 // wallet, dotenv, provider SDK, retries, follow-redirects or RPC override.
 import { request } from 'node:https';
 import { setTimeout as delay } from 'node:timers/promises';
-import { approvedCall, sample, sampleReasons } from './sc10-operator-rpc-sample.mjs';
+import { approvedCall, PendingChildError, sample, sampleReasons } from './sc10-operator-rpc-sample.mjs';
 
 // #145 throughput CU, not billing CU. Keep this narrower than operatorReads.
 const costs = { eth_chainId: 5, eth_getBlockByNumber: 20, eth_call: 26,
@@ -123,7 +123,9 @@ export async function diagnose({ post, now = () => performance.now(), sleep = de
     return { status: 'PASS', reason: 'SAMPLE_ONLY', ...budget.totals(), ...counts };
   } catch (error) {
     const reason = error instanceof Stop || sampleReasons.has(error?.message) ? error.message : 'INCONSISTENT_SAMPLE';
-    return { status: 'INCONCLUSIVE', reason, ...budget.totals() };
+    const report = { status: 'INCONCLUSIVE', reason, ...budget.totals() };
+    if (error instanceof PendingChildError) report.codes = error.codes;
+    return report;
   }
 }
 

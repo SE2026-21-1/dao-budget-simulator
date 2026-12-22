@@ -32,6 +32,47 @@ function check(ok, reason) {
 const hash = value => isHexString(value, 32) && BigInt(value) !== 0n;
 const block = (rpc, tag) => rpc('eth_getBlockByNumber', [tag, tag === 'pending']);
 
+// Metadata only. Never attach the child, actual field values or an RPC error.
+export class PendingChildError extends Error {
+  constructor(codes) {
+    super('PENDING_CHILD');
+    this.codes = codes;
+  }
+}
+
+function checkChild(child, tip) {
+  const codes = [];
+  const expected = toQuantity(BigInt(tip.number) + 1n);
+  const number = child?.number;
+  if (number !== expected) {
+    if (typeof number !== 'string' || !/^0x(?:0|[1-9a-f][0-9a-f]*)$/.test(number)) {
+      codes.push('NUMBER_FORMAT');
+    } else {
+      // Canonical quantities: compare without parsing an unbounded provider integer.
+      const ahead = number.length === expected.length ? number > expected : number.length > expected.length;
+      codes.push(ahead ? 'NUMBER_AHEAD' : 'NUMBER_BEHIND');
+    }
+  }
+  if (child?.parentHash !== tip.hash) codes.push('PARENT_MISMATCH');
+  if (!isHexString(child?.stateRoot, 32)) codes.push('ROOT_SHAPE');
+  else if (BigInt(child.stateRoot) === 0n) codes.push('ROOT_ZERO');
+  if (!Array.isArray(child?.withdrawals)) codes.push('WITHDRAWALS_SHAPE');
+  else if (!child.withdrawals.every(w => isHexString(w?.address, 20))) codes.push('WITHDRAWAL_ADDRESS');
+  if (!Array.isArray(child?.transactions)) codes.push('TX_LIST');
+  else {
+    let only = false, invalid = false;
+    for (const tx of child.transactions) {
+      if (hash(tx?.hash)) continue;
+      if (hash(tx)) only = true;
+      else invalid = true;
+      if (only && invalid) break;
+    }
+    if (only) codes.push('TX_HASH_ONLY');
+    if (invalid) codes.push('TX_HASH_INVALID');
+  }
+  if (codes.length) throw new PendingChildError(codes);
+}
+
 function reconstruct(header, receipts, logs) {
   check(Array.isArray(receipts) && receipts.length === header.transactions.length, 'RECEIPT_COUNT');
   let index = 0;
@@ -116,10 +157,7 @@ export async function sample(rpc) {
   const parent = await block(rpc, parentTag);
   check(parent?.number === parentTag && parent.hash === tip.parentHash, 'HEAD_PARENT');
   const child = await block(rpc, 'pending');
-  check(child?.number === toQuantity(BigInt(tip.number) + 1n) && child.parentHash === tip.hash &&
-    hash(child.stateRoot) && Array.isArray(child.withdrawals) && child.withdrawals.every(w => isHexString(w?.address, 20)) &&
-    Array.isArray(child.transactions) &&
-    child.transactions.every(tx => hash(tx?.hash)), 'PENDING_CHILD');
+  checkChild(child, tip);
   await compare(rpc, tip, tip.number);
   await compare(rpc, tip, 'pending');
   check(isDeepStrictEqual(await block(rpc, 'pending'), child), 'PENDING_CHANGED');

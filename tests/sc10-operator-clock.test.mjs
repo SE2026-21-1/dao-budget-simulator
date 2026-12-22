@@ -65,6 +65,61 @@ test('native bracket preserves expiry, suspend detection and terminal loss of ei
   }
 });
 
+const wake = { _BOOT_ID: start.bootId.replaceAll('-', ''),
+  __REALTIME_TIMESTAMP: String((start.wall - 5000) * 1000),
+  __MONOTONIC_TIMESTAMP: String((start.mono - 5000) * 1000) };
+const packet = { status: 'MEASURED_NOT_AUTHORIZED', sampleUnixUs: (start.wall - 1000) * 1000,
+  pollIntervalUs: 64000000 };
+
+const history = (entry = wake, count = 1) => ({ count, journal: JSON.stringify(entry) });
+
+function synchronizedClock(read, sleeps = history(), sample = () => nativeSnapshot('linux', active, native(0))) {
+  return operatorClock(sample, { read, history: () => sleeps });
+}
+
+test('positive flags and kernel discipline cannot substitute for a fresh post-resume packet', () => {
+  const open = patch => synchronizedClock(() => ({ ...packet, ...patch }));
+  assert.equal(open({}).check(), start.wall);
+  for (const reason of ['TELEMETRY_UNAVAILABLE', 'NOT_SYNCHRONIZED', 'PAST_POLL_INTERVAL', 'UNUSABLE_PACKET'])
+    assert.throws(() => open({ status: 'HOLD', reason }), new RegExp(`CLOCK_${reason}`));
+  assert.throws(() => open({ sampleUnixUs: start.wall * 1000 + 1 }), /CLOCK_INCONSISTENT_TIMESTAMPS/);
+  assert.throws(() => open({ pollIntervalUs: 1000000 }), /CLOCK_PAST_POLL_INTERVAL/);
+  assert.equal(open({ pollIntervalUs: 1000001 }).check(), start.wall);
+  for (const age of [5000, 6000])
+    assert.throws(() => open({ sampleUnixUs: (start.wall - age) * 1000 }), /CLOCK_PRE_RESUME_SAMPLE/);
+});
+
+test('prior suspend requires same-boot wake evidence on both clock timelines', () => {
+  const open = entry => synchronizedClock(() => packet, history(entry));
+  for (const sleeps of [history(wake, 0), history(wake, 2), { count: 1, journal: '' }])
+    assert.throws(() => synchronizedClock(() => packet, sleeps), /CLOCK_TELEMETRY/);
+  const earlier = { ...wake, __REALTIME_TIMESTAMP: '1', __MONOTONIC_TIMESTAMP: '1' };
+  const two = { count: 2, journal: `${JSON.stringify(earlier)}\n${JSON.stringify(wake)}` };
+  assert.throws(() => synchronizedClock(() => ({ ...packet, sampleUnixUs: (start.wall - 6000) * 1000 }), two),
+    /CLOCK_PRE_RESUME/);
+  for (const entry of [null, { ...wake, _BOOT_ID: '0'.repeat(32) }, { ...wake, __REALTIME_TIMESTAMP: '' },
+    { ...wake, __MONOTONIC_TIMESTAMP: String((start.mono + 1) * 1000) }])
+    assert.throws(() => open(entry), /CLOCK_TELEMETRY/);
+  assert.throws(() => open({ ...wake, __REALTIME_TIMESTAMP: String(packet.sampleUnixUs) }), /CLOCK_PRE_RESUME/);
+  assert.throws(() => open({ ...wake, __MONOTONIC_TIMESTAMP: String((start.mono - 500) * 1000) }), /CLOCK_PRE_RESUME/);
+  const uninterrupted = () => ({ ...start, boot: start.mono });
+  assert.equal(synchronizedClock(() => packet, undefined, uninterrupted).check(), start.wall);
+  assert.throws(() => synchronizedClock(() => ({ ...packet, sampleUnixUs: (start.wall - 51000) * 1000 }),
+    undefined, uninterrupted), /CLOCK_PRE_RESUME/);
+});
+
+test('re-age at the gate, and never revive a clock after stale evidence or a suspend during preflight', () => {
+  let ms = 0;
+  const clock = synchronizedClock(() => ({ ...packet, pollIntervalUs: 1001000 }), undefined,
+    () => nativeSnapshot('linux', active, native(ms)));
+  ms = 1;
+  assert.throws(clock.check, /CLOCK_PAST_POLL_INTERVAL/);
+  assert.throws(clock.now, /CLOCK_REVALIDATION_REQUIRED/);
+  let resumed = false;
+  assert.throws(() => synchronizedClock(() => { resumed = true; return packet; }, undefined,
+    () => nativeSnapshot('linux', active, native(0, undefined, resumed ? 1 : 0))), /CLOCK_SUSPEND/);
+});
+
 test('elapsed and epoch use different origins; exact expiry cannot be extended', () => {
   const { clock, at } = fixture();
   const open = clock.check(), q = clock.now();

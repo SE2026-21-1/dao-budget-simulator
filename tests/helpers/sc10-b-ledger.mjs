@@ -23,7 +23,8 @@ export function verifySigned(tx, op, price, hash) {
   assert.equal(tx.hash, hash, 'SIGNED_HASH');
 }
 
-function intent(binding, index, previous, op, price, challenge) {
+export function intent(binding, index, previous, op, price, challenge) {
+  assert.match(challenge, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/, 'ROW_CHALLENGE');
   assert.ok(uint(price) > 0n && uint(price) <= uint(binding.cap), 'FEE_CAP');
   const create = op.createdRole ? getCreateAddress({ from: op.from, nonce: op.nonce }) : null;
   if (create) assert.equal(create, binding.creates[index - 6]);
@@ -32,7 +33,7 @@ function intent(binding, index, previous, op, price, challenge) {
     chainId: '11155111', type: 0, create, maximumWei: String(uint(op.valueWei) + uint(op.gasLimit) * uint(price)), challenge };
 }
 
-const sessionBytes = (row, openedAt, closesAt) =>
+export const sessionBytes = (row, openedAt, closesAt) =>
   Buffer.from(JSON.stringify(['OPTION_B_ONE_ROW_V1', digest(row), openedAt, closesAt]));
 
 // Enrollment identifies the reviewer; it never grants spending authority.

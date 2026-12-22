@@ -50,7 +50,7 @@ export async function reviewInactiveDecision(input) {
 // A conservative #148 model for an offline transcript. One exclusive account,
 // no concurrent spend outside this sequence. Count attempts before the read;
 // never wait/retry to fit a quote. This is not provider-arrival qualification.
-const costs = { eth_chainId: 5, eth_blockNumber: 10, eth_getBlockByNumber: 20, eth_getBalance: 20,
+const costs = { eth_chainId: 5, eth_blockNumber: 10, eth_getBlockByNumber: 20, eth_getBlockByHash: 20, eth_getBalance: 20,
   eth_getTransactionCount: 20, eth_getCode: 20, eth_getTransactionByHash: 20, eth_getTransactionReceipt: 20,
   eth_call: 26, eth_gasPrice: 20, eth_estimateGas: 20, eth_getLogs: 60 };
 const accounts = new WeakSet();
@@ -58,26 +58,32 @@ export function accountBudget(now) {
   let last = now(), credit = 0, used = 0, attempts = 0, cu = 0;
   const ready = last + 12500, recent = [];
   let peak = 0;
+  function refresh() {
+    const at = now();
+    assert.ok(Number.isFinite(at) && at >= last && at >= ready, 'ACCOUNT_QUARANTINE');
+    credit = Math.min(2400, credit + (at - last) * 0.24);
+    last = at;
+    while (recent.length && recent[0].at + 10500 <= at) used -= recent.shift().cost;
+    return at;
+  }
   return Object.freeze({
     debit(method, reserveDispatch = false, ceiling = 2400, responseDebt = 0) {
-      const at = now(), cost = method === 'eth_sendRawTransaction' ? 50 : costs[method];
+      const cost = method === 'eth_sendRawTransaction' ? 50 : costs[method];
       assert.ok(Number.isInteger(cost), 'UNKNOWN_CHARGE');
-      assert.ok(Number.isFinite(at) && at >= last && at >= ready, 'ACCOUNT_QUARANTINE');
-      credit = Math.min(2400, credit + (at - last) * 0.24);
-      last = at;
-      while (recent.length && recent[0].at + 10500 <= at) used -= recent.shift().cost;
+      const at = refresh(), debt = Math.max(used, responseDebt);
       const required = cost + (reserveDispatch ? 50 : 0);
-      assert.ok(Math.max(used, responseDebt) + required <= Math.min(2400, ceiling) && credit >= required, 'ACCOUNT_QUOTA');
+      assert.ok(debt + required <= Math.min(2400, ceiling) && credit >= required, 'ACCOUNT_QUOTA');
       recent.push({ at, cost });
       used += cost;
       credit -= cost;
       attempts++;
       cu += cost;
-      peak = Math.max(used, peak);
+      peak = Math.max(debt + cost, peak);
       return cost;
     },
-    reserve(remaining) {
-      assert.ok(Number.isSafeInteger(remaining) && remaining > 0 && used + remaining <= 2400 &&
+    reserve(remaining, responseDebt = 0) {
+      refresh();
+      assert.ok(Number.isSafeInteger(remaining) && remaining > 0 && Math.max(used, responseDebt) + remaining <= 2400 &&
         credit >= remaining, 'DISPATCH_RESERVE');
     },
     peak: () => peak,

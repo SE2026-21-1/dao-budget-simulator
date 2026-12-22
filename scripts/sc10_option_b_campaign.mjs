@@ -82,7 +82,7 @@ export async function reopen(campaign, pin, issuerPublicKey, io, settle = false)
       transactions.push({ block: String(quantity(block.number)), blockHash: block.hash });
     }
   }
-  const state = { ...campaign, index, disk, records, history: historicalGetters(), compact: true };
+  const state = { ...campaign, index, disk, records, history: historicalGetters() };
   if (index >= 23) {
     const setup = entries[23 * steps.length - 1].effect;
     const header = await rpc('eth_getBlockByNumber', [toQuantity(uint(setup.tipAnchor.number)), false]);

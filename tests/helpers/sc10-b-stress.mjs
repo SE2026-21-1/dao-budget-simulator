@@ -5,7 +5,7 @@ import { accountBudget } from '../../scripts/sc10_inactive_adapter.mjs';
 
 const slot = 12000, session = 480000, quarantine = 12500, missedEvery = 64;
 const windowMs = 10500, cap = 2400, target = 1920, reserve = 50;
-const preSignCU = 1091, preDispatchCU = 611, postAdmissionCU = preSignCU + preDispatchCU + reserve;
+const preSignCU = 1091, preDispatchCU = 1091, postAdmissionCU = preSignCU + preDispatchCU + reserve;
 // Head and numbered pin, up to three new children and one bounded log delta.
 const admissionCU = 2 * 20 + 3 * 20 + 60;
 const policy = { quoteMs: 60000, loadMs: 20000, signMs: 13000, dispatchMs: 3000 };
@@ -46,7 +46,7 @@ function compile(trace) {
   for (const [id, waves] of rows) {
     const stages = waves.map(w => w.stage);
     let cursor = -1;
-    for (const stage of ['REVIEW', 'PREPARE', 'APPROVAL', 'JOURNAL', 'ADMISSION', 'PRE_SIGN', 'SIGN',
+    for (const stage of ['REVIEW', 'PREPARE', 'APPROVAL', 'ADMISSION', 'JOURNAL', 'PRE_SIGN', 'SIGN',
       'JOURNAL', 'PRE_DISPATCH', 'JOURNAL', 'SEND', 'JOURNAL', 'CONFIRM', 'JOURNAL']) {
       cursor = stages.indexOf(stage, cursor + 1);
       assert.notEqual(cursor, -1, `MISSING_${stage}`);
@@ -76,46 +76,51 @@ function replay(rows, options) {
   const { rttMs, publicationMs, jitterPct, approvalMs, persistenceMs, extraReceipts, fault } = options;
   const result = { confirmed: 0, sends: 0, interactions: 0, readmissions: 0, headChanges: 0, provenChildren: 0,
     deadlineStops: 0, signedHolds: 0, quotaWaitMs: 0, alignmentMs: 0, k2WaitMs: 0, reviewDelayMs: 0,
-    quarantines: 1, restarts: 0, continuedAfterRestart: 0, peakNoncriticalCU: 0, maxCriticalMs: 0, maxCriticalCU: 0 };
+    quarantines: 1, restarts: 0, continuedAfterRestart: 0, peakNoncriticalCU: 0, peakResponseDebtCU: 0,
+    maxCriticalMs: 0, maxCriticalCU: 0 };
   let now = 0, arrival = 0, used = 0, sample = 0;
   const budget = accountBudget(() => now), provider = accountBudget(() => arrival);
   const recent = [], arrivals = [], anchors = new Map(), audits = new Map();
   const visible = () => Math.floor((now - publicationMs) / slot);
   const head = () => visible() - Math.floor(visible() / missedEvery);
-  // Keep the original seeded RTT stream. Model outbound legs of 25–75%
-  // of each RTT independently of jitter; requests can arrive out of order.
-  const spread = Math.ceil(rttMs * (1 + jitterPct / 100) * 0.75);
+  // The simulated response is known when scheduling a call. Charge from
+  // issue through response + window, even when another call finishes first.
+  // Seeded provider arrivals are diagnostics only, never pacing inputs.
+  function expire() {
+    while (recent.length && recent[0].release <= now) used -= recent.shift().cu;
+  }
   function issue(method, cu, critical, reserveSend) {
-    assert.equal(budget.debit(method, reserveSend), cu, 'TRACE_COST_DRIFT');
-    recent.push({ at: now, cu });
-    used += cu;
-    if (!critical) result.peakNoncriticalCU = Math.max(result.peakNoncriticalCU, used);
+    assert.equal(budget.debit(method, reserveSend, critical ? cap : target, used), cu, 'TRACE_COST_DRIFT');
+    const delay = arrivals.length === 0 ? options.firstResponseDelayMs ?? 0 : 0;
     sample = (sample * 1664525 + 1013904223) >>> 0;
-    const ms = Math.round(rttMs * (1 + jitterPct / 100 * (sample / 2 ** 31 - 1)));
+    const ms = delay + Math.round(rttMs * (1 + jitterPct / 100 * (sample / 2 ** 31 - 1)));
+    const release = now + ms + windowMs;
+    let i = recent.length;
+    while (i && recent[i - 1].release > release) i--;
+    recent.splice(i, 0, { release, cu });
+    used += cu;
+    result.peakResponseDebtCU = Math.max(result.peakResponseDebtCU, used);
+    if (!critical) result.peakNoncriticalCU = Math.max(result.peakNoncriticalCU, used);
     arrivals.push({ at: now + Math.round(ms * (0.25 + (sample & 65535) / 131070)), method });
     return ms;
   }
-  // A full outbound-leg guard covers reordering across the rolling edge.
-  // Preserve the 20% margin against the 2400 policy on both clocks, even
-  // during admission and dispatch, including through cold starts and drains.
   function pace(cu, limit, until) {
     for (;;) {
-      while (recent.length && recent[0].at + windowMs + spread <= now) used -= recent.shift().cu;
+      expire();
       if (used + cu <= limit) return true;
-      if (!recent.length || recent[0].at + windowMs + spread >= until) return false;
-      const next = recent[0].at + windowMs + spread;
-      result.quotaWaitMs += next - now;
-      now = next;
+      if (!recent.length || recent[0].release >= until) return false;
+      result.quotaWaitMs += recent[0].release - now;
+      now = recent[0].release;
     }
   }
   function read(method, critical, until) {
     const cost = method === 'eth_getLogs' ? 60 : 20;
-    if (!pace(cost, critical ? target - reserve : target, critical ? now : until)) return false;
+    if (!pace(cost, critical ? cap - reserve : target, critical ? now : until)) return false;
     now += issue(method, cost, critical, critical);
     return true;
   }
   function execute(id, waves, nextId) {
-    let prepared, pin, preSign, signMarginMs, criticalMs, k2At, reviewed, quoted, beforeAdmission;
+    let prepared, pin, preSign, signMarginMs, criticalMs, k2At, reviewed, quoted, beforeAdmission, requiredCU;
     let signed = false, sent = false, recovered = false, expires = Infinity, admissionReads = 0;
     const stagesMs = options.detail ? {} : undefined;
     function outcome(reason) {
@@ -123,7 +128,7 @@ function replay(rows, options) {
       if (signed && !sent) result.signedHolds++;
       if (preSign !== undefined) criticalMs ??= now - preSign;
       result.maxCriticalMs = Math.max(result.maxCriticalMs, criticalMs ?? 0);
-      return { id, reason, auditMs: audits.get(id) ?? 0, criticalMs, signMarginMs, stagesMs };
+      return { id, reason, auditMs: audits.get(id) ?? 0, criticalMs, signMarginMs, stagesMs, requiredCU };
     }
     function suffix(previous, tip, critical) {
       if (previous === tip) return;
@@ -205,17 +210,21 @@ function replay(rows, options) {
         pin = head();
         if (fault === 'quota') {
           // Inject competing account spend after the drain, before custody.
+          expire();
           for (let i = 0; i < 40; i++) issue('eth_getLogs', 60, true, false);
         }
         if (pin < prepared || pin - prepared > 128) return outcome('UNPROVEN_SUFFIX');
-        const admission = 40 + 20 * (pin - prepared) + (pin > prepared ? 60 : 0);
-        if (admission > admissionCU || !pace(admission + postAdmissionCU, target, now)) return outcome('QUOTA');
         beforeAdmission = budget.totals().cu;
       }
       if (stage === 'PRE_SIGN' && preSign === undefined) {
         assert.equal(admissionReads, 2, 'MISSING_ADMISSION');
         if (now + policy.loadMs >= expires) return outcome('DEADLINE');
         if (head() !== pin) { result.headChanges++; return outcome('UNSTABLE_SUFFIX'); }
+        // As in the executor, the proof itself is billable even when it
+        // leaves too little for both complete gates and the single send.
+        requiredCU = budget.totals().cu - beforeAdmission + postAdmissionCU;
+        if (requiredCU > cap || !pace(postAdmissionCU, cap, now)) return outcome('QUOTA');
+        budget.reserve(postAdmissionCU, used);
         preSign = now;
       }
       if (stage === 'SIGN') {
@@ -250,7 +259,7 @@ function replay(rows, options) {
           if (now + policy.dispatchMs >= expires) return outcome('DEADLINE');
           if (head() !== pin) { result.headChanges++; return outcome('SIGNED_DRIFT'); }
         }
-        const limit = critical && !send ? target - reserve : target;
+        const limit = critical ? cap - (send ? 0 : reserve) : target;
         if (!pace(cu, limit, critical ? now : sent ? Infinity : expires - policy.loadMs)) return outcome('QUOTA');
         finish = Math.max(finish, now + issue(method, cu, critical, critical && !send));
         if (send) {
@@ -323,6 +332,7 @@ export function stress(trace) {
     faults[fault] = replay(sequence, { ...baseline, fault });
   const waits = {
     delayedReview: replay(sequence, { ...baseline, approvalMs: session + slot }),
+    delayedResponse: replay(sequence, { ...baseline, firstResponseDelayMs: slot }),
     longConfirmation: replay(sequence, { ...baseline, fault: 'longConfirmation' }),
   };
   const completed = campaigns.filter(c => c.status === 'COMPLETE');
@@ -330,6 +340,7 @@ export function stress(trace) {
   for (const { status, last } of campaigns) if (status === 'HOLD') holds[last.reason] = (holds[last.reason] ?? 0) + 1;
   return { classification: 'OFFLINE_MODEL_ONLY', providerArrivalVerified: false, sessionMs: session,
     assumptions: { inclusion: 'NEXT_PRODUCED_BLOCK_PLUS_K2', missedEvery, arrival: 'SEEDED_25_TO_75_PERCENT_RTT',
+      debt: 'ISSUE_THROUGH_RESPONSE_PLUS_WINDOW', delayedResponseExtraMs: slot,
       suffix: 'PARENT_LINKED_DIRECT_LOG_DELTA_MAX_128_NO_PROTECTED_WITHDRAWALS', diagnostics: 'ISOLATED_COLD_ROWS_NOT_CONTINUATION',
       approval: 'EXPLICIT_ONCE_EACH_ROW_DELAY_BEFORE_REVIEW_NOT_FORECAST' },
     slotMs: slot, quarantineMs: quarantine, windowMs, targetCU: target, capCU: cap, dispatchReserveCU: reserve,

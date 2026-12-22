@@ -20,19 +20,33 @@ export function admission(command) {
   return installed;
 }
 
-export function verifyInstallation(root, binding, signature) {
-  const key = createPublicKey({ key: Buffer.from(root.issuerPublicKey, 'hex'), format: 'der', type: 'spki' });
+function issuerKey(issuerPublicKey, binding) {
+  const key = createPublicKey({ key: Buffer.from(issuerPublicKey, 'hex'), format: 'der', type: 'spki' });
   assert.ok(key.asymmetricKeyType === 'ed25519' && !key.equals(operatorKey(binding.review)), 'SEPARATE_AUTHORITY');
+  return key;
+}
+
+export function installationScope(root, binding) {
+  const key = issuerKey(root.issuerPublicKey, binding);
   assert.equal(binding.pins.providerOrigin, root.providerOrigin, 'PROVIDER_PIN');
   assert.equal(binding.accountsSha256, root.accountsSha256, 'ACCOUNTS_PIN');
   assert.equal(binding.campaignId, `option-b-${root.caseId}`, 'CASE_PIN');
-  const message = Buffer.from(JSON.stringify(['SC10/OPTION-B/INVENTORY/1', binding.pins.inventorySha256]));
-  assert.ok(/^[0-9a-f]{128}$/.test(signature) && verify(null, message, key, Buffer.from(signature, 'hex')), 'INSTALLATION_SIGNATURE');
+  assert.match(binding.pins.inventorySha256, /^[a-f0-9]{64}$/, 'INVENTORY_PIN');
+  return { key, message: Buffer.from(JSON.stringify(['SC10/OPTION-B/INVENTORY/1', binding.pins.inventorySha256])) };
+}
+
+export function verifyInstallation(root, binding, signature) {
+  const { message, key } = installationScope(root, binding);
+  assert.ok(typeof signature === 'string' && /^[0-9a-f]{128}$/.test(signature) &&
+    verify(null, message, key, Buffer.from(signature, 'hex')), 'INSTALLATION_SIGNATURE');
 }
 
 export async function inventory(directory, root, approved) {
+  return inventoryFromBytes(directory, root, await readPublic(join(directory, 'inventory.json')), approved);
+}
+
+export async function inventoryFromBytes(directory, root, bytes, approved) {
   const file = name => join(directory, `${name}.json`);
-  const bytes = await readPublic(file('inventory'));
   assert.equal(sha256(bytes), approved, 'INVENTORY_PIN');
   const config = parsePublicJson(bytes);
   const { profileSha256, accountsSha256, helperSha, application, review, anchor, initialDeployerWei, createdAt,
@@ -76,17 +90,16 @@ export async function inventory(directory, root, approved) {
 
 export function activationMessage(binding, index, previous, activation) {
   const { createdAt, expiresAt } = activation;
+  assert.ok(Number.isSafeInteger(createdAt) && Number.isSafeInteger(expiresAt) && createdAt >= Date.parse(binding.createdAt) &&
+    expiresAt > createdAt && expiresAt - createdAt <= binding.pins.lifetimeMs, 'ACTIVATION_WINDOW');
   return Buffer.from(JSON.stringify(['SC10/OPTION-B/ROW/1', 'nvdungmim', 'dung0611', digest(binding), index,
     previous, binding.review.packetSha256, binding.cap, createdAt, expiresAt]));
 }
 
 export function rowAuthority(issuerPublicKey, binding, index, previous, activation) {
   const { createdAt, expiresAt, signature } = activation;
-  const issuer = createPublicKey({ key: Buffer.from(issuerPublicKey, 'hex'), format: 'der', type: 'spki' });
-  assert.ok(issuer.asymmetricKeyType === 'ed25519' && !issuer.equals(operatorKey(binding.review)), 'SEPARATE_AUTHORITY');
-  assert.ok(Number.isSafeInteger(createdAt) && Number.isSafeInteger(expiresAt) && createdAt >= Date.parse(binding.createdAt) &&
-    expiresAt > createdAt && expiresAt - createdAt <= binding.pins.lifetimeMs, 'ACTIVATION_WINDOW');
-  assert.ok(/^[a-f0-9]{128}$/.test(signature) && verify(null, activationMessage(binding, index, previous, activation),
+  const issuer = issuerKey(issuerPublicKey, binding);
+  assert.ok(typeof signature === 'string' && /^[a-f0-9]{128}$/.test(signature) && verify(null, activationMessage(binding, index, previous, activation),
     issuer, Buffer.from(signature, 'hex')), 'ACTIVATION_MISMATCH');
   return (at, margin = 0) => assert.ok(at >= createdAt && at + margin < expiresAt, 'ACTIVATION_EXPIRED');
 }

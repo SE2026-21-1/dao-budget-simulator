@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { constants } from 'node:fs';
-import { link, mkdir, open, readFile, readdir, realpath, stat, unlink } from 'node:fs/promises';
+import { link, mkdir, mkdtemp, open, readFile, readdir, realpath, rm, stat, unlink } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { getAddress, id, Interface, ZeroHash } from 'ethers';
-import { loadBe06ManifestBundle, parseBe06Manifest } from '../indexer/be06/manifest.ts';
+import { loadBe06ManifestBundle, parseBe06Manifest, verifyBe06ManifestChain } from '../indexer/be06/manifest.ts';
 import { readChainMetadata } from '../indexer/be06/rebuild.ts';
 import { readHeader } from '../indexer/reader.ts';
 import { digest, ledger, steps } from '../tests/helpers/sc10-b-ledger.mjs';
@@ -27,17 +28,27 @@ async function sync(path) {
   try { await handle.sync(); } finally { await handle.close(); }
 }
 
-async function retained(directory, context, records, proof, seal) {
+async function retained(directory, context, records, proof, seal, fixture) {
   const { profile, profileSha256, accountsSha256 } = context;
   const { caseId } = profile;
-  const approved = validateCaseProfile({ profileBytes: await readPublic(join(directory, 'profile.json')),
-    accountsBytes: await readPublic(join(directory, 'accounts.json')),
+  const prefix = fixture ? 'synthetic-' : '';
+  const approved = validateCaseProfile({ profileBytes: await readPublic(join(directory, `${prefix}profile.json`)),
+    accountsBytes: await readPublic(join(directory, `${prefix}accounts.json`)),
     approvedProfileSha256: profileSha256, approvedAccountsSha256: accountsSha256 });
   assert.deepEqual(approved, context, 'CASE_BINDING');
   const binding = parsePublicJson(await readPublic(join(directory, 'option-b-ledger', '0')));
-  assert.ok(binding.mode === 'SEPOLIA' && !Object.hasOwn(binding, 'localGenesis'), 'LIVE_LEDGER_REQUIRED');
-  assert.equal(binding.campaignId, `option-b-${caseId}`, 'CAMPAIGN_BINDING');
-  assert.match(binding.helperSha, /^[a-f0-9]{40}$/, 'HELPER_SOURCE');
+  let { campaignId, helperSha } = binding;
+  if (fixture) {
+    assert.ok(!['mode', 'campaignId', 'helperSha'].some(key => Object.hasOwn(binding, key)), 'DISPOSABLE_LEDGER_REQUIRED');
+    assert.match(binding.localGenesis, /^0x[a-f0-9]{64}$/, 'LOCAL_GENESIS_REQUIRED');
+    assert.notEqual(binding.localGenesis, profile.manifestTemplate.network.genesisHash, 'LOCAL_GENESIS_REQUIRED');
+    campaignId = `offline-${caseId}`;
+    helperSha = sha256(await readFile(new URL(import.meta.url)));
+  } else {
+    assert.ok(binding.mode === 'SEPOLIA' && !Object.hasOwn(binding, 'localGenesis'), 'LIVE_LEDGER_REQUIRED');
+    assert.equal(campaignId, `option-b-${caseId}`, 'CAMPAIGN_BINDING');
+    assert.match(helperSha, /^[a-f0-9]{40}$/, 'HELPER_SOURCE');
+  }
   assert.equal(binding.profileSha256, profileSha256, 'LEDGER_PROFILE');
   assert.equal(binding.accountsSha256, accountsSha256, 'LEDGER_ACCOUNTS');
   assert.equal(binding.cap, profile.policy.feeCapWei, 'LEDGER_FEE');
@@ -49,10 +60,10 @@ async function retained(directory, context, records, proof, seal) {
   assert.equal(entries.at(-1).effect.proofSha256, digest(proof), 'PROOF_SEAL');
   // The two checkpoint seals cover exactly the six funding rows and the full
   // setup, respectively. No continuation journal or legacy authority is minted.
-  const bindings = { caseId, campaignId: binding.campaignId, profileSha256, accountsSha256,
+  const bindings = { caseId, campaignId, profileSha256, accountsSha256,
     fundingJournalSha256: entries[profile.funding.length * steps.length].previous, historySha256: seal,
-    helperSha: binding.helperSha, sourceCommit: SOURCE, prefixProofSha256: digest(proof) };
-  return { disk, bindings, plan, anchor: binding.anchor };
+    helperSha, sourceCommit: SOURCE, prefixProofSha256: digest(proof) };
+  return { disk, bindings, plan, anchor: binding.anchor, localGenesis: binding.localGenesis };
 }
 
 function roles(audit, contracts, deployer, proof) {
@@ -183,9 +194,33 @@ async function verifyChain(rpc, manifest, plan, records, proof, anchor) {
 
 /** Read-only replay. The reviewer must retain and independently approve the
  * resulting provenance digest; this writer grants no intake or send authority. */
-export async function exportDeployment({ directory, context, source, records, proof, seal, rpc }) {
-  assert.ok(freshCase(context.profile.caseId), 'FRESH_CASE_REQUIRED');
-  assert.equal(context.profile.owner, 'dung0611', 'TV4_OWNER_REQUIRED');
+export async function exportDeployment(input) {
+  return publish(input);
+}
+
+// The strict BE06 protocol requires its fixed network/mode/status fields.
+// Exercise that wire only in a private disposable directory. Never return a
+// bundle, digest, verified intake object or frontend from this separate probe.
+const offline = { classification: 'OFFLINE_ANVIL_WITH_SEPOLIA_GENESIS_FIXTURE_NOT_TESTNET',
+  synthetic: true, realTransactionAuthority: false };
+export async function verifyDisposableExport(input) {
+  const output = await mkdtemp(join(tmpdir(), 'sc10-synthetic-be06-'));
+  try {
+    await publish(input, output);
+  } finally {
+    await rm(output, { recursive: true, force: true });
+  }
+}
+
+async function publish({ directory, context, source, records, proof, seal, rpc }, temporary) {
+  const fixture = temporary !== undefined, output = temporary ?? directory;
+  if (fixture) {
+    assert.equal(context.profile.caseId, `sc10-synthetic-owned-fork-${context.accounts.deployer.slice(2).toLowerCase()}`,
+      'DISPOSABLE_CASE_REQUIRED');
+  } else {
+    assert.ok(freshCase(context.profile.caseId), 'FRESH_CASE_REQUIRED');
+    assert.equal(context.profile.owner, 'dung0611', 'TV4_OWNER_REQUIRED');
+  }
   assert.match(seal, /^[a-f0-9]{64}$/, 'LEDGER_SEAL');
   assert.equal(records.length, 23, 'INCOMPLETE_SETUP');
   assert.ok(records.every(r => r.status === 'CONFIRMED_K2'), 'UNRESOLVED_SETUP');
@@ -196,18 +231,25 @@ export async function exportDeployment({ directory, context, source, records, pr
   const parent = await stat(directory);
   assert.ok(parent.isDirectory() && parent.uid === process.getuid() && !(parent.mode & 0o077), 'PRIVATE_CASE_REQUIRED');
   assert.ok(directory !== CASE_ATTEMPT_LEDGER_DIRECTORY && !directory.startsWith(CASE_ATTEMPT_LEDGER_DIRECTORY + '/'));
-  const { disk, bindings, plan, anchor } = await retained(directory, context, records, proof, seal);
+  const { disk, bindings, plan, anchor, localGenesis } = await retained(directory, context, records, proof, seal, fixture);
   const { manifest, abis } = await assemble(context, source, records, proof, bindings);
-  const path = join(directory, 'deployment-bundle');
+  const scope = fixture ? offline : undefined;
+  if (fixture) {
+    const genesis = await rpc('eth_getBlockByHash', [localGenesis, false]);
+    assert.ok(genesis?.number === '0x0' && genesis.hash === localGenesis, 'LOCAL_GENESIS_REQUIRED');
+    Object.assign(manifest, scope, { deploymentName: `synthetic-b-${seal}` });
+    delete manifest.roleMap; // The template's owner declaration does not describe test custody.
+  }
+  const path = join(output, 'deployment-bundle');
   await mkdir(path, { mode: 0o700 });
-  await sync(directory);
+  await sync(output);
   await verifyChain(rpc, manifest, plan, records, proof, anchor);
   const { chainId, deploymentName, contracts, roleCheck, format, scanFromBlock, sourceCommit } = manifest;
-  const frontend = { contractSourceCommit: sourceCommit, chainId, deploymentId: deploymentName,
+  const frontend = { ...scope, contractSourceCommit: sourceCommit, chainId, deploymentId: deploymentName,
     contracts: Object.fromEntries(Object.entries(contracts).map(([key, { address }]) =>
       [key, { address: address.toLowerCase(), ...(['GOV', 'BUD'].includes(key) ? { decimals: 18 } : {}) }])) };
   const frontendBytes = encode(frontend), frontendSha256 = sha256(frontendBytes);
-  const frontendPath = join(directory, 'frontend.json'); // BE06 has an exact closed file inventory.
+  const frontendPath = join(output, 'frontend.json'); // BE06 has an exact closed file inventory.
   await mkdir(join(path, 'abi'), { mode: 0o700 });
   const outputs = {};
   async function put(name, bytes) {
@@ -217,10 +259,10 @@ export async function exportDeployment({ directory, context, source, records, pr
   for (const [key, bytes] of Object.entries(abis)) await put(`abi/${key}.json`, bytes);
   await put('manifest.json', encode(manifest));
   const manifestSha256 = outputs['manifest.json'].sha256;
-  const handoff = { manifestSha256, frontendSha256, format, sourceCommit, chainId, deploymentName, contracts, scanFromBlock,
+  const handoff = { ...scope, manifestSha256, frontendSha256, format, sourceCommit, chainId, deploymentName, contracts, scanFromBlock,
     roleCheckSha256: digest(roleCheck), abiSha256: Object.fromEntries(Object.keys(contracts).map(key =>
       [key, outputs[`abi/${key}.json`].sha256])), setupPin: seal, ...passive };
-  await put('proof.json', encode({ ...passive, status: 'COMPLETE_K2', confirmedPrefix: 17, ...bindings,
+  await put('proof.json', encode({ ...scope, ...passive, status: 'COMPLETE_K2', confirmedPrefix: 17, ...bindings,
     fundingRecords: records.slice(0, 6), records: records.slice(6), proof: { bootstrapProof: proof }, handoff }));
   const { height, blockHash, timestamp, tipCheck } = roleCheck;
   await put('provenance.json', encode({ format: 'dao-budget-sc10-manifest-export-v1', ...bindings, ...passive,
@@ -244,8 +286,13 @@ export async function exportDeployment({ directory, context, source, records, pr
   await unlink(pending);
   await sync(path);
   assert.deepEqual(await readPublic(join(path, 'complete.json')), marker, 'MARKER_DRIFT');
-  const loaded = await loadBe06ManifestBundle(path, provenanceSha256, ENDPOINT, height);
+  const loaded = await loadBe06ManifestBundle(path, provenanceSha256, fixture ? 'http://127.0.0.1:0' : ENDPOINT, height);
   assert.equal(loaded.manifestSha256, manifestSha256);
+  if (fixture) {
+    assert.equal(loaded.deploymentName, `synthetic-b-${seal}`);
+    await verifyBe06ManifestChain(loaded, { call: rpc });
+    return;
+  }
   return { status: 'EXPORTED_DEPLOYED_K2', ...passive, path, manifestSha256, provenanceSha256,
     completeSha256: sha256(marker), frontend, frontendPath, frontendSha256, handoff };
 }

@@ -8,8 +8,8 @@ function row(id = 'B11', start = 0) {
     return { id, stage, method, cu, ms: 1, at: at++ };
   }
   return [span('AUDIT', 'eth_getBlockByNumber'), span('REVIEW'), span('PREPARE', 'eth_getCode'),
-    span('APPROVAL', 'eth_gasPrice'), span('JOURNAL'), span('ADMISSION', 'eth_getBlockByNumber'),
-    span('ADMISSION', 'eth_getBlockByNumber'), span('PRE_SIGN', 'eth_getCode'), span('SIGN'), span('JOURNAL'),
+    span('APPROVAL', 'eth_gasPrice'), span('ADMISSION', 'eth_getBlockByNumber'),
+    span('ADMISSION', 'eth_getBlockByNumber'), span('JOURNAL'), span('PRE_SIGN', 'eth_getCode'), span('SIGN'), span('JOURNAL'),
     span('PRE_DISPATCH', 'eth_getCode'), span('JOURNAL'), span('SEND', 'eth_sendRawTransaction', 50),
     span('JOURNAL'), span('CONFIRM', 'eth_getTransactionReceipt'), span('JOURNAL')];
 }
@@ -55,20 +55,66 @@ test('stress: overlapping reads are billed individually and paced before the res
   assert.throws(() => stress(trace), /TRACE_COST_DRIFT/);
 });
 
-test('stress: only the compact dispatch fits a three-child admission under the operating ceiling', () => {
-  const trace = row();
+test('stress: long in-flight reads retain debt; faster overlapping responses release their own units first', () => {
+  const trace = row('F1');
+  // Two 1,920 CU bursts in one wave. The first request takes 12,053 ms;
+  // the other 95 expire at 10,553 ms. The last read in burst two must
+  // wait until 21,106 ms, not the delayed response or its later expiry.
+  for (let i = 1; i < 192; i++) trace.push({ ...trace[0] });
+  const { waits: { delayedResponse: delayed } } = stress(trace);
+  assert.equal(delayed.last.auditMs, 21106 + 53);
+  assert.equal(delayed.peakNoncriticalCU, 1920);
+  assert.equal(delayed.peakResponseDebtCU, 1920);
+  assert.equal(delayed.sends, 1);
+});
+
+function fullGuards(delayMs) {
+  const trace = row('F1');
+  for (const event of trace.slice(3)) event.at += delayMs;
+  for (const gate of [trace[7], trace[10]]) {
+    const add = (method, count, cu = 20) => {
+      for (let i = 0; i < count; i++) trace.push({ ...gate, method, cu });
+    };
+    add('eth_getCode', 13); // row already has one
+    add('eth_getTransactionCount', 14);
+    add('eth_getBalance', 14);
+    add('eth_getBlockByNumber', 8);
+    add('eth_blockNumber', 2, 10);
+    add('eth_call', 1, 26);
+    add('eth_chainId', 1, 5);
+    add('eth_gasPrice', 1);
+    add('eth_estimateGas', 1);
+  }
+  return trace;
+}
+
+test('stress: both full guards, three-child proof and reserved dispatch fit with eight CU left', () => {
+  const trace = fullGuards(12000);
   const { reservation, campaigns } = stress(trace);
-  assert.equal(reservation.postAdmissionCU, 1752);
-  assert.equal(reservation.totalCU, 1912);
+  assert.deepEqual(reservation, { preSignCU: 1091, preDispatchCU: 1091, postAdmissionCU: 2232,
+    admissionCU: 160, totalCU: 2392 });
   assert.equal(campaigns.length, 45);
-  assert.ok(campaigns.every(c => c.peakCU <= 1920 && c.arrivalPeakCU <= 1920));
-  const late = row();
-  for (const event of late.slice(3)) event.at += 37000;
-  const stopped = stress(late).campaigns[0];
-  assert.equal(stopped.last.reason, 'QUOTA');
-  assert.equal(stopped.sends, 0);
-  for (let i = 0; i < 41; i++) trace.push({ ...trace[10] });
+  assert.ok(campaigns.every(c => c.peakNoncriticalCU <= 1920 && c.peakResponseDebtCU <= 2400 &&
+    c.peakCU <= 2400 && c.arrivalPeakCU <= 2400));
+  const base = campaigns[0];
+  assert.equal(base.provenChildren, 3);
+  assert.equal(base.maxCriticalCU, 2392);
+  assert.equal(base.peakResponseDebtCU, 2392);
+  assert.equal(base.headroomCU, 8);
+  assert.equal(base.sends, 1);
+  trace.push({ ...trace[10] });
   assert.throws(() => stress(trace), /PRE_DISPATCH_RESERVE_EXCEEDED/);
+});
+
+test('stress: fourth child would require 2412 CU; stop before signing rather than wait or spend dispatch reserve', () => {
+  const stopped = stress(fullGuards(24000)).campaigns[0];
+  assert.equal(stopped.provenChildren, 4);
+  assert.equal(stopped.readmissions, 1);
+  assert.equal(stopped.last.requiredCU, 2412);
+  assert.equal(stopped.last.reason, 'QUOTA');
+  assert.equal(stopped.last.signMarginMs, undefined);
+  assert.equal(stopped.signedHolds, 0);
+  assert.equal(stopped.sends, 0);
 });
 
 test('stress: independent decisions span many sessions and late confirmations cannot renew authority', () => {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import test from 'node:test';
-import { main, exclusive, sessionClock } from '../scripts/sc10_option_b_cli.mjs';
+import { main, exclusive } from '../scripts/sc10_option_b_cli.mjs';
 import { activationMessage, rowAuthority, verifyInstallation } from '../scripts/sc10_option_b_authority.mjs';
 import { verifyLineage } from '../scripts/sc10_option_b_campaign.mjs';
 import { pacedProvider, transport } from '../scripts/sc10_option_b_provider.mjs';
@@ -45,38 +45,27 @@ test('separate TV1 signature binds installed inventory, previous seal, row, budg
   assert.throws(() => rowAuthority(spki(tv1), { ...binding, cap: '1' }, 2, 'seal', grant), /ACTIVATION_MISMATCH/);
 });
 
-test('CLOCK rejects wall rollback, suspension and changed synchronization', () => {
-  const start = { mono: 1, boot: 1, wall: 100000, bootId: 'id', pid: 2, synced: true };
-  for (const change of [{ boot: 5000 }, { wall: 5 }, { synced: false }, { bootId: 'other' }]) {
-    let point = start;
-    const now = sessionClock(() => point);
-    point = { ...start, ...change };
-    assert.throws(now, /CLOCK_DISCONTINUITY/);
-  }
-});
-
-test('pacing retains delayed response debt and charges throttled reads without a free retry', async () => {
+test('a numbered read receiving HTTP 429 consumes its charge and stops qualification without retry', async () => {
   let time = 0, calls = 0;
   const route = 'https://example.invalid';
   const send = transport(route, route, async (_, options) => {
     assert.equal(options.redirect, 'error');
-    const { id } = JSON.parse(options.body);
     calls++;
-    if (calls === 1) return { ok: false, status: 429 };
-    if (calls === 96) time += 11000;
-    return { ok: true, json: async () => ({ jsonrpc: '2.0', id, result: { timestamp: '0x1' } }) };
+    return { ok: false, status: 429 };
   });
   const provider = pacedProvider(send, () => time, async ms => { time += ms; });
   await provider.drain();
-  for (let i = 0; i < 191; i++) await provider.rpc('eth_getBlockByNumber', ['0x1', false]);
-  assert.equal(calls, 192);
-  assert.ok(time >= 12500 + 100 + 11000 + 10500);
-  assert.equal(provider.budget.peak(), 1920);
+  await assert.rejects(provider.rpc('eth_getBlockByNumber', ['0x1', false]), { status: 429 });
+  await assert.rejects(provider.rpc('eth_chainId'), /ACCOUNT_QUARANTINE/);
+  assert.equal(calls, 1);
+  assert.deepEqual(provider.budget.totals(), { attempts: 1, cu: 20 });
+  await provider.close();
+  assert.equal(time, 25000);
   assert.throws(() => transport(route, 'https://other.invalid'), /RPC_ORIGIN/);
   assert.throws(() => provider.rpc('eth_sendRawTransaction', []), /READ_ONLY/);
 });
 
-test('critical throttle, uncertain send and late provider response never retry the write', async () => {
+test('critical throttle and uncertain send never retry the write', async () => {
   for (const failure of [{ status: 429 }, { code: 'ETIMEDOUT' }]) {
     let time = 0, sends = 0;
     const provider = pacedProvider(async method => {

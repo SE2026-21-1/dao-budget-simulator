@@ -11,7 +11,7 @@ import { reconcile } from '../tests/helpers/sc10-b-recovery.mjs';
 const label = i => i < 6 ? `F${i + 1}` : i < 23 ? `B${i - 5}` : `D${i - 22}`;
 
 export async function executeRow(state, io) {
-  const { context, binding, plan, records, disk, index, gate, compact } = state;
+  const { context, binding, plan, records, disk, index, gate } = state;
   const { review } = binding;
   const { now, rpc, send, budget, prepareSigner, decide, approve, activate, checkAuthority,
     drain, waitForK2, mark, local, elapsed } = io;
@@ -43,8 +43,10 @@ export async function executeRow(state, io) {
   checkAuthority();
   session.active();
   const sign = await prepareSigner(index);
+  await io.readyForPrepare();
   mark(index, 'PREPARE');
-  const { admit, boundary } = await guard(context, plan, records, rpc, gate, { compact, review: feeReview });
+  const { admit, boundary } = await guard(context, plan, records, rpc, gate, { review: feeReview });
+  await io.readyForQuote();
   mark(index, 'APPROVAL');
   const claim = await session.quote(fixed => estimateOffer(rpc, context, orderFor(op, feeReview), op, fixed));
   const price = BigInt(claim.row.price), cutoff = claim.approval.expiresAt;
@@ -58,16 +60,18 @@ export async function executeRow(state, io) {
     io.checkpoint?.(disk.pin(), phase);
   });
   margin(review.loadMs);
-  await persist('CLAIMED', { ...claim, activation });
-  margin(review.loadMs);
   await drain(id);
   mark(index, 'ADMISSION');
   const before = budget.totals();
   const crossed = await admit(price);
-  const required = 1091 + (compact ? 611 : 1091) + 50;
-  const ceiling = compact ? 1920 : 2400;
+  const required = 2 * 1091 + 50;
+  const ceiling = 2400;
   assert.ok(budget.totals().cu - before.cu + required <= ceiling, 'DISPATCH_RESERVE');
   budget.reserve(required);
+  // Admission can cost more than three children. Leave the previous K2
+  // seal intact on rejection; a retry requires an entirely new decision.
+  margin(review.loadMs);
+  await persist('CLAIMED', { ...claim, activation });
   margin(review.loadMs);
   const start = elapsed();
   mark(index, 'PRE_SIGN');

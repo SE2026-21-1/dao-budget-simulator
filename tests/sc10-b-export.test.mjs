@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { id } from 'ethers';
 import { validateCaseProfile } from '../scripts/sc10_case_profile.mjs';
-import { exportDeployment } from '../scripts/sc10_option_b_export.mjs';
+import { exportDeployment, verifyDisposableExport } from '../scripts/sc10_option_b_export.mjs';
 import { fundingFixture } from './helpers/sc10-funding-synthetic.mjs';
 
 // Deliberately incomplete offline evidence. No synthetic receipt or approval is
@@ -34,7 +34,9 @@ async function fixture(t) {
 test('deployment export refuses disposable case identity, other custody and unconfirmed or reused setup rows', async () => {
   const profile = context.profile;
   const altered = changes => ({ ...context, profile: { ...profile, ...changes } });
-  await assert.rejects(exportDeployment({ ...base, context: altered({ caseId: `sc10-synthetic-owned-fork-${context.accounts.deployer.slice(2).toLowerCase()}` }) }), /FRESH_CASE_REQUIRED/);
+  const disposable = altered({ caseId: `sc10-synthetic-owned-fork-${context.accounts.deployer.slice(2).toLowerCase()}` });
+  await assert.rejects(exportDeployment({ ...base, context: disposable, fixture: true }), /FRESH_CASE_REQUIRED/);
+  await assert.rejects(verifyDisposableExport(base), /DISPOSABLE_CASE_REQUIRED/);
   await assert.rejects(exportDeployment({ ...base, context: altered({ owner: 'DISPOSABLE_REVIEWER' }) }), /TV4_OWNER_REQUIRED/);
   await assert.rejects(exportDeployment({ ...base, records: records.slice(6) }), /INCOMPLETE_SETUP/);
   await assert.rejects(exportDeployment({ ...base, records: [{ ...records[0], status: 'SUBMITTED' }, ...records.slice(1)] }), /UNRESOLVED_SETUP/);

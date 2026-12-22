@@ -14,6 +14,7 @@ import { historicalGetters } from '../scripts/sc10_canonical_getters.mjs';
 import { profileTrace } from './helpers/sc10-b-rpc.mjs';
 import { createOfflineCase, freshDisposableCase, SOURCE_ROOT } from './helpers/sc10-case-fork.mjs';
 import { exportSynthetic } from './helpers/sc10-b-bundle.mjs';
+import { checkExport } from './helpers/sc10-b-positive.mjs';
 import { governance } from './helpers/sc10-b-demo.mjs';
 import { authenticate, segment, verifyEvidence } from './helpers/sc10-b-evidence.mjs';
 import { actors, audit } from './helpers/sc10-b-guard.mjs';
@@ -68,7 +69,7 @@ async function run(node, t, fault) {
   const { accounts, profile, profileSha256, accountsSha256 } = context;
   const proposals = ['D1', 'D6'].map(action => prepareDemoPayload(approval, action).proposal);
   const plan = [...profile.funding, ...profile.bootstrap, ...profile.demo];
-  const { trace, rpc, send, mark, local, budget, elapsed, quarantine, align } = meter(node);
+  const { trace, rpc, send, mark, local, budget, elapsed, quarantine, align, readyForPrepare, readyForQuote } = meter(node);
   const audits = {};
   const mine = n => node.rpc('anvil_mine', [toQuantity(n)]);
   let offset = 0, history = historicalGetters();
@@ -127,8 +128,8 @@ async function run(node, t, fault) {
   async function execute(index, checkEffect) {
     verifyEvidence(context, review, pins, Date.parse(pins.createdAt));
     const result = await executeRow({ context, binding, plan, records, disk, index, history, gate,
-      compact: true, root: SOURCE_ROOT }, {
-      now, rpc, budget, decide, checkEffect, mark, local, elapsed,
+      root: SOURCE_ROOT }, {
+      now, rpc, budget, decide, checkEffect, mark, local, elapsed, readyForPrepare, readyForQuote,
       checkAuthority: () => assert.ok(!node.report.remoteMutations),
       approve: ({ grant }) => `APPROVE_ONCE ${grant}`,
       activate: (openedAt, previous) => starts.includes(index) ? segment(context, review, pins, records, previous,
@@ -195,6 +196,7 @@ async function run(node, t, fault) {
   assert.equal(advances, 4);
   assert.equal(records.filter(row => row.receipt.contractAddress).length, 5);
   mark(22, 'EXPORT');
+  await checkExport({ directory, context, source, records, proof: gate.proof, seal: disk.pin().seal, rpc });
   const bundle = await exportSynthetic({ directory, context, source, records, proof: gate.proof, seal: disk.pin().seal, rpc });
   const demo = await governance({ profile, accounts, source, rpc, mine, execute: (i, check) => execute(23 + i, check) });
   assert.deepEqual(demo.proposals.map(row => row.proposalId), proposals.map(row => row.proposalId));
@@ -204,7 +206,7 @@ async function run(node, t, fault) {
   assert.equal(new Set(node.report.sends.map(row => row.hash)).size, 30);
   assert.deepEqual(node.report.sends.map(row => row.hash), records.map(row => row.transactionHash));
   assert.equal(budget.totals().attempts, trace.filter(row => row.method).length);
-  assert.ok(budget.peak() <= 1920);
+  assert.ok(budget.peak() > 1920 && budget.peak() <= 2400);
   for (const timing of timings) {
     const stages = {};
     for (const row of trace) if (row.id === timing.id) {
@@ -224,7 +226,8 @@ async function run(node, t, fault) {
   await node.save('adapter-stress.json', model);
   t.diagnostic(JSON.stringify(model.summary));
   assert.equal(model.summary.completed, 45);
-  assert.ok(model.campaigns.every(c => c.arrivalPeakCU <= 1920 && c.peakCU <= 1920));
+  assert.ok(model.campaigns.every(c => c.arrivalPeakCU <= 2400 && c.peakCU <= 2400 &&
+    c.peakResponseDebtCU <= 2400 && c.peakNoncriticalCU <= 1920));
   assert.ok(model.campaigns.every(c => c.confirmed === 30 && c.sends === 30 && c.interactions === 30));
   t.diagnostic(JSON.stringify({ attempts: summary.attempts, cu: summary.cu, durationMs: summary.durationMs }));
 }

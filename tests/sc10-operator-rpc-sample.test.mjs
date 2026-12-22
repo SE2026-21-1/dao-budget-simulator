@@ -13,6 +13,8 @@ function framed(n, success = 1, size = 32, result = direct, parent = hash(n - 1)
   return concat([word(n), parent, word(success), word(size), result, ZeroHash, ZeroHash, ZeroHash]);
 }
 
+const pendingTx = { hash: id('pending'), from: getter.to, nonce: '0x0' };
+
 function fixture() {
   const steps = [];
   const add = (name, method, params, result) => steps.push({ name, method, params, result: structuredClone(result) });
@@ -41,7 +43,7 @@ function fixture() {
   const tip = header(head);
   block('open', 'latest', tip);
   block('parent', toQuantity(head - 1), header(head - 1));
-  const child = { ...header(head + 1), withdrawals: [], transactions: [{ hash: id('pending') }] };
+  const child = { ...header(head + 1), withdrawals: [], transactions: [pendingTx] };
   block('child', 'pending', child);
   for (const [tag, n] of [[tip.number, head], ['pending', head + 1]]) {
     add(`direct${tag}`, 'eth_call', [getter, tag], direct);
@@ -100,7 +102,7 @@ const corruptions = [
   ['child', 'PENDING_CHILD', h => ({ ...h, number: toQuantity(head) })],
   ['parent', 'HEAD_PARENT', h => ({ ...h, hash: hash(2) })],
   ['child', 'PENDING_CHILD', h => ({ ...h, transactions: [null] })],
-  ['pendingClose', 'PENDING_CHANGED', h => ({ ...h, stateRoot: hash(2) })],
+  ['pendingClose', 'PENDING_CHANGED', h => ({ ...h, parentHash: hash(2) })],
   [`direct${toQuantity(head)}`, 'DIRECT_CHAIN', () => word(1)],
   ['directpending', 'DIRECT_LENGTH', () => '0xaa36a7'],
   [`frame${toQuantity(head)}`, 'GETTER_HEIGHT', () => framed(head + 1)],
@@ -147,25 +149,34 @@ const variants = [
   [{ number: toQuantity(head), parentHash: hash(head - 1) }, ['NUMBER_BEHIND', 'PARENT_MISMATCH']],
   ...[undefined, null, hash(4)].map(parentHash => [{ parentHash }, ['PARENT_MISMATCH']]),
   ...[undefined, null, '0x01'].map(stateRoot => [{ stateRoot }, ['ROOT_SHAPE']]),
-  [{ stateRoot: ZeroHash }, ['ROOT_ZERO']],
-  ...[undefined, null, {}].map(withdrawals => [{ withdrawals }, ['WITHDRAWALS_SHAPE']]),
+  ...[null, {}].map(withdrawals => [{ withdrawals }, ['WITHDRAWALS_SHAPE']]),
   [{ withdrawals: [null, { address: marker }] }, ['WITHDRAWAL_ADDRESS']],
   ...[undefined, null, marker].map(transactions => [{ transactions }, ['TX_LIST']]),
   [{ transactions: [txHash, txHash] }, ['TX_HASH_ONLY']],
   ...[null, {}, { hash: ZeroHash }, { hash: marker }, ZeroHash, '0x01'].map(tx =>
     [{ transactions: [tx] }, ['TX_HASH_INVALID']]),
-  [{ number: marker, parentHash: marker, stateRoot: ZeroHash, withdrawals: [{}],
+  [{ number: marker, parentHash: marker, stateRoot: marker, withdrawals: [{}],
     transactions: [null, txHash, txHash, { hash: marker }] },
-  ['NUMBER_FORMAT', 'PARENT_MISMATCH', 'ROOT_ZERO', 'WITHDRAWAL_ADDRESS', 'TX_HASH_ONLY', 'TX_HASH_INVALID']],
-  [marker, ['NUMBER_FORMAT', 'PARENT_MISMATCH', 'ROOT_SHAPE', 'WITHDRAWALS_SHAPE', 'TX_LIST']],
+  ['NUMBER_FORMAT', 'PARENT_MISMATCH', 'ROOT_SHAPE', 'WITHDRAWAL_ADDRESS', 'TX_HASH_ONLY', 'TX_HASH_INVALID']],
+  [marker, ['NUMBER_FORMAT', 'PARENT_MISMATCH', 'ROOT_SHAPE', 'TX_LIST'], ['WITHDRAWALS_ABSENT']],
+  [{ stateRoot: ZeroHash }, [], ['ROOT_ZERO']],
+  [{ withdrawals: undefined }, [], ['WITHDRAWALS_ABSENT']],
+  [{ transactions: [] }, [], ['EMPTY_TRANSACTIONS']],
+  [{ transactions: [{ hash: txHash }] }, ['TX_SENDER', 'TX_NONCE']],
+  [{ transactions: [{ ...pendingTx, from: marker }] }, ['TX_SENDER']],
+  ...['0x01', '0x10000000000000000', null, 0, marker].map(nonce =>
+    [{ transactions: [{ ...pendingTx, nonce }] }, ['TX_NONCE']]),
+  [{ transactions: [pendingTx, pendingTx] }, ['TX_DUPLICATE']],
   [null, undefined],
-  [{}, []], [{ transactions: [] }, []], [{ withdrawals: [{ address: getter.to }] }, []]
+  [{}, []], [{ withdrawals: [{ address: getter.to }] }, []]
 ];
 
-async function replay(run, patch) {
+async function replay(run, patch, closing = patch, changes = {}) {
   const steps = fixture(), requests = [];
-  for (const step of steps) if (step.name === 'child' || step.name === 'pendingClose') {
-    step.result = patch && typeof patch === 'object' ? { ...step.result, ...patch } : patch;
+  for (const step of steps) {
+    const change = step.name === 'child' ? patch : step.name === 'pendingClose' ? closing : changes[step.name];
+    if (change === undefined) continue;
+    step.result = change && typeof change === 'object' ? { ...step.result, ...change } : change;
   }
   let time = 0;
   const report = await run({ now: () => time, sleep: async ms => { time += ms; }, post({ body }) {
@@ -179,7 +190,7 @@ async function replay(run, patch) {
 
 test('pending diagnostics emit only ordered predicate codes, with unchanged request prefix and charges', async () => {
   const plan = await replay(diagnose, {});
-  for (const [patch, codes] of variants) {
+  for (const [patch, codes, limitations] of variants) {
     const { report, requests } = await replay(diagnose, patch);
     const pass = codes?.length === 0;
     const methods = pass ? 26 : 19;
@@ -190,6 +201,74 @@ test('pending diagnostics emit only ordered predicate codes, with unchanged requ
       methods, posts: methods, cu: pass ? 2489 : 2325, peak10s: plan.report.peak10s };
     if (pass) Object.assign(expected, { blocks: 4, receipts: 8, logs: 8, getterPairs: 2 });
     else if (codes) expected.codes = codes;
+    if (limitations) expected.limitations = limitations;
     assert.deepEqual(JSON.parse(JSON.stringify(report)), expected);
+  }
+});
+
+test('pending candidate may rebuild under the same H; only overlapping identities must agree', async () => {
+  const next = { ...pendingTx, hash: id('next'), nonce: '0x1' };
+  const other = { ...pendingTx, hash: id('other'), from: '0x' + '12'.repeat(20) };
+  const opening = { transactions: [pendingTx, next] };
+  const mixedCase = { ...pendingTx, from: '0x' + getter.to.slice(2).toUpperCase(), blockHash: null };
+  const plan = await replay(diagnose, opening);
+  for (const transactions of [[next, mixedCase], [mixedCase], [other, mixedCase, next], [other], []]) {
+    const { report, requests } = await replay(diagnose, opening, {
+      transactions, stateRoot: hash(2), timestamp: '0x42', hash: null, miner: null,
+      withdrawals: [{ address: getter.to }], extraData: marker
+    });
+    assert.deepEqual(requests, plan.requests);
+    assert.deepEqual(report, transactions.length ? plan.report : { ...plan.report, limitations: ['EMPTY_TRANSACTIONS'] });
+  }
+});
+
+test('closing pending observation rechecks the child and rejects duplicate, replaced or rebound identities', async () => {
+  const replaced = { ...pendingTx, hash: hash(5) };
+  for (const [closing, codes] of [
+    [{ number: toQuantity(head + 2), parentHash: hash(6) }, ['NUMBER_AHEAD', 'PARENT_MISMATCH']],
+    [{ number: toQuantity(head) }, ['NUMBER_BEHIND']],
+    [{ stateRoot: null }, ['ROOT_SHAPE']],
+    [{ withdrawals: [{ address: marker }] }, ['WITHDRAWAL_ADDRESS']],
+    [{ transactions: [txHash] }, ['TX_HASH_ONLY']],
+    [{ transactions: [{ ...pendingTx, nonce: '0x00' }] }, ['TX_NONCE']],
+    [{ transactions: [pendingTx, pendingTx] }, ['TX_DUPLICATE']],
+    [{ transactions: [replaced] }, ['TX_REPLACEMENT']],
+    [{ transactions: [{ ...replaced, from: '0x' + getter.to.slice(2).toUpperCase() }] }, ['TX_REPLACEMENT']],
+    [{ transactions: [{ ...pendingTx, nonce: '0x1' }] }, ['TX_IDENTITY_CHANGED']]
+  ]) {
+    const { report, requests } = await replay(diagnose, {}, closing);
+    assert.equal(requests.length, 24);
+    assert.deepEqual(report, { status: 'INCONCLUSIVE', reason: 'PENDING_CHANGED', codes,
+      methods: 24, posts: 24, cu: 2449, peak10s: 2180 });
+  }
+});
+
+test('pending limitations survive later failure without exposing provider fields', async () => {
+  const { report } = await replay(diagnose, { stateRoot: ZeroHash, withdrawals: undefined },
+    { stateRoot: ZeroHash, withdrawals: undefined }, { close: { hash: marker } });
+  assert.deepEqual(report, { status: 'INCONCLUSIVE', reason: 'HEAD_CHANGED', methods: 26, posts: 26,
+    cu: 2489, peak10s: 2180, limitations: ['ROOT_ZERO', 'WITHDRAWALS_ABSENT'] });
+});
+
+test('numbered and latest close ignore decorations but pin mined consensus fields and ordered transactions', async () => {
+  const plan = await replay(diagnose, {});
+  for (const stage of ['canonical', 'close']) {
+    const run = change => replay(diagnose, {}, {}, { [stage]: change });
+    assert.deepEqual(await run({ size: '0x1', totalDifficulty: '0x0', provider: marker }), plan);
+    for (const [change, reason] of [
+      [{ number: toQuantity(head + 1) }, stage === 'close' ? 'LATEST_AHEAD' : 'HEAD_CHANGED'],
+      [{ number: toQuantity(head - 1) }, 'HEAD_CHANGED'],
+      [{ hash: hash(2) }, 'HEAD_CHANGED'], [{ parentHash: hash(3) }, 'HEAD_CHANGED'],
+      [{ stateRoot: hash(4) }, 'HEAD_STATE_ROOT'],
+      [{ transactions: [id(`b${head}`), id(`a${head}`)] }, 'HEAD_TRANSACTIONS'],
+      [{ transactions: undefined }, 'HEAD_TRANSACTIONS'],
+      [{ transactionsRoot: hash(4) }, 'HEAD_HEADER'], [{ timestamp: '0x42' }, 'HEAD_HEADER']
+    ]) {
+      const { report, requests } = await run(change);
+      const methods = stage === 'canonical' ? 25 : 26;
+      assert.equal(requests.length, methods);
+      assert.deepEqual(report, { status: 'INCONCLUSIVE', reason, methods, posts: methods,
+        cu: methods === 25 ? 2469 : 2489, peak10s: 2180 });
+    }
   }
 });

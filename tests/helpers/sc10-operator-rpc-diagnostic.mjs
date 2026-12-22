@@ -117,16 +117,19 @@ export async function diagnose({ post, now = () => performance.now(), sleep = de
       throw error instanceof Stop ? error : new Stop('TRANSPORT');
     } finally { clearTimeout(timer); }
   }
+  const limitations = new Set();
+  let report;
   try {
-    const counts = await sample(rpc);
+    const counts = await sample(rpc, limitations);
     if (now() >= end) throw new Stop('DURATION');
-    return { status: 'PASS', reason: 'SAMPLE_ONLY', ...budget.totals(), ...counts };
+    report = { status: 'PASS', reason: 'SAMPLE_ONLY', ...budget.totals(), ...counts };
   } catch (error) {
     const reason = error instanceof Stop || sampleReasons.has(error?.message) ? error.message : 'INCONSISTENT_SAMPLE';
-    const report = { status: 'INCONCLUSIVE', reason, ...budget.totals() };
+    report = { status: 'INCONCLUSIVE', reason, ...budget.totals() };
     if (error instanceof PendingChildError) report.codes = error.codes;
-    return report;
   }
+  if (limitations.size) report.limitations = [...limitations];
+  return report;
 }
 
 export function approvedEndpoint(value) {

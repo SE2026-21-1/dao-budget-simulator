@@ -22,7 +22,7 @@ export const sampleReasons = new Set([
   'EMPTY_SAMPLE', 'RECEIPT_MISMATCH', 'LOG_PAGE_MISMATCH', 'HISTORY_CHANGED', 'INVALID_HEAD',
   'PENDING_CHILD', 'DIRECT_LENGTH', 'DIRECT_CHAIN', 'GETTER_FRAME_LENGTH', 'GETTER_HEIGHT',
   'GETTER_PARENT', 'GETTER_REVERT', 'GETTER_RETURN_SIZE', 'GETTER_MISMATCH', 'HEAD_CHANGED',
-  'PENDING_CHANGED', 'HEAD_PARENT',
+  'PENDING_CHANGED', 'HEAD_PARENT', 'LATEST_AHEAD', 'HEAD_STATE_ROOT', 'HEAD_TRANSACTIONS', 'HEAD_HEADER',
 ]);
 
 function check(ok, reason) {
@@ -34,13 +34,41 @@ const block = (rpc, tag) => rpc('eth_getBlockByNumber', [tag, tag === 'pending']
 
 // Metadata only. Never attach the child, actual field values or an RPC error.
 export class PendingChildError extends Error {
-  constructor(codes) {
-    super('PENDING_CHILD');
+  constructor(codes, closing) {
+    super(closing ? 'PENDING_CHANGED' : 'PENDING_CHILD');
     this.codes = codes;
   }
 }
 
-function checkChild(child, tip) {
+// Compare reported identities, not array positions. This is not R2 signature
+// recovery, protected-address classification or evidence of a complete pool.
+function identities(transactions, previous, codes) {
+  const bySender = new Map(), byHash = new Map(), failures = new Set();
+  for (const tx of transactions) {
+    if (!hash(tx?.hash)) {
+      failures.add(hash(tx) ? 'TX_HASH_ONLY' : 'TX_HASH_INVALID');
+      continue;
+    }
+    const sender = isHexString(tx.from, 20);
+    const nonce = typeof tx.nonce === 'string' && /^0x(?:0|[1-9a-f][0-9a-f]{0,15})$/.test(tx.nonce);
+    if (!sender) failures.add('TX_SENDER');
+    if (!nonce) failures.add('TX_NONCE');
+    if (!sender || !nonce) continue;
+    const key = `${tx.from.toLowerCase()}:${tx.nonce}`, digest = tx.hash.toLowerCase();
+    if (bySender.has(key) || byHash.has(digest)) failures.add('TX_DUPLICATE');
+    if (previous?.bySender.has(key) && previous.bySender.get(key) !== digest) failures.add('TX_REPLACEMENT');
+    if (previous?.byHash.has(digest) && previous.byHash.get(digest) !== key) failures.add('TX_IDENTITY_CHANGED');
+    bySender.set(key, digest);
+    byHash.set(digest, key);
+  }
+  for (const code of ['TX_HASH_ONLY', 'TX_HASH_INVALID', 'TX_SENDER', 'TX_NONCE',
+    'TX_DUPLICATE', 'TX_REPLACEMENT', 'TX_IDENTITY_CHANGED']) {
+    if (failures.has(code)) codes.push(code);
+  }
+  return { bySender, byHash };
+}
+
+function checkChild(child, tip, limitations, previous) {
   const codes = [];
   const expected = toQuantity(BigInt(tip.number) + 1n);
   const number = child?.number;
@@ -55,22 +83,38 @@ function checkChild(child, tip) {
   }
   if (child?.parentHash !== tip.hash) codes.push('PARENT_MISMATCH');
   if (!isHexString(child?.stateRoot, 32)) codes.push('ROOT_SHAPE');
-  else if (BigInt(child.stateRoot) === 0n) codes.push('ROOT_ZERO');
-  if (!Array.isArray(child?.withdrawals)) codes.push('WITHDRAWALS_SHAPE');
+  else if (BigInt(child.stateRoot) === 0n) limitations.add('ROOT_ZERO');
+  // No balance or funding claim. Omission is not an empty withdrawal list;
+  // R2 still requires an explicit list and rejects protected recipients.
+  if (child?.withdrawals === undefined) limitations.add('WITHDRAWALS_ABSENT');
+  else if (!Array.isArray(child.withdrawals)) codes.push('WITHDRAWALS_SHAPE');
   else if (!child.withdrawals.every(w => isHexString(w?.address, 20))) codes.push('WITHDRAWAL_ADDRESS');
+  let current;
   if (!Array.isArray(child?.transactions)) codes.push('TX_LIST');
   else {
-    let only = false, invalid = false;
-    for (const tx of child.transactions) {
-      if (hash(tx?.hash)) continue;
-      if (hash(tx)) only = true;
-      else invalid = true;
-      if (only && invalid) break;
-    }
-    if (only) codes.push('TX_HASH_ONLY');
-    if (invalid) codes.push('TX_HASH_INVALID');
+    if (!child.transactions.length) limitations.add('EMPTY_TRANSACTIONS');
+    current = identities(child.transactions, previous, codes);
   }
-  if (codes.length) throw new PendingChildError(codes);
+  if (codes.length) throw new PendingChildError(codes, previous !== undefined);
+  return current;
+}
+
+// At mined H, unlike a pending candidate, ordered membership and header
+// commitments cannot legitimately change. Ignore RPC decorations (e.g. size,
+// totalDifficulty), not contradictions in the reported consensus fields.
+const headerFields = ['sha3Uncles', 'miner', 'transactionsRoot', 'receiptsRoot', 'logsBloom',
+  'difficulty', 'gasLimit', 'gasUsed', 'timestamp', 'extraData', 'mixHash', 'nonce', 'baseFeePerGas',
+  'withdrawalsRoot', 'blobGasUsed', 'excessBlobGas', 'parentBeaconBlockRoot', 'requestsHash',
+  'blockAccessListHash', 'slotNumber'];
+
+function closeHead(block, tip, latest) {
+  if (latest && typeof block?.number === 'string' && /^0x[1-9a-f][0-9a-f]{0,15}$/.test(block.number) &&
+      BigInt(block.number) > BigInt(tip.number)) throw new Error('LATEST_AHEAD');
+  check(block?.number === tip.number && block.hash === tip.hash && block.parentHash === tip.parentHash, 'HEAD_CHANGED');
+  check(block.stateRoot === tip.stateRoot, 'HEAD_STATE_ROOT');
+  check(isDeepStrictEqual(block.transactions, tip.transactions), 'HEAD_TRANSACTIONS');
+  check(headerFields.every(key => block[key] === tip[key]) &&
+    isDeepStrictEqual(block.withdrawals, tip.withdrawals) && isDeepStrictEqual(block.uncles, tip.uncles), 'HEAD_HEADER');
 }
 
 function reconstruct(header, receipts, logs) {
@@ -143,7 +187,7 @@ async function compare(rpc, tip, tag) {
   check(wrapped === direct, 'GETTER_MISMATCH');
 }
 
-export async function sample(rpc) {
+export async function sample(rpc, limitations = new Set()) {
   check(await rpc('eth_chainId', []) === toQuantity(chainId), 'WRONG_CHAIN');
   const origin = await block(rpc, '0x0');
   check(origin?.number === '0x0' && origin.hash === genesis, 'WRONG_GENESIS');
@@ -156,11 +200,11 @@ export async function sample(rpc) {
   const parentTag = toQuantity(BigInt(tip.number) - 1n);
   const parent = await block(rpc, parentTag);
   check(parent?.number === parentTag && parent.hash === tip.parentHash, 'HEAD_PARENT');
-  const child = await block(rpc, 'pending');
-  checkChild(child, tip);
+  const opening = checkChild(await block(rpc, 'pending'), tip, limitations);
   await compare(rpc, tip, tip.number);
   await compare(rpc, tip, 'pending');
-  check(isDeepStrictEqual(await block(rpc, 'pending'), child), 'PENDING_CHANGED');
-  for (const tag of [tip.number, 'latest']) check(isDeepStrictEqual(await block(rpc, tag), tip), 'HEAD_CHANGED');
+  checkChild(await block(rpc, 'pending'), tip, limitations, opening);
+  closeHead(await block(rpc, tip.number), tip, false);
+  closeHead(await block(rpc, 'latest'), tip, true);
   return { ...counts, getterPairs: 2 };
 }

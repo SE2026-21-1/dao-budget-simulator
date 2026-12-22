@@ -1,6 +1,6 @@
-// Inactive Option B. Only the pinned bootstrap audit chooses calls and arguments.
+// Only the pinned bootstrap audit chooses calls and arguments.
 import assert from 'node:assert/strict';
-import { Interface, isHexString, toBeHex } from 'ethers';
+import { Interface, getCreateAddress, isHexString, toBeHex } from 'ethers';
 import gov from '../shared/abi/GovernanceToken.json' with { type: 'json' };
 import bud from '../shared/abi/BudgetToken.json' with { type: 'json' };
 import treasury from '../shared/abi/Treasury.json' with { type: 'json' };
@@ -170,6 +170,38 @@ export async function emptySuccessor(rpc, tip, profile) {
   return head;
 }
 
+// R2 authenticates each signed envelope and its position in this observation
+// is significant. Keep the entire header (including fork-specific fields)
+// and withdrawals: even a stable, nonzero stateRoot alone is insufficient.
+export function pendingFrames(rpc, profile) {
+  let baseline;
+  return async (previous, compact) => {
+    if (previous) assert.equal(compact, baseline !== undefined, 'PENDING_MODE_CHANGED');
+    if (!compact) return fundingFrameR2(rpc, profile, undefined, previous);
+    let pending;
+    async function capture(method, params) {
+      const result = await rpc(method, params);
+      if (method === 'eth_getBlockByNumber' && params[0] === 'pending' && params[1] === true) pending = result;
+      return result;
+    }
+    const frame = await fundingFrameR2(capture, profile, undefined, previous);
+    const { transactions, ...header } = pending;
+    assert.ok(isHexString(header.miner, 20) && isHexString(header.mixHash, 32) &&
+      isHexString(header.parentBeaconBlockRoot, 32), 'PENDING_EXECUTION_INPUTS');
+    for (const key of ['timestamp', 'baseFeePerGas', 'blobGasUsed', 'excessBlobGas']) quantity(header[key]);
+    assert.ok(quantity(header.gasUsed) <= quantity(header.gasLimit), 'PENDING_EXECUTION_INPUTS');
+    for (const row of header.withdrawals) {
+      quantity(row.index);
+      quantity(row.validatorIndex);
+      quantity(row.amount);
+    }
+    header.transactions = transactions.map(tx => tx.hash);
+    if (previous) assert.deepEqual(header, baseline, 'PENDING_EXECUTION_DRIFT');
+    else baseline = structuredClone(header);
+    return frame;
+  };
+}
+
 // A successful audit supplies expected values, K2 receipt history and runtime
 // identities. Never learn a baseline from an arbitrary caller-provided read set.
 export async function canonicalBootstrap({ context, journal, confirmedPrefix, root, rpc, history }) {
@@ -207,6 +239,7 @@ export async function canonicalBootstrap({ context, journal, confirmedPrefix, ro
   assert.ok(!confirmedPrefix || calls.size, 'GETTER_EMPTY');
   const rows = [...calls.values()];
   let previous, prepared = false;
+  const observe = pendingFrames(rpc, profile);
   let next = 'PRE_SIGN';
   // Re-admit only before signing; re-evaluate every expected getter at H.
   async function admitEmptySuffix() {
@@ -227,14 +260,17 @@ export async function canonicalBootstrap({ context, journal, confirmedPrefix, ro
     next = 'PRE_SIGN';
     return Number(count);
   }
-  async function destinations(tags) {
+  async function destinations(tags, target) {
     await mapProofReads(profile.creates, async ({ role, address }) => {
       for (const tag of tags) {
-        const code = await rpc('eth_getCode', [address, tag]);
+        const full = tag !== 'pending' || !target || address === target;
         const identity = proof.identities[role];
-        assert.ok(identity ? sha256(code) === identity.runtimeSha256 : code === '0x', 'GETTER_CODE_DRIFT');
+        if (full) {
+          const code = await rpc('eth_getCode', [address, tag]);
+          assert.ok(identity ? sha256(code) === identity.runtimeSha256 : code === '0x', 'GETTER_CODE_DRIFT');
+        }
         assert.equal(quantity(await rpc('eth_getTransactionCount', [address, tag])), identity ? 1n : 0n, 'CREATE_NONCE');
-        assert.equal(quantity(await rpc('eth_getBalance', [address, tag])), 0n, 'CREATE_BALANCE');
+        if (full) assert.equal(quantity(await rpc('eth_getBalance', [address, tag])), 0n, 'CREATE_BALANCE');
       }
     }, profile.creates.length);
   }
@@ -248,23 +284,29 @@ export async function canonicalBootstrap({ context, journal, confirmedPrefix, ro
     return tip.number;
   }
   // This is a single observation series. A failed boundary poisons the series.
-  async function boundary(phase, checkPending, beforeClose) {
+  async function boundary(phase, checkPending, beforeClose, { compact = false } = {}) {
     assert.ok(next && phase === next, 'GETTER_SEQUENCE');
     next = null;
-    const open = await fundingFrameR2(rpc, profile, undefined, previous);
+    const open = await observe(previous, compact);
     assert.deepEqual(open.tip, tip, 'GETTER_HEAD_DRIFT');
+    let target;
+    if (compact && phase === 'PRE_DISPATCH') {
+      const op = profile.bootstrap[confirmedPrefix];
+      target = op.to ?? getCreateAddress({ from: op.from, nonce: op.nonce });
+      assert.ok(profile.creates.some(c => c.address === target), 'GETTER_TARGET');
+    }
     // Disjoint accounts and a read-only numbered frame. Drain all started
     // reads on failure; never overlap either R2 close or journal publication.
     const width = prepared ? 192 : 24;
     await mapProofReads([
       () => checkPending(tip.number),
-      () => destinations(prepared ? ['pending'] : [tip.number, 'pending']),
+      () => destinations(prepared ? ['pending'] : [tip.number, 'pending'], target),
       async () => {
         for (let i = 0; i < rows.length; i += width) await checkFrame(rpc, tip, rows.slice(i, i + width));
       },
     ], read => read());
     if (beforeClose) await beforeClose();
-    const close = await fundingFrameR2(rpc, profile, undefined, open);
+    const close = await observe(open, compact);
     assert.deepEqual(await rpc('eth_getBlockByNumber', [tip.number, false]), tip, 'GETTER_REORG');
     assert.deepEqual(await rpc('eth_getBlockByNumber', ['latest', false]), tip, 'GETTER_HEAD_DRIFT');
     // Preserve sender/nonce identities across temporary disappearance (#145).

@@ -2,21 +2,22 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { toQuantity } from 'ethers';
-import { submitSignedTransaction } from '../scripts/governance_sepolia.mjs';
+import { confirmRow, executeRow } from '../scripts/sc10_option_b.mjs';
+import { waitConfirmed } from '../scripts/governance_sepolia.mjs';
+import { verifyAnchor } from '../scripts/sc10_option_b_campaign.mjs';
 import { PROFILE_TTL480 } from '../scripts/sc10_authority_policy.mjs';
-import { estimateOffer } from '../scripts/sc10_case_execution.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { quantity } from '../scripts/sc10_case_profile.mjs';
 import { prepareDemoPayload } from '../scripts/sc10_demo_payload.mjs';
-import { accountBudget } from '../scripts/sc10_inactive_adapter.mjs';
+import { pacedProvider } from '../scripts/sc10_option_b_provider.mjs';
 import { historicalGetters } from '../scripts/sc10_canonical_getters.mjs';
-import { numberedRead, profileTrace } from './helpers/sc10-b-rpc.mjs';
-import { createOfflineCase, freshDisposableCase } from './helpers/sc10-case-fork.mjs';
+import { profileTrace } from './helpers/sc10-b-rpc.mjs';
+import { createOfflineCase, freshDisposableCase, SOURCE_ROOT } from './helpers/sc10-case-fork.mjs';
 import { exportSynthetic } from './helpers/sc10-b-bundle.mjs';
 import { governance } from './helpers/sc10-b-demo.mjs';
 import { authenticate, segment, verifyEvidence } from './helpers/sc10-b-evidence.mjs';
-import { actors, audit, guard, orderFor } from './helpers/sc10-b-guard.mjs';
-import { custody, digest, ledger, reviewer, steps, verifySigned } from './helpers/sc10-b-ledger.mjs';
+import { actors, audit } from './helpers/sc10-b-guard.mjs';
+import { custody, digest, ledger, reviewer } from './helpers/sc10-b-ledger.mjs';
 import { coldRead, prefixAnchor, reconcile, starts } from './helpers/sc10-b-recovery.mjs';
 import { stress } from './helpers/sc10-b-stress.mjs';
 
@@ -29,7 +30,7 @@ function meter(node) {
   const start = performance.now(), trace = [];
   const elapsed = () => performance.now() - start;
   let virtual = 0, stage = 'AUDIT', id = 'F1';
-  const budget = accountBudget(() => virtual);
+  const provider = pacedProvider(transport, () => virtual, async ms => { virtual += ms; });
   virtual += 12500;
   function mark(index, name) { id = label(index); stage = name; }
   async function local(index, name, run) {
@@ -38,7 +39,7 @@ function meter(node) {
     trace.push(event);
     try { return await run(); } finally { event.ms = elapsed() - event.at; }
   }
-  async function transport(method, params = []) {
+  async function transport(method, params, cu) {
     const send = method === 'eth_sendRawTransaction';
     if (method === 'eth_call') {
       const tag = params[1];
@@ -46,14 +47,6 @@ function meter(node) {
         assert.match(tag.blockHash, /^0x[0-9a-f]{64}$/);
         assert.deepEqual(tag, { blockHash: tag.blockHash, requireCanonical: true });
       } else quantity(tag);
-    }
-    let cu;
-    const critical = send || ['ADMISSION', 'PRE_SIGN', 'PRE_DISPATCH'].includes(stage);
-    try { cu = budget.debit(method, critical && !send, critical ? 2400 : 1920); }
-    catch (error) {
-      if (critical || error.message !== 'ACCOUNT_QUOTA') throw error;
-      virtual += 10500;
-      cu = budget.debit(method, false, 1920);
     }
     const event = { id, stage, method, at: elapsed(), cu, quotaMs: virtual };
     const tag = method === 'eth_getBlockByNumber' ? params[0] : params[1];
@@ -63,13 +56,7 @@ function meter(node) {
     trace.push(event);
     try { return await node.rpc(method, params); } finally { event.ms = elapsed() - event.at; }
   }
-  return { mark, local, trace, elapsed, budget, quarantine() { virtual += 12500; },
-    rpc(method, params = []) {
-      assert.ok(method.startsWith('eth_') && method !== 'eth_sendRawTransaction');
-      return ['AUDIT', 'RECOVERY', 'EXPORT'].includes(stage)
-        ? numberedRead(transport, method, params) : transport(method, params);
-    },
-    send(method, params) { assert.equal(method, 'eth_sendRawTransaction'); return transport(method, params); } };
+  return { ...provider, mark, local, trace, elapsed, quarantine() { virtual += 12500; } };
 }
 
 async function run(node, t, fault) {
@@ -81,7 +68,7 @@ async function run(node, t, fault) {
   const { accounts, profile, profileSha256, accountsSha256 } = context;
   const proposals = ['D1', 'D6'].map(action => prepareDemoPayload(approval, action).proposal);
   const plan = [...profile.funding, ...profile.bootstrap, ...profile.demo];
-  const { trace, rpc, send, mark, local, budget, elapsed, quarantine } = meter(node);
+  const { trace, rpc, send, mark, local, budget, elapsed, quarantine, align } = meter(node);
   const audits = {};
   const mine = n => node.rpc('anvil_mine', [toQuantity(n)]);
   let offset = 0, history = historicalGetters();
@@ -96,7 +83,9 @@ async function run(node, t, fault) {
   const sign = custody(wallets, binding, plan);
   let disk = await ledger(directory, binding, plan), records = [], gate, advances = 0;
   const timings = [], restarts = [];
-  await actors(context, plan, records, rpc, [initial.number, 'pending']);
+  await mine(2);
+  await verifyAnchor({ binding, context }, rpc);
+  await actors(context, plan, records, rpc, ['pending']);
 
   async function restart() {
     const count = records.length, pin = disk.pin(), sends = node.report.sends.length;
@@ -127,7 +116,7 @@ async function run(node, t, fault) {
         }
         return rpc(method, params);
       };
-      gate = await audit(context, records, pinned, history);
+      gate = await audit(context, records, pinned, history, SOURCE_ROOT);
       trace[start].auditStart = true;
       assert.equal(digest(gate.proof), recovered.effect.proofSha256, 'HISTORICAL_AUDIT');
     }
@@ -136,117 +125,41 @@ async function run(node, t, fault) {
   }
 
   async function execute(index, checkEffect) {
-    assert.equal(index, records.length);
-    assert.equal(disk.pin().count, index * steps.length, 'AMBIGUOUS_TAIL');
-    const op = plan[index], id = label(index), previous = disk.pin().seal;
-    mark(index, 'AUDIT');
     verifyEvidence(context, review, pins, Date.parse(pins.createdAt));
-    if (index) {
-      const end = await disk.current(), last = records.at(-1);
-      assert.deepEqual(end.record, last);
-      assert.equal(end.audit, digest({ record: last, effect: end.effect }));
-      const { blockNumber, blockHash } = last.receipt;
-      assert.equal((await rpc('eth_getBlockByNumber', [blockNumber, false])).hash, blockHash, 'ORPHANED_PREFIX');
-      assert.ok(quantity(await rpc('eth_blockNumber')) >= quantity(blockNumber) + 2n, 'K2');
-    }
-    const session = await local(index, 'REVIEW', () => decide(binding, index, previous, binding.cap,
-      ({ row, grant, lifetimeMs }) => {
-        assert.deepEqual(row.op, op);
-        assert.equal(row.previous, previous);
-        assert.equal(row.deployment, digest(binding));
-        assert.equal(row.price, binding.cap);
-        assert.equal(grant, digest({ row, lifetimeMs }));
-        return `APPROVE_ONCE ${grant}`;
-      }));
-    const activation = starts.includes(index) ? segment(context, review, pins, records, previous,
-      prefixAnchor(binding, records), session.openedAt, now()) : undefined;
-    mark(index, 'PREPARE');
-    const { admit, boundary } = await guard(context, plan, records, rpc, gate);
-    mark(index, 'APPROVAL');
-    const claim = await session.quote(fixed => estimateOffer(rpc, context, orderFor(op), op, fixed));
-    const price = BigInt(claim.row.price);
-    const cutoff = claim.approval.expiresAt;
-    const margin = floor => {
-      session.authorize(claim);
-      assert.ok(now() + floor < cutoff, 'DEADLINE');
-    };
-    const persist = (phase, data) => local(index, 'JOURNAL', () => disk.append(phase, data, now()));
-    margin(review.loadMs);
-    await persist('CLAIMED', { ...claim, activation });
-    margin(review.loadMs);
-    // A cleared account before pinning means neither boundary needs a
-    // quota wait. This is a virtual drain, not measured provider headroom.
-    quarantine();
-    if (['B11', 'B12', 'B17'].includes(id)) {
-      for (let i = 0; i < (id === 'B17' ? 2 : 1); i++) {
-        await delay(50);
-        await mine(1);
-      }
-    }
-    mark(index, 'ADMISSION');
-    const before = budget.totals();
-    const crossed = await admit(price);
-    // Two passes over all 14 accounts, R2, fees, estimate and a numbered
-    // getter frame each. Reserve the whole critical section before custody.
-    budget.reserve(2 * 1091 + 50);
-    advances += crossed;
-    margin(review.loadMs);
-    const start = elapsed();
-    mark(index, 'PRE_SIGN');
-    await boundary('PRE_SIGN');
-    const signing = elapsed(), floor = Math.max(review.signMs, 2 * (signing - start) + review.dispatchMs);
-    margin(floor);
-    const signingMargin = cutoff - now() - floor;
-    const { raw, transactionHash } = await local(index, 'SIGN', () => sign(disk, index, now, session));
-    margin(review.signMs);
-    const identity = { transactionHash };
-    const dispatch = async (method, params) => {
-      const hash = await send(method, params);
-      if (fault === 'lost ACK') throw new Error('LOST_ACK');
-      return hash;
-    };
-    const hash = await submitSignedTransaction(dispatch, raw, async expected => {
-      assert.equal(expected, transactionHash);
-      await persist('SIGNED', identity);
-      if (fault === 'signed advance') await mine(1);
-      const dispatchStart = elapsed();
-      mark(index, 'PRE_DISPATCH');
-      await boundary('PRE_DISPATCH', async () => {
-        margin(review.dispatchMs);
-        await persist('DISPATCHING', identity);
-        mark(index, 'PRE_DISPATCH');
-      });
-      node.beginScenario(id, async tx => {
-        const durable = await disk.current();
-        assert.equal(durable.phase, 'DISPATCHING');
-        assert.equal(durable.index, index);
-        verifySigned(tx, op, String(price), durable.transactionHash);
-        margin(review.dispatchMs);
-      });
-      const criticalCU = budget.totals().cu - before.cu + 50;
-      assert.ok(criticalCU <= 2400);
-      timings.push({ id, criticalMs: elapsed() - start, preSignMs: signing - start, signingMargin, criticalCU,
-        headroomCU: 2400 - criticalCU, preDispatchMs: elapsed() - dispatchStart, fullPrefixMs: audits[id],
-        dispatchMargin: cutoff - now() - review.dispatchMs });
-      mark(index, 'SEND');
+    const result = await executeRow({ context, binding, plan, records, disk, index, history, gate,
+      compact: true, root: SOURCE_ROOT }, {
+      now, rpc, budget, decide, checkEffect, mark, local, elapsed,
+      checkAuthority: () => assert.ok(!node.report.remoteMutations),
+      approve: ({ grant }) => `APPROVE_ONCE ${grant}`,
+      activate: (openedAt, previous) => starts.includes(index) ? segment(context, review, pins, records, previous,
+        prefixAnchor(binding, records), openedAt, now()) : undefined,
+      prepareSigner: async () => sign,
+      async drain(id) {
+        await align(() => Number(quantity(initial.timestamp)) * 1000 + 3600000);
+        if (['B11', 'B12', 'B17'].includes(id)) {
+          for (let i = 0; i < (id === 'B17' ? 2 : 1); i++) {
+            await delay(50);
+            await mine(1);
+          }
+        }
+      },
+      afterSigned: async () => { if (fault === 'signed advance') await mine(1); },
+      beforeSend: (id, verify) => node.beginScenario(id, verify),
+      async send(method, params) {
+        const hash = await send(method, params);
+        if (fault === 'lost ACK') throw new Error('LOST_ACK');
+        return hash;
+      },
+      async waitForK2(hash) {
+        await waitConfirmed(rpc, hash);
+        if (index === 0) offset += 600000;
+      },
     });
-    await persist('SUBMITTED', { transactionHash: hash });
-    if (index === 0) offset += 600000; // expired before reconciliation
-    mark(index, 'CONFIRM');
-    const { block, record } = await reconcile(rpc, op, String(price), hash);
-    if (checkEffect) checkEffect(record.receipt, block);
-    records.push(record);
-    await actors(context, plan, records, rpc, [block.number, 'pending']);
-    const effect = { blockHash: block.hash };
-    if (records.length >= 6 && records.length <= 23) {
-      mark(Math.min(index + 1, 22), records.length === 23 ? 'CONFIRM' : 'AUDIT');
-      const began = elapsed();
-      gate = await audit(context, records, rpc, history);
-      effect.tipAnchor = gate.proof.tipAnchor;
-      if (records.length < 23) audits[label(index + 1)] = elapsed() - began;
-      effect.proofSha256 = digest(gate.proof);
-    }
-    await persist('CONFIRMED_K2', { ...identity, record, effect, audit: digest({ record, effect }) });
+    const { record, session, timing, crossed, auditMs } = result;
+    gate = result.gate;
+    advances += crossed;
+    timings.push({ ...timing, fullPrefixMs: audits[timing.id] });
+    if (records.length < 23) audits[label(index + 1)] = auditMs;
     if (cuts.includes(records.length)) {
       offset += pins.lifetimeMs;
       assert.throws(session.active, /SESSION_EXPIRED/);
@@ -266,9 +179,13 @@ async function run(node, t, fault) {
     await assert.rejects(execute(0), /AMBIGUOUS_TAIL/);
     const [claim] = await reopened.read();
     mark(0, 'RECOVERY');
-    const observe = reconcile(rpc, plan[0], claim.row.price, tail.transactionHash);
-    if (lost) assert.equal((await observe).record.status, 'CONFIRMED_K2');
-    else await assert.rejects(observe, /UNKNOWN_TAIL/);
+    if (lost) {
+      const { record, effect } = await confirmRow({ context, plan, records, index: 0 }, { rpc }, tail.transactionHash, claim.row.price);
+      await reopened.settle(record, effect, now());
+      const resolved = await coldRead(directory, binding, reopened.pin(), now());
+      assert.deepEqual(resolved.records, [record]);
+      await assert.rejects(reopened.settle(record, effect, now()), /AMBIGUOUS_TAIL/);
+    } else await assert.rejects(reconcile(rpc, plan[0], claim.row.price, tail.transactionHash), /UNKNOWN_TAIL/);
     assert.equal(node.report.sends.length, lost ? 1 : 0);
     return;
   }
@@ -287,6 +204,7 @@ async function run(node, t, fault) {
   assert.equal(new Set(node.report.sends.map(row => row.hash)).size, 30);
   assert.deepEqual(node.report.sends.map(row => row.hash), records.map(row => row.transactionHash));
   assert.equal(budget.totals().attempts, trace.filter(row => row.method).length);
+  assert.ok(budget.peak() <= 1920);
   for (const timing of timings) {
     const stages = {};
     for (const row of trace) if (row.id === timing.id) {
@@ -306,6 +224,7 @@ async function run(node, t, fault) {
   await node.save('adapter-stress.json', model);
   t.diagnostic(JSON.stringify(model.summary));
   assert.equal(model.summary.completed, 45);
+  assert.ok(model.campaigns.every(c => c.arrivalPeakCU <= 1920 && c.peakCU <= 1920));
   assert.ok(model.campaigns.every(c => c.confirmed === 30 && c.sends === 30 && c.interactions === 30));
   t.diagnostic(JSON.stringify({ attempts: summary.attempts, cu: summary.cu, durationMs: summary.durationMs }));
 }

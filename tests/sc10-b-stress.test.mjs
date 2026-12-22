@@ -55,6 +55,22 @@ test('stress: overlapping reads are billed individually and paced before the res
   assert.throws(() => stress(trace), /TRACE_COST_DRIFT/);
 });
 
+test('stress: only the compact dispatch fits a three-child admission under the operating ceiling', () => {
+  const trace = row();
+  const { reservation, campaigns } = stress(trace);
+  assert.equal(reservation.postAdmissionCU, 1752);
+  assert.equal(reservation.totalCU, 1912);
+  assert.equal(campaigns.length, 45);
+  assert.ok(campaigns.every(c => c.peakCU <= 1920 && c.arrivalPeakCU <= 1920));
+  const late = row();
+  for (const event of late.slice(3)) event.at += 37000;
+  const stopped = stress(late).campaigns[0];
+  assert.equal(stopped.last.reason, 'QUOTA');
+  assert.equal(stopped.sends, 0);
+  for (let i = 0; i < 41; i++) trace.push({ ...trace[10] });
+  assert.throws(() => stress(trace), /PRE_DISPATCH_RESERVE_EXCEEDED/);
+});
+
 test('stress: independent decisions span many sessions and late confirmations cannot renew authority', () => {
   const trace = Array.from({ length: 17 }, (_, i) => row(`B${i + 1}`, i * 16)).flat();
   const { campaigns, waits, diagnostics } = stress(trace);

@@ -48,18 +48,30 @@ function verifyDemoEvents(profile, abi, contracts, index, receipt, block, propos
   }), expected, `D${index + 1} events`);
 }
 
-export async function governance({ profile, accounts, source, rpc, mine, execute }) {
+export function demoChecks(profile, source) {
   const contracts = Object.fromEntries(profile.creates.map(c => [c.role, c.address]));
   const abi = Object.fromEntries(['Governor', 'Treasury', 'BUD', 'Timelock'].map(k => [k, new Interface(source.artifacts[k].abi)]));
+  const plans = [0, 5].map(i => decodeProposal(abi.Governor, profile.demo[i]));
+  return { contracts, abi, plans, effect: i => (receipt, block) =>
+    verifyDemoEvents(profile, abi, contracts, i, receipt, block, plans[i < 5 ? 0 : 1]) };
+}
+
+function headers(rpc) {
   const header = async number => {
     const block = await rpc('eth_getBlockByNumber', [number, false]);
     assert.equal(block.number, number);
     assert.match(block.hash, /^0x[0-9a-f]{64}$/);
     return block;
   };
+  return header;
+}
+
+export async function governance({ profile, accounts, source, rpc, mine, execute }) {
+  const checks = demoChecks(profile, source);
+  const { contracts, effect } = checks;
+  const header = headers(rpc);
   assert.equal(profile.demo.length, 7);
   assert.deepEqual(profile.manifestTemplate.accounts, accounts);
-  const plans = [0, 5].map(i => decodeProposal(abi.Governor, profile.demo[i]));
   const transactions = [];
   for (const [i, op] of profile.demo.entries()) {
     assert.equal(op.from, accounts[op.role]);
@@ -67,8 +79,7 @@ export async function governance({ profile, accounts, source, rpc, mine, execute
     assert.equal(BigInt(op.valueWei), 0n);
     const blocks = [0, 63, 0, 303, 123, 0, 63][i];
     if (blocks) await mine(blocks);
-    const { transactionHash: hash, receipt, operationId, status } = await execute(i, (included, block) =>
-      verifyDemoEvents(profile, abi, contracts, i, included, block, plans[i < 5 ? 0 : 1]));
+    const { transactionHash: hash, receipt, operationId, status } = await execute(i, effect(i));
     assert.equal(status, 'CONFIRMED_K2');
     assert.equal(operationId, op.id);
     assert.equal(receipt.transactionHash, hash);
@@ -78,6 +89,12 @@ export async function governance({ profile, accounts, source, rpc, mine, execute
     transactions.push({ operationId, hash, block: String(BigInt(block.number)), blockHash: block.hash, feeWei: String(fee) });
   }
   await mine(304);
+  return verifyGovernance(checks, accounts, rpc, transactions);
+}
+
+export async function verifyGovernance({ contracts, abi, plans }, accounts, rpc, transactions) {
+  assert.equal(transactions.length, 7);
+  const header = headers(rpc);
   const at = toQuantity(BigInt(await rpc('eth_blockNumber')) - 2n);
   const anchor = await header(at);
   const call = async (role, name, args) => {

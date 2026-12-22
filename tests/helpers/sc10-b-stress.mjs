@@ -4,7 +4,10 @@ import assert from 'node:assert/strict';
 import { accountBudget } from '../../scripts/sc10_inactive_adapter.mjs';
 
 const slot = 12000, session = 480000, quarantine = 12500, missedEvery = 64;
-const windowMs = 10500, cap = 2400, target = 1920, boundary = 1091, reserve = 50;
+const windowMs = 10500, cap = 2400, target = 1920, reserve = 50;
+const preSignCU = 1091, preDispatchCU = 611, postAdmissionCU = preSignCU + preDispatchCU + reserve;
+// Head and numbered pin, up to three new children and one bounded log delta.
+const admissionCU = 2 * 20 + 3 * 20 + 60;
 const policy = { quoteMs: 60000, loadMs: 20000, signMs: 13000, dispatchMs: 3000 };
 const focus = ['B11', 'B12', 'B17'];
 const profiles = {
@@ -48,6 +51,11 @@ function compile(trace) {
       cursor = stages.indexOf(stage, cursor + 1);
       assert.notEqual(cursor, -1, `MISSING_${stage}`);
     }
+    for (const [stage, limit] of [['PRE_SIGN', preSignCU], ['PRE_DISPATCH', preDispatchCU]]) {
+      let spent = 0;
+      for (const wave of waves) if (wave.stage === stage) for (const call of wave.calls) spent += call.cu;
+      assert.ok(spent <= limit, `${stage}_RESERVE_EXCEEDED`);
+    }
     const end = timeline.indexOf(waves.at(-1), offset);
     assert.ok(end >= offset, 'INTERLEAVED_TRANSACTIONS');
     const segment = timeline.slice(offset, end + 1);
@@ -68,7 +76,7 @@ function replay(rows, options) {
   const { rttMs, publicationMs, jitterPct, approvalMs, persistenceMs, extraReceipts, fault } = options;
   const result = { confirmed: 0, sends: 0, interactions: 0, readmissions: 0, headChanges: 0, provenChildren: 0,
     deadlineStops: 0, signedHolds: 0, quotaWaitMs: 0, alignmentMs: 0, k2WaitMs: 0, reviewDelayMs: 0,
-    quarantines: 1, restarts: 0, continuedAfterRestart: 0, peakNoncriticalCU: 0, maxCriticalMs: 0 };
+    quarantines: 1, restarts: 0, continuedAfterRestart: 0, peakNoncriticalCU: 0, maxCriticalMs: 0, maxCriticalCU: 0 };
   let now = 0, arrival = 0, used = 0, sample = 0;
   const budget = accountBudget(() => now), provider = accountBudget(() => arrival);
   const recent = [], arrivals = [], anchors = new Map(), audits = new Map();
@@ -88,8 +96,8 @@ function replay(rows, options) {
     return ms;
   }
   // A full outbound-leg guard covers reordering across the rolling edge.
-  // 2400 in any 10.5s also fits a 2400 bucket refilling at 240/s. Debit
-  // both clocks continuously, including through cold starts and drains.
+  // Preserve the 20% margin against the 2400 policy on both clocks, even
+  // during admission and dispatch, including through cold starts and drains.
   function pace(cu, limit, until) {
     for (;;) {
       while (recent.length && recent[0].at + windowMs + spread <= now) used -= recent.shift().cu;
@@ -102,12 +110,12 @@ function replay(rows, options) {
   }
   function read(method, critical, until) {
     const cost = method === 'eth_getLogs' ? 60 : 20;
-    if (!pace(cost, critical ? cap - reserve : target, critical ? now : until)) return false;
+    if (!pace(cost, critical ? target - reserve : target, critical ? now : until)) return false;
     now += issue(method, cost, critical, critical);
     return true;
   }
   function execute(id, waves, nextId) {
-    let prepared, pin, preSign, signMarginMs, criticalMs, k2At, reviewed, quoted;
+    let prepared, pin, preSign, signMarginMs, criticalMs, k2At, reviewed, quoted, beforeAdmission;
     let signed = false, sent = false, recovered = false, expires = Infinity, admissionReads = 0;
     const stagesMs = options.detail ? {} : undefined;
     function outcome(reason) {
@@ -200,8 +208,9 @@ function replay(rows, options) {
           for (let i = 0; i < 40; i++) issue('eth_getLogs', 60, true, false);
         }
         if (pin < prepared || pin - prepared > 128) return outcome('UNPROVEN_SUFFIX');
-        const needed = 40 + 20 * (pin - prepared) + (pin > prepared ? 60 : 0) + 2 * boundary + reserve;
-        if (!pace(needed, cap, now)) return outcome('QUOTA');
+        const admission = 40 + 20 * (pin - prepared) + (pin > prepared ? 60 : 0);
+        if (admission > admissionCU || !pace(admission + postAdmissionCU, target, now)) return outcome('QUOTA');
+        beforeAdmission = budget.totals().cu;
       }
       if (stage === 'PRE_SIGN' && preSign === undefined) {
         assert.equal(admissionReads, 2, 'MISSING_ADMISSION');
@@ -241,10 +250,14 @@ function replay(rows, options) {
           if (now + policy.dispatchMs >= expires) return outcome('DEADLINE');
           if (head() !== pin) { result.headChanges++; return outcome('SIGNED_DRIFT'); }
         }
-        const limit = critical ? cap - (send ? 0 : reserve) : target;
+        const limit = critical && !send ? target - reserve : target;
         if (!pace(cu, limit, critical ? now : sent ? Infinity : expires - policy.loadMs)) return outcome('QUOTA');
         finish = Math.max(finish, now + issue(method, cu, critical, critical && !send));
-        if (send) { sent = true; result.sends++; }
+        if (send) {
+          result.maxCriticalCU = Math.max(result.maxCriticalCU, budget.totals().cu - beforeAdmission);
+          sent = true;
+          result.sends++;
+        }
       }
       now = finish;
       if (stage === 'ADMISSION' && admissionReads === 2 && prepared !== pin) {
@@ -320,6 +333,7 @@ export function stress(trace) {
       suffix: 'PARENT_LINKED_DIRECT_LOG_DELTA_MAX_128_NO_PROTECTED_WITHDRAWALS', diagnostics: 'ISOLATED_COLD_ROWS_NOT_CONTINUATION',
       approval: 'EXPLICIT_ONCE_EACH_ROW_DELAY_BEFORE_REVIEW_NOT_FORECAST' },
     slotMs: slot, quarantineMs: quarantine, windowMs, targetCU: target, capCU: cap, dispatchReserveCU: reserve,
+    reservation: { preSignCU, preDispatchCU, postAdmissionCU, admissionCU, totalCU: admissionCU + postAdmissionCU },
     summary: { scenarios: campaigns.length, completed: completed.length, held: campaigns.length - completed.length, holds },
     policy, profiles, campaigns, diagnostics, faults, waits };
 }

@@ -1,23 +1,26 @@
 import assert from 'node:assert/strict';
 import { toQuantity } from 'ethers';
-import { canonicalBootstrap, emptySuccessor } from '../../scripts/sc10_canonical_getters.mjs';
+import { canonicalBootstrap, emptySuccessor, pendingFrames } from '../../scripts/sc10_canonical_getters.mjs';
 import { estimateOffer } from '../../scripts/sc10_case_execution.mjs';
 import { quantity, sha256, uint } from '../../scripts/sc10_case_profile.mjs';
 import { directFormat } from '../../scripts/sc10_transaction_permit.mjs';
 import { mapProofReads } from '../../scripts/sc10_independent_reads.mjs';
-import { SOURCE_ROOT } from './sc10-case-fork.mjs';
-import { fundingFrameR2 } from './sc10-impact.mjs';
 import { balances } from './sc10-b-recovery.mjs';
 
-export const orderFor = op => ({ stage: op.stage, format: directFormat, review: { approvedTipWei: 1 } });
+export const orderFor = (op, { approvedTipWei } = { approvedTipWei: 1 }) =>
+  ({ stage: op.stage, format: directFormat, review: { approvedTipWei } });
 
-export function audit(context, records, rpc, history) {
+export function audit(context, records, rpc, history, root) {
   const { profileSha256, accountsSha256, profile } = context;
   const journal = { caseId: profile.caseId, stage: 'BOOTSTRAP', profileSha256, accountsSha256, records: records.slice(6) };
-  return canonicalBootstrap({ context, journal, confirmedPrefix: journal.records.length, root: SOURCE_ROOT, rpc, history });
+  return canonicalBootstrap({ context, journal, confirmedPrefix: journal.records.length, root, rpc, history });
 }
 
-async function account(rpc, address, tag, nonce, balance, identity) {
+async function account(rpc, address, tag, nonce, balance, identity, focus) {
+  if (focus && tag === 'pending' && address !== focus.from && address !== focus.to) {
+    assert.equal(quantity(await rpc('eth_getTransactionCount', [address, tag])), nonce, 'NONCE_DRIFT');
+    return;
+  }
   const [code, count, value] = await Promise.all(['eth_getCode', 'eth_getTransactionCount', 'eth_getBalance']
     .map(method => rpc(method, [address, tag])));
   assert.ok(identity ? sha256(code) === identity.runtimeSha256 : code === '0x', 'CODE_DRIFT');
@@ -25,24 +28,27 @@ async function account(rpc, address, tag, nonce, balance, identity) {
   assert.equal(quantity(value), balance, 'BALANCE_DRIFT');
 }
 
-export async function actors({ profile, accounts }, plan, records, rpc, tags) {
+export async function actors({ profile, accounts }, plan, records, rpc, tags, focus) {
   const state = balances(profile, plan, records);
   await mapProofReads(Object.entries(accounts), async ([role, address]) => {
     const { nonce, balance } = state[role];
-    for (const tag of tags) await account(rpc, address, tag, nonce, balance);
+    for (const tag of tags) await account(rpc, address, tag, nonce, balance, undefined, focus);
   });
   return state;
 }
 
 // Funding and demo have no bootstrap getters to synthesize. Check actual
 // account code, nonce and balance, not NUMBER from a pending codeFrame call.
-export async function guard(context, plan, records, rpc, gate) {
+export async function guard(context, plan, records, rpc, gate, { compact = false, review } = {}) {
   const { profile } = context, op = plan[records.length];
+  assert.ok(!compact || review, 'MISSING_REVIEW');
+  const order = orderFor(op, review);
+  const observe = pendingFrames(rpc, profile);
   let previous, price, tip;
-  async function destinations(tags) {
+  async function destinations(tags, focus) {
     await mapProofReads(profile.creates, async ({ role, address }) => {
       const identity = op.stage === 'DEMO' ? gate.proof.identities[role] : null;
-      for (const tag of tags) await account(rpc, address, tag, identity ? 1n : 0n, 0n, identity);
+      for (const tag of tags) await account(rpc, address, tag, identity ? 1n : 0n, 0n, identity, focus);
     });
   }
   if (op.stage === 'BOOTSTRAP') {
@@ -66,11 +72,11 @@ export async function guard(context, plan, records, rpc, gate) {
     tip = await emptySuccessor(rpc, tip, profile);
     return Number(quantity(tip.number) - old);
   }
-  const pending = async () => {
+  const pending = async focus => {
     assert.equal(quantity(await rpc('eth_chainId')), 11155111n);
     const [, state] = await mapProofReads([
-      () => estimateOffer(rpc, context, orderFor(op), op, price),
-      () => actors(context, plan, records, rpc, ['pending']),
+      () => estimateOffer(rpc, context, order, op, price),
+      () => actors(context, plan, records, rpc, ['pending'], focus),
     ], read => read());
     assert.equal(state[op.role].nonce, uint(op.nonce));
     assert.ok(state[op.role].balance >= uint(op.valueWei) + uint(op.gasLimit) * price, 'FUNDS');
@@ -83,12 +89,14 @@ export async function guard(context, plan, records, rpc, gate) {
     if (phase === 'PRE_SIGN') next = 'PRE_DISPATCH';
   }
   async function verify(phase, beforeClose) {
-    if (op.stage === 'BOOTSTRAP') return gate.boundary(phase, pending, beforeClose);
-    const open = await fundingFrameR2(rpc, profile, undefined, previous);
+    const focus = compact && phase === 'PRE_DISPATCH' ? op : undefined;
+    const check = () => pending(focus);
+    if (op.stage === 'BOOTSTRAP') return gate.boundary(phase, check, beforeClose, { compact });
+    const open = await observe(previous, compact);
     assert.deepEqual(open.tip, tip, 'HEAD_DRIFT');
-    await mapProofReads([pending, () => destinations(['pending'])], read => read());
+    await mapProofReads([check, () => destinations(['pending'], focus)], read => read());
     if (beforeClose) await beforeClose();
-    const close = await fundingFrameR2(rpc, profile, undefined, open);
+    const close = await observe(open, compact);
     for (const frame of [previous, open]) if (frame) for (const [key, hash] of frame.senders) {
       assert.ok(!close.senders.has(key) || close.senders.get(key) === hash, 'PENDING_REPLACEMENT');
       close.senders.set(key, hash);

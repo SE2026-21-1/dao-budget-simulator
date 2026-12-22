@@ -34,8 +34,8 @@ export async function reconcile(rpc, op, price, hash, expected) {
     gasLimit: quantity(tx.gas), gasPrice: quantity(tx.gasPrice), to: tx.to, value: quantity(tx.value), data: tx.input,
     signature: { r: tx.r, s: tx.s, v: quantity(tx.v) } }), op, price, hash);
   if (!op.createdRole) assert.equal(receipt.contractAddress, null);
-  if (op.stage === 'FUNDING') {
-    // Amsterdam protocol transfer; balances are independently recomputed.
+  if (op.stage === 'FUNDING' && receipt.logs.length) {
+    // Plain ETH has no event before Amsterdam; never accept an unrelated log.
     assert.equal(receipt.logs.length, 1);
     const [log] = receipt.logs;
     assert.equal(log.address, '0xfffffffffffffffffffffffffffffffffffffffe');

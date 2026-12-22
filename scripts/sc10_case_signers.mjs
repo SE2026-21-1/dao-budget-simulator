@@ -33,13 +33,14 @@ async function passwordFromAnonymousFd(fd){
  assert(/^pipe:\[\d+\]$/.test(await readlink(path)));const h=await open(path,constants.O_RDONLY|constants.O_NONBLOCK);const chunks=[];let size=0;
  try{assert((await h.stat()).isFIFO());const deadline=Date.now()+30000;for(;;){assert(Date.now()<deadline);const b=Buffer.alloc(1024);let bytesRead;try{({bytesRead}=await h.read(b,0,b.length,null));}catch(error){if(error.code==='EAGAIN'){await new Promise(r=>setTimeout(r,10));continue;}throw error;}if(!bytesRead)break;size+=bytesRead;assert(size<=4096);chunks.push(b.subarray(0,bytesRead));}const bytes=Buffer.concat(chunks);const text=bytes.toString('utf8').replace(/\r?\n$/,'');bytes.fill(0);assert(text.length>0&&!/[\r\n\u0000]/.test(text));return text;}finally{for(const b of chunks)b.fill(0);await h.close();}
 }
-/** Legacy stage load or one TX-r1 row from the same validated stage config. */
+/** Legacy stage load or one row. DEMO additionally needs caller and is row-only. */
 export async function loadCaseSigner({context,stage,configPath},row){
  let password;const texts=[];
  try{
-  assert(['FUNDING','BOOTSTRAP'].includes(stage));const config=parsePublicJson(await readCasePrivateFile(configPath));exact(config,['format','caseId','owner','deploymentSource','accountsSha256','signers']);
+  assert(['FUNDING','BOOTSTRAP'].includes(stage)||(stage==='DEMO'&&row?.fd===3));const config=parsePublicJson(await readCasePrivateFile(configPath));exact(config,['format','caseId','owner','deploymentSource','accountsSha256','signers']);
   assert.equal(config.format,'dao-budget-sc10-case-signers-v1');assert.equal(config.caseId,context.profile.caseId);assert.equal(config.owner,context.profile.owner);assert.equal(config.deploymentSource,SOURCE);assert.equal(config.accountsSha256,context.accountsSha256);
-  const roles=stage==='FUNDING'?['deployer']:BOOTSTRAP_SIGNERS;exact(config.signers,roles);const identities=new Set();
+  const roles=stage==='FUNDING'?['deployer']:stage==='DEMO'?[...BOOTSTRAP_SIGNERS,'caller']:BOOTSTRAP_SIGNERS;
+  exact(config.signers,roles);const identities=new Set();
   // A TX-r1 load gets only this row's key and its own EOF-delimited pipe.
   if(row)assert(roles.includes(row.role)&&Number.isInteger(row.fd)&&row.fd>=3&&row.fd<=5);
   for(const role of row?[row.role]:roles){exact(config.signers[role],['path']);const path=config.signers[role].path;const bytes=await readCasePrivateFile(path);const info=await lstat(path);const identity=`${info.dev}:${info.ino}`;assert(!identities.has(identity));identities.add(identity);texts.push({role,text:validateStore(bytes,context.accounts[role])});}

@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { digest } from './helpers/sc10-academic-proof.mjs';
 import { openLedger } from './helpers/sc10-academic-ledger.mjs';
 import { operatorClock } from './helpers/sc10-operator-clock.mjs';
 import { openOperator } from './helpers/sc10-operator.mjs';
+import { createProfile } from './helpers/sc10-operator-profile.mjs';
 
 // Only the host, human and quota sleeps are virtual. The node, estimation,
 // guards, signatures, gas debits, K2, disk writes and cold audits are real.
@@ -15,8 +16,10 @@ test('one exact decision per owned Anvil transaction across review delays, expir
     wall: Date.UTC(2026, 11, 22) + ms, bootId: '12345678-1234-4abc-8def-123456789abc',
     pid: process.pid, synced: true, captureMs: 0.008, resolutionMs: 0.001 })),
     sleep: async delay => { ms += delay; } });
-  const deployment = await openOperator({ newClock });
+  const trace = createProfile(() => ms);
+  const deployment = await openOperator({ newClock, trace });
   t.after(() => deployment.close());
+  await assert.rejects(deployment.demo(), /DEMO_PREFIX/);
   const load = async name => JSON.parse(await readFile(join(deployment.directory, name)));
   const binding = await load('binding.json');
   const profile = await load('synthetic-profile.json');
@@ -78,7 +81,42 @@ test('one exact decision per owned Anvil transaction across review delays, expir
   assert.equal(new Set(disk.entries.filter(r => r.phase === 'CONFIRMED').map(r => r.transactionHash)).size, 23);
   assert.deepEqual(disk.entries.filter(r => r.phase === 'APPROVED').map(r => r.intent.session.segment.grant), [...grants]);
   await assert.rejects(deployment.next(() => previousAnswer), /DEPLOYMENT_COMPLETE/);
+  const report = trace.report();
+  assert.ok(report.summary.peak10s <= 2550);
+  await writeFile(join(deployment.directory, 'rpc.json'), JSON.stringify(report), { flag: 'wx' });
+  const demo = await deployment.demo();
+  assert.deepEqual(demo.proposals.map(p => [p.state, p.paid]), [['Executed', true], ['Defeated', false]]);
+  assert.equal(demo.treasuryBUD, '9000');
+  assert.equal(demo.recipientBUD, '1000');
+  assert.equal(demo.transactions.length, 7);
+  await assert.rejects(deployment.demo(), /DEMO_PREFIX/);
+  t.diagnostic(JSON.stringify({ rpc: report.summary.rpc, cu: report.summary.cu, peak: report.summary.peak10s,
+    wall: report.summary.wallMs, demo: demo.proposals.map(p => p.state), directory: deployment.directory }));
   await assert.rejects(deployment.restart(last.pin), /WITNESS_RESUME/);
   await assert.rejects(deployment.next(() => previousAnswer), /RESTART_REQUIRED/);
   t.diagnostic(JSON.stringify({ delays, confirmed: last.confirmed, directory: deployment.directory }));
+});
+
+test('owned Anvil: a real extra block before signing re-primes without a second approval or signature', async t => {
+  let ms = 0, polls = 0, observations = 0, reviews = 0;
+  const trace = createProfile(() => ms);
+  const deployment = await openOperator({ trace,
+    newClock: () => ({ now: () => ms, check: () => Date.UTC(2026, 11, 22) + ms,
+      sleep: async delay => { ms += delay; } }),
+    publish: phase => phase === 'align' ? ++polls % 2 === 0 : ++observations === 1 });
+  t.after(() => deployment.close());
+  const result = await deployment.next(({ grant }) => {
+    reviews++;
+    return `APPROVE_ONCE ${grant}`;
+  });
+  assert.equal(result.confirmed, 1);
+  assert.equal(reviews, 1);
+  assert.equal(observations, 2);
+  const { stages } = trace.report();
+  assert.equal(stages.quote.spans, 1);
+  assert.equal(stages.approval.spans, 1);
+  assert.equal(stages.readmission.spans, 1);
+  assert.equal(stages.sign.spans, 1);
+  assert.equal(stages.send.rpc, 1);
+  assert.equal((await deployment.restart(result.pin)).confirmed, 1);
 });

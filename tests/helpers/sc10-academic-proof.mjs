@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { Transaction, getAddress, id, isHexString, toBeHex, toQuantity } from 'ethers';
+import { Transaction, getAddress, id, isHexString, keccak256, toBeHex, toQuantity } from 'ethers';
 import { auditCaseBootstrapPrefix } from '../../scripts/sc10_case_bootstrap.mjs';
 import { createTipDelta } from '../../scripts/sc10_checkpoint_delta.mjs';
 import { quantity, sha256 } from '../../scripts/sc10_case_profile.mjs';
@@ -214,7 +214,83 @@ export async function reconcile({ rpc, plan, binding, state, context }, ledger) 
       valueWei: op.valueWei, gasLimit: op.gasLimit, gasPriceWei: price } });
   const seen = history.prior ?? new Set();
   for (const key of history.seen) seen.add(key);
-  confirmedHistory.set(binding, { records: digest(confirmed(ledger)), end: history.end, seen });
+  confirmedHistory.set(binding, { records: digest(confirmed(ledger)), end: history.end, seen,
+    seal: ledger.seal, deployment: digest(binding) });
+}
+
+// Only the reconciled K2 boundary is durable. A later live close is a check
+// on continuation, not a replacement for the evidence the reviewer retained.
+function incrementalProof(binding, ledger, records) {
+  return { auditMode: binding.auditMode, status: 'NOT_AUTHORIZED', canSign: false, canSend: false, canResume: false,
+    deployment: digest(binding), ledger: ledger.seal, confirmedRows: records.length,
+    recordsSha256: digest(records), anchor: records.at(-1).anchor };
+}
+
+const intermediate = count => count > 0 && count !== 6 && count < 23;
+
+// Called after reopening the just-confirmed ledger. The seal authenticates
+// approvals and signatures too, not just the rows represented by rowHistory.
+export async function checkpointAudit(env, ledger) {
+  const { context, binding, rpc } = env;
+  assert.equal(binding.auditMode, 'INCREMENTAL_V1', 'AUDIT_MODE');
+  const records = confirmed(ledger), count = records.length;
+  assert.ok(count > 0 && count <= 23 && ledger.entries.length === count * 3, 'UNRESOLVED_TAIL');
+  const history = rowHistory(binding, records), prior = confirmedHistory.get(binding);
+  assert.equal(prior.seal, ledger.seal, 'CHECKPOINT_SEAL');
+  assert.equal(prior.deployment, digest(binding), 'CHECKPOINT_BINDING');
+  if (!intermediate(count)) return auditBoundary(env, ledger, { warm: true });
+
+  const { profile, accounts } = context;
+  const expected = accounting(profile, records), { hashes, anchor: pin } = records.at(-1);
+  const [tip, chain, genesis] = await Promise.all([header(rpc, 'latest'), rpc('eth_chainId'), header(rpc, '0x0')]);
+  assert.equal(quantity(chain), BigInt(binding.chainId), 'CHAIN');
+  assert.equal(genesis.hash, binding.genesis, 'GENESIS');
+  await catchUp(rpc, { ...binding, ledger: ledger.seal, prefix: count }, history, tip);
+  // Reconcile checked the changed operation's exact effect at inclusion.
+  // Never carry actor state, pending state or live code across checkpoints.
+  for (const tag of new Set([pin.number, tip.number, 'pending'])) {
+    await actors(rpc, accounts, expected, Object.keys(accounts), tag);
+    await mapProofReads(profile.creates, async ({ role, address }, index) => {
+      const args = [address, tag];
+      const code = await rpc('eth_getCode', args);
+      if (index + 6 < count) {
+        assert.equal(keccak256(code), hashes[role], `RUNTIME:${role}`);
+      } else {
+        assert.equal(code, '0x', 'EARLY_CREATE');
+        for (const method of ['eth_getTransactionCount', 'eth_getBalance'])
+          assert.equal(await rpc(method, args), '0x0', 'EARLY_CREATE');
+      }
+    });
+  }
+  assert.deepEqual(anchor(await header(rpc, 'latest')), anchor(tip), 'AUDIT_HEAD_DRIFT');
+  assert.equal(prior.seal, ledger.seal, 'CHECKPOINT_SEAL');
+  return incrementalProof(binding, ledger, records);
+}
+
+// A mined but unjournaled tail can already have changed every live check.
+// Historical replay is NOT evidence of pending state or a current close.
+function historical(rpc, number) {
+  return async (method, params = []) => {
+    if (method === 'eth_blockNumber') return number;
+    return rpc(method, params.map(tag => tag === 'latest' || tag === 'pending' ? number : tag));
+  };
+}
+
+// Recovery always starts cold. Reproduce the authenticated shape only AFTER
+// the complete audit, including a second, pinned replay if the head advanced.
+// That second replay must never overwrite the live audit's history.
+export async function auditBoundary(env, ledger, { atBoundary = false, reproduce = true, warm = false } = {}) {
+  const { binding, rpc } = env;
+  const records = confirmed(ledger), pin = records.at(-1)?.anchor ?? binding.start;
+  const pinned = historical(rpc, pin.number);
+  const proof = await audit(atBoundary ? { ...env, rpc: pinned } : env, ledger, { warm });
+  if (!reproduce) return proof;
+  const close = proof.canonicalClose ?? proof.tip;
+  const original = close.number === pin.number ? proof :
+    await audit({ ...env, binding: structuredClone(binding), rpc: pinned }, ledger);
+  assert.deepEqual(original.canonicalClose ?? original.tip, pin, 'PREFIX_REORG');
+  return binding.auditMode === 'INCREMENTAL_V1' && intermediate(records.length)
+    ? incrementalProof(binding, ledger, records) : original;
 }
 
 export async function audit({ context, binding, rpc, plan }, ledger, { warm = false } = {}) {

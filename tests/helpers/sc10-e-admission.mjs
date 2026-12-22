@@ -6,28 +6,29 @@ export const slotMs = 12000;
 
 // Average 240 tCU/s, at most 3000 in a rolling ten seconds. Credit can accrue
 // during review, never across a new account, restart or independent worker.
-export function accountPacer() {
-  return bucket([], 0, 0, 3000);
+export function accountPacer(limit = 3000) {
+  assert.ok(Number.isInteger(limit) && limit >= 500 && limit <= 3000);
+  return bucket([], 0, 0, limit, limit);
 }
 
-function bucket(recent, used, last, credit) {
+function bucket(recent, used, last, credit, limit) {
   let peak = used;
   function schedule(now, cost) {
     assert.ok(Number.isFinite(now) && now >= last && Number.isInteger(cost) && cost > 0 && cost <= 500);
     let at = Math.max(now, last + (cost - credit) / 0.24);
-    while (recent.length && (used + cost > 3000 || recent[0].at + 10000 <= at)) {
+    while (recent.length && (used + cost > limit || recent[0].at + 10000 <= at)) {
       const old = recent.shift();
       at = Math.max(at, old.at + 10000);
       used -= old.cost;
     }
-    credit = Math.min(3000, credit + (at - last) * 0.24) - cost;
+    credit = Math.min(limit, credit + (at - last) * 0.24) - cost;
     last = at;
     recent.push({ at, cost });
     used += cost;
     peak = Math.max(peak, used);
     return at;
   }
-  schedule.fork = () => bucket(recent.slice(), used, last, credit);
+  schedule.fork = () => bucket(recent.slice(), used, last, credit, limit);
   schedule.peak = () => peak;
   // Reserve nothing until the actual requests. With one exclusive dispatcher,
   // a positive result means the entire guard + send can start without queuing.
@@ -38,13 +39,13 @@ function bucket(recent, used, last, credit) {
       if (item.at + 10000 > now) break;
       rolling -= item.cost;
     }
-    return Math.min(3000 - rolling, credit + (now - last) * 0.24);
+    return Math.min(limit - rolling, credit + (now - last) * 0.24);
   };
   schedule.earliest = (now, cost) => {
     assert.ok(now >= last && Number.isInteger(cost) && cost > 0 && cost <= 500);
     let rolling = used, at = Math.max(now, last + (cost - credit) / 0.24);
     for (const item of recent) {
-      if (rolling + cost <= 3000) break;
+      if (rolling + cost <= limit) break;
       at = Math.max(at, item.at + 10000);
       rolling -= item.cost;
     }

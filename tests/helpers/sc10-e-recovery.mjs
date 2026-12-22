@@ -10,7 +10,7 @@ import { quantity, sha256 } from '../../scripts/sc10_case_profile.mjs';
 import { loadCheckpoint, persistCheckpoint } from '../../scripts/sc10_checkpoint.mjs';
 import { approve } from './sc10-academic-gates.mjs';
 import { openLedger } from './sc10-academic-ledger.mjs';
-import { anchor, audit, digest, header, reconcile } from './sc10-academic-proof.mjs';
+import { anchor, audit, auditBoundary, digest, header, reconcile } from './sc10-academic-proof.mjs';
 import { inventory } from './sc10-sequential-guard.mjs';
 
 const cycle = ['APPROVED', 'SIGNED', 'DISPATCHING', 'CONFIRMED'];
@@ -26,6 +26,9 @@ const boundary = event => event === 'START' || event === 'CONFIRMED';
 function paths(directory, binding) {
   assert.equal(binding.policy, 'OFFLINE_SEQUENTIAL_E_ONLY');
   const strict = Object.hasOwn(binding, 'operatorInventory');
+  if (Object.hasOwn(binding, 'auditMode')) {
+    assert.ok(binding.mode === 'ONE_TX' && binding.auditMode === 'INCREMENTAL_V1', 'AUDIT_MODE');
+  }
   if (strict || binding.mode === 'ONE_TX') {
     assert.match(binding.operatorInventory, sha, 'WITNESS_INVENTORY');
     assert.equal(binding.operatorInventory, inventory(), 'WITNESS_INVENTORY');
@@ -197,28 +200,9 @@ const reads = new Set(['eth_chainId', 'eth_blockNumber', 'eth_getBlockByNumber',
   'eth_getTransactionByHash', 'eth_getTransactionReceipt', 'eth_getBlockReceipts', 'eth_getBalance',
   'eth_getCode', 'eth_getTransactionCount', 'eth_call', 'eth_getStorageAt', 'eth_getLogs']);
 
-// A mined but unjournaled tail can already have changed every current-state
-// check. First replay the confirmed prefix at its own canonical K2 boundary.
-// This historical view is NOT evidence of pending state or a current close.
-function historical(rpc, number) {
-  return async (method, params = []) => {
-    if (method === 'eth_blockNumber') return number;
-    return rpc(method, params.map(tag => tag === 'latest' || tag === 'pending' ? number : tag));
-  };
-}
-
 async function auditPrefix(env, disk, atBoundary) {
-  const { binding, rpc } = env;
-  const prior = disk.prefix.entries.at(-1)?.anchor ?? binding.start;
-  const pinned = historical(rpc, prior.number);
-  const proof = await audit(atBoundary ? { ...env, rpc: pinned } : env, disk.prefix);
-  if (!disk.audit) return;
-  // A newer canonical head needs a live cold audit AND reproduction of the
-  // signed historical proof. Never substitute the live digest in a new grant.
-  const tip = proof.canonicalClose ?? proof.tip;
-  const original = tip.number === prior.number ? proof :
-    await audit({ ...env, binding: structuredClone(binding), rpc: pinned }, disk.prefix);
-  assert.equal(digest(original), disk.audit, 'WITNESS_AUDIT');
+  const original = await auditBoundary(env, disk.prefix, { atBoundary, reproduce: Boolean(disk.audit) });
+  if (disk.audit) assert.equal(digest(original), disk.audit, 'WITNESS_AUDIT');
 }
 
 async function classify(env, disk) {

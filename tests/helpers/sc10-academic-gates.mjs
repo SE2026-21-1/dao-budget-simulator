@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { Transaction } from 'ethers';
 import { estimateOffer } from '../../scripts/sc10_case_execution.mjs';
+import { CaseError } from '../../scripts/sc10_case_profile.mjs';
 import { directFormat } from '../../scripts/sc10_transaction_permit.mjs';
 import { fundingFrameR2 } from './sc10-impact.mjs';
 import { accounting, actors, catchUp, confirmed, digest, extend, header, rowHistory, transaction } from './sc10-academic-proof.mjs';
@@ -21,11 +22,21 @@ export function prepareGate({ context, plan, state, binding }, ledger) {
   const order = { format: directFormat, stage: op.stage, review: { approvedTipWei: 1 } };
   const offer = (rpc, price) => estimateOffer(rpc, context, order, op, price);
   const cursor = rowHistory(binding, records);
-  async function observe(rpc, price, signedHash) {
+  async function observe(rpc, price, signedHash, selected) {
     const [chain, genesis, open] = await Promise.all([rpc('eth_chainId'), header(rpc, '0x0'),
       fundingFrameR2(rpc, profile, undefined)]);
     assert.equal(chain, '0xaa36a7', 'CHAIN');
     assert.equal(genesis.hash, binding.genesis, 'GENESIS');
+    // Never spend a one-slot reservation scanning a larger, unbudgeted
+    // suffix. Verify the selected ancestor before requesting a new prime.
+    if (selected) {
+      if (BigInt(open.tip.number) > BigInt(selected.number)) {
+        assert.deepEqual(await pinned(rpc, selected), { number: selected.number, hash: selected.hash }, 'ADMISSION_REORG');
+        throw new CaseError('CHECKPOINT_HEAD_CHANGED');
+      }
+      assert.equal(open.tip.number, selected.number, 'ADMISSION_ROLLBACK');
+      assert.equal(open.tip.hash, selected.hash, 'ADMISSION_REORG');
+    }
     // Never carry a mutable observation or a provisional scan across gates.
     // Recheck the tentative end hash, scan only its new descendants, then
     // commit both partitions together after a successful live frame close.
@@ -61,17 +72,23 @@ export function prepareGate({ context, plan, state, binding }, ledger) {
     const checks = [offer(rpc, price)];
     for (const tag of [open.tip.number, 'pending']) {
       checks.push(actors(rpc, accounts, expected, roles, tag));
-      if (index >= 6) checks.push(state.before(rpc, index - 5, tag, hashes));
+      if (index >= 6) checks.push(state.before(rpc, index - 5, tag, hashes, open.tip));
     }
     if (signedHash) for (const method of ['eth_getTransactionByHash', 'eth_getTransactionReceipt'])
       checks.push(rpc(method, [signedHash]).then(value => assert.equal(value, null, 'TAIL_PRESENT')));
     const results = await Promise.allSettled(checks);
     const error = results.find(r => r.status === 'rejected');
     if (error) throw error.reason;
-    return fundingFrameR2(rpc, profile, undefined, open);
+    const frame = await fundingFrameR2(rpc, profile, undefined, open);
+    return { ...frame, price: results[0].value };
   }
   async function prime(rpc) {
     const tip = await header(rpc, 'latest');
+    if (cursor.pendingScan) {
+      // A new prime abandons a provisional close, never its reorg check.
+      assert.deepEqual(await pinned(rpc, cursor.pendingScan.end), cursor.pendingScan.end, 'PREFIX_REORG');
+      delete cursor.pendingScan;
+    }
     await catchUp(rpc, scope, cursor, tip);
     return tip;
   }

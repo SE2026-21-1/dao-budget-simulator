@@ -153,7 +153,7 @@ function verifyDemoEvents(profile, abi, contracts, index, receipt, block) {
   }), expected, `D${index + 1} events`);
 }
 
-async function governance(node, rpc, { profile, accounts, wallets, source }) {
+export async function governance(node, rpc, { profile, accounts, wallets, source }, admission) {
   const contracts = Object.fromEntries(profile.creates.map(c => [c.role, c.address]));
   const abi = Object.fromEntries(['Governor', 'Treasury', 'BUD', 'Timelock'].map(k => [k, new Interface(source.artifacts[k].abi)]));
   const price = BigInt(profile.policy.feeCapWei);
@@ -166,6 +166,7 @@ async function governance(node, rpc, { profile, accounts, wallets, source }) {
     const blocks = [0, 63, 0, 303, 123, 0, 63][i];
     if (blocks) await node.rpc('anvil_mine', [toQuantity(blocks)]);
     assert.equal(BigInt(await rpc('eth_getTransactionCount', [op.from, 'pending'])), BigInt(op.nonce));
+    if (admission) await admission.wave(50);
     const signed = await sign(wallets[op.role], op, price);
     const { hash } = signed;
     await dispatch(node, op, signed, () => assert.equal(node.report.sends.length, 23 + i));

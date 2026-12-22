@@ -13,9 +13,11 @@ const costs = { eth_chainId: 5, eth_blockNumber: 10, eth_getBlockByNumber: 20, e
   eth_getTransactionCount: 20, eth_getCode: 20, eth_getTransactionByHash: 20,
   eth_getBlockReceipts: 500, eth_getTransactionReceipt: 20, eth_call: 26, eth_gasPrice: 20, eth_estimateGas: 20, eth_getLogs: 60 };
 const capacity = 3000, rate = 0.24, windowMs = 10000, sendCU = 50;
+export { costs, sendCU };
+export const operatorLimit = 2550;
 
-export async function operatorAdmission({ now = () => performance.now(), sleep = delay, directory }) {
-  const pace = accountPacer();
+export async function operatorAdmission({ now = () => performance.now(), sleep = delay, directory, limit = capacity }) {
+  const pace = accountPacer(limit);
   // No persisted wall time or monotonic epoch. Arm the crash fence durably
   // BEFORE returning a dispatcher, never in a shutdown hook. On any reopen
   // assume a completely spent bucket and an entire rolling window of debt.
@@ -55,7 +57,7 @@ export async function operatorAdmission({ now = () => performance.now(), sleep =
         const at = elapsed(), due = pace.earliest(at, cost);
         if (phase === 'signed') assert.ok(pace.available(at) >= cost + sendCU, 'SIGNED_QUOTA');
         if (due <= at) return debit(at, cost);
-        assert.equal(phase, 'idle', 'FRESH_QUOTA');
+        assert.ok(phase === 'idle' || phase === 'sync', 'FRESH_QUOTA');
         await sleep(Math.ceil(due - at));
       }
     } finally { pending--; }
@@ -88,22 +90,27 @@ export async function operatorAdmission({ now = () => performance.now(), sleep =
       // The last rolling debit must expire AND sustained credit must recover.
       // No slot, RTT, future review length or future RPC results enter here.
       const clear = Math.max(elapsed(), last + windowMs);
-      const full = clear + (capacity - pace.available(clear)) / rate;
-      for (let at = elapsed(); pace.available(at) < capacity; at = elapsed())
+      const full = clear + (limit - pace.available(clear)) / rate;
+      for (let at = elapsed(); pace.available(at) < limit; at = elapsed())
         await sleep(Math.max(1, Math.ceil(full - at)));
       head = undefined;
       phase = 'quote';
     },
     // After refill, inside q. Never infer delivery from a timestamp. A manual
     // Anvil head is fixed; moving fixtures must actually observe a transition.
-    async align(latest, manual) {
+    async align(latest, manual, primed) {
       assert.equal(phase, 'quote');
       let start = elapsed();
       const previous = await latest();
+      if (primed && previous.number !== primed.number) {
+        assert.ok(BigInt(previous.number) > BigInt(primed.number), 'ADMISSION_ROLLBACK');
+        return false; // Synchronize the gap; never budget two slots as one.
+      }
+      if (primed) assert.equal(previous.hash, primed.hash, 'ADMISSION_REORG');
       if (manual) {
         head = previous;
         until = Infinity;
-        return;
+        return true;
       }
       for (let i = 0; i < 32; i++) {
         await sleep(500);
@@ -115,12 +122,52 @@ export async function operatorAdmission({ now = () => performance.now(), sleep =
           // lag. Scheduling hint only; canonical close remains mandatory.
           until = start + 12000 - 2000;
           head = next;
-          return;
+          return true;
         }
         assert.equal(next.hash, previous.hash, 'ADMISSION_HEAD_CHANGED');
         start = at;
       }
       assert.fail('RPC_SLOW');
+    },
+    // Drain the slot accumulated during quota refill before starting q.
+    // This does not clear debt, repair failed reads or discard a quote.
+    async synchronize(prime) {
+      assert.equal(phase, 'quote', 'NO_FRESH_QUOTE');
+      phase = 'sync';
+      try { return await prime(); } finally { phase = 'quote'; }
+    },
+    // Reserve one dense slot (660), the actual state read set observed
+    // during review, the complete signed guard and dispatch.
+    // Retries cannot reach a wallet, change terms, issue a claim or renew q.
+    async admit({ prime, latest, observe, check, manual, funding, retry, observationCU = 700 }) {
+      assert.equal(phase, 'quote', 'NO_FRESH_QUOTE');
+      assert.ok(Number.isInteger(observationCU) && observationCU > 0 && observationCU <= 700, 'OBSERVATION_COST');
+      const reserve = 660 + observationCU + (funding ? 490 : 370) + sendCU;
+      for (let attempt = 0; attempt < 4; attempt++) {
+        check();
+        if (attempt) retry();
+        // Do not spend an unreserved dense read in the critical path.
+        // Pre-sign resynchronization can queue, but the original q keeps running.
+        const primed = await this.synchronize(prime);
+        check();
+        if (!await this.align(latest, manual, primed)) continue;
+        check();
+        if (pace.available(elapsed()) < reserve) continue;
+        try {
+          const frame = await observe(head);
+          if (frame.tip.number !== head.number) {
+            assert.ok(BigInt(frame.tip.number) > BigInt(head.number), 'ADMISSION_ROLLBACK');
+            continue;
+          }
+          assert.equal(frame.tip.hash, head.hash, 'ADMISSION_REORG');
+          if (elapsed() + 5000 >= until) continue;
+          this.beforeSign(frame.tip, funding);
+          return frame;
+        } catch (error) {
+          if (error.code !== 'CHECKPOINT_HEAD_CHANGED') throw error;
+        }
+      }
+      throw new Error('ADMISSION_EXHAUSTED');
     },
     beforeSign(tip, funding) {
       assert.equal(phase, 'quote', 'NO_FRESH_QUOTE');

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { operatorClock } from './helpers/sc10-operator-clock.mjs';
+import { nativeSnapshot, operatorClock } from './helpers/sc10-operator-clock.mjs';
 
 const start = { wall: Date.UTC(2026, 11, 22), mono: 50000, boot: 60000,
   bootId: '12345678-1234-4abc-8def-123456789abc', pid: 42, synced: true,
@@ -19,6 +19,49 @@ test('opening requires synchronized Linux telemetry, not an asserted time alone'
   for (const patch of [{ synced: false }, { synced: 'yes' }, { pid: 0 }, { bootId: '' },
     { mono: NaN }, { boot: undefined }, { wall: Infinity }, { captureMs: 1 }, { resolutionMs: 0 }]) {
     assert.throws(() => operatorClock(() => ({ ...start, ...patch })), /CLOCK_NOT_SYNCHRONIZED|CLOCK_TELEMETRY/);
+  }
+});
+
+const active = 'NTP=yes\nNTPSynchronized=yes';
+const native = (ms, discipline = '0 1 4500 200', bootMs = ms) =>
+  `${discipline} ${start.bootId} ${(start.mono + ms) * 1000 - 4} ${(start.boot + bootMs) * 1000} ` +
+  `${(start.wall + ms) * 1000} ${(start.mono + ms) * 1000 + 4} 1`;
+
+test('native Linux requires an active provider and usable kernel discipline, never WSL flags', () => {
+  const open = (kernel, flags, output) => operatorClock(() => nativeSnapshot(kernel, flags, output));
+  for (const kernel of ['5.10.16.3-microsoft-standard-WSL2', '4.4.0-Microsoft', '6.6-WSL']) {
+    for (const evidence of [native(0), native(0, '0 0 0 0')])
+      assert.throws(() => open(kernel, active, evidence), /CLOCK_TELEMETRY_UNAVAILABLE/);
+  }
+  for (const flags of ['', 'NTP=yes', 'NTP=no\nNTPSynchronized=yes', 'NTP=yes\nNTPSynchronized=no'])
+    assert.throws(() => open('linux', flags, native(0)), /CLOCK_NOT_SYNCHRONIZED/);
+  assert.equal(open('linux', active, native(0, '0 8193 4500 200')).check(), start.wall);
+  for (const fields of ['0 0 0 0', '5 1 4500 200', '1 1 4500 200', '0 65 4500 200', '0 4097 4500 200',
+    '0 17 4500 200', '0 33 4500 200', '0 2049 4500 200',
+    '0 1 16000000 200', '0 1 4500 16000000', '0 1 0 200', '0 1 4500 0'])
+    assert.throws(() => open('linux', active, native(0, fields)), /CLOCK_NOT_SYNCHRONIZED/);
+  for (const output of ['', native(0, '0 1 NaN 200'), native(0, '0 1  200'), `${native(0)} 0`])
+    assert.throws(() => open('linux', active, output), /CLOCK_TELEMETRY_UNAVAILABLE/);
+});
+
+test('native bracket preserves expiry, suspend detection and terminal loss of either sync signal', () => {
+  for (const [flags, output, reason] of [
+    [active, native(20), /CLOCK_EXPIRED/],
+    [active, native(20, undefined, 21), /CLOCK_SUSPEND/],
+    [active, native(9), /CLOCK_ROLLBACK/],
+    [active, native(20, '5 64 16000000 16000000'), /CLOCK_NOT_SYNCHRONIZED/],
+    ['NTP=no\nNTPSynchronized=yes', native(20), /CLOCK_NOT_SYNCHRONIZED/],
+  ]) {
+    let point = native(0), provider = active;
+    const clock = operatorClock(() => nativeSnapshot('linux', provider, point));
+    point = native(10);
+    assert.equal(clock.check(), start.wall + 10);
+    provider = flags;
+    point = output;
+    assert.throws(() => clock.check(start.wall + 20), reason);
+    point = native(30);
+    provider = active;
+    assert.throws(clock.now, /CLOCK_REVALIDATION_REQUIRED/);
   }
 });
 

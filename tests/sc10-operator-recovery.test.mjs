@@ -10,7 +10,7 @@ import { promisify } from 'node:util';
 import { id, toBeHex, toQuantity, Transaction } from 'ethers';
 import { sha256, validateCaseProfile } from '../scripts/sc10_case_profile.mjs';
 import { openLedger } from './helpers/sc10-academic-ledger.mjs';
-import { anchor, audit, digest, header, reconcile, rowHistory, transaction } from './helpers/sc10-academic-proof.mjs';
+import { anchor, audit, checkpointAudit, digest, header, reconcile, rowHistory, transaction } from './helpers/sc10-academic-proof.mjs';
 import { createWitness, recover, resumeWitness } from './helpers/sc10-e-recovery.mjs';
 import { fundingFixture } from './helpers/sc10-funding-synthetic.mjs';
 import { inventory } from './helpers/sc10-sequential-guard.mjs';
@@ -22,7 +22,7 @@ const plan = [...profile.funding, ...profile.bootstrap];
 const operatorInventory = inventory();
 const wrong = digest('not the reviewed evidence');
 
-async function start(t, { legacy, child, invalidAudit } = {}) {
+async function start(t, { legacy, child, invalidAudit, incremental } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'sc10-operator-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const directory = join(root, 'witness'), path = join(root, 'sequential-ledger');
@@ -31,7 +31,7 @@ async function start(t, { legacy, child, invalidAudit } = {}) {
     caseId: profile.caseId, source: profile.deploymentSource, profileSha256, accountsSha256,
     policy: 'OFFLINE_SEQUENTIAL_E_ONLY', config: digest(profile.manifestTemplate),
     addresses: profile.creates.map(c => c.address), start: anchor(await header(rpc, 'latest')),
-    ...(!legacy && { mode: 'ONE_TX', operatorInventory }) };
+    ...(!legacy && { mode: 'ONE_TX', operatorInventory }), ...(incremental && { auditMode: 'INCREMENTAL_V1' }) };
   const ledger = await openLedger(path, binding, null);
   const proof = invalidAudit ?? digest(await audit({ context, binding, rpc, plan }, ledger));
   let expectedPin, witness;
@@ -217,5 +217,78 @@ test('K2 observation cannot resume; a confirmed checkpoint survives a later head
   assert.equal(f.witness.audit, f.proof);
   assert.deepEqual(rowHistory(f.binding, [f.ledger.entries[2]]).end, f.ledger.entries[2].anchor);
   await approve(f, undefined, challenge);
+  await rejects(f);
+});
+
+async function incrementalRow(t) {
+  const f = await start(t, { incremental: true });
+  await approve(f);
+  const advance = await include(f);
+  await reconcile(f, f.ledger);
+  f.ledger = await openLedger(f.path, f.binding, f.ledger.seal);
+  return { f, advance };
+}
+
+test('incremental checkpoint uses only the reconciled seal, K2 anchor and fresh mutable state', async t => {
+  const { f } = await incrementalRow(t);
+  const { entries, seal } = f.ledger;
+  await assert.rejects(checkpointAudit({ ...f, binding: structuredClone(f.binding) }, f.ledger), /COLD_REPLAY_REQUIRED/);
+  await assert.rejects(checkpointAudit(f, { entries, seal: wrong }), /CHECKPOINT_SEAL/);
+  const changed = structuredClone(entries);
+  changed[2].anchor.hash = id('wrong K2');
+  await assert.rejects(checkpointAudit(f, { entries: changed, seal }), /COLD_REPLAY_REQUIRED/);
+  const { rpc } = f;
+  const check = override => checkpointAudit({ ...f, rpc: async (method, params = []) =>
+    override(method, params) ?? rpc(method, params) }, f.ledger);
+  await assert.rejects(check((m, [address, tag]) =>
+    m === 'eth_getBalance' && address === context.accounts.D && tag === 'pending' ? '0x1' : null), /BALANCE:D/);
+  await assert.rejects(check((m, [address, tag]) =>
+    m === 'eth_getCode' && address === f.binding.addresses[4] && tag === 'pending' ? '0x01' : null), /EARLY_CREATE/);
+  await assert.rejects(check((m, [tag]) => m === 'eth_getBlockByNumber' && tag === entries[2].anchor.number
+    ? changed[2].anchor : null), /PREFIX_REORG/);
+  let latest = 0;
+  await assert.rejects(check((m, [tag]) => m === 'eth_getBlockByNumber' && tag === 'latest' && ++latest === 2
+    ? changed[2].anchor : null), /AUDIT_HEAD_DRIFT/);
+});
+
+test('incremental checkpoint scans new slots only; restart audits live and reproduces the original pin', async t => {
+  const { f, advance } = await incrementalRow(t);
+  const { rpc, ledger } = f;
+  const record = ledger.entries.at(-1);
+  const proof = await checkpointAudit(f, ledger);
+  assert.equal(proof.ledger, ledger.seal);
+  assert.deepEqual(proof.anchor, record.anchor);
+  assert.equal(proof.recordsSha256, digest([record]));
+  assert.equal(proof.canSend, false);
+  advance();
+  const ranges = [];
+  f.rpc = async (method, params) => {
+    if (method === 'eth_getLogs') ranges.push([params[0].fromBlock, params[0].toBlock]);
+    if (method === 'eth_getTransactionByHash' || method === 'eth_getTransactionReceipt') assert.fail(method);
+    return rpc(method, params);
+  };
+  assert.deepEqual(await checkpointAudit(f, ledger), proof);
+  assert.deepEqual(ranges, [['0x11', '0x11']]);
+  f.proof = digest(proof);
+  f.expectedPin = await f.witness.record(ledger, 'CONFIRMED', undefined, f.proof);
+  f.binding = structuredClone(f.binding);
+  // Historical receipt drift is fatal despite the authenticated digest.
+  const drift = async (m, p) => m === 'eth_getTransactionReceipt' ? { ...record.receipt, gasUsed: '0x1' } : rpc(m, p);
+  assert.equal((await recover(f.directory, { ...f, rpc: drift })).reason, 'REORG');
+  const replay = [];
+  f.rpc = async (m, p) => {
+    if (m === 'eth_getLogs') replay.push([p[0].fromBlock, p[0].toBlock]);
+    return rpc(m, p);
+  };
+  f.witness = await resumeWitness(f.directory, f);
+  assert.equal(f.witness.audit, f.proof);
+  assert.deepEqual(replay, [['0xd', '0x11'], ['0xd', '0x10']]);
+  assert.deepEqual(rowHistory(f.binding, [record]).end, record.anchor);
+});
+
+test('incremental recovery rejects a validly signed but substituted full audit digest', async t => {
+  const { f } = await incrementalRow(t);
+  const other = digest(await audit(f, f.ledger));
+  f.expectedPin = await f.witness.record(f.ledger, 'CONFIRMED', undefined, other);
   await rejects(f);
 });

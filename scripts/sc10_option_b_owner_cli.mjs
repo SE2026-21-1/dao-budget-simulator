@@ -54,6 +54,65 @@ async function ownerKey(path, expected) {
   } finally { pem.fill(0); secret?.fill(0); }
 }
 
+export async function runOwnerLifecycle({ child, stream, trust, binding, plan, index, previous, installation, activation, now, checkAuthority, key,
+  input = process.stdin, output = process.stderr }) {
+  const lifecycle = new AbortController();
+  let finalSignatureDelivered = false;
+  let signatureCount = 0;
+  let childExited = false;
+  let killTimer;
+  const stop = reason => {
+    if (!lifecycle.signal.aborted) lifecycle.abort(reason);
+    stream.destroy();
+    if (!childExited) {
+      child.kill('SIGTERM');
+      clearTimeout(killTimer);
+      killTimer = setTimeout(() => { if (!childExited) child.kill('SIGKILL'); }, 2000);
+    }
+  };
+  const onInterrupt = () => stop('OPERATOR_INTERRUPT');
+  process.once('SIGINT', onInterrupt);
+  const childTask = new Promise((resolve, reject) => {
+    child.once('error', error => { stop('EXECUTOR_ERROR'); reject(error); });
+    child.once('exit', (code, signal) => {
+      childExited = true;
+      clearTimeout(killTimer);
+      if (code === 0) resolve({ code, signal });
+      else { stop('EXECUTOR_HOLD'); reject(Object.assign(new Error('EXECUTOR_HOLD'), { code: 'EXECUTOR_HOLD' })); }
+    });
+  });
+  stream.once('error', () => { if (!finalSignatureDelivered) stop('DECISION_CHANNEL_ERROR'); });
+  stream.once('close', () => { if (!finalSignatureDelivered) stop('DECISION_CHANNEL_CLOSED'); });
+  const deadline = Math.max(0, activation.expiresAt - now());
+  const deadlineTimer = setTimeout(() => stop('ACTIVATION_EXPIRED'), deadline);
+  const ownerTask = serveOwner(stream, { trust, binding, plan, index, previous, installation, activation, now, checkAuthority,
+    async approve(request) {
+      lifecycle.signal.throwIfAborted();
+      console.error(JSON.stringify({ request, activationExpiresAt: activation.expiresAt }, null, 2));
+      const answer = await approvalQuestion({ request, signal: lifecycle.signal, input, output });
+      lifecycle.signal.throwIfAborted();
+      return answer;
+    },
+    sign(bytes) {
+      lifecycle.signal.throwIfAborted();
+      const signature = sign(null, bytes, key).toString('hex');
+      if (++signatureCount >= 2) finalSignatureDelivered = true;
+      return signature;
+    },
+  }).catch(error => { stop(error.code ?? 'OWNER_HOLD'); throw error; });
+  try {
+    await Promise.all([ownerTask, childTask]);
+    return { status: 'EXECUTOR_COMPLETED', index };
+  } finally {
+    clearTimeout(deadlineTimer);
+    stop('OWNER_CLEANUP');
+    const settled = Promise.allSettled([ownerTask, childTask]);
+    await Promise.race([settled, new Promise(resolve => setTimeout(resolve, 2000))]);
+    stream.destroy();
+    process.removeListener('SIGINT', onInterrupt);
+  }
+}
+
 export async function main([command = 'inspect', ...args]) {
   if (command === 'inspect' || command === '--help') return { status: 'HOLD', canSign: false, canSend: false, usage };
   assert.equal(command, 'execute', 'UNKNOWN_COMMAND');
@@ -78,64 +137,11 @@ export async function main([command = 'inspect', ...args]) {
   checkAuthority();
   const key = await ownerKey(a['--owner-key'], operatorKey(binding.review));
   checkAuthority();
-  const lifecycle = new AbortController();
-  const channel = { stream: null };
-  let finalSignatureDelivered = false;
-  let signatureCount = 0;
-  let childExited = false;
-  let killTimer;
-  const stop = reason => {
-    if (!lifecycle.signal.aborted) lifecycle.abort(reason);
-    if (!childExited) {
-      child.kill('SIGTERM');
-      clearTimeout(killTimer);
-      killTimer = setTimeout(() => { if (!childExited) child.kill('SIGKILL'); }, 2000);
-    }
-  };
-  const onInterrupt = () => stop('OPERATOR_INTERRUPT');
-  process.once('SIGINT', onInterrupt);
   const child = spawn(process.execPath, ['--import', 'tsx', 'scripts/sc10_option_b_cli.mjs', 'execute',
     ...executorFlags.flatMap(flag => [flag, a[flag]])], { cwd: new URL('../', import.meta.url),
     stdio: ['ignore', 'inherit', 'inherit', 3, 'pipe'], env: { PATH: '/usr/bin:/bin', LC_ALL: 'C' } });
-  channel.stream = child.stdio[4];
-  const childTask = new Promise((resolve, reject) => {
-    child.once('error', error => { stop('EXECUTOR_ERROR'); reject(error); });
-    child.once('close', (code, signal) => {
-      childExited = true;
-      clearTimeout(killTimer);
-      if (code === 0) resolve({ code, signal });
-      else { stop('EXECUTOR_HOLD'); reject(Object.assign(new Error('EXECUTOR_HOLD'), { code: 'EXECUTOR_HOLD' })); }
-    });
-  });
-  channel.stream.once('error', () => { if (!finalSignatureDelivered) stop('DECISION_CHANNEL_ERROR'); });
-  channel.stream.once('close', () => { if (!finalSignatureDelivered) stop('DECISION_CHANNEL_CLOSED'); });
-  const deadline = Math.max(0, activation.expiresAt - now());
-  const deadlineTimer = setTimeout(() => stop('ACTIVATION_EXPIRED'), deadline);
-  const ownerTask = serveOwner(channel.stream, { trust, binding, plan, index, previous, installation, activation, now, checkAuthority,
-    async approve(request) {
-      lifecycle.signal.throwIfAborted();
-      console.error(JSON.stringify({ request, activationExpiresAt: activation.expiresAt }, null, 2));
-      const answer = await approvalQuestion({ request, signal: lifecycle.signal });
-      lifecycle.signal.throwIfAborted();
-      return answer;
-    },
-    sign(bytes) {
-      lifecycle.signal.throwIfAborted();
-      const signature = sign(null, bytes, key).toString('hex');
-      if (++signatureCount >= 2) finalSignatureDelivered = true;
-      return signature;
-    },
-  }).catch(error => { stop(error.code ?? 'OWNER_HOLD'); throw error; });
-  try {
-    await Promise.all([ownerTask, childTask]);
-    return { status: 'EXECUTOR_COMPLETED', index };
-  } finally {
-    clearTimeout(deadlineTimer);
-    stop('OWNER_CLEANUP');
-    await Promise.allSettled([ownerTask, childTask]);
-    channel.stream.destroy();
-    process.removeListener('SIGINT', onInterrupt);
-  }
+  return runOwnerLifecycle({ child, stream: child.stdio[4], trust, binding, plan, index, previous,
+    installation, activation, now, checkAuthority, key });
 }
 
 if (import.meta.main) {

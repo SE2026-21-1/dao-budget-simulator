@@ -11,11 +11,17 @@ const runner = fileURLToPath(new URL('../scripts/sc10_m1_provider_probe.mjs', im
 test('no default invocation, old grant, debug environment or piped credential permits a POST', () => {
   for (const [args, env, reason] of [
     [[], {}, 'INACTIVE'], [['--approved-tv4'], {}, 'INACTIVE'],
-    [['--tv4-authorized-once'], { DEBUG: '1' }, 'UNSAFE_RUNTIME'],
-    [['--tv4-authorized-once'], {}, 'TTY_REQUIRED'],
+    [['--tv4-authorized-once'], {}, 'INACTIVE'],
+    [['--tv4-m1-v2-once'], { DEBUG: '1' }, 'UNSAFE_RUNTIME'],
+    [['--tv4-m1-v2-once'], {}, 'TTY_REQUIRED'],
   ]) {
     const child = spawnSync(process.execPath, [runner, ...args], { encoding: 'utf8', env, input: 'discarded-marker' });
-    assert.equal(child.status, 1);
+    // Report startup failures without printing paths, environment or child output.
+    const evidence = JSON.stringify({ reason, node: process.version, platform: process.platform,
+      status: child.status, signal: child.signal, error: child.error?.code,
+      stdoutBytes: Buffer.byteLength(child.stdout ?? ''), stderrBytes: Buffer.byteLength(child.stderr ?? ''),
+      startup: child.stderr?.match(/ERR_MODULE_NOT_FOUND|ERR_UNKNOWN_FILE_EXTENSION|error while loading shared libraries|SyntaxError/)?.[0] });
+    assert.ok(!child.error && !child.signal && child.status === 1 && child.stdout?.trim(), evidence);
     const report = JSON.parse(child.stdout);
     assert.deepEqual([report.posts, report.observed, report.unknownDebt], [0, reason, false]);
     assert.doesNotMatch(child.stdout + child.stderr, /discarded-marker/);

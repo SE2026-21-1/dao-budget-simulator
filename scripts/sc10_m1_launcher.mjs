@@ -81,12 +81,12 @@ function transport(route, agent, cancellation) {
 // A local interlock, not a grant issuer. Approvals and account exclusivity
 // must be independently checked by TV4 before invoking the approved command.
 export async function launch({ inactiveReport, probe, waitForSlot }) {
-  if (process.argv.length !== 3 || process.argv[2] !== '--tv4-authorized-once') return inactiveReport();
+  if (process.argv.length !== 3 || process.argv[2] !== '--tv4-m1-v2-once') return inactiveReport();
   if (process.platform !== 'linux' || process.versions.node !== '24.15.0' || process.execArgv.length ||
       Object.keys(process.env).some(key => !['TERM', 'LANG', 'PATH'].includes(key))) return inactiveReport('UNSAFE_RUNTIME');
   if (!process.stdin.isTTY || !process.stderr.isTTY) return inactiveReport('TTY_REQUIRED');
-  const ack = await hiddenLine('Only after TV1+TV2 M1 approvals, exclusive drained account and zero debt. Type M1 VERIFIED ONCE: ');
-  if (ack !== 'M1 VERIFIED ONCE') return inactiveReport('NOT_CONFIRMED');
+  const ack = await hiddenLine('Only after fresh TV1+TV2 M1 v2 approvals, exclusive drained account and zero debt. Type M1 V2 VERIFIED ONCE: ');
+  if (ack !== 'M1 V2 VERIFIED ONCE') return inactiveReport('NOT_CONFIRMED');
   const route = await hiddenLine('Approved Sepolia HTTPS route (hidden): ');
   if (!approvedRoute(route)) return inactiveReport('ROUTE_POLICY');
   try { claimRun(); }

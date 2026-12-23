@@ -101,6 +101,7 @@ export async function runOwnerLifecycle({ child, stream, trust, binding, plan, i
       return sign(null, bytes, key).toString('hex');
     },
     approvalDelivered,
+    signal: lifecycle.signal,
   }).catch(error => { stop(error.code ?? 'OWNER_HOLD'); throw error; });
   try {
     await Promise.all([ownerTask, childTask]);

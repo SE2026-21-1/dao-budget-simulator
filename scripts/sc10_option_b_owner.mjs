@@ -50,10 +50,40 @@ export async function signActivation(trust, binding, index, previous, { createdA
   return activation;
 }
 
+export function writeFrame(socket, frame, signal) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const cleanup = () => {
+      socket.removeListener('error', onError);
+      socket.removeListener('close', onClose);
+      signal?.removeEventListener('abort', onAbort);
+    };
+    const finish = error => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (error) reject(error);
+      else if (signal?.aborted) reject(Object.assign(new Error('OWNER_CANCELLED'), { code: 'OWNER_CANCELLED' }));
+      else resolve();
+    };
+    const onError = error => finish(error);
+    const onClose = () => finish(Object.assign(new Error('OWNER_DISCONNECTED'), { code: 'OWNER_DISCONNECTED' }));
+    const onAbort = () => finish(Object.assign(new Error('OWNER_CANCELLED'), { code: 'OWNER_CANCELLED' }));
+    socket.once('error', onError);
+    socket.once('close', onClose);
+    signal?.addEventListener('abort', onAbort, { once: true });
+    try {
+      socket.write(frame, finish);
+    } catch (error) {
+      finish(error);
+    }
+  });
+}
+
 // Opposite end of the CLI's fd4, one socket per row. The operator supplies the
 // verified campaign and independent head, never a row or trust key from fd4.
 export async function serveOwner(socket, { trust, binding, plan, index, previous, installation, activation,
-  now, approve, sign, checkAuthority, approvalDelivered }) {
+  now, approve, sign, checkAuthority, approvalDelivered, signal }) {
   const lines = createInterface({ input: socket, crlfDelay: Infinity });
   const incoming = lines[Symbol.asyncIterator]();
   async function receive(ordinal) {
@@ -98,7 +128,7 @@ export async function serveOwner(socket, { trust, binding, plan, index, previous
     const answer = await approve(request);
     assert.equal(answer, `APPROVE_ONCE ${grant}`, 'REVIEW_REQUIRED');
     const acceptedAt = current();
-    socket.write(answer + '\n');
+    await writeFrame(socket, answer + '\n', signal);
 
     // Reconstruct both messages. In particular the second must depend on this
     // exact session signature, not merely the same transaction or grant.
@@ -112,7 +142,7 @@ export async function serveOwner(socket, { trust, binding, plan, index, previous
     assert.match(session.signature, /^[0-9a-f]{128}$/, 'SESSION_SIGNATURE');
     assert.ok(verify(null, opening, key, Buffer.from(session.signature, 'hex')), 'SESSION_SIGNATURE');
     const signedAt = current();
-    socket.write(session.signature + '\n');
+    await writeFrame(socket, session.signature + '\n', signal);
 
     const second = await receive(2);
     const [, , , quotedAt, issuedAt] = second.fields;
@@ -126,7 +156,7 @@ export async function serveOwner(socket, { trust, binding, plan, index, previous
     approval.signature = await sign(decision);
     checkClaim(binding, plan, index, previous, { row, session, approval });
     assert.ok(current() + review.loadMs < expiresAt, 'QUOTE_EXPIRED');
-    socket.write(approval.signature + '\n');
+    await writeFrame(socket, approval.signature + '\n', signal);
     approvalDelivered?.();
     socket.end(() => socket.destroy());
   } catch (error) {

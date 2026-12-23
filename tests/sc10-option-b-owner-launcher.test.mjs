@@ -23,14 +23,14 @@ async function fixture(expiresAt = 480000) {
   const activation = await signActivation(trust, binding, 0, previous, { createdAt: 0, expiresAt }, issuerSign);
   return { issuer, owner, trust, binding, plan, previous, installation, activation };
 }
-function childSource(mode, state) { return `import {createReadStream,createWriteStream} from 'node:fs'; import {createInterface} from 'node:readline'; import {digest,intent,sessionBytes} from './tests/helpers/sc10-b-ledger.mjs'; import {decisionBytes} from './scripts/sc10_tx_operator.mjs'; const s=${JSON.stringify({binding:state.binding,plan:state.plan,previous:state.previous})}; const out=createWriteStream(null,{fd:4}); const row=intent(s.binding,0,s.previous,s.plan[0],s.binding.cap,'00000000-0000-4000-8000-000000000000'); const lifetimeMs=s.binding.pins.lifetimeMs; out.write(JSON.stringify({ordinal:0,request:{row,lifetimeMs,grant:digest({row,lifetimeMs})}})+'\\n'); if (${JSON.stringify(mode)}==='fail') process.exit(2); if (${JSON.stringify(mode)}==='delayed') setTimeout(()=>process.exit(2),100); if (${JSON.stringify(mode)}==='close'){out.destroy();process.exit(2)}; const lines=createInterface({input:createReadStream(null,{fd:4})}); let n=0; lines.on('line',line=>{n++; if(n===1){out.write(JSON.stringify({ordinal:1,messageBase64:sessionBytes(row,1000,1000+lifetimeMs).toString('base64')})+'\\n')} else if(n===2){const approval={decision:'APPROVE_ONCE',operator:'dung0611',intent:digest({row,session:{openedAt:1000,closesAt:1000+lifetimeMs,signature:line}}),quotedAt:1000,issuedAt:1000,expiresAt:61000}; out.write(JSON.stringify({ordinal:2,messageBase64:decisionBytes(approval).toString('base64')})+'\\n'); setTimeout(()=>process.exit(0),${JSON.stringify(mode)}==='slow-success'?2500:10)}});`; }
-async function run(mode, {inputText = '', expiresAt = 480000} = {}) {
+function childSource(mode, state) { return `import {createReadStream,createWriteStream} from 'node:fs'; import {createInterface} from 'node:readline'; import {digest,intent,sessionBytes} from './tests/helpers/sc10-b-ledger.mjs'; import {decisionBytes} from './scripts/sc10_tx_operator.mjs'; const s=${JSON.stringify({binding:state.binding,plan:state.plan,previous:state.previous})}; const out=createWriteStream(null,{fd:4}); const row=intent(s.binding,0,s.previous,s.plan[0],s.binding.cap,'00000000-0000-4000-8000-000000000000'); const lifetimeMs=s.binding.pins.lifetimeMs; out.write(JSON.stringify({ordinal:0,request:{row,lifetimeMs,grant:digest({row,lifetimeMs})}})+'\\n'); if (${JSON.stringify(mode)}==='fail') process.exit(2); if (${JSON.stringify(mode)}==='delayed') setTimeout(()=>process.exit(2),100); if (${JSON.stringify(mode)}==='close'){out.destroy();process.exit(2)}; const lines=createInterface({input:createReadStream(null,{fd:4})}); let n=0; lines.on('line',line=>{n++; if(n===1){out.write(JSON.stringify({ordinal:1,messageBase64:sessionBytes(row,1000,1000+lifetimeMs).toString('base64')})+'\\n')} else if(n===2){const approval={decision:'APPROVE_ONCE',operator:'dung0611',intent:digest({row,session:{openedAt:1000,closesAt:1000+lifetimeMs,signature:line}}),quotedAt:1000,issuedAt:1000,expiresAt:61000}; out.write(JSON.stringify({ordinal:2,messageBase64:decisionBytes(approval).toString('base64')})+'\\n'); setTimeout(()=>process.exit(0),${JSON.stringify(mode)}==='slow-success'?1245:10)}});`; }
+async function run(mode, {inputText = '', expiresAt = 480000, now = () => 1000} = {}) {
   const state = await fixture(expiresAt);
   const input = new PassThrough(), output = new PassThrough();
   if (inputText) setImmediate(() => input.write(typeof inputText === 'function' ? inputText(state) : inputText));
   const child = spawn(process.execPath, ['--input-type=module','-e',childSource(mode,state)], { cwd: new URL('../', import.meta.url), stdio: ['pipe','ignore','ignore','ignore','pipe'] });
   const childClosed = once(child, 'close');
-  const started = Date.now(); let result; try { result = await runOwnerLifecycle({ child, stream: child.stdio[4], ...state, index: 0, now: () => 1000, key: state.owner.pair.privateKey, checkAuthority() {}, input, output }); } catch (error) { result = error; }
+  const started = Date.now(); let result; try { result = await runOwnerLifecycle({ child, stream: child.stdio[4], ...state, index: 0, now, key: state.owner.pair.privateKey, checkAuthority() {}, input, output }); } catch (error) { result = error; }
   const elapsed = Date.now() - started; const [code, signal] = await timeout(childClosed); input.destroy(); output.destroy(); return { result, elapsed, code, signal };
 }
 
@@ -43,3 +43,17 @@ test('actual child is reaped on controlled HOLD', async () => { const r=await ru
 test('actual termination is bounded under teardown', async () => { const r=await run('fail'); assert.ok(r.elapsed<1500); });
 test('actual lifecycle has no uncaught child state error', async () => { const r=await run('fail'); assert.doesNotMatch(String(r.result?.stack??r.result),/ReferenceError: childExited/); });
 test('actual cancellation leaves no pending owner result', async () => { const r=await run('close'); assert.notEqual(r.result?.status,'EXECUTOR_COMPLETED'); });
+test('approval delivery before a 0.8s deadline permits completion at 1.245s', async () => {
+  let first = true;
+  const r = await run('slow-success', {
+    expiresAt: 100000,
+    now: () => first ? (first = false, 99200) : 1000,
+    inputText: s => {
+      const row = intent(s.binding, 0, s.previous, s.plan[0], s.binding.cap, '00000000-0000-4000-8000-000000000000');
+      return `APPROVE_ONCE ${digest({ row, lifetimeMs: s.binding.pins.lifetimeMs })}\n`;
+    },
+  });
+  assert.equal(r.result.status, 'EXECUTOR_COMPLETED');
+  assert.equal(r.code, 0);
+  assert.ok(r.elapsed >= 1200);
+});

@@ -18,6 +18,26 @@ import { steps } from '../tests/helpers/sc10-b-ledger.mjs';
 
 const usage = 'inspect | execute --directory DIR --source-root E17 --inventory-sha256 HASH --provider-file FILE --count N --seal HASH --signer-config FILE --owner-key ENCRYPTED_PKCS8_PEM (executor password on anonymous fd3; owner decisions on private TTY)';
 const executorFlags = ['--directory', '--source-root', '--inventory-sha256', '--provider-file', '--count', '--seal', '--signer-config'];
+const abortError = () => Object.assign(new Error('OWNER_CANCELLED'), { code: 'OWNER_CANCELLED' });
+
+export function approvalQuestion({ request, signal, input = process.stdin, output = process.stderr }) {
+  if (signal.aborted) throw abortError();
+  const tty = createInterface({ input, output, terminal: true });
+  let cancel;
+  const stop = new Promise((_, reject) => {
+    cancel = () => reject(abortError());
+    if (signal.aborted) cancel();
+    else signal.addEventListener('abort', cancel, { once: true });
+  });
+  const question = tty.question('Enter APPROVE_ONCE and the displayed grant, or decline: ', { signal });
+  return Promise.race([question, stop]).then(answer => {
+    if (signal.aborted) throw abortError();
+    return answer;
+  }).finally(() => {
+    signal.removeEventListener('abort', cancel);
+    tty.close();
+  });
+}
 
 async function ownerKey(path, expected) {
   const pem = await readCasePrivateFile(path);
@@ -58,20 +78,63 @@ export async function main([command = 'inspect', ...args]) {
   checkAuthority();
   const key = await ownerKey(a['--owner-key'], operatorKey(binding.review));
   checkAuthority();
+  const lifecycle = new AbortController();
+  const channel = { stream: null };
+  let finalSignatureDelivered = false;
+  let signatureCount = 0;
+  let killTimer;
+  const stop = reason => {
+    if (!lifecycle.signal.aborted) lifecycle.abort(reason);
+    if (!childExited) {
+      child.kill('SIGTERM');
+      clearTimeout(killTimer);
+      killTimer = setTimeout(() => { if (!childExited) child.kill('SIGKILL'); }, 2000);
+    }
+  };
+  const onInterrupt = () => stop('OPERATOR_INTERRUPT');
+  process.once('SIGINT', onInterrupt);
   const child = spawn(process.execPath, ['--import', 'tsx', 'scripts/sc10_option_b_cli.mjs', 'execute',
     ...executorFlags.flatMap(flag => [flag, a[flag]])], { cwd: new URL('../', import.meta.url),
     stdio: ['ignore', 'inherit', 'inherit', 3, 'pipe'], env: { PATH: '/usr/bin:/bin', LC_ALL: 'C' } });
-  const closed = once(child, 'close');
+  channel.stream = child.stdio[4];
+  const childTask = new Promise((resolve, reject) => {
+    child.once('error', error => { stop('EXECUTOR_ERROR'); reject(error); });
+    child.once('close', (code, signal) => {
+      childExited = true;
+      clearTimeout(killTimer);
+      if (code === 0) resolve({ code, signal });
+      else { stop('EXECUTOR_HOLD'); reject(Object.assign(new Error('EXECUTOR_HOLD'), { code: 'EXECUTOR_HOLD' })); }
+    });
+  });
+  channel.stream.once('error', () => { if (!finalSignatureDelivered) stop('DECISION_CHANNEL_ERROR'); });
+  channel.stream.once('close', () => { if (!finalSignatureDelivered) stop('DECISION_CHANNEL_CLOSED'); });
+  const deadline = Math.max(0, activation.expiresAt - now());
+  const deadlineTimer = setTimeout(() => stop('ACTIVATION_EXPIRED'), deadline);
+  const ownerTask = serveOwner(channel.stream, { trust, binding, plan, index, previous, installation, activation, now, checkAuthority,
+    async approve(request) {
+      lifecycle.signal.throwIfAborted();
+      console.error(JSON.stringify({ request, activationExpiresAt: activation.expiresAt }, null, 2));
+      const answer = await approvalQuestion({ request, signal: lifecycle.signal });
+      lifecycle.signal.throwIfAborted();
+      return answer;
+    },
+    sign(bytes) {
+      lifecycle.signal.throwIfAborted();
+      const signature = sign(null, bytes, key).toString('hex');
+      if (++signatureCount >= 2) finalSignatureDelivered = true;
+      return signature;
+    },
+  }).catch(error => { stop(error.code ?? 'OWNER_HOLD'); throw error; });
   try {
-    await Promise.all([serveOwner(child.stdio[4], { trust, binding, plan, index, previous, installation, activation, now, checkAuthority,
-      async approve(request) {
-        console.error(JSON.stringify({ request, activationExpiresAt: activation.expiresAt }, null, 2));
-        const tty = createInterface({ input: process.stdin, output: process.stderr });
-        try { return await tty.question('Enter APPROVE_ONCE and the displayed grant, or decline: '); }
-        finally { tty.close(); }
-      }, sign: bytes => sign(null, bytes, key).toString('hex') }), closed.then(([code]) => assert.equal(code, 0, 'EXECUTOR_HOLD'))]);
+    await Promise.all([ownerTask, childTask]);
     return { status: 'EXECUTOR_COMPLETED', index };
-  } finally { child.stdio[4]?.destroy(); }
+  } finally {
+    clearTimeout(deadlineTimer);
+    stop('OWNER_CLEANUP');
+    await Promise.allSettled([ownerTask, childTask]);
+    channel.stream.destroy();
+    process.removeListener('SIGINT', onInterrupt);
+  }
 }
 
 if (import.meta.main) {

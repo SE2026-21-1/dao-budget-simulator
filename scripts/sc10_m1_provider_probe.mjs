@@ -56,6 +56,12 @@ const identity = ['number', 'hash', 'parentHash', 'stateRoot', 'timestamp', 'tra
 function sameBlock(a, b) {
   return identity.every(key => isDeepStrictEqual(a[key], b[key]));
 }
+const amsterdamTime = 1791294816n;
+function gasRules(timestamp) {
+  return timestamp >= amsterdamTime
+    ? { intrinsic: 12000n, txCap: 0xffffffffn }
+    : { intrinsic: 21000n, txCap: 1n << 24n };
+}
 function pending(row, tip, limitations, prior) {
   const n = quantity(row?.number, 'PENDING_NUMBER');
   const child = BigInt(tip.number) + 1n;
@@ -68,6 +74,9 @@ function pending(row, tip, limitations, prior) {
   if (row.stateRoot === zero) limitations.add('ROOT_ZERO');
   const gasLimit = quantity(row.gasLimit, 'INVALID_PENDING_GAS_LIMIT');
   requireResult(gasLimit >= 5000n && gasLimit < 1n << 63n, 'INVALID_PENDING_GAS_LIMIT');
+  const timestamp = quantity(row.timestamp, 'INVALID_PENDING_TIMESTAMP');
+  requireResult(timestamp < 1n << 64n, 'INVALID_PENDING_TIMESTAMP');
+  if (timestamp <= BigInt(tip.timestamp)) conflict('NOT_AFTER_PARENT');
   quantity(row.baseFeePerGas, 'BASE_FEE');
   requireResult(Array.isArray(row.withdrawals) && row.withdrawals.every(w => address(w?.address)), 'WITHDRAWALS');
   requireResult(Array.isArray(row.transactions), 'PENDING_TRANSACTIONS');
@@ -87,7 +96,7 @@ function pending(row, tip, limitations, prior) {
     senders.set(key, id);
     hashes.set(id, key);
   }
-  return { senders, hashes, gasLimit };
+  return { senders, hashes, gasLimit, timestamp };
 }
 function checkNumber(result, h) {
   requireResult(hash(result), 'NUMBER_WORD');
@@ -165,10 +174,11 @@ async function exchange(post, packet, timeout) {
 // assertion that the series closed, nor that the operational path is safe.
 // Only a missing prerequisite blocks a check. Other unsent reads are untested.
 const dependsOn = {
-  chainId: null, genesis: 'chainId', latest: 'genesis', anchor: 'latest', anchorByHash: 'anchor',
-  pendingOpen: 'latest', pendingNonce: 'genesis', pendingCode: 'genesis', pendingBalance: 'genesis',
-  gasPrice: 'genesis', estimateGas: 'pendingCode', numberedCall: 'anchor', canonicalHashCall: 'anchorByHash',
-  historicalLogs: 'anchor', pendingClose: 'pendingOpen', anchorClose: 'anchor', latestClose: 'latest',
+  chainId: [], genesis: ['chainId'], latest: ['genesis'], anchor: ['latest'], anchorByHash: ['anchor'],
+  pendingOpen: ['latest'], pendingNonce: ['genesis'], pendingCode: ['genesis'], pendingBalance: ['genesis'],
+  gasPrice: ['genesis'], estimateGas: ['pendingOpen', 'pendingCode'], numberedCall: ['anchor'],
+  canonicalHashCall: ['anchorByHash'], historicalLogs: ['anchor'], pendingClose: ['pendingOpen'],
+  anchorClose: ['anchor'], latestClose: ['latest'],
 };
 const checks = Object.keys(dependsOn);
 
@@ -177,6 +187,7 @@ export function inactiveReport(observed = 'INACTIVE') {
     observed, posts: 0, tcu: 0, billingCU: 0, elapsedMs: 0, unknownDebt: false, safeStop: true, limitations: [],
     capabilities: Object.fromEntries(checks.map(name => [name, 'UNTESTED'])), findings: [],
     estimateGas: null, pendingGasLimit: null, closingGasLimit: null, intrinsicLowerBound: null,
+    latestTimestamp: null, pendingTimestamp: null, closingTimestamp: null, transactionGasCap: null,
     diagnosticUpperBound: null, responseElapsedMs: [], transactionPreflight: 'UNTESTED' };
 }
 
@@ -239,6 +250,7 @@ export async function probe({ post, now = () => performance.now(), isolated, unk
     const tip = await read(block, ['latest', false], 'canonical', 'LATEST_WITH_K2');
     const height = header(tip);
     canonical(height >= 2n, 'INSUFFICIENT_DEPTH');
+    report.latestTimestamp = BigInt(tip.timestamp).toString();
     const h = height - 2n, number = tag(h);
     const anchor = await read(block, [number, false], 'canonical', 'LATEST_MINUS_TWO');
     canonical(header(anchor) === h, 'H_HEIGHT');
@@ -248,6 +260,7 @@ export async function probe({ post, now = () => performance.now(), isolated, unk
     canonical(sameBlock(anchor, pinned), 'HASH_LOOKUP_DRIFT');
     const open = pending(await read(block, ['pending', true], 'pending', 'LATEST_CHILD'), tip, limitations);
     report.pendingGasLimit = open.gasLimit.toString();
+    report.pendingTimestamp = open.timestamp.toString();
     const account = [simulation, 'pending'];
     requireResult(quantity(await read('eth_getTransactionCount', account, 'pending', 'NONCE_QUANTITY'), 'NONCE') <
       1n << 64n, 'NONCE');
@@ -258,15 +271,21 @@ export async function probe({ post, now = () => performance.now(), isolated, unk
     if (quantity(await read('eth_gasPrice', [], 'provider', 'PRICE_QUANTITY'), 'GAS_PRICE') === 0n)
       finding('ZERO_PRICE');
     const tx = { from: simulation, to: simulation, data: '0x', value: '0x0' };
-    // EIP-2780: no recipient or value charge on this empty self-transfer.
-    // L is a fork reference, not proof of the estimator's internal context.
-    const amsterdam = BigInt(tip.timestamp) >= 1791294816n;
-    const intrinsic = amsterdam ? 12000n : 21000n;
-    const txCap = amsterdam ? 0xffffffffn : 1n << 24n;
-    report.intrinsicLowerBound = intrinsic.toString();
-    report.diagnosticUpperBound = (open.gasLimit < txCap ? open.gasLimit : txCap).toString();
+    // A pending header is not a binding on the estimator. Across Amsterdam
+    // use the union of plausible ranges and separately flag uncertainty.
+    const latestTime = BigInt(tip.timestamp);
+    function bounds(time) {
+      const rules = gasRules(time);
+      report.intrinsicLowerBound = rules.intrinsic.toString();
+      report.transactionGasCap = rules.txCap.toString();
+      report.diagnosticUpperBound = (open.gasLimit < rules.txCap ? open.gasLimit : rules.txCap).toString();
+      return rules;
+    }
+    const { intrinsic, txCap } = bounds(open.timestamp);
     const gas = quantity(await read('eth_estimateGas', [tx, 'pending'], 'pending', 'SELF_TRANSFER_GAS'), 'INVALID_GAS_QUANTITY');
     report.estimateGas = gas.toString();
+    if (latestTime < amsterdamTime && open.timestamp >= amsterdamTime)
+      finding('ESTIMATE_FORK_AMBIGUOUS');
     if (gas < intrinsic) finding('ESTIMATE_BELOW_INTRINSIC');
     if (gas > open.gasLimit) finding('ESTIMATE_ABOVE_PENDING_GAS_LIMIT');
     if (gas > txCap) finding('ESTIMATE_ABOVE_TX_CAP');
@@ -278,6 +297,22 @@ export async function probe({ post, now = () => performance.now(), isolated, unk
     const closing = pending(await read(block, ['pending', true], 'pending', 'SAME_PARENT_CONSISTENT_IDENTITIES'),
       tip, limitations, open);
     report.closingGasLimit = closing.gasLimit.toString();
+    report.closingTimestamp = closing.timestamp.toString();
+    if (closing.timestamp < open.timestamp) {
+      finding('PENDING_TIMESTAMP_REGRESSION');
+      capabilities.estimateGas = 'ANOMALOUS_DIAGNOSTIC';
+    }
+    if (open.timestamp < amsterdamTime && closing.timestamp >= amsterdamTime) {
+      // The second frame widens both bounds. Withdraw only conclusions
+      // contradicted by this new evidence; keep independent findings.
+      const rules = bounds(closing.timestamp);
+      const stale = findings.findIndex(({ reason }) =>
+        (reason === 'ESTIMATE_BELOW_INTRINSIC' && gas >= rules.intrinsic) ||
+        (reason === 'ESTIMATE_ABOVE_TX_CAP' && gas <= rules.txCap));
+      if (stale !== -1) findings.splice(stale, 1);
+      finding('ESTIMATE_FORK_AMBIGUOUS');
+      capabilities.estimateGas = 'ANOMALOUS_DIAGNOSTIC';
+    }
     if (closing.gasLimit !== open.gasLimit) {
       finding('ESTIMATE_CONTEXT_INCONSISTENT');
       capabilities.estimateGas = 'ANOMALOUS_DIAGNOSTIC';
@@ -298,8 +333,7 @@ export async function probe({ post, now = () => performance.now(), isolated, unk
       const failed = checks[report.step - 1];
       capabilities[failed] = stop.status;
       for (const name of checks.slice(report.step)) {
-        const dependency = dependsOn[name];
-        if (dependency === failed || capabilities[dependency] === 'DEPENDENCY_BLOCKED')
+        if (dependsOn[name].some(dep => dep === failed || capabilities[dep] === 'DEPENDENCY_BLOCKED'))
           capabilities[name] = 'DEPENDENCY_BLOCKED';
       }
     }

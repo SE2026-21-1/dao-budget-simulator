@@ -16,6 +16,7 @@ const latest = { number: '0x100', hash: word(20), parentHash: word(19), stateRoo
 const tx = { from: `0x${'ab'.repeat(20)}`, nonce: '0x2', hash: word(30) };
 const addition = { from: `0x${'cd'.repeat(20)}`, nonce: '0x2', hash: word(31) };
 const pending = {
+  timestamp: '0x6b300024',
   number: '0x101', parentHash: latest.hash, stateRoot: word(0), transactions: [tx],
   withdrawals: [], gasLimit: '0x3938700', baseFeePerGas: '0x1',
 };
@@ -322,12 +323,62 @@ for (const gas of [0n, 1n, 11999n, 12000n, 12001n, 20999n, 21000n, 21001n, 25200
   });
 }
 
-test('fork reference changes only the synthetic lower bound', async () => {
-  for (const [timestamp, status] of [[1791294815, 'DIAGNOSTIC_FINDINGS'], [1791294816, 'PASS_SAMPLE_ONLY']]) {
-    const tip = { ...latest, timestamp: `0x${timestamp.toString(16)}` };
-    const anchor = { ...h, timestamp: `0x${(timestamp - 24).toString(16)}` };
-    await sample(status, 11, result('0x2ee0'), {}, 17, { 3: tip, 4: anchor, 5: anchor, 16: anchor, 17: tip });
+const hex = n => `0x${n.toString(16)}`;
+function forkFrames(parent, open, close, gas) {
+  const time = offset => hex(1791294816 + offset);
+  const tip = { ...latest, timestamp: time(parent) };
+  const anchor = { ...h, timestamp: time(parent - 24) };
+  return { 3: tip, 4: anchor, 5: anchor, 6: { ...pending, timestamp: time(open) }, 11: hex(gas),
+    15: { ...pending, timestamp: time(close) }, 16: anchor, 17: tip };
+}
+const ambiguous = 'ESTIMATE_FORK_AMBIGUOUS';
+for (const [parent, open, close, gas, reasons] of [
+  [-24, -12, -12, 20999, ['ESTIMATE_BELOW_INTRINSIC']],
+  [-24, -12, -12, 21000, []],
+  [-24, -12, -12, 2 ** 24 + 1, ['ESTIMATE_ABOVE_TX_CAP']],
+  [-12, 0, 0, 12000, [ambiguous]], [-12, 12, 12, 20999, [ambiguous]],
+  [-12, 0, 0, 21000, [ambiguous]], [-12, 0, 0, 11999, [ambiguous, 'ESTIMATE_BELOW_INTRINSIC']],
+  [-12, 0, 0, 2 ** 24 + 1, [ambiguous]],
+  [-12, 0, 0, 2 ** 32, [ambiguous, 'ESTIMATE_ABOVE_PENDING_GAS_LIMIT', 'ESTIMATE_ABOVE_TX_CAP']],
+  [-24, -12, 0, 12000, [ambiguous]], [-24, -12, 0, 2 ** 24 + 1, [ambiguous]],
+  [-24, 0, -12, 12000, [ambiguous, 'PENDING_TIMESTAMP_REGRESSION']],
+  [0, 12, 12, 12000, []], [12, 24, 36, 20999, []], [0, 24, 12, 21000, ['PENDING_TIMESTAMP_REGRESSION']],
+]) test(`fork offsets ${parent}/${open}/${close}, gas ${gas}`, async () => {
+  const report = await sample(reasons.length ? 'DIAGNOSTIC_FINDINGS' : 'PASS_SAMPLE_ONLY',
+    17, null, {}, 17, forkFrames(parent, open, close, gas));
+  assert.deepEqual(report.findings.map(f => f.reason), reasons);
+  assert.equal(report.transactionGasCap, Math.max(open, close) >= 0 ? '4294967295' : '16777216');
+  assert.equal(report.capabilities.estimateGas, reasons.length ? 'ANOMALOUS_DIAGNOSTIC' : 'VERIFIED');
+  assert.equal(report.capabilities.latestClose, 'VERIFIED');
+});
+
+for (const step of [6, 15]) test(`validate pending timestamp at ${step}`, async () => {
+  for (const timestamp of [undefined, '0x01', '0x10000000000000000']) {
+    const r = await sample('INVALID_RESPONSE', step, result({ ...pending, timestamp }));
+    assert.equal(r.observed, 'INVALID_PENDING_TIMESTAMP');
   }
+  const r = await sample('PENDING_INCONSISTENCY', step, result({ ...pending, timestamp: latest.timestamp }));
+  assert.equal(r.observed, 'NOT_AFTER_PARENT');
+});
+
+test('fork uncertainty survives a later fatal response', async () => {
+  const r = await sample('RATE_LIMITED', 12, () => ({ status: 429 }), {}, 12, forkFrames(-12, 0, 0, 12000));
+  assert.deepEqual(r.findings.map(f => f.reason), [ambiguous]);
+  assert.equal(r.closingTimestamp, null);
+});
+
+test('both estimate prerequisites propagate failure without blocking independent unsent reads', async () => {
+  for (const [step, value] of [[6, null], [6, { ...pending, gasLimit: '0x0' }], [8, '0xz']]) {
+    const { capabilities: c } = await sample('INVALID_RESPONSE', step, result(value));
+    assert.equal(c.estimateGas, 'DEPENDENCY_BLOCKED');
+    assert.equal(c.pendingClose, step === 6 ? 'DEPENDENCY_BLOCKED' : 'UNTESTED');
+    assert.equal(c.numberedCall, 'UNTESTED');
+    assert.equal(c.anchorByHash, 'VERIFIED');
+  }
+  const { capabilities: c } = await sample('INVALID_RESPONSE', 2, result(null));
+  for (const key of ['pendingOpen', 'pendingCode', 'estimateGas', 'pendingClose', 'canonicalHashCall'])
+    assert.equal(c[key], 'DEPENDENCY_BLOCKED');
+  assert.equal(c.chainId, 'VERIFIED');
 });
 
 test('multiple findings survive close and do not conceal a later reorg', async () => {

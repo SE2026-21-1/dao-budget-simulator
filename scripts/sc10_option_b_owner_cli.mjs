@@ -58,7 +58,6 @@ export async function runOwnerLifecycle({ child, stream, trust, binding, plan, i
   input = process.stdin, output = process.stderr }) {
   const lifecycle = new AbortController();
   let finalSignatureDelivered = false;
-  let signatureCount = 0;
   let childExited = false;
   let killTimer;
   const stop = reason => {
@@ -85,6 +84,10 @@ export async function runOwnerLifecycle({ child, stream, trust, binding, plan, i
   stream.once('close', () => { if (!finalSignatureDelivered) stop('DECISION_CHANNEL_CLOSED'); });
   const deadline = Math.max(0, activation.expiresAt - now());
   const deadlineTimer = setTimeout(() => stop('ACTIVATION_EXPIRED'), deadline);
+  const approvalDelivered = () => {
+    finalSignatureDelivered = true;
+    clearTimeout(deadlineTimer);
+  };
   const ownerTask = serveOwner(stream, { trust, binding, plan, index, previous, installation, activation, now, checkAuthority,
     async approve(request) {
       lifecycle.signal.throwIfAborted();
@@ -95,10 +98,9 @@ export async function runOwnerLifecycle({ child, stream, trust, binding, plan, i
     },
     sign(bytes) {
       lifecycle.signal.throwIfAborted();
-      const signature = sign(null, bytes, key).toString('hex');
-      if (++signatureCount >= 2) finalSignatureDelivered = true;
-      return signature;
+      return sign(null, bytes, key).toString('hex');
     },
+    approvalDelivered,
   }).catch(error => { stop(error.code ?? 'OWNER_HOLD'); throw error; });
   try {
     await Promise.all([ownerTask, childTask]);

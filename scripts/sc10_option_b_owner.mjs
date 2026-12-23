@@ -53,7 +53,7 @@ export async function signActivation(trust, binding, index, previous, { createdA
 // Opposite end of the CLI's fd4, one socket per row. The operator supplies the
 // verified campaign and independent head, never a row or trust key from fd4.
 export async function serveOwner(socket, { trust, binding, plan, index, previous, installation, activation,
-  now, approve, sign, checkAuthority }) {
+  now, approve, sign, checkAuthority, approvalDelivered }) {
   const lines = createInterface({ input: socket, crlfDelay: Infinity });
   const incoming = lines[Symbol.asyncIterator]();
   async function receive(ordinal) {
@@ -126,7 +126,9 @@ export async function serveOwner(socket, { trust, binding, plan, index, previous
     approval.signature = await sign(decision);
     checkClaim(binding, plan, index, previous, { row, session, approval });
     assert.ok(current() + review.loadMs < expiresAt, 'QUOTE_EXPIRED');
-    socket.end(approval.signature + '\n', () => socket.destroy());
+    socket.write(approval.signature + '\n');
+    approvalDelivered?.();
+    socket.end(() => socket.destroy());
   } catch (error) {
     socket.destroy();
     throw error;

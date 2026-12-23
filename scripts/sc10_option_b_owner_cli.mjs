@@ -82,6 +82,7 @@ export async function main([command = 'inspect', ...args]) {
   const channel = { stream: null };
   let finalSignatureDelivered = false;
   let signatureCount = 0;
+  let childExited = false;
   let killTimer;
   const stop = reason => {
     if (!lifecycle.signal.aborted) lifecycle.abort(reason);

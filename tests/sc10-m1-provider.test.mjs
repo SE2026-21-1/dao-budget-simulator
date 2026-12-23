@@ -10,9 +10,9 @@ const genesis = {
   parentHash: word(0), stateRoot: word(1), timestamp: '0x6159af19', transactions: [],
 };
 const h = { number: '0xfe', hash: word(10), parentHash: word(9), stateRoot: word(11),
-  timestamp: '0x69100000', transactions: [word(12)] };
+  timestamp: '0x6b300000', transactions: [word(12)] };
 const latest = { number: '0x100', hash: word(20), parentHash: word(19), stateRoot: word(21),
-  timestamp: '0x69100018', transactions: [] };
+  timestamp: '0x6b300018', transactions: [] };
 const tx = { from: `0x${'ab'.repeat(20)}`, nonce: '0x2', hash: word(30) };
 const addition = { from: `0x${'cd'.repeat(20)}`, nonce: '0x2', hash: word(31) };
 const pending = {
@@ -51,16 +51,17 @@ const rpcError = code => ({ id, jsonrpc }) => response({ id, jsonrpc, error: { c
 
 // Record outside the probe's error boundary: a caught assertion inside post must
 // not disguise a retry, a parallel request, a batch or a different method.
-async function sample(status, step, fault, options = {}, posts = step) {
+async function sample(status, step, fault, options = {}, posts = step, earlier = {}) {
   const calls = [];
   let active = 0, peak = 0;
-  async function post({ id, method, params }) {
+  async function post(packet) {
+    const { id, method, params } = JSON.parse(JSON.stringify(packet));
     const index = calls.length;
-    calls.push({ id, method, params: structuredClone(params) });
+    calls.push({ id, method, params });
     peak = Math.max(peak, ++active);
     try {
       await Promise.resolve();
-      const envelope = { jsonrpc: '2.0', id, result: transcript[index]?.[2] };
+      const envelope = { jsonrpc: '2.0', id, result: earlier[id] ?? transcript[index]?.[2] };
       return fault && index + 1 === step ? fault(envelope) : response(envelope);
     } finally { active--; }
   }
@@ -71,7 +72,7 @@ async function sample(status, step, fault, options = {}, posts = step) {
   assert.equal(active, 0);
   assert.doesNotMatch(JSON.stringify(report), /private-marker|fake-token/);
   assert.equal(report.status, status, `step ${step}: ${JSON.stringify(report)}`);
-  assert.equal(report.step, status === 'PASS_SAMPLE_ONLY' ? 17 : step);
+  assert.equal(report.step, ['PASS_SAMPLE_ONLY', 'DIAGNOSTIC_FINDINGS'].includes(status) ? 17 : step);
   if (step) assert.equal(report.method, requests[report.step - 1].method);
   const tcu = transcript.slice(0, posts).reduce((total, row) => total + row[3], 0);
   assert.equal(report.posts, posts);
@@ -89,14 +90,21 @@ async function sample(status, step, fault, options = {}, posts = step) {
 test('exact serial read allowlist; zero pending root and unrelated additions are compatible', async () => {
   const report = await sample('PASS_SAMPLE_ONLY', 17);
   assert.deepEqual([report.posts, report.tcu, report.billingCU], [17, 377, 372]);
+  assert.deepEqual(report.limitations, ['ROOT_ZERO']);
+  assert.deepEqual(Object.values(report.capabilities), Array(17).fill('VERIFIED'));
   assert.ok(!JSON.stringify(report).includes(tx.hash));
 });
 
 for (const { id, method } of requests) test(`stop at ${id} ${method} without retry or fallback`, async () => {
   await sample('TIMEOUT', id, () => { throw Object.assign(new Error(secret), { name: 'TimeoutError' }); });
-  await sample('RATE_LIMITED', id, () => ({ status: 429, body: secret }));
+  const stopped = await sample('RATE_LIMITED', id, () => ({ status: 429, body: secret }));
+  const evidence = Object.values(stopped.capabilities);
+  assert.deepEqual(evidence.slice(0, id - 1), Array(id - 1).fill('VERIFIED'));
+  assert.equal(evidence[id - 1], 'RATE_LIMITED');
+  assert.ok(evidence.slice(id).every(value => value === 'UNTESTED' || value === 'DEPENDENCY_BLOCKED'));
   await sample('INVALID_RESPONSE', id, () => ({ status: 200, body: `{${secret}` }));
   await sample('INVALID_RESPONSE', id, envelope => response({ ...envelope, id: String(id) }));
+  await sample('INVALID_RESPONSE', id, () => ({ status: 302, body: secret }));
 });
 
 test('reject ambiguous, batched and malformed envelopes, even if they contain the expected result', async () => {
@@ -128,16 +136,21 @@ for (const step of [12, 13]) test(`NUMBER at step ${step} distinguishes H-1, H+1
 });
 
 test('method and selector failures are not mistaken for a reorg or empty logs', async () => {
-  await sample('UNSUPPORTED_CAPABILITY', 13, rpcError(-32602));
+  assert.equal((await sample('INCONCLUSIVE', 13, rpcError(-32602))).observed, 'PARAMS_REJECTED');
   await sample('UNSUPPORTED_CAPABILITY', 14, rpcError(-32601));
-  await sample('UNSUPPORTED_CAPABILITY', 14, ({ id, jsonrpc }) =>
+  const unavailable = await sample('INCONCLUSIVE', 14, ({ id, jsonrpc }) =>
     response({ id, jsonrpc, error: { code: -32000, message: `historical unavailable ${secret}` } }));
+  assert.equal(unavailable.observed, 'READ_UNAVAILABLE');
   await sample('INCONCLUSIVE', 14, rpcError(-32000));
 });
 
 test('a new head is drift rather than permanent incompatibility', async () => {
-  await sample('HEAD_DRIFT', 17, result({ ...latest, number: '0x101', hash: word(22),
-    parentHash: latest.hash, timestamp: '0x69100024' }));
+  const advanced = await sample('HEAD_DRIFT', 17, result({ ...latest, number: '0x101', hash: word(22),
+    parentHash: latest.hash, timestamp: '0x6b300024' }));
+  assert.equal(advanced.observed, 'LATEST_ADVANCED');
+  assert.equal(advanced.capabilities.anchorClose, 'VERIFIED');
+  assert.equal(advanced.capabilities.latestClose, 'HEAD_DRIFT');
+  assert.equal((await sample('HEAD_DRIFT', 17, result(h))).observed, 'LATEST_REGRESSED');
   await sample('HEAD_DRIFT', 15, result({ ...pending, number: '0x102', parentHash: word(22) }));
 });
 
@@ -164,8 +177,7 @@ for (const [step, label, value] of [
   [4, 'zero canonical root', { ...h, stateRoot: word(0) }],
   [6, 'missing pending root', { ...pending, stateRoot: undefined }],
   [7, 'noncanonical nonce quantity', '0x00'], [8, 'malformed code', '0xz'],
-  [9, 'numeric balance', 1], [10, 'zero gas price', '0x0'], [11, 'numeric estimate', 21000],
-  [11, 'below intrinsic gas', '0x5207'], [11, 'above block gas limit', '0x3938701'],
+  [9, 'numeric balance', 1], [10, 'malformed gas price', '0x00'], [11, 'numeric estimate', 21000],
   [14, 'logs not an array', {}], [14, 'missing log fields', [{}]],
 ]) test(`invalid response: ${label}`, async () => { await sample('INVALID_RESPONSE', step, result(value)); });
 
@@ -209,4 +221,220 @@ test('timeout actually aborts an unresponsive transport, with no second call', a
   t.mock.timers.tick(5001);
   const report = await pendingReport;
   assert.deepEqual([report.status, report.unknownDebt, calls, aborted], ['TIMEOUT', true, 1, true]);
+});
+
+test('header decorations are not identity; consensus fields and transaction order still bind', async () => {
+  for (const step of [5, 16, 17]) {
+    const header = step === 17 ? latest : h;
+    await sample('PASS_SAMPLE_ONLY', step, result({ ...header, size: '0xff', totalDifficulty: null, extra: secret }), {}, 17);
+    for (const delta of [{ transactions: [word(13)] }, { gasLimit: '0x12345' }, { withdrawals: [] },
+      { timestamp: '0x6b300034' }, { blockAccessListHash: word(44) }]) {
+      await sample('CANONICAL_MISMATCH', step, result({ ...header, ...delta }));
+    }
+  }
+  const withTwo = { ...h, transactions: [word(1), word(2)] };
+  await sample('CANONICAL_MISMATCH', 16, result({ ...withTwo, transactions: [word(2), word(1)] }),
+    {}, 16, { 4: withTwo, 5: withTwo });
+});
+
+test('valid historical logs require exact filter and canonical membership, not just a nonempty array', async () => {
+  const log = { address, topics: [transfer], data: '0x', removed: false, blockHash: h.hash, blockNumber: h.number,
+    transactionHash: h.transactions[0], transactionIndex: '0x0', logIndex: '0x1' };
+  await sample('PASS_SAMPLE_ONLY', 14, result([log]), {}, 17);
+  for (const delta of [{ blockHash: latest.hash }, { blockNumber: latest.number }, { transactionHash: word(14) },
+    { transactionIndex: '0x1' }]) await sample('CANONICAL_MISMATCH', 14, result([{ ...log, ...delta }]));
+  for (const delta of [{ address: tx.from }, { topics: [] }, { removed: true }, { data: '0xa' }, { logIndex: '0x01' }])
+    await sample('INVALID_RESPONSE', 14, result([{ ...log, ...delta }]));
+  await sample('INVALID_RESPONSE', 14, result([log, log]));
+});
+
+test('pending churn permits reordering, not conflicting identities or unusable gas limits', async () => {
+  await sample('PASS_SAMPLE_ONLY', 15, result({ ...pending, transactions: [addition, tx], stateRoot: word(90) }),
+    {}, 17, { 6: { ...pending, transactions: [tx, addition] } });
+  for (const step of [6, 15]) {
+    for (const gasLimit of ['0x0', '0x1387', '0x8000000000000000', '0x01', null])
+      assert.equal((await sample('INVALID_RESPONSE', step, result({ ...pending, gasLimit }))).observed,
+        'INVALID_PENDING_GAS_LIMIT');
+    await sample('INVALID_RESPONSE', step, result({ ...pending, transactions: [{ ...tx, hash: word(0) }] }));
+  }
+});
+
+test('step 11 rejects invalid wire data before interpreting estimates', async () => {
+  for (const bad of [null, '', '0x', '0x00', '0X1', '0xA', '0x05208', '0x-1', '21000', '0x5208 ', '0x1' + '0'.repeat(64)])
+    assert.equal((await sample('INVALID_RESPONSE', 11, result(bad))).observed,
+      bad === null ? 'MISSING_RESULT' : 'INVALID_GAS_QUANTITY');
+  for (const body of ['', 'null', '{"jsonrpc":"2.0","id":11,"id":11,"result":"0x5208"}', Buffer.from([0xff])])
+    await sample('INVALID_RESPONSE', 11, () => ({ status: 200, body }));
+  for (const id of [null, 10, 12, '11'])
+    await sample('INVALID_RESPONSE', 11, e => response({ ...e, id }));
+  await sample('RATE_LIMITED', 11, rpcError(429));
+  assert.equal((await sample('INCONCLUSIVE', 11, rpcError(-32603))).observed, 'ESTIMATE_RPC_ERROR');
+  assert.equal((await sample('UNSUPPORTED_CAPABILITY', 11, rpcError(-32601))).observed, 'METHOD_REJECTED');
+  assert.equal((await sample('UNSUPPORTED_CAPABILITY', 14, rpcError(4444))).observed, 'HISTORY_PRUNED');
+});
+
+test('settled late response and exhausted sample time stop without another debit', async () => {
+  for (const [id, delay, reason] of [[1, 5000, 'LATE_RESPONSE'], [12, 2500, 'LATE_RESPONSE']]) {
+    let time = 0, count = 0;
+    const report = await probe({ isolated: () => true, now: () => time, post: packet => {
+      count++;
+      time += delay;
+      return response({ id: packet.id, jsonrpc: '2.0', result: transcript[count - 1][2] });
+    } });
+    assert.deepEqual([report.status, report.observed, report.posts, count, report.elapsedMs, report.unknownDebt],
+      ['TIMEOUT', reason, id, id, delay * id, false]);
+  }
+});
+
+test('quota and transport stops override earlier diagnostics without retry', async () => {
+  const earlier = { 11: '0x1' };
+  for (let step = 12; step <= 17; step++) {
+    await sample('RATE_LIMITED', step, rpcError(-32005), {}, step, earlier);
+    await sample('RATE_LIMITED', step, () => ({ status: 429 }), {}, step, earlier);
+    await sample('TIMEOUT', step, () => { throw new DOMException(secret, 'TimeoutError'); }, {}, step, earlier);
+    await sample('UNKNOWN_DEBT', step, () => { throw new Error(secret); }, {}, step, earlier);
+    await sample('BUDGET_EXCEEDED', step, null, { maxPosts: step - 1 }, step - 1, earlier);
+    let isolated = true;
+    await sample('INCONCLUSIVE', step, e => { isolated = false; return response(e); },
+      { isolated: () => isolated }, step, earlier);
+  }
+});
+
+const limit = BigInt(pending.gasLimit);
+for (const gas of [0n, 1n, 11999n, 12000n, 12001n, 20999n, 21000n, 21001n, 25200n,
+  limit - 1n, limit, limit + 1n, (1n << 256n) - 1n]) {
+  test(`Amsterdam self estimate ${gas}: an isolated observation, not a transaction quote`, async () => {
+    const anomaly = gas < 12000n || gas > limit;
+    const report = await sample(anomaly ? 'DIAGNOSTIC_FINDINGS' : 'PASS_SAMPLE_ONLY', 11,
+      result('0x' + gas.toString(16)), {}, 17);
+    assert.deepEqual([report.estimateGas, report.pendingGasLimit, report.closingGasLimit],
+      [String(gas), String(limit), String(limit)]);
+    assert.equal(report.intrinsicLowerBound, '12000');
+    assert.equal(report.diagnosticUpperBound, String(limit));
+    assert.equal(report.transactionPreflight, 'UNTESTED');
+    assert.equal(report.capabilities.estimateGas, anomaly ? 'ANOMALOUS_DIAGNOSTIC' : 'VERIFIED');
+    if (anomaly) assert.deepEqual(report.findings[0], { step: 11, method: 'eth_estimateGas', domain: 'pending',
+      elapsedMs: 0, posts: 11, tcu: 205, billingCU: 200, reason: gas < 12000n ?
+      'ESTIMATE_BELOW_INTRINSIC' : 'ESTIMATE_ABOVE_PENDING_GAS_LIMIT' });
+    else assert.deepEqual(report.findings, []);
+    for (const name of ['numberedCall', 'canonicalHashCall', 'historicalLogs', 'pendingClose', 'anchorClose', 'latestClose'])
+      assert.equal(report.capabilities[name], 'VERIFIED');
+  });
+}
+
+test('fork reference changes only the synthetic lower bound', async () => {
+  for (const [timestamp, status] of [[1791294815, 'DIAGNOSTIC_FINDINGS'], [1791294816, 'PASS_SAMPLE_ONLY']]) {
+    const tip = { ...latest, timestamp: `0x${timestamp.toString(16)}` };
+    const anchor = { ...h, timestamp: `0x${(timestamp - 24).toString(16)}` };
+    await sample(status, 11, result('0x2ee0'), {}, 17, { 3: tip, 4: anchor, 5: anchor, 16: anchor, 17: tip });
+  }
+});
+
+test('multiple findings survive close and do not conceal a later reorg', async () => {
+  const earlier = { 10: '0x0', 11: '0x1', 15: { ...pending, gasLimit: '0x3938701' } };
+  const report = await sample('DIAGNOSTIC_FINDINGS', 17, null, {}, 17, earlier);
+  assert.deepEqual(report.findings.map(({ step, reason }) => [step, reason]), [
+    [10, 'ZERO_PRICE'], [11, 'ESTIMATE_BELOW_INTRINSIC'], [15, 'ESTIMATE_CONTEXT_INCONSISTENT']]);
+  const stopped = await sample('CANONICAL_MISMATCH', 16, result({ ...h, hash: word(80) }), {}, 16, earlier);
+  assert.equal(stopped.observed, 'H_REORG');
+  assert.deepEqual(stopped.findings, report.findings);
+  assert.equal(stopped.capabilities.latestClose, 'UNTESTED');
+  assert.equal(stopped.capabilities.anchorClose, 'CANONICAL_MISMATCH');
+});
+
+test('missing dependencies are distinct from unattempted independent checks', async () => {
+  const bad = await sample('CANONICAL_MISMATCH', 4, result(latest));
+  assert.equal(bad.capabilities.numberedCall, 'DEPENDENCY_BLOCKED');
+  assert.equal(bad.capabilities.gasPrice, 'UNTESTED');
+  const changed = await sample('INCONCLUSIVE', 8, result('0x1234'));
+  assert.equal(changed.capabilities.estimateGas, 'DEPENDENCY_BLOCKED');
+  assert.equal(changed.capabilities.historicalLogs, 'UNTESTED');
+});
+
+test('unsettled elapsed time is charged without pretending the response arrived', async () => {
+  let time = 0;
+  const report = await probe({ isolated: () => true, now: () => time, post: () => {
+    time = 5000;
+    throw new DOMException(secret, 'TimeoutError');
+  } });
+  assert.deepEqual([report.status, report.posts, report.elapsedMs, report.tcu, report.billingCU, report.unknownDebt],
+    ['TIMEOUT', 1, 5000, 5, 0, true]);
+});
+
+test('gas evidence uses relative response times and never includes pending identities or a raw error', async () => {
+  let time = 123456;
+  const report = await probe({ isolated: () => true, now: () => time, post: ({ id }) => {
+    time += 13;
+    if (id === 16) return rpcError(-32001)({ id, jsonrpc: '2.0' });
+    return response({ id, jsonrpc: '2.0', result: id === 11 ? '0x1' : transcript[id - 1][2] });
+  } });
+  assert.equal(report.observed, 'RESOURCE_NOT_FOUND');
+  assert.deepEqual(report.responseElapsedMs, Array.from({ length: 16 }, (_, i) => (i + 1) * 13));
+  assert.equal(report.findings[0].elapsedMs, 143);
+  assert.equal(report.unknownDebt, false);
+  const line = JSON.stringify(report);
+  for (const value of [address, tx.hash, tx.from, h.hash, marker, 'fake-token', '123456']) assert.ok(!line.includes(value));
+});
+
+for (let step = 12; step <= 17; step++) {
+  test(`suffix ${step}: settled failures retain the synthetic finding and stop at the exact request`, async () => {
+    for (const [status, reason, fault] of [
+      ['UNSUPPORTED_CAPABILITY', 'METHOD_REJECTED', rpcError(-32004)],
+      ['INCONCLUSIVE', 'PARAMS_REJECTED', rpcError(-32602)],
+      ['INCONCLUSIVE', 'RESOURCE_UNAVAILABLE', rpcError(-32002)],
+      ['INVALID_RESPONSE', 'MISSING_RESULT', result(null)],
+      ['INVALID_RESPONSE', 'RPC_ERROR_SHAPE', ({ id, jsonrpc }) => response({ id, jsonrpc, error: { code: secret } })],
+    ]) {
+      const report = await sample(status, step, fault, {}, step, { 11: '0x3938701' });
+      assert.equal(report.observed, reason);
+      assert.equal(report.findings[0].reason, 'ESTIMATE_ABOVE_PENDING_GAS_LIMIT');
+      assert.equal(report.capabilities.estimateGas, 'ANOMALOUS_DIAGNOSTIC');
+    }
+  });
+}
+
+test('historical calls discriminate revert, ignored selector, stale heights and unavailable state', async () => {
+  for (const step of [12, 13]) {
+    assert.equal((await sample('INCONCLUSIVE', step, rpcError(3))).observed, 'EXECUTION_REVERT');
+    for (const [value, reason] of [[0, 'BELOW_H'], [253, 'H_MINUS_1'], [255, 'H_PLUS_1'], [256, 'H_PLUS_2'], [257, 'ABOVE_H']])
+      assert.equal((await sample('CANONICAL_MISMATCH', step, result(word(value)))).observed, reason);
+    await sample('INCONCLUSIVE', step, ({ id, jsonrpc }) =>
+      response({ id, jsonrpc, error: { code: -32000, message: `missing trie ${secret}` } }));
+  }
+});
+
+test('pending aliases, missing withdrawals and same-height reorgs never qualify on a zero root', async () => {
+  for (const delta of [{ withdrawals: null }, { withdrawals: [null] }, { stateRoot: null }, { baseFeePerGas: '0x00' },
+    { transactions: null }, { transactions: [{ ...tx, nonce: '0x10000000000000000' }] }])
+    await sample('INVALID_RESPONSE', 15, result({ ...pending, ...delta }));
+  const alias = await sample('PENDING_INCONSISTENCY', 15, result(latest));
+  assert.equal(alias.observed, 'CHILD_BEHIND');
+  const reorg = await sample('CANONICAL_MISMATCH', 17, result({ ...latest, hash: word(33) }), {}, 17, { 11: '0x0' });
+  assert.equal(reorg.observed, 'TIP_REORG');
+  assert.equal(reorg.findings[0].reason, 'ESTIMATE_BELOW_INTRINSIC');
+});
+
+// Chain ID and the empty-code premise have no safe different semantic value.
+// Vary only serialization there; never invent a relaxation to fill the matrix.
+for (const { id, method } of requests) test(`independent evidence after benign variation at ${id} ${method}`, async () => {
+  const variations = {
+    2: { ...genesis, size: '0x100' }, 3: { ...latest, totalDifficulty: null },
+    4: { ...h, extra: secret }, 5: { ...h, size: '0x100' },
+    6: { ...pending, transactions: [] }, 7: '0x7', 9: '0x0', 10: '0x0', 11: '0x1',
+    12: word(254).replace('fe', 'FE'), 13: word(254).replace('fe', 'Fe'),
+    14: [{ address: address.replace('dead', 'DEAD'), topics: [transfer], data: '0x', removed: false,
+      blockHash: h.hash, blockNumber: h.number, transactionHash: h.transactions[0], transactionIndex: '0x0', logIndex: '0x0' }],
+    15: { ...pending, gasLimit: '0x3938701' }, 16: { ...h, size: '0x100' }, 17: { ...latest, extra: secret },
+  };
+  const diagnostic = [10, 11, 15].includes(id);
+  const report = await sample(diagnostic ? 'DIAGNOSTIC_FINDINGS' : 'PASS_SAMPLE_ONLY', id, envelope => ({
+    status: 200, body: Buffer.from(JSON.stringify({ result: variations[id] ?? envelope.result, id, jsonrpc: '2.0' }, null, 2)),
+  }), {}, 17);
+  assert.equal(report.capabilities.anchorClose, 'VERIFIED');
+  assert.equal(report.capabilities.latestClose, 'VERIFIED');
+  assert.equal(report.capabilities.historicalLogs, 'VERIFIED');
+  assert.equal(report.capabilities.canonicalHashCall, 'VERIFIED');
+  assert.equal(report.capabilities.numberedCall, 'VERIFIED');
+  if (diagnostic) assert.equal(report.findings[0].step, id);
+  if (id === 6) assert.ok(report.limitations.includes('EMPTY_TRANSACTIONS'));
 });

@@ -46,6 +46,16 @@ function header(row) {
   requireResult(Array.isArray(row.transactions) && row.transactions.every(hash), 'HEADER_TRANSACTIONS');
   return height;
 }
+// Compare the consensus fields and ordered body, not RPC decorations such as
+// size, totalDifficulty or vendor extensions. Missing on one side is drift.
+const identity = ['number', 'hash', 'parentHash', 'stateRoot', 'timestamp', 'transactions',
+  'sha3Uncles', 'miner', 'transactionsRoot', 'receiptsRoot', 'logsBloom', 'difficulty',
+  'gasLimit', 'gasUsed', 'extraData', 'mixHash', 'nonce', 'baseFeePerGas', 'withdrawalsRoot',
+  'blobGasUsed', 'excessBlobGas', 'parentBeaconBlockRoot', 'withdrawals', 'uncles',
+  'requestsHash', 'blockAccessListHash', 'slotNumber'];
+function sameBlock(a, b) {
+  return identity.every(key => isDeepStrictEqual(a[key], b[key]));
+}
 function pending(row, tip, limitations, prior) {
   const n = quantity(row?.number, 'PENDING_NUMBER');
   const child = BigInt(tip.number) + 1n;
@@ -56,7 +66,8 @@ function pending(row, tip, limitations, prior) {
   if (row.parentHash !== tip.hash) conflict('PARENT_MISMATCH');
   requireResult(hash(row.stateRoot), 'PENDING_ROOT');
   if (row.stateRoot === zero) limitations.add('ROOT_ZERO');
-  requireResult(quantity(row.gasLimit, 'GAS_LIMIT') >= 21000n, 'GAS_LIMIT');
+  const gasLimit = quantity(row.gasLimit, 'INVALID_PENDING_GAS_LIMIT');
+  requireResult(gasLimit >= 5000n && gasLimit < 1n << 63n, 'INVALID_PENDING_GAS_LIMIT');
   quantity(row.baseFeePerGas, 'BASE_FEE');
   requireResult(Array.isArray(row.withdrawals) && row.withdrawals.every(w => address(w?.address)), 'WITHDRAWALS');
   requireResult(Array.isArray(row.transactions), 'PENDING_TRANSACTIONS');
@@ -66,7 +77,7 @@ function pending(row, tip, limitations, prior) {
   const senders = new Map(), hashes = new Map();
   for (const tx of row.transactions) {
     requireResult(!hash(tx), 'TX_HASH_ONLY');
-    requireResult(hash(tx?.hash), 'TX_HASH');
+    requireResult(hash(tx?.hash) && tx.hash !== zero, 'TX_HASH');
     requireResult(address(tx.from), 'TX_SENDER');
     requireResult(quantity(tx.nonce, 'TX_NONCE') < 1n << 64n, 'TX_NONCE');
     const key = `${tx.from.toLowerCase()}:${tx.nonce}`, id = tx.hash.toLowerCase();
@@ -76,7 +87,7 @@ function pending(row, tip, limitations, prior) {
     senders.set(key, id);
     hashes.set(id, key);
   }
-  return { senders, hashes, gasLimit: BigInt(row.gasLimit) };
+  return { senders, hashes, gasLimit };
 }
 function checkNumber(result, h) {
   requireResult(hash(result), 'NUMBER_WORD');
@@ -88,11 +99,15 @@ function checkLogs(logs, anchor) {
   requireResult(Array.isArray(logs), 'LOG_ARRAY');
   const indices = new Set();
   for (const log of logs) {
-    requireResult(hash(log?.blockHash) && hash(log.transactionHash) && log.removed === false, 'LOG_IDENTITY');
-    canonical(log.blockNumber === anchor.number && log.blockHash === anchor.hash, 'LOG_BLOCK');
-    requireResult(address(log.address) && log.address.toLowerCase() === simulation && Array.isArray(log.topics) &&
-      log.topics.every(hash) && log.topics[0]?.toLowerCase() === transfer && typeof log.data === 'string' &&
-      /^0x(?:[\da-fA-F]{2})*$/.test(log.data), 'LOG_FILTER');
+    requireResult(hash(log?.blockHash) && hash(log.transactionHash), 'LOG_IDENTITY');
+    requireResult(log.removed === false, 'LOG_REMOVED_OR_UNKNOWN');
+    quantity(log.blockNumber, 'LOG_HEIGHT');
+    canonical(log.blockNumber === anchor.number, 'LOG_WRONG_HEIGHT');
+    canonical(log.blockHash === anchor.hash, 'LOG_WRONG_HASH');
+    requireResult(address(log.address) && log.address.toLowerCase() === simulation, 'LOG_ADDRESS');
+    requireResult(Array.isArray(log.topics) && log.topics.length <= 4 && log.topics.every(hash) &&
+      log.topics[0]?.toLowerCase() === transfer, 'LOG_TOPICS');
+    requireResult(typeof log.data === 'string' && /^0x(?:[\da-fA-F]{2})*$/.test(log.data), 'LOG_DATA');
     quantity(log.logIndex, 'LOG_INDEX');
     const i = quantity(log.transactionIndex, 'LOG_TX_INDEX');
     canonical(anchor.transactions[i] === log.transactionHash, 'LOG_MEMBERSHIP');
@@ -101,7 +116,7 @@ function checkLogs(logs, anchor) {
   }
 }
 
-function decode(response, id) {
+function decode(response, id, method) {
   if (response?.status === 429) throw new Stop('RATE_LIMITED', 'HTTP_429', 'provider');
   if (response?.status !== 200) throw new Stop('INVALID_RESPONSE', 'HTTP_STATUS', 'provider');
   let row;
@@ -112,12 +127,20 @@ function decode(response, id) {
   if (Object.hasOwn(row, 'error')) {
     const code = row.error?.code;
     requireResult(Number.isSafeInteger(code) && typeof row.error.message === 'string', 'RPC_ERROR_SHAPE');
-    if (code === 429) throw new Stop('RATE_LIMITED', 'RPC_429', 'provider');
-    if (code === -32601 || code === -32602 || code === -32004)
-      throw new Stop('UNSUPPORTED_CAPABILITY', code === -32602 ? 'PARAMS_REJECTED' : 'METHOD_REJECTED', 'provider');
-    if (code === -32000 && /not supported|unsupported|not available|unavailable|pruned|missing trie|historical/i.test(row.error.message))
-      throw new Stop('UNSUPPORTED_CAPABILITY', 'READ_UNAVAILABLE', 'provider');
-    throw new Stop('INCONCLUSIVE', code === 3 ? 'EXECUTION_REVERT' : 'RPC_ERROR', 'provider');
+    if (code === 429 || code === -32005)
+      throw new Stop('RATE_LIMITED', code === 429 ? 'RPC_429' : 'RPC_LIMIT', 'provider');
+    if (code === 4444) throw new Stop('UNSUPPORTED_CAPABILITY', 'HISTORY_PRUNED', 'provider');
+    if (code === -32001 || code === -32002)
+      throw new Stop('INCONCLUSIVE', code === -32001 ? 'RESOURCE_NOT_FOUND' : 'RESOURCE_UNAVAILABLE', 'provider');
+    if (code === -32601 || code === -32004)
+      throw new Stop('UNSUPPORTED_CAPABILITY', 'METHOD_REJECTED', 'provider');
+    if (code === -32602) throw new Stop('INCONCLUSIVE', 'PARAMS_REJECTED', 'provider');
+    if (code === -32000 && /not supported|unsupported/i.test(row.error.message))
+      throw new Stop('UNSUPPORTED_CAPABILITY', 'REQUEST_UNSUPPORTED', 'provider');
+    if (code === -32000 && /not available|unavailable|pruned|missing trie/i.test(row.error.message))
+      throw new Stop('INCONCLUSIVE', 'READ_UNAVAILABLE', 'provider');
+    const reason = method === 'eth_estimateGas' ? 'ESTIMATE_RPC_ERROR' : 'RPC_ERROR';
+    throw new Stop('INCONCLUSIVE', code === 3 ? 'EXECUTION_REVERT' : reason, 'provider');
   }
   requireResult(row.result != null, 'MISSING_RESULT');
   return row.result;
@@ -138,15 +161,35 @@ async function exchange(post, packet, timeout) {
   } finally { clearTimeout(timer); }
 }
 
+// Fixed transcript positions. Verification is local to a response, not an
+// assertion that the series closed, nor that the operational path is safe.
+// Only a missing prerequisite blocks a check. Other unsent reads are untested.
+const dependsOn = {
+  chainId: null, genesis: 'chainId', latest: 'genesis', anchor: 'latest', anchorByHash: 'anchor',
+  pendingOpen: 'latest', pendingNonce: 'genesis', pendingCode: 'genesis', pendingBalance: 'genesis',
+  gasPrice: 'genesis', estimateGas: 'pendingCode', numberedCall: 'anchor', canonicalHashCall: 'anchorByHash',
+  historicalLogs: 'anchor', pendingClose: 'pendingOpen', anchorClose: 'anchor', latestClose: 'latest',
+};
+const checks = Object.keys(dependsOn);
+
 export function inactiveReport(observed = 'INACTIVE') {
   return { status: 'INCONCLUSIVE', step: 0, method: null, domain: 'operator', expected: 'AUTHORIZED_ISOLATED_SESSION',
-    observed, posts: 0, tcu: 0, billingCU: 0, elapsedMs: 0, unknownDebt: false, safeStop: true, limitations: [] };
+    observed, posts: 0, tcu: 0, billingCU: 0, elapsedMs: 0, unknownDebt: false, safeStop: true, limitations: [],
+    capabilities: Object.fromEntries(checks.map(name => [name, 'UNTESTED'])), findings: [],
+    estimateGas: null, pendingGasLimit: null, closingGasLimit: null, intrinsicLowerBound: null,
+    diagnosticUpperBound: null, responseElapsedMs: [], transactionPreflight: 'UNTESTED' };
 }
 
 // Injected transport only. No URL, RPC name, account or selector from CLI input.
 export async function probe({ post, now = () => performance.now(), isolated, unknownDebt = false,
   maxPosts = 17, maxTcu = 377, maxBilling = 372 }) {
   const report = inactiveReport(), limitations = new Set();
+  const { capabilities, findings } = report;
+  function finding(reason) {
+    const { step, method, domain, posts, tcu, billingCU } = report;
+    findings.push({ step, method, domain, reason, elapsedMs: Math.ceil(last - start), posts, tcu, billingCU });
+    capabilities[checks[report.step - 1]] = 'ANOMALOUS_DIAGNOSTIC';
+  }
   const start = now();
   let last = start;
   function clock() {
@@ -171,12 +214,17 @@ export async function probe({ post, now = () => performance.now(), isolated, unk
     report.tcu += cost;
     report.billingCU += bill;
     report.unknownDebt = true;
-    const response = await exchange(post, { jsonrpc: '2.0', id, method, params }, timeout);
-    report.unknownDebt = false;
-    if (clock() >= at + timeout) throw new Stop('TIMEOUT', 'LATE_RESPONSE', 'timing');
-    const result = decode(response, id);
+    let response;
+    try {
+      response = await exchange(post, { jsonrpc: '2.0', id, method, params }, timeout);
+      report.unknownDebt = false;
+    } finally {
+      clock(); // Include elapsed transport time even on timeout or cancellation.
+    }
+    report.responseElapsedMs.push(Math.ceil(last - start));
+    if (last >= at + timeout) throw new Stop('TIMEOUT', 'LATE_RESPONSE', 'timing');
     checkIsolation();
-    return result;
+    return decode(response, id, method);
   }
   try {
     if (unknownDebt) {
@@ -197,34 +245,69 @@ export async function probe({ post, now = () => performance.now(), isolated, unk
     canonical(anchor.hash !== tip.hash && BigInt(anchor.timestamp) < BigInt(tip.timestamp), 'H_ORDER');
     const pinned = await read('eth_getBlockByHash', [anchor.hash, false], 'canonical', 'SAME_H_BY_HASH');
     header(pinned);
-    canonical(isDeepStrictEqual(anchor, pinned), 'HASH_LOOKUP_DRIFT');
+    canonical(sameBlock(anchor, pinned), 'HASH_LOOKUP_DRIFT');
     const open = pending(await read(block, ['pending', true], 'pending', 'LATEST_CHILD'), tip, limitations);
+    report.pendingGasLimit = open.gasLimit.toString();
     const account = [simulation, 'pending'];
-    quantity(await read('eth_getTransactionCount', account, 'pending', 'NONCE_QUANTITY'), 'NONCE');
-    requireResult(await read('eth_getCode', account, 'pending', 'EMPTY_CODE') === '0x', 'SIMULATION_CODE');
+    requireResult(quantity(await read('eth_getTransactionCount', account, 'pending', 'NONCE_QUANTITY'), 'NONCE') <
+      1n << 64n, 'NONCE');
+    const code = await read('eth_getCode', account, 'pending', 'EMPTY_CODE');
+    requireResult(typeof code === 'string' && /^0x(?:[\da-fA-F]{2})*$/.test(code), 'SIMULATION_CODE');
+    if (code !== '0x') throw new Stop('INCONCLUSIVE', 'SIMULATION_HAS_CODE', 'pending');
     quantity(await read('eth_getBalance', account, 'pending', 'BALANCE_QUANTITY'), 'BALANCE');
-    requireResult(quantity(await read('eth_gasPrice', [], 'provider', 'POSITIVE_PRICE'), 'GAS_PRICE') > 0n, 'ZERO_PRICE');
+    if (quantity(await read('eth_gasPrice', [], 'provider', 'PRICE_QUANTITY'), 'GAS_PRICE') === 0n)
+      finding('ZERO_PRICE');
     const tx = { from: simulation, to: simulation, data: '0x', value: '0x0' };
-    const gas = quantity(await read('eth_estimateGas', [tx, 'pending'], 'pending', 'SELF_TRANSFER_GAS'), 'GAS_ESTIMATE');
-    requireResult(gas >= 21000n && gas <= open.gasLimit, 'ESTIMATE_RANGE');
+    // EIP-2780: no recipient or value charge on this empty self-transfer.
+    // L is a fork reference, not proof of the estimator's internal context.
+    const amsterdam = BigInt(tip.timestamp) >= 1791294816n;
+    const intrinsic = amsterdam ? 12000n : 21000n;
+    const txCap = amsterdam ? 0xffffffffn : 1n << 24n;
+    report.intrinsicLowerBound = intrinsic.toString();
+    report.diagnosticUpperBound = (open.gasLimit < txCap ? open.gasLimit : txCap).toString();
+    const gas = quantity(await read('eth_estimateGas', [tx, 'pending'], 'pending', 'SELF_TRANSFER_GAS'), 'INVALID_GAS_QUANTITY');
+    report.estimateGas = gas.toString();
+    if (gas < intrinsic) finding('ESTIMATE_BELOW_INTRINSIC');
+    if (gas > open.gasLimit) finding('ESTIMATE_ABOVE_PENDING_GAS_LIMIT');
+    if (gas > txCap) finding('ESTIMATE_ABOVE_TX_CAP');
     checkNumber(await read('eth_call', [{ data: numberCode }, number], 'canonical', 'NUMBER_AT_H'), h);
     checkNumber(await read('eth_call', [{ data: numberCode }, { blockHash: anchor.hash, requireCanonical: true }],
       'canonical', 'NUMBER_AT_CANONICAL_HASH'), h);
     checkLogs(await read('eth_getLogs', [{ address: simulation, fromBlock: number, toBlock: number, topics: [transfer] }],
       'canonical', 'FILTERED_H_LOGS'), anchor);
-    pending(await read(block, ['pending', true], 'pending', 'SAME_PARENT_CONSISTENT_IDENTITIES'), tip, limitations, open);
+    const closing = pending(await read(block, ['pending', true], 'pending', 'SAME_PARENT_CONSISTENT_IDENTITIES'),
+      tip, limitations, open);
+    report.closingGasLimit = closing.gasLimit.toString();
+    if (closing.gasLimit !== open.gasLimit) {
+      finding('ESTIMATE_CONTEXT_INCONSISTENT');
+      capabilities.estimateGas = 'ANOMALOUS_DIAGNOSTIC';
+    }
     const close = await read(block, [number, false], 'canonical', 'UNCHANGED_H');
     header(close);
-    canonical(isDeepStrictEqual(anchor, close), 'H_REORG');
+    canonical(sameBlock(anchor, close), 'H_REORG');
     const end = await read(block, ['latest', false], 'canonical', 'UNCHANGED_LATEST');
     const delta = header(end) - height;
     if (delta) throw new Stop('HEAD_DRIFT', delta > 0n ? 'LATEST_ADVANCED' : 'LATEST_REGRESSED', 'timing');
-    canonical(isDeepStrictEqual(tip, end), 'TIP_REORG');
-    report.status = 'PASS_SAMPLE_ONLY';
-    report.observed = 'MATCH';
+    canonical(sameBlock(tip, end), 'TIP_REORG');
+    report.status = findings.length ? 'DIAGNOSTIC_FINDINGS' : 'PASS_SAMPLE_ONLY';
+    report.observed = findings.length ? 'REVIEW_REQUIRED' : 'MATCH';
   } catch (error) {
     const stop = error instanceof Stop ? error : new Stop('INCONCLUSIVE', 'LOCAL_FAILURE', 'operator');
     Object.assign(report, { status: stop.status, observed: stop.observed, domain: stop.domain ?? report.domain });
+    if (report.step && report.posts === report.step) {
+      const failed = checks[report.step - 1];
+      capabilities[failed] = stop.status;
+      for (const name of checks.slice(report.step)) {
+        const dependency = dependsOn[name];
+        if (dependency === failed || capabilities[dependency] === 'DEPENDENCY_BLOCKED')
+          capabilities[name] = 'DEPENDENCY_BLOCKED';
+      }
+    }
+  }
+  const complete = report.status === 'PASS_SAMPLE_ONLY' || report.status === 'DIAGNOSTIC_FINDINGS';
+  const validated = complete ? checks.length : report.step - 1;
+  for (let i = 0; i < validated; i++) {
+    if (capabilities[checks[i]] === 'UNTESTED') capabilities[checks[i]] = 'VERIFIED';
   }
   report.elapsedMs = Math.ceil(last - start);
   report.limitations = [...limitations];

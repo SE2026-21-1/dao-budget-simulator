@@ -17,7 +17,9 @@ const reviewedHelperFiles = Object.freeze([
 const allowedTransitionFiles = new Set([
   'scripts/sc10_installation_compatibility.mjs',
   'scripts/sc10_option_b_authority.mjs',
+  'scripts/sc10_option_b_cli.mjs',
   'scripts/sc10_tx_direct.mjs',
+  'tests/sc10-b-cli.test.mjs',
   'tests/sc10-installation-compatibility.test.mjs',
 ]);
 

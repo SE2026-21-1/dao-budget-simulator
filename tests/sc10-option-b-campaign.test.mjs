@@ -72,3 +72,36 @@ test('one campaign session object authorizes all seventeen ordered rows', async 
     checkClaim(f.binding, f.plan, index, 'd'.repeat(64), claim);
   }
 });
+
+test('one campaign session authorizes all six M2 funding rows', async () => {
+  const f = fixture();
+  const authorization = { format: 'sc10-option-b-campaign-v1', scope: 'M2_FUNDING', fromPrefix: 0, toPrefix: 6,
+    createdAt: Date.parse(f.binding.createdAt) + 1000, expiresAt: Date.parse(f.binding.createdAt) + 30000 };
+  const pair = generateKeyPairSync('ed25519');
+  authorization.signature = sign(null, campaignMessage(f.binding, f.plan, authorization), pair.privateKey).toString('hex');
+  const issuerPublicKey = pair.publicKey.export({ type: 'spki', format: 'der' }).toString('hex');
+  const auth = verifyCampaign(issuerPublicKey, f.binding, f.plan, authorization);
+  let now = auth.createdAt + 1;
+  const campaign = campaignReviewer(f.binding, f.plan, auth, () => now++);
+  let session;
+  for (let index = 0; index < 6; index++) {
+    const current = await campaign.decide(f.binding, index, 'd'.repeat(64), f.binding.cap);
+    session ??= current;
+    assert.equal(current, session);
+    const claim = await current.quote(async fixed => fixed);
+    checkClaim(f.binding, f.plan, index, 'd'.repeat(64), claim);
+  }
+});
+
+test('M2 campaign binds a partially completed funding suffix', () => {
+  const f = fixture();
+  const authorization = { format: 'sc10-option-b-campaign-v1', scope: 'M2_FUNDING', fromPrefix: 2, toPrefix: 6,
+    createdAt: Date.parse(f.binding.createdAt) + 1000, expiresAt: Date.parse(f.binding.createdAt) + 30000 };
+  const pair = generateKeyPairSync('ed25519');
+  authorization.signature = sign(null, campaignMessage(f.binding, f.plan, authorization), pair.privateKey).toString('hex');
+  const issuerPublicKey = pair.publicKey.export({ type: 'spki', format: 'der' }).toString('hex');
+  const auth = verifyCampaign(issuerPublicKey, f.binding, f.plan, authorization);
+  const campaign = campaignReviewer(f.binding, f.plan, auth, () => auth.createdAt + 1);
+  assert.throws(() => campaign.decide(f.binding, 1, 'd'.repeat(64), f.binding.cap), /CAMPAIGN_INDEX/);
+  assert.doesNotThrow(() => campaign.decide(f.binding, 2, 'd'.repeat(64), f.binding.cap));
+});

@@ -121,9 +121,11 @@ export function checkClaim(binding, plan, index, previous, { row, session, appro
   assert.deepEqual(row, intent(binding, index, previous, plan[index], row.price, row.challenge), 'CLAIM_SCOPE');
   const campaign = approval.decision === 'CAMPAIGN_APPROVED';
   if (campaign) {
-    assert.ok(index >= 6 && index < 23, 'CAMPAIGN_INDEX');
+    const first = approval.scope === 'M2_FUNDING' ? approval.fromPrefix : 6;
+    const last = approval.scope === 'M2_FUNDING' ? approval.toPrefix : 23;
+    assert.ok(index >= first && index < last, 'CAMPAIGN_INDEX');
     assert.equal(approval.operator, 'dung0611');
-    assert.equal(approval.campaignSha256, digest(plan.slice(6, 23)), 'CAMPAIGN_SCOPE');
+    assert.equal(approval.campaignSha256, digest(plan.slice(first, last)), 'CAMPAIGN_SCOPE');
     assert.equal(session.campaignSha256, approval.campaignSha256, 'CAMPAIGN_SCOPE');
     assert.equal(approval.intent, digest({ row, session }));
     assert.ok(Number.isSafeInteger(session.openedAt) && Number.isSafeInteger(session.closesAt)

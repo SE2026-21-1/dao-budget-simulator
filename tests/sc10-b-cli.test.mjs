@@ -46,6 +46,20 @@ test('preflight-f1 diagnostics preserve safe stage and category without sensitiv
   assert.equal(balance.stage, 'balance');
   assert.doesNotMatch(JSON.stringify(rpc), /secret\.example|v2\/key/);
 });
+test('preflight diagnostics retain safe transport and unsupported-method categories', () => {
+  const transport = sanitizedPreflightError(Object.assign(new Error('RPC_RESPONSE'), { code: 'PROVIDER_RESPONSE' }), 'reopen-rpc');
+  assert.equal(transport.code, 'PROVIDER_RESPONSE');
+  assert.equal(transport.category, 'PROVIDER_RPC');
+  assert.equal(transport.stage, 'reopen-rpc');
+  const unsupported = sanitizedPreflightError(new Error('UNSUPPORTED_METHOD'), 'gas');
+  assert.equal(unsupported.code, 'UNSUPPORTED_METHOD');
+  const unknown = sanitizedPreflightError(new Error('https://private.invalid/raw'), 'provider-init');
+  assert.deepEqual(unknown, {
+    status: 'HOLD', code: 'OPERATION_FAILED', category: 'PROVIDER_INITIALIZATION',
+    stage: 'provider-init', resend: false,
+  });
+});
+
 
 test('separate TV1 signature binds installed inventory, previous seal, row, budget and original window', () => {
   const tv1 = generateKeyPairSync('ed25519'), tv4 = generateKeyPairSync('ed25519');

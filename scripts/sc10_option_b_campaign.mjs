@@ -40,14 +40,14 @@ export async function fences({ directory, original, binding }, create) {
   }
 }
 
-export async function verifyAnchor({ binding, context }, rpc) {
+export async function verifyAnchor({ binding, context }, rpc, checkAccounts = true) {
   await requireSepolia(rpc);
   const height = uint(binding.anchor.number), number = toQuantity(height);
   assert.ok(quantity(await rpc('eth_blockNumber')) >= height + 2n, 'INTAKE_K2');
   const header = () => rpc('eth_getBlockByNumber', [number, false]);
   const anchor = await header();
   assert.ok(anchor.number === number && anchor.hash === binding.anchor.hash, 'INTAKE_REORG');
-  await actors(context, [], [], rpc, [number]);
+  if (checkAccounts) await actors(context, [], [], rpc, [number]);
   assert.equal((await header()).hash, anchor.hash, 'INTAKE_REORG');
 }
 

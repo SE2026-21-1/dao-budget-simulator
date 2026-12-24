@@ -18,7 +18,7 @@ import { campaignMessage, campaignReviewer, verifyCampaign } from './sc10_option
 import { openProvider, transport } from './sc10_option_b_provider.mjs';
 import { executeRow } from './sc10_option_b.mjs';
 import { estimateOffer } from './sc10_case_execution.mjs';
-import { fences, reopen, verifyAnchor } from './sc10_option_b_campaign.mjs';
+import { fences, reopen, verifyAnchor, verifyLineage } from './sc10_option_b_campaign.mjs';
 import { orderFor } from '../tests/helpers/sc10-b-guard.mjs';
 import { digest, ledger, operationalCustody, operationalReviewer, steps } from '../tests/helpers/sc10-b-ledger.mjs';
 
@@ -216,6 +216,14 @@ export async function main([command = 'inspect', ...args]) {
   return exclusive(() => operate(command, campaign, trust, a));
 }
 
+async function readF1Prefix(campaign, pin, issuerPublicKey) {
+  const disk = await ledger(campaign.directory, campaign.binding, campaign.plan, pin);
+  const entries = await disk.read();
+  verifyLineage(entries, campaign.binding, issuerPublicKey, campaign.plan);
+  assert.equal(entries.length, 0, 'F1_PREFIX_NONZERO');
+  return { disk, entries };
+}
+
 async function preflightF1(campaign, trust, a, provider) {
   const count = Number(a['--count']);
   assert.equal(count, 0, 'F1_PREFIX_REQUIRED');
@@ -229,17 +237,26 @@ async function preflightF1(campaign, trust, a, provider) {
   const clock = operationalClock();
   await run('clock', () => clock());
   await run('provider-quarantine', () => provider.drain());
-  await run('chain-anchor', () => verifyAnchor(campaign, provider.rpc));
+  await run('chain-anchor', () => verifyAnchor(campaign, provider.rpc, false));
   await run('journal-fences', () => fences(campaign, false));
   const pin = { count, seal: a['--seal'] };
-  const reopenRpc = (method, params = []) => run('reopen-rpc', () => provider.rpc(method, params));
-  const reopened = await run('journal-reopen', () => reopen(campaign, pin, trust.issuerPublicKey,
-    { ...provider, rpc: reopenRpc, now: Date.now, checkEffect() {} }, false));
-  assert.ok(reopened.state, 'F1_PREFIX_NOT_REOPENED');
-  assert.equal(reopened.state.index, 0, 'F1_PREFIX_NONZERO');
+  const prefix = await run('journal-reopen', () => readF1Prefix(campaign, pin, trust.issuerPublicKey));
+  assert.equal(prefix.entries.length, 0, 'F1_PREFIX_NONZERO');
   const operation = campaign.plan[0];
   assert.equal(operation.stage, 'FUNDING', 'F1_STAGE');
   assert.equal(operation.nonce, '0', 'F1_NONCE');
+  await run('row-binding', async () => {
+    const [senderCode, recipientCode, latestNonce, pendingNonce] = await Promise.all([
+      provider.rpc('eth_getCode', [operation.from, 'latest']),
+      provider.rpc('eth_getCode', [operation.to, 'latest']),
+      provider.rpc('eth_getTransactionCount', [operation.from, 'latest']),
+      provider.rpc('eth_getTransactionCount', [operation.from, 'pending']),
+    ]);
+    assert.equal(senderCode, '0x', 'SENDER_CODE_DRIFT');
+    assert.equal(recipientCode, '0x', 'RECIPIENT_CODE_DRIFT');
+    assert.equal(BigInt(latestNonce), BigInt(operation.nonce), 'F1_NONCE');
+    assert.equal(BigInt(pendingNonce), BigInt(operation.nonce), 'F1_PENDING_NONCE');
+  });
   await run('provider-quote', () => provider.readyForQuote());
   const observations = [];
   const rpc = async (method, params = []) => {

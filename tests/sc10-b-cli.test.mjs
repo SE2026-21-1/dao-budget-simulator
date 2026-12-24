@@ -3,7 +3,8 @@ import { generateKeyPairSync, sign } from 'node:crypto';
 import test from 'node:test';
 import { admission, TRUSTED_ROOT, activationMessage, rowAuthority, verifyInstallation } from '../scripts/sc10_option_b_authority.mjs';
 import { main, exclusive, sanitizedPreflightError } from '../scripts/sc10_option_b_cli.mjs';
-import { verifyLineage } from '../scripts/sc10_option_b_campaign.mjs';
+import { verifyLineage, verifyAnchor } from '../scripts/sc10_option_b_campaign.mjs';
+import { SEPOLIA } from '../scripts/governance_sepolia.mjs';
 import { pacedProvider, transport } from '../scripts/sc10_option_b_provider.mjs';
 
 const spki = pair => pair.publicKey.export({ format: 'der', type: 'spki' }).toString('hex');
@@ -33,6 +34,21 @@ test('preflight-f1 is admitted through the installed read-only boundary', async 
       '--count', '0', '--seal', '0'.repeat(64)]),
     /ENOENT|no such file/i
   );
+});
+
+test('F1 anchor preflight can skip unrelated actor RPCs after local prefix validation', async () => {
+  const anchor = { number: '0x10', hash: '0x' + 'a'.repeat(64) };
+  const calls = [];
+  const rpc = async (method, params) => {
+    calls.push([method, params]);
+    if (method === 'eth_chainId') return '0xaa36a7';
+    if (method === 'eth_getBlockByNumber' && params[0] === '0x0') return { hash: SEPOLIA.genesisHash };
+    if (method === 'eth_blockNumber') return '0x12';
+    if (method === 'eth_getBlockByNumber') return { number: anchor.number, hash: anchor.hash };
+    throw new Error(`unexpected ${method}`);
+  };
+  await verifyAnchor({ binding: { anchor }, context: {} }, rpc, false);
+  assert.equal(calls.some(([method]) => ['eth_getCode', 'eth_getTransactionCount', 'eth_getBalance'].includes(method)), false);
 });
 
 test('preflight-f1 diagnostics preserve safe stage and category without sensitive data', () => {

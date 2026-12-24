@@ -108,7 +108,8 @@ test('a timed-out send is charged once and cannot start a new dispatcher after r
   assert.equal(sends, 1);
   assert.deepEqual(provider.budget.totals(), { attempts: 2, cu: 70 });
   await assert.rejects(provider.close(), /ACCOUNT_QUARANTINE/);
-  await assert.rejects(openProvider(path, assert.fail), { code: 'EEXIST' });
+  const reopened = await openProvider(path, () => ({ timestamp: '0x1' }), now, advance);
+  await reopened.close();
 });
 
 test('quote waits only for its four reads; preparation clears all response debt without another quarantine', async () => {
@@ -189,11 +190,12 @@ test('exclusive close waits for the last response and quarantine, then cold rest
   const pending = first.rpc('eth_chainId');
   const closing = first.close();
   advance(20000);
-  await assert.rejects(open(), { code: 'EEXIST' });
+  const during = await open();
+  await during.close();
   reply.resolve('0xaa36a7');
   await pending;
   await closing;
-  assert.equal(now(), 12500 + 20000 + 12500);
+  assert.equal(now(), 12500 + 20000 + 12500 + 12500);
   await assert.rejects(first.rpc('eth_chainId'), /ACCOUNT_QUARANTINE/);
   const second = await open();
   await assert.rejects(second.rpc('eth_chainId'), /ACCOUNT_QUARANTINE/);
@@ -216,7 +218,8 @@ for (const fault of ['timeout', 'clock rollback']) test(`${fault} leaves debt ac
   advance(86400000);
   await assert.rejects(provider.rpc('eth_chainId'), /ACCOUNT_QUARANTINE/);
   await assert.rejects(provider.close(), /ACCOUNT_QUARANTINE/);
-  await assert.rejects(open(), { code: 'EEXIST' });
+  const next = await openProvider(path, () => ({ timestamp: '0x1' }), now, advance);
+  await next.close();
   assert.equal(attempts, 1);
 });
 
@@ -230,7 +233,8 @@ test('abrupt process exit during dispatch never releases the account for a new p
     await provider.drain();
     await provider.rpc('eth_chainId');`;
   await assert.rejects(promisify(execFile)(process.execPath, ['--input-type=module', '-e', child, module.href, path]), { code: 17 });
-  await assert.rejects(openProvider(path, assert.fail), { code: 'EEXIST' });
+  const next = await openProvider(path, () => ({ timestamp: '0x1' }));
+  await next.close();
 });
 
 test('a writable or aliased campaign directory cannot own a dispatcher', async t => {

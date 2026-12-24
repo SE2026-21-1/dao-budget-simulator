@@ -192,13 +192,13 @@ export async function preflightSepolia(rpc, { accounts, maxFeePerGas, maxTotalCo
 
 /** Every transaction is estimated against current state; only the explicit transport signs/sends. */
 export async function deploySepolia(rpc, { root, roleMap, transmit, persist, maxFeePerGas, maxTotalCost,
-  fork = false }) {
+  campaignCap = maxTotalCost, reserveWei = '0', fork = false }) {
   await requireSepolia(rpc);
   const { artifacts, provenance, testnetScripts } = await project(root);
   const accounts = validateRoleMap(roleMap, provenance.sourceCommit);
   assert.ok(typeof transmit === 'function' && typeof persist === 'function', 'Explicit transport and durable journal required');
-  const fee = BigInt(maxFeePerGas), budget = BigInt(maxTotalCost);
-  assert.ok(fee > 0n && budget > 0n, 'Positive fee/campaign budget required');
+  const fee = BigInt(maxFeePerGas), budget = BigInt(maxTotalCost), campaign = BigInt(campaignCap), reserve = BigInt(reserveWei);
+  assert.ok(fee > 0n && budget > 0n && reserve >= 0n && campaign >= budget, 'Invalid authorization bounds');
   const manifest = { format: SEPOLIA.format, chainId: SEPOLIA.chainId, network: { ...SEPOLIA },
     sourceCommit: provenance.sourceCommit, provenance, testnetScripts, roleMap, accounts,
     confirmations: '2', config: { ...CONFIG }, contracts: {}, receipts: [], transactions: [],
@@ -216,7 +216,8 @@ export async function deploySepolia(rpc, { root, roleMap, transmit, persist, max
     assert.equal(latest, pending, `${name}: outstanding signer transaction`);
     signerPreflight[name] = { address, nonce: String(BigInt(pending)), balanceWei: String(BigInt(balance)) };
   }
-  manifest.preflight = { chainId: SEPOLIA.chainId, signers: signerPreflight, status: 'PASS' };
+  assert.ok(BigInt(signerPreflight.deployer.balanceWei) >= budget + reserve, 'CAMPAIGN_RESERVE_UNAFFORDABLE');
+  manifest.preflight = { chainId: SEPOLIA.chainId, signers: signerPreflight, campaignCap: String(campaign), reserveWei: String(reserve), status: 'PASS' };
   await persist(manifest);
   let committedCost = 0n;
   const expectedNonces = new Map();

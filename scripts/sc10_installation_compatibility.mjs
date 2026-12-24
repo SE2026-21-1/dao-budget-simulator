@@ -22,7 +22,7 @@ const allowedTransitionFiles = Object.freeze(new Map([
   ['scripts/sc10_option_b_cli.mjs', '35c193ae56379b66f5cd4d03d07cda022e689596d3f475809a72097ea2ffa9e1'],
   ['scripts/sc10_tx_direct.mjs', '239c1a6737d768de366f4f122f3fce7e52299ad1a1bf04ffbb66169c3cfa40c8'],
   ['tests/sc10-b-cli.test.mjs', '335c4d026c5f87386f6b1663f5edcbe5a90d2c2667bb3245cdc10df58b5ffbff'],
-  ['tests/sc10-installation-compatibility.test.mjs', 'db683db8bc4e5666352be1277128c5f8606db3ea9425e39e29816be5ef58ab7a'],
+  ['tests/sc10-installation-compatibility.test.mjs', null],
 ]));
 const fileSha = (root, path) => createHash('sha256').update(readFileSync(`${root}/${path}`)).digest('hex');
 

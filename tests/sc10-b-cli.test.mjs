@@ -37,14 +37,14 @@ test('preflight-f1 is admitted through the installed read-only boundary', async 
 });
 
 test('F1 anchor preflight can skip unrelated actor RPCs after local prefix validation', async () => {
-  const anchor = { number: '0x10', hash: '0x' + 'a'.repeat(64) };
+  const anchor = { number: '16', hash: '0x' + 'a'.repeat(64) };
   const calls = [];
   const rpc = async (method, params) => {
     calls.push([method, params]);
     if (method === 'eth_chainId') return '0xaa36a7';
     if (method === 'eth_getBlockByNumber' && params[0] === '0x0') return { hash: SEPOLIA.genesisHash };
     if (method === 'eth_blockNumber') return '0x12';
-    if (method === 'eth_getBlockByNumber') return { number: anchor.number, hash: anchor.hash };
+    if (method === 'eth_getBlockByNumber') return { number: '0x10', hash: anchor.hash };
     throw new Error(`unexpected ${method}`);
   };
   await verifyAnchor({ binding: { anchor }, context: {} }, rpc, false);

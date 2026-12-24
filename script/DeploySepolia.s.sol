@@ -42,9 +42,12 @@ contract DeploySepolia is Script {
         BudgetGovernor governor;
     }
 
+    function _requireSepoliaChain() internal view {
+        require(block.chainid == EXPECTED_CHAIN_ID, "SC10_CHAIN_ID");
+    }
+
     function run() external returns (Deployment memory deployed) {
-        uint256 chainId = vm.envOr("SC10_CHAIN_ID", EXPECTED_CHAIN_ID);
-        require(block.chainid == chainId, "SC10_CHAIN_ID");
+        _requireSepoliaChain();
         Inputs memory inputs = _inputs();
         deployed = _deploy(inputs);
         _bootstrap(deployed, inputs);

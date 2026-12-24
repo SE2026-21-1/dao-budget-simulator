@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { preflightSepolia, gasLimit } from '../scripts/governance_sepolia.mjs';
+
+const addresses = [
+  '0x0000000000000000000000000000000000000001',
+  '0x0000000000000000000000000000000000000002',
+];
+
+test('read-only preflight validates signer nonce, balance, gas and reserve without sending', async () => {
+  const calls = [];
+  const rpc = async (method) => {
+    calls.push(method);
+    if (method === 'eth_chainId') return '0xaa36a7';
+    if (method === 'eth_getBlockByNumber') return { hash: '0x25a5cc106eea7138acab33231d7160d69cb777ee0c2c553fcddf5138993e6dd9' };
+    if (method === 'eth_getTransactionCount') return '0x0';
+    if (method === 'eth_getBalance') return '0x100000000000000000';
+    if (method === 'eth_gasPrice') return '0x1';
+    if (method === 'eth_estimateGas') return '0x5208';
+    throw new Error(`unexpected ${method}`);
+  };
+  const result = await preflightSepolia(rpc, {
+    accounts: { deployer: addresses[0], funding: addresses[1] },
+    maxFeePerGas: '100', maxTotalCost: '1000000',
+    operations: addresses.map(from => ({ from, nonce: '0', data: '0x', value: '0x0' })),
+  });
+  assert.equal(result.status, 'READY_TO_BROADCAST');
+  assert.equal(result.operations.length, 2);
+  assert.equal(calls.includes('eth_sendRawTransaction'), false);
+  assert.equal(gasLimit('0x5208'), 25200n);
+});
+
+test('preflight rejects nonce races before any broadcast path', async () => {
+  const rpc = async (method, params) => {
+    if (method === 'eth_chainId') return '0xaa36a7';
+    if (method === 'eth_getBlockByNumber') return { hash: '0x25a5cc106eea7138acab33231d7160d69cb777ee0c2c553fcddf5138993e6dd9' };
+    if (method === 'eth_getTransactionCount') return params[1] === 'latest' ? '0x0' : '0x1';
+    if (method === 'eth_getBalance') return '0x100000000000000000';
+    if (method === 'eth_gasPrice') return '0x1';
+    if (method === 'eth_estimateGas') return '0x5208';
+    throw new Error(`unexpected ${method}`);
+  };
+  await assert.rejects(preflightSepolia(rpc, {
+    accounts: { deployer: addresses[0] }, maxFeePerGas: '100', maxTotalCost: '1000000',
+    operations: [{ from: addresses[0], nonce: '0', data: '0x', value: '0x0' }],
+  }), /Outstanding signer transaction/);
+});

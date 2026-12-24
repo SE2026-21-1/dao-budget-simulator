@@ -1,17 +1,20 @@
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import test from 'node:test';
+import { admission, TRUSTED_ROOT, activationMessage, rowAuthority, verifyInstallation } from '../scripts/sc10_option_b_authority.mjs';
 import { main, exclusive } from '../scripts/sc10_option_b_cli.mjs';
-import { activationMessage, rowAuthority, verifyInstallation } from '../scripts/sc10_option_b_authority.mjs';
 import { verifyLineage } from '../scripts/sc10_option_b_campaign.mjs';
 import { pacedProvider, transport } from '../scripts/sc10_option_b_provider.mjs';
 
 const spki = pair => pair.publicKey.export({ format: 'der', type: 'spki' }).toString('hex');
 
-test('live commands cannot obtain a trust root, even with caller-selected arguments', async () => {
+test('only the source-pinned trust root can admit reviewed commands', async () => {
   assert.equal((await main([])).canSend, false);
-  for (const command of ['prepare', 'execute', 'export', 'reconcile'])
-    await assert.rejects(main([command, '--trust', 'self']), /OPTION_B_NOT_ACTIVATED/);
+  for (const command of TRUSTED_ROOT.commands) assert.equal(admission(command), TRUSTED_ROOT);
+  assert.deepEqual(TRUSTED_ROOT.milestones, ['M2_FUNDING', 'M3_CREATION', 'M4_BOOTSTRAP']);
+  assert.throws(() => admission('install'), /OPTION_B_NOT_ACTIVATED/);
+  assert.throws(() => admission('--trust'), /OPTION_B_NOT_ACTIVATED/);
+  assert.equal(admission('prepare').providerOrigin, 'https://eth-sepolia.g.alchemy.com');
   await assert.rejects(main(['rehearse', '--provider-file', 'external']), assert.AssertionError);
 });
 

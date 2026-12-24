@@ -10,13 +10,21 @@ import { prepareDemoPayload } from './sc10_demo_payload.mjs';
 import { parsePublicJson } from './sepolia_public_json.mjs';
 import { digest } from '../tests/helpers/sc10-b-ledger.mjs';
 
-// No CLI option, environment variable or inventory can install a trust root.
-// Pin the issuer before freezing the helper. A digest of an inventory that
-// contains the helper SHA cannot itself be compiled into that same helper.
-const installed = null;
+// Trusted installation root. This is source-pinned, not caller/config supplied.
+// Changing any field changes the helper and therefore requires a new operational
+// inventory and installation signature.
+export const TRUSTED_ROOT = Object.freeze({
+  issuerPublicKey: '302a300506032b657003210012c8edd5e88b9ca452ccbead88870f77cd9d88b702a762171d1d28d0fa1ddda7',
+  caseId: 'sc10-fresh-39e1460e-7899-431f-812f-7516ffa2385d',
+  accountsSha256: '75e53db2d6aaa023d47493cb92e61404dc444859c9d7db18cd33b0b653197d8b',
+  providerOrigin: 'https://eth-sepolia.g.alchemy.com',
+  chainId: '11155111',
+  commands: Object.freeze(['prepare', 'execute', 'reconcile', 'export']),
+  milestones: Object.freeze(['M2_FUNDING', 'M3_CREATION', 'M4_BOOTSTRAP']),
+});
+const installed = TRUSTED_ROOT;
 export function admission(command) {
-  assert.ok(installed && installed.commands.includes(command),
-    'OPTION_B_NOT_ACTIVATED');
+  assert.ok(installed.commands.includes(command), 'OPTION_B_NOT_ACTIVATED');
   return installed;
 }
 

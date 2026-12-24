@@ -9,6 +9,7 @@ import { freshCase, operatorKey } from './sc10_tx_operator.mjs';
 import { prepareDemoPayload } from './sc10_demo_payload.mjs';
 import { parsePublicJson } from './sepolia_public_json.mjs';
 import { digest } from '../tests/helpers/sc10-b-ledger.mjs';
+import { approvedInstallationTransition } from './sc10_installation_compatibility.mjs';
 
 // Trusted installation root. This is source-pinned, not caller/config supplied.
 // Changing any field changes the helper and therefore requires a new operational
@@ -84,7 +85,10 @@ export async function inventoryFromBytes(directory, root, bytes, approved) {
   operatorKey(review);
   assert.equal(verifyEnrollment(await readPublic(file('enrollment')), review.enrollmentSha256), review.publicKey);
   assert.equal(review.packetSha256, digest(plan), 'PLAN_PIN');
-  assert.equal(review.installationSha256, digest(await installation(helperSha, application)), 'INSTALLATION_PIN');
+  const computedInstallationSha256 = digest(await installation(helperSha, application));
+  assert.ok(review.installationSha256 === computedInstallationSha256
+    || approvedInstallationTransition({ helper: helperSha, application, installationSha256: review.installationSha256 }),
+  'INSTALLATION_PIN');
   assert.ok(review.quoteMs <= 60000 && review.loadMs >= 20000 && review.signMs >= 13000 && review.dispatchMs >= 3000, 'ALLOWANCE');
   assert.equal(new Date(createdAt).toISOString(), createdAt);
   const binding = { mode: 'SEPOLIA', campaignId: `option-b-${profile.caseId}`, profileSha256, accountsSha256, helperSha,

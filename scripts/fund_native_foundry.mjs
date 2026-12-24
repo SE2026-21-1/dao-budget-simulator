@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createRpc } from './governance_local.mjs';
-import { SEPOLIA, assertBeforeExpiry, keystoreSigners, preflightSepolia, requireSepolia, submitSignedTransaction, validateRoleMap, waitConfirmed } from './governance_sepolia.mjs';
+import { SEPOLIA, assertBeforeExpiry, keystoreSigners, preflightSepolia, requireSepolia, submitSignedTransaction, validateCampaignBounds, validateRoleMap, waitConfirmed } from './governance_sepolia.mjs';
 import { journal, options } from './sepolia_cli.mjs';
 
 const ROWS = Object.freeze([
@@ -23,8 +23,7 @@ try {
   const feeCap = BigInt(args['--max-fee-wei']), fundingCap = BigInt(args['--max-total-cost-wei']);
   const coreCap = BigInt(args['--core-cap-wei']), followupCap = BigInt(args['--followup-cap-wei']);
   const campaignCap = BigInt(args['--campaign-cap-wei']), reserve = BigInt(args['--reserve-wei']);
-  assert.equal(feeCap > 0n && fundingCap > 0n && coreCap > 0n && followupCap >= 0n
-    && campaignCap === fundingCap + coreCap + followupCap, true, 'AUTHORIZATION_ARITHMETIC');
+  assert.equal(feeCap > 0n && fundingCap > 0n && coreCap > 0n && followupCap >= 0n, true, 'AUTHORIZATION_ARITHMETIC');
   assert.ok(Date.parse(args['--valid-until']) > Date.now(), 'AUTHORIZATION_EXPIRED');
   assert.ok(args['--authorization-ref'].trim() === args['--authorization-ref'], 'AUTHORIZATION_REF');
   execFileSync('git', ['diff', '--quiet', 'HEAD', '--'], { cwd: root });
@@ -35,7 +34,7 @@ try {
   const operations = ROWS.map(([role, valueWei], nonce) => ({ from: accounts.deployer, to: accounts[role], nonce: String(nonce), value: `0x${BigInt(valueWei).toString(16)}`, data: '0x' }));
   const preflight = await preflightSepolia(rpc, { accounts, maxFeePerGas: String(feeCap), maxTotalCost: String(fundingCap), operations });
   const deployerBalance = BigInt(await rpc('eth_getBalance', [accounts.deployer, 'pending']));
-  assert.ok(deployerBalance >= fundingCap + coreCap + reserve, 'CAMPAIGN_RESERVE_UNAFFORDABLE');
+  validateCampaignBounds({ fundingCap, coreCap, followupCap, campaignCap, reserveWei: reserve, balanceWei: deployerBalance });
   for (const [index, row] of preflight.operations.entries()) {
     assert.ok(BigInt(row.gasLimit) <= GAS_LIMIT, `GAS_${index}`);
     assert.equal(row.nonce, String(index), `NONCE_${index}`);

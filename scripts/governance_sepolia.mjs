@@ -144,6 +144,14 @@ export function assertBeforeExpiry(validUntil, now = Date.now()) {
   return true;
 }
 
+export function validateCampaignBounds({ fundingCap, coreCap, followupCap, campaignCap, reserveWei, balanceWei }) {
+  const funding = BigInt(fundingCap), core = BigInt(coreCap), followup = BigInt(followupCap);
+  const campaign = BigInt(campaignCap), reserve = BigInt(reserveWei), balance = BigInt(balanceWei);
+  assert.equal(campaign, funding + core + followup, 'CAMPAIGN_CAP_MISMATCH');
+  assert.ok(balance >= campaign + reserve, 'CAMPAIGN_RESERVE_UNAFFORDABLE');
+  return { campaign, reserve };
+}
+
 
 export async function preflightSepolia(rpc, { accounts, maxFeePerGas, maxTotalCost, operations }) {
   await requireSepolia(rpc);
@@ -222,7 +230,7 @@ export async function deploySepolia(rpc, { root, roleMap, transmit, persist, max
     assert.equal(latest, pending, `${name}: outstanding signer transaction`);
     signerPreflight[name] = { address, nonce: String(BigInt(pending)), balanceWei: String(BigInt(balance)) };
   }
-  assert.ok(BigInt(signerPreflight.deployer.balanceWei) >= budget + reserve, 'CAMPAIGN_RESERVE_UNAFFORDABLE');
+  assert.ok(BigInt(signerPreflight.deployer.balanceWei) >= campaign + reserve, 'CAMPAIGN_RESERVE_UNAFFORDABLE');
   manifest.preflight = { chainId: SEPOLIA.chainId, signers: signerPreflight, campaignCap: String(campaign), reserveWei: String(reserve), status: 'PASS' };
   await persist(manifest);
   let committedCost = 0n;

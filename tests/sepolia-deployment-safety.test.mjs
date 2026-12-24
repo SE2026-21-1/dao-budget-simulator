@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { assertBeforeExpiry, preflightSepolia, gasLimit } from '../scripts/governance_sepolia.mjs';
+import { assertBeforeExpiry, preflightSepolia, gasLimit, validateCampaignBounds } from '../scripts/governance_sepolia.mjs';
 
 const addresses = [
   '0x0000000000000000000000000000000000000001',
@@ -10,6 +10,24 @@ const addresses = [
 test('execution expiry is enforced before signing', () => {
   assert.throws(() => assertBeforeExpiry('2020-01-01T00:00:00.000Z', Date.parse('2020-01-01T00:00:00.001Z')), /AUTHORIZATION_EXPIRED/);
   assert.doesNotThrow(() => assertBeforeExpiry('2020-01-01T00:00:01.000Z', Date.parse('2020-01-01T00:00:00.999Z')));
+});
+test('authorized campaign accounting treats reserve as retained balance', () => {
+  assert.doesNotThrow(() => validateCampaignBounds({
+    fundingCap: '3830617000000000',
+    coreCap: '13975562400000000',
+    followupCap: '625251600000000',
+    campaignCap: '18431431000000000',
+    reserveWei: '20000000000000000',
+    balanceWei: '40572404775000000',
+  }));
+  assert.throws(() => validateCampaignBounds({
+    fundingCap: '3830617000000000',
+    coreCap: '13975562400000000',
+    followupCap: '625251600000000',
+    campaignCap: '18431431000000000',
+    reserveWei: '20000000000000000',
+    balanceWei: '30000000000000000',
+  }), /CAMPAIGN_RESERVE_UNAFFORDABLE/);
 });
 test('expiry fails between transaction preparation and signing', () => {
   const expiry = Date.parse('2020-01-01T00:00:01.000Z');

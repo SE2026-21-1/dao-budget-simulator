@@ -25,8 +25,12 @@ test('current runtime is the reviewed descendant with unchanged case helpers', (
   const result = verifyOperationalHelperTransition(root, ACCEPTED_HELPER, ACCEPTED_APPLICATION);
   assert.equal(result.currentHead.length, 40);
   assert.ok(result.changed.includes('scripts/sc10_installation_compatibility.mjs'));
-  assert.ok(result.changed.every(path => path === 'scripts/sc10_installation_compatibility.mjs'
-    || path === 'scripts/sc10_option_b_authority.mjs'
-    || path === 'scripts/sc10_tx_direct.mjs'
-    || path === 'tests/sc10-installation-compatibility.test.mjs'));
+  assert.ok(result.changed.every(path => [
+    'scripts/sc10_installation_compatibility.mjs',
+    'scripts/sc10_option_b_authority.mjs',
+    'scripts/sc10_option_b_cli.mjs',
+    'scripts/sc10_tx_direct.mjs',
+    'tests/sc10-b-cli.test.mjs',
+    'tests/sc10-installation-compatibility.test.mjs',
+  ].includes(path)));
 });

@@ -20,6 +20,7 @@ import { executeRow } from './sc10_option_b.mjs';
 import { estimateOffer } from './sc10_case_execution.mjs';
 import { fences, reopen, verifyAnchor, verifyLineage } from './sc10_option_b_campaign.mjs';
 import { orderFor } from '../tests/helpers/sc10-b-guard.mjs';
+import { historicalGetters } from './sc10_canonical_getters.mjs';
 import { digest, ledger, operationalCustody, operationalReviewer, steps } from '../tests/helpers/sc10-b-ledger.mjs';
 
 const SAFE_ERROR_PREFIXES = Object.freeze([
@@ -223,6 +224,13 @@ async function readF1Prefix(campaign, pin, issuerPublicKey) {
   assert.equal(entries.length, 0, 'F1_PREFIX_NONZERO');
   return { disk, entries };
 }
+async function openEmptyFundingState(campaign, pin, issuerPublicKey) {
+  const prefix = await readF1Prefix(campaign, pin, issuerPublicKey);
+  return {
+    state: { ...campaign, index: 0, disk: prefix.disk, records: [], history: historicalGetters() },
+    checkEffect() {},
+  };
+}
 
 async function preflightF1(campaign, trust, a, provider) {
   const count = Number(a['--count']);
@@ -321,7 +329,8 @@ export async function rehearseRow(campaign, trust, pin, provider, now) {
 async function session(command, campaign, trust, a, provider, clock, disposable = false) {
   const { directory, binding, plan, root, original } = campaign;
   await provider.drain();
-  await verifyAnchor(campaign, provider.rpc);
+  const emptyFundingStart = ['execute', 'execute-funding-campaign'].includes(command) && Number(a['--count']) === 0;
+  await verifyAnchor(campaign, provider.rpc, !emptyFundingStart);
   if (!disposable) await fences(campaign, command === 'prepare');
   if (command === 'prepare') {
     const disk = await ledger(directory, binding, plan);
@@ -338,7 +347,9 @@ async function session(command, campaign, trust, a, provider, clock, disposable 
   };
   const mark = (index, stage) => console.error(`${index}: ${stage}`);
   const io = { ...provider, now: Date.now, mark, local(index, stage, run) { mark(index, stage); return run(); } };
-  const result = await reopen(campaign, pin, trust.issuerPublicKey, io, command === 'reconcile');
+  const result = emptyFundingStart
+    ? await openEmptyFundingState(campaign, pin, trust.issuerPublicKey)
+    : await reopen(campaign, pin, trust.issuerPublicKey, io, command === 'reconcile');
   if (result.status) return result;
   const { state, checkEffect } = result;
   if (command === 'reconcile') return { status: 'VERIFIED_PREFIX', rows: state.index, pin };

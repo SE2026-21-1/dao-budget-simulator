@@ -38,6 +38,7 @@ const STAGE_CATEGORIES = Object.freeze({
   'journal-reopen': 'JOURNAL',
   'row-binding': 'TRANSACTION_BINDING',
   'provider-quote': 'PROVIDER_RPC',
+  'reopen-rpc': 'PROVIDER_RPC',
   gas: 'GAS_ESTIMATION',
   balance: 'BALANCE_RESERVE',
   'clock-final': 'CLOCK',
@@ -222,7 +223,7 @@ async function preflightF1(campaign, trust, a, provider) {
   const run = async (name, action) => {
     stage.value = name;
     try { return await action(); }
-    catch (error) { error.sc10Stage = name; throw error; }
+    catch (error) { error.sc10Stage ??= name; throw error; }
   };
   const clock = operationalClock();
   await run('clock', () => clock());
@@ -230,8 +231,9 @@ async function preflightF1(campaign, trust, a, provider) {
   await run('chain-anchor', () => verifyAnchor(campaign, provider.rpc));
   await run('journal-fences', () => fences(campaign, false));
   const pin = { count, seal: a['--seal'] };
+  const reopenRpc = (method, params = []) => run('reopen-rpc', () => provider.rpc(method, params));
   const reopened = await run('journal-reopen', () => reopen(campaign, pin, trust.issuerPublicKey,
-    { ...provider, now: Date.now, checkEffect() {} }, false));
+    { ...provider, rpc: reopenRpc, now: Date.now, checkEffect() {} }, false));
   assert.ok(reopened.state, 'F1_PREFIX_NOT_REOPENED');
   assert.equal(reopened.state.index, 0, 'F1_PREFIX_NONZERO');
   const operation = campaign.plan[0];

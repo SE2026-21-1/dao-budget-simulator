@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { constants } from 'node:fs';
-import { lstat, open, realpath, unlink } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { open, realpath } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { accountBudget } from './sc10_inactive_adapter.mjs';
 import { quantity } from './sc10_case_profile.mjs';
@@ -23,35 +23,18 @@ export function transport(origin, endpoint, post = fetch) {
   };
 }
 
-// One dedicated account and one dispatcher. The marker is durable before
-// the first request. Neither a stale PID nor time since a crash clears it.
+// Provider exclusivity is owned by the caller's Linux abstract lock in the CLI.
+// This function owns only the bounded request lifecycle; it never creates a
+// durable crash-sensitive marker or blocks a new process after owner death.
 export async function openProvider(directory, request, elapsed, delay) {
   const canonical = await realpath(directory);
   assert.equal(canonical, resolve(directory), 'PROVIDER_DIRECTORY');
   const parent = await open(canonical, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
-  const path = join(canonical, '.option-b-provider-debt');
-  let identity;
   try {
     const info = await parent.stat();
     assert.ok(info.uid === process.getuid() && !(info.mode & 0o022), 'PROVIDER_DIRECTORY');
-    const marker = await open(path, 'wx', 0o600);
-    try {
-      identity = await marker.stat({ bigint: true });
-      await marker.sync();
-    } finally { await marker.close(); }
-    await parent.sync();
   } finally { await parent.close(); }
-  const provider = pacedProvider(request, elapsed, delay);
-  return { ...provider, async close() {
-    await provider.close();
-    const handle = await open(directory, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
-    try {
-      const current = await lstat(path, { bigint: true });
-      assert.ok(current.dev === identity.dev && current.ino === identity.ino && current.nlink === 1n, 'PROVIDER_MARKER');
-      await unlink(path);
-      await handle.sync();
-    } finally { await handle.close(); }
-  } };
+  return pacedProvider(request, elapsed, delay);
 }
 
 // Charge at dispatch, release in response order. This bounds observable

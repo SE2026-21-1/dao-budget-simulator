@@ -26,6 +26,7 @@ const SAFE_ERROR_PREFIXES = Object.freeze([
   'F1_', 'ACCOUNT_', 'PROVIDER_', 'INTAKE_', 'CASE_', 'CLOCK_', 'CHAIN_',
   'NONCE_', 'BALANCE_', 'FEE_', 'GAS_', 'RESERVE_', 'JOURNAL_',
   'INSTALLATION_', 'INVENTORY_', 'OPTION_B_', 'CAMPAIGN_', 'K2_', 'REORG_', 'HEAD_',
+  'READ_', 'INVALID_', 'UNSUPPORTED_', 'RPC_', 'HISTORICAL_', 'RESPONSE_', 'TRANSPORT_',
 ]);
 const STAGE_CATEGORIES = Object.freeze({
   admission: 'ADMISSION',

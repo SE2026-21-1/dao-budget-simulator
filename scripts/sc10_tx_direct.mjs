@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { version } from 'ethers';
 import { common, commonFlags, flags, outputNew, readPublic, readonlyRpc, executionRpc, verifyHelper } from './sc10_case_cli.mjs';
-import { verifyOperationalHelperTransition } from './sc10_installation_compatibility.mjs';
+import { ACCEPTED_APPLICATION, ACCEPTED_HELPER, verifyOperationalHelperTransition } from './sc10_installation_compatibility.mjs';
 import { CaseError, ENDPOINT, SOURCE, sha256 } from './sc10_case_profile.mjs';
 import { parsePublicJson } from './sepolia_public_json.mjs';
 import { freshAccountCheck } from './prepare_fresh_sepolia_accounts.mjs';
@@ -55,7 +55,10 @@ async function runtimeDigest() {
 }
 
 export async function installation(helper, application) {
-  verifyOperationalHelperTransition(root, helper, application);
+  if (helper === ACCEPTED_HELPER && application === ACCEPTED_APPLICATION)
+    verifyOperationalHelperTransition(root, helper, application);
+  else
+    verifyHelper(helper);
   check(/^[0-9a-f]{40}$/.test(application) && process.version === 'v24.15.0' && version === '6.17.0', 'INVALID_INSTALLATION');
   const git = args => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
   check(git(['rev-parse', `${application}^{commit}`]) === application, 'INVALID_APPLICATION');

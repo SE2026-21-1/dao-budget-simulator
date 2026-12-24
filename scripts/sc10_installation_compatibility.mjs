@@ -32,6 +32,7 @@ export function verifyOperationalHelperTransition(root, helper, application) {
   assert.equal(helper, ACCEPTED_HELPER, 'HELPER_PIN');
   assert.equal(application, ACCEPTED_APPLICATION, 'APPLICATION_PIN');
   const currentHead = git(root, ['rev-parse', 'HEAD']);
+  assert.equal(git(root, ['status', '--porcelain', '--untracked-files=all']), '', 'DIRTY_TREE');
   execFileSync('git', ['diff', '--quiet', 'HEAD', '--'], { cwd: root, stdio: 'ignore' });
   execFileSync('git', ['merge-base', '--is-ancestor', APPROVED_RUNTIME, currentHead], { cwd: root, stdio: 'ignore' });
   const changed = git(root, ['diff', '--name-only', APPROVED_RUNTIME, currentHead]).split('\n').filter(Boolean);

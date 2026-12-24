@@ -60,7 +60,10 @@ for (const result of followupResults) {
   assert.equal(receipt.transactionHash.toLowerCase(), result.transactionHash.toLowerCase(), 'FOLLOWUP_RECEIPT_BINDING');
   receipts.push(receipt);
 }
-const manifestTransactions = [...transactions, ...followupResults];
+const manifestTransactions = [
+  ...transactions.map(transaction => ({ ...transaction, transactionHash: transaction.hash })),
+  ...followupResults,
+];
 bindReceiptSequence(manifestTransactions, receipts);
 const head = BigInt(await rpc('eth_blockNumber'));
 const maxBlock = receipts.reduce((max, receipt) => {

@@ -116,6 +116,7 @@ async function simulate({ rpc, local, remote, anchor }, prefunds) {
     quote = await estimate(params[0]);
     return toQuantity(quote.gas);
   }, { root: SOURCE_ROOT, roleMap: map, fork: true, maxFeePerGas: cap, maxTotalCost: ceiling,
+    validUntil: new Date(Date.now() + 3600000).toISOString(),
     persist: async m => { latest = m.transactions.at(-1); },
     transmit: async tx => {
       assert.equal(tx.gasLimit, toQuantity(quote.padded));

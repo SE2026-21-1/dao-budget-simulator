@@ -11,19 +11,18 @@ const ROWS = Object.freeze([
   ['A', '484175500000000'], ['B', '308821000000000'], ['C', '214547000000000'],
   ['D', '484175500000000'], ['funding', '85199500000000'], ['caller', '461834500000000'],
 ]);
-const FEE_CAP = 500000000n;
 const GAS_LIMIT = 248870n;
-const MAX_OUTFLOW = 2785363000000000n;
-const usage = 'node scripts/fund_native_foundry.mjs --accounts MAP --keystores CONFIG --output JOURNAL --approve-chain 11155111 --approve-source HEAD --max-fee-wei 500000000 --max-total-cost-wei 2785363000000000 --valid-until ISO --authorization-ref REF';
+const usage = 'node scripts/fund_native_foundry.mjs --accounts MAP --keystores CONFIG --output JOURNAL --approve-chain 11155111 --approve-source HEAD --max-fee-wei CAP --max-total-cost-wei FUNDING_CAP --campaign-cap-wei CAMPAIGN_CAP --reserve-wei RESERVE --valid-until ISO --authorization-ref REF';
 
 try {
-  const args = options(process.argv.slice(2), ['--accounts', '--keystores', '--output', '--approve-chain', '--approve-source', '--max-fee-wei', '--max-total-cost-wei', '--valid-until', '--authorization-ref']);
+  const args = options(process.argv.slice(2), ['--accounts', '--keystores', '--output', '--approve-chain', '--approve-source', '--max-fee-wei', '--max-total-cost-wei', '--campaign-cap-wei', '--reserve-wei', '--valid-until', '--authorization-ref']);
   const root = fileURLToPath(new URL('../', import.meta.url));
   const source = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
   assert.equal(args['--approve-chain'], SEPOLIA.chainId, 'CHAIN_BINDING');
   assert.equal(args['--approve-source'], source, 'SOURCE_BINDING');
-  assert.equal(args['--max-fee-wei'], String(FEE_CAP), 'FEE_CAP_BINDING');
-  assert.equal(args['--max-total-cost-wei'], String(MAX_OUTFLOW), 'OUTFLOW_CAP_BINDING');
+  const feeCap = BigInt(args['--max-fee-wei']), fundingCap = BigInt(args['--max-total-cost-wei']);
+  const campaignCap = BigInt(args['--campaign-cap-wei']), reserve = BigInt(args['--reserve-wei']);
+  assert.equal(feeCap > 0n && fundingCap > 0n && campaignCap >= fundingCap + reserve, true, 'AUTHORIZATION_ARITHMETIC');
   assert.ok(Date.parse(args['--valid-until']) > Date.now(), 'AUTHORIZATION_EXPIRED');
   assert.ok(args['--authorization-ref'].trim() === args['--authorization-ref'], 'AUTHORIZATION_REF');
   execFileSync('git', ['diff', '--quiet', 'HEAD', '--'], { cwd: root });
@@ -32,7 +31,9 @@ try {
   const rpc = createRpc(SEPOLIA.rpc);
   await requireSepolia(rpc);
   const operations = ROWS.map(([role, valueWei], nonce) => ({ from: accounts.deployer, to: accounts[role], nonce: String(nonce), value: `0x${BigInt(valueWei).toString(16)}`, data: '0x' }));
-  const preflight = await preflightSepolia(rpc, { accounts, maxFeePerGas: String(FEE_CAP), maxTotalCost: String(MAX_OUTFLOW), operations });
+  const preflight = await preflightSepolia(rpc, { accounts, maxFeePerGas: String(feeCap), maxTotalCost: String(fundingCap), operations });
+  const deployerBalance = BigInt(await rpc('eth_getBalance', [accounts.deployer, 'pending']));
+  assert.ok(deployerBalance >= campaignCap + reserve, 'CAMPAIGN_RESERVE_UNAFFORDABLE');
   for (const [index, row] of preflight.operations.entries()) {
     assert.ok(BigInt(row.gasLimit) <= GAS_LIMIT, `GAS_${index}`);
     assert.equal(row.nonce, String(index), `NONCE_${index}`);
@@ -40,12 +41,12 @@ try {
   const persist = await journal(args['--output']);
   await persist({ format: 'sc10-native-funding-foundry-v1', status: 'RESERVED', sourceCommit: source,
     authorizationRef: args['--authorization-ref'], validUntil: args['--valid-until'], chainId: SEPOLIA.chainId,
-    feeCapWei: String(FEE_CAP), outflowCapWei: String(MAX_OUTFLOW), preflight });
+    feeCapWei: String(feeCap), outflowCapWei: String(fundingCap), campaignCapWei: String(campaignCap), reserveWei: String(reserve), preflight });
   const sign = await keystoreSigners(JSON.parse(await readFile(args['--keystores'], 'utf8')), accounts);
   const records = [];
   for (const [index, [role, valueWei]] of ROWS.entries()) {
     const quote = BigInt(await rpc('eth_gasPrice'));
-    assert.ok(quote <= FEE_CAP, 'FEE_CAP_EXCEEDED');
+    assert.ok(quote <= feeCap, 'FEE_CAP_EXCEEDED');
     const latest = await rpc('eth_getTransactionCount', [accounts.deployer, 'latest']);
     const pending = await rpc('eth_getTransactionCount', [accounts.deployer, 'pending']);
     assert.equal(BigInt(latest), BigInt(index), 'NONCE_DRIFT_LATEST');

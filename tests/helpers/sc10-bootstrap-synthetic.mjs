@@ -199,8 +199,9 @@ const historyHash = history => sha256(JSON.stringify(history.map(({ claimSha256,
 const coder = AbiCoder.defaultAbiCoder();
 
 /** Deterministic fake-RPC complete campaign, never actual Sepolia evidence. */
-export async function campaignFixture(prefix = 17, alterProfile = () => {}) {
+export async function campaignFixture(prefix = 17, alterProfile = () => {}, caseId) {
   const f = fixture(prefix), p = f.context.profile;
+  if (caseId !== undefined) p.caseId = f.journal.caseId = caseId;
   p.manifestTemplate.roleMap.signerOwner = 'dung0611';
   const accountsBytes = encode(p.manifestTemplate.roleMap), accountsSha256 = sha256(accountsBytes);
   const next = { ...p.initialNonces }, funding = [], demo = [];

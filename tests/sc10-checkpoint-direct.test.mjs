@@ -1,48 +1,17 @@
 import assert from 'node:assert/strict';
-import { generateKeyPairSync, sign } from 'node:crypto';
+import { activationFixture, caseId, setup } from './helpers/sc10-direct-synthetic.mjs';
+import { reviewInactiveDecision } from '../scripts/sc10_inactive_adapter.mjs';
 import test from 'node:test';
-import { bindOperator, inventory, verifyEnrollment } from '../scripts/sc10_tx_direct.mjs';
+import { bindOperator, verifyEnrollment } from '../scripts/sc10_tx_direct.mjs';
 import { directGasPrice, estimateOffer, executeBootstrapSegment, executeFundingSegment } from '../scripts/sc10_case_execution.mjs';
 import { directFormat } from '../scripts/sc10_transaction_permit.mjs';
 import { createDirectStore } from '../scripts/sc10_case_journal.mjs';
 import { bounded } from '../scripts/sc10_bootstrap_schedule.mjs';
-import { ENDPOINT, SOURCE, sha256, validateCaseProfile } from '../scripts/sc10_case_profile.mjs';
+import { SOURCE, sha256 } from '../scripts/sc10_case_profile.mjs';
 import { readonlyRpc } from '../scripts/sc10_case_cli.mjs';
-import { PROFILE_TTL480 } from '../scripts/sc10_authority_policy.mjs';
-import { buildDeploymentPlan } from '../scripts/sc10_deployment_coordinator.mjs';
-import { reviewPacket } from '../scripts/sc10_tx_packet.mjs';
 import { directMargin, requestPermit, verifyActivePermits } from '../scripts/sc10_transaction_permit.mjs';
-import { encode, fundingFixture } from './helpers/sc10-funding-synthetic.mjs';
+import { encode } from './helpers/sc10-funding-synthetic.mjs';
 import { requireActivation, verifyStageEvidence } from '../scripts/sc10_tx_activation.mjs';
-
-const caseId = 'sc10-fresh-00000000-0000-4000-8000-000000000001';
-function setup() {
-  const { options } = fundingFixture(2, PROFILE_TTL480, { caseId });
-  const context = validateCaseProfile(options);
-  const pins = { helper: options.helperSha, policy: 'a'.repeat(64), application: 'b'.repeat(40),
-    deploymentSource: SOURCE, endpoint: ENDPOINT, chainId: '11155111', wrapper: 'c'.repeat(64) };
-  const planBytes = encode(buildDeploymentPlan({ ...options, helperSource: pins.helper, operationalPolicySha256: pins.policy,
-    applicationReleaseSource: pins.application, strategy: 'TRANSACTION_SCOPED_PROPOSED' }));
-  const input = { ...options, planBytes, approvedPlanSha256: sha256(planBytes) };
-  const packet = reviewPacket(input, pins);
-  const pair = generateKeyPairSync('ed25519');
-  const signature = message => sign(null, Buffer.from(message), pair.privateKey).toString('hex');
-  const publicKey = pair.publicKey.export({ format: 'der', type: 'spki' }).toString('hex');
-  const dossier = 'sc10-fresh-txr1-20261219-01', operator = 'dung0611', witness = 'nvdungmim', challenge = 'd'.repeat(64);
-  const enrollment = encode({ dossier, operator, witness, publicKey, challenge,
-    signature: signature(JSON.stringify(['SC10/TX-r1/ENROLL', dossier, operator, witness, publicKey, challenge])) });
-  const review = { publicKey, enrollmentSha256: sha256(enrollment), installationSha256: sha256(encode(pins)),
-    packetSha256: sha256(JSON.stringify(packet, null, 2) + '\n'), approvedTipWei: 1,
-    quoteMs: 500, loadMs: 80, signMs: 20, dispatchMs: 10 };
-  const config = { input, pins, enrollment, review, approvedReviewSha256: sha256(encode(review)) };
-  const session = { sessionId: 'synthetic-only', createdAt: new Date(1000).toISOString(), expiresAt: new Date(1450).toISOString(),
-    custodyExclusiveUse: 'CONFIRMED_BY_OWNER', backup: 'CONFIRMED_BY_OWNER' };
-  const proof = { status: 'PREFIX_K2_REVIEWABLE', confirmedPrefix: 0, historySha256: sha256('[]'), prefixProofSha256: sha256('proof') };
-  const anchor = { number: '10', hash: '0x' + 'a'.repeat(64) };
-  const make = (stage, prefix = 0) => inventory(context, { ...proof, confirmedPrefix: prefix }, stage, review, pins.helper, anchor,
-    stage === 'FUNDING' ? session : { ...session, sixSignerTrust: session.backup }, sha256('{}'));
-  return { config, context, make, ask: ({ message }) => signature(message) };
-}
 
 test('Direct type-0 quote rounds up below-base suggestions and never reprices an approved row', () => {
   const cap = 500000000n, review = { approvedTipWei: 7 };
@@ -161,26 +130,6 @@ test('Direct rejects equality at each remaining-path floor for session, approval
   }
 });
 
-// Independent wire encoder. Only synthetic Ed25519 keys, never an EOA.
-function activationFixture(f) {
-  const pair = generateKeyPairSync('ed25519');
-  const issuer = 'nvdungmim', { accountsSha256, profileSha256 } = f.context;
-  const root = { issuer, publicKey: pair.publicKey, caseId, accountsSha256 };
-  const intakeBytes = encode({ status: 'EXTERNAL_INTAKE_RECONCILED_K2', chainId: '11155111', caseId,
-    accountsSha256, profileSha256, reconciliationSha256: sha256('synthetic intake') });
-  function issue(order, dependency = intakeBytes, chain = '11155111', dossier = 'sc10-fresh-txr1-20261219-01') {
-    const authorityBytes = encode(order), inventorySha256 = sha256(authorityBytes);
-    const stage = order.stage, funding = stage === 'FUNDING', prerequisiteSha256 = sha256(dependency);
-    const message = encode(['SC10/TX-r1/STAGE/v1', dossier, chain, issuer, stage, inventorySha256,
-      funding ? 'EXTERNAL_INTAKE_RECONCILED_K2' : 'F6_COMPLETE_K2', prerequisiteSha256]);
-    const signature = sign(null, message, pair.privateKey).toString('hex');
-    return { authorityBytes, approvedAuthoritySha256: inventorySha256, approvedReviewSha256: f.config.approvedReviewSha256,
-      activationBytes: encode({ inventorySha256, issuer, stage, prerequisiteSha256, signature }),
-      ...(funding ? { intakeBytes: dependency } : { fundingJournalBytes: dependency, approvedFundingJournalSha256: prerequisiteSha256 }) };
-  }
-  return { root, issue };
-}
-
 test('stage admission rejects untrusted, stale, cross-domain, incomplete and substituted evidence', () => {
   const f = setup(), { root, issue } = activationFixture(f);
   const order = f.make('FUNDING'), input = issue(order), grant = JSON.parse(input.activationBytes);
@@ -248,6 +197,11 @@ test('one installation: profile → plan → packet → enrollment → 3 F and 7
         intents.add(detached.intent);
         journal.permits.push(detached);
         verifyActivePermits(order, journal);
+        const replay = { config: f.config, root, evidence: input, journal, observation: observation(1110) };
+        assert.deepEqual(await reviewInactiveDecision(replay), { status: 'HOLD', canSign: false, canSend: false,
+          canResume: false, stage, prefix: i, intent: detached.intent, expiresAt: detached.expiresAt });
+        await assert.rejects(reviewInactiveDecision({ ...replay, observation: observation(1450) }), /DIRECT_NOT_ACTIVATED/);
+        await assert.rejects(reviewInactiveDecision({ ...replay, journal: { ...journal, status: 'FAIL_STOP' } }), /TAIL/);
         assert.throws(() => verifyActivePermits(order, { ...journal, claimSha256: sha256('replay') }), /PERMIT_NOT_APPROVED/);
         const transactionHash = '0x' + sha256(id);
         Object.assign(row, { status: 'CONFIRMED_K2', transactionHash, receipt: { transactionHash } });

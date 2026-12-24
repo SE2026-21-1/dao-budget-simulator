@@ -1,0 +1,191 @@
+#!/usr/bin/env node
+import assert from 'node:assert/strict';
+import { lstatSync } from 'node:fs';
+import { join } from 'node:path';
+import { createServer, Socket } from 'node:net';
+import { once } from 'node:events';
+import { createInterface } from 'node:readline/promises';
+import { spawnSync } from 'node:child_process';
+import { flags, readPublic } from './sc10_case_cli.mjs';
+import { readCasePrivateFile } from './sc10_case_signers.mjs';
+import { parsePublicJson } from './sepolia_public_json.mjs';
+import { waitConfirmed } from './governance_sepolia.mjs';
+import { loadProject } from './governance_local.mjs';
+import { operationalClock } from './sc10_option_b_clock.mjs';
+import { admission, inventory, verifyInstallation, rowAuthority } from './sc10_option_b_authority.mjs';
+import { fences, reopen, verifyAnchor } from './sc10_option_b_campaign.mjs';
+import { openProvider, transport } from './sc10_option_b_provider.mjs';
+import { executeRow } from './sc10_option_b.mjs';
+import { digest, ledger, operationalCustody, operationalReviewer, steps } from '../tests/helpers/sc10-b-ledger.mjs';
+
+const usage = `node --import tsx scripts/sc10_option_b_cli.mjs inspect | rehearse | validate | prepare | reconcile | execute | export
+rehearse: isolated disposable Anvil only (SC10_CASE_SOURCE_ROOT, SC10_CASE_ANVIL).
+validate: --directory DIR --source-root E17 --inventory-sha256 HASH (public files only).
+Other commands require separately installed trust, the validate arguments and --provider-file PATH.
+prepare reserves both fixed fences once. For subsequent calls supply --count N --seal HASH retained independently.
+execute: one row only; --signer-config PATH, anonymous password fd3 and detached TV4 decision socket fd4.
+No command installs authority or substitutes a caller-selected public key.`;
+
+function rehearsal() {
+  const result = spawnSync(process.execPath, ['--import', 'tsx', '--test', '--test-concurrency=1',
+    'tests/sc10-b-operational.integration.mjs', 'tests/sc10-b-sessions.integration.mjs'], {
+    cwd: join(import.meta.dirname, '..'), stdio: 'inherit', env: { PATH: process.env.PATH,
+      SC10_CASE_SOURCE_ROOT: process.env.SC10_CASE_SOURCE_ROOT, SC10_CASE_ANVIL: process.env.SC10_CASE_ANVIL,
+      SC10_OPTION_C_LOCAL: '1' },
+  });
+  assert.equal(result.status, 0, 'REHEARSAL_FAILED');
+  return { status: 'OWNED_ANVIL_ONLY', realTransactionAuthority: false };
+}
+
+// Public signature requests only. The detached TV4 agent must authorize the
+// reviewed row and its dependent quote, not expose its Ed25519 key to TV1.
+export function decisionChannel(socket) {
+  const replies = createInterface({ input: socket, crlfDelay: Infinity })[Symbol.asyncIterator]();
+  let issued = -1;
+  const attest = async bytes => {
+    assert.ok(issued >= 0 && ++issued <= 2, 'DECISION_REPLAY');
+    socket.setTimeout(15000, () => socket.destroy());
+    socket.write(JSON.stringify({ ordinal: issued, messageBase64: bytes.toString('base64') }) + '\n');
+    const { done, value } = await replies.next();
+    socket.setTimeout(0);
+    assert.ok(!done && /^[a-f0-9]{128}$/.test(value), 'DETACHED_SIGNATURE_REQUIRED');
+    return value;
+  };
+  attest.approve = async request => {
+    assert.equal(issued, -1, 'DECISION_REPLAY');
+    issued = 0;
+    socket.write(JSON.stringify({ ordinal: 0, request }) + '\n');
+    const { done, value } = await replies.next();
+    assert.ok(!done && value === `APPROVE_ONCE ${request.grant}`, 'REVIEW_REQUIRED');
+    return value;
+  };
+  return attest;
+}
+
+function milestone(index) {
+  if (index < 6) return 'M2_FUNDING';
+  if (index < 11) return 'M3_CREATION';
+  if (index < 23) return 'M4_BOOTSTRAP';
+  return 'M5_DEMO';
+}
+
+async function ownerRow(state, io, root, signerConfig) {
+  const { directory, disk, index, binding, original, plan } = state;
+  const { now } = io;
+  const activation = parsePublicJson(await readPublic(join(directory, `activation-${index}.json`)));
+  const authorized = rowAuthority(root.issuerPublicKey, binding, index, disk.pin().seal, activation);
+  const socket = new Socket({ fd: 4, readable: true, writable: true });
+  const attest = decisionChannel(socket);
+  try {
+    const { decide } = operationalReviewer(plan, now, binding.review, attest);
+    const prepareSigner = operationalCustody(original, signerConfig, binding, plan);
+    function checkAuthority(margin = 0) {
+      assert.ok(!lstatSync(join(directory, 'REVOKED'), { throwIfNoEntry: false }), 'REVOKED');
+      const at = now();
+      assert.ok(at - 500 >= activation.createdAt, 'ACTIVATION_NOT_YET_VALID');
+      authorized(at, margin + 500);
+    }
+    const result = await executeRow(state, { ...io, now, decide, prepareSigner, checkAuthority,
+      approve: attest.approve,
+      activate(openedAt) { authorized(openedAt); return activation; },
+      drain: () => io.align(now), waitForK2: hash => waitConfirmed(io.rpc, hash),
+      checkpoint(pin, phase) { console.error(JSON.stringify({ phase, pin })); },
+    });
+    return { status: 'CONFIRMED_K2', milestone: milestone(index), index, pin: disk.pin(), transactionHash: result.record.transactionHash,
+      timing: result.timing, peak: io.budget.peak(), ...io.budget.totals() };
+  } finally { socket.destroy(); }
+}
+
+// Linux abstract sockets are kernel-released on process death. This prevents
+// concurrent local executors without equating lock release with tail clearance.
+export async function exclusive(run) {
+  assert.equal(process.platform, 'linux');
+  const lock = createServer(socket => socket.destroy());
+  lock.listen('\0dao-budget-sc10-option-b-11155111');
+  await once(lock, 'listening');
+  try { return await run(); }
+  finally { lock.close(); }
+}
+
+export async function main([command = 'inspect', ...args]) {
+  if (command === 'inspect' || command === '--help') return { status: 'HOLD', canSign: false, canSend: false, usage };
+  if (command === 'rehearse') {
+    assert.equal(args.length, 0);
+    return rehearsal();
+  }
+  assert.ok(['validate', 'prepare', 'execute', 'reconcile', 'export'].includes(command), 'UNKNOWN_COMMAND');
+  const offline = command === 'validate';
+  const trust = offline ? undefined : admission(command);
+  const a = flags(args, ['--directory', '--source-root', '--inventory-sha256', ...(offline ? [] : ['--provider-file']),
+    ...(offline || command === 'prepare' ? [] : ['--count', '--seal']), ...(command === 'execute' ? ['--signer-config'] : [])]);
+  const campaign = await inventory(a['--directory'], a['--source-root'], a['--inventory-sha256']);
+  const { directory, binding, plan } = campaign;
+  if (offline) return { status: 'VALIDATED_NOT_AUTHORIZED', rows: plan.length, campaignId: binding.campaignId };
+  const grant = parsePublicJson(await readPublic(join(directory, 'installation.json')));
+  verifyInstallation(trust, binding, grant.signature);
+  return exclusive(() => operate(command, campaign, trust, a));
+}
+
+async function operate(command, campaign, trust, a) {
+  const { directory } = campaign;
+  const endpoint = (await readCasePrivateFile(a['--provider-file'])).toString('utf8').trim();
+  const provider = await openProvider(directory, transport(trust.providerOrigin, endpoint));
+  try {
+    return await session(command, campaign, trust, a, provider, operationalClock);
+  } finally { await provider.close(); }
+}
+
+// Only the disposable fixture can exercise the operator pipeline without an
+// installed issuer. It cannot select an endpoint, install a key or export.
+export async function rehearseRow(campaign, trust, pin, provider, now) {
+  const { directory, original, binding, plan } = campaign;
+  assert.equal(original.profile.caseId, `sc10-synthetic-owned-fork-${original.accounts.deployer.slice(2).toLowerCase()}`);
+  assert.ok(original.profile.demo.every(op => op.from === original.accounts[op.role]));
+  assert.equal(binding.review.packetSha256, digest(plan));
+  assert.equal(binding.pins.providerOrigin, 'https://owned.invalid');
+  assert.ok(binding.synthetic && binding.localGenesis && binding.realTransactionAuthority === false);
+  const grant = parsePublicJson(await readPublic(join(directory, 'installation.json')));
+  verifyInstallation(trust, binding, grant.signature);
+  const stage = plan[pin.count / steps.length]?.stage;
+  return exclusive(() => session(stage ? 'execute' : 'reconcile', campaign, trust, {
+    '--count': pin.count, '--seal': pin.seal, '--signer-config': join(directory, `synthetic-${stage}.json`),
+  }, provider, () => now, true));
+}
+
+async function session(command, campaign, trust, a, provider, clock, disposable = false) {
+  const { directory, binding, plan, root, original } = campaign;
+  await provider.drain();
+  await verifyAnchor(campaign, provider.rpc);
+  if (!disposable) await fences(campaign, command === 'prepare');
+  if (command === 'prepare') {
+    const disk = await ledger(directory, binding, plan);
+    return { status: 'RESERVED', pin: disk.pin() };
+  }
+  const pin = { count: Number(a['--count']), seal: a['--seal'] };
+  campaign.source = await loadProject(root);
+  const mark = (index, stage) => console.error(`${index}: ${stage}`);
+  const io = { ...provider, now: Date.now, mark, local(index, stage, run) { mark(index, stage); return run(); } };
+  const result = await reopen(campaign, pin, trust.issuerPublicKey, io, command === 'reconcile');
+  if (result.status) return result;
+  const { state, checkEffect } = result;
+  if (command === 'reconcile') return { status: 'VERIFIED_PREFIX', rows: state.index, pin };
+  if (command === 'export') {
+    assert.equal(state.index, 23, 'SETUP_REQUIRED');
+    const { exportDeployment } = await import('./sc10_option_b_export.mjs');
+    return exportDeployment({ directory, context: original, source: campaign.source, records: state.records,
+      proof: state.gate.proof, seal: pin.seal, rpc: provider.rpc });
+  }
+  assert.equal(command, 'execute');
+  assert.ok(trust.milestones.includes(milestone(state.index)), 'MILESTONE_NOT_AUTHORIZED');
+  return ownerRow(state, { ...io, now: clock(), checkEffect }, trust, a['--signer-config']);
+}
+
+if (import.meta.main) {
+  try { console.log(JSON.stringify(await main(process.argv.slice(2)))); }
+  catch (error) {
+    // Never serialize an RPC error body, URL, signed transaction or signer input.
+    const code = /^[A-Z][A-Z0-9_]{2,64}$/.test(error.message) ? error.message : 'OPERATION_FAILED';
+    console.error(JSON.stringify({ status: 'HOLD', code, resend: false }));
+    process.exitCode = 1;
+  }
+}

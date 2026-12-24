@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import test from 'node:test';
-import { campaignMessage, campaignReviewer, verifyCampaign } from '../scripts/sc10_option_b_campaign_authority.mjs';
+import { CAMPAIGN_LIFETIME_MS, campaignMessage, campaignReviewer, verifyCampaign } from '../scripts/sc10_option_b_campaign_authority.mjs';
 import { checkClaim } from './helpers/sc10-b-ledger.mjs';
 
 function fixture() {
@@ -48,4 +48,27 @@ test('campaign authorization rejects an expired window', () => {
   const f = fixture();
   const expired = { ...f.authorization, createdAt: Date.parse(f.binding.createdAt) - 1 };
   assert.throws(() => campaignMessage(f.binding, f.plan, expired), /CAMPAIGN_WINDOW/);
+});
+
+test('campaign lifetime covers one bounded sequential M3/M4 run and has a hard cap', () => {
+  const f = fixture();
+  const long = { ...f.authorization, expiresAt: f.authorization.createdAt + CAMPAIGN_LIFETIME_MS };
+  assert.doesNotThrow(() => campaignMessage(f.binding, f.plan, long));
+  const tooLong = { ...long, expiresAt: long.createdAt + CAMPAIGN_LIFETIME_MS + 1 };
+  assert.throws(() => campaignMessage(f.binding, f.plan, tooLong), /CAMPAIGN_WINDOW/);
+});
+
+test('one campaign session object authorizes all seventeen ordered rows', async () => {
+  const f = fixture();
+  const auth = verifyCampaign(f.issuerPublicKey, f.binding, f.plan, f.authorization);
+  let now = auth.createdAt + 1;
+  const campaign = campaignReviewer(f.binding, f.plan, auth, () => now++);
+  let session;
+  for (let index = 6; index < 23; index++) {
+    const current = await campaign.decide(f.binding, index, 'd'.repeat(64), f.binding.cap);
+    session ??= current;
+    assert.equal(current, session);
+    const claim = await current.quote(async fixed => fixed);
+    checkClaim(f.binding, f.plan, index, 'd'.repeat(64), claim);
+  }
 });

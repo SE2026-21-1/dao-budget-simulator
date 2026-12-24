@@ -1,6 +1,6 @@
 # Simplified M3/M4 deployment workflow
 
-This change adds a bounded campaign path for the existing 17 M3/M4 rows (five CREATE rows and twelve bootstrap rows). M2 remains on the existing Option B `prepare`/`execute` path and its journal, fences, installation and inventory are unchanged.
+This change adds a bounded campaign path for the existing 17 M3/M4 rows (five CREATE rows and twelve bootstrap rows). The campaign lifetime is **900000 ms (15 minutes)**: it covers the full sequential execution, K2 waits and verification, with one hard expiry and no normal-path reauthorization. M2 remains on the existing Option B `prepare`/`execute` path and its journal, fences, installation and inventory are unchanged.
 
 ## Removed from the M3/M4 critical path
 
@@ -37,7 +37,7 @@ Generate the exact message after M2 reconciliation, then sign only that message 
 
 ```bash
 created=$(date -u +%s%3N)
-expires=$((created + 480000))
+expires=$((created + 900000))
 node --import tsx scripts/sc10_option_b_cli.mjs prepare-m3m4-campaign \
   --directory "$OPERATIONAL_CASE_DIR" \
   --source-root "$DEPLOYMENT_SOURCE_E17" \

@@ -7,6 +7,7 @@ import { digest, intent } from '../tests/helpers/sc10-b-ledger.mjs';
 const scope = 'M3_M4';
 const first = 6;
 const last = 23;
+export const CAMPAIGN_LIFETIME_MS = 900000;
 
 function issuerKey(issuerPublicKey) {
   const key = createPublicKey({ key: Buffer.from(issuerPublicKey, 'hex'), format: 'der', type: 'spki' });
@@ -26,7 +27,7 @@ export function campaignMessage(binding, plan, authorization) {
   const { createdAt, expiresAt } = authorization;
   assert.ok(Number.isSafeInteger(createdAt) && Number.isSafeInteger(expiresAt)
     && createdAt >= Date.parse(binding.createdAt) && expiresAt > createdAt
-    && expiresAt - createdAt <= binding.pins.lifetimeMs, 'CAMPAIGN_WINDOW');
+    && expiresAt - createdAt <= CAMPAIGN_LIFETIME_MS, 'CAMPAIGN_WINDOW');
   return Buffer.from(JSON.stringify(['SC10/OPTION-B/CAMPAIGN/1', 'nvdungmim', 'dung0611',
     digest(binding), scope, digest(campaignPlan(plan)), binding.cap, createdAt, expiresAt]));
 }

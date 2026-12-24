@@ -42,3 +42,19 @@ test('recovery refuses unknown debt without changing the marker', async t => {
   await assert.rejects(recoverProviderMarker(f.directory, f.evidencePath), /PROVIDER_DEBT_UNRESOLVED/);
   assert.equal((await stat(f.markerPath)).size, 0);
 });
+
+test('recovery accepts crash evidence only after external settlement and nonce reconciliation', async t => {
+  const f = await fixture(t);
+  const evidence = JSON.parse(await readFile(f.evidencePath, 'utf8'));
+  delete evidence.closeStatus;
+  evidence.providerDebt = 'SETTLED_BY_EXTERNAL_RECONCILIATION';
+  evidence.recoveryMode = 'CRASHED_SESSION_EXTERNAL_RECONCILIATION';
+  evidence.providerSettlement = { status: 'SETTLED', waitedMs: 12500, evidenceSha256: 'a'.repeat(64) };
+  evidence.quotaDebtCleared = true;
+  evidence.quotaEvidenceSha256 = 'b'.repeat(64);
+  evidence.chainReconciliation = { status: 'PASS', chainId: '11155111', ambiguousDispatch: false, evidenceSha256: 'c'.repeat(64) };
+  await writeFile(f.evidencePath, JSON.stringify(evidence));
+  const result = await recoverProviderMarker(f.directory, f.evidencePath, () => 1234567891);
+  assert.equal(result.recoveryMode, 'CRASHED_SESSION_EXTERNAL_RECONCILIATION');
+  assert.equal(result.providerDebt, 'SETTLED_BY_EXTERNAL_RECONCILIATION');
+});

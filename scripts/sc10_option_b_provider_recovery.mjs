@@ -39,15 +39,28 @@ export async function recoverProviderMarker(directory, evidencePath, now = Date.
   assert.equal(evidence.ownerProcessAbsent, true, 'OWNER_PROCESS_PRESENT');
   assert.equal(evidence.outstandingRpcRequests, 0, 'OUTSTANDING_RPC');
   assert.equal(evidence.ambiguousDispatch, false, 'AMBIGUOUS_DISPATCH');
-  assert.equal(evidence.providerDebt, 'SETTLED', 'PROVIDER_DEBT_UNRESOLVED');
-  assert.equal(evidence.closeStatus, 'QUARANTINED_ZERO_DEBT', 'PROVIDER_CLOSE_UNVERIFIED');
-  assert.equal(evidenceFormat, evidence.format);
+  const graceful = evidence.providerDebt === 'SETTLED' && evidence.closeStatus === 'QUARANTINED_ZERO_DEBT';
+  const crashed = evidence.providerDebt === 'SETTLED_BY_EXTERNAL_RECONCILIATION'
+    && evidence.recoveryMode === 'CRASHED_SESSION_EXTERNAL_RECONCILIATION'
+    && evidence.providerSettlement?.status === 'SETTLED'
+    && Number.isSafeInteger(evidence.providerSettlement.waitedMs)
+    && evidence.providerSettlement.waitedMs >= 12500
+    && /^[0-9a-f]{64}$/.test(evidence.providerSettlement.evidenceSha256)
+    && evidence.quotaDebtCleared === true
+    && /^[0-9a-f]{64}$/.test(evidence.quotaEvidenceSha256)
+    && evidence.chainReconciliation?.status === 'PASS'
+    && evidence.chainReconciliation.chainId === '11155111'
+    && evidence.chainReconciliation.ambiguousDispatch === false
+    && /^[0-9a-f]{64}$/.test(evidence.chainReconciliation.evidenceSha256);
+  assert.ok(graceful || crashed, 'PROVIDER_DEBT_UNRESOLVED');
 
   const suffix = `${now()}-${markerStat.ino}`;
   const archivePath = join(canonical, `${markerName}.recovered-${suffix}`);
   const reportPath = join(canonical, `.option-b-provider-recovery-${suffix}.json`);
   const report = {
-    format: reportFormat, disposition: 'STALE_MARKER_RECOVERED', recoveredAt: new Date(now()).toISOString(),
+    format: reportFormat, disposition: 'STALE_MARKER_RECOVERED',
+    recoveryMode: evidence.recoveryMode ?? 'GRACEFUL_CLOSE_EVIDENCE',
+    providerDebt: evidence.providerDebt, recoveredAt: new Date(now()).toISOString(),
     directory: canonical, marker: markerStat, evidenceSha256: hash(evidenceBytes), evidencePath,
     archivePath, activeMarkerRemoved: true,
   };

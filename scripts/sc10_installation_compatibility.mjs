@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 
 export const ACCEPTED_HELPER = 'e9613cced3926d2b29934ff3684beead176a0a07';
 export const APPROVED_RUNTIME = 'b60ecb8c7fe1d425ba32d16d747b12ecdbb968af';
-export const ACCEPTED_APPLICATION = 'e17ef61a8a51518005c38b0808cdc06fe7a68bbf';
+export const ACCEPTED_APPLICATION = 'e9613cced3926d2b29934ff3684beead176a0a07';
 export const ACCEPTED_INSTALLATION = '73071d7517e32bf1c4f41c250df2ce4fe58a147dcd8e8dbb0f5569a32681545d';
 
 const reviewedHelperFiles = Object.freeze([

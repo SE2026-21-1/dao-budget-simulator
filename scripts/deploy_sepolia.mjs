@@ -16,7 +16,7 @@ try {
   assert.equal(args['--approve-source'], source, 'Approve exact source HEAD');
   const feeCap = BigInt(args['--max-fee-wei']), coreBound = BigInt(args['--max-total-cost-wei']);
   const campaignCap = BigInt(args['--campaign-cap-wei']), reserve = BigInt(args['--reserve-wei']);
-  assert.ok(campaignCap >= coreBound + reserve && Date.parse(args['--valid-until']) > Date.now(), 'AUTHORIZATION_BINDING');
+  assert.ok(campaignCap >= coreBound && Date.parse(args['--valid-until']) > Date.now(), 'AUTHORIZATION_BINDING');
   execFileSync('git', ['diff', '--quiet', 'HEAD', '--'], { cwd: root });
   const roleMap = JSON.parse(await readFile(args['--accounts'], 'utf8'));
   const accounts = validateRoleMap(roleMap, source);
@@ -28,7 +28,12 @@ try {
   const manifest = await deploySepolia(rpc, { root, roleMap, persist,
     maxFeePerGas: args['--max-fee-wei'], maxTotalCost: args['--max-total-cost-wei'],
     campaignCap: args['--campaign-cap-wei'], reserveWei: args['--reserve-wei'], validUntil: args['--valid-until'],
-    transmit: async (transaction, persistSigned) => submitSignedTransaction(rpc, await sign(transaction), persistSigned) });
+    transmit: async (transaction, persistSigned) => {
+      assertBeforeExpiry(args['--valid-until']);
+      const signed = await sign(transaction);
+      assertBeforeExpiry(args['--valid-until']);
+      return submitSignedTransaction(rpc, signed, persistSigned);
+    } });
   console.log(JSON.stringify({ status: manifest.status, sourceCommit: source, manifest: args['--output'],
     notice: 'Deployment only; no Executed/Defeated or wallet/API/UI acceptance claimed' }, null, 2));
 } catch (error) {

@@ -3,7 +3,7 @@
 # Uses encrypted Foundry accounts and stops on any failed/ambiguous command.
 set -u
 
-: "${SEPOLIA_RPC_URL:?set SEPOLIA_RPC_URL to the approved RPC URL}"
+: "${SC10_VALID_UNTIL:?set SC10_VALID_UNTIL to the owner-authorized expiry}"
 : "${GOV_ADDRESS:?set GOV_ADDRESS from the Foundry artifact}"
 : "${BUD_ADDRESS:?set BUD_ADDRESS from the Foundry artifact}"
 : "${TREASURY_ADDRESS:?set TREASURY_ADDRESS from the Foundry artifact}"
@@ -21,6 +21,15 @@ set -u
 [[ ! -e "$FOLLOWUP_LOG" ]] || { echo 'FOLLOWUP_LOG_EXISTS: refuse overwrite' >&2; exit 1; }
 [[ "$(cast chain-id --rpc-url "$SEPOLIA_RPC_URL")" == 11155111 ]] || { echo 'SC10_CHAIN_ID' >&2; exit 1; }
 
+assert_before_expiry() {
+  local expiry now
+  expiry=$(date -u -d "$SC10_VALID_UNTIL" +%s 2>/dev/null) || { echo 'AUTHORIZATION_EXPIRY_INVALID' >&2; exit 1; }
+  now=$(date -u +%s)
+  (( now < expiry )) || { echo 'AUTHORIZATION_EXPIRED' >&2; exit 1; }
+}
+
+assert_before_expiry
+
 intent() {
   local label=$1 account=$2 to=$3 signature=$4 args=$5
   printf '{"status":"INTENT","label":"%s","account":"%s","to":"%s","signature":"%s","args":"%s"}\n' \
@@ -29,7 +38,9 @@ intent() {
 
 send() {
   local label=$1 account=$2 to=$3 signature=$4 args=$5
+  assert_before_expiry
   intent "$label" "$account" "$to" "$signature" "$args"
+  assert_before_expiry
   local result
   result=$(cast send "$to" "$signature" $args --account "$account" --rpc-url "$SEPOLIA_RPC_URL" --confirmations 2 --json) || {
     echo "${label}: STOP; preserve INTENT and reconcile before any retry" >&2

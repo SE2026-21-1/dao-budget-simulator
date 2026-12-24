@@ -12,17 +12,19 @@ const ROWS = Object.freeze([
   ['D', '484175500000000'], ['funding', '85199500000000'], ['caller', '461834500000000'],
 ]);
 const GAS_LIMIT = 248870n;
-const usage = 'node scripts/fund_native_foundry.mjs --accounts MAP --keystores CONFIG --output JOURNAL --approve-chain 11155111 --approve-source HEAD --max-fee-wei CAP --max-total-cost-wei FUNDING_CAP --campaign-cap-wei CAMPAIGN_CAP --reserve-wei RESERVE --valid-until ISO --authorization-ref REF';
+const usage = 'node scripts/fund_native_foundry.mjs --accounts MAP --keystores CONFIG --output JOURNAL --approve-chain 11155111 --approve-source HEAD --max-fee-wei CAP --max-total-cost-wei FUNDING_CAP --core-cap-wei CORE_CAP --followup-cap-wei FOLLOWUP_CAP --campaign-cap-wei CAMPAIGN_CAP --reserve-wei RESERVE --valid-until ISO --authorization-ref REF';
 
 try {
-  const args = options(process.argv.slice(2), ['--accounts', '--keystores', '--output', '--approve-chain', '--approve-source', '--max-fee-wei', '--max-total-cost-wei', '--campaign-cap-wei', '--reserve-wei', '--valid-until', '--authorization-ref']);
+  const args = options(process.argv.slice(2), ['--accounts', '--keystores', '--output', '--approve-chain', '--approve-source', '--max-fee-wei', '--max-total-cost-wei', '--core-cap-wei', '--followup-cap-wei', '--campaign-cap-wei', '--reserve-wei', '--valid-until', '--authorization-ref']);
   const root = fileURLToPath(new URL('../', import.meta.url));
   const source = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
   assert.equal(args['--approve-chain'], SEPOLIA.chainId, 'CHAIN_BINDING');
   assert.equal(args['--approve-source'], source, 'SOURCE_BINDING');
   const feeCap = BigInt(args['--max-fee-wei']), fundingCap = BigInt(args['--max-total-cost-wei']);
+  const coreCap = BigInt(args['--core-cap-wei']), followupCap = BigInt(args['--followup-cap-wei']);
   const campaignCap = BigInt(args['--campaign-cap-wei']), reserve = BigInt(args['--reserve-wei']);
-  assert.equal(feeCap > 0n && fundingCap > 0n && campaignCap >= fundingCap + reserve, true, 'AUTHORIZATION_ARITHMETIC');
+  assert.equal(feeCap > 0n && fundingCap > 0n && coreCap > 0n && followupCap >= 0n
+    && campaignCap === fundingCap + coreCap + followupCap, true, 'AUTHORIZATION_ARITHMETIC');
   assert.ok(Date.parse(args['--valid-until']) > Date.now(), 'AUTHORIZATION_EXPIRED');
   assert.ok(args['--authorization-ref'].trim() === args['--authorization-ref'], 'AUTHORIZATION_REF');
   execFileSync('git', ['diff', '--quiet', 'HEAD', '--'], { cwd: root });
@@ -33,7 +35,7 @@ try {
   const operations = ROWS.map(([role, valueWei], nonce) => ({ from: accounts.deployer, to: accounts[role], nonce: String(nonce), value: `0x${BigInt(valueWei).toString(16)}`, data: '0x' }));
   const preflight = await preflightSepolia(rpc, { accounts, maxFeePerGas: String(feeCap), maxTotalCost: String(fundingCap), operations });
   const deployerBalance = BigInt(await rpc('eth_getBalance', [accounts.deployer, 'pending']));
-  assert.ok(deployerBalance >= campaignCap + reserve, 'CAMPAIGN_RESERVE_UNAFFORDABLE');
+  assert.ok(deployerBalance >= fundingCap + coreCap + reserve, 'CAMPAIGN_RESERVE_UNAFFORDABLE');
   for (const [index, row] of preflight.operations.entries()) {
     assert.ok(BigInt(row.gasLimit) <= GAS_LIMIT, `GAS_${index}`);
     assert.equal(row.nonce, String(index), `NONCE_${index}`);
@@ -55,7 +57,10 @@ try {
     const tx = { from: accounts.deployer, to: accounts[role], value: `0x${BigInt(valueWei).toString(16)}`, data: '0x', chainId: SEPOLIA.chainId, nonce: index, gasLimit: `0x${GAS_LIMIT.toString(16)}`, gasPrice: `0x${quote.toString(16)}`, type: 0 };
     const record = { index, role, transaction: tx, status: 'INTENT' };
     records.push(record); await persist({ status: 'INTENT', records, authorizationRef: args['--authorization-ref'] });
-    const hash = await submitSignedTransaction(rpc, await sign(tx), async expectedHash => {
+    assertBeforeExpiry(args['--valid-until']);
+    const signed = await sign(tx);
+    assertBeforeExpiry(args['--valid-until']);
+    const hash = await submitSignedTransaction(rpc, signed, async expectedHash => {
       assertBeforeExpiry(args['--valid-until']);
       record.transactionHash = expectedHash; record.status = 'SIGNED';
       await persist({ status: 'SIGNED', records, authorizationRef: args['--authorization-ref'] });

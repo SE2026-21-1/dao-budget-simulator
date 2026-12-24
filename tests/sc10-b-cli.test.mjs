@@ -25,6 +25,16 @@ test('a second local executor is rejected until the first has exited', async () 
   assert.equal(await exclusive(() => 'recovered'), 'recovered');
 });
 
+test('preflight-f1 is admitted through the installed read-only boundary', async () => {
+  assert.doesNotThrow(() => admission('reconcile'));
+  await assert.rejects(
+    main(['preflight-f1', '--directory', '/nonexistent', '--source-root', '/nonexistent',
+      '--inventory-sha256', '0'.repeat(64), '--provider-file', '/nonexistent',
+      '--count', '0', '--seal', '0'.repeat(64)]),
+    /ENOENT|no such file/i
+  );
+});
+
 test('separate TV1 signature binds installed inventory, previous seal, row, budget and original window', () => {
   const tv1 = generateKeyPairSync('ed25519'), tv4 = generateKeyPairSync('ed25519');
   const review = { publicKey: spki(tv4), packetSha256: 'a'.repeat(64), quoteMs: 60000, loadMs: 20000,

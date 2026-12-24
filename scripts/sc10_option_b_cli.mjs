@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
+import { lstatSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createServer, Socket } from 'node:net';
@@ -16,15 +17,19 @@ import { admission, inventory, verifyInstallation, rowAuthority } from './sc10_o
 import { campaignMessage, campaignReviewer, verifyCampaign } from './sc10_option_b_campaign_authority.mjs';
 import { openProvider, transport } from './sc10_option_b_provider.mjs';
 import { executeRow } from './sc10_option_b.mjs';
+import { estimateOffer } from './sc10_case_execution.mjs';
+import { fences, reopen, verifyAnchor } from './sc10_option_b_campaign.mjs';
+import { orderFor } from '../tests/helpers/sc10-b-guard.mjs';
 import { digest, ledger, operationalCustody, operationalReviewer, steps } from '../tests/helpers/sc10-b-ledger.mjs';
 
-const usage = `node --import tsx scripts/sc10_option_b_cli.mjs inspect | rehearse | validate | prepare | reconcile | execute | execute-m3m4 | prepare-m3m4-campaign | export
+const usage = `node --import tsx scripts/sc10_option_b_cli.mjs inspect | rehearse | validate | prepare | reconcile | preflight-f1 | execute | execute-funding-campaign | execute-m3m4 | prepare-funding-campaign | prepare-m3m4-campaign | export
 rehearse: isolated disposable Anvil only (SC10_CASE_SOURCE_ROOT, SC10_CASE_ANVIL).
 validate: --directory DIR --source-root E17 --inventory-sha256 HASH (public files only).
-prepare-m3m4-campaign: offline only; writes the exact issuer message, never signs or sends.
+prepare-funding-campaign / prepare-m3m4-campaign: offline only; writes the exact issuer message, never signs or sends.
 Other commands require separately installed trust, the validate arguments and --provider-file PATH.
 prepare reserves both fixed fences once. For subsequent calls supply --count N --seal HASH retained independently.
 execute: one row only; --signer-config PATH, anonymous password fd3 and detached TV4 decision socket fd4.
+execute-funding-campaign: one bounded campaign authorization for the exact remaining M2 funding rows; --signer-config PATH and --campaign-authorization PATH.
 execute-m3m4: one bounded campaign authorization for the exact 17 M3/M4 rows; --signer-config PATH and --campaign-authorization PATH.
 No command installs authority or substitutes a caller-selected public key.`;
 
@@ -111,6 +116,20 @@ async function executeM3M4(state, io, root, signerConfig, authorization) {
   return { status: 'M3_M4_CONFIRMED_K2', rows: current.records.length - 6, pin: current.disk.pin(), gate: current.gate };
 }
 
+async function executeFundingCampaign(state, io, root, signerConfig, authorization) {
+  const { binding, plan } = state;
+  const campaign = campaignReviewer(binding, plan, authorization, io.now);
+  let current = state;
+  assert.equal(current.index, authorization.fromPrefix, 'M2_FUNDING_PREFIX_MISMATCH');
+  while (current.index < authorization.toPrefix) {
+    const result = await ownerRow(current, { ...io, campaign }, root, signerConfig, campaign);
+    current.gate = result.gate;
+    current.index = result.index + 1;
+  }
+  return { status: 'M2_FUNDING_CONFIRMED_K2', rows: current.records.length - authorization.fromPrefix,
+    fromPrefix: authorization.fromPrefix, toPrefix: authorization.toPrefix, pin: current.disk.pin(), gate: current.gate };
+}
+
 // Linux abstract sockets are kernel-released on process death. This prevents
 // concurrent local executors without equating lock release with tail clearance.
 export async function exclusive(run) {
@@ -128,32 +147,91 @@ export async function main([command = 'inspect', ...args]) {
     assert.equal(args.length, 0);
     return rehearsal();
   }
-  if (command === 'prepare-m3m4-campaign') {
-    const a = flags(args, ['--directory', '--source-root', '--inventory-sha256', '--created-at', '--expires-at', '--message']);
+  if (['prepare-funding-campaign', 'prepare-m3m4-campaign'].includes(command)) {
+    const required = ['--directory', '--source-root', '--inventory-sha256', '--created-at', '--expires-at', '--message'];
+    const a = flags(args, command === 'prepare-funding-campaign' ? [...required, '--from-prefix', '--to-prefix'] : required);
     const campaign = await inventory(a['--directory'], a['--source-root'], a['--inventory-sha256']);
+    const scope = command === 'prepare-funding-campaign' ? 'M2_FUNDING' : 'M3_M4';
     const createdAt = Number(a['--created-at']), expiresAt = Number(a['--expires-at']);
-    const authorization = { format: 'sc10-option-b-campaign-v1', scope: 'M3_M4', createdAt, expiresAt };
+    const authorization = { format: 'sc10-option-b-campaign-v1', scope, createdAt, expiresAt,
+      ...(scope === 'M2_FUNDING' ? { fromPrefix: Number(a['--from-prefix']), toPrefix: Number(a['--to-prefix']) } : {}) };
     const message = campaignMessage(campaign.binding, campaign.plan, authorization);
     await writeFile(a['--message'], message, { flag: 'wx', mode: 0o600 });
-    return { status: 'CAMPAIGN_MESSAGE_READY', message: a['--message'], bytes: message.length };
+    return { status: 'CAMPAIGN_MESSAGE_READY', scope, fromPrefix: authorization.fromPrefix ?? 6,
+      toPrefix: authorization.toPrefix ?? 23, message: a['--message'], bytes: message.length };
   }
   const offline = command === 'validate';
-  const trust = offline ? undefined : admission(command === 'execute-m3m4' ? 'execute' : command);
+  const admissionCommand = command === 'preflight-f1' ? 'reconcile'
+    : ['execute-m3m4', 'execute-funding-campaign'].includes(command) ? 'execute' : command;
+  const trust = offline ? undefined : admission(admissionCommand);
+  const campaignCommand = ['execute-m3m4', 'execute-funding-campaign'].includes(command);
   const a = flags(args, ['--directory', '--source-root', '--inventory-sha256', ...(offline ? [] : ['--provider-file']),
     ...(offline || command === 'prepare' ? [] : ['--count', '--seal']),
-    ...(['execute', 'execute-m3m4'].includes(command) ? ['--signer-config'] : []),
-    ...(command === 'execute-m3m4' ? ['--campaign-authorization'] : [])]);
+    ...(['execute', 'execute-m3m4', 'execute-funding-campaign'].includes(command) ? ['--signer-config'] : []),
+    ...(campaignCommand ? ['--campaign-authorization'] : [])]);
   const campaign = await inventory(a['--directory'], a['--source-root'], a['--inventory-sha256']);
   const { directory, binding, plan } = campaign;
   if (offline) return { status: 'VALIDATED_NOT_AUTHORIZED', rows: plan.length, campaignId: binding.campaignId };
   const grant = parsePublicJson(await readPublic(join(directory, 'installation.json')));
   verifyInstallation(trust, binding, grant.signature);
-  if (command === 'execute-m3m4') {
+  if (campaignCommand) {
     assert.ok(a['--campaign-authorization'], 'CAMPAIGN_AUTHORIZATION_REQUIRED');
     campaign.authorization = verifyCampaign(trust.issuerPublicKey, binding, plan,
       parsePublicJson(await readPublic(a['--campaign-authorization'])));
+    assert.equal(campaign.authorization.scope, command === 'execute-funding-campaign' ? 'M2_FUNDING' : 'M3_M4',
+      'CAMPAIGN_SCOPE');
   }
   return exclusive(() => operate(command, campaign, trust, a));
+}
+
+async function preflightF1(campaign, trust, a, provider) {
+  const count = Number(a['--count']);
+  assert.equal(count, 0, 'F1_PREFIX_REQUIRED');
+  assert.match(a['--seal'], /^[a-f0-9]{64}$/, 'F1_SEAL_REQUIRED');
+  const clock = operationalClock();
+  clock();
+  await provider.drain();
+  await verifyAnchor(campaign, provider.rpc);
+  await fences(campaign, false);
+  const pin = { count, seal: a['--seal'] };
+  const reopened = await reopen(campaign, pin, trust.issuerPublicKey,
+    { ...provider, now: Date.now, checkEffect() {} }, false);
+  assert.ok(reopened.state, 'F1_PREFIX_NOT_REOPENED');
+  assert.equal(reopened.state.index, 0, 'F1_PREFIX_NONZERO');
+  const operation = campaign.plan[0];
+  assert.equal(operation.stage, 'FUNDING', 'F1_STAGE');
+  assert.equal(operation.nonce, '0', 'F1_NONCE');
+  await provider.readyForQuote();
+  const observations = [];
+  const rpc = async (method, params = []) => {
+    const value = await provider.rpc(method, params);
+    if (['eth_gasPrice', 'eth_getBlockByNumber', 'eth_estimateGas'].includes(method))
+      observations.push({ method, params, result: method === 'eth_estimateGas' ? String(BigInt(value))
+        : method === 'eth_getBlockByNumber' ? { baseFeePerGas: value?.baseFeePerGas ?? null, gasLimit: value?.gasLimit ?? null } : String(BigInt(value)) });
+    return value;
+  };
+  const price = await estimateOffer(rpc, campaign.context, orderFor(operation, campaign.binding.review), operation);
+  const pending = observations.filter(row => row.method === 'eth_getBlockByNumber').at(-1);
+  const estimate = observations.find(row => row.method === 'eth_estimateGas');
+  assert.ok(estimate && pending, 'F1_ESTIMATE_MISSING');
+  const paddedGas = (BigInt(estimate.result) * 120n + 99n) / 100n;
+  assert.ok(paddedGas <= BigInt(operation.gasLimit), 'F1_GAS_HEADROOM');
+  const balance = BigInt(await rpc('eth_getBalance', [operation.from, 'latest']));
+  const maximumDebit = BigInt(operation.valueWei) + BigInt(operation.gasLimit) * BigInt(price);
+  assert.ok(balance >= maximumDebit, 'F1_BALANCE_RESERVE');
+  clock();
+  return {
+    status: 'F1_PREFLIGHT_PASS',
+    signerLoaded: false,
+    broadcast: false,
+    row: { index: 0, stage: operation.stage, from: operation.from, to: operation.to, nonce: operation.nonce,
+      valueWei: operation.valueWei, data: operation.data, gasLimit: operation.gasLimit },
+    gas: { estimate: estimate.result, padded: String(paddedGas), price: String(price),
+      baseFee: pending.result?.baseFeePerGas ?? null, feeCap: campaign.context.profile.policy.feeCapWei,
+      maximumDebit: String(maximumDebit), balance: String(balance) },
+    pin,
+    provider: provider.budget.totals(),
+  };
 }
 
 async function operate(command, campaign, trust, a) {
@@ -161,6 +239,7 @@ async function operate(command, campaign, trust, a) {
   const endpoint = (await readCasePrivateFile(a['--provider-file'])).toString('utf8').trim();
   const provider = await openProvider(directory, transport(trust.providerOrigin, endpoint));
   try {
+    if (command === 'preflight-f1') return await preflightF1(campaign, trust, a, provider);
     return await session(command, campaign, trust, a, provider, operationalClock);
   } finally { await provider.close(); }
 }
@@ -211,6 +290,11 @@ async function session(command, campaign, trust, a, provider, clock, disposable 
     const { exportDeployment } = await import('./sc10_option_b_export.mjs');
     return exportDeployment({ directory, context: original, source: campaign.source, records: state.records,
       proof: state.gate.proof, seal: pin.seal, rpc: provider.rpc });
+  }
+  if (command === 'execute-funding-campaign') {
+    assert.ok(trust.milestones.includes('M2_FUNDING'), 'M2_FUNDING_NOT_AUTHORIZED');
+    return executeFundingCampaign(state, { ...io, now: monotonicNow, checkEffect }, root, a['--signer-config'],
+      campaign.authorization);
   }
   if (command === 'execute-m3m4') {
     assert.ok(trust.milestones.includes('M3_CREATION') && trust.milestones.includes('M4_BOOTSTRAP'),

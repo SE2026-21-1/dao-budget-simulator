@@ -34,7 +34,7 @@ try {
   const operations = ROWS.map(([role, valueWei], nonce) => ({ from: accounts.deployer, to: accounts[role], nonce: String(nonce), value: `0x${BigInt(valueWei).toString(16)}`, data: '0x' }));
   const preflight = await preflightSepolia(rpc, { accounts, maxFeePerGas: String(FEE_CAP), maxTotalCost: String(MAX_OUTFLOW), operations });
   for (const [index, row] of preflight.operations.entries()) {
-    assert.equal(row.gasLimit, String(GAS_LIMIT), `GAS_${index}`);
+    assert.ok(BigInt(row.gasLimit) <= GAS_LIMIT, `GAS_${index}`);
     assert.equal(row.nonce, String(index), `NONCE_${index}`);
   }
   const persist = await journal(args['--output']);

@@ -28,10 +28,12 @@ const acceptedDiagnosticFileHashes = Object.freeze({
   'scripts/sc10_option_b_cli.mjs': new Set([
     '35c193ae56379b66f5cd4d03d07cda022e689596d3f475809a72097ea2ffa9e1',
     '9ce73d7f8dd58a3e67ba9be09931067d151a5e5315f1ea49d7bb691c21f55bc1',
+    'b688c66d76902009e3e327420140e5b4096e2db6a6d3075a82dedb7a55826d4f',
   ]),
   'tests/sc10-b-cli.test.mjs': new Set([
     '335c4d026c5f87386f6b1663f5edcbe5a90d2c2667bb3245cdc10df58b5ffbff',
     '2ce25626d49772475da879a3eb3a6fce1e93f1b4a173f5d54eb20623c21de8e4',
+    'e5e6be9d72d64080db03a8976fbcddd8bcd1c15b4b0c6f27380b1570efca9082',
   ]),
 });
 const fileSha = (root, path) => createHash('sha256').update(readFileSync(`${root}/${path}`)).digest('hex');

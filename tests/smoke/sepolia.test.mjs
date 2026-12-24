@@ -64,7 +64,8 @@ async function withChain(t, run) {
   };
   state.deploy = overrides => deploySepolia(state.rpc, { root, roleMap: roleMap(accounts), transmit: state.transmit,
     persist: async manifest => state.snapshots.push(structuredClone(manifest)), maxFeePerGas: '1000000000000',
-    maxTotalCost: '100000000000000000000', fork: true, ...overrides });
+    maxTotalCost: '100000000000000000000', fork: true,
+    validUntil: new Date(Date.now() + 3600000).toISOString(), ...overrides });
   await run(state);
 }
 

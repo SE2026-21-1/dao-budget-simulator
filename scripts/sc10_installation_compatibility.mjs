@@ -29,6 +29,7 @@ const acceptedDiagnosticFileHashes = Object.freeze({
     '35c193ae56379b66f5cd4d03d07cda022e689596d3f475809a72097ea2ffa9e1',
     '9ce73d7f8dd58a3e67ba9be09931067d151a5e5315f1ea49d7bb691c21f55bc1',
     'b688c66d76902009e3e327420140e5b4096e2db6a6d3075a82dedb7a55826d4f',
+    '730f5a5ef5455853aeafc2f93e20fe7c7fba712fcc7f3d59bec7c0c21a0d57cb',
   ]),
   'tests/sc10-b-cli.test.mjs': new Set([
     '335c4d026c5f87386f6b1663f5edcbe5a90d2c2667bb3245cdc10df58b5ffbff',

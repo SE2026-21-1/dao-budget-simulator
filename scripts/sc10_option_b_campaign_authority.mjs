@@ -4,6 +4,12 @@ import { randomUUID } from 'node:crypto';
 import { sha256 } from './sc10_case_profile.mjs';
 import { digest, intent } from '../tests/helpers/sc10-b-ledger.mjs';
 
+function issuerKey(issuerPublicKey) {
+  const key = createPublicKey({ key: Buffer.from(issuerPublicKey, 'hex'), format: 'der', type: 'spki' });
+  assert.equal(key.asymmetricKeyType, 'ed25519', 'ISSUER_KEY');
+  return key;
+}
+
 const ranges = Object.freeze({
   M2_FUNDING: Object.freeze({ first: 0, last: 6 }),
   M3_M4: Object.freeze({ first: 6, last: 23 }),

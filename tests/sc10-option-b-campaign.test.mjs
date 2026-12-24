@@ -93,7 +93,7 @@ test('one campaign session authorizes all six M2 funding rows', async () => {
   }
 });
 
-test('M2 campaign binds a partially completed funding suffix', () => {
+test('M2 campaign binds a partially completed funding suffix', async () => {
   const f = fixture();
   const authorization = { format: 'sc10-option-b-campaign-v1', scope: 'M2_FUNDING', fromPrefix: 2, toPrefix: 6,
     createdAt: Date.parse(f.binding.createdAt) + 1000, expiresAt: Date.parse(f.binding.createdAt) + 30000 };
@@ -102,6 +102,6 @@ test('M2 campaign binds a partially completed funding suffix', () => {
   const issuerPublicKey = pair.publicKey.export({ type: 'spki', format: 'der' }).toString('hex');
   const auth = verifyCampaign(issuerPublicKey, f.binding, f.plan, authorization);
   const campaign = campaignReviewer(f.binding, f.plan, auth, () => auth.createdAt + 1);
-  assert.throws(() => campaign.decide(f.binding, 1, 'd'.repeat(64), f.binding.cap), /CAMPAIGN_INDEX/);
-  assert.doesNotThrow(() => campaign.decide(f.binding, 2, 'd'.repeat(64), f.binding.cap));
+  await assert.rejects(campaign.decide(f.binding, 1, 'd'.repeat(64), f.binding.cap), /CAMPAIGN_INDEX/);
+  await assert.doesNotReject(campaign.decide(f.binding, 2, 'd'.repeat(64), f.binding.cap));
 });

@@ -22,6 +22,36 @@ import { fences, reopen, verifyAnchor } from './sc10_option_b_campaign.mjs';
 import { orderFor } from '../tests/helpers/sc10-b-guard.mjs';
 import { digest, ledger, operationalCustody, operationalReviewer, steps } from '../tests/helpers/sc10-b-ledger.mjs';
 
+const SAFE_ERROR_PREFIXES = Object.freeze([
+  'F1_', 'ACCOUNT_', 'PROVIDER_', 'INTAKE_', 'CASE_', 'CLOCK_', 'CHAIN_',
+  'NONCE_', 'BALANCE_', 'FEE_', 'GAS_', 'RESERVE_', 'JOURNAL_',
+  'INSTALLATION_', 'INVENTORY_', 'OPTION_B_', 'CAMPAIGN_', 'K2_', 'REORG_', 'HEAD_',
+]);
+const STAGE_CATEGORIES = Object.freeze({
+  admission: 'ADMISSION',
+  inventory: 'INVENTORY',
+  clock: 'CLOCK',
+  'provider-init': 'PROVIDER_INITIALIZATION',
+  'provider-quarantine': 'PROVIDER_QUARANTINE',
+  'chain-anchor': 'CHAIN_BINDING',
+  'journal-fences': 'JOURNAL',
+  'journal-reopen': 'JOURNAL',
+  'row-binding': 'TRANSACTION_BINDING',
+  'provider-quote': 'PROVIDER_RPC',
+  gas: 'GAS_ESTIMATION',
+  balance: 'BALANCE_RESERVE',
+  'clock-final': 'CLOCK',
+});
+const safeCode = value => typeof value === 'string' && SAFE_ERROR_PREFIXES.some(prefix => value.startsWith(prefix))
+  ? value.slice(0, 80) : null;
+export function sanitizedPreflightError(error, stage = 'unknown') {
+  const status = Number.isInteger(error?.status) ? error.status : null;
+  const code = status === 429 ? 'PROVIDER_HTTP_429'
+    : error?.name === 'AbortError' || ['ETIMEDOUT', 'ECONNRESET', 'UND_ERR_CONNECT_TIMEOUT'].includes(error?.code)
+      ? 'PROVIDER_TIMEOUT' : safeCode(error?.code) ?? safeCode(error?.message) ?? 'OPERATION_FAILED';
+  return { status: 'HOLD', code, category: STAGE_CATEGORIES[stage] ?? 'OPERATION', stage, resend: false };
+}
+
 const usage = `node --import tsx scripts/sc10_option_b_cli.mjs inspect | rehearse | validate | prepare | reconcile | preflight-f1 | execute | execute-funding-campaign | execute-m3m4 | prepare-funding-campaign | prepare-m3m4-campaign | export
 rehearse: isolated disposable Anvil only (SC10_CASE_SOURCE_ROOT, SC10_CASE_ANVIL).
 validate: --directory DIR --source-root E17 --inventory-sha256 HASH (public files only).
@@ -188,20 +218,26 @@ async function preflightF1(campaign, trust, a, provider) {
   const count = Number(a['--count']);
   assert.equal(count, 0, 'F1_PREFIX_REQUIRED');
   assert.match(a['--seal'], /^[a-f0-9]{64}$/, 'F1_SEAL_REQUIRED');
+  const stage = { value: 'admission' };
+  const run = async (name, action) => {
+    stage.value = name;
+    try { return await action(); }
+    catch (error) { error.sc10Stage = name; throw error; }
+  };
   const clock = operationalClock();
-  clock();
-  await provider.drain();
-  await verifyAnchor(campaign, provider.rpc);
-  await fences(campaign, false);
+  await run('clock', () => clock());
+  await run('provider-quarantine', () => provider.drain());
+  await run('chain-anchor', () => verifyAnchor(campaign, provider.rpc));
+  await run('journal-fences', () => fences(campaign, false));
   const pin = { count, seal: a['--seal'] };
-  const reopened = await reopen(campaign, pin, trust.issuerPublicKey,
-    { ...provider, now: Date.now, checkEffect() {} }, false);
+  const reopened = await run('journal-reopen', () => reopen(campaign, pin, trust.issuerPublicKey,
+    { ...provider, now: Date.now, checkEffect() {} }, false));
   assert.ok(reopened.state, 'F1_PREFIX_NOT_REOPENED');
   assert.equal(reopened.state.index, 0, 'F1_PREFIX_NONZERO');
   const operation = campaign.plan[0];
   assert.equal(operation.stage, 'FUNDING', 'F1_STAGE');
   assert.equal(operation.nonce, '0', 'F1_NONCE');
-  await provider.readyForQuote();
+  await run('provider-quote', () => provider.readyForQuote());
   const observations = [];
   const rpc = async (method, params = []) => {
     const value = await provider.rpc(method, params);
@@ -210,16 +246,17 @@ async function preflightF1(campaign, trust, a, provider) {
         : method === 'eth_getBlockByNumber' ? { baseFeePerGas: value?.baseFeePerGas ?? null, gasLimit: value?.gasLimit ?? null } : String(BigInt(value)) });
     return value;
   };
-  const price = await estimateOffer(rpc, campaign.context, orderFor(operation, campaign.binding.review), operation);
+  const price = await run('gas', () => estimateOffer(rpc, campaign.context,
+    orderFor(operation, campaign.binding.review), operation));
   const pending = observations.filter(row => row.method === 'eth_getBlockByNumber').at(-1);
   const estimate = observations.find(row => row.method === 'eth_estimateGas');
   assert.ok(estimate && pending, 'F1_ESTIMATE_MISSING');
   const paddedGas = (BigInt(estimate.result) * 120n + 99n) / 100n;
   assert.ok(paddedGas <= BigInt(operation.gasLimit), 'F1_GAS_HEADROOM');
-  const balance = BigInt(await rpc('eth_getBalance', [operation.from, 'latest']));
+  const balance = BigInt(await run('balance', () => rpc('eth_getBalance', [operation.from, 'latest'])));
   const maximumDebit = BigInt(operation.valueWei) + BigInt(operation.gasLimit) * BigInt(price);
   assert.ok(balance >= maximumDebit, 'F1_BALANCE_RESERVE');
-  clock();
+  await run('clock-final', () => clock());
   return {
     status: 'F1_PREFLIGHT_PASS',
     signerLoaded: false,
@@ -309,9 +346,7 @@ async function session(command, campaign, trust, a, provider, clock, disposable 
 if (import.meta.main) {
   try { console.log(JSON.stringify(await main(process.argv.slice(2)))); }
   catch (error) {
-    // Never serialize an RPC error body, URL, signed transaction or signer input.
-    const code = /^[A-Z][A-Z0-9_]{2,64}$/.test(error.message) ? error.message : 'OPERATION_FAILED';
-    console.error(JSON.stringify({ status: 'HOLD', code, resend: false }));
+    console.error(JSON.stringify(sanitizedPreflightError(error, error?.sc10Stage ?? 'cli')));
     process.exitCode = 1;
   }
 }

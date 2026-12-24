@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import test from 'node:test';
 import { admission, TRUSTED_ROOT, activationMessage, rowAuthority, verifyInstallation } from '../scripts/sc10_option_b_authority.mjs';
-import { main, exclusive } from '../scripts/sc10_option_b_cli.mjs';
+import { main, exclusive, sanitizedPreflightError } from '../scripts/sc10_option_b_cli.mjs';
 import { verifyLineage } from '../scripts/sc10_option_b_campaign.mjs';
 import { pacedProvider, transport } from '../scripts/sc10_option_b_provider.mjs';
 
@@ -33,6 +33,18 @@ test('preflight-f1 is admitted through the installed read-only boundary', async 
       '--count', '0', '--seal', '0'.repeat(64)]),
     /ENOENT|no such file/i
   );
+});
+
+test('preflight-f1 diagnostics preserve safe stage and category without sensitive data', () => {
+  const rpc = sanitizedPreflightError(Object.assign(new Error('https://secret.example/v2/key'), { status: 429 }), 'gas');
+  assert.deepEqual(rpc, {
+    status: 'HOLD', code: 'PROVIDER_HTTP_429', category: 'GAS_ESTIMATION', stage: 'gas', resend: false,
+  });
+  const balance = sanitizedPreflightError(new Error('F1_BALANCE_RESERVE'), 'balance');
+  assert.equal(balance.code, 'F1_BALANCE_RESERVE');
+  assert.equal(balance.category, 'BALANCE_RESERVE');
+  assert.equal(balance.stage, 'balance');
+  assert.doesNotMatch(JSON.stringify(rpc), /secret\.example|v2\/key/);
 });
 
 test('separate TV1 signature binds installed inventory, previous seal, row, budget and original window', () => {

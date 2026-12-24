@@ -8,6 +8,7 @@ import { parsePublicJson } from './sepolia_public_json.mjs';
 import { requireSepolia } from './governance_sepolia.mjs';
 import { historicalGetters } from './sc10_canonical_getters.mjs';
 import { rowAuthority } from './sc10_option_b_authority.mjs';
+import { verifyCampaign } from './sc10_option_b_campaign_authority.mjs';
 import { confirmRow } from './sc10_option_b.mjs';
 import { digest, ledger, steps } from '../tests/helpers/sc10-b-ledger.mjs';
 import { actors, audit } from '../tests/helpers/sc10-b-guard.mjs';
@@ -51,9 +52,18 @@ export async function verifyAnchor({ binding, context }, rpc) {
 }
 
 // Verify signed activations as historical facts, never as current authorizations.
-export function verifyLineage(entries, binding, issuerPublicKey) {
+export function verifyLineage(entries, binding, issuerPublicKey, plan) {
   for (let n = 0; n < entries.length; n += steps.length) {
     const claim = entries[n];
+    if (claim.activation?.scope === 'M3_M4') {
+      const campaign = verifyCampaign(issuerPublicKey, binding, plan, claim.activation);
+      assert.ok(claim.index >= 6 && claim.index < 23, 'CAMPAIGN_INDEX');
+      assert.equal(claim.session.campaignSha256, digest(plan.slice(6, 23)), 'CAMPAIGN_SCOPE');
+      assert.equal(campaign.scope, 'M3_M4');
+      assert.ok(claim.session.openedAt >= claim.activation.createdAt, 'CAMPAIGN_TIME');
+      assert.ok(claim.at < claim.activation.expiresAt, 'CAMPAIGN_EXPIRED');
+      continue;
+    }
     const check = rowAuthority(issuerPublicKey, binding, claim.index, claim.previous, claim.activation);
     check(claim.session.openedAt);
     check(claim.at, binding.review.loadMs);
@@ -68,7 +78,7 @@ export async function reopen(campaign, pin, issuerPublicKey, io, settle = false)
   assert.ok(Number.isSafeInteger(pin.count) && pin.count >= 0 && pin.count <= steps.length * plan.length, 'CHECKPOINT_COUNT');
   const disk = await ledger(directory, binding, plan, pin);
   const entries = await disk.read(), tail = entries.at(-1);
-  verifyLineage(entries, binding, issuerPublicKey);
+  verifyLineage(entries, binding, issuerPublicKey, plan);
   const complete = entries.length - entries.length % steps.length;
   if (complete !== entries.length) assert.ok(settle && ['DISPATCHING', 'SUBMITTED'].includes(tail.phase), 'AMBIGUOUS_TAIL');
   const records = history(entries.slice(0, complete), plan, binding);

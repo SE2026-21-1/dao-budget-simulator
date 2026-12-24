@@ -13,17 +13,19 @@ import { waitConfirmed } from './governance_sepolia.mjs';
 import { loadProject } from './governance_local.mjs';
 import { operationalClock } from './sc10_option_b_clock.mjs';
 import { admission, inventory, verifyInstallation, rowAuthority } from './sc10_option_b_authority.mjs';
+import { campaignReviewer, verifyCampaign } from './sc10_option_b_campaign_authority.mjs';
 import { fences, reopen, verifyAnchor } from './sc10_option_b_campaign.mjs';
 import { openProvider, transport } from './sc10_option_b_provider.mjs';
 import { executeRow } from './sc10_option_b.mjs';
 import { digest, ledger, operationalCustody, operationalReviewer, steps } from '../tests/helpers/sc10-b-ledger.mjs';
 
-const usage = `node --import tsx scripts/sc10_option_b_cli.mjs inspect | rehearse | validate | prepare | reconcile | execute | export
+const usage = `node --import tsx scripts/sc10_option_b_cli.mjs inspect | rehearse | validate | prepare | reconcile | execute | execute-m3m4 | export
 rehearse: isolated disposable Anvil only (SC10_CASE_SOURCE_ROOT, SC10_CASE_ANVIL).
 validate: --directory DIR --source-root E17 --inventory-sha256 HASH (public files only).
 Other commands require separately installed trust, the validate arguments and --provider-file PATH.
 prepare reserves both fixed fences once. For subsequent calls supply --count N --seal HASH retained independently.
 execute: one row only; --signer-config PATH, anonymous password fd3 and detached TV4 decision socket fd4.
+execute-m3m4: one bounded campaign authorization for the exact 17 M3/M4 rows; --signer-config PATH and --campaign-authorization PATH.
 No command installs authority or substitutes a caller-selected public key.`;
 
 function rehearsal() {
@@ -69,31 +71,44 @@ function milestone(index) {
   return 'M5_DEMO';
 }
 
-async function ownerRow(state, io, root, signerConfig) {
+async function ownerRow(state, io, root, signerConfig, campaign = undefined) {
   const { directory, disk, index, binding, original, plan } = state;
   const { now } = io;
-  const activation = parsePublicJson(await readPublic(join(directory, `activation-${index}.json`)));
-  const authorized = rowAuthority(root.issuerPublicKey, binding, index, disk.pin().seal, activation);
-  const socket = new Socket({ fd: 4, readable: true, writable: true });
-  const attest = decisionChannel(socket);
+  const activation = campaign ? campaign.activation : parsePublicJson(await readPublic(join(directory, `activation-${index}.json`)));
+  const authorized = campaign ? campaign.checkAuthority : rowAuthority(root.issuerPublicKey, binding, index, disk.pin().seal, activation);
+  const socket = campaign ? undefined : new Socket({ fd: 4, readable: true, writable: true });
+  const attest = campaign ? undefined : decisionChannel(socket);
   try {
-    const { decide } = operationalReviewer(plan, now, binding.review, attest);
+    const { decide } = campaign ? {} : operationalReviewer(plan, now, binding.review, attest);
     const prepareSigner = operationalCustody(original, signerConfig, binding, plan);
     function checkAuthority(margin = 0) {
       assert.ok(!lstatSync(join(directory, 'REVOKED'), { throwIfNoEntry: false }), 'REVOKED');
       const at = now();
-      assert.ok(at - 500 >= activation.createdAt, 'ACTIVATION_NOT_YET_VALID');
-      authorized(at, margin + 500);
+      if (!campaign) assert.ok(at - 500 >= activation.createdAt, 'ACTIVATION_NOT_YET_VALID');
+      authorized(margin + 500);
     }
-    const result = await executeRow(state, { ...io, now, decide, prepareSigner, checkAuthority,
-      approve: attest.approve,
+    const result = await executeRow(state, { ...io, now, campaign, decide, prepareSigner, checkAuthority,
+      approve: attest?.approve,
       activate(openedAt) { authorized(openedAt); return activation; },
       drain: () => io.align(now), waitForK2: hash => waitConfirmed(io.rpc, hash),
       checkpoint(pin, phase) { console.error(JSON.stringify({ phase, pin })); },
     });
     return { status: 'CONFIRMED_K2', milestone: milestone(index), index, pin: disk.pin(), transactionHash: result.record.transactionHash,
-      timing: result.timing, peak: io.budget.peak(), ...io.budget.totals() };
-  } finally { socket.destroy(); }
+      timing: result.timing, peak: io.budget.peak(), ...io.budget.totals(), gate: result.gate };
+  } finally { socket?.destroy(); }
+}
+
+async function executeM3M4(state, io, root, signerConfig, authorization) {
+  const { binding, plan } = state;
+  const campaign = campaignReviewer(binding, plan, authorization, io.now);
+  let current = state;
+  assert.equal(current.index, 6, 'M3_M4_PREFIX_REQUIRED');
+  while (current.index < 23) {
+    const result = await ownerRow(current, { ...io, campaign }, root, signerConfig, campaign);
+    current.gate = result.gate;
+    current.index = result.index + 1;
+  }
+  return { status: 'M3_M4_CONFIRMED_K2', rows: current.records.length - 6, pin: current.disk.pin(), gate: current.gate };
 }
 
 // Linux abstract sockets are kernel-released on process death. This prevents
@@ -113,16 +128,23 @@ export async function main([command = 'inspect', ...args]) {
     assert.equal(args.length, 0);
     return rehearsal();
   }
-  assert.ok(['validate', 'prepare', 'execute', 'reconcile', 'export'].includes(command), 'UNKNOWN_COMMAND');
+  assert.ok(['validate', 'prepare', 'execute', 'execute-m3m4', 'reconcile', 'export'].includes(command), 'UNKNOWN_COMMAND');
   const offline = command === 'validate';
-  const trust = offline ? undefined : admission(command);
+  const trust = offline ? undefined : admission(command === 'execute-m3m4' ? 'execute' : command);
   const a = flags(args, ['--directory', '--source-root', '--inventory-sha256', ...(offline ? [] : ['--provider-file']),
-    ...(offline || command === 'prepare' ? [] : ['--count', '--seal']), ...(command === 'execute' ? ['--signer-config'] : [])]);
+    ...(offline || command === 'prepare' ? [] : ['--count', '--seal']),
+    ...(['execute', 'execute-m3m4'].includes(command) ? ['--signer-config'] : []),
+    ...(command === 'execute-m3m4' ? ['--campaign-authorization'] : [])]);
   const campaign = await inventory(a['--directory'], a['--source-root'], a['--inventory-sha256']);
   const { directory, binding, plan } = campaign;
   if (offline) return { status: 'VALIDATED_NOT_AUTHORIZED', rows: plan.length, campaignId: binding.campaignId };
   const grant = parsePublicJson(await readPublic(join(directory, 'installation.json')));
   verifyInstallation(trust, binding, grant.signature);
+  if (command === 'execute-m3m4') {
+    assert.ok(a['--campaign-authorization'], 'CAMPAIGN_AUTHORIZATION_REQUIRED');
+    campaign.authorization = verifyCampaign(trust.issuerPublicKey, binding, plan,
+      parsePublicJson(await readPublic(a['--campaign-authorization'])));
+  }
   return exclusive(() => operate(command, campaign, trust, a));
 }
 
@@ -163,6 +185,13 @@ async function session(command, campaign, trust, a, provider, clock, disposable 
   }
   const pin = { count: Number(a['--count']), seal: a['--seal'] };
   campaign.source = await loadProject(root);
+  let lastNow = Date.now();
+  const monotonicNow = () => {
+    const at = Date.now();
+    assert.ok(at >= lastNow, 'CLOCK_ROLLBACK');
+    lastNow = at;
+    return at;
+  };
   const mark = (index, stage) => console.error(`${index}: ${stage}`);
   const io = { ...provider, now: Date.now, mark, local(index, stage, run) { mark(index, stage); return run(); } };
   const result = await reopen(campaign, pin, trust.issuerPublicKey, io, command === 'reconcile');
@@ -175,9 +204,14 @@ async function session(command, campaign, trust, a, provider, clock, disposable 
     return exportDeployment({ directory, context: original, source: campaign.source, records: state.records,
       proof: state.gate.proof, seal: pin.seal, rpc: provider.rpc });
   }
+  if (command === 'execute-m3m4') {
+    assert.ok(trust.milestones.includes('M3_CREATION') && trust.milestones.includes('M4_BOOTSTRAP'),
+      'M3_M4_NOT_AUTHORIZED');
+    return executeM3M4(state, { ...io, now: monotonicNow, checkEffect }, root, a['--signer-config'], campaign.authorization);
+  }
   assert.equal(command, 'execute');
   assert.ok(trust.milestones.includes(milestone(state.index)), 'MILESTONE_NOT_AUTHORIZED');
-  return ownerRow(state, { ...io, now: clock(), checkEffect }, trust, a['--signer-config']);
+  return ownerRow(state, { ...io, now: clock(), checkEffect }, root, a['--signer-config']);
 }
 
 if (import.meta.main) {

@@ -13,7 +13,7 @@ const label = i => i < 6 ? `F${i + 1}` : i < 23 ? `B${i - 5}` : `D${i - 22}`;
 export async function executeRow(state, io) {
   const { context, binding, plan, records, disk, index, gate } = state;
   const { review } = binding;
-  const { now, rpc, send, budget, prepareSigner, decide, approve, activate, checkAuthority,
+  const { now, rpc, send, budget, prepareSigner, decide, campaign, approve, activate, checkAuthority,
     drain, waitForK2, mark, local, elapsed } = io;
   assert.ok(Number.isInteger(index) && index >= 0 && index < 30 && index === records.length, 'INVALID_PREFIX');
   assert.equal(disk.pin().count, index * steps.length, 'AMBIGUOUS_TAIL');
@@ -29,17 +29,19 @@ export async function executeRow(state, io) {
     assert.ok(quantity(await rpc('eth_blockNumber')) >= quantity(blockNumber) + 2n, 'K2');
   }
   checkAuthority();
-  const session = await local(index, 'REVIEW', () => decide(binding, index, previous, binding.cap,
-    request => {
-      const { row, grant, lifetimeMs } = request;
-      assert.deepEqual(row.op, op);
-      assert.equal(row.previous, previous);
-      assert.equal(row.deployment, digest(binding));
-      assert.equal(row.price, binding.cap);
-      assert.equal(grant, digest({ row, lifetimeMs }));
-      return approve(request);
-    }));
-  const activation = await activate(session.openedAt, previous);
+  const session = await local(index, 'REVIEW', () => campaign
+    ? campaign.decide(binding, index, previous, binding.cap)
+    : decide(binding, index, previous, binding.cap,
+      request => {
+        const { row, grant, lifetimeMs } = request;
+        assert.deepEqual(row.op, op);
+        assert.equal(row.previous, previous);
+        assert.equal(row.deployment, digest(binding));
+        assert.equal(row.price, binding.cap);
+        assert.equal(grant, digest({ row, lifetimeMs }));
+        return approve(request);
+      }));
+  const activation = campaign ? campaign.activation : await activate(session.openedAt, previous);
   checkAuthority();
   session.active();
   const sign = await prepareSigner(index);

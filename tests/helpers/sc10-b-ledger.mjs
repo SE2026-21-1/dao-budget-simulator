@@ -119,6 +119,18 @@ function verifySession(row, { openedAt, closesAt, signature }, review) {
 
 export function checkClaim(binding, plan, index, previous, { row, session, approval }) {
   assert.deepEqual(row, intent(binding, index, previous, plan[index], row.price, row.challenge), 'CLAIM_SCOPE');
+  const campaign = approval.decision === 'CAMPAIGN_APPROVED';
+  if (campaign) {
+    assert.ok(index >= 6 && index < 23, 'CAMPAIGN_INDEX');
+    assert.equal(approval.operator, 'dung0611');
+    assert.equal(approval.campaignSha256, digest(plan.slice(6, 23)), 'CAMPAIGN_SCOPE');
+    assert.equal(session.campaignSha256, approval.campaignSha256, 'CAMPAIGN_SCOPE');
+    assert.equal(approval.intent, digest({ row, session }));
+    assert.ok(Number.isSafeInteger(session.openedAt) && Number.isSafeInteger(session.closesAt)
+      && session.closesAt > session.openedAt && approval.quotedAt >= session.openedAt
+      && approval.expiresAt === session.closesAt, 'CAMPAIGN_SESSION');
+    return;
+  }
   assert.equal(approval.decision, 'APPROVE_ONCE');
   const live = binding.mode === 'SEPOLIA';
   if (live) livePolicy(binding.review, plan);

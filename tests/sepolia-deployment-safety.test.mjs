@@ -30,6 +30,42 @@ test('read-only preflight validates signer nonce, balance, gas and reserve witho
   assert.equal(gasLimit('0x5208'), 25200n);
 });
 
+test('preflight accepts sequential nonces and aggregates per-signer debit', async () => {
+  const from = addresses[0];
+  const rpc = async (method) => {
+    if (method === 'eth_chainId') return '0xaa36a7';
+    if (method === 'eth_getBlockByNumber') return { hash: '0x25a5cc106eea7138acab33231d7160d69cb777ee0c2c553fcddf5138993e6dd9' };
+    if (method === 'eth_getTransactionCount') return '0x0';
+    if (method === 'eth_getBalance') return '0x100';
+    if (method === 'eth_gasPrice') return '0x1';
+    if (method === 'eth_estimateGas') return '0x32';
+    throw new Error(`unexpected ${method}`);
+  };
+  const result = await preflightSepolia(rpc, {
+    accounts: { deployer: from }, maxFeePerGas: '1', maxTotalCost: '120',
+    operations: [0, 1].map(nonce => ({ from, nonce: String(nonce), data: '0x', value: '0x0' })),
+  });
+  assert.deepEqual(result.operations.map(operation => operation.nonce), ['0', '1']);
+  assert.equal(result.signers[from].maximumDebit, '120');
+});
+
+test('preflight rejects insufficient cumulative signer balance', async () => {
+  const from = addresses[0];
+  const rpc = async (method) => {
+    if (method === 'eth_chainId') return '0xaa36a7';
+    if (method === 'eth_getBlockByNumber') return { hash: '0x25a5cc106eea7138acab33231d7160d69cb777ee0c2c553fcddf5138993e6dd9' };
+    if (method === 'eth_getTransactionCount') return '0x0';
+    if (method === 'eth_getBalance') return '0x64';
+    if (method === 'eth_gasPrice') return '0x1';
+    if (method === 'eth_estimateGas') return '0x32';
+    throw new Error(`unexpected ${method}`);
+  };
+  await assert.rejects(preflightSepolia(rpc, {
+    accounts: { deployer: from }, maxFeePerGas: '1', maxTotalCost: '120',
+    operations: [0, 1].map(nonce => ({ from, nonce: String(nonce), data: '0x', value: '0x0' })),
+  }), /cumulative debit exceeds balance/);
+});
+
 test('preflight rejects nonce races before any broadcast path', async () => {
   const rpc = async (method, params) => {
     if (method === 'eth_chainId') return '0xaa36a7';

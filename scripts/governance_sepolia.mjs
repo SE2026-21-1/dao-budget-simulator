@@ -143,30 +143,51 @@ export async function preflightSepolia(rpc, { accounts, maxFeePerGas, maxTotalCo
   await requireSepolia(rpc);
   const feeCap = BigInt(maxFeePerGas), budget = BigInt(maxTotalCost);
   assert(feeCap > 0n && budget > 0n, 'Positive fee/campaign budget required');
-  const seen = new Set(), report = [];
-  let total = 0n;
+  const groups = new Map();
   for (const operation of operations) {
     const from = getAddress(operation.from);
-    assert(!seen.has(`${from}:${operation.nonce}`), 'Duplicate signer nonce');
-    seen.add(`${from}:${operation.nonce}`);
-    const [latest, pending, balance, price, estimate] = await Promise.all([
-      rpc('eth_getTransactionCount', [from, 'latest']),
-      rpc('eth_getTransactionCount', [from, 'pending']),
-      rpc('eth_getBalance', [from, 'pending']),
-      rpc('eth_gasPrice'),
-      rpc('eth_estimateGas', [{ from, ...(operation.to ? { to: operation.to } : {}), data: operation.data ?? '0x', value: operation.value ?? '0x0' }, 'pending']),
+    const key = from.toLowerCase();
+    const group = groups.get(key) ?? { from, operations: [] };
+    group.operations.push(operation);
+    groups.set(key, group);
+  }
+  const report = [], signers = {};
+  let total = 0n;
+  for (const group of groups.values()) {
+    const [latest, pending, balance] = await Promise.all([
+      rpc('eth_getTransactionCount', [group.from, 'latest']),
+      rpc('eth_getTransactionCount', [group.from, 'pending']),
+      rpc('eth_getBalance', [group.from, 'pending']),
     ]);
     assert.equal(latest, pending, 'Outstanding signer transaction');
-    assert.equal(BigInt(pending), BigInt(operation.nonce), 'Signer nonce mismatch');
-    const gasPrice = BigInt(price), gas = gasLimit(estimate), debit = gas * gasPrice + BigInt(operation.value ?? '0x0');
-    assert.ok(gasPrice <= feeCap, 'Current gas price exceeds approved cap');
-    total += debit;
-    assert.ok(total <= budget, 'Campaign maximum debit exceeds reserve');
-    assert.ok(BigInt(balance) >= debit, 'Insufficient signer balance');
-    report.push({ from, nonce: String(BigInt(operation.nonce)), estimate: String(BigInt(estimate)),
-      gasLimit: String(gas), gasPrice: String(gasPrice), maximumDebit: String(debit) });
+    let expectedNonce = BigInt(pending), signerTotal = 0n;
+    for (const operation of group.operations) {
+      assert.equal(BigInt(operation.nonce), expectedNonce, 'Signer nonce sequence mismatch');
+      expectedNonce++;
+      const [price, estimate] = await Promise.all([
+        rpc('eth_gasPrice'),
+        rpc('eth_estimateGas', [{ from: group.from, ...(operation.to ? { to: operation.to } : {}),
+          data: operation.data ?? '0x', value: operation.value ?? '0x0' }, 'pending']),
+      ]);
+      const gasPrice = BigInt(price), gas = gasLimit(estimate);
+      const debit = gas * gasPrice + BigInt(operation.value ?? '0x0');
+      assert.ok(gasPrice <= feeCap, 'Current gas price exceeds approved cap');
+      signerTotal += debit;
+      total += debit;
+      assert.ok(total <= budget, 'Campaign maximum debit exceeds reserve');
+      report.push({ from: group.from, nonce: String(BigInt(operation.nonce)), estimate: String(BigInt(estimate)),
+        gasLimit: String(gas), gasPrice: String(gasPrice), maximumDebit: String(debit) });
+    }
+    assert.ok(BigInt(balance) >= signerTotal, 'Signer cumulative debit exceeds balance');
+    signers[group.from.toLowerCase()] = {
+      from: group.from,
+      balanceWei: String(BigInt(balance)),
+      maximumDebit: String(signerTotal),
+      operationCount: group.operations.length,
+    };
   }
-  return { chainId: SEPOLIA.chainId, operations: report, totalMaximumDebit: String(total), status: 'READY_TO_BROADCAST' };
+  return { chainId: SEPOLIA.chainId, operations: report, signers, totalMaximumDebit: String(total),
+    status: 'READY_TO_BROADCAST' };
 }
 
 /** Every transaction is estimated against current state; only the explicit transport signs/sends. */

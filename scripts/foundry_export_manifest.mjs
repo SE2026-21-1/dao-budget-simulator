@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { CONFIG, SPECS, createRpc, loadProject, validateRoleMap } from './governance_local.mjs';
 import { SEPOLIA, checkSepoliaRoles } from './governance_sepolia.mjs';
 import { options } from './sepolia_cli.mjs';
+import { bindReceiptSequence } from './foundry_manifest_receipts.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -24,7 +25,16 @@ assert.equal(followupResults.length, 5, 'FOLLOWUP_RECEIPTS');
 const rpc = createRpc(args['--rpc-url']);
 const transactions = broadcast.transactions ?? [];
 assert.equal(transactions.length, 12, 'FOUNDRY_CORE_TRANSACTION_COUNT');
-const receipts = [];
+const coreReceipts = [];
+for (const transaction of transactions) {
+  assert.ok(transaction.hash, 'CORE_TRANSACTION_HASH');
+  const receipt = await rpc('eth_getTransactionReceipt', [transaction.hash]);
+  assert.ok(receipt?.status === '0x1', `CORE_RECEIPT_${transaction.hash}`);
+  assert.equal(receipt.transactionHash.toLowerCase(), transaction.hash.toLowerCase(), 'CORE_RECEIPT_BINDING');
+  coreReceipts.push(receipt);
+}
+const receiptByHash = new Map(coreReceipts.map(receipt => [receipt.transactionHash.toLowerCase(), receipt]));
+const receipts = [...coreReceipts];
 const contracts = {};
 const abi = {};
 for (const [key, spec] of Object.entries(SPECS)) {
@@ -34,9 +44,8 @@ for (const [key, spec] of Object.entries(SPECS)) {
   abi[key] = artifact.abi;
   const transaction = transactions.find(item => item.transactionType === 'CREATE' && item.contractName === spec.name);
   assert.ok(transaction?.hash && transaction.contractAddress, `${key}_CREATE`);
-  const receipt = await rpc('eth_getTransactionReceipt', [transaction.hash]);
-  assert.ok(receipt?.status === '0x1', `${key}_RECEIPT`);
-  receipts.push(receipt);
+  const receipt = receiptByHash.get(transaction.hash.toLowerCase());
+  assert.ok(receipt, `${key}_RECEIPT`);
   contracts[key] = {
     address: transaction.contractAddress,
     deploymentBlock: String(BigInt(receipt.blockNumber)),
@@ -48,8 +57,14 @@ for (const [key, spec] of Object.entries(SPECS)) {
 for (const result of followupResults) {
   const receipt = await rpc('eth_getTransactionReceipt', [result.transactionHash]);
   assert.ok(receipt?.status === '0x1', `FOLLOWUP_${result.transactionHash}`);
+  assert.equal(receipt.transactionHash.toLowerCase(), result.transactionHash.toLowerCase(), 'FOLLOWUP_RECEIPT_BINDING');
   receipts.push(receipt);
 }
+const manifestTransactions = [
+  ...transactions.map(transaction => ({ ...transaction, transactionHash: transaction.hash })),
+  ...followupResults,
+];
+bindReceiptSequence(manifestTransactions, receipts);
 const head = BigInt(await rpc('eth_blockNumber'));
 const maxBlock = receipts.reduce((max, receipt) => {
   const block = BigInt(receipt.blockNumber);
@@ -58,7 +73,7 @@ const maxBlock = receipts.reduce((max, receipt) => {
 assert.ok(head >= maxBlock + 2n, 'K2');
 const testnetScripts = {};
 for (const name of ['governance_sepolia.mjs', 'deploy_sepolia.mjs', 'check_roles_sepolia.mjs',
-  'preflight_sepolia.mjs', 'sepolia_cli.mjs', 'smoke_lifecycle.mjs'])
+  'preflight_sepolia.mjs', 'sepolia_cli.mjs', 'smoke_lifecycle.mjs', 'foundry_manifest_receipts.mjs'])
   testnetScripts[`scripts/${name}`] = sha(await readFile(join(root, 'scripts', name)));
 const manifest = {
   format: SEPOLIA.format,
@@ -75,7 +90,7 @@ const manifest = {
   testnetScripts,
   contracts,
   abi,
-  transactions: [...transactions, ...followupResults],
+  transactions: manifestTransactions,
   receipts,
   scanFromBlock: contracts.GOV.deploymentBlock,
 };

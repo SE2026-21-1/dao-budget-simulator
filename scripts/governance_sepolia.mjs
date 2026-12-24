@@ -139,6 +139,36 @@ export async function submitSignedTransaction(rpc, signedRaw, persistSigned) {
 
 export function gasLimit(estimate) { return (BigInt(estimate) * 120n + 99n) / 100n; }
 
+export async function preflightSepolia(rpc, { accounts, maxFeePerGas, maxTotalCost, operations }) {
+  await requireSepolia(rpc);
+  const feeCap = BigInt(maxFeePerGas), budget = BigInt(maxTotalCost);
+  assert(feeCap > 0n && budget > 0n, 'Positive fee/campaign budget required');
+  const seen = new Set(), report = [];
+  let total = 0n;
+  for (const operation of operations) {
+    const from = getAddress(operation.from);
+    assert(!seen.has(`${from}:${operation.nonce}`), 'Duplicate signer nonce');
+    seen.add(`${from}:${operation.nonce}`);
+    const [latest, pending, balance, price, estimate] = await Promise.all([
+      rpc('eth_getTransactionCount', [from, 'latest']),
+      rpc('eth_getTransactionCount', [from, 'pending']),
+      rpc('eth_getBalance', [from, 'pending']),
+      rpc('eth_gasPrice'),
+      rpc('eth_estimateGas', [{ from, ...(operation.to ? { to: operation.to } : {}), data: operation.data ?? '0x', value: operation.value ?? '0x0' }, 'pending']),
+    ]);
+    assert.equal(latest, pending, 'Outstanding signer transaction');
+    assert.equal(BigInt(pending), BigInt(operation.nonce), 'Signer nonce mismatch');
+    const gasPrice = BigInt(price), gas = gasLimit(estimate), debit = gas * gasPrice + BigInt(operation.value ?? '0x0');
+    assert.ok(gasPrice <= feeCap, 'Current gas price exceeds approved cap');
+    total += debit;
+    assert.ok(total <= budget, 'Campaign maximum debit exceeds reserve');
+    assert.ok(BigInt(balance) >= debit, 'Insufficient signer balance');
+    report.push({ from, nonce: String(BigInt(operation.nonce)), estimate: String(BigInt(estimate)),
+      gasLimit: String(gas), gasPrice: String(gasPrice), maximumDebit: String(debit) });
+  }
+  return { chainId: SEPOLIA.chainId, operations: report, totalMaximumDebit: String(total), status: 'READY_TO_BROADCAST' };
+}
+
 /** Every transaction is estimated against current state; only the explicit transport signs/sends. */
 export async function deploySepolia(rpc, { root, roleMap, transmit, persist, maxFeePerGas, maxTotalCost,
   fork = false }) {
@@ -151,7 +181,21 @@ export async function deploySepolia(rpc, { root, roleMap, transmit, persist, max
   const manifest = { format: SEPOLIA.format, chainId: SEPOLIA.chainId, network: { ...SEPOLIA },
     sourceCommit: provenance.sourceCommit, provenance, testnetScripts, roleMap, accounts,
     confirmations: '2', config: { ...CONFIG }, contracts: {}, receipts: [], transactions: [],
-    mode: fork ? 'DISPOSABLE_FORK_NOT_TESTNET' : 'SEPOLIA', status: 'IN_PROGRESS' };
+    mode: fork ? 'DISPOSABLE_FORK_NOT_TESTNET' : 'SEPOLIA', status: 'IN_PROGRESS',
+    legacyAuthorityDisposition: 'PENDING_TV1_AUTHORIZATION' };
+  const signerPreflight = {};
+  await requireSepolia(rpc);
+  for (const name of signingNames) {
+    const address = accounts[name];
+    const [latest, pending, balance] = await Promise.all([
+      rpc('eth_getTransactionCount', [address, 'latest']),
+      rpc('eth_getTransactionCount', [address, 'pending']),
+      rpc('eth_getBalance', [address, 'pending']),
+    ]);
+    assert.equal(latest, pending, `${name}: outstanding signer transaction`);
+    signerPreflight[name] = { address, nonce: String(BigInt(pending)), balanceWei: String(BigInt(balance)) };
+  }
+  manifest.preflight = { chainId: SEPOLIA.chainId, signers: signerPreflight, status: 'PASS' };
   await persist(manifest);
   let committedCost = 0n;
   const expectedNonces = new Map();
@@ -175,7 +219,7 @@ export async function deploySepolia(rpc, { root, roleMap, transmit, persist, max
     assert.equal(nonce, await rpc('eth_getTransactionCount', [from, 'latest']), 'Outstanding signer transactions; refuse nonce race');
     assert.equal(nonce, expectedNonces.get(lower(from)), 'Signer nonce changed outside this campaign; audit invalidated');
     const transaction = { ...estimateRequest, chainId: SEPOLIA.chainId, nonce, gasLimit: toQuantity(gas), gasPrice: toQuantity(price), type: 0 };
-    const record = { label, estimate: String(estimate), gasLimit: String(gas), gasPrice: String(price), transaction, status: 'AWAITING_SIGNER' };
+    const record = { label, estimate: String(estimate), gasLimit: String(gas), gasPrice: String(price), transaction, status: 'INTENT' };
     manifest.transactions.push(record);
     await persist(manifest);
     const transactionHash = await transmit(transaction, async expectedHash => {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
-import { lstatSync } from 'node:fs';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createServer, Socket } from 'node:net';
 import { once } from 'node:events';
@@ -13,15 +13,15 @@ import { waitConfirmed } from './governance_sepolia.mjs';
 import { loadProject } from './governance_local.mjs';
 import { operationalClock } from './sc10_option_b_clock.mjs';
 import { admission, inventory, verifyInstallation, rowAuthority } from './sc10_option_b_authority.mjs';
-import { campaignReviewer, verifyCampaign } from './sc10_option_b_campaign_authority.mjs';
-import { fences, reopen, verifyAnchor } from './sc10_option_b_campaign.mjs';
+import { campaignMessage, campaignReviewer, verifyCampaign } from './sc10_option_b_campaign_authority.mjs';
 import { openProvider, transport } from './sc10_option_b_provider.mjs';
 import { executeRow } from './sc10_option_b.mjs';
 import { digest, ledger, operationalCustody, operationalReviewer, steps } from '../tests/helpers/sc10-b-ledger.mjs';
 
-const usage = `node --import tsx scripts/sc10_option_b_cli.mjs inspect | rehearse | validate | prepare | reconcile | execute | execute-m3m4 | export
+const usage = `node --import tsx scripts/sc10_option_b_cli.mjs inspect | rehearse | validate | prepare | reconcile | execute | execute-m3m4 | prepare-m3m4-campaign | export
 rehearse: isolated disposable Anvil only (SC10_CASE_SOURCE_ROOT, SC10_CASE_ANVIL).
 validate: --directory DIR --source-root E17 --inventory-sha256 HASH (public files only).
+prepare-m3m4-campaign: offline only; writes the exact issuer message, never signs or sends.
 Other commands require separately installed trust, the validate arguments and --provider-file PATH.
 prepare reserves both fixed fences once. For subsequent calls supply --count N --seal HASH retained independently.
 execute: one row only; --signer-config PATH, anonymous password fd3 and detached TV4 decision socket fd4.
@@ -128,7 +128,15 @@ export async function main([command = 'inspect', ...args]) {
     assert.equal(args.length, 0);
     return rehearsal();
   }
-  assert.ok(['validate', 'prepare', 'execute', 'execute-m3m4', 'reconcile', 'export'].includes(command), 'UNKNOWN_COMMAND');
+  if (command === 'prepare-m3m4-campaign') {
+    const a = flags(args, ['--directory', '--source-root', '--inventory-sha256', '--created-at', '--expires-at', '--message']);
+    const campaign = await inventory(a['--directory'], a['--source-root'], a['--inventory-sha256']);
+    const createdAt = Number(a['--created-at']), expiresAt = Number(a['--expires-at']);
+    const authorization = { format: 'sc10-option-b-campaign-v1', scope: 'M3_M4', createdAt, expiresAt };
+    const message = campaignMessage(campaign.binding, campaign.plan, authorization);
+    await writeFile(a['--message'], message, { flag: 'wx', mode: 0o600 });
+    return { status: 'CAMPAIGN_MESSAGE_READY', message: a['--message'], bytes: message.length };
+  }
   const offline = command === 'validate';
   const trust = offline ? undefined : admission(command === 'execute-m3m4' ? 'execute' : command);
   const a = flags(args, ['--directory', '--source-root', '--inventory-sha256', ...(offline ? [] : ['--provider-file']),

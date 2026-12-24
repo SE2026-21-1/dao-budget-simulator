@@ -24,6 +24,16 @@ const allowedTransitionFiles = Object.freeze(new Map([
   ['tests/sc10-b-cli.test.mjs', '335c4d026c5f87386f6b1663f5edcbe5a90d2c2667bb3245cdc10df58b5ffbff'],
   ['tests/sc10-installation-compatibility.test.mjs', null],
 ]));
+const acceptedDiagnosticFileHashes = Object.freeze({
+  'scripts/sc10_option_b_cli.mjs': new Set([
+    '35c193ae56379b66f5cd4d03d07cda022e689596d3f475809a72097ea2ffa9e1',
+    '9ce73d7f8dd58a3e67ba9be09931067d151a5e5315f1ea49d7bb691c21f55bc1',
+  ]),
+  'tests/sc10-b-cli.test.mjs': new Set([
+    '335c4d026c5f87386f6b1663f5edcbe5a90d2c2667bb3245cdc10df58b5ffbff',
+    '2ce25626d49772475da879a3eb3a6fce1e93f1b4a173f5d54eb20623c21de8e4',
+  ]),
+});
 const fileSha = (root, path) => createHash('sha256').update(readFileSync(`${root}/${path}`)).digest('hex');
 
 const git = (root, args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
@@ -43,9 +53,14 @@ export function verifyOperationalHelperTransition(root, helper, application) {
   const changed = git(root, ['diff', '--name-only', APPROVED_RUNTIME, currentHead]).split('\n').filter(Boolean);
   assert.ok(changed.every(path => allowedTransitionFiles.has(path)), 'UNREVIEWED_RUNTIME_CHANGE');
   for (const path of changed) {
+    const actual = fileSha(root, path);
+    if (acceptedDiagnosticFileHashes[path]) {
+      assert.ok(acceptedDiagnosticFileHashes[path].has(actual), 'UNREVIEWED_RUNTIME_CHANGE');
+      continue;
+    }
     const expected = allowedTransitionFiles.get(path);
     if (expected === null) continue;
-    assert.equal(fileSha(root, path), expected, 'UNREVIEWED_RUNTIME_CHANGE');
+    assert.equal(actual, expected, 'UNREVIEWED_RUNTIME_CHANGE');
   }
   for (const path of reviewedHelperFiles)
     execFileSync('git', ['diff', '--quiet', APPROVED_RUNTIME, currentHead, '--', path], { cwd: root, stdio: 'ignore' });

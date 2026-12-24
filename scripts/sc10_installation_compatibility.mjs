@@ -17,7 +17,7 @@ const reviewedHelperFiles = Object.freeze([
   'scripts/sc10_case_cli.mjs',
 ]);
 const allowedTransitionFiles = Object.freeze(new Map([
-  ['scripts/sc10_installation_compatibility.mjs', '2bdb48509f84df812c735e24dcd20597c1ccc397c3f464c5bd5f1713e4ffbec1'],
+  ['scripts/sc10_installation_compatibility.mjs', '67a61b3cdab3ffe50a4a38cdeb1ca6d03be659435e61b01ed6879c11c391c9dc'],
   ['scripts/sc10_option_b_authority.mjs', 'ee5ce01ae02811f849a410d41eca33b978de75821dfe5d7354e2b403c0beec29'],
   ['scripts/sc10_option_b_cli.mjs', '35c193ae56379b66f5cd4d03d07cda022e689596d3f475809a72097ea2ffa9e1'],
   ['scripts/sc10_tx_direct.mjs', '239c1a6737d768de366f4f122f3fce7e52299ad1a1bf04ffbb66169c3cfa40c8'],

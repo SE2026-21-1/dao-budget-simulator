@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createRpc } from './governance_local.mjs';
-import { SEPOLIA, keystoreSigners, preflightSepolia, requireSepolia, submitSignedTransaction, validateRoleMap, waitConfirmed } from './governance_sepolia.mjs';
+import { SEPOLIA, assertBeforeExpiry, keystoreSigners, preflightSepolia, requireSepolia, submitSignedTransaction, validateRoleMap, waitConfirmed } from './governance_sepolia.mjs';
 import { journal, options } from './sepolia_cli.mjs';
 
 const ROWS = Object.freeze([
@@ -45,6 +45,7 @@ try {
   const sign = await keystoreSigners(JSON.parse(await readFile(args['--keystores'], 'utf8')), accounts);
   const records = [];
   for (const [index, [role, valueWei]] of ROWS.entries()) {
+    assertBeforeExpiry(args['--valid-until']);
     const quote = BigInt(await rpc('eth_gasPrice'));
     assert.ok(quote <= feeCap, 'FEE_CAP_EXCEEDED');
     const latest = await rpc('eth_getTransactionCount', [accounts.deployer, 'latest']);
@@ -54,7 +55,11 @@ try {
     const tx = { from: accounts.deployer, to: accounts[role], value: `0x${BigInt(valueWei).toString(16)}`, data: '0x', chainId: SEPOLIA.chainId, nonce: index, gasLimit: `0x${GAS_LIMIT.toString(16)}`, gasPrice: `0x${quote.toString(16)}`, type: 0 };
     const record = { index, role, transaction: tx, status: 'INTENT' };
     records.push(record); await persist({ status: 'INTENT', records, authorizationRef: args['--authorization-ref'] });
-    const hash = await submitSignedTransaction(rpc, await sign(tx), async expectedHash => { record.transactionHash = expectedHash; record.status = 'SIGNED'; await persist({ status: 'SIGNED', records, authorizationRef: args['--authorization-ref'] }); });
+    const hash = await submitSignedTransaction(rpc, await sign(tx), async expectedHash => {
+      assertBeforeExpiry(args['--valid-until']);
+      record.transactionHash = expectedHash; record.status = 'SIGNED';
+      await persist({ status: 'SIGNED', records, authorizationRef: args['--authorization-ref'] });
+    });
     record.transactionHash = hash; record.status = 'SUBMITTED'; await persist({ status: 'SUBMITTED', records, authorizationRef: args['--authorization-ref'] });
     const receipt = await waitConfirmed(rpc, hash); record.receipt = receipt; record.status = 'CONFIRMED_K2'; await persist({ status: 'CONFIRMED_K2', records, authorizationRef: args['--authorization-ref'] });
   }

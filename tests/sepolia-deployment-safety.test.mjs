@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { preflightSepolia, gasLimit } from '../scripts/governance_sepolia.mjs';
+import { assertBeforeExpiry, preflightSepolia, gasLimit } from '../scripts/governance_sepolia.mjs';
 
 const addresses = [
   '0x0000000000000000000000000000000000000001',
   '0x0000000000000000000000000000000000000002',
 ];
+
+test('execution expiry is enforced before signing', () => {
+  assert.throws(() => assertBeforeExpiry('2020-01-01T00:00:00.000Z', Date.parse('2020-01-01T00:00:00.001Z')), /AUTHORIZATION_EXPIRED/);
+  assert.doesNotThrow(() => assertBeforeExpiry('2020-01-01T00:00:01.000Z', Date.parse('2020-01-01T00:00:00.999Z')));
+});
 
 test('read-only preflight validates signer nonce, balance, gas and reserve without sending', async () => {
   const calls = [];

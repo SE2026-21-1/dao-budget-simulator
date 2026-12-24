@@ -138,6 +138,12 @@ export async function submitSignedTransaction(rpc, signedRaw, persistSigned) {
 }
 
 export function gasLimit(estimate) { return (BigInt(estimate) * 120n + 99n) / 100n; }
+export function assertBeforeExpiry(validUntil, now = Date.now()) {
+  assert.ok(typeof validUntil === 'string' && Number.isFinite(Date.parse(validUntil))
+    && now < Date.parse(validUntil), 'AUTHORIZATION_EXPIRED');
+  return true;
+}
+
 
 export async function preflightSepolia(rpc, { accounts, maxFeePerGas, maxTotalCost, operations }) {
   await requireSepolia(rpc);
@@ -192,7 +198,7 @@ export async function preflightSepolia(rpc, { accounts, maxFeePerGas, maxTotalCo
 
 /** Every transaction is estimated against current state; only the explicit transport signs/sends. */
 export async function deploySepolia(rpc, { root, roleMap, transmit, persist, maxFeePerGas, maxTotalCost,
-  campaignCap = maxTotalCost, reserveWei = '0', fork = false }) {
+  campaignCap = maxTotalCost, reserveWei = '0', validUntil, fork = false }) {
   await requireSepolia(rpc);
   const { artifacts, provenance, testnetScripts } = await project(root);
   const accounts = validateRoleMap(roleMap, provenance.sourceCommit);
@@ -226,6 +232,7 @@ export async function deploySepolia(rpc, { root, roleMap, transmit, persist, max
   }
   const interfaces = Object.fromEntries(Object.entries(artifacts).map(([key, artifact]) => [key, new Interface(artifact.abi)]));
   const send = async (label, from, to, data) => {
+    assertBeforeExpiry(validUntil);
     await requireSepolia(rpc);
     const price = BigInt(await rpc('eth_gasPrice'));
     assert.ok(price <= fee, 'Current gas price exceeds approved cap');
@@ -244,6 +251,7 @@ export async function deploySepolia(rpc, { root, roleMap, transmit, persist, max
     const record = { label, estimate: String(estimate), gasLimit: String(gas), gasPrice: String(price), transaction, status: 'INTENT' };
     manifest.transactions.push(record);
     await persist(manifest);
+    assertBeforeExpiry(validUntil);
     const transactionHash = await transmit(transaction, async expectedHash => {
       record.transactionHash = expectedHash;
       record.status = 'SIGNED';

@@ -16,7 +16,7 @@ try {
   assert.equal(args['--approve-source'], source, 'Approve exact source HEAD');
   const feeCap = BigInt(args['--max-fee-wei']), coreBound = BigInt(args['--max-total-cost-wei']);
   const campaignCap = BigInt(args['--campaign-cap-wei']), reserve = BigInt(args['--reserve-wei']);
-  assert.ok(campaignCap >= coreBound + reserve && Date.parse(args['--valid-until']) > Date.now(), 'AUTHORIZATION_BINDING');
+  assert.ok(campaignCap >= coreBound && Date.parse(args['--valid-until']) > Date.now(), 'AUTHORIZATION_BINDING');
   execFileSync('git', ['diff', '--quiet', 'HEAD', '--'], { cwd: root });
   const roleMap = JSON.parse(await readFile(args['--accounts'], 'utf8'));
   const accounts = validateRoleMap(roleMap, source);

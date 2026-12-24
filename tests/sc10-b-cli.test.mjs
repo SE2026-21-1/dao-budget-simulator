@@ -14,7 +14,7 @@ test('only the source-pinned trust root can admit reviewed commands', async () =
   assert.deepEqual(TRUSTED_ROOT.milestones, ['M2_FUNDING', 'M3_CREATION', 'M4_BOOTSTRAP']);
   assert.throws(() => admission('install'), /OPTION_B_NOT_ACTIVATED/);
   assert.throws(() => admission('--trust'), /OPTION_B_NOT_ACTIVATED/);
-  assert.equal(admission('prepare').providerOrigin, 'https://ethereum-sepolia-rpc.publicnode.com');
+  assert.equal(admission('prepare').providerOrigin, 'https://eth-sepolia.g.alchemy.com');
   await assert.rejects(main(['rehearse', '--provider-file', 'external']), assert.AssertionError);
 });
 

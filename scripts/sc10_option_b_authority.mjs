@@ -17,7 +17,7 @@ export const TRUSTED_ROOT = Object.freeze({
   issuerPublicKey: '302a300506032b657003210012c8edd5e88b9ca452ccbead88870f77cd9d88b702a762171d1d28d0fa1ddda7',
   caseId: 'sc10-fresh-39e1460e-7899-431f-812f-7516ffa2385d',
   accountsSha256: '75e53db2d6aaa023d47493cb92e61404dc444859c9d7db18cd33b0b653197d8b',
-  providerOrigin: 'https://ethereum-sepolia-rpc.publicnode.com',
+  providerOrigin: 'https://eth-sepolia.g.alchemy.com',
   chainId: '11155111',
   commands: Object.freeze(['prepare', 'execute', 'reconcile', 'export']),
   milestones: Object.freeze(['M2_FUNDING', 'M3_CREATION', 'M4_BOOTSTRAP']),

@@ -6,6 +6,9 @@ on:
   pull_request:
     paths:
       - contracts/**
+      - tests/**
+      - lib/**
+      - .gitmodules
       - database/**
       - shared/**
       - fixtures/**
@@ -22,6 +25,7 @@ on:
       - package-lock.json
       - .nvmrc
       - foundry.toml
+      - foundry.lock
       - README.md
       - scripts/**
       - .github/workflows/qa10-clean-clone.yml

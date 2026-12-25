@@ -54,7 +54,7 @@ step simulator 'npm run test:simulator'
 step frontend-install 'npm ci --prefix frontend'
 step frontend-test 'npm test --prefix frontend'
 step frontend-build 'npm run lint --prefix frontend && npm run build --prefix frontend'
-step frontend-start './frontend/node_modules/.bin/vite preview --root frontend --host 127.0.0.1 --port 4173 --strictPort & p=$!; trap "pkill -TERM -P $p 2>/dev/null || true; kill $p 2>/dev/null || true; wait $p 2>/dev/null || true" EXIT
+step frontend-start './frontend/node_modules/.bin/vite preview frontend --host 127.0.0.1 --port 4173 --strictPort & p=$!; trap "pkill -TERM -P $p 2>/dev/null || true; kill $p 2>/dev/null || true; wait $p 2>/dev/null || true" EXIT
 for i in $(seq 30); do curl -fsS http://127.0.0.1:4173/proposals >/dev/null 2>&1 && break; sleep 1; done; curl -fsS http://127.0.0.1:4173/proposals | grep "<div id=\"root\">"'
 
 # Browser -> chain -> indexer -> PostgreSQL -> API -> UI, plus worker recovery (docs/qa07-e2e.md, docs/be07.md)

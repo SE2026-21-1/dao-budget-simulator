@@ -1,26 +1,76 @@
 # DAO Budget Simulator
 
-Mô phỏng quản lý ngân sách DAO: proposal → voting → queue → timelock → giải ngân BUD.
-Chỉ dùng local/testnet, không dùng tiền thật. Source chung đã có GOV/BUD,
-Treasury, Governor/Timelock, worker/recovery, PostgreSQL projection/read API và UI ví.
-Không cấu hình API thì UI dùng fixture read-only; lỗi live API không fallback.
-TV4 đã chạy [browser governance cùng proposal bằng adapter Anvil](docs/qa07-e2e.md),
-không phải MetaMask Extension. [Nghiệm thu theo SHA và giới hạn](docs/evidence/tv4-20261123-acceptance.md)
-tách backend, evidence máy nhận lịch sử, E2E adapter, testnet và release.
+Mô phỏng quản lý ngân sách DAO: proposal → vote → queue → timelock → chi BUD.
+Chỉ dùng local và testnet Sepolia, không dùng tiền thật.
+
+Trạng thái 26/12/2026: hệ thống đang chạy trên Sepolia (`11155111`), hai ca demo đã nghiệm thu.
+
+| Thành phần | Địa chỉ |
+|---|---|
+| Giao diện | <https://dao-budget-simulator.xyz> (bản xem trước: <https://fe-preview.dao-budget-simulator.xyz>) |
+| API chỉ đọc | <https://api.dao-budget-simulator.xyz/api/health> |
+| TC01 | Executed, 700 For, chi 1.000 BUD: [giao dịch chi](https://sepolia.etherscan.io/tx/0xe73f7e07017c09f91acecd805052896ad5184029668f6936adc5f3273207ce8e) |
+| TC02 | Defeated, 100 For, không đủ quorum, không chi |
+
+- [Kết quả nghiệm thu theo 49 yêu cầu](docs/test-plan.md#nghiệm-thu-hiện-hành--26122026)
+- [Báo cáo TV4: kiến trúc, vận hành, bảo vệ](docs/report/tv4-qa-devops.md) và [hướng dẫn OpenStack](docs/cicd.md)
+- [Readiness TV2](docs/tv2-release-readiness.md), [báo cáo TV1](docs/report/tv1-smart-contracts.md), [báo cáo TV3](docs/report/tv3-frontend.md)
+
+## Chạy trên máy mới
+
+Cần Linux x64, Git, Node.js 24.15.0, Python 3 và Foundry 1.8.5. Cần thêm Docker cho test PostgreSQL, Google Chrome cho bài chạy trình duyệt. Không cần ví, khóa hay RPC ngoài.
+
+```bash
+git clone --branch Dev https://github.com/SE2026-21-1/dao-budget-simulator.git
+cd dao-budget-simulator
+git submodule update --init --recursive
+npm ci && npm ci --prefix frontend
+forge build
+```
+
+**Xem giao diện với dữ liệu mẫu**, không cần chain hay database:
+
+```bash
+npm run dev --prefix frontend -- --host 127.0.0.1
+```
+
+**Chạy đủ hệ thống local**: Anvil, deploy và seed, PostgreSQL 18.4, indexer, API, giao diện:
+
+```bash
+npm install --prefix /tmp/dao-tools --no-package-lock playwright@1.56.1 @embedded-postgres/linux-x64@18.4.0-beta.17
+export PG_BIN=/tmp/dao-tools/node_modules/@embedded-postgres/linux-x64/native/bin
+export QA07_PLAYWRIGHT_MODULE=/tmp/dao-tools/node_modules/playwright/index.mjs
+node --import tsx scripts/check_qa07_e2e.mjs --postgres-bin "$PG_BIN" --output /tmp/dao-local-1 --serve
+```
+
+Lệnh in `QA07_SERVE_READY` kèm địa chỉ giao diện và API; Ctrl-C để dừng và dọn. Bỏ `--serve` thì trình duyệt tự chạy cả vòng đời proposal rồi thoát. Mỗi lần dùng một thư mục `--output` mới.
+
+**Kiểm chứng toàn bộ từ clone sạch** (QA10, 28 bước, khoảng 5 phút trên máy 4 CPU; bản này cũng tự chạy cho PR đổi mã nguồn, test, script hoặc README):
+
+```bash
+bash scripts/qa10_clean_clone.sh /tmp/dao-qa10-1   # thêm SHA ở cuối để kiểm một commit cụ thể
+```
+
+[Kết quả trên máy sạch](docs/evidence/qa10-clean-clone-20261226/README.md): 28/28 bước đạt.
+
+Khi lỗi:
+
+- `forge build` không thấy thư viện: chạy lại `git submodule update --init --recursive`.
+- Lần build đầu cần mạng để tải compiler Solidity 0.8.37.
+- Lỗi quyền Docker: thêm người dùng vào nhóm `docker`, hoặc bỏ các bài PostgreSQL dùng Docker; bài E2E dùng PostgreSQL riêng, không cần Docker.
+- Chrome ở chỗ khác `/usr/bin/google-chrome`: đặt `QA07_CHROME_BIN`.
 
 ## Sepolia — deployment và nghiệm thu ứng dụng
 
-Trên chain `11155111`, TV4 đã hoàn tất 6/6 funding và 17/17 `DEPLOYED_K2`.
+TV4 đã hoàn tất 6/6 funding và 17/17 `DEPLOYED_K2` trên chain `11155111`.
 [TV2 xác nhận recovery và ghi nhận ngoại lệ](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-8072030174).
-Dùng [manifest chính thức và provenance](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-8072842837)
-cho cả backend và frontend. Không chạy lại deployment. SHA-256 của `manifest.json`:
-`32983c4b6d42c07252d3b5c6af57e2a8cb5a5c4a9a8bd7c34fb33aa82f903248`.
+Không chạy lại deployment. Backend và frontend dùng chung [manifest chính thức](docs/evidence/sc10-sepolia-17of17-20261225/manifest.json),
+SHA-256 `32983c4b6d42c07252d3b5c6af57e2a8cb5a5c4a9a8bd7c34fb33aa82f903248`.
 Phân biệt nguồn journal `86a0a5df`, nguồn audit `b5df5ae6`, exporter `08652202`
 và SHA ứng dụng. Không dùng pin `e17ef61` của quy trình cũ cho manifest này.
 
-Xem [checklist nghiệm thu](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-8073073079)
-và [hướng dẫn OpenStack](docs/cicd.md). `VITE_DEPLOYMENT_ID` là tên
-`target.deploymentName` từ BE06, không phải ID số trong PostgreSQL.
+`VITE_DEPLOYMENT_ID` là tên `target.deploymentName` từ BE06
+(`be06-11010f2f6806b85d4f761513`), không phải ID số trong PostgreSQL.
 
 ### Phạm vi lịch sử của các quyết định SC10
 
@@ -45,7 +95,7 @@ deployment Foundry trên đây. Nghiệm thu ứng dụng và phát hành là ha
 
 ## Trạng thái các task TV1
 
-**SC01–SC09 đã hoàn thành. SC10 đã triển khai, còn nghiệm thu demo và dữ liệu.**
+**SC01–SC10 đã hoàn thành phần kỹ thuật.** Nhóm còn chốt bản phát hành ở [#44](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44) và [#52](https://github.com/SE2026-21-1/dao-budget-simulator/pull/52).
 SC01 đã [nghiệm thu chính thức tại PR3](https://github.com/SE2026-21-1/dao-budget-simulator/pull/3#issuecomment-7430660011);
 xem [source, evidence và giới hạn nghiệm thu](docs/sc01-validation.md).
 
@@ -65,7 +115,7 @@ Các mục evidence có ngày/SHA cũ bên dưới là lịch sử, không là c
 | SC07 — Hoàn thiện unit test và test biên | COMPLETED phạm vi test/mapping TV1; không đóng toàn QA04/QA05 |
 | SC08 — Tích hợp local | COMPLETED phạm vi local integration đã accepted; không thay current-release/Sepolia E2E hoặc full MetaMask governance campaign |
 | SC09 — Review dữ liệu và tài liệu contract | COMPLETED phạm vi documentation/data review; [TV4 approval PR66](https://github.com/SE2026-21-1/dao-budget-simulator/pull/66#pullrequestreview-6101123940) |
-| SC10 — Testnet và bàn giao | Đã có deployment, audit và manifest; cần bằng chứng Executed + Defeated trên Sepolia và đối chiếu BE06/API/UI cùng H. |
+| SC10 — Testnet và bàn giao | Đã deploy, audit, xuất manifest; [TC01 Executed và TC02 Defeated](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-8076535084); [BE06 sau demo khớp, 0 sai lệch](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-8077835865) |
 
 ## Môi trường Foundry — TV4 Operation
 
@@ -131,9 +181,9 @@ FOUNDRY_PROFILE=ci FOUNDRY_FUZZ_SEED=0x20261021 bash scripts/ci.sh
 Job contracts dùng Foundry 1.8.5, Python 3.12, Node 24.15.0 và profile `ci`
 (256 fuzz runs, 100 invariant runs × 50 thao tác, seed `0x20261021`), smoke Treasury
 và governance thật qua PostgreSQL 18.4 cô lập, rollback/restart/raw replay cùng H.
-Job BE01 kiểm fixture/SQL; job BE02 typecheck/build, 63 bài RPC/decoder và
-21 bài storage/CLI. Job frontend cài theo lockfile, lint và production build
-(`tsc -b && vite build`); không giả là browser/wallet E2E. Artifact giữ 14 ngày.
+Các job khác kiểm BE01–BE08 trên PostgreSQL 18.4, test, lint và build frontend,
+build container và chạy thử Compose. E2E trình duyệt nằm ở `qa10-clean-clone.yml`.
+Artifact giữ 14 ngày.
 
 Workflow chạy khi push vào `main`, `Dev`, `feature/**` hoặc mở/cập nhật PR.
 Lần đầu cần mạng để tải công cụ, compiler, dependency và image PostgreSQL.
@@ -175,10 +225,8 @@ vẫn được phép; giữ nguyên test files, assertions và dependency
 Đây không chứng minh Governor/Timelock, checkpoint/reorg/rebuild, HTTP API,
 UI wallet/E2E hay NFR07 toàn hệ thống. Xem [checklist TV4](docs/tv4-checklist.md).
 
-Bổ sung ngày **22/10** đã được chạy local trên Node 24.15.0; xem
-[evidence TV4](docs/evidence/tv4-20261022/verification.json).
-Workflow bốn job mới chưa được push/chạy GitHub trong đợt này; kết quả CI ba job
-ở trên là lịch sử, không phải bằng chứng cho frontend hoặc raw replay mới.
+Các workflow trong `.github/workflows/`: `ci.yml` (contracts, backend, frontend, container và BE08),
+`qa10-clean-clone.yml` (clone sạch và E2E trình duyệt), `verify-foundry-fallback.yml`, `verify-release.yml`.
 
 ## Container CI và xác minh release
 
@@ -360,9 +408,8 @@ Tài liệu nghiệm thu và bảo vệ TV3: [báo cáo kỹ thuật](docs/repor
 [slide](docs/slides/tv3-frontend.md), [kịch bản demo local/Sepolia](docs/demo/tv3-frontend-demo.md)
 và [câu hỏi bảo vệ](docs/report/tv3-defense-qa.md).
 
-Phần dưới giữ hướng dẫn và evidence **fixture ngày 22/10**; không mô tả toàn bộ
-UI live hiện hành. Cấu hình API/ví và các route hiện tại ở [frontend README](frontend/README.md);
-luồng nghiệm thu mới và giới hạn ở [QA07](docs/qa07-e2e.md) và [báo cáo TV4](docs/evidence/tv4-20261123-acceptance.md).
+Cấu hình API, ví và các route ở [frontend README](frontend/README.md);
+luồng E2E ở [QA07](docs/qa07-e2e.md).
 
 Cần Node **24.15.0**. Dữ liệu lấy trực tiếp từ `fixtures/api/` của BE01, không
 giữ bản sao JSON trong frontend và không gọi API giả:
@@ -376,13 +423,12 @@ npm run dev --prefix frontend -- --host 127.0.0.1
 npm run preview --prefix frontend -- --host 127.0.0.1
 ```
 
-Bốn màn hình `/`, `/proposals`, `/proposals/:id`, `/proposals/new`.
-Danh sách 45 proposal, tìm exact ID, lọc/phân trang 20/20/5; số tiền dùng BigInt.
-Trang tạo chỉ preview, nút bị khóa; chưa connect ví hoặc vote/cancel/queue/execute.
-Trong dev, `/proposals?fixture=error` dùng kiểm error/retry; production bỏ qua
-query này. Root `npm run build` chỉ build indexer, không build frontend.
+Không cấu hình API thì giao diện dùng dữ liệu mẫu chỉ đọc: 45 proposal, phân trang 20/20/5.
+Có cấu hình live thì kết nối ví, tạo proposal, vote, queue, execute và cancel theo điều kiện
+của contract; API lỗi thì báo lỗi, không quay về dữ liệu mẫu. Trong dev, `/proposals?fixture=error`
+dùng để kiểm lỗi và nút thử lại. Root `npm run build` chỉ build indexer.
 
-[Browser evidence](docs/evidence/tv4-20261022/frontend-browser.json) ghi 11
+Bằng chứng lịch sử: [Browser evidence](docs/evidence/tv4-20261022/frontend-browser.json) ghi 11
 scenario Chromium thật, bốn màn hình ở 390px/1366px, bàn phím, precision,
 loading/error/retry và not-found; không thay nghiệm thu TC13 ví/giao dịch.
 Xem [hướng dẫn frontend](frontend/README.md) và [checklist TV4](docs/tv4-checklist.md).
@@ -602,14 +648,13 @@ Xem [BE07](docs/be07.md) để áp dụng migration 005, chạy worker polling v
 **Đích triển khai duy nhất của frontend là VM `dao-demo-fe-01`.** GitHub Actions
 test/build theo SHA; VM kéo artifact được duyệt, kiểm digest rồi Nginx phục vụ
 qua Cloudflare Tunnel hiện có. `fe-preview.dao-budget-simulator.xyz` là staging;
-`https://dao-budget-simulator.xyz/` là đích chính, **chưa xác nhận cutover**.
+`https://dao-budget-simulator.xyz/` là trang chính. Cả hai đã chạy live với Sepolia từ 25/12/2026.
 Hai hostname cùng origin Nginx không phải hai môi trường phát hành độc lập.
 
 Ở chế độ live, trình duyệt gọi thẳng `https://api.dao-budget-simulator.xyz`
 qua tunnel backend tới VM `dao-demo-01` (Docker Compose: API, indexer,
-PostgreSQL). Không proxy qua frontend. Sepolia `11155111` cần manifest và
-phê duyệt riêng; fixture preview không chứng minh live. Anvil `31337` chỉ
-dùng cho phát triển, kiểm thử local và diễn tập.
+PostgreSQL). Không proxy qua frontend. Anvil `31337` chỉ dùng cho phát triển,
+kiểm thử local và diễn tập.
 
 - [Quyết định kiến trúc, sơ đồ và hướng dẫn chuyển domain](docs/cicd.md).
 - [Runbook frontend: policy, triển khai, smoke và rollback](deploy/frontend/README.md).

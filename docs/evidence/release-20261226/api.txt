@@ -1,0 +1,23 @@
+base https://api.dao-budget-simulator.xyz at 2026-12-25T22:59:13Z
+PASS health {"status": "degraded", "database": "up", "indexer": "lagging", "publication": "ready"}
+PASS summary after the demo H=12412600 balance=9000000000000000000000
+PASS proposals pinned to the same H/hash/revision HTTP 200
+PASS proposals/1 pinned to the same H/hash/revision HTTP 404
+PASS proposals/1/votes pinned to the same H/hash/revision HTTP 404
+PASS proposals/7686276655830087691334201863611478465587690925973200041091412836371134718227 pinned to the same H/hash/revision HTTP 200
+PASS proposals/7686276655830087691334201863611478465587690925973200041091412836371134718227/votes pinned to the same H/hash/revision HTTP 200
+PASS proposals/36891853940063481558527971405333139035364154682072119782701045703546637451197 pinned to the same H/hash/revision HTTP 200
+PASS proposals/36891853940063481558527971405333139035364154682072119782701045703546637451197/votes pinned to the same H/hash/revision HTTP 200
+PASS treasury/transfers pinned to the same H/hash/revision HTTP 200
+PASS demo proposals ['Executed', 'Defeated']
+PASS wrong block hash rejected HTTP 409 SNAPSHOT_INVALIDATED
+PASS CORS https://dao-budget-simulator.xyz health OPTIONS 204 GET 200 ACAO https://dao-budget-simulator.xyz
+PASS CORS https://dao-budget-simulator.xyz summary OPTIONS 204 GET 200 ACAO https://dao-budget-simulator.xyz
+PASS CORS https://fe-preview.dao-budget-simulator.xyz health OPTIONS 204 GET 200 ACAO https://fe-preview.dao-budget-simulator.xyz
+PASS CORS https://fe-preview.dao-budget-simulator.xyz summary OPTIONS 204 GET 200 ACAO https://fe-preview.dao-budget-simulator.xyz
+PASS CORS https://other.invalid health OPTIONS 403 GET 403 ACAO None
+PASS CORS https://other.invalid summary OPTIONS 403 GET 403 ACAO None
+PASS wrong chain rejected HTTP 404
+PASS API block hash equals chain (other provider) 0x8bde6bc7342ac61a4fcab1fdaa90f13f77e0fbed0fd14d4a3c06e7b913ff89a3
+PASS Treasury balance equals chain at that block 9000000000000000000000
+RESULT PASS

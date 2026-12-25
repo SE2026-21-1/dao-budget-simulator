@@ -1,6 +1,10 @@
 # QA07 — Browser → worker → API → UI trên môi trường dùng một lần
 
-> **Hiện hành 29/11/2026:** [nghiệm thu và gates mới](evidence/tv4-followup-20261129/acceptance.md).
+> **Hiện hành 26/12/2026:** đạt trên [máy sạch](evidence/qa10-clean-clone-20261226/README.md); workflow `qa10-clean-clone.yml`
+> chạy bài này cho PR đổi mã nguồn, test, script hoặc README. Bản nháp thuộc từng mạng: ví sang mạng khác thì form trống,
+> quay lại thì bản nháp và request ID được khôi phục. Các mục ghi ngày cũ là lịch sử.
+
+> **Mốc 29/11/2026:** [nghiệm thu và gates mới](evidence/tv4-followup-20261129/acceptance.md).
 > #19/#40/#41/#42 đã CLOSED/completed; historical503 root cause UNKNOWN vẫn được giữ.
 > #41 local product6766e5e/publicationH52 khác SQLqueryH58; #40 actual source7526e045/run20261129T042406Z-cb5e2bfe200f được TV2/TV4 và nhóm nhận riêng.
 > Không yêu cầu rerun các scope đã accepted. [Demo/video handoff](report/tv4-qa-devops.md) phân biệt planned/historical/observed; chưa selected release hoặc testnet PASS.
@@ -52,16 +56,14 @@ Runner hẹp `scripts/check_qa07_e2e.mjs` tái sử dụng deployment/receipt/li
 
 ## Lệnh chạy duy nhất sau khi chuẩn bị xong
 
-Ví dụ đường dẫn của workstation QA (đổi đường dẫn binary nếu cần):
+Cần `npm ci`, `npm ci --prefix frontend`, `forge build` và Google Chrome. Công cụ phụ nằm ngoài repo:
 
 ```sh
-export PATH=/home/ptdung/.nvm/versions/node/v24.15.0/bin:/home/ptdung/.foundry/bin:$PATH
-# Dependency trình duyệt độc lập, không sửa manifest/lockfile repo:
-npm install --prefix /tmp/tv4-browser-driver-20261123 --no-package-lock --no-audit --no-fund playwright@1.56.1
-export QA07_PLAYWRIGHT_MODULE=/tmp/tv4-browser-driver-20261123/node_modules/playwright/index.mjs
+npm install --prefix /tmp/dao-tools --no-package-lock --no-audit --no-fund playwright@1.56.1 @embedded-postgres/linux-x64@18.4.0-beta.17
+export QA07_PLAYWRIGHT_MODULE=/tmp/dao-tools/node_modules/playwright/index.mjs
 export QA07_CHROME_BIN=/usr/bin/google-chrome
 node --import tsx scripts/check_qa07_e2e.mjs \
-  --postgres-bin /tmp/dao-tv4-pg18-20261123/node_modules/@embedded-postgres/linux-x64/native/bin \
+  --postgres-bin /tmp/dao-tools/node_modules/@embedded-postgres/linux-x64/native/bin \
   --output /tmp/qa07-e2e-evidence-NEW
 ```
 

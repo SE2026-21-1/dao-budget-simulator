@@ -17,7 +17,8 @@ của TV1, không đóng PR hay tự gỡ required check trên GitHub.
 [Nghiệm thu 09/12](evidence/frontend-openstack-20261209/README.md) chỉ chứng minh
 fixture preview tại revision đã ghi. Staging này không khôi phục hạ tầng đã nghỉ
 theo [#56](https://github.com/SE2026-21-1/dao-budget-simulator/issues/56).
-**Sơ đồ là mục tiêu, không xác nhận apex đã chuyển hay Sepolia đã chạy.**
+**Từ 25/12/2026 sơ đồ dưới đây là hệ thống đang chạy**, kể cả trang chính và Sepolia
+([kết quả kiểm tra](evidence/release-20261226/README.md)).
 
 ```mermaid
 flowchart LR
@@ -34,13 +35,13 @@ flowchart LR
     I["Indexer"] --> DB
   end
   BT --> API
-  I -->|RPC sau phê duyệt| S["Sepolia · 11155111"]
+  I -->|RPC chỉ đọc| S["Sepolia · 11155111"]
 ```
 
 ## Hướng dẫn triển khai và chuyển domain
 
-**Candidate chưa kích hoạt.** Giữ hai hostname độc lập theo
-[đường đi thực đo](plan-a-infra.md). Trình duyệt tải FE rồi **tự gọi** API
+**Đã thực hiện 25/12/2026.** Giữ các bước để dựng lại hoặc kiểm tra. Hai hostname độc lập xem
+[đường đi đo trước khi chuyển](plan-a-infra.md). Trình duyệt tải FE rồi **tự gọi** API
 qua HTTPS. `/api` cùng origin sẽ cần một đường FE → BE mới: `127.0.0.1`
 trên FE không phải loopback BE; mở API ra mạng VM hoặc proxy vòng qua
 edge sẽ thay ranh giới truy cập và quy ước URL của app. Không mở cổng,
@@ -187,6 +188,7 @@ không ghép hai file bằng `-f`. Project `dao-sepolia`, volume
 `127.0.0.1:3001` → `3000` trong container. Không đụng cổng host 3000, Anvil,
 CD, tunnel, DNS, firewall hay frontend. Không có quyền ký/gửi giao dịch.
 Thiếu release, handoff thật, RPC, phê duyệt DB hoặc quyền vận hành thì dừng.
+Stack này đã chạy từ 25/12/2026; phần dưới là cách dựng lần đầu.
 
 **Kiểm tra tĩnh, không secret, không cần daemon** (Compose ≥2.24.4): dùng thư mục
 tạm có cả hai file Compose cùng cấp, không dùng `.env` thực. Lệnh sau chỉ đọc
@@ -303,6 +305,21 @@ secret, khai báo lại `dc`, chạy full preflight rồi `up --wait` và kiểm
 Nếu schema không tương thích, giữ stack dừng; chỉ restore backup đã kiểm vào
 volume mới cô lập khi được duyệt, không downgrade tại chỗ, `down -v`, prune,
 khởi động lại Anvil hay đổi CD pin.
+
+### Nâng cấp và rollback backend
+
+Đã dùng để chuyển `61575e16` → `6fcfc19e` ngày 25/12/2026 (gián đoạn 11,1 giây).
+Áp dụng khi bản mới **không** đổi migration; nếu đổi thì cần review schema riêng.
+
+1. Tải và xác minh release đúng SHA bằng `release.mjs download` và `verify`. Để ở thư mục mới, không sửa bản đang chạy.
+2. So `migrationSet` và file Compose với bản đang chạy. Khác thì dừng.
+3. `pg_dump -Fc`, kiểm bằng `pg_restore --list`, lưu SHA-256 cùng cấu hình cũ.
+4. Tạo `DEPLOY_SHARED_DIR` mới: manifest của release mới, `bundle/` và `indexer.json` giữ nguyên.
+5. `pull` image và chạy `preflight.mjs` với cấu hình mới khi bản cũ vẫn phục vụ. Preflight có thể đụng khóa với indexer (`40001`); chạy lại, không bỏ qua.
+6. Đổi cấu hình rồi `up -d --wait --wait-timeout 1500 indexer api`. Giữ project, volume, tên deployment và `API_CURSOR_SECRET`; không khởi động lại PostgreSQL.
+7. Kiểm API qua HTTPS: health, CORS, block và số dư; so với chain.
+
+Rollback: đặt lại cặp cấu hình và release trước đó, chạy lại bước 6 và 7. Dữ liệu không đổi vì hai bản dùng chung schema.
 
 ## Compose smoke dùng chung
 

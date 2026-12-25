@@ -1,5 +1,86 @@
 # TV4 — Kế hoạch kiểm thử và ma trận nghiệm thu
 
+## Nghiệm thu hiện hành — 26/12/2026
+
+Đối chiếu trên Dev `544f02dcc87787af32733d26f5e5a64f1c38888f` và hệ thống đang chạy
+(frontend `544f02dc`, backend `6fcfc19e`). **49/49 yêu cầu có bằng chứng kỹ thuật**; riêng nhãn testnet của FR11 chờ TV1 quyết định.
+Nhóm chưa chốt bản phát hành: việc đó thuộc [#44](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44) và [#52](https://github.com/SE2026-21-1/dao-budget-simulator/pull/52).
+
+| Nguồn | Nội dung | Kết quả |
+|---|---|---|
+| CI Dev | [run 51855879769](https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/51855879769) | 11/11 job đạt |
+| QA10 và E2E | [clone sạch, trình duyệt, reorg](evidence/qa10-clean-clone-20261226/README.md) | 28/28 bước đạt |
+| Live TC01, TC02 | [7 giao dịch](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-8076535084), [đối chiếu](evidence/release-20261226/tc-demo/verification.txt) | Đạt trên hai RPC |
+| BE06 sau demo | [TV2, H12412093](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-8077835865) | 0 sai lệch |
+| Trang và API live | [kiểm tra chỉ đọc](evidence/release-20261226/README.md) | 23/23, 20/20, 21/21 |
+| PostgreSQL P0-C | [đối chiếu log](evidence/p0c-postgres-correlation-20261225/summary.md) | 40001 hai lần, đều thử lại được |
+
+| ID | Yêu cầu | Bằng chứng |
+|---|---|---|
+| FR01 | Ví và mạng | E2E: sai mạng khóa nút ký, đổi mạng lại được. UI: `wallet.test.tsx`, `walletProviders.test.ts`. Live: đọc được khi chưa nối ví |
+| FR02 | Quyền biểu quyết | `GovernanceToken.t.sol`, `testDelegateAfterSnapshotDoesNotCreateVotes`; live A có 400, B có 300 phiếu |
+| FR03 | Tạo đề xuất | `BudgetGovernor.t.sol` (ngưỡng, target, selector, số tiền, người nhận); E2E tạo qua form; live hai proposal |
+| FR04 | Danh sách, chi tiết | UI: 45 proposal chia 20/20/5, không lặp hay mất; API phân trang cố định snapshot; ID lạ báo rõ |
+| FR05 | Bỏ phiếu | `testVotingWindowBoundaries`, `testDuplicateVoteRejectedAcrossEntryPoints`; E2E vote; live ba phiếu |
+| FR06 | Kết quả, quorum | `testForPlusAbstainReachesQuorum`, `testTieDefeated`, `testInsufficientQuorumDefeated`; live 700 For đạt, 100 For không đạt |
+| FR07 | Queue | `testCannotQueueActive`, `testCannotQueueDefeated`, `testQueueByNonHolderEmitsBatchOperationAndETA`; E2E và live TC01 |
+| FR08 | Execute | `testExecuteAtETAminusOneReverts`, `testTC01ExecuteExactlyAtETAByNonHolder`, `testExecuteCannotRepeatAfterDone`; E2E và live |
+| FR09 | Ngân quỹ | `testInsufficientBudgetRetriesSameReadyOperation`; E2E revert, nạp thêm, chi lại; live vào 10.000, ra 1.000, còn 9.000 |
+| FR10 | Hủy khi Pending | `testCreatorCancelsPendingAndBlocksAllActions`, `testOtherWalletCannotCancelPending`; UI `governanceActions.test.ts`. Chưa bấm hủy trên Sepolia |
+| FR11 | Dashboard | Live: 20 lượt mở trang ở 1366 và 390, số liệu khớp chain cùng block. **Tiêu chí ghi rõ “mô phỏng testnet” chờ TV1 quyết định**: giao diện hiện chỉ ghi “Sepolia” |
+| FR12 | Phản hồi giao dịch | E2E: từ chối ký giữ form, revert hiện lý do, chỉ báo thành công sau receipt; UI `useTransaction.test.tsx` |
+| FR13 | Thu sự kiện | BE02 103 + 21 test; chi một lần dù có cả Transfer và BudgetDisbursed; live đúng một khoản chi |
+| FR14 | Checkpoint, reorg | BE07 trên máy sạch: SIGKILL giữa batch, reorg thật trên Anvil, vượt cửa sổ thì đòi rebuild |
+| FR15 | Rebuild | BE06 trên Sepolia tại H12411211 và H12412093: `equal`, 0 sai lệch, đối chiếu chain PASS |
+| FR16 | API đọc | `server.test.mjs` 9/9; live 21/21 kiểm tra; TV2 1.013/1.013 HTTP 200 |
+| BR01 | Phiếu theo snapshot | `testBalanceTransferAfterSnapshotDoesNotChangeVoteWeight`, `testDelegateChangeAfterSnapshotDoesNotChangeVoteWeight`, INV04 |
+| BR02 | Điều kiện thắng | Như FR06, thêm `testAbstainAloneCannotWin`, `testLossDespiteQuorumDefeated` |
+| BR03 | Một khoản chi, một request | `testMultipleActionsRejected`, `testZeroAmountRejected`, `testTreasuryRecipientRejected`, INV01 |
+| BR04 | Chỉ gọi `disburse` | `testWrongTargetRejectedOnDirectPropose`, `testWrongSelectorWithCorrectLengthRejected`, `testNativeValueRejected`, `testTrailingDataRejected` |
+| BR05 | Không giữ chỗ quỹ | `testConcurrentProposalsDoNotReserveBudgetAndRetryAfterTopup`; E2E cùng operation |
+| BR06 | Chỉ creator hủy khi Pending | `testCreatorCannotCancelActive`, `…Queued`, `…Executed`, `testOtherWalletCannotCancelPending` |
+| BR07 | Queue và execute riêng | `testFor400Against300SucceedsWithoutAutomaticPayment`, `testExecuteWithoutQueueRejected`; live ví không giữ GOV gọi cả hai |
+| NFR01 | Kiểm tra on-chain | 193/193 test contract; role audit K2 trên Sepolia; API không có khóa |
+| NFR02 | p95 < 1 giây | 100 proposal, 1.000 vote, 10 client, 60 giây: p95 **29,6 ms**, 0 lỗi, 519 yêu cầu/giây (CI `544f02dc`, 4 CPU). Live: 235,5 ms |
+| NFR03 | Mới trong 30 giây | 20 mẫu: tối đa **2,7 giây** (cùng lượt). UI báo chậm khi vượt ngưỡng |
+| NFR04 | Phục hồi | BE08 ngắt RPC 31 giây rồi tự phục hồi; BE07 rollback; BE06 rebuild |
+| NFR05 | Clone sạch | QA10: [28/28 bước](evidence/qa10-clean-clone-20261226/README.md) trên máy ảo GitHub mới |
+| NFR06 | 390 và 1366, bàn phím | E2E điền form bằng bàn phím ở cả hai cỡ; live không tràn ngang; có trạng thái đang tải, lỗi, trống |
+| NFR07 | CI và test âm | [CI `544f02dc`](https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/51855879769) đạt; 193 test contract, 1.027 test frontend (1 bỏ qua vì cần API ngoài) |
+| NFR08 | Cấu hình, bí mật | Quét lịch sử Dev theo mẫu khóa và token: không có; có `.env.example`, manifest, `check_roles_sepolia.mjs` |
+| TC01 | Thành công | Live: 700 For, chi 1.000, quỹ còn 9.000. Local: `governance-demo`, `testTC01ExecuteExactlyAtETAByNonHolder` |
+| TC02 | Thiếu quorum | Live: 100 For, Defeated, không có operation. Local: `testInsufficientQuorumDefeated` |
+| TC03 | Hòa hoặc thua | `testTieDefeated`, `testLossDespiteQuorumDefeated`, `testCannotQueueDefeated` |
+| TC04 | Vote hai lần, biên thời gian | `testVotingWindowBoundaries`, `testDuplicateVoteRejectedAcrossEntryPoints`, `testVoteWithParamsCannotInjectWeightOrVoteTwice` |
+| TC05 | Đổi token sau snapshot | `testTransferAfterSnapshotPreservesHistory`, `testDelegateChangeAfterSnapshotDoesNotChangeVoteWeight`, `GovernanceAttacks.t.sol`, INV04 |
+| TC06 | Gọi thẳng | `testUsersAndFormerBootstrapCannotDisburseTreasury`, `testUserCannotScheduleSingleOrBatchDirectly`, `testUserCannotExecuteReadyOperationDirectlySingleOrBatch`. 10 ca Ready đơn lẻ là N/A |
+| TC07 | Execute sớm hoặc lặp | `testExecuteAtETAminusOneReverts`, `testExecuteCannotRepeatAfterDone`, `testFuzzExecuteTamperingDoesNotConsumeReadyOperation` |
+| TC08 | Calldata độc hại | `testGrantRoleSelectorRejected`, `testFuzzMalformedCalldataLengthRejected`, `testDirtyAddressPaddingRejected`, `testRoleChangingProposalRejectedAfterFinalBootstrap` |
+| TC09 | Tranh quỹ | `testConcurrentProposalsDoNotReserveBudgetAndRetryAfterTopup`; `governance-demo` chi 7.000, thiếu cho 6.000, nạp 3.000 rồi chi |
+| TC10 | Trùng requestId | `testTwoDistinctProposalsWithSameRequestPayOnce`, `testSecondProposalCanWinSharedRequestWhenExecutedFirst`; [replay hai DB](evidence/tv4-tc10-replay-20261216.json) |
+| TC11 | Dừng giữa batch, reorg | BE07 trên máy sạch và E2E: 503 khi phục hồi, cursor cũ 409, dữ liệu nhánh cũ bị loại |
+| TC12 | Rebuild tại H | BE06 Sepolia H12412093; `governance-database`, `recovery` trên máy sạch |
+| TC13 | Sai mạng, từ chối, HTML | E2E sai mạng và từ chối ký; React hiện mô tả dạng chữ. MetaMask thật: [bằng chứng 23/11](evidence/tv4-20261123-real-extension.json) |
+| TC14 | Deployer bỏ quyền, hủy | `testFormerBootstrapCannotRegrantTreasuryRoles`, `testFormerBootstrapCannotScheduleOrExecuteReadyBatch`; role audit Sepolia không đổi sau demo |
+| INV01 | Một request trả một lần | `invariant_INV01_…`, 100 lượt × 50 thao tác |
+| INV02 | Chi qua proposal đủ delay | `invariant_INV02_…`, cùng chiến dịch |
+| INV03 | Số dư = vào − ra | `invariant_INV03_…`; live 10.000 − 1.000 = 9.000 |
+| INV04 | Phiếu không vượt tổng cung | `invariant_INV04_…`, cùng chiến dịch |
+
+Phạm vi cần biết:
+
+- Bất biến chạy 100 lượt × 50 thao tác với một seed: kiểm thử hữu hạn, không phải chứng minh hình thức.
+- E2E dùng ví giả lập trên Anvil. MetaMask thật có bằng chứng riêng ngày 23/11 trên bản cũ hơn.
+- Giao dịch demo Sepolia gửi bằng script có ủy quyền, không bấm qua giao diện.
+- 10 ca TC06 “Ready đơn lẻ” là N/A: Governor chỉ lập lịch theo batch, nên không thể tạo trạng thái đó.
+- p95 và độ mới đo trên máy CI với chain local, không phải cam kết cho Sepolia.
+- `npm audit` có 6 mục, không mục nào chạm tới hệ thống đang chạy; xem [báo cáo](report/tv4-qa-devops.md#rủi-ro-còn-lại).
+
+---
+
+> Từ đây đến hết tài liệu là hồ sơ lịch sử, giữ nguyên ngày và SHA. Khi khác với mục trên, dùng mục trên.
+> Riêng [cách kiểm độc lập](#qa0810--cách-kiểm-độc-lập-trước-khi-ký-nhận) và [ca kiểm frontend OpenStack](#9-nghiệm-thu-frontend-openstack) vẫn dùng.
+
 > **Đối chiếu 16/12/2026 — QA04 PARTIAL; QA08/10 chưa nghiệm thu bản nộp.**
 > [PR100](https://github.com/SE2026-21-1/dao-budget-simulator/pull/100): TV1/TV3 nhận
 > phần thay đổi yêu cầu; TV2 ACCEPT đúng phạm vi `9265725`, F100-TV2-01/02/03

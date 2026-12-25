@@ -1,0 +1,144 @@
+{
+ "checkedAt": "2026-12-25T21:10:27.696Z",
+ "result": "PASS",
+ "finalBlock": "12412093",
+ "finalBlockHash": "0x93d30eac1ab8bdfb1cc63b468716d4d7b64301d7dbe2c5006e614aa9776ddad2",
+ "apiBlock": "12412097",
+ "apiBlockHash": "0x1e8633202ac213bfe075619ca9fb851e338436528bde91bb9624070e39c32680",
+ "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+ "totalFeeWei": "89795141312202",
+ "firstTx": "2026-12-25T20:53:36.000Z",
+ "lastTx": "2026-12-25T21:04:12.000Z",
+ "checks": [
+  {
+   "label": "journal complete with seven records in the authorized order",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "label": "tx 1 TC01 propose by A",
+   "ok": true,
+   "note": "block 12412018 20:53:36Z"
+  },
+  {
+   "label": "tx 2 TC01 vote by A",
+   "ok": true,
+   "note": "block 12412025 20:55:00Z"
+  },
+  {
+   "label": "tx 3 TC01 vote by B",
+   "ok": true,
+   "note": "block 12412028 20:55:36Z"
+  },
+  {
+   "label": "tx 4 TC01 queue by caller",
+   "ok": true,
+   "note": "block 12412050 21:00:00Z"
+  },
+  {
+   "label": "tx 5 TC01 execute by caller",
+   "ok": true,
+   "note": "block 12412061 21:02:12Z"
+  },
+  {
+   "label": "tx 6 TC02 propose by D",
+   "ok": true,
+   "note": "block 12412064 21:02:48Z"
+  },
+  {
+   "label": "tx 7 TC02 vote by D",
+   "ok": true,
+   "note": "block 12412070 21:04:12Z"
+  },
+  {
+   "label": "total fee within 0.001 ETH and equal to the journal",
+   "ok": true,
+   "note": "89795141312202 wei"
+  },
+  {
+   "label": "publicnode: nonces show exactly seven new transactions",
+   "ok": true,
+   "note": "{\"A\":3,\"B\":2,\"C\":1,\"D\":3,\"caller\":2,\"deployer\":18,\"funding\":1}"
+  },
+  {
+   "label": "publicnode: TC01 Executed with 700 For, TC02 Defeated with 100 For",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "label": "publicnode: paid once, Treasury 9000, recipient 1000, no TC02 operation",
+   "ok": true,
+   "note": "9000000000000000000000 / 1000000000000000000000"
+  },
+  {
+   "label": "drpc: nonces show exactly seven new transactions",
+   "ok": true,
+   "note": "{\"A\":3,\"B\":2,\"C\":1,\"D\":3,\"caller\":2,\"deployer\":18,\"funding\":1}"
+  },
+  {
+   "label": "drpc: TC01 Executed with 700 For, TC02 Defeated with 100 For",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "label": "drpc: paid once, Treasury 9000, recipient 1000, no TC02 operation",
+   "ok": true,
+   "note": "9000000000000000000000 / 1000000000000000000000"
+  },
+  {
+   "label": "whole-history logs: 2 created, 3 votes, 1 queued, 1 executed, 0 canceled",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "label": "exactly one disbursement, for the TC01 request",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "label": "Treasury BUD ledger: 10000 in, 1000 out, nothing else",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "label": "no role or delay change since the K2 audit at 12411117",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "label": "API: seven reads share one block, hash and revision",
+   "ok": true,
+   "note": "H 12412097 783a3292-cb20-465a-9676-1781b6090c0f"
+  },
+  {
+   "label": "API block hash is canonical",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "label": "API totals: 1 Executed, 1 Defeated, 10000 in, 1000 out, 9000 left",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "label": "API TC01 matches the chain",
+   "ok": true,
+   "note": "operation Done"
+  },
+  {
+   "label": "API TC02 matches the chain",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "label": "API votes match the three vote transactions",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "label": "API transfer history has the payout linked to its transaction",
+   "ok": true,
+   "note": ""
+  }
+ ]
+}

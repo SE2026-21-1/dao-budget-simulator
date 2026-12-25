@@ -1,5 +1,23 @@
 # TV4 — Checklist kiểm thử bảo mật và vận hành
 
+> **Hiện hành 26/12/2026.** QA01–QA10 đã có bằng chứng kỹ thuật; hệ thống đang chạy trên Sepolia.
+> [Ma trận 49 yêu cầu](test-plan.md#nghiệm-thu-hiện-hành--26122026) · [báo cáo và vận hành](report/tv4-qa-devops.md) · [clone sạch](evidence/qa10-clean-clone-20261226/README.md).
+
+| Việc | Trạng thái | Còn lại |
+|---|---|---|
+| QA01 CI và môi trường | Đạt | — |
+| QA02 Deploy, seed, manifest | Đạt, cả Sepolia | — |
+| QA03 Audit quyền | Đạt, kiểm lại sau demo | — |
+| QA04 Ma trận 49 yêu cầu | Đủ 49/49 | Nhóm xác nhận |
+| QA05 Kịch bản tấn công | Đạt; 10 ca N/A có lý do | Nhóm xác nhận |
+| QA06 Bất biến | Đạt, 100 × 50 | — |
+| QA07 E2E và rebuild | Đạt | — |
+| QA08 Chất lượng và testnet | Đạt | — |
+| QA09 Tài liệu | Đạt | Review PR |
+| QA10 Clone sạch | 28/28 trên máy ảo GitHub mới | Chạy lại trên SHA phát hành; diễn tập nhóm |
+
+> Các mục ghi 09/12 trở về trước là lịch sử:
+
 > **Hiện hành 09/12/2026:** Dev **`970ef0e845c711487c26a76ced88f8f3eaa8c52b`**, sau PR78 giữ PR69/70. Source tích hợp không tự là release pin.
 > [Tổng kết QA01–QA10 và CI hiện tại](tv4-work-summary.md#bàn-giao-hiện-hành--dev970ef-sau-pr78); [canonical report/demo](report/tv4-qa-devops.md); [evidence lịch sử đã nhận](evidence/tv4-followup-20261129/acceptance.md).
 > #19/#40/#41/#42/#43 completed; #6/#7/#16 partial; #20 actual deployment và #44 group release giữ gate riêng.
@@ -15,14 +33,16 @@ TV1 review deployment; TV4 review logic chi tiền của TV1. Mỗi PR cần ng�
 [ADR và hướng dẫn](cicd.md) · [runbook](../deploy/frontend/README.md) · [test plan](test-plan.md#9-nghiệm-thu-frontend-openstack).
 Check hosting cũ **SUPERSEDED** theo ADR; checklist này không thay nghiệm thu lịch sử.
 
-- [ ] Owner duyệt source, workflow, actual `Dev` push CI, pin artifact còn hạn và checksum; giữ peer review và các gate bảo mật.
-- [ ] Xác minh VM FE/BE, tài nguyên, Nginx, tunnel, route và quyền thay đổi; lưu cấu hình phục hồi, kiểm rollback trên môi trường cô lập.
-- [ ] Origin và staging đạt đúng SHA/runtime, SPA, asset, cache, headers và HTTPS. Không đánh dấu live bằng fixture hoặc Anvil rehearsal.
-- [ ] Với live: kiểm API trực tiếp, CORS, health, manifest, chain/deployment và địa chỉ; Sepolia `11155111` phải có phê duyệt riêng.
-- [ ] Owner cho phép chuyển apex; xác minh route tới `dao-demo-fe-01`, public HTTPS và browser smoke sau cutover, lưu bằng chứng đã redact.
-- [ ] Xác nhận hết traffic/phụ thuộc cũ, rollback khả dụng; owner xử lý tích hợp bên ngoài theo phạm vi quyền và ghi rõ phần còn chờ.
+Hoàn thành 25–26/12/2026, bằng chứng ở [release 26/12](evidence/release-20261226/README.md):
 
-## Checklist bàn giao hiện hành — Dev970ef
+- [x] Source, CI, artifact và checksum đúng SHA: giao diện `544f02dc` (run 821), backend `6fcfc19e`.
+- [x] VM, Nginx, tunnel, route đã kiểm; có `previous` và backup để phục hồi. Rollback kiểm bằng test tự động, chưa tập trên hệ thống đang chạy.
+- [x] Trang chính và bản xem trước đạt: SHA, runtime, SPA, asset, cache, header, HTTPS.
+- [x] API, CORS, health, manifest, chain, deployment và năm địa chỉ khớp.
+- [x] Trang chính đã chuyển sang `dao-demo-fe-01`; kiểm trình duyệt sau khi chuyển.
+- [ ] Owner tự gỡ tích hợp Netlify cũ trên GitHub và dịch vụ đó. Không còn traffic dùng Netlify.
+
+## Checklist bàn giao ngày 09/12 — Dev970ef (lịch sử)
 
 Checkbox xác nhận delivery/evidence trong phạm vi ghi rõ, không biến QA task có
 phần còn thiếu thành Done. Các checklist ngày cũ bên dưới chỉ là lịch sử.

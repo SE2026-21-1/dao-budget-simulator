@@ -1,6 +1,10 @@
 # TV4 — Tổng kết công việc đã thực hiện và tác dụng
 
-> **Hiện hành 09/12/2026:** Dev **`970ef0e845c711487c26a76ced88f8f3eaa8c52b`**, sau PR78 (giữ tích hợp PR69/70). Đây là source tích hợp, **không phải release pin hoặc nghiệm thu toàn bộ**.
+> **Hiện hành 26/12/2026.** Deploy Sepolia, demo TC01/TC02, giao diện và API đã chạy thật; QA10 đạt.
+> Trạng thái, đóng góp và rủi ro: [báo cáo TV4](report/tv4-qa-devops.md). Bằng chứng từng yêu cầu: [test plan](test-plan.md#nghiệm-thu-hiện-hành--26122026).
+> Nội dung dưới đây là nhật ký theo ngày, giữ nguyên để truy vết.
+
+> **Mốc 09/12/2026:** Dev **`970ef0e845c711487c26a76ced88f8f3eaa8c52b`**, sau PR78 (giữ tích hợp PR69/70). Đây là source tích hợp, **không phải release pin hoặc nghiệm thu toàn bộ**.
 > [Báo cáo/presentation/demo/defense](report/tv4-qa-devops.md), [ma trận nghiệm thu](test-plan.md) và [evidence đã nhận](evidence/tv4-followup-20261129/acceptance.md) là nguồn chi tiết; trạng thái lịch sử của các tài liệu đó phải đọc theo ngày/SHA.
 > PR78 có TV3 APPROVE [6203455510](https://github.com/SE2026-21-1/dao-budget-simulator/pull/78#pullrequestreview-6203455510), F78-TV3-01 resolved và human owner visual acceptance; không suy thêm chi tiết visual.
 > #19/#40/#41/#42/#43 completed; #6/#7/#16 vẫn partial theo scope; #20 actual testnet và #44 group release giữ gate riêng. **Option C chưa được xác nhận là quyết định của nhóm.**

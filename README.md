@@ -340,6 +340,10 @@ checkpoint/resume, K-confirmations, reorg hoặc UI/API E2E.
 
 ## Frontend tích hợp — TV3 và nghiệm thu TV4
 
+Tài liệu nghiệm thu và bảo vệ TV3: [báo cáo kỹ thuật](docs/report/tv3-frontend.md),
+[slide](docs/slides/tv3-frontend.md), [kịch bản demo local/Sepolia](docs/demo/tv3-frontend-demo.md)
+và [câu hỏi bảo vệ](docs/report/tv3-defense-qa.md).
+
 Phần dưới giữ hướng dẫn và evidence **fixture ngày 22/10**; không mô tả toàn bộ
 UI live hiện hành. Cấu hình API/ví và các route hiện tại ở [frontend README](frontend/README.md);
 luồng nghiệm thu mới và giới hạn ở [QA07](docs/qa07-e2e.md) và [báo cáo TV4](docs/evidence/tv4-20261123-acceptance.md).

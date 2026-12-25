@@ -1,0 +1,28 @@
+final block 12412093 0x93d30eac1ab8bdfb1cc63b468716d4d7b64301d7dbe2c5006e614aa9776ddad2
+PASS  journal complete with seven records in the authorized order 
+PASS  tx 1 TC01 propose by A block 12412018 20:53:36Z
+PASS  tx 2 TC01 vote by A block 12412025 20:55:00Z
+PASS  tx 3 TC01 vote by B block 12412028 20:55:36Z
+PASS  tx 4 TC01 queue by caller block 12412050 21:00:00Z
+PASS  tx 5 TC01 execute by caller block 12412061 21:02:12Z
+PASS  tx 6 TC02 propose by D block 12412064 21:02:48Z
+PASS  tx 7 TC02 vote by D block 12412070 21:04:12Z
+PASS  total fee within 0.001 ETH and equal to the journal 89795141312202 wei
+PASS  publicnode: nonces show exactly seven new transactions {"A":3,"B":2,"C":1,"D":3,"caller":2,"deployer":18,"funding":1}
+PASS  publicnode: TC01 Executed with 700 For, TC02 Defeated with 100 For 
+PASS  publicnode: paid once, Treasury 9000, recipient 1000, no TC02 operation 9000000000000000000000 / 1000000000000000000000
+PASS  drpc: nonces show exactly seven new transactions {"A":3,"B":2,"C":1,"D":3,"caller":2,"deployer":18,"funding":1}
+PASS  drpc: TC01 Executed with 700 For, TC02 Defeated with 100 For 
+PASS  drpc: paid once, Treasury 9000, recipient 1000, no TC02 operation 9000000000000000000000 / 1000000000000000000000
+PASS  whole-history logs: 2 created, 3 votes, 1 queued, 1 executed, 0 canceled 
+PASS  exactly one disbursement, for the TC01 request 
+PASS  Treasury BUD ledger: 10000 in, 1000 out, nothing else 
+PASS  no role or delay change since the K2 audit at 12411117 
+PASS  API: seven reads share one block, hash and revision H 12412097 783a3292-cb20-465a-9676-1781b6090c0f
+PASS  API block hash is canonical 
+PASS  API totals: 1 Executed, 1 Defeated, 10000 in, 1000 out, 9000 left 
+PASS  API TC01 matches the chain operation Done
+PASS  API TC02 matches the chain 
+PASS  API votes match the three vote transactions 
+PASS  API transfer history has the payout linked to its transaction 
+VERIFICATION PASS

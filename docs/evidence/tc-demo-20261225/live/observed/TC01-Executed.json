@@ -1,0 +1,457 @@
+{
+ "observedAt": "2026-12-25T21:02:51.588Z",
+ "summary": {
+  "status": 200,
+  "body": {
+   "context": {
+    "chainId": "11155111",
+    "deploymentId": "be06-11010f2f6806b85d4f761513",
+    "asOfBlock": "12412061",
+    "asOfBlockHash": "0xdc418b30497b71a0f796d6a3cb4ec07a8e74cbcf924b391c3e8b25c7e9d25300",
+    "asOfTimestamp": "1798232532",
+    "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+    "dataKind": "chain",
+    "sync": {
+     "status": "synced",
+     "headBlock": "12412063",
+     "confirmedBlock": "12412061",
+     "indexedBlock": "12412061",
+     "publicationBlock": "12412061",
+     "lagBlocks": "0",
+     "lagSeconds": "5",
+     "confirmations": "2",
+     "lastIndexedAt": "2026-12-25T21:02:44.681Z",
+     "lastRpcCheckAt": "2026-12-25T21:02:44.654+00:00",
+     "recoveryStatus": "ready"
+    }
+   },
+   "data": {
+    "treasury": {
+     "token": {
+      "symbol": "BUD",
+      "address": "0x731948d3abc97a53aa22d8b64873925cb4f20ca6",
+      "decimals": 18
+     },
+     "address": "0xf4a566d127116304da4906c46c5a5807a9531d69",
+     "balance": "9000000000000000000000",
+     "totalIn": "10000000000000000000000",
+     "totalOut": "1000000000000000000000"
+    },
+    "governance": {
+     "govToken": {
+      "symbol": "GOV",
+      "address": "0x5f0dcce22fefbc7f1b38a8ae858cefa4ccbef503",
+      "decimals": 18
+     },
+     "governor": "0xffbcb065887238ba56a37b7fa09db8baeccb9e73",
+     "timelock": "0xedd0a76201169480ad297bbf9f75aa32a02929ff",
+     "clockMode": "mode=timestamp",
+     "totalSupply": "1000000000000000000000",
+     "votingDelay": "60",
+     "votingPeriod": "300",
+     "timelockDelay": "120",
+     "quorumNumerator": "20",
+     "proposalThreshold": "50000000000000000000",
+     "quorumDenominator": "100"
+    },
+    "proposalCounts": {
+     "total": 1,
+     "byState": {
+      "Active": 0,
+      "Queued": 0,
+      "Pending": 0,
+      "Canceled": 0,
+      "Defeated": 0,
+      "Executed": 1,
+      "Succeeded": 0
+     }
+    },
+    "recentActivity": [
+     {
+      "to": "0xb0698d43fd72b713d61f04dc0531f50f25797e0a",
+      "from": "0xf4a566d127116304da4906c46c5a5807a9531d69",
+      "type": "Transfer",
+      "token": "0x731948d3abc97a53aa22d8b64873925cb4f20ca6",
+      "amount": "1000000000000000000000",
+      "logIndex": "831",
+      "blockHash": "0xdc418b30497b71a0f796d6a3cb4ec07a8e74cbcf924b391c3e8b25c7e9d25300",
+      "direction": "out",
+      "requestId": "0xda69e86a8e275d00cc651f3b46c8cfda3107bba0000488af14243453b7ebcf66",
+      "proposalId": "7686276655830087691334201863611478465587690925973200041091412836371134718227",
+      "blockNumber": "12412061",
+      "transactionHash": "0xe73f7e07017c09f91acecd805052896ad5184029668f6936adc5f3273207ce8e",
+      "transactionIndex": "162"
+     },
+     {
+      "to": "0xf4a566d127116304da4906c46c5a5807a9531d69",
+      "from": "0xc6c45af390ed5e12eef809d3960bb9f5e45a6f40",
+      "type": "Transfer",
+      "token": "0x731948d3abc97a53aa22d8b64873925cb4f20ca6",
+      "amount": "10000000000000000000000",
+      "logIndex": "671",
+      "blockHash": "0x2c8cd1fef58e7c0b214c9ffea2608017f94d9696147b46d3ecaa7117b702a1c7",
+      "direction": "in",
+      "requestId": null,
+      "proposalId": null,
+      "blockNumber": "12410868",
+      "transactionHash": "0x5076183acbddbf16e3714b2a59221755adf19046d68ffe7e6ad4bfa1f660747b",
+      "transactionIndex": "251"
+     }
+    ]
+   }
+  }
+ },
+ "proposals": {
+  "status": 200,
+  "body": {
+   "context": {
+    "chainId": "11155111",
+    "deploymentId": "be06-11010f2f6806b85d4f761513",
+    "asOfBlock": "12412061",
+    "asOfBlockHash": "0xdc418b30497b71a0f796d6a3cb4ec07a8e74cbcf924b391c3e8b25c7e9d25300",
+    "asOfTimestamp": "1798232532",
+    "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+    "dataKind": "chain",
+    "sync": {
+     "status": "synced",
+     "headBlock": "12412063",
+     "confirmedBlock": "12412061",
+     "indexedBlock": "12412061",
+     "publicationBlock": "12412061",
+     "lagBlocks": "0",
+     "lagSeconds": "5",
+     "confirmations": "2",
+     "lastIndexedAt": "2026-12-25T21:02:44.681Z",
+     "lastRpcCheckAt": "2026-12-25T21:02:44.654+00:00",
+     "recoveryStatus": "ready"
+    }
+   },
+   "data": [
+    {
+     "body": "Đề xuất demo trên Sepolia. Chi 1.000 BUD từ Treasury cho ví người nhận trong manifest. Dự kiến 700 phiếu For, vượt quorum 200, sau đó xếp hàng và thực thi qua Timelock.",
+     "state": "Executed",
+     "title": "TC01: Chi 1.000 BUD cho người nhận demo",
+     "votes": {
+      "for": "700000000000000000000",
+      "quorum": "200000000000000000000",
+      "abstain": "0",
+      "against": "0"
+     },
+     "amount": "1000000000000000000000",
+     "values": [
+      "0"
+     ],
+     "created": {
+      "logIndex": "601",
+      "blockHash": "0xc2e1709e5cde38bbc23ce321880d31b68ed7a8dbe55f8b2c2929c8f9c4ed79ca",
+      "blockNumber": "12412018",
+      "transactionHash": "0x47804c30625633c602df061240a49939240889203dae4f0124079707d63023e0",
+      "transactionIndex": "193"
+     },
+     "targets": [
+      "0xf4a566d127116304da4906c46c5a5807a9531d69"
+     ],
+     "deadline": "1798232376",
+     "proposer": "0xe4448032792bcb5d413449b9df7ec7386600aa46",
+     "snapshot": "1798232076",
+     "calldatas": [
+      "0x6664ac91da69e86a8e275d00cc651f3b46c8cfda3107bba0000488af14243453b7ebcf66000000000000000000000000b0698d43fd72b713d61f04dc0531f50f25797e0a00000000000000000000000000000000000000000000003635c9adc5dea00000"
+     ],
+     "operation": {
+      "eta": "1798232520",
+      "salt": "0x28c7149a2bc28f4222aa9c03ec2e952a7550aeb7743706372d75a6f6c60144ca",
+      "status": "Done",
+      "queuedAt": "1798232400",
+      "operationId": "0xedb7e7fa5725079eda887445820f88d2d8b5970a7f62211158e3481f2a5718cd",
+      "predecessor": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "recipient": "0xb0698d43fd72b713d61f04dc0531f50f25797e0a",
+     "requestId": "0xda69e86a8e275d00cc651f3b46c8cfda3107bba0000488af14243453b7ebcf66",
+     "proposalId": "7686276655830087691334201863611478465587690925973200041091412836371134718227",
+     "description": "{\"version\":1,\"title\":\"TC01: Chi 1.000 BUD cho người nhận demo\",\"body\":\"Đề xuất demo trên Sepolia. Chi 1.000 BUD từ Treasury cho ví người nhận trong manifest. Dự kiến 700 phiếu For, vượt quorum 200, sau đó xếp hàng và thực thi qua Timelock.\"}",
+     "stateSource": "contract",
+     "transactions": {
+      "queued": "0x5e127b0caceb850dff0d526b57377b52a6c4fd77d74d72f2f700de390ce81509",
+      "created": "0x47804c30625633c602df061240a49939240889203dae4f0124079707d63023e0",
+      "canceled": null,
+      "executed": "0xe73f7e07017c09f91acecd805052896ad5184029668f6936adc5f3273207ce8e"
+     },
+     "descriptionHash": "0xd77ba4ffa3b0b7f87409e77c4cb32d90999b30c4743706372d75a6f6c60144ca"
+    }
+   ],
+   "pagination": {
+    "limit": 20,
+    "totalCount": 1,
+    "nextCursor": null
+   }
+  }
+ },
+ "treasury/transfers": {
+  "status": 200,
+  "body": {
+   "context": {
+    "chainId": "11155111",
+    "deploymentId": "be06-11010f2f6806b85d4f761513",
+    "asOfBlock": "12412061",
+    "asOfBlockHash": "0xdc418b30497b71a0f796d6a3cb4ec07a8e74cbcf924b391c3e8b25c7e9d25300",
+    "asOfTimestamp": "1798232532",
+    "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+    "dataKind": "chain",
+    "sync": {
+     "status": "synced",
+     "headBlock": "12412063",
+     "confirmedBlock": "12412061",
+     "indexedBlock": "12412061",
+     "publicationBlock": "12412061",
+     "lagBlocks": "0",
+     "lagSeconds": "6",
+     "confirmations": "2",
+     "lastIndexedAt": "2026-12-25T21:02:44.681Z",
+     "lastRpcCheckAt": "2026-12-25T21:02:44.654+00:00",
+     "recoveryStatus": "ready"
+    }
+   },
+   "data": [
+    {
+     "to": "0xb0698d43fd72b713d61f04dc0531f50f25797e0a",
+     "from": "0xf4a566d127116304da4906c46c5a5807a9531d69",
+     "token": "0x731948d3abc97a53aa22d8b64873925cb4f20ca6",
+     "amount": "1000000000000000000000",
+     "logIndex": "831",
+     "blockHash": "0xdc418b30497b71a0f796d6a3cb4ec07a8e74cbcf924b391c3e8b25c7e9d25300",
+     "direction": "out",
+     "requestId": "0xda69e86a8e275d00cc651f3b46c8cfda3107bba0000488af14243453b7ebcf66",
+     "proposalId": "7686276655830087691334201863611478465587690925973200041091412836371134718227",
+     "blockNumber": "12412061",
+     "transactionHash": "0xe73f7e07017c09f91acecd805052896ad5184029668f6936adc5f3273207ce8e",
+     "transactionIndex": "162"
+    },
+    {
+     "to": "0xf4a566d127116304da4906c46c5a5807a9531d69",
+     "from": "0xc6c45af390ed5e12eef809d3960bb9f5e45a6f40",
+     "token": "0x731948d3abc97a53aa22d8b64873925cb4f20ca6",
+     "amount": "10000000000000000000000",
+     "logIndex": "671",
+     "blockHash": "0x2c8cd1fef58e7c0b214c9ffea2608017f94d9696147b46d3ecaa7117b702a1c7",
+     "direction": "in",
+     "requestId": null,
+     "proposalId": null,
+     "blockNumber": "12410868",
+     "transactionHash": "0x5076183acbddbf16e3714b2a59221755adf19046d68ffe7e6ad4bfa1f660747b",
+     "transactionIndex": "251"
+    }
+   ],
+   "pagination": {
+    "limit": 20,
+    "totalCount": 2,
+    "nextCursor": null
+   }
+  }
+ },
+ "proposals/7686276655830087691334201863611478465587690925973200041091412836371134718227": {
+  "status": 200,
+  "body": {
+   "context": {
+    "chainId": "11155111",
+    "deploymentId": "be06-11010f2f6806b85d4f761513",
+    "asOfBlock": "12412061",
+    "asOfBlockHash": "0xdc418b30497b71a0f796d6a3cb4ec07a8e74cbcf924b391c3e8b25c7e9d25300",
+    "asOfTimestamp": "1798232532",
+    "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+    "dataKind": "chain",
+    "sync": {
+     "status": "synced",
+     "headBlock": "12412063",
+     "confirmedBlock": "12412061",
+     "indexedBlock": "12412061",
+     "publicationBlock": "12412061",
+     "lagBlocks": "0",
+     "lagSeconds": "6",
+     "confirmations": "2",
+     "lastIndexedAt": "2026-12-25T21:02:44.681Z",
+     "lastRpcCheckAt": "2026-12-25T21:02:44.654+00:00",
+     "recoveryStatus": "ready"
+    }
+   },
+   "data": {
+    "body": "Đề xuất demo trên Sepolia. Chi 1.000 BUD từ Treasury cho ví người nhận trong manifest. Dự kiến 700 phiếu For, vượt quorum 200, sau đó xếp hàng và thực thi qua Timelock.",
+    "state": "Executed",
+    "title": "TC01: Chi 1.000 BUD cho người nhận demo",
+    "votes": {
+     "for": "700000000000000000000",
+     "quorum": "200000000000000000000",
+     "abstain": "0",
+     "against": "0"
+    },
+    "amount": "1000000000000000000000",
+    "values": [
+     "0"
+    ],
+    "created": {
+     "logIndex": "601",
+     "blockHash": "0xc2e1709e5cde38bbc23ce321880d31b68ed7a8dbe55f8b2c2929c8f9c4ed79ca",
+     "blockNumber": "12412018",
+     "transactionHash": "0x47804c30625633c602df061240a49939240889203dae4f0124079707d63023e0",
+     "transactionIndex": "193"
+    },
+    "targets": [
+     "0xf4a566d127116304da4906c46c5a5807a9531d69"
+    ],
+    "deadline": "1798232376",
+    "proposer": "0xe4448032792bcb5d413449b9df7ec7386600aa46",
+    "snapshot": "1798232076",
+    "calldatas": [
+     "0x6664ac91da69e86a8e275d00cc651f3b46c8cfda3107bba0000488af14243453b7ebcf66000000000000000000000000b0698d43fd72b713d61f04dc0531f50f25797e0a00000000000000000000000000000000000000000000003635c9adc5dea00000"
+    ],
+    "operation": {
+     "eta": "1798232520",
+     "salt": "0x28c7149a2bc28f4222aa9c03ec2e952a7550aeb7743706372d75a6f6c60144ca",
+     "status": "Done",
+     "queuedAt": "1798232400",
+     "operationId": "0xedb7e7fa5725079eda887445820f88d2d8b5970a7f62211158e3481f2a5718cd",
+     "predecessor": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "recipient": "0xb0698d43fd72b713d61f04dc0531f50f25797e0a",
+    "requestId": "0xda69e86a8e275d00cc651f3b46c8cfda3107bba0000488af14243453b7ebcf66",
+    "proposalId": "7686276655830087691334201863611478465587690925973200041091412836371134718227",
+    "description": "{\"version\":1,\"title\":\"TC01: Chi 1.000 BUD cho người nhận demo\",\"body\":\"Đề xuất demo trên Sepolia. Chi 1.000 BUD từ Treasury cho ví người nhận trong manifest. Dự kiến 700 phiếu For, vượt quorum 200, sau đó xếp hàng và thực thi qua Timelock.\"}",
+    "stateSource": "contract",
+    "transactions": {
+     "queued": "0x5e127b0caceb850dff0d526b57377b52a6c4fd77d74d72f2f700de390ce81509",
+     "created": "0x47804c30625633c602df061240a49939240889203dae4f0124079707d63023e0",
+     "canceled": null,
+     "executed": "0xe73f7e07017c09f91acecd805052896ad5184029668f6936adc5f3273207ce8e"
+    },
+    "descriptionHash": "0xd77ba4ffa3b0b7f87409e77c4cb32d90999b30c4743706372d75a6f6c60144ca"
+   }
+  }
+ },
+ "proposals/7686276655830087691334201863611478465587690925973200041091412836371134718227/votes": {
+  "status": 200,
+  "body": {
+   "context": {
+    "chainId": "11155111",
+    "deploymentId": "be06-11010f2f6806b85d4f761513",
+    "asOfBlock": "12412061",
+    "asOfBlockHash": "0xdc418b30497b71a0f796d6a3cb4ec07a8e74cbcf924b391c3e8b25c7e9d25300",
+    "asOfTimestamp": "1798232532",
+    "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+    "dataKind": "chain",
+    "sync": {
+     "status": "synced",
+     "headBlock": "12412063",
+     "confirmedBlock": "12412061",
+     "indexedBlock": "12412061",
+     "publicationBlock": "12412061",
+     "lagBlocks": "0",
+     "lagSeconds": "6",
+     "confirmations": "2",
+     "lastIndexedAt": "2026-12-25T21:02:44.681Z",
+     "lastRpcCheckAt": "2026-12-25T21:02:44.654+00:00",
+     "recoveryStatus": "ready"
+    }
+   },
+   "data": [
+    {
+     "voter": "0xbd0200bb563f02fd26b4b65da60ee0a22442d9a4",
+     "reason": "",
+     "weight": "300000000000000000000",
+     "support": 1,
+     "logIndex": "674",
+     "blockHash": "0x8d52b9dad2ff8627a95ad71d7dcad52acf5fbb5ae84fb87cd1d2e3aa5ca55da3",
+     "proposalId": "7686276655830087691334201863611478465587690925973200041091412836371134718227",
+     "blockNumber": "12412028",
+     "transactionHash": "0x326ed80517098498e4bbad85251f9e3867481db0c04e2bffa6ee2492368ebcdd",
+     "transactionIndex": "223"
+    },
+    {
+     "voter": "0xe4448032792bcb5d413449b9df7ec7386600aa46",
+     "reason": "",
+     "weight": "400000000000000000000",
+     "support": 1,
+     "logIndex": "445",
+     "blockHash": "0x15ad57c26965deaea85dbc5cfce3212b5679a475288eb9834e23fb2bab043811",
+     "proposalId": "7686276655830087691334201863611478465587690925973200041091412836371134718227",
+     "blockNumber": "12412025",
+     "transactionHash": "0xb7fa268f73b0b2215dc3a3345107adc3813d53e6ad2780af00264adbab298e7c",
+     "transactionIndex": "155"
+    }
+   ],
+   "pagination": {
+    "limit": 20,
+    "totalCount": 2,
+    "nextCursor": null
+   }
+  }
+ },
+ "proposals/36891853940063481558527971405333139035364154682072119782701045703546637451197": {
+  "status": 404,
+  "body": {
+   "context": {
+    "chainId": "11155111",
+    "deploymentId": "be06-11010f2f6806b85d4f761513",
+    "asOfBlock": "12412061",
+    "asOfBlockHash": "0xdc418b30497b71a0f796d6a3cb4ec07a8e74cbcf924b391c3e8b25c7e9d25300",
+    "asOfTimestamp": "1798232532",
+    "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+    "dataKind": "chain",
+    "sync": {
+     "status": "synced",
+     "headBlock": "12412063",
+     "confirmedBlock": "12412061",
+     "indexedBlock": "12412061",
+     "publicationBlock": "12412061",
+     "lagBlocks": "0",
+     "lagSeconds": "6",
+     "confirmations": "2",
+     "lastIndexedAt": "2026-12-25T21:02:44.681Z",
+     "lastRpcCheckAt": "2026-12-25T21:02:44.654+00:00",
+     "recoveryStatus": "ready"
+    }
+   },
+   "error": {
+    "code": "PROPOSAL_NOT_FOUND",
+    "message": "Proposal không tồn tại tại snapshot H.",
+    "details": {
+     "proposalId": "36891853940063481558527971405333139035364154682072119782701045703546637451197"
+    },
+    "retryable": false
+   }
+  }
+ },
+ "proposals/36891853940063481558527971405333139035364154682072119782701045703546637451197/votes": {
+  "status": 404,
+  "body": {
+   "context": {
+    "chainId": "11155111",
+    "deploymentId": "be06-11010f2f6806b85d4f761513",
+    "asOfBlock": "12412061",
+    "asOfBlockHash": "0xdc418b30497b71a0f796d6a3cb4ec07a8e74cbcf924b391c3e8b25c7e9d25300",
+    "asOfTimestamp": "1798232532",
+    "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+    "dataKind": "chain",
+    "sync": {
+     "status": "synced",
+     "headBlock": "12412063",
+     "confirmedBlock": "12412061",
+     "indexedBlock": "12412061",
+     "publicationBlock": "12412061",
+     "lagBlocks": "0",
+     "lagSeconds": "6",
+     "confirmations": "2",
+     "lastIndexedAt": "2026-12-25T21:02:44.681Z",
+     "lastRpcCheckAt": "2026-12-25T21:02:44.654+00:00",
+     "recoveryStatus": "ready"
+    }
+   },
+   "error": {
+    "code": "PROPOSAL_NOT_FOUND",
+    "message": "Proposal không tồn tại tại snapshot H.",
+    "details": {
+     "proposalId": "36891853940063481558527971405333139035364154682072119782701045703546637451197"
+    },
+    "retryable": false
+   }
+  }
+ }
+}

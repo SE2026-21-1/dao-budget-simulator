@@ -1,0 +1,26 @@
+{
+  "schemaFingerprint": "492264513f659f1519ef4022e4b126b94ae537e22acd56a070c13d859e1fbbfb",
+  "migrationSetFingerprint": "610bfb5f26eee799dcc81347c4da84fc02515b6a9800880688511982e445a8d3",
+  "migrationFiles": [
+    {
+      "name": "001_initial.sql",
+      "checksum": "6414d13b851f24da4cc219ef32d21a5848a9d0776e1316cc81aac36275e4a4e6"
+    },
+    {
+      "name": "002_be03.sql",
+      "checksum": "8a45fe20cf3a38ec44523a43ef27db6662a86caa15d8fd2a4d0dc82172071659"
+    },
+    {
+      "name": "003_be04.sql",
+      "checksum": "65fece15c327045793d06fca6efc0297290d97c0cd66cf1f7a3d24592ec9c5f8"
+    },
+    {
+      "name": "004_be05_api.sql",
+      "checksum": "f643762e4719aee8c0d35bfc512db0f7cde511e4c50ceeb44d82b8794d076911"
+    },
+    {
+      "name": "005_be07.sql",
+      "checksum": "490ee96446f4c4a8920f0f3af177a90772cbde50afd2df9de13da0c4f520e57e"
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import { packageFoundryManifestBundle } from '../../indexer/be06/foundry-bundle.
 import { BASE_TIME, ChainRpc, blockHash, encode, hash } from './be06-bundle-synthetic.js';
 
 export const FOUNDRY_SOURCE = 'b5df5ae6f4cac414bb559b9352dd7e16f55b6d47';
+export const FOUNDRY_EXPORTER = 'e'.repeat(40);
 const GENESIS = '0x25a5cc106eea7138acab33231d7160d69cb777ee0c2c553fcddf5138993e6dd9';
 const SPECS = {
   GOV: ['GovernanceToken', 'sc02-governance-token-v1'],
@@ -186,6 +187,7 @@ export async function foundryManifestFixture(sourceCommit = FOUNDRY_SOURCE) {
     },
     confirmations: '2',
     sourceCommit,
+    exporterSourceCommit: FOUNDRY_EXPORTER,
     roleMap: {
       format: 'dao-budget-sepolia-accounts-v1',
       chainId: '11155111',

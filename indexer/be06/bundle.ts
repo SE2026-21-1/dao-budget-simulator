@@ -541,6 +541,7 @@ export async function readVerifiedManifestBundle(
       same(manifest.chainId, '11155111', 'manifest chain');
       same(manifest.confirmations, '2', 'manifest K');
       same(manifest.sourceCommit, sourceCommit, 'manifest source');
+      same(manifest.exporterSourceCommit, provenance.exporterSourceCommit, 'exporter source');
       same(manifest.network, { chainId: '11155111', confirmations: '2', rpc: 'https://ethereum-sepolia-rpc.publicnode.com',
         genesisHash: GENESIS, format: manifest.format }, 'network identity');
       const accounts = validateFoundryAccounts(manifest, sourceCommit);

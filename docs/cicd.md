@@ -229,7 +229,8 @@ env -i PATH="$PATH" HOME="$HOME" POSTGRES_USER=test POSTGRES_PASSWORD=test POSTG
    nhưng **bỏ `rpcUrl`**, dùng `chainId="11155111"`, `deploymentId` là chuỗi
    ID SQL `target.deploymentId`, `contracts` đúng bốn descriptor `scope.contracts`
    từ report (GOV chỉ phục vụ API), `fromBlock` theo `scanFromBlock` hoặc min
-   block bốn role, `toBlock="latest"`, `confirmations=2`.
+   block bốn role, `toBlock="latest"`, `confirmations=2`. Nếu RPC giới hạn dải
+   `eth_getLogs`, đặt `batchSize` không vượt quá số block được phép.
 4. File `backend.env` ngoài Git, mode 0600: `DEPLOY_SHARED_DIR`, `CHAIN_ID=11155111`,
    `DEPLOYMENT_ID` là **tên** `target.deploymentName`, `BE06_AT_BLOCK` là H đã
    nghiệm thu, `BE06_APPROVED_PROVENANCE_SHA256` do bên độc lập duyệt (không
@@ -266,9 +267,14 @@ bundle/ABI, năm role, chain và receipts. Indexer kiểm lại trước mỗi `
 API chờ worker healthy; cả ba dùng `unless-stopped`, log local tối đa 3 × 10 MiB
 mỗi service. Health lỗi không tự restart container đang chạy.
 
+Indexer chỉ healthy sau khi preflight xong và đã đuổi kịp chain từ H. Với RPC
+công khai đo được khoảng 7 block mỗi giây, tức gần 20 phút cho một ngày chênh
+lệch. `start_period` là 20 phút; nếu H cũ hơn, khởi động riêng `indexer`, chờ
+healthy rồi mới bật `api`.
+
 ```bash
 "${dc[@]}" run --rm --no-deps -T indexer node deploy/preflight.mjs
-"${dc[@]}" up -d --wait --wait-timeout 300 indexer api
+"${dc[@]}" up -d --wait --wait-timeout 1500 indexer api
 "${dc[@]}" ps
 base=http://127.0.0.1:3001  # sau duyệt và đổi route, lặp với https://api.dao-budget-simulator.xyz
 for origin in https://dao-budget-simulator.xyz https://fe-preview.dao-budget-simulator.xyz https://other.invalid; do

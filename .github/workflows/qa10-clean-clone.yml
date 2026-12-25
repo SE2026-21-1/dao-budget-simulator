@@ -1,0 +1,54 @@
+name: QA10 clean clone
+
+# A fresh machine follows README from `git clone`. Runs when the procedure changes, or on demand for a release candidate.
+on:
+  pull_request:
+    paths: [scripts/qa10_clean_clone.sh, .github/workflows/qa10-clean-clone.yml]
+  push:
+    branches: [docs/tv4-final-qa-release-handover]
+    paths: [scripts/qa10_clean_clone.sh, .github/workflows/qa10-clean-clone.yml]
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Commit to reproduce (default is the dispatched one)
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  clean-clone:
+    name: Reproduce the project from README on a clean machine
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Fetch only the procedure and the toolchain installer
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/actions
+            scripts/qa10_clean_clone.sh
+            .nvmrc
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v7.0.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - uses: ./.github/actions/install-foundry
+      - name: Clone, build, test, deploy locally and run end to end
+        env:
+          COMMIT: ${{ inputs.commit || github.event.pull_request.head.sha || github.sha }}
+        run: bash scripts/qa10_clean_clone.sh "$RUNNER_TEMP/qa10" "$COMMIT"
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: qa10-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/qa10
+            !${{ runner.temp }}/qa10/clone
+            !${{ runner.temp }}/qa10/tools
+          retention-days: 90

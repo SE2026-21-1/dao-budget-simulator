@@ -256,8 +256,8 @@ try {
     '#proposal-recipient': accounts.recipient,
     '#proposal-amount': '11000',
   };
-  const fillDraft = async () => { for (const [field, value] of Object.entries(draft)) await page.locator(field).fill(value); };
-  await fillDraft();
+  const fillForm = async values => { for (const [field, value] of Object.entries(values)) await page.locator(field).fill(value); };
+  await fillForm(draft);
   await page.getByRole('button', { name: 'Tiếp tục: xem lại' }).click();
   const reviewedId = page.getByRole('region', { name: 'Xem lại đề xuất' }).locator('code.governance-address');
   const requestId = await reviewedId.getAttribute('title');
@@ -266,8 +266,9 @@ try {
   await page.getByRole('banner').getByText('Sai mạng', { exact: true }).waitFor();
   assert.equal(await reviewedId.count(), 0, 'Network changes invalidate the prior review');
   assert.equal(await page.locator('#proposal-title').inputValue(), '', 'Drafts belong to one wallet network');
-  await fillDraft();
+  await fillForm({ ...draft, '#proposal-title': 'QA07 draft of the wrong network', '#proposal-body': 'This text must never reach the draft of the original network.', '#proposal-amount': '1' });
   await page.getByRole('button', { name: 'Tiếp tục: xem lại' }).click();
+  assert.notEqual(await reviewedId.getAttribute('title'), requestId, 'Each network has its own request');
   assert.equal(await page.getByRole('button', { name: 'Ký và tạo đề xuất' }).isDisabled(), true);
   await screenshot(page, '01-wrong-network');
   await page.getByRole('button', { name: 'Chuyển mạng', exact: true }).click();

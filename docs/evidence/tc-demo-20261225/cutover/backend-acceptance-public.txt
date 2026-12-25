@@ -1,0 +1,19 @@
+base https://api.dao-budget-simulator.xyz at 2026-12-25T19:38:45Z
+PASS health {"status": "ok", "database": "up", "indexer": "synced", "publication": "ready"}
+PASS summary H=12411672 balance=10000000000000000000000
+PASS proposals pinned to the same H/hash/revision HTTP 200
+PASS proposals/1 pinned to the same H/hash/revision HTTP 404
+PASS proposals/1/votes pinned to the same H/hash/revision HTTP 404
+PASS treasury/transfers pinned to the same H/hash/revision HTTP 200
+     transfer {"to": "0xf4a566d127116304da4906c46c5a5807a9531d69", "from": "0xc6c45af390ed5e12eef809d3960bb9f5e45a6f40", "token": "0x731948d3abc97a53aa22d8b64873925cb4f20ca6", "amount": "10000000000000000000000", "logIndex": "671", "blockHash": "0x2c8cd1fef58e7c0b214c9ffea2
+PASS wrong block hash rejected HTTP 409 SNAPSHOT_INVALIDATED
+PASS CORS https://dao-budget-simulator.xyz health OPTIONS 204 GET 200 ACAO https://dao-budget-simulator.xyz
+PASS CORS https://dao-budget-simulator.xyz summary OPTIONS 204 GET 200 ACAO https://dao-budget-simulator.xyz
+PASS CORS https://fe-preview.dao-budget-simulator.xyz health OPTIONS 204 GET 200 ACAO https://fe-preview.dao-budget-simulator.xyz
+PASS CORS https://fe-preview.dao-budget-simulator.xyz summary OPTIONS 204 GET 200 ACAO https://fe-preview.dao-budget-simulator.xyz
+PASS CORS https://other.invalid health OPTIONS 403 GET 403 ACAO None
+PASS CORS https://other.invalid summary OPTIONS 403 GET 403 ACAO None
+PASS wrong chain rejected HTTP 404
+PASS API block hash equals chain (other provider) 0x2faea17152b1eebd3f0aab8b610df5bca54f095c50d31663a8639e89609dbfbb
+PASS Treasury balance equals chain at that block 10000000000000000000000
+RESULT PASS

@@ -1,0 +1,39 @@
+
+== lost-answer
+PASS  step 1 recovered by hash without a second send 2
+   36s
+
+== dropped
+PASS  stops when the hash never appears 
+PASS  one send only 1
+PASS  chain untouched 
+PASS  resume still refuses to sign or send 
+   55s
+
+== expired-between-sign-and-send
+PASS  expiry stops the send after signing SIGNED
+PASS  nothing sent 
+   15s
+
+== too-late-to-start
+PASS  refuses to start with 14 minutes left 
+   2s
+
+== crash-and-resume
+PASS  killed after three 3
+PASS  resume completes without repeating 7
+   127s
+
+== foreign-transaction
+PASS  unknown nonce stops before signing 
+   4s
+
+== fee-spike
+PASS  price above 0.2 gwei stops before signing 20:41:20Z  FAIL-STOP: Base fee 200976563 is above the authorized price
+   15s
+
+== altered-packet
+PASS  edited packet refused 
+   1s
+
+REHEARSAL PASS

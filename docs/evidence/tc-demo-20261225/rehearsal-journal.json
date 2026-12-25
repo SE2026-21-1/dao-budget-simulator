@@ -1,0 +1,293 @@
+{
+  "authorization": "https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-8075083508",
+  "expires": "2026-12-25T21:33:33.356Z",
+  "packetSha256": "02b0d07bfec322d2c8398e743693fee46aa3306871b7ace7eb026eb9497acc04",
+  "runnerSha256": "31af96921cc78e0f3a1c099949b61eea0185bdefb9707d2b87783eff90fed198",
+  "manifestSha256": "0f24bbda64f8955e23b1009392604ea11a826122e49682cf0bd4778bd5f15783",
+  "startedAt": "2026-12-25T20:33:34.323Z",
+  "status": "COMPLETE",
+  "records": [
+    {
+      "n": 1,
+      "case": "TC01",
+      "action": "propose",
+      "who": "A",
+      "from": "0x18A0Ca3EE0cacfC15e5CB7ebc3cCdD9F88BE5dD5",
+      "to": "0xfFBcb065887238ba56A37b7fA09Db8baeccB9E73",
+      "valueWei": "0",
+      "nonce": 1,
+      "dataSha256": "b16194c3c0ae42dcbd94621f449994155c84c3e113a11d8b86e8c472dfcb455c",
+      "requestId": "0xd096b5d18ef43cc90611e7a0ab5ded2ca26ab5b8c4f2277a61fbce2dd6c25eff",
+      "proposalId": "69914648363085198619897945145249887803598711335189258683115072607597095764973",
+      "gasLimit": "229640",
+      "maxFeePerGas": "200000000",
+      "maxPriorityFeePerGas": "50000000",
+      "hash": "0xfacbff1cd5034a30f13b7ed4f94bceb8edae1624b5db0610f5d9f2cffb3b15d8",
+      "status": "CONFIRMED_K2",
+      "signedAt": "2026-12-25T20:33:38.487Z",
+      "sentAt": "2026-12-25T20:33:40.412Z",
+      "block": "12411976",
+      "blockHash": "0x827f3eefd845e2502f4765e13b2e1574d31b2b382a07a595d00ef2629e204ba8",
+      "blockTime": "1798231392",
+      "gasUsed": "191366",
+      "effectiveGasPrice": "50000007",
+      "feeWei": "9568301339562",
+      "outcome": {
+        "events": [
+          "ProposalCreated"
+        ],
+        "state": 0,
+        "snapshot": "1798231452",
+        "deadline": "1798231752"
+      },
+      "confirmedAt": "2026-12-25T20:33:43.512Z"
+    },
+    {
+      "n": 2,
+      "case": "TC01",
+      "action": "vote",
+      "who": "A",
+      "from": "0x18A0Ca3EE0cacfC15e5CB7ebc3cCdD9F88BE5dD5",
+      "to": "0xfFBcb065887238ba56A37b7fA09Db8baeccB9E73",
+      "valueWei": "0",
+      "nonce": 2,
+      "dataSha256": "85bf0ffb1ede2df3d2a22c150b0c99124289beed8fa0447af9ad79b43d73a9ad",
+      "requestId": "0xd096b5d18ef43cc90611e7a0ab5ded2ca26ab5b8c4f2277a61fbce2dd6c25eff",
+      "proposalId": "69914648363085198619897945145249887803598711335189258683115072607597095764973",
+      "gasLimit": "304610",
+      "maxFeePerGas": "200000000",
+      "maxPriorityFeePerGas": "50000000",
+      "hash": "0x53fa84c58bc80a57b86db88ced9ff0a9cb73472ca3cb769cf8306d0268877ae9",
+      "status": "CONFIRMED_K2",
+      "signedAt": "2026-12-25T20:33:52.932Z",
+      "sentAt": "2026-12-25T20:33:54.857Z",
+      "block": "12411990",
+      "blockHash": "0x84b80eea2f7cad17423429743da0024ed237514da1f3548cc716a0710656d9f2",
+      "blockTime": "1798231560",
+      "gasUsed": "253841",
+      "effectiveGasPrice": "50000007",
+      "feeWei": "12692051776887",
+      "outcome": {
+        "events": [
+          "VoteCast"
+        ],
+        "state": 1,
+        "weight": "400000000000000000000",
+        "votes": {
+          "against": "0",
+          "for": "400000000000000000000",
+          "abstain": "0"
+        },
+        "quorum": "200000000000000000000"
+      },
+      "confirmedAt": "2026-12-25T20:34:00.332Z"
+    },
+    {
+      "n": 3,
+      "case": "TC01",
+      "action": "vote",
+      "who": "B",
+      "from": "0x606c04c1Dd08052e097C12e986441f521B46cb3F",
+      "to": "0xfFBcb065887238ba56A37b7fA09Db8baeccB9E73",
+      "valueWei": "0",
+      "nonce": 1,
+      "dataSha256": "85bf0ffb1ede2df3d2a22c150b0c99124289beed8fa0447af9ad79b43d73a9ad",
+      "requestId": "0xd096b5d18ef43cc90611e7a0ab5ded2ca26ab5b8c4f2277a61fbce2dd6c25eff",
+      "proposalId": "69914648363085198619897945145249887803598711335189258683115072607597095764973",
+      "gasLimit": "187106",
+      "maxFeePerGas": "200000000",
+      "maxPriorityFeePerGas": "50000000",
+      "hash": "0x3d62e339b700d260b4029f711ffd4bfd0eeed0ce4bb04a99273ec5811a8e05a4",
+      "status": "CONFIRMED_K2",
+      "signedAt": "2026-12-25T20:34:05.501Z",
+      "sentAt": "2026-12-25T20:34:07.500Z",
+      "block": "12412002",
+      "blockHash": "0xdf76328798212e71a7929026cbf7bd8c97da3dd17c80750130e4a2087c415461",
+      "blockTime": "1798231704",
+      "gasUsed": "155921",
+      "effectiveGasPrice": "50000007",
+      "feeWei": "7796051091447",
+      "outcome": {
+        "events": [
+          "VoteCast"
+        ],
+        "state": 1,
+        "weight": "300000000000000000000",
+        "votes": {
+          "against": "0",
+          "for": "700000000000000000000",
+          "abstain": "0"
+        },
+        "quorum": "200000000000000000000"
+      },
+      "confirmedAt": "2026-12-25T20:34:10.553Z"
+    },
+    {
+      "n": 4,
+      "case": "TC01",
+      "action": "queue",
+      "who": "caller",
+      "from": "0x66Ba38d74f6d5550800139B7876191b451d8d96F",
+      "to": "0xfFBcb065887238ba56A37b7fA09Db8baeccB9E73",
+      "valueWei": "0",
+      "nonce": 0,
+      "dataSha256": "061531b3f2bc9cb9185435f2f4d52120c9d3afa20bfeec03d965fa0650c1c2eb",
+      "requestId": "0xd096b5d18ef43cc90611e7a0ab5ded2ca26ab5b8c4f2277a61fbce2dd6c25eff",
+      "proposalId": "69914648363085198619897945145249887803598711335189258683115072607597095764973",
+      "gasLimit": "486293",
+      "maxFeePerGas": "200000000",
+      "maxPriorityFeePerGas": "50000000",
+      "hash": "0x2632353e7293f32cc1d996132e8eaacfb78b672cee843c7310823446129169e7",
+      "status": "CONFIRMED_K2",
+      "signedAt": "2026-12-25T20:34:20.822Z",
+      "sentAt": "2026-12-25T20:34:22.801Z",
+      "block": "12412016",
+      "blockHash": "0xc4b5bbe2a9c4a45d534c39e1a13ebcf55c97cc352d5e482836799b14bd512c15",
+      "blockTime": "1798231872",
+      "gasUsed": "405244",
+      "effectiveGasPrice": "50000007",
+      "feeWei": "20262202836708",
+      "outcome": {
+        "events": [
+          "CallSalt",
+          "CallScheduled",
+          "ProposalQueued"
+        ],
+        "state": 5,
+        "operationId": "0xdadaf999cd113a6400ba612b320c4626f6792536331f48cc85b744eccfb2d155",
+        "eta": "1798231992"
+      },
+      "confirmedAt": "2026-12-25T20:34:26.066Z"
+    },
+    {
+      "n": 5,
+      "case": "TC01",
+      "action": "execute",
+      "who": "caller",
+      "from": "0x66Ba38d74f6d5550800139B7876191b451d8d96F",
+      "to": "0xfFBcb065887238ba56A37b7fA09Db8baeccB9E73",
+      "valueWei": "0",
+      "nonce": 1,
+      "dataSha256": "734fc544a23aab97e91ff3383efad02a773ce5653a8c738fb04eb567757553a6",
+      "requestId": "0xd096b5d18ef43cc90611e7a0ab5ded2ca26ab5b8c4f2277a61fbce2dd6c25eff",
+      "proposalId": "69914648363085198619897945145249887803598711335189258683115072607597095764973",
+      "gasLimit": "428398",
+      "maxFeePerGas": "200000000",
+      "maxPriorityFeePerGas": "50000000",
+      "hash": "0xcb438c47a6d2c0c259876694d1782dbfa72ca0e46ea27feccfdb328053250580",
+      "status": "CONFIRMED_K2",
+      "signedAt": "2026-12-25T20:34:40.857Z",
+      "sentAt": "2026-12-25T20:34:43.780Z",
+      "block": "12412036",
+      "blockHash": "0x5563176d669d43e083d1650a2fec3deeb75b2027a201f25149c5b111deba8eb3",
+      "blockTime": "1798232112",
+      "gasUsed": "345382",
+      "effectiveGasPrice": "50000007",
+      "feeWei": "17269102417674",
+      "outcome": {
+        "events": [
+          "BudgetDisbursed",
+          "CallExecuted",
+          "ProposalExecuted",
+          "Transfer"
+        ],
+        "state": 7,
+        "paid": true,
+        "treasuryBud": "9000000000000000000000",
+        "recipientBud": "1000000000000000000000"
+      },
+      "confirmedAt": "2026-12-25T20:34:47.134Z"
+    },
+    {
+      "n": 6,
+      "case": "TC02",
+      "action": "propose",
+      "who": "D",
+      "from": "0x955335345640567EEFC462f01aB6bf65DB91b6F2",
+      "to": "0xfFBcb065887238ba56A37b7fA09Db8baeccB9E73",
+      "valueWei": "0",
+      "nonce": 1,
+      "dataSha256": "30382121ff4421872cdd22d1b5f336a7d9fd269cd8a0b73bd76f2f82665157d4",
+      "requestId": "0x2773ce68cb8a895c68ec61ee09c180ca04c1dfcb2b75a174202cffb84488b5b9",
+      "proposalId": "59315247721565072960130072298797878917673597301869482591154548601440101508709",
+      "gasLimit": "228436",
+      "maxFeePerGas": "200000000",
+      "maxPriorityFeePerGas": "50000000",
+      "hash": "0x1e2d08a0fa4e3e5ec11f8d629d3d73b919a37b48fc8289eb5ba17607eabe64a1",
+      "status": "CONFIRMED_K2",
+      "signedAt": "2026-12-25T20:34:51.133Z",
+      "sentAt": "2026-12-25T20:34:53.052Z",
+      "block": "12412045",
+      "blockHash": "0x3dbdac4252f30d7305af5920347e7cb0fa171961e216b1f09234204bbcc2467c",
+      "blockTime": "1798232220",
+      "gasUsed": "190363",
+      "effectiveGasPrice": "50000007",
+      "feeWei": "9518151332541",
+      "outcome": {
+        "events": [
+          "ProposalCreated"
+        ],
+        "state": 0,
+        "snapshot": "1798232280",
+        "deadline": "1798232580"
+      },
+      "confirmedAt": "2026-12-25T20:34:56.303Z"
+    },
+    {
+      "n": 7,
+      "case": "TC02",
+      "action": "vote",
+      "who": "D",
+      "from": "0x955335345640567EEFC462f01aB6bf65DB91b6F2",
+      "to": "0xfFBcb065887238ba56A37b7fA09Db8baeccB9E73",
+      "valueWei": "0",
+      "nonce": 2,
+      "dataSha256": "06f542c7a19bcd43f984de57e7b001a482049fc2f20c7054b0bfaa674fdb523e",
+      "requestId": "0x2773ce68cb8a895c68ec61ee09c180ca04c1dfcb2b75a174202cffb84488b5b9",
+      "proposalId": "59315247721565072960130072298797878917673597301869482591154548601440101508709",
+      "gasLimit": "304610",
+      "maxFeePerGas": "200000000",
+      "maxPriorityFeePerGas": "50000000",
+      "hash": "0x5f128b92832799317527fa38a1dec5f86ea56ef7aac8fd500d8aaed217d6202c",
+      "status": "CONFIRMED_K2",
+      "signedAt": "2026-12-25T20:35:05.390Z",
+      "sentAt": "2026-12-25T20:35:07.390Z",
+      "block": "12412059",
+      "blockHash": "0x4e9f392b3f4439078e730c43aa688d3340618f878fefbab6f692d855ac2a6894",
+      "blockTime": "1798232388",
+      "gasUsed": "253841",
+      "effectiveGasPrice": "50000007",
+      "feeWei": "12692051776887",
+      "outcome": {
+        "events": [
+          "VoteCast"
+        ],
+        "state": 1,
+        "weight": "100000000000000000000",
+        "votes": {
+          "against": "0",
+          "for": "100000000000000000000",
+          "abstain": "0"
+        },
+        "quorum": "200000000000000000000"
+      },
+      "confirmedAt": "2026-12-25T20:35:11.060Z"
+    }
+  ],
+  "finishedAt": "2026-12-25T20:35:29.425Z",
+  "totalFeeWei": "89797912571706",
+  "final": {
+    "block": "12412076",
+    "blockHash": "0x0725dbcf8a575a2e0a5c4512bde2dd51f4882d68141e2c3bfaccd9b292507ec2",
+    "blockTime": "1798232592",
+    "TC01": "Executed",
+    "TC02": "Defeated",
+    "TC02Votes": {
+      "for": "100000000000000000000"
+    },
+    "quorum": "200000000000000000000",
+    "TC02Paid": false,
+    "treasuryBud": "9000000000000000000000",
+    "recipientBud": "1000000000000000000000"
+  }
+}

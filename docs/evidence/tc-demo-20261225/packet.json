@@ -1,0 +1,33 @@
+{
+  "authorization": "https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-8075083508",
+  "chainId": "11155111",
+  "governor": "0xfFBcb065887238ba56A37b7fA09Db8baeccB9E73",
+  "treasury": "0xF4A566d127116304da4906C46C5a5807a9531D69",
+  "timelock": "0xEdD0a76201169480AD297bBF9F75AA32A02929Ff",
+  "recipient": "0xB0698d43Fd72b713D61f04dc0531f50f25797e0a",
+  "amount": "1000000000000000000000",
+  "cases": {
+    "TC01": {
+      "title": "TC01: Chi 1.000 BUD cho người nhận demo",
+      "body": "Đề xuất demo trên Sepolia. Chi 1.000 BUD từ Treasury cho ví người nhận trong manifest. Dự kiến 700 phiếu For, vượt quorum 200, sau đó xếp hàng và thực thi qua Timelock.",
+      "requestId": "0xda69e86a8e275d00cc651f3b46c8cfda3107bba0000488af14243453b7ebcf66",
+      "description": "{\"version\":1,\"title\":\"TC01: Chi 1.000 BUD cho người nhận demo\",\"body\":\"Đề xuất demo trên Sepolia. Chi 1.000 BUD từ Treasury cho ví người nhận trong manifest. Dự kiến 700 phiếu For, vượt quorum 200, sau đó xếp hàng và thực thi qua Timelock.\"}",
+      "calldata": "0x6664ac91da69e86a8e275d00cc651f3b46c8cfda3107bba0000488af14243453b7ebcf66000000000000000000000000b0698d43fd72b713d61f04dc0531f50f25797e0a00000000000000000000000000000000000000000000003635c9adc5dea00000",
+      "descriptionHash": "0xd77ba4ffa3b0b7f87409e77c4cb32d90999b30c4743706372d75a6f6c60144ca",
+      "salt": "0x28c7149a2bc28f4222aa9c03ec2e952a7550aeb7743706372d75a6f6c60144ca",
+      "proposalId": "7686276655830087691334201863611478465587690925973200041091412836371134718227",
+      "operationId": "0xedb7e7fa5725079eda887445820f88d2d8b5970a7f62211158e3481f2a5718cd"
+    },
+    "TC02": {
+      "title": "TC02: Chi 1.000 BUD khi không đủ quorum",
+      "body": "Đề xuất demo trên Sepolia. Chỉ có 100 phiếu For, thấp hơn quorum 200, nên dự kiến bị bác. Treasury không chi thêm khoản nào.",
+      "requestId": "0xa1d5d60ccf31550bdce8cade89c4af9e60bc68356c4515839ee43c1db08eb76c",
+      "description": "{\"version\":1,\"title\":\"TC02: Chi 1.000 BUD khi không đủ quorum\",\"body\":\"Đề xuất demo trên Sepolia. Chỉ có 100 phiếu For, thấp hơn quorum 200, nên dự kiến bị bác. Treasury không chi thêm khoản nào.\"}",
+      "calldata": "0x6664ac91a1d5d60ccf31550bdce8cade89c4af9e60bc68356c4515839ee43c1db08eb76c000000000000000000000000b0698d43fd72b713d61f04dc0531f50f25797e0a00000000000000000000000000000000000000000000003635c9adc5dea00000",
+      "descriptionHash": "0xb263bfd52c2f18e8a6870580cb74840a54c613781037d9d5b6f77ff2b2f4dd27",
+      "salt": "0x4ddf0fb0a45d2052f0247eff6be93cb0b80d8d0b1037d9d5b6f77ff2b2f4dd27",
+      "proposalId": "36891853940063481558527971405333139035364154682072119782701045703546637451197",
+      "operationId": "0x8e1318451a65c0c212aeccdd7641bd2600c34d21bc07da945c56fd453427b8f8"
+    }
+  }
+}

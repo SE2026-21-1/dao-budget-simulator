@@ -1,0 +1,15 @@
+=== real rollback 2026-12-25T20:04:24Z
+rolled back to approved previous release
+current 61575e16 previous 9717165f
+PASS release identity live 61575e16 run 800
+PASS runtime equals the approved policy no-store
+PASS every shipped file is byte-identical to the CI artifact 9/9
+RESULT PASS
+=== forward again 2026-12-25T20:04:41Z
+Frontend CD operation rejected. Inspect root-owned policy, transaction journal and state.
+rolled back to approved previous release
+current 9717165f previous 61575e16
+PASS release identity live 9717165f run 805
+PASS runtime equals the approved policy no-store
+PASS every shipped file is byte-identical to the CI artifact 9/9
+RESULT PASS

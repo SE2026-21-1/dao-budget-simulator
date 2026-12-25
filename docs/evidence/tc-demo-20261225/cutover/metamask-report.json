@@ -1,0 +1,380 @@
+{
+  "target": "https://dao-budget-simulator.xyz",
+  "api": "https://api.dao-budget-simulator.xyz",
+  "deploymentId": "be06-11010f2f6806b85d4f761513",
+  "start_utc": "2026-12-25T20:22:44Z",
+  "end_utc": "2026-12-25T20:31:54Z",
+  "extension": {
+    "name": "MetaMask",
+    "version": "13.58.0.0",
+    "asset": "metamask-chrome-13.58.0.zip",
+    "sha256": "35d1594d25e8eb0fc51f9a08ffcc3c8bf18965ce2e7d9026e3022a530a57f215",
+    "github_digest": "sha256:35d1594d25e8eb0fc51f9a08ffcc3c8bf18965ce2e7d9026e3022a530a57f215",
+    "digest_match": true
+  },
+  "browser": {
+    "version": "Chromium 141.0.7390.37 (playwright chromium-1194), --headless=new",
+    "host_resolver_rule": "MAP dao-budget-simulator.xyz 104.21.15.17",
+    "deviation": "--no-sandbox was needed: user namespaces are blocked and no_new_privs disables the setuid sandbox in this shell"
+  },
+  "throwaway_address": "0x4bbbc1dbc6cd16956b324588ec89fdce2bc88633",
+  "checks": {
+    "A": {
+      "result": "PASS",
+      "with_notes": true,
+      "observation": "16 of 16 page loads rendered an h1; no HTTP status >=400; no console error/warning from the site (only warnings from MetaMask's own contentscript.js); no forbidden text in text or HTML; no Netlify host.",
+      "notes": [
+        "Desktop scrollWidth-innerWidth is -15, not 0, on 7 routes in the re-measure: the 15px vertical scrollbar. scrollWidth equals clientWidth on all 8 desktop routes, so there is no horizontal overflow.",
+        "Every load of / cancels one GET /api/health (net::ERR_ABORTED, canceled=true). In the timed load an identical request started 1 ms earlier and returned 200. Inference: the app superseded its own request. Read literally, 'no failed requests' is not met."
+      ],
+      "walk": [
+        {
+          "viewport": "1366x768",
+          "route": "/",
+          "h1": "Tổng quan",
+          "scrollWidth_minus_innerWidth": -15,
+          "forbiddenTextMatches": 0
+        },
+        {
+          "viewport": "1366x768",
+          "route": "/proposals",
+          "h1": "Danh sách đề xuất",
+          "scrollWidth_minus_innerWidth": 0,
+          "forbiddenTextMatches": 0
+        },
+        {
+          "viewport": "1366x768",
+          "route": "/treasury",
+          "h1": "Ngân quỹ",
+          "scrollWidth_minus_innerWidth": -15,
+          "forbiddenTextMatches": 0
+        },
+        {
+          "viewport": "1366x768",
+          "route": "/governance",
+          "h1": "Quản trị DAO",
+          "scrollWidth_minus_innerWidth": -15,
+          "forbiddenTextMatches": 0
+        },
+        {
+          "viewport": "1366x768",
+          "route": "/proposals/new",
+          "h1": "Tạo đề xuất",
+          "scrollWidth_minus_innerWidth": -15,
+          "forbiddenTextMatches": 0
+        },
+        {
+          "viewport": "1366x768",
+          "route": "/what-if",
+          "h1": "What-if Budget Simulator",
+          "scrollWidth_minus_innerWidth": -15,
+          "forbiddenTextMatches": 0
+        },
+        {
+          "viewport": "1366x768",
+          "route": "/api-docs",
+          "h1": "API Documentation",
+          "scrollWidth_minus_innerWidth": -15,
+          "forbiddenTextMatches": 0
+        },
+        {
+          "viewport": "1366x768",
+          "route": "/proposals/123",
+          "h1": "Không tìm thấy đề xuất",
+          "scrollWidth_minus_innerWidth": 0,
+          "forbiddenTextMatches": 0
+        },
+        {
+          "viewport": "390x844",
+          "route": "/",
+          "h1": "Tổng quan",
+          "scrollWidth_minus_innerWidth": 0,
+          "forbiddenTextMatches": 0
+        },
+        {
+          "viewport": "390x844",
+          "route": "/proposals",
+          "h1": "Danh sách đề xuất",
+          "scrollWidth_minus_innerWidth": 0,
+          "forbiddenTextMatches": 0
+        },
+        {
+          "viewport": "390x844",
+          "route": "/treasury",
+          "h1": "Ngân quỹ",
+          "scrollWidth_minus_innerWidth": 0,
+          "forbiddenTextMatches": 0
+        },
+        {
+          "viewport": "390x844",
+          "route": "/governance",
+          "h1": "Quản trị DAO",
+          "scrollWidth_minus_innerWidth": 0,
+          "forbiddenTextMatches": 0
+        },
+        {
+          "viewport": "390x844",
+          "route": "/proposals/new",
+          "h1": "Tạo đề xuất",
+          "scrollWidth_minus_innerWidth": 0,
+          "forbiddenTextMatches": 0
+        },
+        {
+          "viewport": "390x844",
+          "route": "/what-if",
+          "h1": "What-if Budget Simulator",
+          "scrollWidth_minus_innerWidth": 0,
+          "forbiddenTextMatches": 0
+        },
+        {
+          "viewport": "390x844",
+          "route": "/api-docs",
+          "h1": "API Documentation",
+          "scrollWidth_minus_innerWidth": 0,
+          "forbiddenTextMatches": 0
+        },
+        {
+          "viewport": "390x844",
+          "route": "/proposals/123",
+          "h1": "Không tìm thấy đề xuất",
+          "scrollWidth_minus_innerWidth": 0,
+          "forbiddenTextMatches": 0
+        }
+      ],
+      "desktop_remeasure_after_disconnect": [
+        {
+          "route": "/",
+          "scrollWidth": 1351,
+          "clientWidth": 1351,
+          "innerWidth": 1366
+        },
+        {
+          "route": "/proposals",
+          "scrollWidth": 1351,
+          "clientWidth": 1351,
+          "innerWidth": 1366
+        },
+        {
+          "route": "/treasury",
+          "scrollWidth": 1351,
+          "clientWidth": 1351,
+          "innerWidth": 1366
+        },
+        {
+          "route": "/governance",
+          "scrollWidth": 1351,
+          "clientWidth": 1351,
+          "innerWidth": 1366
+        },
+        {
+          "route": "/proposals/new",
+          "scrollWidth": 1351,
+          "clientWidth": 1351,
+          "innerWidth": 1366
+        },
+        {
+          "route": "/what-if",
+          "scrollWidth": 1351,
+          "clientWidth": 1351,
+          "innerWidth": 1366
+        },
+        {
+          "route": "/api-docs",
+          "scrollWidth": 1351,
+          "clientWidth": 1351,
+          "innerWidth": 1366
+        },
+        {
+          "route": "/proposals/123",
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "innerWidth": 1366
+        }
+      ]
+    },
+    "B": {
+      "result": "PASS",
+      "observation": "No MetaMask sidepanel/notification target appeared during the 16 unconnected loads; the page only called metamask_getProviderState, eth_accounts, eth_chainId."
+    },
+    "C": {
+      "result": "PASS",
+      "observation": "'Kết nối ví' called eth_requestAccounts with no wallet chooser; MetaMask opened its connect request in its side panel (not a popup window). After approval the UI showed 0x4bbb…8633 and the menu named MetaMask.",
+      "note": "The side panel first showed the wallet home at the connect route; the request rendered after I reloaded that panel. Extension/headless behaviour, not attributed to the site."
+    },
+    "D": {
+      "result": "PASS",
+      "observation": "MetaMask reported 0x1; UI showed 'Sai mạng', the wrong-network banner and 'Chuyển sang Sepolia'. The approval requested Sepolia only; afterwards eth_chainId was 0xaa36a7 and the UI showed 'Đã kết nối · Đúng mạng', 'Sepolia · Chain ID: 11155111'."
+    },
+    "E": {
+      "result": "FAIL",
+      "observation": "0 GOV and 0 voting power are shown correctly, but /governance lists 3 contracts, not 5. BUD and Treasury are missing from the page text, links and DOM.",
+      "shown": [
+        "GOV 0x5f0dcce22fefbc7f1b38a8ae858cefa4ccbef503",
+        "Governor 0xffbcb065887238ba56a37b7fa09db8baeccb9e73",
+        "Timelock 0xedd0a76201169480ad297bbf9f75aa32a02929ff"
+      ],
+      "shown_links": "3, all https://sepolia.etherscan.io/address/<address>; the addresses match backend/bundle/manifest.json",
+      "missing": [
+        "BUD 0x731948d3aBC97a53aA22d8b64873925cb4f20ca6",
+        "Treasury 0xF4A566d127116304da4906C46C5a5807a9531D69"
+      ]
+    },
+    "F": {
+      "result": "PASS",
+      "observation": "With all fields valid the page showed 'Không đủ quyền' (votes 0 < threshold 50 GOV). 'Tiếp tục: xem lại' (review) is allowed; the final 'Ký và tạo đề xuất' button stayed disabled. A real mouse click on it caused no provider request and no MetaMask prompt.",
+      "details": {
+        "btn": {
+          "x": 808.96875,
+          "y": 625.96875,
+          "dis": true,
+          "aria": null,
+          "title": ""
+        },
+        "newPopupEvents": 0,
+        "methods": [
+          "metamask_getProviderState",
+          "eth_accounts",
+          "eth_chainId"
+        ],
+        "stillDisabled": true
+      }
+    },
+    "G": {
+      "result": "PASS",
+      "observation": "Reload kept 0x4bbb…8633 on 0xaa36a7 with no new prompt. 'Ngắt kết nối ví' called wallet_revokePermissions; eth_accounts became [] and the UI returned to 'Kết nối ví', also after another reload.",
+      "details": {
+        "hdr": "DAO Budget Simulator | Tổng quan | Đề xuất | Ngân quỹ | Quản trị | Mô phỏng | API Docs | Sepolia | Đã kết nối | 0x4bbb…8633 ## |0x4bbb…8633",
+        "newPop": 0,
+        "methods": [
+          "metamask_getProviderState",
+          "eth_accounts",
+          "eth_chainId"
+        ],
+        "probe": [
+          "0xaa36a7",
+          [
+            "0x4bbbc1dbc6cd16956b324588ec89fdce2bc88633"
+          ]
+        ],
+        "afterDisconnect": "DAO Budget Simulator | Tổng quan | Đề xuất | Ngân quỹ | Quản trị | Mô phỏng | API Docs | Sepolia | Kết nối ví ## |Kết nối ví",
+        "probeAfter": [
+          "0x1",
+          []
+        ],
+        "disconnectMethods": [
+          "wallet_revokePermissions",
+          "wallet_getPermissions"
+        ],
+        "afterDisconnectReload": "DAO Budget Simulator | Tổng quan | Đề xuất | Ngân quỹ | Quản trị | Mô phỏng | API Docs | Sepolia | Kết nối ví ## |Kết nối ví",
+        "sys": "Ví\nChưa kết nối\nMạng\nChưa kiểm tra",
+        "popAfter": 0
+      }
+    },
+    "H": {
+      "result": "PASS",
+      "observation": "0 calls to eth_sendTransaction, personal_sign, eth_signTypedData*, wallet_sendCalls or similar. Recorded by a provider wrapper and by a listener on the page-to-MetaMask message channel; both saw the same set of methods."
+    }
+  },
+  "site_method_counts": {
+    "wrapper": {
+      "metamask_getProviderState": 34,
+      "eth_accounts": 25,
+      "eth_chainId": 27,
+      "eth_requestAccounts": 1,
+      "wallet_switchEthereumChain": 1,
+      "wallet_revokePermissions": 1,
+      "wallet_getPermissions": 1
+    },
+    "wire": {
+      "metamask_getProviderState": 264,
+      "eth_accounts": 28,
+      "eth_chainId": 30,
+      "eth_requestAccounts": 1,
+      "wallet_switchEthereumChain": 1,
+      "wallet_revokePermissions": 1,
+      "wallet_getPermissions": 1
+    }
+  },
+  "tester_probe_methods_excluded": [
+    "eth_chainId",
+    "eth_accounts"
+  ],
+  "hosts_contacted": [
+    "dao-budget-simulator.xyz",
+    "api.dao-budget-simulator.xyz",
+    "ethereum-sepolia-rpc.publicnode.com"
+  ],
+  "hosts_note": "ethereum-sepolia-rpc.publicnode.com was contacted only after connecting",
+  "document_remote_ips": [
+    "104.21.15.17"
+  ],
+  "cancelled_or_failed_requests": [
+    {
+      "ph": "A 1366 /",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "type": "Fetch",
+      "u": "https://api.dao-budget-simulator.xyz/api/health?chainId=11155111&deploymentId=be06-11010f2f6806b85d4f761513",
+      "m": "GET"
+    },
+    {
+      "ph": "A 390 /",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "type": "Fetch",
+      "u": "https://api.dao-budget-simulator.xyz/api/health?chainId=11155111&deploymentId=be06-11010f2f6806b85d4f761513",
+      "m": "GET"
+    },
+    {
+      "ph": "A-recheck /",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "type": "Fetch",
+      "u": "https://api.dao-budget-simulator.xyz/api/health?chainId=11155111&deploymentId=be06-11010f2f6806b85d4f761513",
+      "m": "GET"
+    },
+    {
+      "ph": "G-reload",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "type": "Fetch",
+      "u": "https://api.dao-budget-simulator.xyz/api/health?chainId=11155111&deploymentId=be06-11010f2f6806b85d4f761513",
+      "m": "GET"
+    },
+    {
+      "ph": "G-reload",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "type": "Fetch",
+      "u": "https://api.dao-budget-simulator.xyz/api/health?chainId=11155111&deploymentId=be06-11010f2f6806b85d4f761513",
+      "m": "GET"
+    },
+    {
+      "ph": "G-reload",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "type": "Fetch",
+      "u": "https://api.dao-budget-simulator.xyz/api/health?chainId=11155111&deploymentId=be06-11010f2f6806b85d4f761513",
+      "m": "GET"
+    }
+  ],
+  "console_from_site": [],
+  "console_from_extension_count": 204,
+  "approvals_given": [
+    "connect accounts",
+    "Sepolia network permission/switch"
+  ],
+  "transactions_sent": 0,
+  "signatures_approved": 0,
+  "screenshots": [
+    "01-dashboard-connected.png",
+    "02-wrong-network.png",
+    "02b-wrong-network-switch-offer.png",
+    "03-governance-connected.png",
+    "03b-governance-contracts.png",
+    "04-create-proposal-blocked.png",
+    "04b-create-proposal-submit-disabled.png",
+    "05-dashboard-mobile.png",
+    "06-disconnected.png"
+  ]
+}

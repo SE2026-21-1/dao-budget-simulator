@@ -180,7 +180,7 @@ class PolicyAndTrustTests(unittest.TestCase):
         with self.assertRaises(agent.Rejected):
             github.verify(config)
         config["allow_pinned_source"] = True
-        github.values["compare/" + SHA + "..." + "d" * 40] = {"status": "ahead", "merge_base_commit": {"sha": SHA}}
+        github.values["compare/" + SHA + "..." + "d" * 40 + agent.COMPARE_PAGE] = {"status": "ahead", "merge_base_commit": {"sha": SHA}}
         self.assertEqual(github.verify(config)["sha"], SHA)
         github.values["actions/runs/101"]["head_branch"] = "main"
         with self.assertRaises(agent.Rejected):
@@ -199,7 +199,7 @@ class PolicyAndTrustTests(unittest.TestCase):
         config = policy()
         github = FixtureGitHub(config)
         baseline = "e" * 40
-        key = "compare/" + baseline + "..." + SHA
+        key = "compare/" + baseline + "..." + SHA + agent.COMPARE_PAGE
         for status in ("behind", "diverged", "identical"):
             github.values[key] = {"status": status, "merge_base_commit": {"sha": baseline}}
             with self.assertRaises(agent.Rejected):
@@ -208,7 +208,7 @@ class PolicyAndTrustTests(unittest.TestCase):
         self.assertEqual(github.verify(config, baseline)["sha"], SHA)
         github.values["branches/Dev"]["commit"]["sha"] = "d" * 40
         config["allow_pinned_source"] = True
-        github.values["compare/" + SHA + "..." + "d" * 40] = {"status": "diverged", "merge_base_commit": {"sha": baseline}}
+        github.values["compare/" + SHA + "..." + "d" * 40 + agent.COMPARE_PAGE] = {"status": "diverged", "merge_base_commit": {"sha": baseline}}
         with self.assertRaises(agent.Rejected):
             github.verify(config)
 

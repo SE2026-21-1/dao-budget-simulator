@@ -52,6 +52,9 @@ DISK_RESERVE = 128 * 1024 * 1024
 NETWORK_TIMEOUT = 15
 FETCH_TIMEOUT = 180
 API_LIMIT = 2 * 1024 * 1024
+# Status and merge base are on every comparison page. Page 2 leaves out the
+# changed files, whose patches alone can push a valid history over API_LIMIT.
+COMPARE_PAGE = "?per_page=1&page=2"
 POLICY_FIELDS = {"repository", "workflow_id", "workflow_path", "trusted_workflow_blob",
                  "approved_sha", "approved_run_id", "approved_artifact_id", "approved_digest",
                  "approved_run_number", "approved_size",
@@ -295,13 +298,13 @@ class GitHub:
         require(isinstance(head, str) and SHA.fullmatch(head), "Invalid Dev identity")
         require(head == sha or policy["allow_pinned_source"], "Approved SHA is not current Dev")
         if head != sha:
-            comparison = self.api("compare/" + sha + "..." + head)
+            comparison = self.api("compare/" + sha + "..." + head + COMPARE_PAGE)
             require(comparison.get("status") == "ahead" and type(comparison.get("merge_base_commit")) is dict and
                     comparison["merge_base_commit"].get("sha") == sha,
                     "Pinned source is not an ancestor of current Dev")
         if baseline_sha and baseline_sha != sha:
             require(isinstance(baseline_sha, str) and SHA.fullmatch(baseline_sha), "Invalid deployment baseline")
-            comparison = self.api("compare/" + baseline_sha + "..." + sha)
+            comparison = self.api("compare/" + baseline_sha + "..." + sha + COMPARE_PAGE)
             require(comparison.get("status") == "ahead" and type(comparison.get("merge_base_commit")) is dict and
                     comparison["merge_base_commit"].get("sha") == baseline_sha,
                     "Candidate would downgrade or diverge from approved deployment")

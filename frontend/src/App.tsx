@@ -9,7 +9,7 @@ import { CreateProposalDraftProvider } from "./pages/createProposalDraft";
 import WalletAccountMenu from "./components/WalletAccountMenu";
 import TransactionStatus from "./components/TransactionStatus";
 import { useWallet } from "./chain/wallet";
-import { apiBaseUrl, configurationError, deployment } from "./chain/config";
+import { apiBaseUrl, deployment } from "./chain/config";
 import ApiHealth from "./components/ApiHealth";
 import TreasuryPage from "./pages/TreasuryPage";
 import GovernancePage from "./pages/GovernancePage";
@@ -114,18 +114,6 @@ function AppContent() {
       </section>}
       <div className="editorial-app-body">
         <main className="editorial-main-content shell" id="main-content" tabIndex={-1}>
-          <div className="demo-banner warning" role="note">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7h.01" /></svg>
-            {isWhatIf ? <span>Mô phỏng giả định — Không thay đổi trạng thái blockchain, không yêu cầu kết nối ví.</span> : <>
-            <span><strong>Mô phỏng trên mạng thử nghiệm — không dùng tài sản thật.</strong>{" "}
-            {!apiBaseUrl ? "Môi trường: Fixture ngoại tuyến." : !deployment ? "Môi trường mạng: chưa xác minh (API chỉ đọc)." : deployment.chainId === 11155111 ? "Môi trường: Sepolia testnet." : deployment.chainId === 31337 ? "Môi trường: Local testnet (31337)." : `Môi trường: mạng cấu hình ${deployment.chainId}; chưa xác minh testnet.`}{" "}</span>
-            <span><strong>{isApiDocs ? "Tài liệu API" : apiBaseUrl ? "Nguồn: Dữ liệu API" : "Nguồn: Dữ liệu mô phỏng (fixture)"}</strong>{" \u00a0·\u00a0 "}
-            {isApiDocs
-              ? "Chỉ đọc, có thể xem ngoại tuyến. Chưa xác minh trạng thái sẵn sàng của backend."
-              : apiBaseUrl
-                ? configurationError ?? (deployment ? "Số liệu từ blockchain theo block hiển thị trong Thông tin snapshot." : "Chỉ xem số liệu; giao dịch bằng ví chưa được bật.")
-                : "Giao dịch với dữ liệu mô phỏng bị khóa."}</span></>}
-          </div>
           {!isApiDocs && !isWhatIf && wallet.account && deployment && wallet.chainId !== deployment.chainId && <p className="notice" role="alert">Ví đang ở sai mạng. Chuyển sang {deployment.chain.name} trong <NavLink to="/governance#wallet-panel">Quản lý ví</NavLink> trước khi gửi giao dịch.</p>}
           {!isDashboard && !isApiDocs && !isWhatIf && location.pathname !== "/governance" && !deployment && <p className="notice" role="status">Chưa cấu hình deployment; giao dịch on-chain chưa khả dụng.</p>}
           <div ref={layout} className={`app-route-layout${isDashboard ? " app-route-layout--dashboard dashboard" : ""}`}>

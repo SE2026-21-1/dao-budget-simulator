@@ -3,7 +3,7 @@
 :root{--bg:#f5f6f8;--ink:#101828;--muted:#667085;--secondary:#475467;--line:#e5e8ed;--green:#006b50;--blue:#175cd3;--shadow:0 3px 12px #10182808;font-family:Inter,'Segoe UI',Arial,sans-serif;color:var(--ink);font-size:15px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);line-height:1.45;font-variant-numeric:tabular-nums}
-:where(.header-inner,.dashboard-summary,.recent-proposals-card,.api-health,.snapshot-info,.demo-banner) svg{width:18px;height:18px;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+:where(.header-inner,.dashboard-summary,.recent-proposals-card,.api-health,.snapshot-info) svg{width:18px;height:18px;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .shell{width:min(calc(100% - 80px),1530px);margin:auto}
 .editorial-topbar{background:white;border-bottom:1px solid var(--line)}
 .header-inner{min-height:68px;display:flex;justify-content:space-between;align-items:center;gap:18px}
@@ -20,8 +20,6 @@ body{margin:0;background:var(--bg);line-height:1.45;font-variant-numeric:tabular
 .network-indicator{border:1px solid var(--line);border-radius:6px;padding:6px 9px;color:var(--secondary);font-size:12px;max-width:90px;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
 .btn{border:0;border-radius:8px;background:var(--green);color:white;font:600 14px inherit;font-family:inherit;font-size:14px;font-weight:650;padding:10px 16px;min-height:42px;display:inline-flex;gap:8px;align-items:center;justify-content:center}
 .btn:disabled,.refresh:disabled{opacity:1;cursor:default}
-.warning{display:flex;align-items:center;gap:8px;margin:16px 0 19px;border:1px solid #f4dfb4;background:#fff7e7;color:#854d0e;padding:7px 12px;border-radius:7px;font-size:12px}
-.warning svg{width:15px;height:15px}
 .intro{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:23px}
 .intro h1{font-size:34px;line-height:1.13;letter-spacing:-1.25px;margin:0 0 5px;font-weight:750}
 .intro p{font-size:15px;color:var(--secondary);margin:0}
@@ -122,14 +120,13 @@ i.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none;back
 .side{padding-top:0;grid-template-columns:repeat(2,minmax(0,1fr))}
 .intro{margin-bottom:16px}
 .section{padding:16px}
-.warning{align-items:flex-start}
 .table-wrap table{min-width:570px}
 }
 
 @media(max-width:540px){.shell{width:calc(100% - 28px)}
 .brand{font-size:16px;gap:5px}
 .brand img{width:32px;height:36px}
-.network-indicator{display:none}
+.network-indicator{font-size:11px;padding:4px 6px}
 .wallet .btn{font-size:12px;padding:8px 10px;min-height:36px}
 .nav{font-size:12px;gap:5px}
 .intro h1{font-size:27px}
@@ -145,8 +142,6 @@ i.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none;back
 .metric .sub{font-size:11px}
 .heading{font-size:18px}
 .section-head p{margin-left:0}
-.warning{font-size:11px}
-.warning b{display:block}
 .side-card .heading{font-size:18px}
 }
 
@@ -171,10 +166,8 @@ html { font-size:15px; }
 .navigation-toggle { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); }
 .navigation-toggle:focus-visible { position:static; width:44px; height:44px; clip-path:none; }
 .editorial-topbar__tabs.is-open .nav-create-link { display:flex; }
-.editorial-main-content { min-width:0; padding:0; }
-.demo-banner { align-items:center; flex-wrap:nowrap; }
-.demo-banner strong { font-weight:700; }
-.demo-banner__dot { flex:none; }
+.editorial-main-content { min-width:0; padding:24px 0 0; }
+.editorial-main-content > .notice { margin:0 0 16px; }
 .app-route-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,23%); gap:0 22px; align-items:start; }
 .app-route-content { min-width:0; }
 .app-route-layout--dashboard .app-route-content,.app-route-layout--dashboard .dashboard-page,.app-route-layout--dashboard .editorial-dashboard-content { display:contents; }
@@ -256,6 +249,11 @@ html { font-size:15px; }
  .dashboard-page-header p { font-size:13px; }
  .dashboard-page-header .btn { font-size:12px; padding:9px; }
 }
+/* Room for the network label beside the connect button on 360px phones. */
+@media(max-width:380px) {
+ .editorial-brand__text { font-size:15px; }
+ .header-wallet:not(.wallet-account-menu__trigger) svg { display:none; }
+}
 .app-status-sidebar.side { padding-top:0; grid-template-columns:minmax(0,1fr); }
 .treasury .eyebrow { color:inherit; margin-bottom:0; }
 .health-row dt { display:flex; align-items:center; gap:8px; white-space:nowrap; }
@@ -273,7 +271,7 @@ html { font-size:15px; }
 .api-health__details[open] { max-width:100%; }
 .dashboard-page-header .explorer-page-actions { width:auto; flex:none; }
 @media(max-width:540px) {
- .demo-banner strong { display:block; }
+ .editorial-main-content { padding-top:16px; }
 }
 /* Approved badge geometry; darker existing token meets WCAG AA at 11px (original: 4.38:1). */
 .soon { color:var(--secondary); }

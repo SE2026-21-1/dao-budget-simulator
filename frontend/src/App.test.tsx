@@ -93,27 +93,30 @@ it("renders the disconnected shell without a global wallet panel or requesting a
   expect(container.querySelector(".network-indicator")).toBeNull();
   expect(container.querySelector(".editorial-topbar")?.textContent).not.toContain("Fixture BE01");
   expect(container.querySelector(".editorial-footer")?.textContent).not.toContain("Fixture BE01");
-  expect(container.querySelector(".demo-banner")?.textContent).toContain("Dữ liệu mô phỏng");
-  expect(container.querySelector(".demo-banner")?.textContent).toContain("bị khóa");
+  expect(container.querySelector(".editorial-footer")?.textContent).toContain("Dữ liệu mô phỏng");
   expect(session.connect).not.toHaveBeenCalled();
   expect(session.discover).not.toHaveBeenCalled();
 });
 
 it.each([
-  { api: "", chainId: null, label: "Fixture ngoại tuyến", source: "Dữ liệu mô phỏng (fixture)" },
-  { api: "https://api.example.test", chainId: null, label: "chưa xác minh (API chỉ đọc)", source: "Dữ liệu API" },
-  { api: "http://localhost:3000", chainId: 31337, label: "Local testnet (31337)", source: "Dữ liệu API" },
-  { api: "https://api.example.test", chainId: 11155111, label: "Sepolia testnet", source: "Dữ liệu API" },
-  { api: "https://api.example.test", chainId: 1, label: "chưa xác minh testnet", source: "Dữ liệu API" },
-])("separates testnet warning and data source: $label", async ({ api, chainId, label, source }) => {
-  session.apiBaseUrl = api;
-  session.deployment = chainId === null ? null : { chainId, govToken: session.token, chain: { name: "Configured network" } };
+  { route: "/", warns: true }, { route: "/proposals", warns: true }, { route: "/proposals/new", warns: true },
+  { route: "/treasury", warns: true }, { route: "/governance", warns: true },
+  { route: "/what-if", warns: false }, { route: "/api-docs", warns: false },
+])("opens $route with its own content, the network label and nothing above but a real wrong-network alert", async ({ route, warns }) => {
+  session.apiBaseUrl = "https://api.example.test";
+  session.deployment = { chainId: 11155111, govToken: session.token, chain: { name: "Sepolia" } };
+  session.account = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+  session.chainId = 11155111;
   await act(async () => root.render(<App />));
-  const banner = container.querySelector(".demo-banner[role='note']")!;
-  expect(banner.textContent).toContain("Mô phỏng trên mạng thử nghiệm — không dùng tài sản thật.");
-  expect(banner.textContent).toContain(label);
-  expect(banner.textContent).toContain(`Nguồn: ${source}`);
-  if (chainId !== 11155111) expect(banner.textContent).not.toContain("Sepolia");
+  await navigate(route);
+  const main = container.querySelector("#main-content")!;
+  expect(main.firstElementChild?.classList.contains("app-route-layout")).toBe(true);
+  expect(container.querySelector(".network-indicator")?.textContent).toBe("Sepolia");
+  session.chainId = 31337;
+  await act(async () => root.render(<App />));
+  expect(container.querySelector(".connection-status--wrong")?.textContent).toBe("Sai mạng");
+  if (warns) expect(main.firstElementChild?.textContent).toContain("Ví đang ở sai mạng. Chuyển sang Sepolia");
+  expect(main.firstElementChild?.getAttribute("role")).toBe(warns ? "alert" : null);
   expect(session.send).not.toHaveBeenCalled();
   expect(session.connect).not.toHaveBeenCalled();
 });
@@ -183,9 +186,6 @@ it("opens read-only API docs after the simulator tab without endpoint requests o
   expect(container.querySelector(".app-status-sidebar")).toBeNull();
   expect(container.querySelector(".wallet-panel")).toBeNull();
   expect(container.querySelector("#main-content > .notice")).toBeNull();
-  expect(container.querySelector(".demo-banner")?.textContent).toContain("ngoại tuyến");
-  expect(container.querySelector(".demo-banner")?.textContent).toContain("Chưa xác minh");
-  expect(container.querySelector(".demo-banner")?.textContent).not.toContain("Số liệu từ blockchain");
   await act(async () => menu.click());
   await act(async () => nav.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
   expect(menu.getAttribute("aria-expanded")).toBe("false");
@@ -234,7 +234,6 @@ it("opens What-if through the mobile menu with active navigation and no API or w
   expect(document.activeElement).toBe(menu);
   expect(container.querySelector("#main-content h1")).not.toBeNull();
   expect(container.querySelector("#main-content h1")?.textContent).not.toBe("Không tìm thấy trang");
-  expect(container.querySelector(".demo-banner")?.textContent).toBe("Mô phỏng giả định — Không thay đổi trạng thái blockchain, không yêu cầu kết nối ví.");
   expect(container.querySelector(".app-status-sidebar")).toBeNull();
   expect(container.querySelector(".wallet-panel")).toBeNull();
   expect(container.querySelector("#main-content > .notice")).toBeNull();
@@ -262,7 +261,6 @@ it.each([false, true].flatMap(configured => ["/what-if", "/what-if/", "/WHAT-IF"
   });
   expect(container.querySelector('#primary-navigation a[aria-current="page"]')?.getAttribute("href")).toBe("/what-if");
   expect(container.querySelector('#primary-navigation a[href="/what-if"]')?.classList.contains("active")).toBe(true);
-  expect(container.querySelector(".demo-banner")?.textContent).toBe("Mô phỏng giả định — Không thay đổi trạng thái blockchain, không yêu cầu kết nối ví.");
   expect(container.querySelector("#main-content h1")?.textContent).toContain("What-if");
   expect(container.querySelector("#main-content > .notice")).toBeNull();
   expect(container.querySelector(".app-status-sidebar")).toBeNull();
@@ -283,8 +281,6 @@ it.each(["/what-if-extra", "/what-if/child"])("does not label unmatched route %s
   expect(link.hasAttribute("aria-current")).toBe(false);
   expect(link.classList.contains("active")).toBe(false);
   expect(container.querySelector("#main-content h1")?.textContent).toBe("Không tìm thấy trang");
-  expect(container.querySelector(".demo-banner")?.textContent).toContain("Mô phỏng trên mạng thử nghiệm");
-  expect(container.querySelector(".demo-banner")?.textContent).toContain("Nguồn: Dữ liệu mô phỏng (fixture)");
 });
 
 it("opens account management at the real focusable Governance section without duplicating account or GOV state", async () => {

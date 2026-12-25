@@ -77,8 +77,8 @@ Tổng quan giữ KPI, hoạt động Transfer BUD gần đây từ `Summary.rec
 phân bố đủ bảy trạng thái Governor tại cùng H/hash/revision. Không suy diễn hoạt
 động từ thứ tự tạo đề xuất; Ready thuộc Queued. Lịch sử ngân quỹ được đối chiếu
 để kiểm tra số dư. Voting snapshot luôn hiện riêng với deadline và publication H
-trên trang chi tiết. Cảnh báo mô phỏng testnet tách môi trường khỏi nguồn fixture/API;
-nhãn API không chứng minh dữ liệu đến từ Sepolia.
+trên trang chi tiết. Nhãn mạng trên thanh điều hướng tách khỏi nguồn fixture/API trong
+Thông tin snapshot; nhãn API không chứng minh dữ liệu đến từ Sepolia.
 Biểu đồ biến động ngân sách, nạp BUD, địa chỉ Treasury và lịch sử dòng tiền có
 phân trang nằm tại `/treasury`.
 

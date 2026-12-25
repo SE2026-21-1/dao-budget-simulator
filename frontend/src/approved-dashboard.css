@@ -194,7 +194,9 @@ html { font-size:15px; }
 .recent-proposals-card .status { border:0; }
 .recent-proposals-card .editorial-table__detail { display:inline-flex; color:var(--muted); }
 .app-status-sidebar { min-width:0; }
-.app-route-layout--dashboard .app-status-sidebar { grid-column:2; grid-row:1 / 4; margin-top:81px; }
+/* The last row absorbs tall status panels, so warnings there do not push the cards apart. */
+.app-route-layout--dashboard { grid-template-rows:repeat(3,auto) 1fr; }
+.app-route-layout--dashboard .app-status-sidebar { grid-column:2; grid-row:1 / 5; margin-top:81px; }
 .api-health,.snapshot-info { margin:0; }
 .api-health__heading { display:flex; align-items:center; justify-content:space-between; }
 .api-health__heading h2 { margin:0; }
@@ -212,7 +214,7 @@ html { font-size:15px; }
 .api-health .health-note { margin-bottom:0; }
 .api-health details { font-size:12px; overflow-wrap:anywhere; }
 .api-health details summary { color:var(--blue); cursor:pointer; }
-.dashboard-snapshot { grid-column:2; grid-row:1 / 4; align-self:start; margin-top:calc(81px + var(--system-status-height,310px) + 22px); min-width:0; }
+.dashboard-snapshot { grid-column:2; grid-row:1 / 5; align-self:start; margin-top:calc(81px + var(--system-status-height,310px) + 22px); min-width:0; }
 .snapshot-info__header { margin:0; }
 .snapshot-info__metadata { margin:0; padding:0; }
 .snapshot-info__metadata dd { margin:0; min-width:0; font-weight:600; color:#182230; text-align:right; }

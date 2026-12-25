@@ -1,0 +1,213 @@
+{
+  "verifiedAtUtc": "2026-12-25T22:40:39.575Z",
+  "completedAtUtc": "2026-12-25T22:42:15.834Z",
+  "endpoint": "https://api.dao-budget-simulator.xyz",
+  "scope": {
+    "chainId": "11155111",
+    "deploymentId": "be06-11010f2f6806b85d4f761513",
+    "dataKind": "chain"
+  },
+  "deployedReleaseVerified": {
+    "backendReleaseSha": "6fcfc19e633f5d93599beed48902d118b424c4e0",
+    "apiImageDigest": "api@sha256:9d38b30cfbc3eb63b0a2fe8d015951dc22b19c152208c987ba89636348e8499c",
+    "indexerImageDigest": "indexer@sha256:afffa85a69b5911d1673f3d1872ebe1fa7f8689e7c178cdcddef8be890780f30",
+    "devPushPublishCiRunId": "51852880386",
+    "tv4RolloutCommentId": "8078110235",
+    "rolloutUtc": "2026-12-25T22:29:00Z"
+  },
+  "pinnedSixGetVerification": {
+    "asOfBlock": "12412514",
+    "asOfBlockHash": "0x00267474c014f615e22829cb3217b00133d1089d0d3a80c401cd3336f6244655",
+    "asOfTimestamp": "1798238400",
+    "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+    "health": {
+      "status": 200,
+      "apiStatus": "ok",
+      "database": "up",
+      "indexer": "synced",
+      "publication": "ready",
+      "recoveryStatus": "ready",
+      "lagBlocks": "0",
+      "lagSeconds": "2",
+      "confirmations": "2",
+      "rawDecodeComplete": true,
+      "rawDecodeIssues": {
+        "unknownTopics": 0,
+        "decodeErrors": 0
+      }
+    },
+    "httpStatuses": {
+      "health": 200,
+      "summary": 200,
+      "proposals": 200,
+      "tc01Detail": 200,
+      "tc01Votes": 200,
+      "tc02Detail": 200,
+      "tc02Votes": 200,
+      "transfers": 200
+    },
+    "summaryData": {
+      "treasury": {
+        "address": "0xf4a566d127116304da4906c46c5a5807a9531d69",
+        "token": {
+          "address": "0x731948d3abc97a53aa22d8b64873925cb4f20ca6",
+          "symbol": "BUD",
+          "decimals": 18
+        },
+        "balance": "9000000000000000000000",
+        "totalIn": "10000000000000000000000",
+        "totalOut": "1000000000000000000000"
+      },
+      "proposalCounts": {
+        "total": 2,
+        "byState": {
+          "Pending": 0,
+          "Active": 0,
+          "Succeeded": 0,
+          "Defeated": 1,
+          "Queued": 0,
+          "Executed": 1,
+          "Canceled": 0
+        }
+      }
+    },
+    "tc01Api": {
+      "state": "Executed",
+      "forVotes": "700000000000000000000",
+      "votesCount": 2
+    },
+    "tc02Api": {
+      "state": "Defeated",
+      "forVotes": "100000000000000000000",
+      "votesCount": 1
+    },
+    "transfersSummary": {
+      "totalCount": 2,
+      "outboundCount": 1,
+      "outboundAmountsWei": [
+        "1000000000000000000000"
+      ]
+    }
+  },
+  "dualRpcCanonicalAndChainCrossCheck": {
+    "chainIdPrimary": "11155111",
+    "chainIdSecondary": "11155111",
+    "confirmationsPrimary": "3",
+    "confirmationsSecondary": "3",
+    "k2Satisfied": true,
+    "canonicalHashMatchDualRpc": true,
+    "treasuryBudWei": "9000000000000000000000",
+    "recipientBudWei": "1000000000000000000000",
+    "tc01StateLabel": "Executed",
+    "tc01ForVotesWei": "700000000000000000000",
+    "tc01PaidRequest": true,
+    "tc02StateLabel": "Defeated",
+    "tc02ForVotesWei": "100000000000000000000",
+    "tc02PaidRequest": false
+  },
+  "regressionChecks": {
+    "cursorPagination": {
+      "page1Status": 200,
+      "page1Count": 1,
+      "hasNextCursor": true,
+      "page2Status": 200,
+      "page2Count": 1,
+      "distinctProposalIds": 2,
+      "sameSnapshotAcrossPages": true
+    },
+    "failClosedChecks": {
+      "wrongAsOfBlockHash": {
+        "status": 409,
+        "code": "SNAPSHOT_INVALIDATED"
+      },
+      "missingAsOfBlockHash": {
+        "status": 400,
+        "code": "INVALID_ARGUMENT"
+      },
+      "unknownQueryParam": {
+        "status": 400,
+        "code": "INVALID_ARGUMENT"
+      },
+      "anvil31337DaoDemoAnvil": {
+        "status": 404,
+        "code": "DEPLOYMENT_NOT_FOUND"
+      },
+      "anvil31337SepoliaName": {
+        "status": 404,
+        "code": "DEPLOYMENT_NOT_FOUND"
+      }
+    },
+    "cors": {
+      "https://dao-budget-simulator.xyz": {
+        "optionsStatus": 204,
+        "optionsAcao": "https://dao-budget-simulator.xyz",
+        "getStatus": 200,
+        "getAcao": "https://dao-budget-simulator.xyz"
+      },
+      "https://fe-preview.dao-budget-simulator.xyz": {
+        "optionsStatus": 204,
+        "optionsAcao": "https://fe-preview.dao-budget-simulator.xyz",
+        "getStatus": 200,
+        "getAcao": "https://fe-preview.dao-budget-simulator.xyz"
+      },
+      "https://other.invalid": {
+        "optionsStatus": 403,
+        "optionsAcao": null,
+        "getStatus": 403,
+        "getAcao": null
+      }
+    }
+  },
+  "boundedConcurrencyTest": {
+    "concurrency": 8,
+    "windowStartUtc": "2026-12-25T22:40:45.292Z",
+    "windowEndUtc": "2026-12-25T22:42:15.610Z",
+    "durationMs": 90318,
+    "totalRequests": 1013,
+    "statusCounts": {
+      "200:OK": 1013
+    },
+    "perEndpointCounts": {
+      "/api/summary": {
+        "200:OK": 339
+      },
+      "/api/proposals": {
+        "200:OK": 337
+      },
+      "/api/treasury/transfers": {
+        "200:OK": 337
+      }
+    },
+    "dataNotReady503Count": 0,
+    "timeoutCount": 0,
+    "dataInconsistencyCount": 0,
+    "blocksSpannedCount": 8,
+    "firstBlockSeen": "12412514",
+    "lastBlockSeen": "12412521",
+    "snapshotRevisionsSeen": [
+      "783a3292-cb20-465a-9676-1781b6090c0f"
+    ],
+    "latencyMs": {
+      "min": 118.4,
+      "p50": 151.2,
+      "p95": 235.5,
+      "p99": 324.2,
+      "max": 376.8
+    },
+    "non200Samples": [],
+    "beforeFixReference": "40/1056 (3.8%) 503 DATA_NOT_READY under 8 concurrent readers over 90s (PR #181)"
+  },
+  "postLoadHealthCheck": {
+    "status": 200,
+    "apiStatus": "ok",
+    "database": "up",
+    "indexer": "synced",
+    "publication": "ready",
+    "recoveryStatus": "ready",
+    "asOfBlock": "12412521",
+    "rawDecodeIssues": {
+      "unknownTopics": 0,
+      "decodeErrors": 0
+    }
+  }
+}

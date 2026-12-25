@@ -212,7 +212,7 @@ export function documentationConnection(
         chainId: apiSpecification.components.parameters.ChainId.example,
         deploymentId: apiSpecification.components.parameters.DeploymentId.example,
       },
-    scopeLabel: configuredScope ? "Cấu hình hiện tại" : "Ví dụ QA07 (OpenAPI)",
+    scopeLabel: configuredScope ? "Cấu hình hiện tại" : "Ví dụ minh họa (OpenAPI)",
     invalidBase,
   };
 }

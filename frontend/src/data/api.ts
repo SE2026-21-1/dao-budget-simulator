@@ -273,7 +273,7 @@ export async function loadProposalDetail(id: string, context: FixtureContext, si
 
 export async function loadVotes(id: string, context: FixtureContext, signal?: AbortSignal): Promise<Vote[]> {
   assertProposalId(id);
-  if (!apiBaseUrl) throw new Error("Lịch sử phiếu BE05 chỉ có ở chế độ API.");
+  if (!apiBaseUrl) throw new Error("Lịch sử phiếu chỉ có ở chế độ API.");
   const votes: Vote[] = [];
   const cursors = new Set<string>();
   let cursor: string | null = null;

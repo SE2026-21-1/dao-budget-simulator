@@ -44,7 +44,7 @@ describe("offline authoritative API documentation", () => {
     expect(container.querySelectorAll(".api-docs-endpoint[open]")).toHaveLength(0);
     expect(text()).toContain("Chưa cấu hình");
     expect(button("Mở Swagger UI ↗").disabled).toBe(true);
-    expect(text()).toContain("QA07");
+    expect(text()).toContain("Ví dụ minh họa (OpenAPI)");
     expect(fetchRequest).not.toHaveBeenCalled(); expect(walletRequest).not.toHaveBeenCalled();
   });
   it("opens and closes endpoint content without requests", async () => {

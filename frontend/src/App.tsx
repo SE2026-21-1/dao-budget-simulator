@@ -123,7 +123,7 @@ function AppContent() {
             {isApiDocs
               ? "Chỉ đọc, có thể xem ngoại tuyến. Chưa xác minh trạng thái sẵn sàng của backend."
               : apiBaseUrl
-                ? configurationError ?? (deployment ? "Đang đọc API TV2 theo deployment đã cấu hình." : "Đang đọc API TV2; cấu hình RPC và địa chỉ contract để bật giao dịch ví.")
+                ? configurationError ?? (deployment ? "Số liệu từ blockchain theo block hiển thị trong Thông tin snapshot." : "Chỉ xem số liệu; giao dịch bằng ví chưa được bật.")
                 : "Giao dịch với dữ liệu mô phỏng bị khóa."}</span></>}
           </div>
           {!isApiDocs && !isWhatIf && wallet.account && deployment && wallet.chainId !== deployment.chainId && <p className="notice" role="alert">Ví đang ở sai mạng. Chuyển sang {deployment.chain.name} trong <NavLink to="/governance#wallet-panel">Quản lý ví</NavLink> trước khi gửi giao dịch.</p>}
@@ -144,7 +144,7 @@ function AppContent() {
           </div>
           {isDashboard && <aside ref={statusSidebar} className="app-status-sidebar side" aria-label="Trạng thái hệ thống"><ApiHealth /></aside>}
           </div>
-          <footer className="editorial-footer"><strong>DAO Budget Simulator</strong><span>Giao diện đang phát triển{deployment ? ` · ${deployment.chain.name}` : apiBaseUrl ? " · API · Chỉ đọc" : ""}</span></footer>
+          <footer className="editorial-footer"><strong>DAO Budget Simulator</strong><span>{deployment ? `Mạng ${deployment.chain.name}` : apiBaseUrl ? "Chỉ đọc" : "Dữ liệu mô phỏng"}</span></footer>
         </main>
       </div>
     </div>

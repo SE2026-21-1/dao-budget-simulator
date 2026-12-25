@@ -185,7 +185,7 @@ it("opens read-only API docs after the simulator tab without endpoint requests o
   expect(container.querySelector("#main-content > .notice")).toBeNull();
   expect(container.querySelector(".demo-banner")?.textContent).toContain("ngoại tuyến");
   expect(container.querySelector(".demo-banner")?.textContent).toContain("Chưa xác minh");
-  expect(container.querySelector(".demo-banner")?.textContent).not.toContain("Đang đọc API TV2");
+  expect(container.querySelector(".demo-banner")?.textContent).not.toContain("Số liệu từ blockchain");
   await act(async () => menu.click());
   await act(async () => nav.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
   expect(menu.getAttribute("aria-expanded")).toBe("false");

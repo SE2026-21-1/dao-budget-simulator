@@ -132,7 +132,7 @@ export default function TreasurySection({ context, snapshotSignal, onConfirmed, 
         <div className="treasury-deposit__field"><label className="field-label" htmlFor="deposit-amount">Số BUD</label><input id="deposit-amount" className="field-control" aria-describedby="deposit-amount-help deposit-guard-help" inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="100" /></div>
         <button type="button" className="button-primary" disabled={depositDisabledReason !== null} onClick={() => void deposit()}>Nạp quỹ</button>
       </div>
-      <p id="deposit-guard-help" className="treasury-deposit__explanation">{depositDisabledReason ?? "Sau receipt, giao diện tải snapshot mới nhất đã xuất bản; nếu indexer chưa bắt kịp, bấm Tải dữ liệu mới nhất sau khi index."}</p>
+      <p id="deposit-guard-help" className="treasury-deposit__explanation">{depositDisabledReason ?? "Sau khi giao dịch được xác nhận, trang sẽ tự tải số liệu mới. Nếu chưa thấy thay đổi, bấm Tải dữ liệu mới nhất."}</p>
       {depositError && <p className="wallet-error" role="alert">{depositError}</p>}
       <TransactionStatus {...transaction} />
     </section>

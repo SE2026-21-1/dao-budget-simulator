@@ -70,7 +70,7 @@ export default function ProposalActions({ proposal, context, snapshotSignal, onC
     <p className="muted">Quyền biểu quyết của ví tại snapshot: {snapshotPower !== null ? <TokenAmount rawAmount={snapshotPower} symbol="GOV" /> : "—"}{hasVoted === true ? " · Đã bỏ phiếu" : ""}</p>
     {readError && <p className="wallet-error" role="alert">{readError}</p>}
     {(snapshotSignal.aborted || context.sync?.status === "not_ready") && <p className="wallet-error" role="alert">Snapshot không còn dùng để ký giao dịch hoặc API chưa sẵn sàng. Receipt/hash vẫn được giữ; tải snapshot canonical mới để thao tác tiếp.</p>}
-    {!writable && <p className="notice">Cần dữ liệu chain, deployment thật và ví đúng mạng để thao tác. Fixture không thể gửi giao dịch.</p>}
+    {!writable && <p className="notice">{context.dataKind === "chain" ? "Cần kết nối ví, chọn đúng mạng và có dữ liệu mới để thao tác." : "Dữ liệu mô phỏng không gửi được giao dịch."}</p>}
     {proposal.state === "Active" && <div className="action-row">
       <fieldset className="proposal-vote-choices">
         <legend>Lựa chọn phiếu</legend>
@@ -84,6 +84,6 @@ export default function ProposalActions({ proposal, context, snapshotSignal, onC
     {proposal.state === "Succeeded" && <button className="button-primary" type="button" disabled={!writable || transaction.busy} onClick={() => void act("queue")}>Xếp hàng</button>}
     {proposal.state === "Queued" && <button className="button-primary" type="button" disabled={!writable || transaction.busy || proposal.operation?.status !== "Ready"} onClick={() => void act("execute")}>Thực thi</button>}
     <TransactionStatus {...transaction} />
-    <p className="notice">Sau receipt, giao diện tải snapshot mới nhất đã xuất bản. Nếu indexer chưa bắt kịp, bấm Tải dữ liệu mới nhất sau khi index.</p>
+    <p className="notice">Sau khi giao dịch được xác nhận, trang sẽ tự tải số liệu mới. Nếu chưa thấy thay đổi, bấm Tải dữ liệu mới nhất.</p>
   </div>;
 }

@@ -74,8 +74,8 @@ export default function ApiHealth() {
     {current?.error && <p className="wallet-error" role="alert">{current.error}</p>}
     {!apiBaseUrl && <p className="muted health-note">Chưa có tín hiệu health từ API, database hoặc indexer.</p>}
     {health?.context?.sync?.lagBlocks != null && <p>Độ trễ indexer: {health.context.sync.lagBlocks} block. Độ trễ projection: {health.data.projectionLagBlocks ?? "chưa xác định"} block.</p>}
-    {stale && <p className="notice" role="alert">Dữ liệu có thể đã cũ: pipeline chưa xác minh hoặc publication đang trễ. Độ trễ theo dõi: {sync?.lagSeconds ?? "chưa xác định"} giây. Trang tự kiểm tra lại để cập nhật khi indexer phục hồi.</p>}
+    {stale && <p className="notice" role="alert">Dữ liệu có thể đã cũ vì hệ thống đang cập nhật chậm. Độ trễ: {sync?.lagSeconds ?? "chưa xác định"} giây. Trang sẽ tự kiểm tra lại.</p>}
     {health?.data.rawDecodeComplete === false && <p className="notice">Có raw event chưa giải mã đầy đủ; kiểm tra indexer trước khi dùng số liệu.</p>}
-    {health?.data.status === "degraded" && <p className="notice">Pipeline có cảnh báo. Health BE05 không thăm dò RPC; không đồng nghĩa RPC đang down.</p>}
+    {health?.data.status === "degraded" && <p className="notice">Dữ liệu có thể bị trễ hoặc chưa đầy đủ. Xem block và trạng thái tại Thông tin snapshot.</p>}
   </section>;
 }

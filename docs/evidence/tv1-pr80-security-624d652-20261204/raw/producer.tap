@@ -1,0 +1,1042 @@
+TAP version 13
+# Subtest: canonical prefix 0 yields exact unsigned suffix and pays no prefix twice
+ok 1 - canonical prefix 0 yields exact unsigned suffix and pays no prefix twice
+  ---
+  duration_ms: 179.2802
+  type: 'test'
+  ...
+# Subtest: canonical prefix 1 yields exact unsigned suffix and pays no prefix twice
+ok 2 - canonical prefix 1 yields exact unsigned suffix and pays no prefix twice
+  ---
+  duration_ms: 85.2785
+  type: 'test'
+  ...
+# Subtest: canonical prefix 5 yields exact unsigned suffix and pays no prefix twice
+ok 3 - canonical prefix 5 yields exact unsigned suffix and pays no prefix twice
+  ---
+  duration_ms: 43.5894
+  type: 'test'
+  ...
+# Subtest: all six canonical successes are complete even when local journal says FAIL_STOP and original is expired
+ok 4 - all six canonical successes are complete even when local journal says FAIL_STOP and original is expired
+  ---
+  duration_ms: 15.6184
+  type: 'test'
+  ...
+# Subtest: lost submit response with local SIGNED derives success from canonical chain, not local status
+ok 5 - lost submit response with local SIGNED derives success from canonical chain, not local status
+  ---
+  duration_ms: 19.4662
+  type: 'test'
+  ...
+# Subtest: unknown network hash blocks with no actionable remainder
+ok 6 - unknown network hash blocks with no actionable remainder
+  ---
+  duration_ms: 9.0616
+  type: 'test'
+  ...
+# Subtest: pending blocks with no actionable remainder
+ok 7 - pending blocks with no actionable remainder
+  ---
+  duration_ms: 8.935
+  type: 'test'
+  ...
+# Subtest: pending tx fields blocks with no actionable remainder
+ok 8 - pending tx fields blocks with no actionable remainder
+  ---
+  duration_ms: 9.7126
+  type: 'test'
+  ...
+# Subtest: reverted blocks with no actionable remainder
+ok 9 - reverted blocks with no actionable remainder
+  ---
+  duration_ms: 8.7576
+  type: 'test'
+  ...
+# Subtest: reorg blocks with no actionable remainder
+ok 10 - reorg blocks with no actionable remainder
+  ---
+  duration_ms: 10.0167
+  type: 'test'
+  ...
+# Subtest: membership blocks with no actionable remainder
+ok 11 - membership blocks with no actionable remainder
+  ---
+  duration_ms: 11.1982
+  type: 'test'
+  ...
+# Subtest: receipt index blocks with no actionable remainder
+ok 12 - receipt index blocks with no actionable remainder
+  ---
+  duration_ms: 9.4086
+  type: 'test'
+  ...
+# Subtest: hash mismatch blocks with no actionable remainder
+ok 13 - hash mismatch blocks with no actionable remainder
+  ---
+  duration_ms: 9.2158
+  type: 'test'
+  ...
+# Subtest: malformed signed hash blocks with no actionable remainder
+ok 14 - malformed signed hash blocks with no actionable remainder
+  ---
+  duration_ms: 8.1697
+  type: 'test'
+  ...
+# Subtest: missing signed hash blocks with no actionable remainder
+ok 15 - missing signed hash blocks with no actionable remainder
+  ---
+  duration_ms: 7.8195
+  type: 'test'
+  ...
+# Subtest: noncontiguous journal blocks with no actionable remainder
+ok 16 - noncontiguous journal blocks with no actionable remainder
+  ---
+  duration_ms: 7.6094
+  type: 'test'
+  ...
+# Subtest: gas used over cap blocks with no actionable remainder
+ok 17 - gas used over cap blocks with no actionable remainder
+  ---
+  duration_ms: 11.075
+  type: 'test'
+  ...
+# Subtest: receipt fee over cap blocks with no actionable remainder
+ok 18 - receipt fee over cap blocks with no actionable remainder
+  ---
+  duration_ms: 15.2722
+  type: 'test'
+  ...
+# Subtest: deployer pending nonce blocks with no actionable remainder
+ok 19 - deployer pending nonce blocks with no actionable remainder
+  ---
+  duration_ms: 10.5019
+  type: 'test'
+  ...
+# Subtest: deployer latest nonce blocks with no actionable remainder
+ok 20 - deployer latest nonce blocks with no actionable remainder
+  ---
+  duration_ms: 8.089
+  type: 'test'
+  ...
+# Subtest: other actor started blocks with no actionable remainder
+ok 21 - other actor started blocks with no actionable remainder
+  ---
+  duration_ms: 9.2082
+  type: 'test'
+  ...
+# Subtest: actor code blocks with no actionable remainder
+ok 22 - actor code blocks with no actionable remainder
+  ---
+  duration_ms: 7.9157
+  type: 'test'
+  ...
+# Subtest: balance drift blocks with no actionable remainder
+ok 23 - balance drift blocks with no actionable remainder
+  ---
+  duration_ms: 7.7387
+  type: 'test'
+  ...
+# Subtest: pending balance drift blocks with no actionable remainder
+ok 24 - pending balance drift blocks with no actionable remainder
+  ---
+  duration_ms: 7.703
+  type: 'test'
+  ...
+# Subtest: deployer balance drift blocks with no actionable remainder
+ok 25 - deployer balance drift blocks with no actionable remainder
+  ---
+  duration_ms: 9.248
+  type: 'test'
+  ...
+# Subtest: CREATE occupied blocks with no actionable remainder
+ok 26 - CREATE occupied blocks with no actionable remainder
+  ---
+  duration_ms: 11.0223
+  type: 'test'
+  ...
+# Subtest: not K2 blocks with no actionable remainder
+ok 27 - not K2 blocks with no actionable remainder
+  ---
+  duration_ms: 8.0253
+  type: 'test'
+  ...
+# Subtest: journal source blocks with no actionable remainder
+ok 28 - journal source blocks with no actionable remainder
+  ---
+  duration_ms: 8.3813
+  type: 'test'
+  ...
+# Subtest: journal packet bytes blocks with no actionable remainder
+ok 29 - journal packet bytes blocks with no actionable remainder
+  ---
+  duration_ms: 7.1595
+  type: 'test'
+  ...
+# Subtest: private extra field blocks with no actionable remainder
+ok 30 - private extra field blocks with no actionable remainder
+  ---
+  duration_ms: 7.0309
+  type: 'test'
+  ...
+# Subtest: journal signed price blocks with no actionable remainder
+ok 31 - journal signed price blocks with no actionable remainder
+  ---
+  duration_ms: 7.7031
+  type: 'test'
+  ...
+# Subtest: malformed receipt status blocks with no actionable remainder
+ok 32 - malformed receipt status blocks with no actionable remainder
+  ---
+  duration_ms: 8.6219
+  type: 'test'
+  ...
+# Subtest: original anchor reorg blocks with no actionable remainder
+ok 33 - original anchor reorg blocks with no actionable remainder
+  ---
+  duration_ms: 7.1579
+  type: 'test'
+  ...
+# Subtest: receipt sender blocks with no actionable remainder
+ok 34 - receipt sender blocks with no actionable remainder
+  ---
+  duration_ms: 7.4772
+  type: 'test'
+  ...
+# Subtest: receipt recipient blocks with no actionable remainder
+ok 35 - receipt recipient blocks with no actionable remainder
+  ---
+  duration_ms: 7.5211
+  type: 'test'
+  ...
+# Subtest: receipt type blocks with no actionable remainder
+ok 36 - receipt type blocks with no actionable remainder
+  ---
+  duration_ms: 8.2144
+  type: 'test'
+  ...
+# Subtest: malformed live transaction from blocks reconciliation
+ok 37 - malformed live transaction from blocks reconciliation
+  ---
+  duration_ms: 7.8038
+  type: 'test'
+  ...
+# Subtest: malformed live transaction to blocks reconciliation
+ok 38 - malformed live transaction to blocks reconciliation
+  ---
+  duration_ms: 8.2621
+  type: 'test'
+  ...
+# Subtest: malformed live transaction value blocks reconciliation
+ok 39 - malformed live transaction value blocks reconciliation
+  ---
+  duration_ms: 8.2459
+  type: 'test'
+  ...
+# Subtest: malformed live transaction nonce blocks reconciliation
+ok 40 - malformed live transaction nonce blocks reconciliation
+  ---
+  duration_ms: 8.7635
+  type: 'test'
+  ...
+# Subtest: malformed live transaction type blocks reconciliation
+ok 41 - malformed live transaction type blocks reconciliation
+  ---
+  duration_ms: 10.4247
+  type: 'test'
+  ...
+# Subtest: malformed live transaction chainId blocks reconciliation
+ok 42 - malformed live transaction chainId blocks reconciliation
+  ---
+  duration_ms: 8.8835
+  type: 'test'
+  ...
+# Subtest: malformed live transaction gas blocks reconciliation
+ok 43 - malformed live transaction gas blocks reconciliation
+  ---
+  duration_ms: 7.1739
+  type: 'test'
+  ...
+# Subtest: malformed live transaction gasPrice blocks reconciliation
+ok 44 - malformed live transaction gasPrice blocks reconciliation
+  ---
+  duration_ms: 7.229
+  type: 'test'
+  ...
+# Subtest: malformed live transaction input blocks reconciliation
+ok 45 - malformed live transaction input blocks reconciliation
+  ---
+  duration_ms: 7.2397
+  type: 'test'
+  ...
+# Subtest: k0 needs a genuinely empty signing history; AWAITING_SIGNER is not proof of no signed identity
+ok 46 - k0 needs a genuinely empty signing history; AWAITING_SIGNER is not proof of no signed identity
+  ---
+  duration_ms: 7.1848
+  type: 'test'
+  ...
+# Subtest: receipt instability is unknown rather than actionable
+ok 47 - receipt instability is unknown rather than actionable
+  ---
+  duration_ms: 7.7797
+  type: 'test'
+  ...
+# Subtest: expiry midbatch retains confirmed prefix; a fresh human remainder uses new SHA, deadline and journal
+ok 48 - expiry midbatch retains confirmed prefix; a fresh human remainder uses new SHA, deadline and journal
+  ---
+  duration_ms: 92.6723
+  type: 'test'
+  ...
+# Subtest: forged remainder proof cannot reach reserve, unlock or send
+ok 49 - forged remainder proof cannot reach reserve, unlock or send
+  ---
+  duration_ms: 14.9511
+  type: 'test'
+  ...
+# Subtest: forged remainder cost cannot reach reserve, unlock or send
+ok 50 - forged remainder cost cannot reach reserve, unlock or send
+  ---
+  duration_ms: 14.4132
+  type: 'test'
+  ...
+# Subtest: forged remainder raw cannot reach reserve, unlock or send
+ok 51 - forged remainder raw cannot reach reserve, unlock or send
+  ---
+  duration_ms: 14.9917
+  type: 'test'
+  ...
+# Subtest: forged remainder snapshot cannot reach reserve, unlock or send
+ok 52 - forged remainder snapshot cannot reach reserve, unlock or send
+  ---
+  duration_ms: 12.507
+  type: 'test'
+  ...
+# Subtest: forged remainder cap cannot reach reserve, unlock or send
+ok 53 - forged remainder cap cannot reach reserve, unlock or send
+  ---
+  duration_ms: 16.2257
+  type: 'test'
+  ...
+# Subtest: forged remainder suffix cannot reach reserve, unlock or send
+ok 54 - forged remainder suffix cannot reach reserve, unlock or send
+  ---
+  duration_ms: 13.9085
+  type: 'test'
+  ...
+# Subtest: forged remainder source cannot reach reserve, unlock or send
+ok 55 - forged remainder source cannot reach reserve, unlock or send
+  ---
+  duration_ms: 12.973
+  type: 'test'
+  ...
+# Subtest: forged remainder map cannot reach reserve, unlock or send
+ok 56 - forged remainder map cannot reach reserve, unlock or send
+  ---
+  duration_ms: 17.6115
+  type: 'test'
+  ...
+# Subtest: forged remainder authority cannot reach reserve, unlock or send
+ok 57 - forged remainder authority cannot reach reserve, unlock or send
+  ---
+  duration_ms: 13.4949
+  type: 'test'
+  ...
+# Subtest: independent prefix preflight rejects valid-looking proof whose live transaction identity changed
+ok 58 - independent prefix preflight rejects valid-looking proof whose live transaction identity changed
+  ---
+  duration_ms: 14.0549
+  type: 'test'
+  ...
+# Subtest: fresh public SHA and exact 300s deadline are independent remainder approvals
+ok 59 - fresh public SHA and exact 300s deadline are independent remainder approvals
+  ---
+  duration_ms: 13.2069
+  type: 'test'
+  ...
+# Subtest: aggregate actual prefix costs plus padded suffix stay within the original cumulative gross cap
+ok 60 - aggregate actual prefix costs plus padded suffix stay within the original cumulative gross cap
+  ---
+  duration_ms: 14.9647
+  type: 'test'
+  ...
+# Subtest: public input errors do not leak RPC payloads or call mutating methods
+ok 61 - public input errors do not leak RPC payloads or call mutating methods
+  ---
+  duration_ms: 8.1982
+  type: 'test'
+  ...
+# Subtest: read-only help describes the public boundary and no execution capability
+ok 62 - read-only help describes the public boundary and no execution capability
+  ---
+  duration_ms: 0.7119
+  type: 'test'
+  ...
+# Subtest: expiry during NEW journal reservation rechecks all public gates before unlock
+ok 63 - expiry during NEW journal reservation rechecks all public gates before unlock
+  ---
+  duration_ms: 13.4222
+  type: 'test'
+  ...
+# Subtest: late expiry after suffix signed-hash fsync retains identity and inherited prefix without sending
+ok 64 - late expiry after suffix signed-hash fsync retains identity and inherited prefix without sending
+  ---
+  duration_ms: 28.1216
+  type: 'test'
+  ...
+# Subtest: remainder requires an independently NEW durable journal before unlock
+ok 65 - remainder requires an independently NEW durable journal before unlock
+  ---
+  duration_ms: 14.7572
+  type: 'test'
+  ...
+# Subtest: embedded original valueWei still passes through unchanged six-transfer validator
+ok 66 - embedded original valueWei still passes through unchanged six-transfer validator
+  ---
+  duration_ms: 10.9232
+  type: 'test'
+  ...
+# Subtest: embedded original gasLimit still passes through unchanged six-transfer validator
+ok 67 - embedded original gasLimit still passes through unchanged six-transfer validator
+  ---
+  duration_ms: 12.7929
+  type: 'test'
+  ...
+# Subtest: conditional CREATE nonce 6 is independently required empty
+ok 68 - conditional CREATE nonce 6 is independently required empty
+  ---
+  duration_ms: 7.9996
+  type: 'test'
+  ...
+# Subtest: conditional CREATE nonce 7 is independently required empty
+ok 69 - conditional CREATE nonce 7 is independently required empty
+  ---
+  duration_ms: 8.0132
+  type: 'test'
+  ...
+# Subtest: conditional CREATE nonce 8 is independently required empty
+ok 70 - conditional CREATE nonce 8 is independently required empty
+  ---
+  duration_ms: 7.8435
+  type: 'test'
+  ...
+# Subtest: conditional CREATE nonce 9 is independently required empty
+ok 71 - conditional CREATE nonce 9 is independently required empty
+  ---
+  duration_ms: 9.1648
+  type: 'test'
+  ...
+# Subtest: conditional CREATE nonce 10 is independently required empty
+ok 72 - conditional CREATE nonce 10 is independently required empty
+  ---
+  duration_ms: 8.2821
+  type: 'test'
+  ...
+# Subtest: wrong chain or genesis cannot produce a public remainder
+ok 73 - wrong chain or genesis cannot produce a public remainder
+  ---
+  duration_ms: 16.0497
+  type: 'test'
+  ...
+# Subtest: new remainder validity starts after public observations, not before slow RPC
+ok 74 - new remainder validity starts after public observations, not before slow RPC
+  ---
+  duration_ms: 12.3993
+  type: 'test'
+  ...
+# Subtest: independent pre-unlock remainder check rejects an original-anchor reorg
+ok 75 - independent pre-unlock remainder check rejects an original-anchor reorg
+  ---
+  duration_ms: 11.7787
+  type: 'test'
+  ...
+# Subtest: six legacy transfers use exact approved identities and fixed padded gas at fresh quote, with durable K2 receipts
+ok 76 - six legacy transfers use exact approved identities and fixed padded gas at fresh quote, with durable K2 receipts
+  ---
+  duration_ms: 203.4922
+  type: 'test'
+  ...
+# Subtest: each transfer signs at its own bounded live quote rather than the cap or the initial quote
+ok 77 - each transfer signs at its own bounded live quote rather than the cap or the initial quote
+  ---
+  duration_ms: 89.3566
+  type: 'test'
+  ...
+# Subtest: raw packet and map SHA approvals are byte bindings, not reserialized equivalence
+ok 78 - raw packet and map SHA approvals are byte bindings, not reserialized equivalence
+  ---
+  duration_ms: 17.2471
+  type: 'test'
+  ...
+# Subtest: rejects unapproved source before journal or private load
+ok 79 - rejects unapproved source before journal or private load
+  ---
+  duration_ms: 9.1929
+  type: 'test'
+  ...
+# Subtest: rejects unapproved map source before journal or private load
+ok 80 - rejects unapproved map source before journal or private load
+  ---
+  duration_ms: 7.2965
+  type: 'test'
+  ...
+# Subtest: rejects unapproved owner before journal or private load
+ok 81 - rejects unapproved owner before journal or private load
+  ---
+  duration_ms: 8.4301
+  type: 'test'
+  ...
+# Subtest: rejects unapproved chain before journal or private load
+ok 82 - rejects unapproved chain before journal or private load
+  ---
+  duration_ms: 9.232
+  type: 'test'
+  ...
+# Subtest: rejects unapproved endpoint before journal or private load
+ok 83 - rejects unapproved endpoint before journal or private load
+  ---
+  duration_ms: 8.2621
+  type: 'test'
+  ...
+# Subtest: rejects unapproved role before journal or private load
+ok 84 - rejects unapproved role before journal or private load
+  ---
+  duration_ms: 7.8717
+  type: 'test'
+  ...
+# Subtest: rejects unapproved recipient before journal or private load
+ok 85 - rejects unapproved recipient before journal or private load
+  ---
+  duration_ms: 8.5717
+  type: 'test'
+  ...
+# Subtest: rejects unapproved sender before journal or private load
+ok 86 - rejects unapproved sender before journal or private load
+  ---
+  duration_ms: 7.5083
+  type: 'test'
+  ...
+# Subtest: rejects unapproved value before journal or private load
+ok 87 - rejects unapproved value before journal or private load
+  ---
+  duration_ms: 7.3945
+  type: 'test'
+  ...
+# Subtest: rejects unapproved order before journal or private load
+ok 88 - rejects unapproved order before journal or private load
+  ---
+  duration_ms: 9.8571
+  type: 'test'
+  ...
+# Subtest: rejects unapproved nonce before journal or private load
+ok 89 - rejects unapproved nonce before journal or private load
+  ---
+  duration_ms: 9.1165
+  type: 'test'
+  ...
+# Subtest: rejects unapproved gas before journal or private load
+ok 90 - rejects unapproved gas before journal or private load
+  ---
+  duration_ms: 8.4494
+  type: 'test'
+  ...
+# Subtest: rejects unapproved estimate before journal or private load
+ok 91 - rejects unapproved estimate before journal or private load
+  ---
+  duration_ms: 6.7497
+  type: 'test'
+  ...
+# Subtest: rejects unapproved cap before journal or private load
+ok 92 - rejects unapproved cap before journal or private load
+  ---
+  duration_ms: 6.7879
+  type: 'test'
+  ...
+# Subtest: rejects unapproved outflow before journal or private load
+ok 93 - rejects unapproved outflow before journal or private load
+  ---
+  duration_ms: 6.327
+  type: 'test'
+  ...
+# Subtest: rejects unapproved preserved reserve before journal or private load
+ok 94 - rejects unapproved preserved reserve before journal or private load
+  ---
+  duration_ms: 7.3475
+  type: 'test'
+  ...
+# Subtest: rejects unapproved campaign arithmetic before journal or private load
+ok 95 - rejects unapproved campaign arithmetic before journal or private load
+  ---
+  duration_ms: 6.209
+  type: 'test'
+  ...
+# Subtest: rejects unapproved noncanonical integer before journal or private load
+ok 96 - rejects unapproved noncanonical integer before journal or private load
+  ---
+  duration_ms: 7.4044
+  type: 'test'
+  ...
+# Subtest: rejects unapproved duplicate role address before journal or private load
+ok 97 - rejects unapproved duplicate role address before journal or private load
+  ---
+  duration_ms: 9.2297
+  type: 'test'
+  ...
+# Subtest: rejects unapproved zero address before journal or private load
+ok 98 - rejects unapproved zero address before journal or private load
+  ---
+  duration_ms: 7.6528
+  type: 'test'
+  ...
+# Subtest: rejects unapproved extra transaction field before journal or private load
+ok 99 - rejects unapproved extra transaction field before journal or private load
+  ---
+  duration_ms: 6.4648
+  type: 'test'
+  ...
+# Subtest: rejects unapproved long validity before journal or private load
+ok 100 - rejects unapproved long validity before journal or private load
+  ---
+  duration_ms: 8.2593
+  type: 'test'
+  ...
+# Subtest: packet/map hashes must agree even when each raw file was explicitly approved
+ok 101 - packet/map hashes must agree even when each raw file was explicitly approved
+  ---
+  duration_ms: 6.6751
+  type: 'test'
+  ...
+# Subtest: optional public reference evidence is permitted without changing signable fields
+ok 102 - optional public reference evidence is permitted without changing signable fields
+  ---
+  duration_ms: 7.1466
+  type: 'test'
+  ...
+# Subtest: public preflight stops initial expiry before any private material is loaded
+ok 103 - public preflight stops initial expiry before any private material is loaded
+  ---
+  duration_ms: 11.6581
+  type: 'test'
+  ...
+# Subtest: public preflight stops future creation before any private material is loaded
+ok 104 - public preflight stops future creation before any private material is loaded
+  ---
+  duration_ms: 7.7059
+  type: 'test'
+  ...
+# Subtest: public preflight stops wrong chain before any private material is loaded
+ok 105 - public preflight stops wrong chain before any private material is loaded
+  ---
+  duration_ms: 8.6532
+  type: 'test'
+  ...
+# Subtest: public preflight stops wrong genesis before any private material is loaded
+ok 106 - public preflight stops wrong genesis before any private material is loaded
+  ---
+  duration_ms: 8.6709
+  type: 'test'
+  ...
+# Subtest: public preflight stops anchor reorg before any private material is loaded
+ok 107 - public preflight stops anchor reorg before any private material is loaded
+  ---
+  duration_ms: 7.9302
+  type: 'test'
+  ...
+# Subtest: public preflight stops insufficient anchor descendants before any private material is loaded
+ok 108 - public preflight stops insufficient anchor descendants before any private material is loaded
+  ---
+  duration_ms: 7.2536
+  type: 'test'
+  ...
+# Subtest: public preflight stops fee rise before any private material is loaded
+ok 109 - public preflight stops fee rise before any private material is loaded
+  ---
+  duration_ms: 8.1708
+  type: 'test'
+  ...
+# Subtest: public preflight stops headroom rise before any private material is loaded
+ok 110 - public preflight stops headroom rise before any private material is loaded
+  ---
+  duration_ms: 8.4113
+  type: 'test'
+  ...
+# Subtest: public preflight stops code drift before any private material is loaded
+ok 111 - public preflight stops code drift before any private material is loaded
+  ---
+  duration_ms: 7.3636
+  type: 'test'
+  ...
+# Subtest: public preflight stops pending code drift before any private material is loaded
+ok 112 - public preflight stops pending code drift before any private material is loaded
+  ---
+  duration_ms: 7.3667
+  type: 'test'
+  ...
+# Subtest: public preflight stops actor nonce drift before any private material is loaded
+ok 113 - public preflight stops actor nonce drift before any private material is loaded
+  ---
+  duration_ms: 8.5039
+  type: 'test'
+  ...
+# Subtest: public preflight stops pending nonce drift before any private material is loaded
+ok 114 - public preflight stops pending nonce drift before any private material is loaded
+  ---
+  duration_ms: 8.2926
+  type: 'test'
+  ...
+# Subtest: public preflight stops recipient balance drift before any private material is loaded
+ok 115 - public preflight stops recipient balance drift before any private material is loaded
+  ---
+  duration_ms: 7.9125
+  type: 'test'
+  ...
+# Subtest: public preflight stops pending balance drift before any private material is loaded
+ok 116 - public preflight stops pending balance drift before any private material is loaded
+  ---
+  duration_ms: 7.1938
+  type: 'test'
+  ...
+# Subtest: deployer must cover full remaining gross cap plus preserved deployment reserve
+ok 117 - deployer must cover full remaining gross cap plus preserved deployment reserve
+  ---
+  duration_ms: 7.494
+  type: 'test'
+  ...
+# Subtest: existing durable journal is never reused and signer is not unlocked
+ok 118 - existing durable journal is never reused and signer is not unlocked
+  ---
+  duration_ms: 145.3264
+  type: 'test'
+  ...
+# Subtest: asynchronous signing cannot bypass fresh expiry gate
+ok 119 - asynchronous signing cannot bypass fresh expiry gate
+  ---
+  duration_ms: 14.7424
+  type: 'test'
+  ...
+# Subtest: asynchronous signing cannot bypass fresh sender latest nonce gate
+ok 120 - asynchronous signing cannot bypass fresh sender latest nonce gate
+  ---
+  duration_ms: 16.1915
+  type: 'test'
+  ...
+# Subtest: asynchronous signing cannot bypass fresh sender pending nonce gate
+ok 121 - asynchronous signing cannot bypass fresh sender pending nonce gate
+  ---
+  duration_ms: 14.7454
+  type: 'test'
+  ...
+# Subtest: asynchronous signing cannot bypass fresh actor nonce gate
+ok 122 - asynchronous signing cannot bypass fresh actor nonce gate
+  ---
+  duration_ms: 16.2368
+  type: 'test'
+  ...
+# Subtest: asynchronous signing cannot bypass fresh recipient balance gate
+ok 123 - asynchronous signing cannot bypass fresh recipient balance gate
+  ---
+  duration_ms: 17.6748
+  type: 'test'
+  ...
+# Subtest: asynchronous signing cannot bypass fresh code gate
+ok 124 - asynchronous signing cannot bypass fresh code gate
+  ---
+  duration_ms: 15.5846
+  type: 'test'
+  ...
+# Subtest: asynchronous signing cannot bypass fresh fee gate
+ok 125 - asynchronous signing cannot bypass fresh fee gate
+  ---
+  duration_ms: 18.3013
+  type: 'test'
+  ...
+# Subtest: asynchronous signing cannot bypass fresh base fee gate
+ok 126 - asynchronous signing cannot bypass fresh base fee gate
+  ---
+  duration_ms: 15.6635
+  type: 'test'
+  ...
+# Subtest: asynchronous signing cannot bypass fresh estimate gate
+ok 127 - asynchronous signing cannot bypass fresh estimate gate
+  ---
+  duration_ms: 15.4234
+  type: 'test'
+  ...
+# Subtest: expiry while persisting signed identity stops before send and retains its hash and nonce
+ok 128 - expiry while persisting signed identity stops before send and retains its hash and nonce
+  ---
+  duration_ms: 17.0487
+  type: 'test'
+  ...
+# Subtest: 300-second expiry after 1 canonical transfers retains prefix and never auto-resumes
+ok 129 - 300-second expiry after 1 canonical transfers retains prefix and never auto-resumes
+  ---
+  duration_ms: 19.3354
+  type: 'test'
+  ...
+# Subtest: 300-second expiry after 2 canonical transfers retains prefix and never auto-resumes
+ok 130 - 300-second expiry after 2 canonical transfers retains prefix and never auto-resumes
+  ---
+  duration_ms: 29.5553
+  type: 'test'
+  ...
+# Subtest: decoded signed chainId mismatch cannot reach transport
+ok 131 - decoded signed chainId mismatch cannot reach transport
+  ---
+  duration_ms: 10.5475
+  type: 'test'
+  ...
+# Subtest: decoded signed nonce mismatch cannot reach transport
+ok 132 - decoded signed nonce mismatch cannot reach transport
+  ---
+  duration_ms: 12.9748
+  type: 'test'
+  ...
+# Subtest: decoded signed to mismatch cannot reach transport
+ok 133 - decoded signed to mismatch cannot reach transport
+  ---
+  duration_ms: 15.7831
+  type: 'test'
+  ...
+# Subtest: decoded signed value mismatch cannot reach transport
+ok 134 - decoded signed value mismatch cannot reach transport
+  ---
+  duration_ms: 12.8741
+  type: 'test'
+  ...
+# Subtest: decoded signed gasLimit mismatch cannot reach transport
+ok 135 - decoded signed gasLimit mismatch cannot reach transport
+  ---
+  duration_ms: 14.2345
+  type: 'test'
+  ...
+# Subtest: decoded signed gasPrice mismatch cannot reach transport
+ok 136 - decoded signed gasPrice mismatch cannot reach transport
+  ---
+  duration_ms: 13.0801
+  type: 'test'
+  ...
+# Subtest: decoded signed data mismatch cannot reach transport
+ok 137 - decoded signed data mismatch cannot reach transport
+  ---
+  duration_ms: 13.3626
+  type: 'test'
+  ...
+# Subtest: decoded signed type mismatch cannot reach transport
+ok 138 - decoded signed type mismatch cannot reach transport
+  ---
+  duration_ms: 9.5174
+  type: 'test'
+  ...
+# Subtest: decoded signed from mismatch cannot reach transport
+ok 139 - decoded signed from mismatch cannot reach transport
+  ---
+  duration_ms: 12.9699
+  type: 'test'
+  ...
+# Subtest: ambiguous lost submission preserves hash without duplicate send
+ok 140 - ambiguous lost submission preserves hash without duplicate send
+  ---
+  duration_ms: 18.6868
+  type: 'test'
+  ...
+# Subtest: ambiguous mismatch submission preserves hash without duplicate send
+ok 141 - ambiguous mismatch submission preserves hash without duplicate send
+  ---
+  duration_ms: 21.4603
+  type: 'test'
+  ...
+# Subtest: canonical K2 reorg failure stops without retry
+ok 142 - canonical K2 reorg failure stops without retry
+  ---
+  duration_ms: 19.8341
+  type: 'test'
+  ...
+# Subtest: canonical K2 membership failure stops without retry
+ok 143 - canonical K2 membership failure stops without retry
+  ---
+  duration_ms: 34.3421
+  type: 'test'
+  ...
+# Subtest: partial confirmation survives subsequent lost fail-stop with no duplicate nonce
+ok 144 - partial confirmation survives subsequent lost fail-stop with no duplicate nonce
+  ---
+  duration_ms: 29.7523
+  type: 'test'
+  ...
+# Subtest: partial confirmation survives subsequent mismatch fail-stop with no duplicate nonce
+ok 145 - partial confirmation survives subsequent mismatch fail-stop with no duplicate nonce
+  ---
+  duration_ms: 28.9665
+  type: 'test'
+  ...
+# Subtest: partial confirmation survives subsequent reorg fail-stop with no duplicate nonce
+ok 146 - partial confirmation survives subsequent reorg fail-stop with no duplicate nonce
+  ---
+  duration_ms: 29.0442
+  type: 'test'
+  ...
+# Subtest: partial confirmation survives subsequent membership fail-stop with no duplicate nonce
+ok 147 - partial confirmation survives subsequent membership fail-stop with no duplicate nonce
+  ---
+  duration_ms: 26.7298
+  type: 'test'
+  ...
+# Subtest: partial confirmation survives subsequent nonce fail-stop with no duplicate nonce
+ok 148 - partial confirmation survives subsequent nonce fail-stop with no duplicate nonce
+  ---
+  duration_ms: 18.2141
+  type: 'test'
+  ...
+# Subtest: partial confirmation survives subsequent balance fail-stop with no duplicate nonce
+ok 149 - partial confirmation survives subsequent balance fail-stop with no duplicate nonce
+  ---
+  duration_ms: 18.089
+  type: 'test'
+  ...
+# Subtest: partial confirmation survives subsequent reserve fail-stop with no duplicate nonce
+ok 150 - partial confirmation survives subsequent reserve fail-stop with no duplicate nonce
+  ---
+  duration_ms: 18.4018
+  type: 'test'
+  ...
+# Subtest: partial confirmation survives subsequent estimate fail-stop with no duplicate nonce
+ok 151 - partial confirmation survives subsequent estimate fail-stop with no duplicate nonce
+  ---
+  duration_ms: 17.1715
+  type: 'test'
+  ...
+# Subtest: durable reservation failure prevents unlock and any signing
+ok 152 - durable reservation failure prevents unlock and any signing
+  ---
+  duration_ms: 7.0621
+  type: 'test'
+  ...
+# Subtest: signed identity fsync failure prevents submission, preserving prior receipts
+ok 153 - signed identity fsync failure prevents submission, preserving prior receipts
+  ---
+  duration_ms: 23.0094
+  type: 'test'
+  ...
+# Subtest: human CLI leaves exclusive-use and backup approvals pending until explicitly attested
+ok 154 - human CLI leaves exclusive-use and backup approvals pending until explicitly attested
+  ---
+  duration_ms: 1.0597
+  type: 'test'
+  ...
+# Subtest: signed approval object cannot be changed by the signer
+ok 155 - signed approval object cannot be changed by the signer
+  ---
+  duration_ms: 8.0674
+  type: 'test'
+  ...
+# Subtest: headroom increase during signed journal persistence stops before submission
+ok 156 - headroom increase during signed journal persistence stops before submission
+  ---
+  duration_ms: 15.0447
+  type: 'test'
+  ...
+# Subtest: final funded state is rechecked after the last canonical receipt
+ok 157 - final funded state is rechecked after the last canonical receipt
+  ---
+  duration_ms: 65.7494
+  type: 'test'
+  ...
+# Subtest: journal uses new owned0700 parent; refuses unsafe/symlink parents and existing output
+ok 158 - journal uses new owned0700 parent; refuses unsafe/symlink parents and existing output
+  ---
+  duration_ms: 943.5434
+  type: 'test'
+  ...
+# Subtest: synthetic encrypted key and anonymous FD3: happy
+ok 159 - synthetic encrypted key and anonymous FD3: happy
+  ---
+  duration_ms: 346.2956
+  type: 'test'
+  ...
+# Subtest: synthetic encrypted key and anonymous FD3: password
+ok 160 - synthetic encrypted key and anonymous FD3: password
+  ---
+  duration_ms: 268.1191
+  type: 'test'
+  ...
+# Subtest: synthetic encrypted key and anonymous FD3: address
+ok 161 - synthetic encrypted key and anonymous FD3: address
+  ---
+  duration_ms: 230.075
+  type: 'test'
+  ...
+# Subtest: synthetic encrypted key and anonymous FD3: permissions
+ok 162 - synthetic encrypted key and anonymous FD3: permissions
+  ---
+  duration_ms: 233.9291
+  type: 'test'
+  ...
+# Subtest: synthetic encrypted key and anonymous FD3: symlink
+ok 163 - synthetic encrypted key and anonymous FD3: symlink
+  ---
+  duration_ms: 235.7713
+  type: 'test'
+  ...
+# Subtest: synthetic encrypted key and anonymous FD3: hardlink
+ok 164 - synthetic encrypted key and anonymous FD3: hardlink
+  ---
+  duration_ms: 254.0989
+  type: 'test'
+  ...
+# Subtest: synthetic encrypted key and anonymous FD3: KDF
+ok 165 - synthetic encrypted key and anonymous FD3: KDF
+  ---
+  duration_ms: 231.4163
+  type: 'test'
+  ...
+# Subtest: synthetic encrypted key and anonymous FD3: missing-address
+ok 166 - synthetic encrypted key and anonymous FD3: missing-address
+  ---
+  duration_ms: 214.3338
+  type: 'test'
+  ...
+# Subtest: synthetic encrypted key and anonymous FD3: regular-FD
+ok 167 - synthetic encrypted key and anonymous FD3: regular-FD
+  ---
+  duration_ms: 241.5667
+  type: 'test'
+  ...
+# Subtest: synthetic encrypted key and anonymous FD3: ambiguous-crypto
+ok 168 - synthetic encrypted key and anonymous FD3: ambiguous-crypto
+  ---
+  duration_ms: 238.031
+  type: 'test'
+  ...
+# Subtest: synthetic encrypted key and anonymous FD3: ambiguous-kdf
+ok 169 - synthetic encrypted key and anonymous FD3: ambiguous-kdf
+  ---
+  duration_ms: 226.1514
+  type: 'test'
+  ...
+# Subtest: synthetic encrypted key and anonymous FD3: ambiguous-cipher
+ok 170 - synthetic encrypted key and anonymous FD3: ambiguous-cipher
+  ---
+  duration_ms: 239.4449
+  type: 'test'
+  ...
+# Subtest: original packet expires during durable reservation before any private load
+ok 171 - original packet expires during durable reservation before any private load
+  ---
+  duration_ms: 7.7036
+  type: 'test'
+  ...
+# Subtest: expiry while persisting unsigned intent prevents starting a signature
+ok 172 - expiry while persisting unsigned intent prevents starting a signature
+  ---
+  duration_ms: 7.8945
+  type: 'test'
+  ...
+1..172
+# tests 172
+# suites 0
+# pass 172
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5701.9353

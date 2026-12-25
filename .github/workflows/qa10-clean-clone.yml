@@ -11,9 +11,6 @@ on:
       - scripts/check_qa07_e2e.mjs
       - scripts/qa10_clean_clone.sh
       - .github/workflows/qa10-clean-clone.yml
-  push:
-    branches: [docs/tv4-final-qa-release-handover]
-    paths: [scripts/**, .github/workflows/qa10-clean-clone.yml]
   workflow_dispatch:
     inputs:
       commit:

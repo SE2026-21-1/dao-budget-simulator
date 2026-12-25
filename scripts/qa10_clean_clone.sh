@@ -12,7 +12,7 @@ step() { # name, command
   local name=$1 start=$SECONDS code; printf '\n== %s\n   $ %s\n' "$name" "$2"
   bash -euo pipefail -c "$2" > "$OUT/logs/$name.log" 2>&1; code=$?
   [ $code = 0 ] && echo "   PASS $((SECONDS - start))s" || { failed=1; echo "   FAIL exit $code"; tail -40 "$OUT/logs/$name.log"; }
-  printf '%s\t%s\t%s\t%s\n' "$name" "$code" "$((SECONDS - start))" "$2" >> "$TSV"
+  printf '%s\t%s\t%s\t%s\n' "$name" "$code" "$((SECONDS - start))" "${2//$'\n'/; }" >> "$TSV"
 }
 
 step clone "git clone https://github.com/SE2026-21-1/dao-budget-simulator.git '$SRC' && cd '$SRC' && git checkout --detach $REF && git submodule update --init --recursive"

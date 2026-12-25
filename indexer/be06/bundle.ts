@@ -15,9 +15,19 @@ const SPECS = {
 } as const;
 const ABI_NAMES = Object.keys(SPECS) as (keyof typeof SPECS)[];
 const OUTPUTS = ['manifest.json', 'proof.json', 'provenance.json', ...ABI_NAMES.map(key => `abi/${key}.json`)];
+const FOUNDRY_OUTPUTS = ['manifest.json', 'provenance.json', ...ABI_NAMES.map(key => `abi/${key}.json`)];
+const LEGACY_DIR_MEMBERS = ['abi', 'complete.json', 'manifest.json', 'proof.json', 'provenance.json'];
+const FOUNDRY_DIR_MEMBERS = ['abi', 'complete.json', 'manifest.json', 'provenance.json'];
+const ACCOUNT_NAMES = ['A', 'B', 'C', 'D', 'funding', 'deployer', 'caller', 'recipient', 'outsider'];
 const BINDINGS = ['caseId', 'campaignId', 'profileSha256', 'accountsSha256', 'fundingJournalSha256',
   'historySha256', 'helperSha', 'sourceCommit', 'prefixProofSha256'];
 const CAPABILITIES = ['canSign', 'canSend', 'canResume'];
+const COMPLETION_CONTRACT = 'Accept this bundle only with complete.json and matching byte digests. No DB, serving, demo or release acceptance.';
+export const FOUNDRY_BUNDLE_FORMAT = 'dao-budget-foundry-sepolia-bundle-v1';
+export const FOUNDRY_BUNDLE_COMPLETE_FORMAT = 'dao-budget-foundry-sepolia-bundle-complete-v1';
+export const FOUNDRY_BUNDLE_COMPLETION = COMPLETION_CONTRACT;
+export const SEPOLIA_GENESIS_HASH = GENESIS;
+export const BUNDLE_ABI_NAMES = ABI_NAMES;
 type Json = Record<string, unknown>;
 const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
@@ -56,6 +66,7 @@ function same(a: unknown, b: unknown, label: string): void {
   requireValue(isDeepStrictEqual(a, b), `Bundle ${label} differs.`);
 }
 function hash(value: unknown): value is string { return typeof value === 'string' && /^[0-9a-f]{64}$/.test(value); }
+function commitSha(value: unknown): value is string { return typeof value === 'string' && /^[0-9a-f]{40}$/.test(value); }
 function blockHash(value: unknown): value is string { return typeof value === 'string' && /^0x[0-9a-f]{64}$/.test(value); }
 function decimal(value: unknown): bigint {
   requireValue(typeof value === 'string' && /^(0|[1-9][0-9]*)$/.test(value), 'Noncanonical bundle block.');
@@ -146,6 +157,19 @@ function canonicalAbi(value: unknown): string[] {
   return fragments;
 }
 
+function createAnchorMap() {
+  const anchors = new Map<bigint, { number: bigint; hash: string; timestamp?: bigint }>();
+  const addAnchor = (number: bigint, hashValue: unknown, timestamp?: bigint) => {
+    requireValue(blockHash(hashValue), 'Missing canonical proof anchor.');
+    const previous = anchors.get(number);
+    requireValue(!previous || (previous.hash === hashValue && (timestamp === undefined || previous.timestamp === undefined
+      || timestamp === previous.timestamp)), 'Conflicting proof anchors at one height.');
+    anchors.set(number, { number, hash: hashValue, ...(timestamp === undefined && previous?.timestamp === undefined ? {}
+      : { timestamp: timestamp ?? previous?.timestamp }) });
+  };
+  return { anchors, addAnchor };
+}
+
 function verifyProof(manifest: Json, provenance: Json, result: Json): BundleChainProof {
   const proof = evidence(object(result.proof).bootstrapProof);
   const bindings = keys(manifest.exportProvenance, BINDINGS);
@@ -191,15 +215,7 @@ function verifyProof(manifest: Json, provenance: Json, result: Json): BundleChai
     && manifest.transactions.length === 17 && Array.isArray(result.records) && result.records.length === 17
     && Array.isArray(proof.receiptLinks) && proof.receiptLinks.length === 17
     && Array.isArray(proof.confirmedOperationIds) && proof.confirmedOperationIds.length === 17, 'Incomplete deployment evidence.');
-  const anchors = new Map<bigint, { number: bigint; hash: string; timestamp?: bigint }>();
-  const addAnchor = (number: bigint, hash: unknown, timestamp?: bigint) => {
-    requireValue(blockHash(hash), 'Missing canonical proof anchor.');
-    const previous = anchors.get(number);
-    requireValue(!previous || (previous.hash === hash && (timestamp === undefined || previous.timestamp === undefined
-      || timestamp === previous.timestamp)), 'Conflicting proof anchors at one height.');
-    anchors.set(number, { number, hash, ...(timestamp === undefined && previous?.timestamp === undefined ? {}
-      : { timestamp: timestamp ?? previous?.timestamp }) });
-  };
+  const { anchors, addAnchor } = createAnchorMap();
   addAnchor(0n, GENESIS);
   addAnchor(decimal(proofAnchor.number), proofAnchor.hash);
   addAnchor(decimal(proofTip.number), proofTip.hash);
@@ -253,24 +269,179 @@ function verifyProof(manifest: Json, provenance: Json, result: Json): BundleChai
     receipts: Object.freeze(receipts) });
 }
 
+function validateFoundryAccounts(manifest: Json, sourceCommit: string): Record<string, string> {
+  const roleMap = keys(manifest.roleMap, ['format', 'chainId', 'approvedSourceCommit', 'signerOwner', 'accounts']);
+  same(roleMap.format, 'dao-budget-sepolia-accounts-v1', 'role-map format');
+  same(roleMap.chainId, '11155111', 'role-map chain');
+  same(roleMap.approvedSourceCommit, sourceCommit, 'role-map source');
+  requireValue(typeof roleMap.signerOwner === 'string' && roleMap.signerOwner.trim().length > 0, 'Missing role-map signer owner.');
+  const mapAccounts = keys(roleMap.accounts, ACCOUNT_NAMES);
+  const manifestAccounts = keys(manifest.accounts, ACCOUNT_NAMES);
+  const normalized: Record<string, string> = {};
+  const unique = new Set<string>();
+  for (const name of ACCOUNT_NAMES) {
+    const mapAddr = receiptAddress(mapAccounts[name]);
+    const acctAddr = receiptAddress(manifestAccounts[name]);
+    requireValue(mapAddr !== null && acctAddr !== null, `Invalid account ${name}.`);
+    same(mapAddr, acctAddr, `account ${name}`);
+    requireValue(!unique.has(acctAddr), `Duplicate account address for ${name}.`);
+    unique.add(acctAddr);
+    normalized[name] = acctAddr;
+  }
+  return normalized;
+}
+
+function verifyFoundryProof(manifest: Json, provenance: Json, sourceCommit: string,
+  contracts: Json, accounts: Record<string, string>): {
+  chainProof: BundleChainProof;
+  createByAddress: Map<string, BundleChainProof['receipts'][number]>;
+} {
+  const audit = anchor(manifest.roleCheck);
+  same(audit.stage, 'final', 'final audit stage');
+  same(audit.chainId, '11155111', 'audit chain');
+  same(audit.confirmations, '2', 'audit confirmations');
+  same(audit.sourceCommit, sourceCommit, 'audit source');
+  const auditHeight = decimal(audit.height);
+  const auditTimestamp = decimal(audit.timestamp);
+  const tip = anchor(audit.tipCheck);
+  const tipHeight = decimal(tip.height);
+  requireValue(tipHeight >= auditHeight + 2n, 'Source audit lacks K2.');
+  same(provenance.sourceAudit, {
+    height: audit.height,
+    blockHash: audit.blockHash,
+    timestamp: audit.timestamp,
+    tipCheck: { height: tip.height, blockHash: tip.blockHash },
+  }, 'source audit anchor');
+
+  requireValue(Array.isArray(manifest.transactions) && manifest.transactions.length === 17
+    && Array.isArray(manifest.receipts) && manifest.receipts.length === 17, 'Incomplete Foundry deployment evidence.');
+
+  const govAddress = receiptAddress(object(contracts.GOV).address)!;
+  const budAddress = receiptAddress(object(contracts.BUD).address)!;
+  const treasuryAddress = receiptAddress(object(contracts.Treasury).address)!;
+  const timelockAddress = receiptAddress(object(contracts.Timelock).address)!;
+  const governorAddress = receiptAddress(object(contracts.Governor).address)!;
+  const contractAddresses = [govAddress, budAddress, treasuryAddress, timelockAddress, governorAddress];
+  requireValue(new Set(contractAddresses).size === 5, 'Duplicate contract addresses in Foundry manifest.');
+  const accountSet = new Set(Object.values(accounts));
+  for (const addr of contractAddresses) requireValue(!accountSet.has(addr), 'Contract address collides with signer account.');
+
+  const minDeploymentBlock = ABI_NAMES.reduce((min, key) => {
+    const b = decimal(object(contracts[key]).deploymentBlock);
+    return b < min ? b : min;
+  }, decimal(object(contracts.GOV).deploymentBlock));
+  same(manifest.scanFromBlock, minDeploymentBlock.toString(), 'scanFromBlock');
+
+  const { anchors, addAnchor } = createAnchorMap();
+  addAnchor(0n, GENESIS);
+  addAnchor(auditHeight, audit.blockHash, auditTimestamp);
+  addAnchor(tipHeight, tip.blockHash);
+
+  const receipts: BundleChainProof['receipts'][number][] = [];
+  const createByAddress = new Map<string, BundleChainProof['receipts'][number]>();
+  const seenHashes = new Set<string>();
+  const delegatedSigners = new Set<string>();
+  const delegateRoles = new Set([accounts.A!, accounts.B!, accounts.C!, accounts.D!]);
+  const coreCallTargets = new Set([treasuryAddress, timelockAddress]);
+  let fundingSeedCount = 0;
+
+  for (let i = 0; i < 17; i++) {
+    const tx = object(manifest.transactions[i]);
+    const rawTxHash = tx.transactionHash ?? tx.hash;
+    requireValue(blockHash(rawTxHash) && !seenHashes.has(rawTxHash), 'Duplicate/missing Foundry transaction identity.');
+    seenHashes.add(rawTxHash);
+    const receipt = object(manifest.receipts[i]);
+    requireValue(blockHash(receipt.transactionHash) && receipt.transactionHash === rawTxHash, 'Foundry receipt order/identity mismatch.');
+    same(receipt.status, '0x1', 'Foundry receipt status');
+    requireValue(blockHash(receipt.blockHash), 'Invalid Foundry receipt block hash.');
+    const blockNumber = rpcQuantity(receipt.blockNumber);
+    const transactionIndex = rpcQuantity(receipt.transactionIndex);
+    requireValue(blockNumber <= auditHeight, 'Foundry receipt is after the final audit.');
+    const from = receiptAddress(receipt.from);
+    const to = receiptAddress(receipt.to, true);
+    const contractAddress = receiptAddress(receipt.contractAddress, true);
+    requireValue(from !== null, 'Missing Foundry receipt sender.');
+    addAnchor(blockNumber, receipt.blockHash);
+
+    const normalizedReceipt = Object.freeze({
+      transactionHash: rawTxHash,
+      blockHash: receipt.blockHash,
+      blockNumber,
+      transactionIndex,
+      contractAddress,
+      from,
+      to,
+    });
+    if (i < 12) {
+      same(from, accounts.deployer, 'Foundry core receipt sender');
+      if (to === null) {
+        requireValue(contractAddress !== null && !createByAddress.has(contractAddress), 'Invalid or duplicate Foundry CREATE receipt.');
+        createByAddress.set(contractAddress, normalizedReceipt);
+      } else {
+        requireValue(contractAddress === null && coreCallTargets.has(to), 'Unexpected Foundry core call destination.');
+      }
+    } else {
+      requireValue(contractAddress === null && to !== null, 'Invalid Foundry follow-up receipt.');
+      if (to === govAddress) {
+        requireValue(delegateRoles.has(from) && !delegatedSigners.has(from), 'Unexpected or duplicate GOV delegate signer.');
+        delegatedSigners.add(from);
+      } else if (to === budAddress) {
+        same(from, accounts.funding, 'BUD seed sender');
+        fundingSeedCount += 1;
+      } else {
+        requireValue(false, 'Unexpected Foundry follow-up destination.');
+      }
+    }
+    receipts.push(normalizedReceipt);
+  }
+  requireValue(createByAddress.size === 5, 'Foundry deployment requires exactly 5 contract CREATE receipts.');
+  requireValue(delegatedSigners.size === 4 && fundingSeedCount === 1, 'Foundry follow-up requires 4 GOV delegations and 1 BUD seed.');
+
+  return {
+    chainProof: Object.freeze({
+      chainId: 11155111n,
+      genesisHash: GENESIS,
+      confirmations: 2,
+      auditHeight,
+      anchors: Object.freeze([...anchors.values()].map(value => Object.freeze(value))),
+      receipts: Object.freeze(receipts),
+    }),
+    createByAddress,
+  };
+}
+
 async function readOutput(handle: FileHandle, name: string, expected: { bytes: number; sha256: string }): Promise<Buffer> {
   const bytes = await readRegular(handle, name, expected.bytes);
   same(digest(bytes), expected.sha256, `${name} digest`);
   return bytes;
 }
 
-/** Offline v1 public export intake. The approved digest is an independent trust
- * input, not a value copied from this bundle. This does not rerun the source or
- * chain audit, certify compiler provenance, or grant any execution capability. */
-export async function readVerifiedManifestBundle(path: string, approvedProvenanceSha256: string): Promise<{
+/** Offline public export intake supporting both legacy SC10 v1 bundles and
+ * verified Foundry Sepolia bundles. The approved provenance digest is an
+ * independent trust input, never copied from the bundle. */
+export async function readVerifiedManifestBundle(
+  path: string,
+  approvedProvenanceSha256: string,
+  expectedSourceCommit?: string,
+  expectedManifestSha256?: string,
+): Promise<{
   manifestBytes: Buffer; chainProof: BundleChainProof;
 }> {
   requireValue(process.platform === 'linux', 'Safe manifest bundle intake requires Linux procfs directory descriptors.');
   requireValue(isAbsolute(path) && resolve(path) === path && hash(approvedProvenanceSha256), 'Canonical bundle directory and independently approved provenance SHA256 required.');
+  if (expectedSourceCommit !== undefined) {
+    requireValue(commitSha(expectedSourceCommit.toLowerCase()), 'Invalid expected deployment source commit.');
+  }
+  if (expectedManifestSha256 !== undefined) {
+    requireValue(hash(expectedManifestSha256), 'Invalid expected manifest SHA256.');
+  }
   let root: FileHandle | undefined, abiDirectory: FileHandle | undefined;
   try {
     root = await directory(path);
-    same((await readdir(relativeTo(root))).sort(), ['abi', 'complete.json', 'manifest.json', 'proof.json', 'provenance.json'], 'directory members');
+    const members = (await readdir(relativeTo(root))).sort();
+    const isLegacy = isDeepStrictEqual(members, LEGACY_DIR_MEMBERS);
+    const isFoundry = isDeepStrictEqual(members, FOUNDRY_DIR_MEMBERS);
+    requireValue(isLegacy || isFoundry, 'Bundle directory members differs.');
     const abiPath = join(path, 'abi');
     abiDirectory = await directory(abiPath);
     // Bind the opened abi directory to the root descriptor, not a path replacement.
@@ -280,58 +451,134 @@ export async function readVerifiedManifestBundle(path: string, approvedProvenanc
     const markerBefore = await lstat(relativeTo(root, 'complete.json'), { bigint: true });
     const markerBytes = await readRegular(root, 'complete.json');
     const marker = keys(parse(markerBytes), ['format', 'status', 'provenanceSha256', 'outputs']);
-    same(marker.format, 'dao-budget-sc10-manifest-export-complete-v1', 'completion format');
     same(marker.status, 'COMPLETE', 'completion status');
     same(marker.provenanceSha256, approvedProvenanceSha256, 'approved provenance');
-    const outputs = outputTable(marker.outputs, OUTPUTS);
-    // Authenticate the bounded provenance bytes against the independent pin
-    // before reading any potentially large manifest/proof/ABI payload.
-    same(outputs['provenance.json']!.sha256, approvedProvenanceSha256, 'approved provenance output');
-    const provenance = evidence(keys(parse(await readOutput(root, 'provenance.json', outputs['provenance.json']!)),
-      ['format', ...BINDINGS, ...CAPABILITIES, 'sourceAudit', 'adapterAnchor', 'outputs', 'completion']));
-    same(provenance.format, 'dao-budget-sc10-manifest-export-v1', 'provenance format');
-    same(provenance.completion, 'Accept this bundle only with complete.json and matching byte digests. No DB, serving, demo or release acceptance.', 'completion contract');
-    const priorOutputs = outputTable(provenance.outputs, OUTPUTS.filter(name => name !== 'provenance.json'));
-    for (const name of Object.keys(priorOutputs)) same(priorOutputs[name], outputs[name], 'provenance output binding');
-    const manifestBytes = await readOutput(root, 'manifest.json', outputs['manifest.json']!);
-    const manifest = parse(manifestBytes);
-    same(manifest.format, 'dao-budget-sepolia-governance-v1', 'manifest format');
-    same(manifest.mode, 'SEPOLIA', 'manifest mode');
-    same(manifest.status, 'DEPLOYED_K2', 'manifest state');
-    same(manifest.chainId, '11155111', 'manifest chain');
-    same(manifest.confirmations, '2', 'manifest K');
-    same(manifest.sourceCommit, SOURCE, 'manifest source');
-    same(manifest.network, { chainId: '11155111', confirmations: '2', rpc: 'https://ethereum-sepolia-rpc.publicnode.com',
-      genesisHash: GENESIS, format: manifest.format }, 'network identity');
-    const contracts = keys(manifest.contracts, ABI_NAMES);
-    const artifacts = keys(object(manifest.provenance).artifacts, ABI_NAMES);
-    same(object(manifest.provenance).sourceCommit, SOURCE, 'artifact source');
-    const result = evidence(parse(await readOutput(root, 'proof.json', outputs['proof.json']!)));
-    const chainProof = verifyProof(manifest, provenance, result);
-    for (const [i, key] of ABI_NAMES.entries()) {
-      const [name, version] = SPECS[key], contract = object(contracts[key]), artifact = object(artifacts[key]);
-      same(contract.abiVersion, version, 'ABI version');
-      // Each ABI is verified and consumed independently; do not retain all five
-      // buffers alongside the manifest and parsed evidence.
-      const abiBytes = await readOutput(abiDirectory, `${key}.json`, outputs[`abi/${key}.json`]!);
-      same(outputs[`abi/${key}.json`]!.sha256, artifact.abiSha256, 'compiler ABI digest');
-      // Full semantic comparison, including constructor/events/errors, not a
-      // selector subset. Canonical shared ABIs are the application's e17 surface.
-      const expected = JSON.parse(await readFile(new URL(`../../shared/abi/${name}.json`, import.meta.url), 'utf8'));
-      same(canonicalAbi(JSON.parse(abiBytes.toString('utf8'))), canonicalAbi(expected), `${key} full ABI`);
-      const identity = object(object(object(manifest.roleCheck).identities)[key]);
-      requireValue(Array.isArray(result.records), 'Missing deployment records.');
-      const receipt = object(object(result.records[i]).receipt);
-      requireValue(typeof contract.address === 'string' && /^0x[0-9a-fA-F]{40}$/.test(contract.address), 'Invalid contract address.');
-      same(contract.address.toLowerCase(), String(receipt.contractAddress).toLowerCase(), 'creation address');
-      same(contract.transactionHash, receipt.transactionHash, 'creation transaction');
-      same(contract.deploymentBlock, rpcQuantity(receipt.blockNumber).toString(), 'creation block');
-      requireValue(typeof identity.address === 'string', 'Missing audited address.');
-      same(identity.address.toLowerCase(), contract.address.toLowerCase(), 'audited address');
-      same(identity.deploymentBlock, contract.deploymentBlock, 'audited deployment block');
-      same(identity.transactionHash, contract.transactionHash, 'audited creation');
-      same(identity.abiSha256, artifact.abiSha256, 'audited ABI');
+
+    let manifestBytes: Buffer;
+    let chainProof: BundleChainProof;
+
+    if (isLegacy) {
+      same(marker.format, 'dao-budget-sc10-manifest-export-complete-v1', 'completion format');
+      if (expectedSourceCommit !== undefined) same(expectedSourceCommit.toLowerCase(), SOURCE, 'expected deployment source');
+      const outputs = outputTable(marker.outputs, OUTPUTS);
+      // Authenticate the bounded provenance bytes against the independent pin
+      // before reading any potentially large manifest/proof/ABI payload.
+      same(outputs['provenance.json']!.sha256, approvedProvenanceSha256, 'approved provenance output');
+      if (expectedManifestSha256 !== undefined) same(outputs['manifest.json']!.sha256, expectedManifestSha256, 'expected manifest digest');
+      const provenance = evidence(keys(parse(await readOutput(root, 'provenance.json', outputs['provenance.json']!)),
+        ['format', ...BINDINGS, ...CAPABILITIES, 'sourceAudit', 'adapterAnchor', 'outputs', 'completion']));
+      same(provenance.format, 'dao-budget-sc10-manifest-export-v1', 'provenance format');
+      same(provenance.completion, COMPLETION_CONTRACT, 'completion contract');
+      const priorOutputs = outputTable(provenance.outputs, OUTPUTS.filter(name => name !== 'provenance.json'));
+      for (const name of Object.keys(priorOutputs)) same(priorOutputs[name], outputs[name], 'provenance output binding');
+      manifestBytes = await readOutput(root, 'manifest.json', outputs['manifest.json']!);
+      const manifest = parse(manifestBytes);
+      same(manifest.format, 'dao-budget-sepolia-governance-v1', 'manifest format');
+      same(manifest.mode, 'SEPOLIA', 'manifest mode');
+      same(manifest.status, 'DEPLOYED_K2', 'manifest state');
+      same(manifest.chainId, '11155111', 'manifest chain');
+      same(manifest.confirmations, '2', 'manifest K');
+      same(manifest.sourceCommit, SOURCE, 'manifest source');
+      same(manifest.network, { chainId: '11155111', confirmations: '2', rpc: 'https://ethereum-sepolia-rpc.publicnode.com',
+        genesisHash: GENESIS, format: manifest.format }, 'network identity');
+      const contracts = keys(manifest.contracts, ABI_NAMES);
+      const artifacts = keys(object(manifest.provenance).artifacts, ABI_NAMES);
+      same(object(manifest.provenance).sourceCommit, SOURCE, 'artifact source');
+      const result = evidence(parse(await readOutput(root, 'proof.json', outputs['proof.json']!)));
+      chainProof = verifyProof(manifest, provenance, result);
+      for (const [i, key] of ABI_NAMES.entries()) {
+        const [name, version] = SPECS[key], contract = object(contracts[key]), artifact = object(artifacts[key]);
+        same(contract.abiVersion, version, 'ABI version');
+        // Each ABI is verified and consumed independently; do not retain all five
+        // buffers alongside the manifest and parsed evidence.
+        const abiBytes = await readOutput(abiDirectory, `${key}.json`, outputs[`abi/${key}.json`]!);
+        same(outputs[`abi/${key}.json`]!.sha256, artifact.abiSha256, 'compiler ABI digest');
+        // Full semantic comparison, including constructor/events/errors, not a
+        // selector subset. Canonical shared ABIs are the application's e17 surface.
+        const expected = JSON.parse(await readFile(new URL(`../../shared/abi/${name}.json`, import.meta.url), 'utf8'));
+        same(canonicalAbi(JSON.parse(abiBytes.toString('utf8'))), canonicalAbi(expected), `${key} full ABI`);
+        const identity = object(object(object(manifest.roleCheck).identities)[key]);
+        requireValue(Array.isArray(result.records), 'Missing deployment records.');
+        const receipt = object(object(result.records[i]).receipt);
+        requireValue(typeof contract.address === 'string' && /^0x[0-9a-fA-F]{40}$/.test(contract.address), 'Invalid contract address.');
+        same(contract.address.toLowerCase(), String(receipt.contractAddress).toLowerCase(), 'creation address');
+        same(contract.transactionHash, receipt.transactionHash, 'creation transaction');
+        same(contract.deploymentBlock, rpcQuantity(receipt.blockNumber).toString(), 'creation block');
+        requireValue(typeof identity.address === 'string', 'Missing audited address.');
+        same(identity.address.toLowerCase(), contract.address.toLowerCase(), 'audited address');
+        same(identity.deploymentBlock, contract.deploymentBlock, 'audited deployment block');
+        same(identity.transactionHash, contract.transactionHash, 'audited creation');
+        same(identity.abiSha256, artifact.abiSha256, 'audited ABI');
+      }
+    } else {
+      same(marker.format, FOUNDRY_BUNDLE_COMPLETE_FORMAT, 'completion format');
+      const outputs = outputTable(marker.outputs, FOUNDRY_OUTPUTS);
+      same(outputs['provenance.json']!.sha256, approvedProvenanceSha256, 'approved provenance output');
+      if (expectedManifestSha256 !== undefined) same(outputs['manifest.json']!.sha256, expectedManifestSha256, 'expected manifest digest');
+      const provenance = evidence(keys(parse(await readOutput(root, 'provenance.json', outputs['provenance.json']!)),
+        ['format', 'deploymentMethod', 'chainId', 'confirmations', 'genesisHash', 'sourceCommit', 'exporterSourceCommit', 'manifestSha256',
+          ...CAPABILITIES, 'sourceAudit', 'outputs', 'completion']));
+      same(provenance.format, FOUNDRY_BUNDLE_FORMAT, 'provenance format');
+      same(provenance.deploymentMethod, 'foundry', 'deployment method');
+      same(provenance.chainId, '11155111', 'provenance chain');
+      same(provenance.confirmations, '2', 'provenance K');
+      same(provenance.genesisHash, GENESIS, 'provenance genesis');
+      requireValue(commitSha(provenance.sourceCommit), 'Invalid Foundry deployment source commit.');
+      requireValue(commitSha(provenance.exporterSourceCommit), 'Invalid Foundry exporter source commit.');
+      const sourceCommit = provenance.sourceCommit;
+      if (expectedSourceCommit !== undefined) same(sourceCommit, expectedSourceCommit.toLowerCase(), 'expected deployment source');
+      same(provenance.manifestSha256, outputs['manifest.json']!.sha256, 'provenance manifest digest');
+      if (expectedManifestSha256 !== undefined) same(provenance.manifestSha256, expectedManifestSha256, 'expected provenance manifest digest');
+      same(provenance.completion, COMPLETION_CONTRACT, 'completion contract');
+      const priorOutputs = outputTable(provenance.outputs, FOUNDRY_OUTPUTS.filter(name => name !== 'provenance.json'));
+      for (const name of Object.keys(priorOutputs)) same(priorOutputs[name], outputs[name], 'provenance output binding');
+
+      manifestBytes = await readOutput(root, 'manifest.json', outputs['manifest.json']!);
+      const manifest = parse(manifestBytes);
+      same(manifest.format, 'dao-budget-sepolia-governance-v1', 'manifest format');
+      same(manifest.mode, 'SEPOLIA', 'manifest mode');
+      same(manifest.status, 'DEPLOYED_K2', 'manifest state');
+      same(manifest.chainId, '11155111', 'manifest chain');
+      same(manifest.confirmations, '2', 'manifest K');
+      same(manifest.sourceCommit, sourceCommit, 'manifest source');
+      same(manifest.network, { chainId: '11155111', confirmations: '2', rpc: 'https://ethereum-sepolia-rpc.publicnode.com',
+        genesisHash: GENESIS, format: manifest.format }, 'network identity');
+      const accounts = validateFoundryAccounts(manifest, sourceCommit);
+      const contracts = keys(manifest.contracts, ABI_NAMES);
+      const artifacts = keys(object(manifest.provenance).artifacts, ABI_NAMES);
+      same(object(manifest.provenance).sourceCommit, sourceCommit, 'artifact source');
+      const manifestAbis = manifest.abi !== undefined ? keys(manifest.abi, ABI_NAMES) : null;
+      const foundryProof = verifyFoundryProof(manifest, provenance, sourceCommit, contracts, accounts);
+      chainProof = foundryProof.chainProof;
+      const auditedIdentities = keys(object(manifest.roleCheck).identities, ABI_NAMES);
+      for (const key of ABI_NAMES) {
+        const [name, version] = SPECS[key], contract = object(contracts[key]), artifact = object(artifacts[key]);
+        same(contract.abiVersion, version, 'ABI version');
+        const abiBytes = await readOutput(abiDirectory, `${key}.json`, outputs[`abi/${key}.json`]!);
+        same(outputs[`abi/${key}.json`]!.sha256, artifact.abiSha256, 'compiler ABI digest');
+        const parsedAbi = JSON.parse(abiBytes.toString('utf8'));
+        const expected = JSON.parse(await readFile(new URL(`../../shared/abi/${name}.json`, import.meta.url), 'utf8'));
+        const canonicalExpected = canonicalAbi(expected);
+        same(canonicalAbi(parsedAbi), canonicalExpected, `${key} full ABI`);
+        if (manifestAbis !== null) {
+          same(canonicalAbi(manifestAbis[key]), canonicalExpected, `${key} manifest ABI`);
+          same(digest(Buffer.from(JSON.stringify(manifestAbis[key]))), artifact.abiSha256, `${key} manifest ABI digest`);
+        }
+        const contractAddr = receiptAddress(contract.address)!;
+        const createReceipt = foundryProof.createByAddress.get(contractAddr);
+        requireValue(createReceipt !== undefined, `${key} missing CREATE receipt.`);
+        requireValue(blockHash(contract.transactionHash), `${key} invalid creation tx hash.`);
+        same(contract.transactionHash, createReceipt.transactionHash, 'creation transaction');
+        same(contract.deploymentBlock, createReceipt.blockNumber.toString(), 'creation block');
+        const identity = object(auditedIdentities[key]);
+        const identityAddr = receiptAddress(identity.address)!;
+        same(identityAddr, contractAddr, 'audited address');
+        same(identity.deploymentBlock, contract.deploymentBlock, 'audited deployment block');
+        same(identity.transactionHash, contract.transactionHash, 'audited creation');
+        same(identity.abiSha256, artifact.abiSha256, 'audited ABI');
+      }
     }
+
     // Marker publication is atomic, not a whole-directory snapshot. Keep the
     // exact validated in-memory bytes and refuse a marker replacement/drift.
     same(await readRegular(root, 'complete.json'), markerBytes, 'completion marker changed during intake');

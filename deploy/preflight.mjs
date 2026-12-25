@@ -32,7 +32,7 @@ async function sepoliaConfig(client, config, deployment) {
   requireThat(config.chainId === 11155111n && process.env.RPC_URL && new URL(config.rpcUrl).protocol === 'https:' &&
     config.confirmations === 2, 'OpenStack requires Sepolia, server-side HTTPS RPC_URL and K=2.');
   const bundle = await loadBe06ManifestBundle('/run/dao/bundle', process.env.BE06_APPROVED_PROVENANCE_SHA256,
-    config.rpcUrl, process.env.BE06_AT_BLOCK, config.deploymentId);
+    config.rpcUrl, process.env.BE06_AT_BLOCK, config.deploymentId, process.env.BE06_APPROVED_SOURCE_COMMIT, process.env.BE06_APPROVED_MANIFEST_SHA256);
   requireThat(sameDeploymentScope(deploymentScope(config), deploymentScope(bundle.config)) &&
     config.fromBlock === bundle.config.fromBlock && (!bundle.deploymentName || bundle.deploymentName === deployment.deployment_name),
     'Sepolia worker scope, start block or deployment name differs from the approved bundle.');

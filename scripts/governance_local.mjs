@@ -262,31 +262,62 @@ function logFingerprint(log) {
 }
 
 /** Receipt replay also detects an eth_getLogs response silently omitting grant/revoke/operation events. */
-async function canonicalAuditLogs(rpc, manifest, height) {
-  const first = BigInt(manifest.scanFromBlock);
+export async function canonicalAuditLogs(rpc, manifest, height) {
+  const first = BigInt(manifest.scanFromBlock), target = BigInt(height);
   const addresses = new Set(Object.values(manifest.contracts).map(contract => lower(contract.address)));
-  const logs = [];
-  const headers = new Map();
-  let receipts = 0;
-  let parentHash = first === 1n ? manifest.localChain.genesisHash : undefined;
-  for (let number = first; number <= BigInt(height); number++) {
-    const block = await rpc('eth_getBlockByNumber', [toQuantity(number), false]);
+  const logs = [], headers = new Map();
+  let receipts = 0, rpcRequests = 0, parentHash = first === 1n ? manifest.localChain.genesisHash : undefined;
+  let useBlockReceipts = true, started = Date.now();
+  const call = async (...args) => { rpcRequests++; return rpc(...args); };
+  const fetchReceipts = async (block, number) => {
+    let batch;
+    if (useBlockReceipts) {
+      try { batch = await call('eth_getBlockReceipts', [block.hash]); }
+      catch (error) {
+        if (![-32601, -32004].includes(error.code)
+          && !/method not found|-32601|method not supported|-32004|unsupported/i.test(error.message)) throw error;
+        useBlockReceipts = false;
+      }
+    }
+    if (!useBlockReceipts) {
+      batch = [];
+      for (const transactionHash of block.transactions) {
+        assert.equal(typeof transactionHash, 'string', 'Audit needs transaction hashes, not partial transaction objects');
+        const receipt = await call('eth_getTransactionReceipt', [transactionHash]);
+        assert.equal(receipt?.transactionHash?.toLowerCase(), transactionHash.toLowerCase(), 'Wrong audit receipt transaction');
+        batch.push(receipt);
+      }
+    }
+    assert.ok(Array.isArray(batch), 'Invalid block receipt response');
+    assert.equal(batch.length, block.transactions.length, 'Incomplete block receipt response');
+    const byHash = new Map();
+    for (const receipt of batch) {
+      assert.ok(receipt && typeof receipt.transactionHash === 'string' && Array.isArray(receipt.logs), 'Malformed block receipt');
+      const hash = receipt.transactionHash.toLowerCase();
+      assert.ok(!byHash.has(hash), 'Duplicate block receipt');
+      byHash.set(hash, receipt);
+    }
+    return block.transactions.map((transactionHash, index) => {
+      const receipt = byHash.get(transactionHash.toLowerCase());
+      assert.ok(receipt, 'Missing block receipt');
+      assert.equal(receipt.blockHash, block.hash, 'Noncanonical audit receipt');
+      assert.equal(BigInt(receipt.blockNumber), number, 'Wrong audit receipt block');
+      assert.equal(BigInt(receipt.transactionIndex), BigInt(index), 'Wrong audit receipt transaction index');
+      assert.ok(['0x0', '0x1'].includes(receipt.status), 'Invalid audit receipt status');
+      return receipt;
+    });
+  };
+  for (let number = first; number <= target; number++) {
+    const block = await call('eth_getBlockByNumber', [toQuantity(number), false]);
     assert.ok(block?.hash && Array.isArray(block.transactions), 'Missing canonical audit block');
     assert.equal(BigInt(block.number), number, 'Wrong audit block number');
     if (parentHash) assert.equal(block.parentHash, parentHash, 'Noncontiguous canonical audit history');
     parentHash = block.hash;
     headers.set(number.toString(), block);
+    const blockReceipts = await fetchReceipts(block, number);
     let logIndex = 0n;
-    for (let index = 0; index < block.transactions.length; index++) {
-      const transactionHash = block.transactions[index];
-      assert.equal(typeof transactionHash, 'string', 'Audit needs transaction hashes, not partial transaction objects');
-      const receipt = await rpc('eth_getTransactionReceipt', [transactionHash]);
-      assert.ok(receipt && Array.isArray(receipt.logs), 'Missing canonical audit receipt');
-      assert.equal(receipt.transactionHash.toLowerCase(), transactionHash.toLowerCase(), 'Wrong audit receipt transaction');
-      assert.equal(receipt.blockHash, block.hash, 'Noncanonical audit receipt');
-      assert.equal(BigInt(receipt.blockNumber), number, 'Wrong audit receipt block');
-      assert.equal(BigInt(receipt.transactionIndex), BigInt(index), 'Wrong audit receipt transaction index');
-      assert.ok(['0x0', '0x1'].includes(receipt.status), 'Invalid audit receipt status');
+    for (let index = 0; index < blockReceipts.length; index++) {
+      const transactionHash = block.transactions[index], receipt = blockReceipts[index];
       if (receipt.status === '0x0') assert.equal(receipt.logs.length, 0, 'Reverted receipt contains committed logs');
       receipts++;
       for (const log of receipt.logs) {
@@ -299,6 +330,10 @@ async function canonicalAuditLogs(rpc, manifest, height) {
         if (addresses.has(lower(log.address))) logs.push(log);
       }
     }
+    if (number === first || number === target || (number - first + 1n) % 50n === 0n)
+      console.error(JSON.stringify({ audit: 'canonical-receipts', startBlock: first.toString(), targetBlock: target.toString(),
+        currentBlock: number.toString(), blocksProcessed: (number - first + 1n).toString(), receiptsVerified: receipts,
+        rpcRequests, elapsedMs: Date.now() - started, mode: useBlockReceipts ? 'eth_getBlockReceipts' : 'fallback' }));
   }
   return { logs, headers, fromBlock: first.toString(), blocks: headers.size, receipts };
 }

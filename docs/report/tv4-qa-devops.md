@@ -1,5 +1,66 @@
 # TV4 — QA/DevOps và nghiệm thu tích hợp
 
+**Cập nhật 26/12/2026.** Hệ thống chạy trên Sepolia, 49/49 yêu cầu có bằng chứng kỹ thuật
+([ma trận](../test-plan.md#nghiệm-thu-hiện-hành--26122026)). Còn lại là quyết định phát hành của nhóm:
+[#44](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44), [#52](https://github.com/SE2026-21-1/dao-budget-simulator/pull/52). Các phần ghi ngày cũ bên dưới là lịch sử.
+
+## Kiến trúc đang chạy
+
+Mọi khoản chi đi theo một đường. Người dùng ký trong ví của mình; indexer và API chỉ đọc.
+
+```mermaid
+flowchart LR
+  P[Proposal] --> V[Vote] --> Q[Queue] --> TL[Timelock] --> E[Execute] --> T[Treasury chi BUD]
+  T --> EV[Event trên Sepolia] --> I[Indexer] --> DB[(PostgreSQL)] --> A[API] --> U[UI]
+```
+
+| Lớp | Chạy ở đâu | Bản |
+|---|---|---|
+| Giao diện | VM `dao-demo-fe-01`: Nginx phục vụ file tĩnh, có `current` và `previous` | `544f02dc` |
+| API, indexer, PostgreSQL 18.4 | VM `dao-demo-01`: Docker Compose, project `dao-sepolia`; chỉ API mở ở `127.0.0.1:3001` | `6fcfc19e` |
+| HTTPS công khai | Cloudflare Tunnel riêng cho từng VM; không mở cổng vào | — |
+| Contract | Sepolia `11155111`, năm contract, deployment `be06-11010f2f6806b85d4f761513` | [manifest](../evidence/sc10-sepolia-17of17-20261225/manifest.json) |
+| Hạ tầng | OpenStack (Kolla-Ansible) | [infra](../../infra/kolla/README.md) |
+
+Trình duyệt gọi thẳng API; máy giao diện không proxy sang máy API. Khóa ví không nằm trên máy chủ nào.
+
+## Vận hành
+
+| Việc | Cách làm |
+|---|---|
+| Kiểm sức khỏe | `GET /api/health`: cần `database=up`, `publication=ready`, `recoveryStatus=ready`. `lagging` một block thoáng qua là bình thường với RPC công khai |
+| Bản đang chạy | `https://dao-budget-simulator.xyz/release.json` |
+| Backup | `pg_dump -Fc` trước mỗi lần nâng cấp, kèm SHA-256, giữ trên VM backend |
+| Restore | Khôi phục vào volume mới, trống; không ghi đè DB đang chạy |
+| Dựng lại từ chain | [BE06](../be06.md) vào DB trống, so sánh rồi mới dùng |
+| Nâng cấp, rollback backend | [Hướng dẫn](../cicd.md#nâng-cấp-và-rollback-backend) |
+| Phát hành, rollback giao diện | [Runbook](../../deploy/frontend/README.md) |
+
+Lần nâng cấp backend 25/12 làm gián đoạn 11,1 giây, PostgreSQL không khởi động lại.
+Restore đã thực hiện thật khi đưa dữ liệu BE06 lên máy chạy. Rollback giao diện có test tự động;
+chưa tập rollback trên hệ thống đang chạy.
+
+## Đóng góp của TV4
+
+- Bộ kiểm thử tấn công và bất biến; phát hiện và kiểm lại hai proposal trùng request, thiếu quỹ, gọi vượt quyền.
+- Deploy local và Sepolia: 6 giao dịch cấp vốn, 17 bước deploy, audit quyền, manifest.
+- Demo thật TC01, TC02 với giới hạn phí; tổng phí 0,0000898 ETH.
+- CI 11 job, image theo SHA, triển khai OpenStack, HTTPS, backup và rollback.
+- Sửa lỗi API 503 khi nhiều người đọc cùng lúc (PR #181): trước 40/1.056 yêu cầu lỗi, sau 0/1.013.
+- QA10: một lệnh dựng lại toàn bộ dự án từ clone sạch. Lần chạy đầu phát hiện script E2E đã lệch so với giao diện từ 19/12; đã sửa và cho CI chạy từ nay.
+
+## Rủi ro còn lại
+
+| Rủi ro | Ảnh hưởng thật | Xử lý |
+|---|---|---|
+| `npm audit`: `ws` qua `ethers` và `viem` (high) | Không chạm tới: hệ thống chỉ dùng HTTP RPC, không mở WebSocket | Nâng `ethers` 6.18.0 và `viem` sau phát hành |
+| `react-router` (high) | Không chạm tới: lỗi ở phần dựng trang phía máy chủ; giao diện là file tĩnh | Nâng sau phát hành |
+| `vite` 8.3.0–8.3.6 (critical) | Chỉ khi mở dev server ra mạng. Tài liệu luôn dùng `127.0.0.1`; máy chạy thật dùng Nginx | Không thêm `--host 0.0.0.0`; nâng sau phát hành |
+| RPC công khai chậm hoặc hỏng | Dữ liệu trễ, giao diện báo chậm; tiền và phiếu không bị ảnh hưởng | Đổi `RPC_URL`, khởi động lại indexer |
+| Mỗi VM một bản, không dự phòng | Máy hỏng thì gián đoạn | Dựng lại từ image, backup hoặc từ chain |
+
+## Hồ sơ lịch sử
+
 **16/12/2026 — BC-03: nghiệm thu sản phẩm PARTIAL; chưa đủ điều kiện phát hành.**
 [Đối chiếu nguồn, issue và hướng dẫn máy độc lập](../evidence/tv4-20261215-closeout/qa.md)
 đọc cùng [ma trận duy nhất §6](../test-plan.md#6-traceability-đầy-đủ-frbrnfr--tcinv--evidence)
@@ -74,29 +135,12 @@ Khi demo local, chọn một biến thể, đối chiếu `receipts` → `sql` �
 
 ## Phần còn thiếu
 
-Checklist chốt bản nộp dưới đây cập nhật [bàn giao ngày 09/12](../tv4-checklist.md).
-Chỉ đánh dấu khi có người xác nhận và đường dẫn bằng chứng đúng bản được chọn.
+Phần kỹ thuật của TV4 đã xong. Còn các quyết định của nhóm:
 
-- [ ] **Nhóm / #44:** chốt phạm vi, SHA và tree của ứng dụng, helper, cấu hình,
-  artifact frontend, digest image API/worker và bằng chứng xuất xứ CI. Phân biệt
-  source contract đã duyệt `e17ef61a8a51518005c38b0808cdc06fe7a68bbf` với các bản trên.
-  Không đưa What-if vào bản nộp nếu nhóm chưa chọn.
-- [ ] **TV1 + TV4:** xác nhận build/ABI/role, test âm, attack, invariant đúng source;
-  đủ review và CI đúng SHA; xử lý lỗi chi sai, bỏ qua voting, delay, quyền hoặc trả trùng.
-  Rà soát cấu hình, secret và rủi ro phụ thuộc trước khi công bố artifact.
-- [ ] **TV4 + người vận hành / #20:** giữ STOP khi chưa qua các điều kiện
-  [triển khai](../sc10-deployment-architecture.md#7-runbook-and-acceptance-handoff).
-  Chỉ sau khi được phép mới dùng bằng chứng Sepolia 11155111: hash manifest, 5 contract,
-  receipt tạo, code và quyền cuối, K=2, Explorer, Executed và Defeated theo thời gian thực.
-- [ ] **TV2 + TV3:** đối chiếu bundle được xác minh → BE06 → worker → PostgreSQL →
-  API → UI; cùng deployment, H/hash, revision công bố; rebuild DB mới bằng dữ liệu chain.
-  Kiểm khôi phục, cảnh báo dữ liệu trễ, cấu hình mạng và đường rollback trước chuyển dịch vụ.
-- [ ] **TV4 + thành viên độc lập / #6, #7, #16:** gắn bằng chứng còn áp dụng cho từng mã;
-  chỉ bổ sung kênh thực sự thiếu. Hoàn thành clone sạch, test và demo trên máy khác,
-  thao tác ví/form, giao diện, chất lượng API theo [hướng dẫn](../evidence/tv4-20261215-closeout/qa.md).
-- [ ] **Bốn thành viên / #44:** đối chiếu báo cáo, slide, video, README, đóng góp,
-  SHA256SUMS và hạn chế với cùng bản nộp; mỗi người diễn tập và giải thích được quyền chi.
-  Nhóm xác nhận kết quả và rủi ro còn lại trước mọi đề nghị Ready PR52, merge, tag hoặc phát hành.
+- [ ] Chốt SHA phát hành và chạy CI cùng QA10 trên đúng SHA đó.
+- [ ] TV1, TV2, TV3 xác nhận nghiệm thu trên [#44](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44).
+- [ ] Bốn người cùng diễn tập [phần bảo vệ](#diễn-tập-bảo-vệ-bc-03), ghi lại ai đã giải thích phần nào.
+- [ ] Duyệt [#52](https://github.com/SE2026-21-1/dao-budget-simulator/pull/52) để đưa Dev vào main.
 
 ## Sơ đồ dùng khi trình bày
 
@@ -127,22 +171,14 @@ flowchart LR
 
 ## Xử lý sự cố khi demo
 
-Theo [quan sát ngày 15/12](../evidence/tv4-20261215-closeout/infra.md), apex
-ở **Netlify**, FE preview là **fixture** không nối ví/API; API công khai trả
-HTTP 200 nhưng là Anvil `31337/dao-demo-anvil`, H19, K0, `degraded/lagging`.
-[PR101 `5b4485c`](https://github.com/SE2026-21-1/dao-budget-simulator/pull/101)
-chỉ là thay đổi trên PR, chưa chứng minh đã chuyển apex sang OpenStack.
-
-1. Trước khi trình bày, đối chiếu nguồn, mạng, deployment, K và thời điểm
-   đồng bộ. Sai mạng, không rõ bản chạy hoặc dữ liệu trễ: dừng phần trực tiếp,
-   giữ ảnh lỗi đã che thông tin riêng. Không đổi sang fixture để báo thành công.
-2. Nếu API và UI lệch, TV3 lưu yêu cầu và phản hồi; TV2 đối chiếu `asOfBlock`,
-   hash và revision với bản công bố. Nếu block đã đổi, không kết luận sai số dư
-   từ hai thời điểm khác nhau. Khi chưa rõ kết quả giao dịch, chỉ tra receipt
-   và trạng thái, không gửi lại.
-3. Khi vẫn chưa đủ căn cứ, TV4 chuyển sang cảnh lưu trữ có nhãn nguồn và
-   nêu phần chưa đạt. [Runbook triển khai](../sc10-deployment-architecture.md#7-runbook-and-acceptance-handoff)
-   áp dụng riêng; demo không cho phép chuyển dịch vụ hoặc thao tác trên Sepolia.
+| Lỗi | Nhận biết | Làm ngay |
+|---|---|---|
+| Mất mạng ở phòng bảo vệ | Không mở được trang nào | Dùng 4G. Không được thì mở [ảnh và số liệu đã lưu](../evidence/release-20261226/README.md) hoặc chạy bản local, nói rõ nguồn |
+| RPC chậm | Giao diện báo chậm, `/api/health` ghi `lagging` | Nói rõ dữ liệu ở block nào; mở Etherscan để đối chiếu |
+| API hỏng | Giao diện báo lỗi và nút thử lại, không hiện dữ liệu mẫu | Mở Etherscan. Người vận hành xem log, khởi động lại hoặc rollback |
+| Giao diện hỏng | API vẫn trả 200 | Rollback bản `previous` |
+| Số liệu lệch | So `asOfBlock` và hash của hai bên | Khác block thì không kết luận; tải lại để so cùng block |
+| Không rõ giao dịch đã gửi chưa | Có hash, chưa có receipt | Chỉ tra receipt, không gửi lại |
 
 ## Slide TV4 — nội dung và lời dẫn
 
@@ -183,22 +219,29 @@ revert. Bốn invariant dùng chung chiến dịch 100 × 50 có execute thành 
 
 ---
 
-### Slide 4 — Điều gì còn chặn bàn giao?
+### Slide 4 — Bằng chứng trên Sepolia
 
-- Source đã tích hợp không tương đương triển khai thật.
-- Cần manifest Sepolia, giao dịch thật, dữ liệu khớp và diễn tập bản được chọn.
-- Hình: [các mức nghiệm thu](../sc10-deployment-architecture.md#7-runbook-and-acceptance-handoff).
+- TC01: 700 For, Executed, chi 1.000 BUD. TC02: 100 For, Defeated, không chi.
+- Quỹ 10.000 → 9.000 BUD: chain, database, API và giao diện cùng một số.
+- Dựng lại database từ chain: 0 sai lệch. Clone sạch: 28/28 bước đạt.
+- Hình: [bảy giao dịch](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-8076535084) và [ma trận 49 yêu cầu](../test-plan.md#nghiệm-thu-hiện-hành--26122026).
 
-**Lời dẫn:** “Tôi giữ riêng kết quả script, trình duyệt, ví thật và người dùng.
-Khi chưa xác minh được lịch sử giao dịch hoặc quyền vận hành, nhóm phải dừng;
-không phát lại giao dịch để hoàn tất demo.”
+**Lời dẫn:** “Hai kết quả đối lập đều là giao dịch thật. Ai cũng kiểm lại được trên Etherscan,
+không cần tin giao diện của nhóm.”
 
 ## Demo/video checklist — planned, không phải đã quay
 
-Kịch bản dựng khoảng **5 phút**, không phải thời lượng chạy chain. Dùng đoạn ghi
-đã được phép hoặc bằng chứng lưu trữ, ghi rõ **nguồn, ngày, mạng, SHA, H** trên từng cảnh.
-Chuyển nguồn phải đổi nhãn; không ghép hai ledger thành một. Không quay màn hình
-chứa thông tin xác thực, kho ví, URL riêng hay thông báo cá nhân.
+**Nhóm trình bày trực tiếp, không cần video** ([quyết định](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-8077550454)).
+Checklist trước giờ bảo vệ:
+
+- [ ] Mở trang chính, `/api/health` và Etherscan trên máy sẽ dùng; kiểm bằng mạng của phòng.
+- [ ] Trang TC01 hiện “Đã thực thi”, TC02 hiện “Không thông qua”, quỹ 9.000 BUD.
+- [ ] Mở sẵn ma trận 49 yêu cầu, một lần chạy QA10 và receipt TC01.
+- [ ] Có bản local đã build trên một máy, phòng khi mất mạng.
+- [ ] Không hiện ví, file cấu hình hoặc RPC riêng; không gửi giao dịch mới nếu nhóm chưa đồng ý.
+
+Kịch bản dưới đây viết trước deployment, giữ để tham khảo thứ tự trình bày. Khi demo
+dùng TC01, TC02 trên Sepolia thay cho cảnh lưu trữ local.
 
 | Mốc dựng | Người trình bày và thao tác trên hình | Đối chiếu / lời dẫn |
 |---|---|---|

@@ -52,7 +52,7 @@ function ProposalDetailPage() {
   if (!listProposal) {
     return (
       <div className="panel">
-        <p className="page-heading__eyebrow">Đề xuất · Màn hình 03</p>
+        <p className="page-heading__eyebrow">Đề xuất</p>
         <h1>Không tìm thấy đề xuất</h1>
         <p className="muted">Proposal ID này không tồn tại trong snapshot đang xem. Nếu vừa gửi giao dịch, hãy đợi indexer xuất bản dữ liệu mới.</p>
         <SnapshotInfo variant="wide" context={state.collection.context} />

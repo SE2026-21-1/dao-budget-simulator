@@ -209,14 +209,14 @@ describe("documentation connection and examples", () => {
       scope: { chainId: "8453", deploymentId: "production" },
       invalidBase: false,
     });
-    expect(connection.scopeLabel).not.toContain("QA07");
+    expect(connection.scopeLabel).not.toContain("Ví dụ");
     const example = buildEndpointExamples(endpoint("/api/proposals"), connection);
     expect(example.url).toBe("https://api.example.test/indexer/v1/api/proposals?chainId=8453&deploymentId=production&limit=20");
     expect(example.curl).toBe(`curl -G '${example.url}'`);
     expect(documentationConnection("http://localhost:3000/", null).baseUrl).toBe("http://localhost:3000");
   });
 
-  it("labels absent scope as the explicit OpenAPI QA07 example and uses placeholders without a base or proposal ID", () => {
+  it("labels absent scope as an explicit OpenAPI example and uses placeholders without a base or proposal ID", () => {
     const connection = documentationConnection("", null);
     expect(connection).toMatchObject({
       baseUrl: null, swaggerUrl: null, invalidBase: false,
@@ -225,7 +225,7 @@ describe("documentation connection and examples", () => {
         deploymentId: specification.components.parameters.DeploymentId.example,
       },
     });
-    expect(connection.scopeLabel).toContain("QA07");
+    expect(connection.scopeLabel).toContain("Ví dụ");
     const example = buildEndpointExamples(endpoint("/api/proposals/{id}/votes"), connection);
     expect(example.url).toBe("/api/proposals/<PROPOSAL_ID>/votes?chainId=31337&deploymentId=qa07-e2e&limit=20");
     expect(example.curl).toBe(`curl -G '<API_BASE_URL>${example.url}'`);
@@ -285,7 +285,7 @@ describe("documentation connection and examples", () => {
   ])("does not label an invalid scope as configured", (scope) => {
     const connection = documentationConnection("", scope);
     expect(connection.scope).toEqual({ chainId: "31337", deploymentId: "qa07-e2e" });
-    expect(connection.scopeLabel).toContain("QA07");
+    expect(connection.scopeLabel).toContain("Ví dụ");
   });
 });
 

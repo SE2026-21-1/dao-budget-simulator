@@ -105,7 +105,7 @@ export default function WhatIfPage() {
   }
 
   return <div className="what-if-page">
-    <header className="what-if-intro"><div><h1>What-if Budget Simulator</h1><p>Thử các kế hoạch giải ngân BUD giả định và so sánh tác động của thứ tự thực thi.</p></div><span className="what-if-local">Chỉ chạy cục bộ · SDK TV1</span></header>
+    <header className="what-if-intro"><div><h1>What-if Budget Simulator</h1><p>Thử các kế hoạch giải ngân BUD giả định và so sánh tác động của thứ tự thực thi.</p></div><span className="what-if-local">Chỉ chạy trong trình duyệt</span></header>
     <p className="what-if-muted">Không dự đoán biểu quyết, quorum, ETA hoặc quyền thực thi thật. Nạp thêm chỉ là giả định, không mint hoặc chuyển BUD.</p>
     <div className="what-if-presets" aria-label="Kịch bản mẫu"><span>Kịch bản mẫu</span><button type="button" onClick={() => preset("order")}>1. Đảo thứ tự</button><button type="button" onClick={() => preset("retry")}>2. Nạp thêm và retry</button><button type="button" onClick={() => preset("shared")}>3. Shared Request ID</button></div>
 

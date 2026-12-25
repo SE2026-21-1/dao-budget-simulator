@@ -10,7 +10,9 @@ import { Interface, Transaction, Wallet, ZeroAddress, ZeroHash, id, toQuantity }
 import { createRpc, deployGovernance, requireLoopbackRpc } from '../../scripts/governance_local.mjs';
 import { SEPOLIA, confirmedHeight, deploySepolia, gasLimit, keystoreSigners, requireSepolia,
   submitSignedTransaction, validateRoleMap, waitConfirmed } from '../../scripts/governance_sepolia.mjs';
+import { exportManifest } from '../../scripts/foundry_export_manifest.mjs';
 import { journal, options } from '../../scripts/sepolia_cli.mjs';
+import { readAhead } from '../../scripts/sepolia_read_ahead.mjs';
 import { waitForReceipt } from '../../scripts/receipt.mjs';
 import { createSmokeLifecycle } from '../../scripts/smoke_lifecycle.mjs';
 
@@ -225,6 +227,51 @@ test('synthetic chain exercises full constructors/runtime/ABI, pre-renounce, fin
     assert.equal(manifest.preFundingRoleCheck.stage, 'final');
     assert.equal(manifest.roleCheck.identities.GOV.abiSha256, manifest.provenance.artifacts.GOV.abiSha256);
     assert.ok(manifest.transactions.every(tx => BigInt(tx.gasLimit) >= BigInt(tx.estimate)));
+  });
+});
+
+test('completed journal exports an audited manifest; altered journals and omitted evidence are refused', async t => {
+  await withChain(t, async state => {
+    const fork = await state.deploy();
+    // The exporter refuses fork journals, so relabel this one. Its rows also predate the audited source.
+    const complete = { ...fork, mode: 'SEPOLIA', sourceCommit: '0'.repeat(40) };
+    const run = (value, rpc = state.rpc) => exportManifest(readAhead(rpc, { retryMs: 1 }), { root, source,
+      roleMap: roleMap(state.accounts), journalBytes: Buffer.from(JSON.stringify(value)), exporterSourceCommit: 'f'.repeat(40) });
+    const altered = change => { const value = structuredClone(complete); change(value.transactions); return value; };
+    let reads = 0;
+    const manifest = await run(complete, async (method, params) => {
+      if (++reads % 10 === 0) throw new Error(`${method}: HTTP 503`);
+      return state.rpc(method, params);
+    });
+    assert.equal(manifest.roleCheck.stage, 'final');
+    assert.deepEqual([manifest.sourceCommit, manifest.journalSourceCommit, manifest.exporterSourceCommit],
+      [source, '0'.repeat(40), 'f'.repeat(40)]);
+    for (const [key, { address, deploymentBlock, transactionHash, abiVersion }] of Object.entries(manifest.contracts))
+      assert.deepEqual({ address, deploymentBlock, transactionHash, abiVersion }, fork.contracts[key]);
+    assert.deepEqual(manifest.receipts, fork.receipts);
+
+    await assert.rejects(run(fork), /JOURNAL_MODE/);
+    await assert.rejects(run({ ...complete, status: 'FAIL_STOP_NO_AUTOMATIC_RETRY' }), /JOURNAL_STATUS/);
+    await assert.rejects(run(altered(rows => rows.pop())), /TRANSACTION_COUNT|RECEIPT_COUNT/);
+    await assert.rejects(run(altered(rows => { rows[16].transaction.data = rows[15].transaction.data; })), /JOURNAL_TRANSACTION BUD\.transfer/);
+    await assert.rejects(run(altered(rows => { [rows[12], rows[13]] = [rows[13], rows[12]]; })), /PLANNED_CALL GOV\.delegate/);
+    await assert.rejects(run(altered(rows => { rows[0].transaction.nonce = '0xffff'; })), /JOURNAL_TRANSACTION/);
+    for (const [patch, error] of [
+      [{ transactionIndex: '0xffff' }, /BLOCK_MEMBERSHIP/],
+      [{ from: ZeroAddress }, /RECEIPT_PARTIES/],
+      [{ contractAddress: ZeroAddress }, /RECEIPT_CONTRACT/],
+    ]) {
+      await assert.rejects(run(complete, async (method, params) => {
+        const result = await state.rpc(method, params);
+        return method === 'eth_getTransactionReceipt' ? { ...result, ...patch } : result;
+      }), error);
+    }
+    await assert.rejects(run(complete, async (method, params) => {
+      const result = await state.rpc(method, params);
+      return method === 'eth_getBlockReceipts' ? result.slice(1) : result;
+    }), /Incomplete block receipt response/);
+    await assert.rejects(run(complete, async (method, params) => method === 'eth_getLogs' ? [] : state.rpc(method, params)),
+      /incomplete or contradictory role log evidence/);
   });
 });
 

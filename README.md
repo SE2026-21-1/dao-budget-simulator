@@ -45,7 +45,7 @@ node --import tsx scripts/check_qa07_e2e.mjs --postgres-bin "$PG_BIN" --output /
 
 Lệnh in `QA07_SERVE_READY` kèm địa chỉ giao diện và API; Ctrl-C để dừng và dọn. Bỏ `--serve` thì trình duyệt tự chạy cả vòng đời proposal rồi thoát. Mỗi lần dùng một thư mục `--output` mới.
 
-**Kiểm chứng toàn bộ từ clone sạch** (QA10, 28 bước, khoảng 5 phút trên máy 4 CPU):
+**Kiểm chứng toàn bộ từ clone sạch** (QA10, 28 bước, khoảng 5 phút trên máy 4 CPU; bản này cũng tự chạy cho mọi PR không chỉ sửa tài liệu):
 
 ```bash
 bash scripts/qa10_clean_clone.sh /tmp/dao-qa10-1   # thêm SHA ở cuối để kiểm một commit cụ thể

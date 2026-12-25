@@ -3,7 +3,7 @@
 ## Nghiệm thu hiện hành — 26/12/2026
 
 Đối chiếu trên Dev `544f02dcc87787af32733d26f5e5a64f1c38888f` và hệ thống đang chạy
-(frontend `544f02dc`, backend `6fcfc19e`). **49/49 yêu cầu có bằng chứng kỹ thuật.**
+(frontend `544f02dc`, backend `6fcfc19e`). **49/49 yêu cầu có bằng chứng kỹ thuật**; riêng nhãn testnet của FR11 chờ TV1 quyết định.
 Nhóm chưa chốt bản phát hành: việc đó thuộc [#44](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44) và [#52](https://github.com/SE2026-21-1/dao-budget-simulator/pull/52).
 
 | Nguồn | Nội dung | Kết quả |
@@ -27,7 +27,7 @@ Nhóm chưa chốt bản phát hành: việc đó thuộc [#44](https://github.c
 | FR08 | Execute | `testExecuteAtETAminusOneReverts`, `testTC01ExecuteExactlyAtETAByNonHolder`, `testExecuteCannotRepeatAfterDone`; E2E và live |
 | FR09 | Ngân quỹ | `testInsufficientBudgetRetriesSameReadyOperation`; E2E revert, nạp thêm, chi lại; live vào 10.000, ra 1.000, còn 9.000 |
 | FR10 | Hủy khi Pending | `testCreatorCancelsPendingAndBlocksAllActions`, `testOtherWalletCannotCancelPending`; UI `governanceActions.test.ts`. Chưa bấm hủy trên Sepolia |
-| FR11 | Dashboard | Live: 20 lượt mở trang ở 1366 và 390, số liệu khớp chain cùng block. Nhãn mạng ghi “Sepolia” |
+| FR11 | Dashboard | Live: 20 lượt mở trang ở 1366 và 390, số liệu khớp chain cùng block. **Tiêu chí ghi rõ “mô phỏng testnet” chờ TV1 quyết định**: giao diện hiện chỉ ghi “Sepolia” |
 | FR12 | Phản hồi giao dịch | E2E: từ chối ký giữ form, revert hiện lý do, chỉ báo thành công sau receipt; UI `useTransaction.test.tsx` |
 | FR13 | Thu sự kiện | BE02 103 + 21 test; chi một lần dù có cả Transfer và BudgetDisbursed; live đúng một khoản chi |
 | FR14 | Checkpoint, reorg | BE07 trên máy sạch: SIGKILL giữa batch, reorg thật trên Anvil, vượt cửa sổ thì đòi rebuild |

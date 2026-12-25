@@ -1,0 +1,134 @@
+{
+  "result": "rebuilt",
+  "manifest": {
+    "format": "dao-budget-sepolia-governance-v1",
+    "sha256": "32983c4b6d42c07252d3b5c6af57e2a8cb5a5c4a9a8bd7c34fb33aa82f903248",
+    "sourceCommit": "b5df5ae6f4cac414bb559b9352dd7e16f55b6d47"
+  },
+  "scope": {
+    "chainId": "11155111",
+    "contracts": [
+      {
+        "role": "budget_token",
+        "address": "0x731948d3abc97a53aa22d8b64873925cb4f20ca6",
+        "deploymentBlock": "12407160",
+        "abiVersion": "oz-5.4.0-erc20"
+      },
+      {
+        "role": "governor",
+        "address": "0xffbcb065887238ba56a37b7fa09db8baeccb9e73",
+        "deploymentBlock": "12407172",
+        "abiVersion": "oz-5.4.0-governor"
+      },
+      {
+        "role": "timelock",
+        "address": "0xedd0a76201169480ad297bbf9f75aa32a02929ff",
+        "deploymentBlock": "12407166",
+        "abiVersion": "oz-5.4.0-timelock"
+      },
+      {
+        "role": "treasury",
+        "address": "0xf4a566d127116304da4906c46c5a5807a9531d69",
+        "deploymentBlock": "12407163",
+        "abiVersion": "sc01-itreasury-v1"
+      }
+    ]
+  },
+  "target": {
+    "deploymentId": "1",
+    "deploymentName": "be06-11010f2f6806b85d4f761513"
+  },
+  "confirmations": 2,
+  "requestedBlock": "12411211",
+  "blockHash": "0xd174f38ad42f0d745a239d0801f08708a3e46bc10674ddd5cfcbe07a975e9e15",
+  "chainHeadBefore": "12411297",
+  "safeBlockBefore": "12411295",
+  "chainHeadAfter": "12411387",
+  "safeBlockAfter": "12411385",
+  "rawCheckpoint": {
+    "block": "12411211",
+    "hash": "0xd174f38ad42f0d745a239d0801f08708a3e46bc10674ddd5cfcbe07a975e9e15"
+  },
+  "projection": {
+    "context": {
+      "chainId": "11155111",
+      "deploymentId": "1",
+      "asOfBlock": "12411211",
+      "asOfBlockHash": "0xd174f38ad42f0d745a239d0801f08708a3e46bc10674ddd5cfcbe07a975e9e15",
+      "asOfTimestamp": "1798221648",
+      "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+      "dataKind": "chain"
+    },
+    "counts": {
+      "proposals": 0,
+      "votes": 0,
+      "operations": 0,
+      "transfers": 1,
+      "disbursements": 0
+    },
+    "treasury": {
+      "totalIn": "10000000000000000000000",
+      "totalOut": "0",
+      "balance": "10000000000000000000000"
+    },
+    "ignoredAncillaryEvents": 16,
+    "rawDecodeIssues": 0
+  },
+  "chainMetadata": {
+    "atBlock": "12411211",
+    "blockHash": "0xd174f38ad42f0d745a239d0801f08708a3e46bc10674ddd5cfcbe07a975e9e15",
+    "blockTimestamp": "1798221648",
+    "contractCodeHashes": {
+      "budget_token": {
+        "address": "0x731948d3abc97a53aa22d8b64873925cb4f20ca6",
+        "deploymentBlock": "12407160",
+        "codeHash": "0x84fb5b3e9eac29c95b4ef1a08835480f494b367bdb3e8d67e279500b4e61eabd"
+      },
+      "treasury": {
+        "address": "0xf4a566d127116304da4906c46c5a5807a9531d69",
+        "deploymentBlock": "12407163",
+        "codeHash": "0x351682d93c997fe8a22bdfdd0f442cd247a859ee35c279c470f7462b9538fe19"
+      },
+      "timelock": {
+        "address": "0xedd0a76201169480ad297bbf9f75aa32a02929ff",
+        "deploymentBlock": "12407166",
+        "codeHash": "0xdbbc87018530b06f594bd3f0400a2fc31de7413378ebbc98e032144e4e624b34"
+      },
+      "governor": {
+        "address": "0xffbcb065887238ba56a37b7fa09db8baeccb9e73",
+        "deploymentBlock": "12407172",
+        "codeHash": "0x07ae41ab5204143b8a4576ee34604e685d9c0b2601eb5a96402e4f8aea317ee5"
+      },
+      "governance_token": {
+        "address": "0x5f0dcce22fefbc7f1b38a8ae858cefa4ccbef503",
+        "deploymentBlock": "12407157",
+        "codeHash": "0xe52b7217dcc91df986edeac7f6329de011f8daac1c142a7a8aab4f42a60a18cb"
+      }
+    },
+    "governanceToken": "0x5f0dcce22fefbc7f1b38a8ae858cefa4ccbef503",
+    "governanceConfig": {
+      "proposalThreshold": "50000000000000000000",
+      "quorumNumerator": "20",
+      "quorumDenominator": "100",
+      "votingDelay": "60",
+      "votingPeriod": "300",
+      "minDelay": "120",
+      "clockMode": "mode=timestamp",
+      "govSupply": "1000000000000000000000",
+      "budSupply": "20000000000000000000000"
+    },
+    "treasuryBalance": "10000000000000000000000",
+    "links": {
+      "governor": "0xffbcb065887238ba56a37b7fa09db8baeccb9e73",
+      "governanceToken": "0x5f0dcce22fefbc7f1b38a8ae858cefa4ccbef503",
+      "timelock": "0xedd0a76201169480ad297bbf9f75aa32a02929ff",
+      "treasury": "0xf4a566d127116304da4906c46c5a5807a9531d69",
+      "budgetToken": "0x731948d3abc97a53aa22d8b64873925cb4f20ca6"
+    }
+  },
+  "decodeWarnings": {
+    "complete": true,
+    "unknownTopics": 0,
+    "decodeErrors": 0
+  }
+}

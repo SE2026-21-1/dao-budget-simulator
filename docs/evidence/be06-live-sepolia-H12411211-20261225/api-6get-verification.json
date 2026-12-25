@@ -1,0 +1,352 @@
+{
+  "verifiedAtUtc": "2026-12-25T18:50:00.819Z",
+  "chainId": "11155111",
+  "deploymentId": "be06-11010f2f6806b85d4f761513",
+  "pinnedSnapshot": {
+    "asOfBlock": "12411211",
+    "asOfBlockHash": "0xd174f38ad42f0d745a239d0801f08708a3e46bc10674ddd5cfcbe07a975e9e15",
+    "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f"
+  },
+  "endpoints": {
+    "GET /api/health": {
+      "status": 200,
+      "database": "up",
+      "publication": "ready",
+      "publicationBlock": "12411211",
+      "rawDecodeComplete": true
+    },
+    "GET /api/summary (pinned)": {
+      "status": 200,
+      "asOfBlock": "12411211",
+      "asOfBlockHash": "0xd174f38ad42f0d745a239d0801f08708a3e46bc10674ddd5cfcbe07a975e9e15",
+      "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+      "treasuryBalance": "10000000000000000000000",
+      "recentActivityCount": 1
+    },
+    "GET /api/proposals (pinned)": {
+      "status": 200,
+      "asOfBlock": "12411211",
+      "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+      "totalCount": 0
+    },
+    "GET /api/proposals/1 (pinned, pre-demo 0 proposals)": {
+      "status": 404,
+      "errorCode": "PROPOSAL_NOT_FOUND",
+      "asOfBlock": "12411211",
+      "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f"
+    },
+    "GET /api/proposals/1/votes (pinned, pre-demo 0 proposals)": {
+      "status": 404,
+      "errorCode": "PROPOSAL_NOT_FOUND",
+      "asOfBlock": "12411211",
+      "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f"
+    },
+    "GET /api/treasury/transfers?direction=in (pinned)": {
+      "status": 200,
+      "asOfBlock": "12411211",
+      "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+      "totalCount": 1,
+      "txHash": "0x5076183acbddbf16e3714b2a59221755adf19046d68ffe7e6ad4bfa1f660747b",
+      "blockNumber": "12410868",
+      "amount": "10000000000000000000000"
+    },
+    "NEGATIVE GET /api/summary (wrong asOfBlockHash)": {
+      "status": 409,
+      "errorCode": "SNAPSHOT_INVALIDATED"
+    }
+  },
+  "rawResponses": {
+    "health": {
+      "context": {
+        "chainId": "11155111",
+        "deploymentId": "be06-11010f2f6806b85d4f761513",
+        "asOfBlock": "12411211",
+        "asOfBlockHash": "0xd174f38ad42f0d745a239d0801f08708a3e46bc10674ddd5cfcbe07a975e9e15",
+        "asOfTimestamp": "1798221648",
+        "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+        "dataKind": "chain",
+        "sync": {
+          "status": "lagging",
+          "headBlock": "12411299",
+          "confirmedBlock": "12411297",
+          "indexedBlock": "12411211",
+          "publicationBlock": "12411211",
+          "lagBlocks": "86",
+          "lagSeconds": "716",
+          "confirmations": "2",
+          "lastIndexedAt": "2026-12-25T18:38:04.283Z",
+          "lastRpcCheckAt": "2026-12-25T18:38:04.28+00:00",
+          "recoveryStatus": "ready"
+        }
+      },
+      "data": {
+        "status": "degraded",
+        "database": "up",
+        "indexer": "lagging",
+        "publication": "ready",
+        "recoveryStatus": "ready",
+        "projectionStatus": "current",
+        "publicationBlock": "12411211",
+        "projectionLagBlocks": "0",
+        "rawDecodeComplete": true,
+        "rawDecodeIssues": {
+          "unknownTopics": 0,
+          "decodeErrors": 0
+        },
+        "ignoredAncillaryEvents": 16
+      }
+    },
+    "summary": {
+      "context": {
+        "chainId": "11155111",
+        "deploymentId": "be06-11010f2f6806b85d4f761513",
+        "asOfBlock": "12411211",
+        "asOfBlockHash": "0xd174f38ad42f0d745a239d0801f08708a3e46bc10674ddd5cfcbe07a975e9e15",
+        "asOfTimestamp": "1798221648",
+        "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+        "dataKind": "chain",
+        "sync": {
+          "status": "lagging",
+          "headBlock": "12411299",
+          "confirmedBlock": "12411297",
+          "indexedBlock": "12411211",
+          "publicationBlock": "12411211",
+          "lagBlocks": "86",
+          "lagSeconds": "716",
+          "confirmations": "2",
+          "lastIndexedAt": "2026-12-25T18:38:04.283Z",
+          "lastRpcCheckAt": "2026-12-25T18:38:04.28+00:00",
+          "recoveryStatus": "ready"
+        }
+      },
+      "data": {
+        "treasury": {
+          "token": {
+            "symbol": "BUD",
+            "address": "0x731948d3abc97a53aa22d8b64873925cb4f20ca6",
+            "decimals": 18
+          },
+          "address": "0xf4a566d127116304da4906c46c5a5807a9531d69",
+          "balance": "10000000000000000000000",
+          "totalIn": "10000000000000000000000",
+          "totalOut": "0"
+        },
+        "governance": {
+          "govToken": {
+            "symbol": "GOV",
+            "address": "0x5f0dcce22fefbc7f1b38a8ae858cefa4ccbef503",
+            "decimals": 18
+          },
+          "governor": "0xffbcb065887238ba56a37b7fa09db8baeccb9e73",
+          "timelock": "0xedd0a76201169480ad297bbf9f75aa32a02929ff",
+          "clockMode": "mode=timestamp",
+          "totalSupply": "1000000000000000000000",
+          "votingDelay": "60",
+          "votingPeriod": "300",
+          "timelockDelay": "120",
+          "quorumNumerator": "20",
+          "proposalThreshold": "50000000000000000000",
+          "quorumDenominator": "100"
+        },
+        "proposalCounts": {
+          "total": 0,
+          "byState": {
+            "Active": 0,
+            "Queued": 0,
+            "Pending": 0,
+            "Canceled": 0,
+            "Defeated": 0,
+            "Executed": 0,
+            "Succeeded": 0
+          }
+        },
+        "recentActivity": [
+          {
+            "to": "0xf4a566d127116304da4906c46c5a5807a9531d69",
+            "from": "0xc6c45af390ed5e12eef809d3960bb9f5e45a6f40",
+            "type": "Transfer",
+            "token": "0x731948d3abc97a53aa22d8b64873925cb4f20ca6",
+            "amount": "10000000000000000000000",
+            "logIndex": "671",
+            "blockHash": "0x2c8cd1fef58e7c0b214c9ffea2608017f94d9696147b46d3ecaa7117b702a1c7",
+            "direction": "in",
+            "requestId": null,
+            "proposalId": null,
+            "blockNumber": "12410868",
+            "transactionHash": "0x5076183acbddbf16e3714b2a59221755adf19046d68ffe7e6ad4bfa1f660747b",
+            "transactionIndex": "251"
+          }
+        ]
+      }
+    },
+    "proposals": {
+      "context": {
+        "chainId": "11155111",
+        "deploymentId": "be06-11010f2f6806b85d4f761513",
+        "asOfBlock": "12411211",
+        "asOfBlockHash": "0xd174f38ad42f0d745a239d0801f08708a3e46bc10674ddd5cfcbe07a975e9e15",
+        "asOfTimestamp": "1798221648",
+        "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+        "dataKind": "chain",
+        "sync": {
+          "status": "lagging",
+          "headBlock": "12411299",
+          "confirmedBlock": "12411297",
+          "indexedBlock": "12411211",
+          "publicationBlock": "12411211",
+          "lagBlocks": "86",
+          "lagSeconds": "716",
+          "confirmations": "2",
+          "lastIndexedAt": "2026-12-25T18:38:04.283Z",
+          "lastRpcCheckAt": "2026-12-25T18:38:04.28+00:00",
+          "recoveryStatus": "ready"
+        }
+      },
+      "data": [],
+      "pagination": {
+        "limit": 20,
+        "totalCount": 0,
+        "nextCursor": null
+      }
+    },
+    "proposalDetail404": {
+      "context": {
+        "chainId": "11155111",
+        "deploymentId": "be06-11010f2f6806b85d4f761513",
+        "asOfBlock": "12411211",
+        "asOfBlockHash": "0xd174f38ad42f0d745a239d0801f08708a3e46bc10674ddd5cfcbe07a975e9e15",
+        "asOfTimestamp": "1798221648",
+        "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+        "dataKind": "chain",
+        "sync": {
+          "status": "lagging",
+          "headBlock": "12411299",
+          "confirmedBlock": "12411297",
+          "indexedBlock": "12411211",
+          "publicationBlock": "12411211",
+          "lagBlocks": "86",
+          "lagSeconds": "716",
+          "confirmations": "2",
+          "lastIndexedAt": "2026-12-25T18:38:04.283Z",
+          "lastRpcCheckAt": "2026-12-25T18:38:04.28+00:00",
+          "recoveryStatus": "ready"
+        }
+      },
+      "error": {
+        "code": "PROPOSAL_NOT_FOUND",
+        "message": "Proposal không tồn tại tại snapshot H.",
+        "details": {
+          "proposalId": "1"
+        },
+        "retryable": false
+      }
+    },
+    "proposalVotes404": {
+      "context": {
+        "chainId": "11155111",
+        "deploymentId": "be06-11010f2f6806b85d4f761513",
+        "asOfBlock": "12411211",
+        "asOfBlockHash": "0xd174f38ad42f0d745a239d0801f08708a3e46bc10674ddd5cfcbe07a975e9e15",
+        "asOfTimestamp": "1798221648",
+        "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+        "dataKind": "chain",
+        "sync": {
+          "status": "lagging",
+          "headBlock": "12411299",
+          "confirmedBlock": "12411297",
+          "indexedBlock": "12411211",
+          "publicationBlock": "12411211",
+          "lagBlocks": "86",
+          "lagSeconds": "716",
+          "confirmations": "2",
+          "lastIndexedAt": "2026-12-25T18:38:04.283Z",
+          "lastRpcCheckAt": "2026-12-25T18:38:04.28+00:00",
+          "recoveryStatus": "ready"
+        }
+      },
+      "error": {
+        "code": "PROPOSAL_NOT_FOUND",
+        "message": "Proposal không tồn tại tại snapshot H.",
+        "details": {
+          "proposalId": "1"
+        },
+        "retryable": false
+      }
+    },
+    "transfers": {
+      "context": {
+        "chainId": "11155111",
+        "deploymentId": "be06-11010f2f6806b85d4f761513",
+        "asOfBlock": "12411211",
+        "asOfBlockHash": "0xd174f38ad42f0d745a239d0801f08708a3e46bc10674ddd5cfcbe07a975e9e15",
+        "asOfTimestamp": "1798221648",
+        "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+        "dataKind": "chain",
+        "sync": {
+          "status": "lagging",
+          "headBlock": "12411299",
+          "confirmedBlock": "12411297",
+          "indexedBlock": "12411211",
+          "publicationBlock": "12411211",
+          "lagBlocks": "86",
+          "lagSeconds": "716",
+          "confirmations": "2",
+          "lastIndexedAt": "2026-12-25T18:38:04.283Z",
+          "lastRpcCheckAt": "2026-12-25T18:38:04.28+00:00",
+          "recoveryStatus": "ready"
+        }
+      },
+      "data": [
+        {
+          "to": "0xf4a566d127116304da4906c46c5a5807a9531d69",
+          "from": "0xc6c45af390ed5e12eef809d3960bb9f5e45a6f40",
+          "token": "0x731948d3abc97a53aa22d8b64873925cb4f20ca6",
+          "amount": "10000000000000000000000",
+          "logIndex": "671",
+          "blockHash": "0x2c8cd1fef58e7c0b214c9ffea2608017f94d9696147b46d3ecaa7117b702a1c7",
+          "direction": "in",
+          "requestId": null,
+          "proposalId": null,
+          "blockNumber": "12410868",
+          "transactionHash": "0x5076183acbddbf16e3714b2a59221755adf19046d68ffe7e6ad4bfa1f660747b",
+          "transactionIndex": "251"
+        }
+      ],
+      "pagination": {
+        "limit": 20,
+        "totalCount": 1,
+        "nextCursor": null
+      }
+    },
+    "wrongHash409": {
+      "context": {
+        "chainId": "11155111",
+        "deploymentId": "be06-11010f2f6806b85d4f761513",
+        "asOfBlock": "12411211",
+        "asOfBlockHash": "0xd174f38ad42f0d745a239d0801f08708a3e46bc10674ddd5cfcbe07a975e9e15",
+        "asOfTimestamp": "1798221648",
+        "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+        "dataKind": "chain",
+        "sync": {
+          "status": "lagging",
+          "headBlock": "12411299",
+          "confirmedBlock": "12411297",
+          "indexedBlock": "12411211",
+          "publicationBlock": "12411211",
+          "lagBlocks": "86",
+          "lagSeconds": "716",
+          "confirmations": "2",
+          "lastIndexedAt": "2026-12-25T18:38:04.283Z",
+          "lastRpcCheckAt": "2026-12-25T18:38:04.28+00:00",
+          "recoveryStatus": "ready"
+        }
+      },
+      "error": {
+        "code": "SNAPSHOT_INVALIDATED",
+        "message": "Hash yêu cầu không còn canonical tại H.",
+        "details": {},
+        "retryable": false
+      }
+    }
+  }
+}

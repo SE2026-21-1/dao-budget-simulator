@@ -1,12 +1,19 @@
 name: QA10 clean clone
 
-# A fresh machine follows README from `git clone`. Runs when the procedure changes, or on demand for a release candidate.
+# A fresh machine follows README from `git clone`. Runs when product code or the procedure changes,
+# or on demand for a release candidate. Only this workflow runs the full browser scenario.
 on:
   pull_request:
-    paths: [scripts/qa10_clean_clone.sh, .github/workflows/qa10-clean-clone.yml]
+    paths:
+      - contracts/**
+      - frontend/src/**
+      - indexer/**
+      - scripts/check_qa07_e2e.mjs
+      - scripts/qa10_clean_clone.sh
+      - .github/workflows/qa10-clean-clone.yml
   push:
     branches: [docs/tv4-final-qa-release-handover]
-    paths: [scripts/qa10_clean_clone.sh, .github/workflows/qa10-clean-clone.yml]
+    paths: [scripts/**, .github/workflows/qa10-clean-clone.yml]
   workflow_dispatch:
     inputs:
       commit:

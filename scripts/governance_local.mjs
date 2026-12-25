@@ -280,7 +280,12 @@ export async function canonicalAuditLogs(rpc, manifest, height) {
     }
     if (!useBlockReceipts) {
       batch = [];
-      for (const transactionHash of block.transactions) batch.push(await call('eth_getTransactionReceipt', [transactionHash]));
+      for (const transactionHash of block.transactions) {
+        assert.equal(typeof transactionHash, 'string', 'Audit needs transaction hashes, not partial transaction objects');
+        const receipt = await call('eth_getTransactionReceipt', [transactionHash]);
+        assert.equal(receipt?.transactionHash?.toLowerCase(), transactionHash.toLowerCase(), 'Wrong audit receipt transaction');
+        batch.push(receipt);
+      }
     }
     assert.ok(Array.isArray(batch), 'Invalid block receipt response');
     assert.equal(batch.length, block.transactions.length, 'Incomplete block receipt response');

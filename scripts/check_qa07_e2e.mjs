@@ -248,10 +248,14 @@ try {
   await page.goto(`${uiBase}/proposals/new`);
   await page.getByRole('button', { name: 'Kết nối ví', exact: true }).first().click();
   await page.getByText('Đã kết nối', { exact: true }).waitFor();
-  await page.locator('#proposal-title').fill('QA07 same-proposal browser lifecycle');
-  await page.locator('#proposal-body').fill('QA07 browser receipt to real worker to API to UI; one proposal and deployment.');
-  await page.locator('#proposal-recipient').fill(accounts.recipient);
-  await page.locator('#proposal-amount').fill('11000');
+  const draft = {
+    '#proposal-title': 'QA07 same-proposal browser lifecycle',
+    '#proposal-body': 'QA07 browser receipt to real worker to API to UI; one proposal and deployment.',
+    '#proposal-recipient': accounts.recipient,
+    '#proposal-amount': '11000',
+  };
+  const fillDraft = async () => { for (const [field, value] of Object.entries(draft)) await page.locator(field).fill(value); };
+  await fillDraft();
   await page.getByRole('button', { name: 'Tiếp tục: xem lại' }).click();
   const reviewedId = page.getByRole('region', { name: 'Xem lại đề xuất' }).locator('code.governance-address');
   const requestId = await reviewedId.getAttribute('title');
@@ -259,17 +263,20 @@ try {
   await page.evaluate(() => window.__QA07_WALLET__.wrongNetwork());
   await page.getByRole('banner').getByText('Sai mạng', { exact: true }).waitFor();
   assert.equal(await reviewedId.count(), 0, 'Network changes invalidate the prior review');
+  assert.equal(await page.locator('#proposal-title').inputValue(), '', 'Drafts belong to one wallet network');
+  await fillDraft();
   await page.getByRole('button', { name: 'Tiếp tục: xem lại' }).click();
   assert.equal(await page.getByRole('button', { name: 'Ký và tạo đề xuất' }).isDisabled(), true);
   await screenshot(page, '01-wrong-network');
   await page.getByRole('button', { name: 'Chuyển mạng', exact: true }).click();
   await page.getByText('Đã kết nối', { exact: true }).waitFor();
+  for (const [field, value] of Object.entries(draft)) assert.equal(await page.locator(field).inputValue(), value, `${field} is restored on the original network`);
   await page.getByRole('button', { name: 'Tiếp tục: xem lại' }).click();
   assert.equal(await reviewedId.getAttribute('title'), requestId);
   await page.evaluate(() => window.__QA07_WALLET__.rejectNext());
   await page.getByRole('button', { name: 'Ký và tạo đề xuất' }).click();
-  await page.locator('.transaction-status--error').waitFor();
-  assert.match(await page.locator('.transaction-status--error').innerText(), /từ chối/);
+  await page.locator('.transaction-status--rejected').waitFor();
+  assert.match(await page.locator('.transaction-status--rejected').innerText(), /từ chối/);
   assert.equal(report.browserTransactions.length, 0); await screenshot(page, '02-signature-rejected-adapter');
   await page.getByRole('button', { name: 'Ký và tạo đề xuất' }).click();
   await page.locator('.transaction-status--success').waitFor();

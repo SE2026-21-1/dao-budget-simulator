@@ -7,6 +7,23 @@ Không cấu hình API thì UI dùng fixture read-only; lỗi live API không fa
 TV4 đã chạy [browser governance cùng proposal bằng adapter Anvil](docs/qa07-e2e.md),
 không phải MetaMask Extension. [Nghiệm thu theo SHA và giới hạn](docs/evidence/tv4-20261123-acceptance.md)
 tách backend, evidence máy nhận lịch sử, E2E adapter, testnet và release.
+
+## Sepolia — deployment và nghiệm thu ứng dụng
+
+Trên chain `11155111`, TV4 đã hoàn tất 6/6 funding và 17/17 `DEPLOYED_K2`.
+[TV2 xác nhận recovery và ghi nhận ngoại lệ](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-8072030174).
+Dùng [manifest chính thức và provenance](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-8072842837)
+cho cả backend và frontend. Không chạy lại deployment. SHA-256 của `manifest.json`:
+`32983c4b6d42c07252d3b5c6af57e2a8cb5a5c4a9a8bd7c34fb33aa82f903248`.
+Phân biệt nguồn journal `86a0a5df`, nguồn audit `b5df5ae6`, exporter `08652202`
+và SHA ứng dụng. Không dùng pin `e17ef61` của quy trình cũ cho manifest này.
+
+Xem [checklist nghiệm thu](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-8073073079)
+và [hướng dẫn OpenStack](docs/cicd.md). `VITE_DEPLOYMENT_ID` là tên
+`target.deploymentName` từ BE06, không phải ID số trong PostgreSQL.
+
+### Phạm vi lịch sử của các quyết định SC10
+
 [Sepolia preparation](docs/sepolia-deployment.md) không cấp quyền ví/ký/gửi.
 [SC10 architecture / yêu cầu R2](docs/sc10-deployment-architecture.md#11-pr100-requirements-decision--revision-r2) tách Contract
 Release Readiness (A), actual Sepolia Verification (B), End-to-End Acceptance (C)
@@ -23,13 +40,12 @@ tự adopt PR100. Xem [quyết định PR100-R2-20261214](docs/sc10-deployment-a
 và governing/assurance registry §6/§10; yêu cầu bổ sung PR100 vẫn
 FEASIBILITY_NOT_DEMONSTRATED, không là kết luận
 DAO/Sepolia bất khả thi.
-D1 đã tích hợp tại Dev `c597d1e89a7e965a2145a4616d80ea722df82d3c`; F97 OPEN,
-D4 UNKNOWN/HOLD/prefix=null, TIMING_NO_GO và TTL720 inactive giữ nguyên.
-Chưa promote `Dev`→`main`, actual Sepolia PASS hoặc chốt release.
+Các giới hạn F97, D4, TIMING_NO_GO và TTL720 của luồng cũ không mô tả
+deployment Foundry trên đây. Nghiệm thu ứng dụng và phát hành là hai bước riêng.
 
 ## Trạng thái các task TV1
 
-**TV1: 9/10 nhiệm vụ COMPLETED (90%, SC01–SC09); SC10 PENDING/BLOCKED, chờ Sepolia.**
+**SC01–SC09 đã hoàn thành. SC10 đã triển khai, còn nghiệm thu demo và dữ liệu.**
 SC01 đã [nghiệm thu chính thức tại PR3](https://github.com/SE2026-21-1/dao-budget-simulator/pull/3#issuecomment-7430660011);
 xem [source, evidence và giới hạn nghiệm thu](docs/sc01-validation.md).
 
@@ -49,7 +65,7 @@ Các mục evidence có ngày/SHA cũ bên dưới là lịch sử, không là c
 | SC07 — Hoàn thiện unit test và test biên | COMPLETED phạm vi test/mapping TV1; không đóng toàn QA04/QA05 |
 | SC08 — Tích hợp local | COMPLETED phạm vi local integration đã accepted; không thay current-release/Sepolia E2E hoặc full MetaMask governance campaign |
 | SC09 — Review dữ liệu và tài liệu contract | COMPLETED phạm vi documentation/data review; [TV4 approval PR66](https://github.com/SE2026-21-1/dao-budget-simulator/pull/66#pullrequestreview-6101123940) |
-| SC10 — Testnet và bàn giao | PENDING/BLOCKED, chờ Sepolia; giữ deployment pin e17ef61, actual deployment/audit/Executed+Defeated và same-H acceptance chưa hoàn tất |
+| SC10 — Testnet và bàn giao | Đã có deployment, audit và manifest; cần bằng chứng Executed + Defeated trên Sepolia và đối chiếu BE06/API/UI cùng H. |
 
 ## Môi trường Foundry — TV4 Operation
 

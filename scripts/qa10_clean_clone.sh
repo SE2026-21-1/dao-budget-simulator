@@ -20,7 +20,7 @@ step() { # name, command
   printf '%s\t%s\t%s\t%s\n' "$name" "$code" "$((SECONDS - start))" "${2//$'\n'/; }" >> "$TSV"
 }
 
-step clone 'git clone https://github.com/SE2026-21-1/dao-budget-simulator.git "$QA10_SRC" && cd "$QA10_SRC" && git checkout --detach -- "$QA10_REF" && git submodule update --init --recursive'
+step clone 'git clone https://github.com/SE2026-21-1/dao-budget-simulator.git "$QA10_SRC" && cd "$QA10_SRC" && git checkout --detach "$QA10_REF" && git submodule update --init --recursive'
 cd "$SRC" || exit 1
 step toolchain 'forge --version; cast --version; anvil --version; node --version | grep -Fx "v$(cat .nvmrc)"; npm --version; python3 --version; docker --version'
 

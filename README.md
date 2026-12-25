@@ -14,7 +14,7 @@ Trạng thái 26/12/2026: hệ thống đang chạy trên Sepolia (`11155111`), 
 
 - [Kết quả nghiệm thu theo 49 yêu cầu](docs/test-plan.md#nghiệm-thu-hiện-hành--26122026)
 - [Báo cáo TV4: kiến trúc, vận hành, bảo vệ](docs/report/tv4-qa-devops.md) và [hướng dẫn OpenStack](docs/cicd.md)
-- [Readiness TV2](https://github.com/SE2026-21-1/dao-budget-simulator/pull/89), [báo cáo TV1](docs/report/tv1-smart-contracts.md), [báo cáo TV3](docs/report/tv3-frontend.md)
+- [Readiness TV2](docs/tv2-release-readiness.md), [báo cáo TV1](docs/report/tv1-smart-contracts.md), [báo cáo TV3](docs/report/tv3-frontend.md)
 
 ## Chạy trên máy mới
 
@@ -45,7 +45,7 @@ node --import tsx scripts/check_qa07_e2e.mjs --postgres-bin "$PG_BIN" --output /
 
 Lệnh in `QA07_SERVE_READY` kèm địa chỉ giao diện và API; Ctrl-C để dừng và dọn. Bỏ `--serve` thì trình duyệt tự chạy cả vòng đời proposal rồi thoát. Mỗi lần dùng một thư mục `--output` mới.
 
-**Kiểm chứng toàn bộ từ clone sạch** (QA10, 28 bước, khoảng 5 phút trên máy 4 CPU; bản này cũng tự chạy cho mọi PR không chỉ sửa tài liệu):
+**Kiểm chứng toàn bộ từ clone sạch** (QA10, 28 bước, khoảng 5 phút trên máy 4 CPU; bản này cũng tự chạy cho PR đổi mã nguồn, test, script hoặc README):
 
 ```bash
 bash scripts/qa10_clean_clone.sh /tmp/dao-qa10-1   # thêm SHA ở cuối để kiểm một commit cụ thể

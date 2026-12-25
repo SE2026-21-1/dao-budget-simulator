@@ -1,7 +1,7 @@
 # QA07 — Browser → worker → API → UI trên môi trường dùng một lần
 
 > **Hiện hành 26/12/2026:** đạt trên [máy sạch](evidence/qa10-clean-clone-20261226/README.md); workflow `qa10-clean-clone.yml`
-> chạy bài này cho mọi PR không chỉ sửa tài liệu. Bản nháp thuộc từng mạng: ví sang mạng khác thì form trống,
+> chạy bài này cho PR đổi mã nguồn, test, script hoặc README. Bản nháp thuộc từng mạng: ví sang mạng khác thì form trống,
 > quay lại thì bản nháp và request ID được khôi phục. Các mục ghi ngày cũ là lịch sử.
 
 > **Mốc 29/11/2026:** [nghiệm thu và gates mới](evidence/tv4-followup-20261129/acceptance.md).

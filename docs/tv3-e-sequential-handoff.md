@@ -1,14 +1,8 @@
-# TV3 → TV4 — E sequential / frontend handoff
+# TV3 → TV4 — Foundry Sepolia frontend handoff
 
-**Preparation only; live deployment and cutover HOLD.** This checklist does not
-adopt an E policy, authenticate a key, grant custody/activation, authorize funding,
-signing/broadcast, or change infrastructure. Stop C optimization. The
-[E decision request](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7917430555)
-has [TV3 scoped design ACCEPT](https://github.com/SE2026-21-1/dao-budget-simulator/pull/138#pullrequestreview-6443835310),
-also [recorded on #20](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-7918238348).
-That is not policy adoption or approval of the offline prototype as an operator
-runner. Preserve existing policy, clock/checkpoint decisions and historical
-UNKNOWN/HOLD. No new architecture or requirement reduction.
+**Deployment complete; frontend cutover not established here.** Use §2.
+The 21 December E snapshot and §5 are historical evidence, not prerequisites
+or release pins. This handoff does not authorize signing or infrastructure changes.
 
 ## 1. Source, evidence and release identity
 
@@ -56,23 +50,18 @@ Unmerged PRs below are not part of Dev merely because their checks passed.
 
 ## 2. Actual deployment intake — before live runtime
 
-- [ ] **Foundry is the current deployment route; Option B is retired.** TV1/TV4
-  hand over the actual reconciled six funding receipts and all 17 deployment
-  receipts with canonical K2 (two descendant blocks, not consensus finality),
-  retained history, exact deployment source and final role/runtime audit. The
-  [Foundry exporter on reviewed Dev](https://github.com/SE2026-21-1/dao-budget-simulator/blob/b5df5ae6f4cac414bb559b9352dd7e16f55b6d47/scripts/foundry_export_manifest.mjs)
-  produces a standalone manifest, not a strict BE06 bundle. The
-  [7-vs-6 `testnetScripts` mismatch](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-8065850881)
-  blocks post-deployment export at the reviewed Dev SHA; TV1/TV4 own the fix.
-  Preserve the actual deployment source separately from any later exporter SHA.
-- [ ] The [legacy SC10 exporter](../scripts/sc10_manifest_export.mjs) and strict
-  BE06 v1 bundle bind the original e17 deployment source and history. Do not
-  rerun the retired route, relabel a Foundry manifest as an e17 bundle, or use
-  standalone `--manifest` as a bypass. **HOLD for a TV1/TV4 Foundry handoff and
-  a TV2-reviewed strict intake that accepts its actual provenance** before
-  frontend runtime preparation. The legacy v1 integrity contract remains:
-  `complete.json`, status `COMPLETE`, and exact lengths/SHA-256 for
-  `manifest.json`, `proof.json`, `provenance.json` and the five full ABIs.
+- [x] [TV4 published the official manifest](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-8072842837)
+  after six funding receipts and 17/17 deployment receipts at K2. Final role
+  audit: `12411117`, tip `12411149`. Use those bytes, not the pre-merge export.
+  Journal `86a0a5df`, audited source `b5df5ae6`, exporter `08652202` and the
+  selected application release are separate identities.
+- [ ] Use `npm run be06:package-foundry` on Dev with the published source and
+  manifest pins. Manifest SHA-256:
+  `32983c4b6d42c07252d3b5c6af57e2a8cb5a5c4a9a8bd7c34fb33aa82f903248`;
+  approved provenance SHA-256:
+  `5c8c1b28101bf7726653fd064299e7ddd37f8f74f54a38c03dced78cdd92b081`.
+  The Foundry bundle includes `complete.json`, `manifest.json`, `provenance.json`
+  and five ABIs. Do not require legacy `proof.json` or relabel the deployment.
 - [ ] Verify actual manifest chain `11155111`, `mode=SEPOLIA`,
   `status=DEPLOYED_K2`, `confirmations="2"`, approved source/provenance,
   `scanFromBlock` at the first CREATE and all 17 operation/receipt identities.
@@ -93,9 +82,8 @@ Unmerged PRs below are not part of Dev merely because their checks passed.
   Timelock; Timelock self-admin, only Governor proposer/executor/canceller;
   no zero-address open executor or deployer temporary admin. Verify delegation,
   configured clock/delays and seed. Browser code-existence/linkage is not this audit.
-- [ ] Once TV2 has accepted the Foundry-compatible path, require strict BE06
-  integrity/provenance checks, not a legacy `--manifest` bypass. For v1 these
-  are [`--manifest-bundle` and `--bundle-provenance-sha256`](be06.md#sepolia-complete-public-export-intake).
+- [ ] Require strict BE06 verification using `--manifest-bundle` and
+  `--bundle-provenance-sha256`, not standalone `--manifest`.
   On a separately authorized **new empty target DB**, rebuild/export/compare
   against the same accepted bundle at explicit `--at H`.
   Require `sourceAudit.height ≤ H ≤ head−2`, fresh original anchors/receipts,
@@ -161,30 +149,15 @@ FE **dao-demo-fe-01**, Nginx loopback `:80`; BE **dao-demo-01**, isolated
   schema downgrade, Anvil fallback or rebuilding from moving HEAD. Application
   rollback cannot undo CREATE, renounce or a confirmed transfer.
 
-## 4. D1/D6 and original acceptance — unchanged
+## 4. Governance demo on the existing deployment
 
-[PR130](https://github.com/SE2026-21-1/dao-budget-simulator/pull/130) already provides
-[offline preparation/verification](sc10-plan-a-packet.md#chuẩn-bị-và-đối-chiếu-d1d6-offline)
-for exact approved profile/map bytes: D1 A, D6 D; outer Governor/value0, inner
-Treasury/value0, `disburse(requestId, recipient, 1000 × 10^18)`, raw FR03 UTF-8,
-requestId/descriptionHash/proposalId, nonce/gas and exactly seven unsigned fields.
-It makes no RPC/sign/send request. E must preserve these payload/ABI bindings,
-ordinary form RNG and FR03/UI requirements; off-form payload acceptance is not
-ordinary-form acceptance. No new frontend gate is imposed on B1–B17.
-
-**Select a corrected FR03 packet, not the prototype's plain descriptions.**
-PR138 inherits `sc10-case-fork.mjs:360–379`, which constructs plain text
-`caseId | Executed/Defeated | ...`; this is not `{version:1,title,body}` JSON.
-The [TV3 review](https://github.com/SE2026-21-1/dao-budget-simulator/pull/138#pullrequestreview-6443835310)
-records appropriate rejection by the PR130 importer. Generate/select the
-FR03-compatible description/requestId before the approved profile/packet is
-frozen, then preserve its exact UTF-8 and derived IDs through all seven actions.
-Do not reserialize an approved payload or reuse IDs from the plain-text fixture.
-No claim is made that those two fixtures are the same packet. Diagnostic
-`sequential-manifest.json` (PR138), like PR134's `academic-manifest.json` and
-combined `academic-abis.json`, is **not** the operational complete bundle schema
-in §2; never use it directly as BE06/runtime activation evidence. These prototype
-limitations do not block E deployment design, but their FR03/cutover claims HOLD.
+Use the ordinary FR03 proposal form on the verified deployment. Preserve the
+exact UTF-8 `{version:1,title,body}` JSON, fresh request ID, description hash,
+proposal ID and Treasury `disburse` calldata (zero native value).
+Compare the approved recipient and amount before any authorized wallet action.
+The [PR130 offline packet](https://github.com/SE2026-21-1/dao-budget-simulator/pull/130)
+requires an e17 case profile. It and the plain-text E fixtures are historical
+tests only. Do not import them, change the Foundry map or weaken validation.
 
 - [ ] After actual deployment, approve a named operator-wallet unsigned
   preparation/export route separately; if exact preview/export cannot be
@@ -199,11 +172,9 @@ limitations do not block E deployment design, but their FR03/cutover claims HOLD
   BUD. Capture real receipts/blocks/K2 and post-demo rebuild/compare at covering H;
   synthetic mining or empty-proposal API is not SC10-C PASS.
 
-## 5. Review queue and scoped dispositions
+## 5. Historical review snapshot (21 December)
 
-The requested-reviewer column records the inspection snapshot, before the new
-TV3 dispositions linked below. #125 now has formal inactive-source APPROVE;
-#133 and #134 have scoped COMMENT reviews. E has the priority decision above.
+The following dispositions describe the former E experiments only.
 No review approves live operation or reopens C optimization.
 
 | PR / exact head prefix | Recorded finding/disposition | Requested reviewers |

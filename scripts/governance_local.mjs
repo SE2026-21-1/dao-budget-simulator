@@ -274,7 +274,8 @@ export async function canonicalAuditLogs(rpc, manifest, height) {
     if (useBlockReceipts) {
       try { batch = await call('eth_getBlockReceipts', [block.hash]); }
       catch (error) {
-        if (!/method not found|-32601|unsupported/i.test(error.message)) throw error;
+        if (![-32601, -32004].includes(error.code)
+          && !/method not found|-32601|method not supported|-32004|unsupported/i.test(error.message)) throw error;
         useBlockReceipts = false;
       }
     }

@@ -13,12 +13,12 @@ const receipts = block.transactions.map((transactionHash, index) => {
   return { ...identity, status: '0x1', logs: [{ ...identity, address, removed: false, logIndex: `0x${index}` }] };
 });
 
-function audit(batch, fallback) {
+function audit(batch, fallback, unavailable = new Error('Method not found')) {
   return canonicalAuditLogs(async (method, params) => {
     if (method === 'eth_getBlockByNumber') return block;
     if (method === 'eth_getBlockReceipts') {
       assert.deepEqual(params, [block.hash]);
-      if (fallback) throw new Error('Method not found');
+      if (fallback) throw unavailable;
       return batch;
     }
     if (method === 'eth_getTransactionReceipt' && fallback) return fallback(params[0]);
@@ -48,4 +48,13 @@ test('fallback requires each receipt to match the transaction requested', async 
   const result = await audit(null, tx => receipts[lookup(tx)]);
   assert.deepEqual(result.logs, receipts.flatMap(receipt => receipt.logs));
   await assert.rejects(audit(null, tx => receipts[1 - lookup(tx)]), /Wrong audit receipt transaction/);
+});
+
+test('unsupported block receipts fall back, but a transient RPC failure does not', async () => {
+  const lookup = tx => receipts[block.transactions.indexOf(tx)];
+  for (const error of [new Error('Method not supported'), Object.assign(new Error('Unavailable'), { code: -32004 })]) {
+    const result = await audit(null, lookup, error);
+    assert.deepEqual(result.logs, receipts.flatMap(receipt => receipt.logs));
+  }
+  await assert.rejects(audit(null, lookup, new Error('RPC timed out')), /RPC timed out/);
 });

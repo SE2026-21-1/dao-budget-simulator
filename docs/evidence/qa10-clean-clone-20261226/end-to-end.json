@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "checks": [
+    "same browser-created proposal: propose/vote/queue/reverted-execute/funded-execute; receipts, worker, rendered UI revision and summary-pinned API H/hash/revision reconciled despite a newer real worker publication",
+    "adapter wrong-network locks signing; adapter code4001 rejection with no tx; confirmed-not-indexed; real receipt revert; loading/network error/retry; actual worker recovering503 and cursor409 with canonical recovery",
+    "desktop 1366x900 and mobile 390x844 screenshots captured from real rendered pages"
+  ],
+  "browserErrors": [],
+  "runtime": {
+    "node": "v24.15.0",
+    "postgresBinary": "postgres (PostgreSQL) 18.4",
+    "chrome": "158.0.8127.88",
+    "playwright": "1.56.1",
+    "anvil": "anvil Version: 1.8.5\nCommit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f\nBuild Timestamp: 2026-10-05T17:18:54.332175693Z (1791220734)\nBuild Profile: dist"
+  },
+  "transactions": [
+    {
+      "method": "propose",
+      "transactionHash": "0x99a4b26ad30a201717b0fad7eb8c5407983caa8445e479ced0eb7f80ef82ec10",
+      "status": "0x1"
+    },
+    {
+      "method": "castVote",
+      "transactionHash": "0x27a71cf3ee0e2373f7cc6fe7cc8399e429610ad6ab33908c837fb03ac9553959",
+      "status": "0x1"
+    },
+    {
+      "method": "queue",
+      "transactionHash": "0x773efaf094ed9209a81f182e72dd4eb6e5f22d7630162f7e6c3daf7154979b1f",
+      "status": "0x1"
+    },
+    {
+      "method": "execute",
+      "transactionHash": "0x745ebaf3cb24eb6840cc1f06d4e196ad338f4d808e895ceaa13a0902120a3a07",
+      "status": "0x0"
+    },
+    {
+      "method": "execute",
+      "transactionHash": "0x0af28142242bff9520e76adfd59b06a3aa2fa7c2259a5dc21d8c2619555357e6",
+      "status": "0x1"
+    }
+  ],
+  "treasuryBalance": "1000000000000000000000",
+  "recipientBalance": "11000000000000000000000",
+  "recovery": {
+    "summary": 503,
+    "oldCursor": 409,
+    "recovered": 200
+  }
+}

@@ -17,8 +17,8 @@ UNKNOWN/HOLD. No new architecture or requirement reduction.
 | Current remote Dev observed 21 Dec 2026 | `a612c025c6c87a399d10b92ac8e9f89f6e34157d`, merge of [PR130](https://github.com/SE2026-21-1/dao-budget-simulator/pull/130), reviewed head `4b9db029f3c7e8be9bc63bc5784f68ba62c69323`; do not redo this integration |
 | Actual Dev-push CI | [TV4 CI #665 / 50830230751](https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/50830230751): completed SUCCESS, all 11 jobs SUCCESS including image publication; [frontend CD security](https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/50830230831) and [Foundry fallback](https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/50830230864) SUCCESS |
 | Other checks on that SHA | [TV4 CI 50830246980](https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/50830246980) is **pull_request**, SUCCESS with publish SKIPPED; not the Dev-push publication. Other PR SC10/What-if checks passed; Netlify neutral/success checks are not OpenStack gates |
-| Contract deployment source | `e17ef61a8a51518005c38b0808cdc06fe7a68bbf`; not Dev, application, helper, workflow blob or artifact SHA |
-| Frontend production source (unchanged by this test/documentation PR) | **`a612c025c6c87a399d10b92ac8e9f89f6e34157d`**; current integration adds tests/evidence only, not production frontend code |
+| Historical E contract source | `e17ef61a8a51518005c38b0808cdc06fe7a68bbf`; not the current Foundry deployment, Dev, application, helper, workflow blob or artifact SHA |
+| Frontend production tree in the 21 Dec snapshot | Unchanged from `a612c025c6c87a399d10b92ac8e9f89f6e34157d` by this PR; tests, Docker build inputs and evidence are not a new production source pin |
 | Eligible existing application artifact | Dev-push **50830230751 / run 665**, artifact **17451315396**, `tv4-frontend-a612c025c6c87a399d10b92ac8e9f89f6e34157d`, **655550 bytes**, expires **2027-01-04T15:11:03Z**, original ZIP SHA-256 **`9936e90f1bf68b6e150a3c177c4d8928727bd7562947c08dee3a9e3b1f7ab660`**; workflow blob **`721ef7cf07e718f9b4f72aa680c217d6aa982211`**. Downloaded by ID: ZIP digest MATCH, all ten dist-file checksums OK, `commit.txt` exact a612c02 and runtime mode `required`. This identifies a candidate, not activation permission |
 | Existing source/synthetic evidence | PASS within exact-source scopes: [independent E review and evidence](evidence/tv3-e-sequential-20261221/README.md), separate real local browser/worker/API workflow and targeted frontend regression; not live Sepolia. Prototype FR03/manifest boundaries remain below |
 | Live SC10-B/C / FE/BE / rollback | **HOLD — actual accepted deployment bundle, strict BE06, healthy Sepolia API, matching UI and same-deployment live rollback absent from this handoff** |
@@ -56,21 +56,28 @@ Unmerged PRs below are not part of Dev merely because their checks passed.
 
 ## 2. Actual deployment intake — before live runtime
 
-- [ ] TV4/TV1 provide actual same-case F6 and **B17 COMPLETE_K2**, original
-  retained history and final role/runtime audit. K2 means **two descendant
-  blocks**, not consensus finality. Export only into a new directory with the
-  existing [read-only exporter](../scripts/sc10_manifest_export.mjs).
-- [ ] Require `complete.json`, format
-  `dao-budget-sc10-manifest-export-complete-v1`, status `COMPLETE`, and exact
-  lengths/SHA-256 of all eight payloads: `manifest.json`, `proof.json`,
-  `provenance.json`, `abi/{GOV,BUD,Treasury,Timelock,Governor}.json`.
-  Bundle provenance format is `dao-budget-sc10-manifest-export-v1`.
-  Approve provenance independently, not by trusting its completion marker.
-- [ ] Manifest is `dao-budget-sepolia-governance-v1`, `mode=SEPOLIA`,
-  `status=DEPLOYED_K2`, `chainId="11155111"`, `confirmations="2"`, exact e17
-  `sourceCommit`, approved config/provenance/export bindings, `scanFromBlock`
-  at B1 and all 17 operation/receipt identities. Each of the five `contracts`
-  has actual `address`, `deploymentBlock`, `transactionHash`, `abiVersion`:
+- [ ] **Foundry is the current deployment route; Option B is retired.** TV1/TV4
+  hand over the actual reconciled six funding receipts and all 17 deployment
+  receipts with canonical K2 (two descendant blocks, not consensus finality),
+  retained history, exact deployment source and final role/runtime audit. The
+  [Foundry exporter on reviewed Dev](https://github.com/SE2026-21-1/dao-budget-simulator/blob/b5df5ae6f4cac414bb559b9352dd7e16f55b6d47/scripts/foundry_export_manifest.mjs)
+  produces a standalone manifest, not a strict BE06 bundle. The
+  [7-vs-6 `testnetScripts` mismatch](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-8065850881)
+  blocks post-deployment export at the reviewed Dev SHA; TV1/TV4 own the fix.
+  Preserve the actual deployment source separately from any later exporter SHA.
+- [ ] The [legacy SC10 exporter](../scripts/sc10_manifest_export.mjs) and strict
+  BE06 v1 bundle bind the original e17 deployment source and history. Do not
+  rerun the retired route, relabel a Foundry manifest as an e17 bundle, or use
+  standalone `--manifest` as a bypass. **HOLD for a TV1/TV4 Foundry handoff and
+  a TV2-reviewed strict intake that accepts its actual provenance** before
+  frontend runtime preparation. The legacy v1 integrity contract remains:
+  `complete.json`, status `COMPLETE`, and exact lengths/SHA-256 for
+  `manifest.json`, `proof.json`, `provenance.json` and the five full ABIs.
+- [ ] Verify actual manifest chain `11155111`, `mode=SEPOLIA`,
+  `status=DEPLOYED_K2`, `confirmations="2"`, approved source/provenance,
+  `scanFromBlock` at the first CREATE and all 17 operation/receipt identities.
+  Each of the five `contracts` records has `address`, `deploymentBlock`,
+  `transactionHash` and `abiVersion`:
 
   | Manifest key / full ABI | ABI version | Public address env |
   |---|---|---|
@@ -86,10 +93,11 @@ Unmerged PRs below are not part of Dev merely because their checks passed.
   Timelock; Timelock self-admin, only Governor proposer/executor/canceller;
   no zero-address open executor or deployer temporary admin. Verify delegation,
   configured clock/delays and seed. Browser code-existence/linkage is not this audit.
-- [ ] TV2 uses [strict BE06 bundle intake](be06.md#sepolia-complete-public-export-intake),
-  never the legacy `--manifest` bypass. On a separately authorized **new empty
-  target DB**, rebuild/export/compare with the same `--manifest-bundle`,
-  independently approved `--bundle-provenance-sha256` and explicit `--at H`.
+- [ ] Once TV2 has accepted the Foundry-compatible path, require strict BE06
+  integrity/provenance checks, not a legacy `--manifest` bypass. For v1 these
+  are [`--manifest-bundle` and `--bundle-provenance-sha256`](be06.md#sepolia-complete-public-export-intake).
+  On a separately authorized **new empty target DB**, rebuild/export/compare
+  against the same accepted bundle at explicit `--at H`.
   Require `sourceAudit.height ≤ H ≤ head−2`, fresh original anchors/receipts,
   compare equal, five registered roles and durable `be06Verification=verified`.
   Retain failed targets for diagnosis, not automatic reset/retry.

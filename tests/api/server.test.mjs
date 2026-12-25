@@ -493,6 +493,17 @@ test('readers blocked behind the cleanup of an expired snapshot are served, not 
   } finally { cleaner.release(); }
 });
 
+test('a snapshot conflict that never clears ends in DATA_NOT_READY', async () => {
+  await pool.query(`CREATE FUNCTION always_conflict() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'conflict' USING ERRCODE='40001'; END $$`);
+  try {
+    await pool.query('CREATE TRIGGER always_conflict BEFORE DELETE ON api_read_snapshots FOR EACH STATEMENT EXECUTE FUNCTION always_conflict()');
+    const refused = await get('/summary');
+    assert.equal(refused.status, 503);
+    assert.equal(refused.body.error.code, 'DATA_NOT_READY');
+  } finally { await pool.query('DROP FUNCTION always_conflict() CASCADE'); }
+  assert.equal((await get('/summary')).status, 200);
+});
+
 test('BE07 gates every data endpoint and cached cursor in recovering/replaying/rebuild_required phases',async()=>{
   const initial=await get('/proposals',{limit:'1'});assert.equal(initial.status,200);
   const cursor=initial.body.pagination.nextCursor;assert.ok(cursor);

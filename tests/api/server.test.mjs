@@ -470,6 +470,29 @@ test('numeric keyset pages are complete, filters bind cursors, and old H survive
   }
 });
 
+test('readers blocked behind the cleanup of an expired snapshot are served, not refused', async () => {
+  assert.equal((await get('/summary')).status, 200);
+  await pool.query('UPDATE api_read_snapshots SET expires_at=clock_timestamp() WHERE deployment_id=$1 AND block_number=5', [deploymentId]);
+  const paths = ['/summary', '/proposals', '/treasury/transfers'];
+  const cleaner = await pool.connect();
+  try {
+    await cleaner.query('BEGIN');
+    assert.equal((await cleaner.query('DELETE FROM api_read_snapshots WHERE expires_at<=clock_timestamp()')).rowCount, 1);
+    const readers = Promise.all(paths.map((path) => get(path)));
+    let blocked = 0;
+    for (let attempt = 0; attempt < 200 && blocked < paths.length; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      blocked = (await pool.query(`SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock'`)).rows[0].n;
+    }
+    assert.equal(blocked, paths.length);
+    await cleaner.query('COMMIT');
+    for (const reader of await readers) {
+      assert.equal(reader.status, 200, JSON.stringify(reader.body));
+      assert.equal(reader.body.context.asOfBlock, '5');
+    }
+  } finally { cleaner.release(); }
+});
+
 test('BE07 gates every data endpoint and cached cursor in recovering/replaying/rebuild_required phases',async()=>{
   const initial=await get('/proposals',{limit:'1'});assert.equal(initial.status,200);
   const cursor=initial.body.pagination.nextCursor;assert.ok(cursor);

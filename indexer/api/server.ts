@@ -565,7 +565,9 @@ async function getSnapshot(pool: Pool, scope: Scope, query: Map<string, string>,
   } catch (error) {
     await client.query('ROLLBACK').catch(() => undefined);
     if (error instanceof ApiError) throw error;
-    if ((error as { code?: string })?.code === '23505') return getSnapshot(pool, scope, query, cursor, ttlSeconds);
+    // Another reader stored this snapshot (23505) or removed an expired one (40001) after this transaction began.
+    if (error instanceof Error && 'code' in error && (error.code === '23505' || error.code === '40001'))
+      return getSnapshot(pool, scope, query, cursor, ttlSeconds);
     throw new ApiError(503, 'DATA_NOT_READY', 'Không thể đọc publication PostgreSQL nhất quán.', {}, true);
   } finally { client.release(); }
 }

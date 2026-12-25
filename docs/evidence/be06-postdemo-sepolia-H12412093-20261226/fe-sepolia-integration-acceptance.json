@@ -1,0 +1,173 @@
+{
+  "verifiedAtUtc": "2026-12-25T20:32:10.702Z",
+  "scope": {
+    "role": "TV2 independent read-only frontend-backend integration acceptance",
+    "walletConnected": false,
+    "transactionsSigned": 0,
+    "expectedApiBaseUrl": "https://api.dao-budget-simulator.xyz",
+    "expectedChainId": "11155111",
+    "expectedDeploymentId": "be06-11010f2f6806b85d4f761513"
+  },
+  "officialContractsMatch": {
+    "gov": {
+      "address": "0x5f0dcce22fefbc7f1b38a8ae858cefa4ccbef503",
+      "matchesRuntimeConfig": true,
+      "matchesApiSummary": true,
+      "matchesUi": true
+    },
+    "bud": {
+      "address": "0x731948d3abc97a53aa22d8b64873925cb4f20ca6",
+      "matchesRuntimeConfig": true,
+      "matchesApiSummary": true,
+      "matchesUi": true
+    },
+    "treasury": {
+      "address": "0xf4a566d127116304da4906c46c5a5807a9531d69",
+      "matchesRuntimeConfig": true,
+      "matchesApiSummary": true,
+      "matchesUi": true
+    },
+    "timelock": {
+      "address": "0xedd0a76201169480ad297bbf9f75aa32a02929ff",
+      "matchesRuntimeConfig": true,
+      "matchesApiSummary": true,
+      "matchesUi": true
+    },
+    "governor": {
+      "address": "0xffbcb065887238ba56a37b7fa09db8baeccb9e73",
+      "matchesRuntimeConfig": true,
+      "matchesApiSummary": true,
+      "matchesUi": true
+    }
+  },
+  "previewFrontend": {
+    "url": "https://fe-preview.dao-budget-simulator.xyz",
+    "verdict": "PASS",
+    "releaseJson": {
+      "httpStatus": 200,
+      "schema": 1,
+      "mode": "live",
+      "sha": "9717165fa012a2afdabfb985ea80c5cf6efde095",
+      "run_id": 51836294617,
+      "run_number": 805,
+      "artifact_id": 17868103300,
+      "digest": "sha256:1ef98c721269c938d4f40bd70c692b37bb2207b91d02c89e0ddd021881e7bd3a",
+      "runtime_digest": "sha256:113ebad153256db36c768ccdc1bc4aecbad36d2bfda786b311b16ffd31356be8",
+      "size": 655555
+    },
+    "runtimeConfig": {
+      "httpStatus": 200,
+      "VITE_API_BASE_URL": "https://api.dao-budget-simulator.xyz",
+      "VITE_CHAIN_ID": "11155111",
+      "VITE_CHAIN_NAME": "Sepolia",
+      "VITE_DATA_SOURCE": "live",
+      "VITE_DEPLOYMENT_ID": "be06-11010f2f6806b85d4f761513",
+      "VITE_EXPLORER_URL": "https://sepolia.etherscan.io"
+    },
+    "browserNetworkRequests": {
+      "apiBaseMatched": "https://api.dao-budget-simulator.xyz",
+      "queryScope": "chainId=11155111&deploymentId=be06-11010f2f6806b85d4f761513",
+      "endpointsObserved": {
+        "GET /api/health": 200,
+        "GET /api/summary": 200,
+        "GET /api/proposals?limit=20": 200,
+        "GET /api/treasury/transfers?limit=20": 200
+      },
+      "failedApiRequests": 0,
+      "consoleErrors": 0
+    },
+    "snapshotConsistency": {
+      "dataKind": "chain",
+      "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+      "observedLiveProgression": [
+        {
+          "asOfBlock": "12411912",
+          "asOfBlockHash": "0x902cc18cf2562534accd71a8ba2cd5f30b8e10a972a33d3aae6b6ae8050dd880"
+        },
+        {
+          "asOfBlock": "12411914",
+          "asOfBlockHash": "0xb805ca3e0e809d1d2bd941ad6a47cdcaacae4524b502b5defa49eb9b35b715f4"
+        },
+        {
+          "asOfBlock": "12411915",
+          "asOfBlockHash": "0x1367d9dd0f4f8195e798802494fe2f7233f86fc6d00a694785a4982794b4b20b",
+          "dualRpcCanonicalMatch": true,
+          "confirmationsAtCheck": 10
+        },
+        {
+          "asOfBlock": "12411917",
+          "asOfBlockHash": "0xec78edbc53139fbf42772d4e6c84ae04e64f97b86e1b7e931927746d2788d773",
+          "dualRpcCanonicalMatch": true,
+          "confirmationsAtCheck": 8
+        }
+      ]
+    },
+    "uiViewsVerified": {
+      "dashboard": {
+        "sepoliaBanner": true,
+        "treasuryBalanceDisplay": "10.000 BUD",
+        "totalInDisplay": "10.000 BUD",
+        "totalOutDisplay": "0 BUD",
+        "proposalsCount": 0,
+        "inboundTransfersCount": 1,
+        "inboundTransferTxHash": "0x5076183acbddbf16e3714b2a59221755adf19046d68ffe7e6ad4bfa1f660747b",
+        "inboundTransferBlock": "12410868",
+        "loadingSettledCleanly": true,
+        "transientOneBlockLagObservedAndRecovered": true
+      },
+      "proposals": {
+        "count": 0,
+        "blockDisplayed": "12411914",
+        "snapshotRevisionDisplayed": "783a3292-cb20-465a-9676-1781b6090c0f"
+      },
+      "treasury": {
+        "addressDisplayed": "0xf4a566d127116304da4906c46c5a5807a9531d69",
+        "balanceDisplayed": "10.000 BUD",
+        "transfersCount": 1,
+        "snapshotBlockDisplayed": "12411914"
+      },
+      "governance": {
+        "chainIdDisplayed": "11155111",
+        "deploymentIdDisplayed": "be06-11010f2f6806b85d4f761513",
+        "clockModeDisplayed": "mode=timestamp",
+        "totalSupplyDisplayed": "1.000 GOV",
+        "proposalThresholdDisplayed": "50 GOV",
+        "quorumDisplayed": "20%",
+        "votingDelayDisplayed": "60s",
+        "votingPeriodDisplayed": "300s",
+        "timelockDelayDisplayed": "120s"
+      }
+    },
+    "persistenceChecks": {
+      "pageReloadPreservedSepolia": true,
+      "freshTabNavigationPreservedSepolia": true,
+      "noAnvilFallback": true,
+      "noFixtureFallback": true
+    },
+    "metaMaskRealWalletTested": false
+  },
+  "apexWebsite": {
+    "url": "https://dao-budget-simulator.xyz",
+    "verifiedAtUtc": "2026-12-25T20:33:44Z",
+    "authoritativeDns1111": {
+      "status": "NOERROR",
+      "aRecords": ["104.21.15.17", "172.67.161.5"],
+      "aaaaRecords": ["2606:4700:3035::6815:f11", "2606:4700:3036::ac43:a105"],
+      "ttlSeconds": 300
+    },
+    "httpDirectViaCloudflareEdge": {
+      "rootHttpStatus": 200,
+      "serverHeader": "cloudflare",
+      "cacheControl": "no-store, no-transform",
+      "bundleAsset": "/assets/index-Bx4SDDu4.js",
+      "releaseJsonMatchesPreviewByteForByte": true,
+      "runtimeConfigMatchesPreviewByteForByte": true,
+      "servingLiveSepolia": true,
+      "servingAnvilOrFixture": false
+    },
+    "browserSandboxObservation": {
+      "result": "ERR_NAME_NOT_RESOLVED",
+      "cause": "Local resolver IPv4 DNS propagation/cache lag immediately following apex cutover to Cloudflare (TTL 300); authoritative 1.1.1.1 and Cloudflare edge already serve live Sepolia release 9717165f."
+    }
+  }
+}

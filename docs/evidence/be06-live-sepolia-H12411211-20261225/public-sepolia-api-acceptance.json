@@ -1,0 +1,366 @@
+{
+  "verifiedAtUtc": "2026-12-25T19:42:34.083Z",
+  "endpoint": "https://api.dao-budget-simulator.xyz",
+  "chainId": "11155111",
+  "deploymentId": "be06-11010f2f6806b85d4f761513",
+  "notAnvilOrFixture": {
+    "dataKind": "chain",
+    "anvil31337WithSepoliaNameStatus": 404,
+    "anvil31337DaoDemoAnvilStatus": 404
+  },
+  "pinnedSnapshot": {
+    "asOfBlock": "12411689",
+    "asOfBlockHash": "0x975bc2350d8ab92f417ee8770b3f67476fc0965e8c5da2147c54ac81f009b15f",
+    "asOfTimestamp": "1798227708",
+    "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+    "sync": {
+      "status": "lagging",
+      "headBlock": "12411691",
+      "confirmedBlock": "12411689",
+      "indexedBlock": "12411690",
+      "publicationBlock": "12411689",
+      "lagBlocks": "0",
+      "lagSeconds": "11",
+      "confirmations": "2",
+      "lastIndexedAt": "2026-12-25T19:42:28.306Z",
+      "lastRpcCheckAt": "2026-12-25T19:42:16.623+00:00",
+      "recoveryStatus": "ready"
+    }
+  },
+  "independentRpcCrossCheck": {
+    "chainIdPrimary": "11155111",
+    "chainIdSecondary": "11155111",
+    "rpcHeadPrimary": "12411692",
+    "rpcHeadSecondary": "12411692",
+    "confirmationsPrimary": "3",
+    "confirmationsSecondary": "3",
+    "k2Satisfied": true,
+    "canonicalHashMatchPrimary": true,
+    "canonicalHashMatchSecondary": true,
+    "timestampMatch": true,
+    "eip1898TreasuryBudBalanceAtH": "10000000000000000000000",
+    "treasuryBalanceMatchesApi": true
+  },
+  "sixGetEndpoints": {
+    "GET /api/health": {
+      "status": 200,
+      "data": {
+        "status": "degraded",
+        "database": "up",
+        "indexer": "lagging",
+        "publication": "ready",
+        "recoveryStatus": "ready",
+        "projectionStatus": "lagging",
+        "publicationBlock": "12411689",
+        "projectionLagBlocks": "1",
+        "rawDecodeComplete": true,
+        "rawDecodeIssues": {
+          "unknownTopics": 0,
+          "decodeErrors": 0
+        },
+        "ignoredAncillaryEvents": 16
+      },
+      "context": {
+        "chainId": "11155111",
+        "deploymentId": "be06-11010f2f6806b85d4f761513",
+        "asOfBlock": "12411689",
+        "asOfBlockHash": "0x975bc2350d8ab92f417ee8770b3f67476fc0965e8c5da2147c54ac81f009b15f",
+        "asOfTimestamp": "1798227708",
+        "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+        "dataKind": "chain",
+        "sync": {
+          "status": "lagging",
+          "headBlock": "12411691",
+          "confirmedBlock": "12411689",
+          "indexedBlock": "12411690",
+          "publicationBlock": "12411689",
+          "lagBlocks": "0",
+          "lagSeconds": "11",
+          "confirmations": "2",
+          "lastIndexedAt": "2026-12-25T19:42:28.306Z",
+          "lastRpcCheckAt": "2026-12-25T19:42:16.623+00:00",
+          "recoveryStatus": "ready"
+        }
+      }
+    },
+    "GET /api/summary (pinned)": {
+      "status": 200,
+      "context": {
+        "chainId": "11155111",
+        "deploymentId": "be06-11010f2f6806b85d4f761513",
+        "asOfBlock": "12411689",
+        "asOfBlockHash": "0x975bc2350d8ab92f417ee8770b3f67476fc0965e8c5da2147c54ac81f009b15f",
+        "asOfTimestamp": "1798227708",
+        "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+        "dataKind": "chain",
+        "sync": {
+          "status": "lagging",
+          "headBlock": "12411691",
+          "confirmedBlock": "12411689",
+          "indexedBlock": "12411690",
+          "publicationBlock": "12411689",
+          "lagBlocks": "0",
+          "lagSeconds": "12",
+          "confirmations": "2",
+          "lastIndexedAt": "2026-12-25T19:42:28.306Z",
+          "lastRpcCheckAt": "2026-12-25T19:42:16.623+00:00",
+          "recoveryStatus": "ready"
+        }
+      },
+      "treasury": {
+        "address": "0xf4a566d127116304da4906c46c5a5807a9531d69",
+        "token": {
+          "address": "0x731948d3abc97a53aa22d8b64873925cb4f20ca6",
+          "symbol": "BUD",
+          "decimals": 18
+        },
+        "balance": "10000000000000000000000",
+        "totalIn": "10000000000000000000000",
+        "totalOut": "0"
+      },
+      "proposalCounts": {
+        "total": 0,
+        "byState": {
+          "Pending": 0,
+          "Active": 0,
+          "Succeeded": 0,
+          "Defeated": 0,
+          "Queued": 0,
+          "Executed": 0,
+          "Canceled": 0
+        }
+      },
+      "governance": {
+        "governor": "0xffbcb065887238ba56a37b7fa09db8baeccb9e73",
+        "timelock": "0xedd0a76201169480ad297bbf9f75aa32a02929ff",
+        "govToken": {
+          "address": "0x5f0dcce22fefbc7f1b38a8ae858cefa4ccbef503",
+          "symbol": "GOV",
+          "decimals": 18
+        },
+        "clockMode": "mode=timestamp",
+        "proposalThreshold": "50000000000000000000",
+        "votingDelay": "60",
+        "votingPeriod": "300",
+        "timelockDelay": "120",
+        "quorumNumerator": "20",
+        "quorumDenominator": "100",
+        "totalSupply": "1000000000000000000000"
+      },
+      "recentActivityCount": 1
+    },
+    "GET /api/proposals (pinned)": {
+      "status": 200,
+      "context": {
+        "chainId": "11155111",
+        "deploymentId": "be06-11010f2f6806b85d4f761513",
+        "asOfBlock": "12411689",
+        "asOfBlockHash": "0x975bc2350d8ab92f417ee8770b3f67476fc0965e8c5da2147c54ac81f009b15f",
+        "asOfTimestamp": "1798227708",
+        "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+        "dataKind": "chain",
+        "sync": {
+          "status": "lagging",
+          "headBlock": "12411691",
+          "confirmedBlock": "12411689",
+          "indexedBlock": "12411690",
+          "publicationBlock": "12411689",
+          "lagBlocks": "0",
+          "lagSeconds": "12",
+          "confirmations": "2",
+          "lastIndexedAt": "2026-12-25T19:42:28.306Z",
+          "lastRpcCheckAt": "2026-12-25T19:42:16.623+00:00",
+          "recoveryStatus": "ready"
+        }
+      },
+      "count": 0,
+      "pagination": {
+        "limit": 20,
+        "totalCount": 0,
+        "nextCursor": null
+      }
+    },
+    "GET /api/proposals/:id (pinned)": {
+      "status": 404,
+      "targetId": "1",
+      "errorCode": "PROPOSAL_NOT_FOUND",
+      "context": {
+        "chainId": "11155111",
+        "deploymentId": "be06-11010f2f6806b85d4f761513",
+        "asOfBlock": "12411689",
+        "asOfBlockHash": "0x975bc2350d8ab92f417ee8770b3f67476fc0965e8c5da2147c54ac81f009b15f",
+        "asOfTimestamp": "1798227708",
+        "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+        "dataKind": "chain",
+        "sync": {
+          "status": "lagging",
+          "headBlock": "12411692",
+          "confirmedBlock": "12411690",
+          "indexedBlock": "12411690",
+          "publicationBlock": "12411689",
+          "lagBlocks": "1",
+          "lagSeconds": "6",
+          "confirmations": "2",
+          "lastIndexedAt": "2026-12-25T19:42:29.475Z",
+          "lastRpcCheckAt": "2026-12-25T19:42:29.462+00:00",
+          "recoveryStatus": "ready"
+        }
+      }
+    },
+    "GET /api/proposals/:id/votes (pinned)": {
+      "status": 404,
+      "targetId": "1",
+      "errorCode": "PROPOSAL_NOT_FOUND",
+      "context": {
+        "chainId": "11155111",
+        "deploymentId": "be06-11010f2f6806b85d4f761513",
+        "asOfBlock": "12411689",
+        "asOfBlockHash": "0x975bc2350d8ab92f417ee8770b3f67476fc0965e8c5da2147c54ac81f009b15f",
+        "asOfTimestamp": "1798227708",
+        "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+        "dataKind": "chain",
+        "sync": {
+          "status": "lagging",
+          "headBlock": "12411692",
+          "confirmedBlock": "12411690",
+          "indexedBlock": "12411690",
+          "publicationBlock": "12411689",
+          "lagBlocks": "1",
+          "lagSeconds": "6",
+          "confirmations": "2",
+          "lastIndexedAt": "2026-12-25T19:42:29.475Z",
+          "lastRpcCheckAt": "2026-12-25T19:42:29.462+00:00",
+          "recoveryStatus": "ready"
+        }
+      }
+    },
+    "GET /api/treasury/transfers?direction=in (pinned)": {
+      "status": 200,
+      "context": {
+        "chainId": "11155111",
+        "deploymentId": "be06-11010f2f6806b85d4f761513",
+        "asOfBlock": "12411689",
+        "asOfBlockHash": "0x975bc2350d8ab92f417ee8770b3f67476fc0965e8c5da2147c54ac81f009b15f",
+        "asOfTimestamp": "1798227708",
+        "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+        "dataKind": "chain",
+        "sync": {
+          "status": "lagging",
+          "headBlock": "12411692",
+          "confirmedBlock": "12411690",
+          "indexedBlock": "12411690",
+          "publicationBlock": "12411689",
+          "lagBlocks": "1",
+          "lagSeconds": "6",
+          "confirmations": "2",
+          "lastIndexedAt": "2026-12-25T19:42:29.475Z",
+          "lastRpcCheckAt": "2026-12-25T19:42:29.462+00:00",
+          "recoveryStatus": "ready"
+        }
+      },
+      "count": 1,
+      "firstTx": {
+        "to": "0xf4a566d127116304da4906c46c5a5807a9531d69",
+        "from": "0xc6c45af390ed5e12eef809d3960bb9f5e45a6f40",
+        "token": "0x731948d3abc97a53aa22d8b64873925cb4f20ca6",
+        "amount": "10000000000000000000000",
+        "logIndex": "671",
+        "blockHash": "0x2c8cd1fef58e7c0b214c9ffea2608017f94d9696147b46d3ecaa7117b702a1c7",
+        "direction": "in",
+        "requestId": null,
+        "proposalId": null,
+        "blockNumber": "12410868",
+        "transactionHash": "0x5076183acbddbf16e3714b2a59221755adf19046d68ffe7e6ad4bfa1f660747b",
+        "transactionIndex": "251"
+      }
+    }
+  },
+  "cors": {
+    "https://dao-budget-simulator.xyz": {
+      "optionsStatus": 204,
+      "optionsAcao": "https://dao-budget-simulator.xyz",
+      "getStatus": 200,
+      "getAcao": "https://dao-budget-simulator.xyz"
+    },
+    "https://fe-preview.dao-budget-simulator.xyz": {
+      "optionsStatus": 204,
+      "optionsAcao": "https://fe-preview.dao-budget-simulator.xyz",
+      "getStatus": 200,
+      "getAcao": "https://fe-preview.dao-budget-simulator.xyz"
+    },
+    "https://other.invalid": {
+      "optionsStatus": 403,
+      "optionsAcao": null,
+      "getStatus": 403,
+      "getAcao": null
+    }
+  },
+  "negativeChecks": {
+    "wrongAsOfBlockHash": {
+      "status": 409,
+      "code": "SNAPSHOT_INVALIDATED"
+    },
+    "missingAsOfBlockHash": {
+      "status": 400,
+      "code": "INVALID_ARGUMENT"
+    },
+    "unknownQueryParam": {
+      "status": 400,
+      "code": "INVALID_ARGUMENT"
+    },
+    "anvilChain31337SepoliaName": {
+      "status": 404,
+      "code": "DEPLOYMENT_NOT_FOUND"
+    },
+    "anvilChain31337DaoDemoAnvil": {
+      "status": 404,
+      "code": "DEPLOYMENT_NOT_FOUND"
+    },
+    "unknownDeploymentId": {
+      "status": 404,
+      "code": "DEPLOYMENT_NOT_FOUND"
+    }
+  },
+  "followUpSyncedHealthCheck": {
+    "verifiedAtUtc": "2026-12-25T19:44:10.550Z",
+    "status": 200,
+    "data": {
+      "status": "ok",
+      "database": "up",
+      "indexer": "synced",
+      "publication": "ready",
+      "recoveryStatus": "ready",
+      "projectionStatus": "current",
+      "publicationBlock": "12411698",
+      "projectionLagBlocks": "0",
+      "rawDecodeComplete": true,
+      "rawDecodeIssues": {
+        "unknownTopics": 0,
+        "decodeErrors": 0
+      },
+      "ignoredAncillaryEvents": 16
+    },
+    "context": {
+      "chainId": "11155111",
+      "deploymentId": "be06-11010f2f6806b85d4f761513",
+      "asOfBlock": "12411698",
+      "asOfBlockHash": "0x7e1346acdf2760e5c74de848062b3457169f4ca3716344be9a6ece45284cf3e2",
+      "asOfTimestamp": "1798227816",
+      "snapshotRevision": "783a3292-cb20-465a-9676-1781b6090c0f",
+      "dataKind": "chain",
+      "sync": {
+        "status": "synced",
+        "headBlock": "12411700",
+        "confirmedBlock": "12411698",
+        "indexedBlock": "12411698",
+        "publicationBlock": "12411698",
+        "lagBlocks": "0",
+        "lagSeconds": "7",
+        "confirmations": "2",
+        "lastIndexedAt": "2026-12-25T19:44:10.550Z",
+        "lastRpcCheckAt": "2026-12-25T19:44:10.54+00:00",
+        "recoveryStatus": "ready"
+      }
+    }
+  }
+}

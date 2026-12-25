@@ -1,0 +1,170 @@
+{
+  "result": "equal",
+  "requestedBlock": "12411211",
+  "chainCrossCheck": {
+    "block": "12411211",
+    "hash": "0xd174f38ad42f0d745a239d0801f08708a3e46bc10674ddd5cfcbe07a975e9e15",
+    "reference": "PASS",
+    "rebuild": "PASS",
+    "proposals": 0,
+    "operations": 0,
+    "treasuryBalance": "10000000000000000000000"
+  },
+  "mismatches": [],
+  "reference": {
+    "context": {
+      "chainId": "11155111",
+      "scope": {
+        "chainId": "11155111",
+        "contracts": [
+          {
+            "role": "budget_token",
+            "address": "0x731948d3abc97a53aa22d8b64873925cb4f20ca6",
+            "deploymentBlock": "12407160",
+            "abiVersion": "oz-5.4.0-erc20"
+          },
+          {
+            "role": "governor",
+            "address": "0xffbcb065887238ba56a37b7fa09db8baeccb9e73",
+            "deploymentBlock": "12407172",
+            "abiVersion": "oz-5.4.0-governor"
+          },
+          {
+            "role": "timelock",
+            "address": "0xedd0a76201169480ad297bbf9f75aa32a02929ff",
+            "deploymentBlock": "12407166",
+            "abiVersion": "oz-5.4.0-timelock"
+          },
+          {
+            "role": "treasury",
+            "address": "0xf4a566d127116304da4906c46c5a5807a9531d69",
+            "deploymentBlock": "12407163",
+            "abiVersion": "sc01-itreasury-v1"
+          }
+        ]
+      },
+      "atBlock": "12411211",
+      "blockHash": "0xd174f38ad42f0d745a239d0801f08708a3e46bc10674ddd5cfcbe07a975e9e15",
+      "blockTimestamp": "1798221648"
+    },
+    "governanceConfig": {
+      "proposalThreshold": "50000000000000000000",
+      "quorumNumerator": "20",
+      "quorumDenominator": "100",
+      "votingDelay": "60",
+      "votingPeriod": "300",
+      "minDelay": "120",
+      "clockMode": "mode=timestamp",
+      "govSupply": "1000000000000000000000",
+      "budSupply": "20000000000000000000000"
+    },
+    "proposals": [],
+    "proposalStates": [],
+    "votes": [],
+    "operations": [],
+    "transfers": [
+      {
+        "tokenAddress": "0x731948d3abc97a53aa22d8b64873925cb4f20ca6",
+        "treasuryAddress": "0xf4a566d127116304da4906c46c5a5807a9531d69",
+        "from": "0xc6c45af390ed5e12eef809d3960bb9f5e45a6f40",
+        "to": "0xf4a566d127116304da4906c46c5a5807a9531d69",
+        "amount": "10000000000000000000000",
+        "event": {
+          "role": "budget_token",
+          "address": "0x731948d3abc97a53aa22d8b64873925cb4f20ca6",
+          "block": "12410868",
+          "blockHash": "0x2c8cd1fef58e7c0b214c9ffea2608017f94d9696147b46d3ecaa7117b702a1c7",
+          "transactionHash": "0x5076183acbddbf16e3714b2a59221755adf19046d68ffe7e6ad4bfa1f660747b",
+          "transactionIndex": "251",
+          "logIndex": "671"
+        }
+      }
+    ],
+    "disbursements": [],
+    "treasury": {
+      "totalIn": "10000000000000000000000",
+      "totalOut": "0",
+      "balance": "10000000000000000000000"
+    },
+    "decodeWarnings": [],
+    "ignoredAncillaryEvents": 16
+  },
+  "rebuild": {
+    "context": {
+      "chainId": "11155111",
+      "scope": {
+        "chainId": "11155111",
+        "contracts": [
+          {
+            "role": "budget_token",
+            "address": "0x731948d3abc97a53aa22d8b64873925cb4f20ca6",
+            "deploymentBlock": "12407160",
+            "abiVersion": "oz-5.4.0-erc20"
+          },
+          {
+            "role": "governor",
+            "address": "0xffbcb065887238ba56a37b7fa09db8baeccb9e73",
+            "deploymentBlock": "12407172",
+            "abiVersion": "oz-5.4.0-governor"
+          },
+          {
+            "role": "timelock",
+            "address": "0xedd0a76201169480ad297bbf9f75aa32a02929ff",
+            "deploymentBlock": "12407166",
+            "abiVersion": "oz-5.4.0-timelock"
+          },
+          {
+            "role": "treasury",
+            "address": "0xf4a566d127116304da4906c46c5a5807a9531d69",
+            "deploymentBlock": "12407163",
+            "abiVersion": "sc01-itreasury-v1"
+          }
+        ]
+      },
+      "atBlock": "12411211",
+      "blockHash": "0xd174f38ad42f0d745a239d0801f08708a3e46bc10674ddd5cfcbe07a975e9e15",
+      "blockTimestamp": "1798221648"
+    },
+    "governanceConfig": {
+      "proposalThreshold": "50000000000000000000",
+      "quorumNumerator": "20",
+      "quorumDenominator": "100",
+      "votingDelay": "60",
+      "votingPeriod": "300",
+      "minDelay": "120",
+      "clockMode": "mode=timestamp",
+      "govSupply": "1000000000000000000000",
+      "budSupply": "20000000000000000000000"
+    },
+    "proposals": [],
+    "proposalStates": [],
+    "votes": [],
+    "operations": [],
+    "transfers": [
+      {
+        "tokenAddress": "0x731948d3abc97a53aa22d8b64873925cb4f20ca6",
+        "treasuryAddress": "0xf4a566d127116304da4906c46c5a5807a9531d69",
+        "from": "0xc6c45af390ed5e12eef809d3960bb9f5e45a6f40",
+        "to": "0xf4a566d127116304da4906c46c5a5807a9531d69",
+        "amount": "10000000000000000000000",
+        "event": {
+          "role": "budget_token",
+          "address": "0x731948d3abc97a53aa22d8b64873925cb4f20ca6",
+          "block": "12410868",
+          "blockHash": "0x2c8cd1fef58e7c0b214c9ffea2608017f94d9696147b46d3ecaa7117b702a1c7",
+          "transactionHash": "0x5076183acbddbf16e3714b2a59221755adf19046d68ffe7e6ad4bfa1f660747b",
+          "transactionIndex": "251",
+          "logIndex": "671"
+        }
+      }
+    ],
+    "disbursements": [],
+    "treasury": {
+      "totalIn": "10000000000000000000000",
+      "totalOut": "0",
+      "balance": "10000000000000000000000"
+    },
+    "decodeWarnings": [],
+    "ignoredAncillaryEvents": 16
+  }
+}

@@ -100,16 +100,24 @@ export async function main(args = process.argv.slice(2)): Promise<number> {
   const values = options(args.slice(1));
   const manifestPath = values.get('--manifest');
   const bundlePath = values.get('--manifest-bundle');
+  const expectedSourceCommit = values.get('--expected-source-commit');
+  const expectedManifestSha256 = values.get('--expected-manifest-sha256');
   if (Boolean(manifestPath) === Boolean(bundlePath)
-      || (!bundlePath && values.has('--bundle-provenance-sha256'))) {
+      || (!bundlePath && (values.has('--bundle-provenance-sha256') || expectedSourceCommit !== undefined || expectedManifestSha256 !== undefined))) {
     throw new IndexerError('INVALID_ARGUMENT', 'Choose exactly one --manifest or --manifest-bundle input.');
+  }
+  if (expectedSourceCommit !== undefined && !/^[0-9a-f]{40}$/i.test(expectedSourceCommit)) {
+    throw new IndexerError('INVALID_ARGUMENT', '--expected-source-commit must be a 40-hex commit SHA.');
+  }
+  if (expectedManifestSha256 !== undefined && !/^[0-9a-f]{64}$/.test(expectedManifestSha256)) {
+    throw new IndexerError('INVALID_ARGUMENT', '--expected-manifest-sha256 must be a 64-hex lowercase SHA-256 digest.');
   }
   const at = required(values, '--at');
   if (!/^(0|[1-9][0-9]*)$/.test(at)) throw new IndexerError('INVALID_ARGUMENT', '--at must be a canonical decimal block number.');
   const rpcUrl = process.env.RPC_URL;
   if (!rpcUrl) throw new IndexerError('INVALID_CONFIG', 'Set RPC_URL to the chain that owns the verified manifest.');
   const manifest = bundlePath
-    ? await loadBe06ManifestBundle(bundlePath, required(values, '--bundle-provenance-sha256'), rpcUrl, at)
+    ? await loadBe06ManifestBundle(bundlePath, required(values, '--bundle-provenance-sha256'), rpcUrl, at, '1', expectedSourceCommit, expectedManifestSha256)
     : await loadBe06Manifest(manifestPath!, rpcUrl, at);
   if (command === 'export') {
     const database = required(values, '--database');

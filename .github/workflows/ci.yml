@@ -250,6 +250,8 @@ jobs:
       BE06_TEST_ISOLATED: '1'
       BE06_TEST_REFERENCE_DATABASE_URL: postgresql://be04_test:be04_test@127.0.0.1:5432/be06_test_reference
       BE06_TEST_TARGET_DATABASE_URL: postgresql://be04_test:be04_test@127.0.0.1:5432/be06_test_target
+      BE06_FOUNDRY_REFERENCE_DATABASE_URL: postgresql://be04_test:be04_test@127.0.0.1:5432/be06_foundry_reference
+      BE06_FOUNDRY_TARGET_DATABASE_URL: postgresql://be04_test:be04_test@127.0.0.1:5432/be06_foundry_target
       BE04_LIVE_ISOLATED: '1'
       BE04_LIVE_DATABASE_URL: postgresql://be04_test:be04_test@127.0.0.1:5432/be04_live
       BE06_LIVE_ISOLATED: '1'
@@ -280,12 +282,17 @@ jobs:
           import pg from 'pg';
           const client = new pg.Client({ connectionString: process.env.PG_ADMIN_URL });
           await client.connect();
-          for (const name of ['be06_test_reference', 'be06_test_target', 'be04_live', 'be06_live_target', 'be06_live_advanced_target'])
+          for (const name of ['be06_test_reference', 'be06_test_target', 'be06_foundry_reference', 'be06_foundry_target', 'be04_live', 'be06_live_target', 'be06_live_advanced_target'])
             await client.query(`CREATE DATABASE ${name}`);
           await client.end();
           NODE
       - name: Test BE06 against isolated PostgreSQL
         run: npm run test:be06:db
+      - name: Test BE06 Foundry bundle against isolated PostgreSQL
+        env:
+          BE06_TEST_REFERENCE_DATABASE_URL: ${{ env.BE06_FOUNDRY_REFERENCE_DATABASE_URL }}
+          BE06_TEST_TARGET_DATABASE_URL: ${{ env.BE06_FOUNDRY_TARGET_DATABASE_URL }}
+        run: npm run test:be06:foundry:db
       - name: Run fresh Anvil and PostgreSQL rebuild/compare acceptance
         run: npm run test:be06:live -- --output reports/be06-live.json --be06
       - name: Upload BE06 live evidence

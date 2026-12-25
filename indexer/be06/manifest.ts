@@ -108,8 +108,9 @@ export async function verifyBe06ManifestChain(manifest: LoadedManifest, rpc: Rpc
 }
 
 export async function loadBe06ManifestBundle(path: string, approvedProvenanceSha256: string,
-  rpcUrl: string, atBlock: string, deploymentId = '1'): Promise<LoadedManifest> {
-  const { manifestBytes, chainProof } = await readVerifiedManifestBundle(path, approvedProvenanceSha256);
+  rpcUrl: string, atBlock: string, deploymentId = '1', expectedSourceCommit?: string,
+  expectedManifestSha256?: string): Promise<LoadedManifest> {
+  const { manifestBytes, chainProof } = await readVerifiedManifestBundle(path, approvedProvenanceSha256, expectedSourceCommit, expectedManifestSha256);
   const loaded = parseBe06Manifest(JSON.parse(manifestBytes.toString('utf8')), rpcUrl, atBlock, deploymentId);
   if (loaded.config.toBlock === 'latest' || loaded.config.toBlock < chainProof.auditHeight) {
     throw new IndexerError('BE06_BUNDLE_BEFORE_AUDIT', 'Requested H must cover the approved final source audit.');

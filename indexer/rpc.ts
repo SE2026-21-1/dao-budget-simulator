@@ -8,6 +8,7 @@ export interface RpcTransport {
 
 const RETRYABLE_READ_METHODS: Record<string, true> = {
   eth_chainId: true, eth_blockNumber: true, eth_getBlockByNumber: true,
+  eth_getBlockByHash: true, eth_getTransactionReceipt: true,
   eth_getLogs: true, eth_getCode: true, eth_call: true,
 };
 

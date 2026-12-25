@@ -1,15 +1,29 @@
 name: QA10 clean clone
 
-# A fresh machine follows README from `git clone`. Runs when product code or the procedure changes,
+# A fresh machine follows README from `git clone`. Runs when product code, dependencies, migrations, or the procedure changes,
 # or on demand for a release candidate. Only this workflow runs the full browser scenario.
 on:
   pull_request:
     paths:
       - contracts/**
+      - database/**
+      - shared/**
+      - fixtures/**
+      - simulator/**
       - frontend/src/**
+      - frontend/public/**
+      - frontend/index.html
+      - frontend/package.json
+      - frontend/package-lock.json
+      - frontend/vite.config.*
+      - frontend/tsconfig*.json
       - indexer/**
-      - scripts/check_qa07_e2e.mjs
-      - scripts/qa10_clean_clone.sh
+      - package.json
+      - package-lock.json
+      - .nvmrc
+      - foundry.toml
+      - README.md
+      - scripts/**
       - .github/workflows/qa10-clean-clone.yml
   workflow_dispatch:
     inputs:
@@ -43,14 +57,27 @@ jobs:
           node-version-file: .nvmrc
       - uses: ./.github/actions/install-foundry
       - name: Clone, build, test, deploy locally and run end to end
+        id: qa10
         env:
           COMMIT: ${{ inputs.commit || github.event.pull_request.head.sha || github.sha }}
-        run: bash scripts/qa10_clean_clone.sh "$RUNNER_TEMP/qa10" "$COMMIT"
+        run: |
+          set +e
+          bash scripts/qa10_clean_clone.sh "$RUNNER_TEMP/qa10" "$COMMIT"
+          status=$?
+          actual_sha=""
+          if [ -f "$RUNNER_TEMP/qa10/result.json" ]; then
+            actual_sha=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("commit",""))' "$RUNNER_TEMP/qa10/result.json" 2>/dev/null || true)
+          fi
+          if [[ ! "$actual_sha" =~ ^[0-9a-fA-F]{40}$ ]]; then
+            actual_sha=$(printf '%s' "$COMMIT" | tr -cd 'A-Za-z0-9._-' | cut -c1-40)
+          fi
+          echo "sha=${actual_sha:-unknown}" >> "$GITHUB_OUTPUT"
+          exit "$status"
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: qa10-${{ github.sha }}
+          name: qa10-${{ steps.qa10.outputs.sha || github.sha }}
           path: |
             ${{ runner.temp }}/qa10
             !${{ runner.temp }}/qa10/clone

@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "purpose": "Offline frontend boundary tests only; not deployment or release evidence.",
+  "contractSourceCommit": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "chainId": "31337",
+  "deploymentId": "synthetic-e-sequential",
+  "contracts": {
+    "GOV": { "address": "0x4444444444444444444444444444444444444444", "decimals": 18 },
+    "BUD": { "address": "0x5555555555555555555555555555555555555555", "decimals": 18 },
+    "Treasury": { "address": "0x3333333333333333333333333333333333333333" },
+    "Timelock": { "address": "0x2222222222222222222222222222222222222222" },
+    "Governor": { "address": "0x1111111111111111111111111111111111111111" }
+  }
+}

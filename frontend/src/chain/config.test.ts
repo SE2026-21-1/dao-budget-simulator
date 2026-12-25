@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import manifest from "../test/synthetic-deployment.json";
 
 const addresses = {
-  VITE_GOVERNOR_ADDRESS: "0x1111111111111111111111111111111111111111",
-  VITE_TIMELOCK_ADDRESS: "0x2222222222222222222222222222222222222222",
-  VITE_TREASURY_ADDRESS: "0x3333333333333333333333333333333333333333",
-  VITE_GOV_TOKEN_ADDRESS: "0x4444444444444444444444444444444444444444",
-  VITE_BUD_TOKEN_ADDRESS: "0x5555555555555555555555555555555555555555",
+  VITE_GOVERNOR_ADDRESS: manifest.contracts.Governor.address,
+  VITE_TIMELOCK_ADDRESS: manifest.contracts.Timelock.address,
+  VITE_TREASURY_ADDRESS: manifest.contracts.Treasury.address,
+  VITE_GOV_TOKEN_ADDRESS: manifest.contracts.GOV.address,
+  VITE_BUD_TOKEN_ADDRESS: manifest.contracts.BUD.address,
 };
 
 // Config reads import.meta.env at module initialization; reset/re-import is
@@ -56,14 +57,32 @@ describe("deployment mode", () => {
     expect(config.configurationError).toBeNull();
   });
 
-  it.each(Object.keys(addresses).slice(1))("disables wallet transactions when %s aliases Governor", async (role) => {
+  it.each(Object.keys(addresses).flatMap(role => ["", "not-an-address", `0x${"0".repeat(40)}`].map(value => [role, value])))(
+    "keeps scoped API read-only when %s is absent or invalid (%s)", async (role, value) => {
+      vi.stubEnv("VITE_DATA_SOURCE", "live");
+      vi.stubEnv("VITE_API_BASE_URL", "https://api.example.test");
+      vi.stubEnv("VITE_CHAIN_ID", manifest.chainId);
+      vi.stubEnv("VITE_DEPLOYMENT_ID", manifest.deploymentId);
+      vi.stubEnv("VITE_RPC_URL", "https://rpc.example.test");
+      for (const [key, address] of Object.entries(addresses)) vi.stubEnv(key, address);
+      vi.stubEnv(role, value);
+
+      const config = await import("./config");
+      expect(config.deployment).toBeNull();
+      expect(config.apiScope).toEqual({ chainId: Number(manifest.chainId), deploymentId: manifest.deploymentId });
+      expect(config.apiBaseUrl).toBe("https://api.example.test");
+      expect(config.configurationError).toBeNull();
+    },
+  );
+
+  it.each(Object.keys(addresses).flatMap((role, index, roles) => roles.slice(index + 1).map(other => [role, other])))("disables wallet transactions when %s aliases %s", async (role, other) => {
     vi.stubEnv("VITE_DATA_SOURCE", "");
     vi.stubEnv("VITE_API_BASE_URL", "https://api.example.test");
     vi.stubEnv("VITE_CHAIN_ID", "11155111");
     vi.stubEnv("VITE_RPC_URL", "https://rpc.example.test");
     vi.stubEnv("VITE_DEPLOYMENT_ID", "sepolia-test");
     for (const [key, value] of Object.entries(addresses)) vi.stubEnv(key, value);
-    vi.stubEnv(role, addresses.VITE_GOVERNOR_ADDRESS);
+    vi.stubEnv(role, addresses[other as keyof typeof addresses]);
 
     const config = await import("./config");
     expect(config.deployment).toBeNull();

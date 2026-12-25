@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { Interface, ZeroHash, getAddress, id } from 'ethers';
+import { Interface, ZeroHash, getAddress, getCreateAddress, id } from 'ethers';
 import { CONFIG, SPECS, createRpc, loadProject } from './governance_local.mjs';
 import { SEPOLIA, checkSepoliaRoles, validateRoleMap } from './governance_sepolia.mjs';
 import { bindReceiptSequence } from './foundry_manifest_receipts.mjs';
@@ -45,6 +45,7 @@ export async function exportManifest(rpc, { root, source, roleMap, journalBytes,
   const journal = JSON.parse(journalBytes);
   assert.equal(journal.mode, 'SEPOLIA', 'JOURNAL_MODE');
   assert.equal(journal.status, 'DEPLOYED_K2', 'JOURNAL_STATUS');
+  assert.match(journal.sourceCommit, /^[0-9a-f]{40}$/, 'JOURNAL_SOURCE_COMMIT');
   assert.deepEqual(journal.accounts, accounts, 'JOURNAL_ACCOUNTS');
   assert.equal(journal.preRenounceRoleCheck?.stage, 'bootstrap', 'JOURNAL_PRE_RENOUNCE_AUDIT');
   assert.equal(journal.preFundingRoleCheck?.stage, 'final', 'JOURNAL_PRE_FUNDING_AUDIT');
@@ -58,6 +59,15 @@ export async function exportManifest(rpc, { root, source, roleMap, journalBytes,
     const block = await rpc('eth_getBlockByNumber', [receipt.blockNumber, false]);
     assert.equal(block?.hash, receipt.blockHash, `CANONICAL_RECEIPT ${label}`);
     const sent = await rpc('eth_getTransactionByHash', [transactionHash]);
+    assert.equal(block.number, receipt.blockNumber, `RECEIPT_BLOCK ${label}`);
+    assert.equal(block.transactions[BigInt(receipt.transactionIndex)]?.toLowerCase(), transactionHash.toLowerCase(),
+      `BLOCK_MEMBERSHIP ${label}`);
+    assert.equal(sent.hash.toLowerCase(), transactionHash.toLowerCase(), `TRANSACTION_HASH ${label}`);
+    assert.deepEqual([sent.blockHash, sent.blockNumber, sent.transactionIndex],
+      [receipt.blockHash, receipt.blockNumber, receipt.transactionIndex], `TRANSACTION_POSITION ${label}`);
+    assert.equal(identity(receipt.from, receipt.to), identity(sent.from, sent.to), `RECEIPT_PARTIES ${label}`);
+    assert.equal(receipt.contractAddress === null ? null : getAddress(receipt.contractAddress),
+      sent.to === null ? getCreateAddress(sent) : null, `RECEIPT_CONTRACT ${label}`);
     assert.equal(identity(transaction.from, transaction.to, transaction.data, BigInt(transaction.value), BigInt(transaction.nonce)),
       identity(sent.from, sent.to, sent.input, BigInt(sent.value), BigInt(sent.nonce)), `JOURNAL_TRANSACTION ${label}`);
     receipts.push({ ...receipt, label });
@@ -88,7 +98,10 @@ export async function exportManifest(rpc, { root, source, roleMap, journalBytes,
 
   // Take the names from the journal: the audit accepts exactly the set deploy_sepolia.mjs records.
   const testnetScripts = {};
-  for (const path of Object.keys(journal.testnetScripts)) testnetScripts[path] = sha(await readFile(join(root, path)));
+  for (const path of Object.keys(journal.testnetScripts)) {
+    assert.match(path, /^scripts\/[a-z_]+\.mjs$/, 'JOURNAL_SCRIPT_PATH');
+    testnetScripts[path] = sha(await readFile(join(root, path)));
+  }
   const manifest = {
     format: SEPOLIA.format,
     mode: 'SEPOLIA',

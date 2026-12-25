@@ -255,6 +255,17 @@ test('completed journal exports an audited manifest; altered journals and omitte
     await assert.rejects(run(altered(rows => rows.pop())), /TRANSACTION_COUNT|RECEIPT_COUNT/);
     await assert.rejects(run(altered(rows => { rows[16].transaction.data = rows[15].transaction.data; })), /JOURNAL_TRANSACTION BUD\.transfer/);
     await assert.rejects(run(altered(rows => { [rows[12], rows[13]] = [rows[13], rows[12]]; })), /PLANNED_CALL GOV\.delegate/);
+    await assert.rejects(run(altered(rows => { rows[0].transaction.nonce = '0xffff'; })), /JOURNAL_TRANSACTION/);
+    for (const [patch, error] of [
+      [{ transactionIndex: '0xffff' }, /BLOCK_MEMBERSHIP/],
+      [{ from: ZeroAddress }, /RECEIPT_PARTIES/],
+      [{ contractAddress: ZeroAddress }, /RECEIPT_CONTRACT/],
+    ]) {
+      await assert.rejects(run(complete, async (method, params) => {
+        const result = await state.rpc(method, params);
+        return method === 'eth_getTransactionReceipt' ? { ...result, ...patch } : result;
+      }), error);
+    }
     await assert.rejects(run(complete, async (method, params) => {
       const result = await state.rpc(method, params);
       return method === 'eth_getBlockReceipts' ? result.slice(1) : result;

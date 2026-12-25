@@ -76,6 +76,6 @@ export default function ApiHealth() {
     {health?.context?.sync?.lagBlocks != null && <p>Độ trễ indexer: {health.context.sync.lagBlocks} block. Độ trễ projection: {health.data.projectionLagBlocks ?? "chưa xác định"} block.</p>}
     {stale && <p className="notice" role="alert">Dữ liệu có thể đã cũ vì hệ thống đang cập nhật chậm. Độ trễ: {sync?.lagSeconds ?? "chưa xác định"} giây. Trang sẽ tự kiểm tra lại.</p>}
     {health?.data.rawDecodeComplete === false && <p className="notice">Có raw event chưa giải mã đầy đủ; kiểm tra indexer trước khi dùng số liệu.</p>}
-    {health?.data.status === "degraded" && <p className="notice">Dữ liệu chưa được cập nhật đầy đủ. Số liệu đang xem ứng với block ghi trong Thông tin snapshot.</p>}
+    {health?.data.status === "degraded" && <p className="notice">Dữ liệu có thể bị trễ hoặc chưa đầy đủ. Xem block và trạng thái tại Thông tin snapshot.</p>}
   </section>;
 }

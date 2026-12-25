@@ -1,0 +1,231 @@
+{
+ "site": "https://dao-budget-simulator.xyz",
+ "wallet": "simulated EIP-6963 provider starting on chain 31337; refuses every signing or sending method",
+ "capturedAt": "2026-12-25T22:27:22.939Z",
+ "results": {
+  "390": [
+   {
+    "state": "wrong network",
+    "page": "dashboard",
+    "alert": "Ví đang ở sai mạng. Chuyển sang Sepolia trong Quản lý ví trước khi gửi giao dịch.",
+    "alertGap": 16,
+    "belowAlert": 16,
+    "status": "Sai mạng",
+    "label": "Sepolia",
+    "bar": 144,
+    "overflowX": 0
+   },
+   {
+    "state": "wrong network",
+    "page": "proposals",
+    "alert": "Ví đang ở sai mạng. Chuyển sang Sepolia trong Quản lý ví trước khi gửi giao dịch.",
+    "alertGap": 16,
+    "belowAlert": 16,
+    "status": "Sai mạng",
+    "label": "Sepolia",
+    "bar": 144,
+    "overflowX": 0
+   },
+   {
+    "state": "wrong network",
+    "page": "create",
+    "alert": "Ví đang ở sai mạng. Chuyển sang Sepolia trong Quản lý ví trước khi gửi giao dịch.",
+    "alertGap": 16,
+    "belowAlert": 16,
+    "status": "Sai mạng",
+    "label": "Sepolia",
+    "bar": 144,
+    "overflowX": 0
+   },
+   {
+    "state": "wrong network",
+    "page": "detail-tc01",
+    "alert": "Ví đang ở sai mạng. Chuyển sang Sepolia trong Quản lý ví trước khi gửi giao dịch.",
+    "alertGap": 16,
+    "belowAlert": 16,
+    "status": "Sai mạng",
+    "label": "Sepolia",
+    "bar": 144,
+    "overflowX": 0
+   },
+   {
+    "state": "wrong network",
+    "page": "treasury",
+    "alert": "Ví đang ở sai mạng. Chuyển sang Sepolia trong Quản lý ví trước khi gửi giao dịch.",
+    "alertGap": 16,
+    "belowAlert": 16,
+    "status": "Sai mạng",
+    "label": "Sepolia",
+    "bar": 144,
+    "overflowX": 0
+   },
+   {
+    "state": "wrong network",
+    "page": "governance",
+    "alert": "Ví đang ở sai mạng. Chuyển sang Sepolia trong Quản lý ví trước khi gửi giao dịch.",
+    "alertGap": 16,
+    "belowAlert": 16,
+    "status": "Sai mạng",
+    "label": "Sepolia",
+    "bar": 144,
+    "overflowX": 0
+   },
+   {
+    "state": "wrong network",
+    "page": "what-if",
+    "alert": null,
+    "alertGap": null,
+    "belowAlert": null,
+    "status": "Sai mạng",
+    "label": "Sepolia",
+    "bar": 144,
+    "overflowX": 0
+   },
+   {
+    "state": "wrong network",
+    "page": "api-docs",
+    "alert": null,
+    "alertGap": null,
+    "belowAlert": null,
+    "status": "Sai mạng",
+    "label": "Sepolia",
+    "bar": 144,
+    "overflowX": 0
+   },
+   {
+    "state": "after \"Chuyển sang Sepolia\" (button found: true)",
+    "page": "governance",
+    "alert": null,
+    "alertGap": null,
+    "belowAlert": null,
+    "status": "Đã kết nối",
+    "label": "Sepolia",
+    "bar": 144,
+    "overflowX": 0
+   },
+   {
+    "state": "right network",
+    "page": "dashboard",
+    "alert": null,
+    "alertGap": null,
+    "belowAlert": null,
+    "status": "Đã kết nối",
+    "label": "Sepolia",
+    "bar": 144,
+    "overflowX": 0
+   }
+  ],
+  "1366": [
+   {
+    "state": "wrong network",
+    "page": "dashboard",
+    "alert": "Ví đang ở sai mạng. Chuyển sang Sepolia trong Quản lý ví trước khi gửi giao dịch.",
+    "alertGap": 24,
+    "belowAlert": 16,
+    "status": "Sai mạng",
+    "label": "Sepolia",
+    "bar": 69,
+    "overflowX": 0
+   },
+   {
+    "state": "wrong network",
+    "page": "proposals",
+    "alert": "Ví đang ở sai mạng. Chuyển sang Sepolia trong Quản lý ví trước khi gửi giao dịch.",
+    "alertGap": 24,
+    "belowAlert": 16,
+    "status": "Sai mạng",
+    "label": "Sepolia",
+    "bar": 69,
+    "overflowX": 0
+   },
+   {
+    "state": "wrong network",
+    "page": "create",
+    "alert": "Ví đang ở sai mạng. Chuyển sang Sepolia trong Quản lý ví trước khi gửi giao dịch.",
+    "alertGap": 24,
+    "belowAlert": 16,
+    "status": "Sai mạng",
+    "label": "Sepolia",
+    "bar": 69,
+    "overflowX": 0
+   },
+   {
+    "state": "wrong network",
+    "page": "detail-tc01",
+    "alert": "Ví đang ở sai mạng. Chuyển sang Sepolia trong Quản lý ví trước khi gửi giao dịch.",
+    "alertGap": 24,
+    "belowAlert": 16,
+    "status": "Sai mạng",
+    "label": "Sepolia",
+    "bar": 69,
+    "overflowX": 0
+   },
+   {
+    "state": "wrong network",
+    "page": "treasury",
+    "alert": "Ví đang ở sai mạng. Chuyển sang Sepolia trong Quản lý ví trước khi gửi giao dịch.",
+    "alertGap": 24,
+    "belowAlert": 16,
+    "status": "Sai mạng",
+    "label": "Sepolia",
+    "bar": 69,
+    "overflowX": 0
+   },
+   {
+    "state": "wrong network",
+    "page": "governance",
+    "alert": "Ví đang ở sai mạng. Chuyển sang Sepolia trong Quản lý ví trước khi gửi giao dịch.",
+    "alertGap": 24,
+    "belowAlert": 16,
+    "status": "Sai mạng",
+    "label": "Sepolia",
+    "bar": 69,
+    "overflowX": 0
+   },
+   {
+    "state": "wrong network",
+    "page": "what-if",
+    "alert": null,
+    "alertGap": null,
+    "belowAlert": null,
+    "status": "Sai mạng",
+    "label": "Sepolia",
+    "bar": 69,
+    "overflowX": 0
+   },
+   {
+    "state": "wrong network",
+    "page": "api-docs",
+    "alert": null,
+    "alertGap": null,
+    "belowAlert": null,
+    "status": "Sai mạng",
+    "label": "Sepolia",
+    "bar": 69,
+    "overflowX": 0
+   },
+   {
+    "state": "after \"Chuyển sang Sepolia\" (button found: true)",
+    "page": "governance",
+    "alert": null,
+    "alertGap": null,
+    "belowAlert": null,
+    "status": "Đã kết nối",
+    "label": "Sepolia",
+    "bar": 69,
+    "overflowX": 0
+   },
+   {
+    "state": "right network",
+    "page": "dashboard",
+    "alert": null,
+    "alertGap": null,
+    "belowAlert": null,
+    "status": "Đã kết nối",
+    "label": "Sepolia",
+    "bar": 69,
+    "overflowX": 0
+   }
+  ]
+ }
+}

@@ -1,0 +1,201 @@
+{
+ "site": "https://dao-budget-simulator.xyz",
+ "release": {
+  "artifact_id": 17874530927,
+  "digest": "sha256:1d6c1c3d0af7ac3053a5b7b1d6c9e3f4b54bf3d53866bd547dc05abff08edf29",
+  "mode": "live",
+  "run_id": 51851414862,
+  "run_number": 817,
+  "runtime_digest": "sha256:113ebad153256db36c768ccdc1bc4aecbad36d2bfda786b311b16ffd31356be8",
+  "schema": 1,
+  "sha": "4a68d29c68d2e36fe8bd82ebc332952241d7ad17",
+  "size": 655515
+ },
+ "capturedAt": "2026-12-25T21:58:36.555Z",
+ "rows": {
+  "390": [
+   {
+    "name": "dashboard",
+    "banner": 80,
+    "gap": 115,
+    "h1": 115,
+    "label": "hidden",
+    "bar": 100,
+    "overflowX": 0
+   },
+   {
+    "name": "proposals",
+    "banner": 80,
+    "gap": 115,
+    "h1": 138,
+    "label": "hidden",
+    "bar": 100,
+    "overflowX": 0
+   },
+   {
+    "name": "create",
+    "banner": 80,
+    "gap": 115,
+    "h1": 165,
+    "label": "hidden",
+    "bar": 100,
+    "overflowX": 0
+   },
+   {
+    "name": "detail-tc01",
+    "banner": 80,
+    "gap": 115,
+    "h1": 165,
+    "label": "hidden",
+    "bar": 100,
+    "overflowX": 0
+   },
+   {
+    "name": "detail-tc02",
+    "banner": 80,
+    "gap": 115,
+    "h1": 165,
+    "label": "hidden",
+    "bar": 100,
+    "overflowX": 0
+   },
+   {
+    "name": "treasury",
+    "banner": 80,
+    "gap": 115,
+    "h1": 115,
+    "label": "hidden",
+    "bar": 100,
+    "overflowX": 0
+   },
+   {
+    "name": "governance",
+    "banner": 80,
+    "gap": 115,
+    "h1": 115,
+    "label": "hidden",
+    "bar": 100,
+    "overflowX": 0
+   },
+   {
+    "name": "what-if",
+    "banner": 48,
+    "gap": 83,
+    "h1": 83,
+    "label": "hidden",
+    "bar": 100,
+    "overflowX": 0
+   },
+   {
+    "name": "api-docs",
+    "banner": 96,
+    "gap": 131,
+    "h1": 131,
+    "label": "hidden",
+    "bar": 100,
+    "overflowX": 0
+   },
+   {
+    "name": "not-found",
+    "banner": 80,
+    "gap": 115,
+    "h1": 163,
+    "label": "hidden",
+    "bar": 100,
+    "overflowX": 0
+   }
+  ],
+  "1366": [
+   {
+    "name": "dashboard",
+    "banner": 33,
+    "gap": 68,
+    "h1": 68,
+    "label": "Sepolia 62x29",
+    "bar": 69,
+    "overflowX": 0
+   },
+   {
+    "name": "proposals",
+    "banner": 33,
+    "gap": 68,
+    "h1": 91,
+    "label": "Sepolia 62x29",
+    "bar": 69,
+    "overflowX": 0
+   },
+   {
+    "name": "create",
+    "banner": 33,
+    "gap": 68,
+    "h1": 123,
+    "label": "Sepolia 62x29",
+    "bar": 69,
+    "overflowX": 0
+   },
+   {
+    "name": "detail-tc01",
+    "banner": 33,
+    "gap": 68,
+    "h1": 123,
+    "label": "Sepolia 62x29",
+    "bar": 69,
+    "overflowX": 0
+   },
+   {
+    "name": "detail-tc02",
+    "banner": 33,
+    "gap": 68,
+    "h1": 123,
+    "label": "Sepolia 62x29",
+    "bar": 69,
+    "overflowX": 0
+   },
+   {
+    "name": "treasury",
+    "banner": 33,
+    "gap": 68,
+    "h1": 68,
+    "label": "Sepolia 62x29",
+    "bar": 69,
+    "overflowX": 0
+   },
+   {
+    "name": "governance",
+    "banner": 33,
+    "gap": 68,
+    "h1": 68,
+    "label": "Sepolia 62x29",
+    "bar": 69,
+    "overflowX": 0
+   },
+   {
+    "name": "what-if",
+    "banner": 33,
+    "gap": 68,
+    "h1": 68,
+    "label": "Sepolia 62x29",
+    "bar": 69,
+    "overflowX": 0
+   },
+   {
+    "name": "api-docs",
+    "banner": 33,
+    "gap": 68,
+    "h1": 68,
+    "label": "Sepolia 62x29",
+    "bar": 69,
+    "overflowX": 0
+   },
+   {
+    "name": "not-found",
+    "banner": 33,
+    "gap": 68,
+    "h1": 116,
+    "label": "Sepolia 62x29",
+    "bar": 69,
+    "overflowX": 0
+   }
+  ]
+ }
+}

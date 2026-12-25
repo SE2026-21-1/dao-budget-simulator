@@ -35,7 +35,7 @@ flowchart LR
 
 ![Màn Tổng quan trên Chromium, React với dữ liệu fixture](../evidence/tv3-proposals-layout-20261202/overview-1366x768.png)
 
-*Ảnh giao diện React trên Chromium, 1366 × 768, dữ liệu fixture; không phải số dư Sepolia.*
+*Ảnh fixture 1366 × 768 trước FR11 hiển thị “Đề xuất gần đây”. Bản hiện tại hiển thị hoạt động chuyển BUD. Đây không phải số dư Sepolia.*
 
 **Speaker notes (0:45):** Trên màn Tổng quan, em chỉ vào vùng chỉ số tài chính trước, rồi sang danh sách hoạt động và khối trạng thái hệ thống. Số dư, dòng tiền gần đây và biểu đồ trạng thái đều phải đọc theo cùng bản công bố, chứ không ghép một số liệu mới với một số liệu cũ. Hoạt động là các lần chuyển BUD đã được đối chiếu, không suy ra từ thứ tự tạo đề xuất. Mốc H là block dữ liệu đã công bố, có hash và revision đi cùng. Ảnh minh họa ở đây dùng fixture; ở chế độ API, nhãn API cũng chưa cho biết đó là Sepolia hay Anvil.
 
@@ -164,26 +164,25 @@ flowchart LR
     S["E tuần tự: dữ liệu tổng hợp"] --> D
 ```
 
-**Speaker notes (0:55):** Các dòng này không cộng dồn thành một kết quả nghiệm thu. Lượt kiểm hẹp của PR #139 có 763 PASS qua hai lần gọi và một ca live chủ động bỏ qua; lint và build đạt nhưng vẫn có cảnh báo đã ghi. Ca WebKit dùng tài khoản Anvil mở khóa qua adapter nên có giao dịch local thật, nhưng không thao tác MetaMask. QA07/#19 có extension thật, song kết luận không gửi chỉ áp dụng cho đoạn trace đã nghiệm thu; nguyên nhân 503 lịch sử vẫn chưa rõ. Còn lượt E tổng hợp dùng deployment riêng, với mô tả văn bản thuần bị importer FR03 từ chối đúng. #139 vẫn mở, HEAD `6296e0bf842ff8e31d33bdb52f53a39dd099b26e`, chờ TV2.
+**Speaker notes (0:55):** Không cộng các lượt kiểm thành một kết quả nghiệm thu. Hồ sơ #139 có 763 PASS qua hai lần gọi và một ca live chủ động bỏ qua. WebKit dùng tài khoản Anvil mở khóa qua adapter, không thao tác MetaMask. QA07/#19 có extension thật, nhưng kết luận không gửi chỉ áp dụng cho đoạn trace đã nghiệm thu; nguyên nhân 503 lịch sử vẫn chưa rõ. Lượt E tổng hợp dùng deployment riêng với mô tả văn bản thuần bị importer FR03 từ chối đúng.
 
-**Nguồn:** [PR #139 (đang mở)](https://github.com/SE2026-21-1/dao-budget-simulator/pull/139) · [Hồ sơ PR #139 tại HEAD lưu bằng chứng](https://github.com/SE2026-21-1/dao-budget-simulator/blob/6296e0bf842ff8e31d33bdb52f53a39dd099b26e/docs/evidence/tv3-e-sequential-20261221/README.md) · [QA07](../qa07-e2e.md) · [Nghiệm thu #19](https://github.com/SE2026-21-1/dao-budget-simulator/issues/19#issuecomment-7240299717).
+**Nguồn:** [Hồ sơ #139 tại SHA lưu bằng chứng](https://github.com/SE2026-21-1/dao-budget-simulator/blob/6296e0bf842ff8e31d33bdb52f53a39dd099b26e/docs/evidence/tv3-e-sequential-20261221/README.md) · [QA07](../qa07-e2e.md) · [Nghiệm thu #19](https://github.com/SE2026-21-1/dao-budget-simulator/issues/19#issuecomment-7240299717).
 
 ---
 
-## Slide 10 — Demo và kết luận: Có kết quả local, Sepolia còn HOLD
+## Slide 10 — Sepolia đã triển khai, demo ứng dụng chưa nghiệm thu
 
 - **Anvil đã ghi nhận:** 700 GOV For → Executed, chi 1.000 BUD, Treasury còn 9.000; 100 GOV For → Defeated, không chi thêm.
-- **Sepolia #20:** funding 6/6, triển khai 10/17 K2; map đã xác thực, lock còn được giữ, audit/preflight chưa đạt.
-- **#44:** chờ bundle thật, Strict BE06 và xác nhận runtime frontend trước cutover.
+- **Sepolia #20:** funding 6/6, triển khai 17/17 K2, audit cuối đạt và manifest đã công bố.
+- **#44:** cần bằng chứng Strict BE06, API và frontend cùng deployment trước khi nghiệm thu demo.
 
 ```mermaid
 flowchart LR
-    F["Tiến độ Foundry: 10/17 K2"] --> A["Audit, preflight và phần triển khai còn lại"]
-    A --> E["Manifest, receipt và 5 ABI thật"]
+    F["Foundry: 17/17 K2"] --> E["Manifest đã kiểm tra và 5 ABI"]
     E --> B["Strict BE06 và API cùng H/hash"]
     B --> U["Xác nhận runtime frontend trước cutover"]
 ```
 
-**Speaker notes (1:00):** Em kết bằng hai kết quả đã lưu trên Anvil. Đề xuất thứ nhất có A400 và B300 tán thành, được xếp lịch và thực thi sau ETA: Treasury từ 10.000 còn 9.000 BUD, người nhận có 1.000. Đề xuất thứ hai có D100 tán thành, không đủ quorum nên Defeated và không phát sinh khoản chi thứ hai. API và RPC được đối chiếu tại cùng H53; đây là hồ sơ local, không phải demo Sepolia đang chạy. Trên Sepolia, mới ghi nhận funding 6/6 và 10/17 giao dịch triển khai đạt K2. Map đã xác thực nhưng tiến trình giám sát vẫn đang mở file lock; audit và preflight chưa xong. Sai khác 7–6 mục `testnetScripts` là vấn đề ở bước xuất manifest sau 17/17, không phải kết luận rằng giao dịch đã thất bại. Gói FR03 của #130 là chuẩn bị ngoại tuyến; chưa có bộ triển khai thật hoàn chỉnh cho Strict BE06 để chuyển frontend sang Sepolia.
+**Speaker notes (1:00):** Trên Anvil, A400 và B300 tán thành đề xuất thứ nhất. Sau khi xếp lịch và đợi ETA, Governor thực thi qua Timelock, Treasury giảm từ 10.000 còn 9.000 BUD và người nhận có 1.000. Đề xuất thứ hai chỉ có D100 tán thành, không đủ quorum nên Defeated và không chi lần hai. API và RPC khớp tại H53. Trên Sepolia, TV4 đã công bố manifest sau khi kiểm tra vai trò và giao dịch triển khai. Đây không phải bằng chứng giải ngân. Để nghiệm thu, cần đối chiếu dữ liệu dựng lại, API và giao diện, rồi chứng minh hai kết quả trên cùng deployment thật.
 
-**Nguồn:** [Ca trình duyệt Anvil và đối chiếu H53](https://github.com/SE2026-21-1/dao-budget-simulator/blob/6296e0bf842ff8e31d33bdb52f53a39dd099b26e/docs/evidence/tv3-e-sequential-20261221/README.md) · [#20: mốc 10/17 và audit/preflight](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-8068539549) · [#20: map và lock](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-8068725553) · [Ghi chú bộ xuất Foundry](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-8065850881) · [#44: Strict BE06](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44#issuecomment-8037790104) · [PR #130 đã hợp nhất](https://github.com/SE2026-21-1/dao-budget-simulator/pull/130).
+**Nguồn:** [Anvil H53](https://github.com/SE2026-21-1/dao-budget-simulator/blob/6296e0bf842ff8e31d33bdb52f53a39dd099b26e/docs/evidence/tv3-e-sequential-20261221/README.md) · [Manifest Sepolia](https://github.com/SE2026-21-1/dao-budget-simulator/issues/20#issuecomment-8072842837) · [Nghiệm thu nhóm](https://github.com/SE2026-21-1/dao-budget-simulator/issues/44).

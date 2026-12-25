@@ -18,6 +18,8 @@ services:
       API_IMAGE: ${API_IMAGE:?Set API_IMAGE from verified release.env}
       INDEXER_IMAGE: ${INDEXER_IMAGE:?Set INDEXER_IMAGE from verified release.env}
       BE06_APPROVED_PROVENANCE_SHA256: ${BE06_APPROVED_PROVENANCE_SHA256:?Set independently approved provenance SHA256}
+      BE06_APPROVED_SOURCE_COMMIT: ${BE06_APPROVED_SOURCE_COMMIT:?Set audited deployment source commit}
+      BE06_APPROVED_MANIFEST_SHA256: ${BE06_APPROVED_MANIFEST_SHA256:?Set independently published manifest SHA256}
       BE06_AT_BLOCK: ${BE06_AT_BLOCK:?Set accepted BE06 rebuild height}
     volumes: !override
       - type: bind

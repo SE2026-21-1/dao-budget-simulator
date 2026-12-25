@@ -16,6 +16,8 @@ const usage = `Usage:
   npm run be06 -- compare --manifest <verified-handoff.json> --at <H> [--json-output <report.json>] [--summary-output <report.md>]
   For Sepolia replace --manifest with --manifest-bundle <absolute-export-directory>
   --bundle-provenance-sha256 <independently-approved-public-provenance-digest>.
+  Optional pins from the public handoff: --expected-source-commit <audited-source-sha>
+  --expected-manifest-sha256 <published-manifest-digest>.
   Standalone Sepolia manifests are refused; bundle verification precedes DB/RPC access.
 
 Environment: RPC_URL, BE06_REFERENCE_DATABASE_URL (read-only source), BE06_TARGET_DATABASE_URL (empty for rebuild; rebuilt for export/compare).

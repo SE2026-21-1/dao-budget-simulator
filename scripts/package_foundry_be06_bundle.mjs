@@ -9,7 +9,7 @@ const usage = `Usage:
     --expected-source-commit <40-hex-deployment-sha> \\
     --expected-manifest-sha256 <64-hex-independently-published-manifest-sha256> \\
     --output <absolute-new-bundle-directory> \\
-    [--exporter-source-commit <40-hex-exporter-sha>]`;
+    [--exporter-source-commit <40-hex-published-exporter-sha, must match the manifest>]`;
 
 function parseArgs(argv) {
   const out = new Map();

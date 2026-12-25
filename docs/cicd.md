@@ -197,6 +197,7 @@ env -i PATH="$PATH" HOME="$HOME" POSTGRES_USER=test POSTGRES_PASSWORD=test POSTG
   API_CURSOR_SECRET=test CHAIN_ID=11155111 DEPLOYMENT_ID=test RPC_URL=https://rpc.invalid \
   FRONTEND_IMAGE=test-frontend API_IMAGE=test-api INDEXER_IMAGE=test-indexer \
   DEPLOY_SHARED_DIR=/tmp/public BE06_APPROVED_PROVENANCE_SHA256=test BE06_AT_BLOCK=1 \
+  BE06_APPROVED_SOURCE_COMMIT=source BE06_APPROVED_MANIFEST_SHA256=manifest \
   docker compose --env-file /dev/null -f deploy/compose.sepolia.yml config --format json |
   jq -e '.name=="dao-sepolia" and (.services|keys)==["api","indexer","postgres"]
     and .volumes["postgres-data"].name=="dao-sepolia_postgres-data"
@@ -204,6 +205,7 @@ env -i PATH="$PATH" HOME="$HOME" POSTGRES_USER=test POSTGRES_PASSWORD=test POSTG
     and (.services.api.environment.API_CORS_ORIGINS=="https://dao-budget-simulator.xyz,https://fe-preview.dao-budget-simulator.xyz")
     and (.services.api.environment.RPC_URL==null and .services.postgres.environment.RPC_URL==null)
     and (.services.indexer.environment.RPC_URL=="https://rpc.invalid")
+    and (.services.indexer.environment|.BE06_APPROVED_SOURCE_COMMIT=="source" and .BE06_APPROVED_MANIFEST_SHA256=="manifest")
     and ([.services.indexer.volumes[].target]|sort)==["/run/dao/bundle","/run/dao/indexer.json","/run/release/manifest.json"]
     and all(.services[]; .restart=="unless-stopped" and .healthcheck.test!=null and .logging.options["max-file"]=="3")'
 ```
@@ -221,8 +223,8 @@ env -i PATH="$PATH" HOME="$HOME" POSTGRES_USER=test POSTGRES_PASSWORD=test POSTG
    đã đối chiếu độc lập. Không dùng DB Anvil, fixture, metadata chèn tay hoặc
    target lỗi/pending. Không chạy migration trước rebuild vì BE06 đòi DB trống.
 3. Dưới `DEPLOY_SHARED_DIR` tuyệt đối riêng cho revision này, đặt `manifest.json`
-   của GHCR, `bundle/` nguyên vẹn (`complete.json`, manifest, proof, provenance,
-   năm ABI), `indexer.json` chỉ chứa cấu hình công khai; phải đọc được bởi
+   của GHCR, `bundle/` nguyên vẹn (`complete.json`, manifest, provenance, năm ABI;
+   riêng bundle SC10 v1 có thêm proof), `indexer.json` chỉ chứa cấu hình công khai; phải đọc được bởi
    user `node`, không ghi đè tại chỗ. Theo [mẫu](../indexer/config/example.json)
    nhưng **bỏ `rpcUrl`**, dùng `chainId="11155111"`, `deploymentId` là chuỗi
    ID SQL `target.deploymentId`, `contracts` đúng bốn descriptor `scope.contracts`
@@ -231,7 +233,8 @@ env -i PATH="$PATH" HOME="$HOME" POSTGRES_USER=test POSTGRES_PASSWORD=test POSTG
 4. File `backend.env` ngoài Git, mode 0600: `DEPLOY_SHARED_DIR`, `CHAIN_ID=11155111`,
    `DEPLOYMENT_ID` là **tên** `target.deploymentName`, `BE06_AT_BLOCK` là H đã
    nghiệm thu, `BE06_APPROVED_PROVENANCE_SHA256` do bên độc lập duyệt (không
-   tự lấy từ bundle), `POSTGRES_USER`, `POSTGRES_DB`, `POSTGRES_PASSWORD`
+   tự lấy từ bundle), `BE06_APPROVED_SOURCE_COMMIT` và `BE06_APPROVED_MANIFEST_SHA256`
+   lấy từ bản công bố manifest, `POSTGRES_USER`, `POSTGRES_DB`, `POSTGRES_PASSWORD`
    riêng, dùng ký tự URL-safe, `API_CURSOR_SECRET` ngẫu nhiên ổn định ≥32 byte,
    `RPC_URL` HTTPS riêng có historical logs/state, receipts và EIP-1898.
    Chỉ indexer nhận RPC; không đưa vào `VITE_*`, JSON, log hay argv. Không

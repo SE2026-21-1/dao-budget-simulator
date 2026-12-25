@@ -16,6 +16,7 @@ import { packageFoundryManifestBundle } from '../../indexer/be06/foundry-bundle.
 import { rebuildDatabase } from '../../indexer/be06/rebuild.js';
 import { blockHash, encode, hash } from '../helpers/be06-bundle-synthetic.js';
 import {
+  FOUNDRY_EXPORTER,
   FOUNDRY_SOURCE,
   SYNTHETIC_ACCOUNTS,
   SYNTHETIC_CONTRACTS,
@@ -350,21 +351,33 @@ test('BE06 CLI enforces --manifest-bundle, --bundle-provenance-sha256 and --expe
     ]),
     { code: 'BE06_BUNDLE_INVALID' },
   );
-  // Distinct exporterSourceCommit is preserved without modifying historical manifest.sourceCommit
-  const exporterSha = '1'.repeat(40);
-  const built = await foundryManifestFixture(FOUNDRY_SOURCE);
-  const sepSummary = await writeAndPackage(f.workDir, 'sep-exporter', built.manifest, FOUNDRY_SOURCE, exporterSha);
-  assert.equal(sepSummary.sourceCommit, FOUNDRY_SOURCE);
-  assert.equal(sepSummary.exporterSourceCommit, exporterSha);
-  const loadedSep = await loadBe06ManifestBundle(
-    sepSummary.outputDir,
-    sepSummary.packagedProvenanceSha256,
-    rpc,
-    '20',
-    '1',
-    FOUNDRY_SOURCE,
-    sepSummary.manifestSha256,
-  );
-  assert.equal(loadedSep.sourceCommit, FOUNDRY_SOURCE);
-  assert.equal(loadedSep.manifestSha256, sepSummary.manifestSha256);
+});
+
+test('packaged exporter commit always matches the digest-pinned manifest', async t => {
+  const f = await packagedFoundryFixture(t);
+  assert.equal(f.summary.exporterSourceCommit, FOUNDRY_EXPORTER);
+  const confirmed = await writeAndPackage(f.workDir, 'confirmed', f.manifest, FOUNDRY_SOURCE, FOUNDRY_EXPORTER);
+  assert.equal(confirmed.exporterSourceCommit, FOUNDRY_EXPORTER);
+  for (const [name, manifest, exporter] of [
+    ['audited-source', f.manifest, FOUNDRY_SOURCE],
+    ['unrelated', f.manifest, 'd'.repeat(40)],
+    ['unrecorded', { ...f.manifest, exporterSourceCommit: undefined }, FOUNDRY_EXPORTER],
+  ] as const) {
+    await assert.rejects(writeAndPackage(f.workDir, name, manifest, FOUNDRY_SOURCE, exporter),
+      { code: 'BE06_BUNDLE_INVALID', message: /exporterSourceCommit/ }, name);
+  }
+
+  // Intake refuses a relabelled exporter even if that provenance digest was approved.
+  const packaged = JSON.parse(await readFile(join(f.bundleDir, 'provenance.json'), 'utf8'));
+  const complete = JSON.parse(await readFile(join(f.bundleDir, 'complete.json'), 'utf8'));
+  const provenance = encode({ ...packaged, exporterSourceCommit: FOUNDRY_SOURCE });
+  const approved = hash(provenance);
+  complete.provenanceSha256 = approved;
+  complete.outputs['provenance.json'] = { sha256: approved, bytes: provenance.length };
+  for (const [name, bytes] of [['provenance.json', provenance], ['complete.json', encode(complete)]] as const) {
+    await chmod(join(f.bundleDir, name), 0o600);
+    await writeFile(join(f.bundleDir, name), bytes);
+  }
+  await assert.rejects(loadBe06ManifestBundle(f.bundleDir, approved, rpc, '20', '1', FOUNDRY_SOURCE),
+    { code: 'BE06_BUNDLE_INVALID', message: /exporter source/ });
 });

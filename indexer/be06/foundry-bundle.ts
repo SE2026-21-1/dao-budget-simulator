@@ -77,10 +77,6 @@ export async function packageFoundryManifestBundle(
   if (!/^[0-9a-f]{40}$/.test(expectedSource)) {
     fail('expectedSourceCommit must be a 40-hex lowercase commit SHA.');
   }
-  const exporterSource = (options.exporterSourceCommit ?? expectedSource).toLowerCase();
-  if (!/^[0-9a-f]{40}$/.test(exporterSource)) {
-    fail('exporterSourceCommit must be a 40-hex lowercase commit SHA.');
-  }
   if (!/^[0-9a-f]{64}$/.test(options.expectedManifestSha256)) {
     fail('expectedManifestSha256 must be an independently provided 64-hex SHA-256 digest.');
   }
@@ -101,6 +97,14 @@ export async function packageFoundryManifestBundle(
   }
   if (manifest.sourceCommit !== expectedSource) {
     fail(`Foundry manifest sourceCommit mismatch: expected ${expectedSource}.`);
+  }
+  // The digest-pinned manifest records which commit exported it; the option can only confirm that value.
+  const exporterSource = manifest.exporterSourceCommit;
+  if (typeof exporterSource !== 'string' || !/^[0-9a-f]{40}$/.test(exporterSource)) {
+    fail('Foundry manifest must record its exporterSourceCommit.');
+  }
+  if (options.exporterSourceCommit !== undefined && options.exporterSourceCommit.toLowerCase() !== exporterSource) {
+    fail(`Foundry manifest exporterSourceCommit mismatch: the manifest records ${exporterSource}.`);
   }
   const roleCheck = manifest.roleCheck as Record<string, unknown> | undefined;
   const tipCheck = roleCheck?.tipCheck as Record<string, unknown> | undefined;

@@ -90,6 +90,8 @@ try {
   const postgres = start('postgres', join(pgBin, 'postgres'), ['-D', join(directory, 'pg'), '-h', '127.0.0.1', '-p', String(pgPort), '-k', directory]);
   const databaseUrl = `postgresql://qa07_test@127.0.0.1:${pgPort}/postgres`;
   pool = new pg.Pool({ connectionString: databaseUrl, max: 5, connectionTimeoutMillis: 1000 });
+  // Ctrl-C reaches PostgreSQL too and drops idle connections before cleanup runs. A lost server still fails the next query.
+  pool.on('error', error => { report.idleConnectionError = error.message; });
   await until('owned PostgreSQL', async () => {
     assert.equal(postgres.exitCode, null, logs.get('postgres').stderr);
     try { await pool.query('SELECT 1'); return true; } catch { return false; }

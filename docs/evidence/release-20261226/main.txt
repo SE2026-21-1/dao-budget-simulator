@@ -1,0 +1,24 @@
+PASS release identity live 544f02dc run 821
+PASS runtime equals the approved policy no-store
+PASS every shipped file is byte-identical to the CI artifact 9/9
+PASS route /proposals HTTP 200
+PASS route /proposals/123 HTTP 200
+PASS route /treasury HTTP 200
+PASS route /governance HTTP 200
+PASS route /what-if HTTP 200
+PASS route /api-docs HTTP 200
+PASS hidden /assets/missing.js HTTP 404
+PASS hidden /state.json HTTP 404
+PASS hidden /previous HTTP 404
+PASS hidden /api/health HTTP 404
+PASS hidden /backend/api/health HTTP 404
+PASS hidden /.release.json HTTP 404
+PASS hidden /.env HTTP 404
+PASS HTML is never cached no-store, no-transform
+PASS security headers 
+PASS hashed asset is immutable public, max-age=31536000, immutable
+PASS writes refused HTTP 405
+PASS www redirects to the main domain 301 https://dao-budget-simulator.xyz/proposals?x=1
+PASS HTTP is upgraded 301 https://dao-budget-simulator.xyz/
+PASS no longer served by Netlify cloudflare
+RESULT PASS

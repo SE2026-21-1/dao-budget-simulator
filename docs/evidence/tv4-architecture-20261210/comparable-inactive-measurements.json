@@ -1,0 +1,693 @@
+{
+  "format": "tv4-comparable-inactive-measurements-v1",
+  "observedAt": "2026-12-10T03:04:13.660638+00:00",
+  "helperSha": "dd9fd14a23515a66446b67d84e70f1c97cc98b32",
+  "executionPolicy": "UNCHANGED_V4_480_222",
+  "installation": [
+    {
+      "sample": 0,
+      "realDescriptorValidatorMs": 3113.999988,
+      "publicCheckWholeChildMs": 3714.8244,
+      "publicCheckIncludesAnotherDescriptorValidation": true,
+      "status": "PUBLIC_SETUP_VALID_NOT_AUTHORITY"
+    },
+    {
+      "sample": 1,
+      "realDescriptorValidatorMs": 1595.667806,
+      "publicCheckWholeChildMs": 3518.529,
+      "publicCheckIncludesAnotherDescriptorValidation": true,
+      "status": "PUBLIC_SETUP_VALID_NOT_AUTHORITY"
+    },
+    {
+      "sample": 2,
+      "realDescriptorValidatorMs": 1452.35081,
+      "publicCheckWholeChildMs": 3514.487224,
+      "publicCheckIncludesAnotherDescriptorValidation": true,
+      "status": "PUBLIC_SETUP_VALID_NOT_AUTHORITY"
+    }
+  ],
+  "store": {
+    "format": "tv4-installed-disposable-store-timing-v1",
+    "classification": "OBSERVED_SAME_MOUNT_NOT_BOUND_OR_AUTHORITY",
+    "helperSha": "dd9fd14a23515a66446b67d84e70f1c97cc98b32",
+    "node": "v24.15.0",
+    "device": 2054,
+    "mode": "700",
+    "sameMountProductionAncestor": "/home/ptdung/.local/state",
+    "filesystem": "ext4 rw,relatime",
+    "rows": [
+      {
+        "prefix": 0,
+        "toPrefix": 2,
+        "elapsedMs": 1315.2461230000001,
+        "status": "SEGMENT_K2",
+        "calls": [
+          {
+            "method": "readHistory",
+            "elapsedMs": 6.97050999999999
+          },
+          {
+            "method": "claim",
+            "elapsedMs": 79.95066499999996
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 36.054704000000015
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 33.75839599999995
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 39.41668400000003
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 32.34614600000009
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 25.28335900000002
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 30.730178000000024
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 29.326616000000058
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 26.544867000000067
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 113.67824999999993
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 74.08167600000002
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 32.063987
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 36.56375300000013
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 44.8767049999999
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 39.68714499999987
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 33.32966899999997
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 33.99984500000005
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 27.739822000000004
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 55.94384799999989
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 44.16649500000017
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 75.67878800000017
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 50.37483400000019
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 36.36935799999992
+          },
+          {
+            "method": "finish",
+            "elapsedMs": 29.526390999999876
+          }
+        ]
+      },
+      {
+        "prefix": 2,
+        "toPrefix": 4,
+        "elapsedMs": 1140.681959,
+        "status": "SEGMENT_K2",
+        "calls": [
+          {
+            "method": "readHistory",
+            "elapsedMs": 17.40013100000033
+          },
+          {
+            "method": "claim",
+            "elapsedMs": 28.083068999999796
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 41.42748799999981
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 40.8370789999999
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 48.80756399999973
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 33.080753000000186
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 36.55146500000001
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 32.05583299999989
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 34.75926500000014
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 39.848599999999806
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 78.23348699999997
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 63.47922800000015
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 31.871283999999832
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 37.17348399999992
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 33.224807000000055
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 33.49434199999996
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 28.658245999999963
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 28.20665800000006
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 33.05076599999984
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 31.674580999999762
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 39.12678599999981
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 32.53193999999985
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 30.658425999999963
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 28.309339999999793
+          },
+          {
+            "method": "finish",
+            "elapsedMs": 34.490220000000136
+          }
+        ]
+      },
+      {
+        "prefix": 4,
+        "toPrefix": 6,
+        "elapsedMs": 1137.293145,
+        "status": "FUNDING_K2",
+        "calls": [
+          {
+            "method": "readHistory",
+            "elapsedMs": 15.202875999999833
+          },
+          {
+            "method": "claim",
+            "elapsedMs": 45.10663999999997
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 43.13997100000006
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 32.799191000000064
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 34.77367800000002
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 38.310093999999935
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 29.610134000000016
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 36.003839999999855
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 38.56777699999975
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 36.705173000000286
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 33.899005999999645
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 37.46974300000011
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 36.6729279999995
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 35.87848699999995
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 30.864489999999932
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 35.40921099999923
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 29.352856999999858
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 25.366408999999294
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 37.480977000000166
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 32.30043899999964
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 34.748743000000104
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 32.45838100000037
+          },
+          {
+            "method": "persistJournal",
+            "elapsedMs": 29.830791999999747
+          },
+          {
+            "method": "persistAttempt",
+            "elapsedMs": 27.19810299999972
+          },
+          {
+            "method": "finish",
+            "elapsedMs": 33.26599400000032
+          }
+        ]
+      }
+    ],
+    "allCalls": [
+      {
+        "method": "readHistory",
+        "elapsedMs": 10.570173000000068
+      },
+      {
+        "method": "readHistory",
+        "elapsedMs": 6.97050999999999
+      },
+      {
+        "method": "claim",
+        "elapsedMs": 79.95066499999996
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 36.054704000000015
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 33.75839599999995
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 39.41668400000003
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 32.34614600000009
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 25.28335900000002
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 30.730178000000024
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 29.326616000000058
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 26.544867000000067
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 113.67824999999993
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 74.08167600000002
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 32.063987
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 36.56375300000013
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 44.8767049999999
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 39.68714499999987
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 33.32966899999997
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 33.99984500000005
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 27.739822000000004
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 55.94384799999989
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 44.16649500000017
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 75.67878800000017
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 50.37483400000019
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 36.36935799999992
+      },
+      {
+        "method": "finish",
+        "elapsedMs": 29.526390999999876
+      },
+      {
+        "method": "readHistory",
+        "elapsedMs": 16.047641999999996
+      },
+      {
+        "method": "readHistory",
+        "elapsedMs": 17.40013100000033
+      },
+      {
+        "method": "claim",
+        "elapsedMs": 28.083068999999796
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 41.42748799999981
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 40.8370789999999
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 48.80756399999973
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 33.080753000000186
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 36.55146500000001
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 32.05583299999989
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 34.75926500000014
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 39.848599999999806
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 78.23348699999997
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 63.47922800000015
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 31.871283999999832
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 37.17348399999992
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 33.224807000000055
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 33.49434199999996
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 28.658245999999963
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 28.20665800000006
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 33.05076599999984
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 31.674580999999762
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 39.12678599999981
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 32.53193999999985
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 30.658425999999963
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 28.309339999999793
+      },
+      {
+        "method": "finish",
+        "elapsedMs": 34.490220000000136
+      },
+      {
+        "method": "readHistory",
+        "elapsedMs": 21.5332870000002
+      },
+      {
+        "method": "readHistory",
+        "elapsedMs": 15.202875999999833
+      },
+      {
+        "method": "claim",
+        "elapsedMs": 45.10663999999997
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 43.13997100000006
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 32.799191000000064
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 34.77367800000002
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 38.310093999999935
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 29.610134000000016
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 36.003839999999855
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 38.56777699999975
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 36.705173000000286
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 33.899005999999645
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 37.46974300000011
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 36.6729279999995
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 35.87848699999995
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 30.864489999999932
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 35.40921099999923
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 29.352856999999858
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 25.366408999999294
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 37.480977000000166
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 32.30043899999964
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 34.748743000000104
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 32.45838100000037
+      },
+      {
+        "method": "persistJournal",
+        "elapsedMs": 29.830791999999747
+      },
+      {
+        "method": "persistAttempt",
+        "elapsedMs": 27.19810299999972
+      },
+      {
+        "method": "finish",
+        "elapsedMs": 33.26599400000032
+      }
+    ],
+    "retainedHistoryEntries": 3,
+    "syntheticSends": 6,
+    "realRpcCalls": 0,
+    "realWalletAccess": false,
+    "productionLedgerAccess": false
+  },
+  "limits": [
+    "Observations not upper bounds",
+    "No real-wallet unlock or HUMAN response measurement",
+    "Disposable same-device/same-ext4 directory is not retained production ledger",
+    "Synthetic signing/RPC only in store fixture",
+    "Whole-child includes validator/import/source/artifacts: do not add nested timings",
+    "Initial fixture adapter failed at synthetic submission because it did not mirror durable journal into fake transport view; corrected after actual persistence, no production edit",
+    "No production allowance reduction or authority granted"
+  ]
+}

@@ -1,0 +1,52 @@
+✔ funding continuation owned fork permission is explicit before any I/O (9.141547ms)
+✖ owned funding 2/2/2 retains six unique receipts and feeds only separately authorized bootstrap prefix5 (19138.374556ms)
+ℹ Owned funding continuation evidence: /tmp/sc10-case-fork-evidence-8vzup1
+✖ owned funding faults retain real unsealed or ambiguous evidence and require fresh same-boundary grants (23907.028542ms)
+ℹ Owned funding fault evidence: /tmp/sc10-case-fork-evidence-LtnPcM
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46678.370492
+
+✖ failing tests:
+
+test at tests/sc10-funding-continuation-fork.test.mjs:129:1
+✖ owned funding 2/2/2 retains six unique receipts and feeds only separately authorized bootstrap prefix5 (19138.374556ms)
+  Error: INVALID_FUNDING_PUBLIC_RECEIPT
+      at check (file:///tmp/dao-sc10-funding-continuation-20261206/scripts/sc10_case_execution.mjs:6:48)
+      at publicFundingReceipt (file:///tmp/dao-sc10-funding-continuation-20261206/scripts/sc10_case_execution.mjs:1053:3)
+      at fundingRecord (file:///tmp/dao-sc10-funding-continuation-20261206/scripts/sc10_case_execution.mjs:862:37)
+      at fundingCampaignProof (file:///tmp/dao-sc10-funding-continuation-20261206/scripts/sc10_case_execution.mjs:1015:5)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async gate (file:///tmp/dao-sc10-funding-continuation-20261206/scripts/sc10_case_execution.mjs:1244:21)
+      at async executeFundingSegment (file:///tmp/dao-sc10-funding-continuation-20261206/scripts/sc10_case_execution.mjs:1266:32)
+      at async Object.execute (file:///tmp/dao-sc10-funding-continuation-20261206/tests/helpers/sc10-funding-continuation-fork.mjs:105:38)
+      at async TestContext.<anonymous> (file:///tmp/dao-sc10-funding-continuation-20261206/tests/sc10-funding-continuation-fork.test.mjs:155:22)
+      at async Test.run (node:internal/test_runner/test:1208:7) {
+    code: 'INVALID_FUNDING_PUBLIC_RECEIPT',
+    failureEvidence: { format: 'dao-budget-sc10-case-failure-v1', caseId: 'sc10-synthetic-owned-fork-889976', campaignId: 'synthetic-complete-2-2-2', profileSha256: '579eceac89a7553f6057032df6a5b5738c270e82f69d068f27c03e35d63af9ea', accountsSha256: '855004c581a89c45c099baf6ccdadbcacf7149219013318e5a2bd37eac7ad05f', deploymentSource: 'e17ef61a8a51518005c38b0808cdc06fe7a68bbf', helperSha: 'ffffffffffffffffffffffffffffffffffffffff', deployer: '0x2e3B3Cf7822632749037BcACB058B187f919EDbD', segmentSize: 2, stage: 'FUNDING', chainId: '11155111', authoritySha256: '49d0189e5fa149155ca93668d00013ebded38a8ed8180f255960f321bcdefb32', ordinal: 0, claimSha256: '2116685520ff58c1fa1b43b6fe28b88fab923e8808a0947f4b2bf07499c48743', phase: 'PRE_SIGN_GATE', errorCode: 'INVALID_FUNDING_PUBLIC_RECEIPT', attemptReservationAttempted: true, attemptPopulated: true, publicRpcAttempted: true, journalReservationAttempted: true, journalPopulated: true, signerLoadAttempted: true, signAttempted: true, signedIdentityPersisted: true, submitAttempted: true, signCapabilityEntered: true, submitCapabilityEntered: true, canSign: false, canSend: false, canResume: false }
+  }
+
+test at tests/sc10-funding-continuation-fork.test.mjs:242:1
+✖ owned funding faults retain real unsealed or ambiguous evidence and require fresh same-boundary grants (23907.028542ms)
+  AssertionError [ERR_ASSERTION]: lost-response: INVALID_FUNDING_PUBLIC_RECEIPT
+  + actual - expected
+  
+  + 'BLOCKED'
+  - 'PREFIX_K2_REVIEWABLE'
+  
+      at TestContext.<anonymous> (file:///tmp/dao-sc10-funding-continuation-20261206/tests/sc10-funding-continuation-fork.test.mjs:257:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'BLOCKED',
+    expected: 'PREFIX_K2_REVIEWABLE',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

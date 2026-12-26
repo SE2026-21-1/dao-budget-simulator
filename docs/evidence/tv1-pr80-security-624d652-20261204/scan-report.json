@@ -1,0 +1,7 @@
+{
+  "filesOrMembersScanned": 58,
+  "longHexCandidatesParsed": 0,
+  "sensitiveFindings": [],
+  "result": "PASS",
+  "scope": "Packet only, including valid archive members; no user wallet/path accessed. Public hashes/addresses and synthetic password canary literals are allowed; no literal private keys, keystore ciphertext, mnemonic, or parseable raw signed envelope allowed. Heuristic screening is not proof of absence."
+}

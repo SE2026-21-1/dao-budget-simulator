@@ -1,0 +1,28 @@
+{
+  "authorization": "New explicit operator grant authorize_one_soft_reboot for this continuation; previous recovery grant not reused",
+  "novaRequest": {
+    "action": "operator-authorized-one-frontend-SOFT-reboot",
+    "httpStatus": 202
+  },
+  "beforeBootId": "25b08aec-4abc-4b6b-918f-98ee3cbedf27",
+  "afterBootId": "546b3cdb-e683-49ed-9303-189cb0417041",
+  "hardRebootRequested": false,
+  "sourceSha": "64477556074863d5122dfe76452fbc1b6ba17849",
+  "artifactDigest": "sha256:ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64",
+  "currentPreviousPreserved": true,
+  "swapFileBytes": 536870912,
+  "swapUsableBytes": 536866816,
+  "swappiness": 20,
+  "fstabEntries": 1,
+  "nginxCloudflared": "active/enabled after boot",
+  "cdTimer": "disabled/inactive",
+  "credential": "absent before/after boot; no new token copied to VM",
+  "pendingTransactionJournal": false,
+  "postBootFailedServices": 0,
+  "postBootOomEntries": 0,
+  "postBootMemoryAvailableMiB": 272,
+  "postBootDiskFreeBytes": 1898577920,
+  "postBootPublicHttpsProbes": 14,
+  "postBootIdempotentIntegrityService": "SUCCESS already-applied pin; no download or deployment",
+  "securityMaintenance": "apt timers enabled; original wrapped update/install entrypoints preserve common deployment flock"
+}

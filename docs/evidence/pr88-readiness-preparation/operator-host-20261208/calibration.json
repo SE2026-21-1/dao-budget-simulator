@@ -1,0 +1,487 @@
+{
+  "format": "dao-budget-sc10-public-fake-overhead-v1",
+  "disposition": "TIMING_NO_GO",
+  "classification": "FAKE_ONLY_PREPARATION_NOT_AUTHORITY_OR_ACCEPTANCE",
+  "targetHostEquivalence": "UNCONFIRMED_REQUIRES_OPERATOR_RUN_AND_REVIEW",
+  "profile": "calibration",
+  "parameters": {
+    "samplesPerStage": 3,
+    "scrypt": {
+      "N": 16384,
+      "r": 8,
+      "p": 1
+    }
+  },
+  "clock": "process.hrtime.bigint monotonic milliseconds",
+  "resourceBounds": {
+    "sequentialWorkers": 1,
+    "workerTimeoutSeconds": 120,
+    "workerStdoutLimitBytes": 65536,
+    "maxKeystoresPerWorker": 6,
+    "maxScryptCoreMemoryBytes": 16777216,
+    "scryptCoreMemoryIsNotProcessRssBound": true,
+    "persistencePayloadBytes": [
+      4096,
+      65536
+    ]
+  },
+  "exclusions": [
+    "human prompt/review/local selection",
+    "FD3 password delivery/read/wait",
+    "authority time",
+    "RPC/inclusion/K2/polling",
+    "production fixed-root store",
+    "full loader wall time/import/validation CPU"
+  ],
+  "persistenceEquivalence": "NON_EQUIVALENT_OWNED_SCRATCH_SURROGATE_NOT_PRODUCTION_STORE",
+  "kdfLimits": "Chosen public-fake scrypt profiles only; neither loader-supported maximum nor actual-wallet KDF bound or equivalence",
+  "provenance": {
+    "node": "24.15.0",
+    "ethers": "6.17.0",
+    "v8": "13.6.233.17-node.48",
+    "openssl": "3.5.5",
+    "libuv": "1.51.0",
+    "platform": "linux",
+    "architecture": "x64",
+    "kernelRelease": "7.0.0-44-generic",
+    "cpuModel": "Intel(R) Core(TM) i3-4030U CPU @ 1.90GHz",
+    "availableParallelism": 4,
+    "childEnvironment": {
+      "PATH": "/usr/bin:/bin",
+      "LANG": "C",
+      "LC_ALL": "C",
+      "TZ": "UTC",
+      "nodeOptions": "absent",
+      "threadpool": "Node default"
+    },
+    "sourceHashes": {
+      "scripts/sc10_measure_fake_overhead.mjs": "c6bdc6eaaa0613c36dcff9387b4cba66e8ea4323c0bd26f73f8f83f31e97211e",
+      "scripts/sc10_case_signers.mjs": "34f361c45a44609f38b3833b695024003d56aca61b8d44d5a4cc3e0c2ec6277b",
+      "scripts/sc10_case_profile.mjs": "b2129806b00bf6ef2356530e7964105ae9d72ee87749c8a1e7785a2fb7a14e55",
+      "scripts/sepolia_public_json.mjs": "066a37b15d57b340851468b9c9b339d926d9a71f267df67dd2085b09895a6376",
+      "scripts/governance_local.mjs": "1347135bf5ec891a8b8685b6f1b67f5be526683e7d8e05c15d0ffeb556e9b87c",
+      "scripts/governance_sepolia.mjs": "8324abad84f0d2df35459f865a10049c65183fc01f93ccfd5bf12c71c3e64fe0",
+      "package.json": "6305afb34c78b38ac94bd943435077b63382196007dfc331899c26f2662f42c4",
+      "package-lock.json": "d94981e7893c37325fc636eef749fad984bf163f24d38b6c776644af4af90c68"
+    }
+  },
+  "samples": [
+    {
+      "stage": "FUNDING1",
+      "preparationMs": 488.243391,
+      "privateIoAndDecrypt": {
+        "metadataMs": 8.992612000000001,
+        "openMs": 4.392055,
+        "statMs": 3.588699,
+        "readMs": 2.34044,
+        "closeMs": 2.0566950000000004,
+        "filesRead": 2,
+        "decryptMs": 310.722554,
+        "decryptCount": 1
+      },
+      "signatures": [
+        {
+          "role": "deployer",
+          "from": "0xE6b3367318C5e11a6eED3Cd0D850eC06A02E9b90",
+          "chainId": "31337",
+          "signMs": 11.944597,
+          "verified": true
+        }
+      ],
+      "persistenceSurrogate": [
+        {
+          "byteLength": 4096,
+          "openMs": 0.689094,
+          "writeMs": 0.220795,
+          "fileFsyncMs": 4.737641,
+          "closeMs": 0.207175,
+          "renameMs": 0.355636,
+          "directoryFsyncMs": 3.524438,
+          "totalMs": 10.301335
+        },
+        {
+          "byteLength": 65536,
+          "openMs": 0.532689,
+          "writeMs": 0.236699,
+          "fileFsyncMs": 2.67111,
+          "closeMs": 0.140228,
+          "renameMs": 0.187807,
+          "directoryFsyncMs": 1.197292,
+          "totalMs": 5.20778
+        }
+      ],
+      "scratchFilesystem": {
+        "typeHex": "0xef53",
+        "blockSize": 4096,
+        "directoryMode": "0700",
+        "fileMode": "0600"
+      },
+      "scratchRemoved": true
+    },
+    {
+      "stage": "BOOTSTRAP6",
+      "preparationMs": 1680.684901,
+      "privateIoAndDecrypt": {
+        "metadataMs": 6.282233000000001,
+        "openMs": 1.153705,
+        "statMs": 1.362793,
+        "readMs": 2.215491,
+        "closeMs": 1.073811,
+        "filesRead": 7,
+        "decryptMs": 1463.6993349999998,
+        "decryptCount": 6
+      },
+      "signatures": [
+        {
+          "role": "deployer",
+          "from": "0xE6b3367318C5e11a6eED3Cd0D850eC06A02E9b90",
+          "chainId": "31337",
+          "signMs": 54.35303,
+          "verified": true
+        },
+        {
+          "role": "funding",
+          "from": "0x88C0e901bd1fd1a77BdA342f0d2210fDC71Cef6B",
+          "chainId": "31337",
+          "signMs": 2.41431,
+          "verified": true
+        },
+        {
+          "role": "A",
+          "from": "0x7231C364597f3BfDB72Cf52b197cc59111e71794",
+          "chainId": "31337",
+          "signMs": 3.08422,
+          "verified": true
+        },
+        {
+          "role": "B",
+          "from": "0x043aEd06383F290Ee28FA02794Ec7215CA099683",
+          "chainId": "31337",
+          "signMs": 3.409446,
+          "verified": true
+        },
+        {
+          "role": "C",
+          "from": "0x0c95931d95694B3ef74071241827C09f25d40620",
+          "chainId": "31337",
+          "signMs": 3.750315,
+          "verified": true
+        },
+        {
+          "role": "D",
+          "from": "0x417f3b59eF57C641283C2300fae0f27fe98D518C",
+          "chainId": "31337",
+          "signMs": 3.794975,
+          "verified": true
+        }
+      ],
+      "persistenceSurrogate": [
+        {
+          "byteLength": 4096,
+          "openMs": 0.244255,
+          "writeMs": 0.641431,
+          "fileFsyncMs": 5.210699,
+          "closeMs": 1.497138,
+          "renameMs": 1.751412,
+          "directoryFsyncMs": 1.280923,
+          "totalMs": 11.340188
+        },
+        {
+          "byteLength": 65536,
+          "openMs": 0.263913,
+          "writeMs": 0.22085,
+          "fileFsyncMs": 1.464924,
+          "closeMs": 0.155567,
+          "renameMs": 1.493179,
+          "directoryFsyncMs": 1.201841,
+          "totalMs": 5.11078
+        }
+      ],
+      "scratchFilesystem": {
+        "typeHex": "0xef53",
+        "blockSize": 4096,
+        "directoryMode": "0700",
+        "fileMode": "0600"
+      },
+      "scratchRemoved": true
+    },
+    {
+      "stage": "FUNDING1",
+      "preparationMs": 468.894101,
+      "privateIoAndDecrypt": {
+        "metadataMs": 2.458287,
+        "openMs": 0.7729379999999999,
+        "statMs": 0.641991,
+        "readMs": 1.588009,
+        "closeMs": 0.36386599999999997,
+        "filesRead": 2,
+        "decryptMs": 280.320266,
+        "decryptCount": 1
+      },
+      "signatures": [
+        {
+          "role": "deployer",
+          "from": "0xE6b3367318C5e11a6eED3Cd0D850eC06A02E9b90",
+          "chainId": "31337",
+          "signMs": 14.82613,
+          "verified": true
+        }
+      ],
+      "persistenceSurrogate": [
+        {
+          "byteLength": 4096,
+          "openMs": 0.337889,
+          "writeMs": 0.286317,
+          "fileFsyncMs": 4.505577,
+          "closeMs": 0.464243,
+          "renameMs": 1.224201,
+          "directoryFsyncMs": 1.824939,
+          "totalMs": 9.548594
+        },
+        {
+          "byteLength": 65536,
+          "openMs": 0.239666,
+          "writeMs": 0.359571,
+          "fileFsyncMs": 1.573765,
+          "closeMs": 0.130658,
+          "renameMs": 0.212141,
+          "directoryFsyncMs": 2.321257,
+          "totalMs": 5.09211
+        }
+      ],
+      "scratchFilesystem": {
+        "typeHex": "0xef53",
+        "blockSize": 4096,
+        "directoryMode": "0700",
+        "fileMode": "0600"
+      },
+      "scratchRemoved": true
+    },
+    {
+      "stage": "BOOTSTRAP6",
+      "preparationMs": 1692.813183,
+      "privateIoAndDecrypt": {
+        "metadataMs": 8.14484,
+        "openMs": 1.1005129999999999,
+        "statMs": 3.617289,
+        "readMs": 2.661797,
+        "closeMs": 2.4143320000000004,
+        "filesRead": 7,
+        "decryptMs": 1431.741728,
+        "decryptCount": 6
+      },
+      "signatures": [
+        {
+          "role": "deployer",
+          "from": "0xE6b3367318C5e11a6eED3Cd0D850eC06A02E9b90",
+          "chainId": "31337",
+          "signMs": 8.09194,
+          "verified": true
+        },
+        {
+          "role": "funding",
+          "from": "0x88C0e901bd1fd1a77BdA342f0d2210fDC71Cef6B",
+          "chainId": "31337",
+          "signMs": 2.404906,
+          "verified": true
+        },
+        {
+          "role": "A",
+          "from": "0x7231C364597f3BfDB72Cf52b197cc59111e71794",
+          "chainId": "31337",
+          "signMs": 2.107407,
+          "verified": true
+        },
+        {
+          "role": "B",
+          "from": "0x043aEd06383F290Ee28FA02794Ec7215CA099683",
+          "chainId": "31337",
+          "signMs": 2.248766,
+          "verified": true
+        },
+        {
+          "role": "C",
+          "from": "0x0c95931d95694B3ef74071241827C09f25d40620",
+          "chainId": "31337",
+          "signMs": 3.677926,
+          "verified": true
+        },
+        {
+          "role": "D",
+          "from": "0x417f3b59eF57C641283C2300fae0f27fe98D518C",
+          "chainId": "31337",
+          "signMs": 3.660898,
+          "verified": true
+        }
+      ],
+      "persistenceSurrogate": [
+        {
+          "byteLength": 4096,
+          "openMs": 0.18835,
+          "writeMs": 0.651262,
+          "fileFsyncMs": 1.798974,
+          "closeMs": 0.160906,
+          "renameMs": 0.355009,
+          "directoryFsyncMs": 1.662878,
+          "totalMs": 5.34406
+        },
+        {
+          "byteLength": 65536,
+          "openMs": 0.111225,
+          "writeMs": 0.135961,
+          "fileFsyncMs": 1.427525,
+          "closeMs": 0.074939,
+          "renameMs": 0.242132,
+          "directoryFsyncMs": 1.267468,
+          "totalMs": 3.528252
+        }
+      ],
+      "scratchFilesystem": {
+        "typeHex": "0xef53",
+        "blockSize": 4096,
+        "directoryMode": "0700",
+        "fileMode": "0600"
+      },
+      "scratchRemoved": true
+    },
+    {
+      "stage": "FUNDING1",
+      "preparationMs": 339.704612,
+      "privateIoAndDecrypt": {
+        "metadataMs": 1.5181930000000001,
+        "openMs": 0.271591,
+        "statMs": 0.42957,
+        "readMs": 0.720614,
+        "closeMs": 0.09731999999999999,
+        "filesRead": 2,
+        "decryptMs": 175.935906,
+        "decryptCount": 1
+      },
+      "signatures": [
+        {
+          "role": "deployer",
+          "from": "0xE6b3367318C5e11a6eED3Cd0D850eC06A02E9b90",
+          "chainId": "31337",
+          "signMs": 6.884014,
+          "verified": true
+        }
+      ],
+      "persistenceSurrogate": [
+        {
+          "byteLength": 4096,
+          "openMs": 0.330585,
+          "writeMs": 0.26204,
+          "fileFsyncMs": 3.865427,
+          "closeMs": 0.564442,
+          "renameMs": 0.327087,
+          "directoryFsyncMs": 1.466715,
+          "totalMs": 7.354523
+        },
+        {
+          "byteLength": 65536,
+          "openMs": 0.174148,
+          "writeMs": 0.222501,
+          "fileFsyncMs": 1.529675,
+          "closeMs": 0.097136,
+          "renameMs": 0.144528,
+          "directoryFsyncMs": 1.196776,
+          "totalMs": 3.603182
+        }
+      ],
+      "scratchFilesystem": {
+        "typeHex": "0xef53",
+        "blockSize": 4096,
+        "directoryMode": "0700",
+        "fileMode": "0600"
+      },
+      "scratchRemoved": true
+    },
+    {
+      "stage": "BOOTSTRAP6",
+      "preparationMs": 1257.359688,
+      "privateIoAndDecrypt": {
+        "metadataMs": 4.774177,
+        "openMs": 0.8980170000000001,
+        "statMs": 0.919145,
+        "readMs": 1.7772949999999998,
+        "closeMs": 0.438512,
+        "filesRead": 7,
+        "decryptMs": 1100.003722,
+        "decryptCount": 6
+      },
+      "signatures": [
+        {
+          "role": "deployer",
+          "from": "0xE6b3367318C5e11a6eED3Cd0D850eC06A02E9b90",
+          "chainId": "31337",
+          "signMs": 7.017666,
+          "verified": true
+        },
+        {
+          "role": "funding",
+          "from": "0x88C0e901bd1fd1a77BdA342f0d2210fDC71Cef6B",
+          "chainId": "31337",
+          "signMs": 2.603019,
+          "verified": true
+        },
+        {
+          "role": "A",
+          "from": "0x7231C364597f3BfDB72Cf52b197cc59111e71794",
+          "chainId": "31337",
+          "signMs": 2.224382,
+          "verified": true
+        },
+        {
+          "role": "B",
+          "from": "0x043aEd06383F290Ee28FA02794Ec7215CA099683",
+          "chainId": "31337",
+          "signMs": 2.400234,
+          "verified": true
+        },
+        {
+          "role": "C",
+          "from": "0x0c95931d95694B3ef74071241827C09f25d40620",
+          "chainId": "31337",
+          "signMs": 2.13243,
+          "verified": true
+        },
+        {
+          "role": "D",
+          "from": "0x417f3b59eF57C641283C2300fae0f27fe98D518C",
+          "chainId": "31337",
+          "signMs": 4.416364,
+          "verified": true
+        }
+      ],
+      "persistenceSurrogate": [
+        {
+          "byteLength": 4096,
+          "openMs": 0.491677,
+          "writeMs": 0.66162,
+          "fileFsyncMs": 4.536844,
+          "closeMs": 0.181643,
+          "renameMs": 0.369816,
+          "directoryFsyncMs": 1.42428,
+          "totalMs": 8.356549
+        },
+        {
+          "byteLength": 65536,
+          "openMs": 0.242883,
+          "writeMs": 0.63212,
+          "fileFsyncMs": 2.262503,
+          "closeMs": 0.09368,
+          "renameMs": 0.34131,
+          "directoryFsyncMs": 1.221795,
+          "totalMs": 5.094008
+        }
+      ],
+      "scratchFilesystem": {
+        "typeHex": "0xef53",
+        "blockSize": 4096,
+        "directoryMode": "0700",
+        "fileMode": "0600"
+      },
+      "scratchRemoved": true
+    }
+  ]
+}

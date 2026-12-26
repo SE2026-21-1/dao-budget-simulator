@@ -1,0 +1,26 @@
+✔ fixed production root cannot be redirected; malformed bindings fail before filesystem access (48.271267ms)
+✔ helper identity accepts exact Git40 or SHA25664 and rejects all intermediate lengths (257.00309ms)
+✔ first claim retains original case and actor BOOTSTRAP fences and full immutable fields (279.075556ms)
+✔ old whole-stage reservation cannot be adopted even with matching identity (95.32005ms)
+✔ concurrent same-actor claims have one durable winner, independent of authority/case/profile/output (339.526661ms)
+✔ case fence also excludes concurrent campaigns with different actors (62.962841ms)
+✔ new ordinal requires exact actual history and full immutable identity; output cannot reset it (591.178951ms)
+✔ clean partial predecessor retains every record and reauthorizes only same next boundary (312.526463ms)
+✔ unknown or unsigned retained tails cannot be dropped to advance a campaign (461.130957ms)
+✔ options, claim, attempt and journal values snapshot before any async boundary (464.445713ms)
+✔ attempt flags are monotonic, journal bindings exact, sealing forbids all subsequent updates (918.631398ms)
+✔ no journal is fabricated for hard crashes or failed finish; partial roots stay HOLD (1001.875148ms)
+✔ input links, noncanonical paths, parent aliases and unsafe modes fail before writes (126.778757ms)
+✔ parent and input inode drift are rejected after initial observation (71.425632ms)
+✔ sealed inode replacement, hardlinks, symlinks, content corruption and permissions are never adopted (4741.432571ms)
+✔ active lease refuses predecessor mutations and externally changed journal bytes before seal (861.132541ms)
+✔ descriptor-only and corrupt unpopulated campaign roots remain HOLD (692.155886ms)
+✔ all scheduled boundaries retain immutable history and completion cannot claim another segment (744.583402ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12766.617329

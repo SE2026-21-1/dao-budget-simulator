@@ -1,0 +1,13 @@
+
+> frontend@0.0.0 test
+> vitest run src/chain/config.test.ts src/chain/deploymentReadiness.test.ts src/chain/abiCompatibility.test.ts src/chain/wallet.test.ts src/chain/transactions.test.ts src/chain/eligibility.test.ts src/chain/governanceActions.test.ts src/data/api.integration.test.ts src/data/api.governance.test.ts src/data/governance.test.ts src/pages/CreateProposal.test.tsx src/pages/ProposalDetail.test.tsx src/pages/Governance.test.tsx src/pages/Treasury.test.tsx src/components/WalletPanel.test.tsx
+
+
+ RUN  v4.1.12 /tmp/dao-budget-simulator/frontend
+
+
+ Test Files  10 passed (10)
+      Tests  257 passed (257)
+   Start at  23:02:26
+   Duration  2.45s (transform 2.49s, setup 0ms, import 7.09s, tests 2.23s, environment 1.10s)
+

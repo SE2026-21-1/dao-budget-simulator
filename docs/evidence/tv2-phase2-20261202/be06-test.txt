@@ -1,0 +1,14 @@
+✔ BE06 parses the verified TV4 handoff without requiring a source deployment id (2.069937ms)
+✔ BE06 rejects an incomplete or unsupported manifest and a source range that skips deployment (0.764428ms)
+✔ manifest H and confirmation settings stay canonical and bounded (0.423418ms)
+✔ normalized compare ignores internal IDs, UUID revisions and ingestion timestamps by construction (1.112851ms)
+✔ normalized compare reports precise values for data, scope, H and hash mismatches (0.411269ms)
+✔ BE06 parses a SYNTHETIC finalized Sepolia handoff and rejects invalid network or lifecycle metadata (0.683782ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 388.850158

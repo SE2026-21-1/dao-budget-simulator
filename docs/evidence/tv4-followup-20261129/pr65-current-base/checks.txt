@@ -1,0 +1,44 @@
+v24.15.0
+11.12.1
+
+COMMAND: npm run build
+
+> dao-budget-simulator@0.0.0 build
+> tsc -p tsconfig.build.json
+
+EXIT: 0
+
+COMMAND: npm run typecheck
+
+> dao-budget-simulator@0.0.0 typecheck
+> tsc --noEmit
+
+EXIT: 0
+
+COMMAND: npm run test:api:docs
+
+> dao-budget-simulator@0.0.0 test:api:docs
+> node --import tsx --test tests/api/documentation.test.mjs
+
+✔ serves a valid six-operation contract and local Swagger UI without PostgreSQL (1753.765315ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3289.764513
+EXIT: 0
+
+COMMAND: node --import ./tests/helpers/sepolia-preparation-guard.mjs --test --test-name-pattern='^public role map locks chain, source, owner and distinct nonzero accounts$' tests/smoke/sepolia.test.mjs
+✔ public role map locks chain, source, owner and distinct nonzero accounts (22.463546ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 708.384377
+EXIT: 0

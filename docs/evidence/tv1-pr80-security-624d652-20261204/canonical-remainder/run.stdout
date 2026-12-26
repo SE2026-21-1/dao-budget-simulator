@@ -1,0 +1,34 @@
+{"name":"valid-two-prefix-suffix-absolute-nonces","disposition":"PASS","status":"FUNDED_K2","sent":[2,3,4,5],"unlocks":1,"reserves":1}
+{"name":"unsupported-transaction-type","disposition":"PASS_FAIL_CLOSED","result":{"status":"BLOCKED","error":"TRANSACTION_IDENTITY_MISMATCH","remainder":null}}
+{"name":"unsupported-transaction-chainId","disposition":"PASS_FAIL_CLOSED","result":{"status":"BLOCKED","error":"TRANSACTION_IDENTITY_MISMATCH","remainder":null}}
+{"name":"unsupported-transaction-nonce","disposition":"PASS_FAIL_CLOSED","result":{"status":"BLOCKED","error":"TRANSACTION_IDENTITY_MISMATCH","remainder":null}}
+{"name":"unsupported-transaction-input","disposition":"PASS_FAIL_CLOSED","result":{"status":"BLOCKED","error":"TRANSACTION_IDENTITY_MISMATCH","remainder":null}}
+{"name":"unsupported-transaction-to","disposition":"PASS_FAIL_CLOSED","result":{"status":"BLOCKED","error":"RECONCILIATION_FAILED","remainder":null}}
+{"name":"unsupported-transaction-gas","disposition":"PASS_FAIL_CLOSED","result":{"status":"BLOCKED","error":"TRANSACTION_IDENTITY_MISMATCH","remainder":null}}
+{"name":"unsupported-transaction-gasPrice","disposition":"PASS_FAIL_CLOSED","result":{"status":"BLOCKED","error":"TRANSACTION_IDENTITY_MISMATCH","remainder":null}}
+{"name":"unsupported-transaction-from","disposition":"PASS_FAIL_CLOSED","result":{"status":"BLOCKED","error":"TRANSACTION_IDENTITY_MISMATCH","remainder":null}}
+{"name":"canonical-block-wrong-index","disposition":"PASS_FAIL_CLOSED","result":{"status":"BLOCKED","error":"PREFIX_MEMBERSHIP_MISMATCH","remainder":null}}
+{"name":"canonical-block-same-hash-wrong-number","disposition":"PASS_FAIL_CLOSED","result":{"status":"BLOCKED","error":"PREFIX_REORG","remainder":null}}
+{"name":"canonical-prefix-receipt-changing-at-reread","disposition":"PASS_FAIL_CLOSED","result":{"status":"BLOCKED","error":"PREFIX_RECEIPT_CHANGED","remainder":null}}
+{"name":"prefix-reorg-during-state-snapshot","disposition":"PASS_FAIL_CLOSED","result":{"status":"BLOCKED","error":"PREFIX_REORG","remainder":null}}
+{"name":"remainder-anchor-reorg-during-state-snapshot","disposition":"PASS_FAIL_CLOSED","result":{"status":"BLOCKED","error":"ANCHOR_REORG","remainder":null}}
+{"name":"journal-tamper-without-new-digest","disposition":"PASS_FAIL_CLOSED","result":{"status":"BLOCKED","error":"JOURNAL_SHA_MISMATCH","remainder":null},"rpcCalls":0}
+{"name":"journal-self-consistent-but-forged-fee","disposition":"PASS_FAIL_CLOSED","result":{"status":"BLOCKED","error":"JOURNAL_SIGNED_PRICE_MISMATCH","remainder":null}}
+{"name":"journal-self-consistent-but-noncontiguous","disposition":"PASS_FAIL_CLOSED","result":{"status":"BLOCKED","error":"JOURNAL_TRANSACTION_MISMATCH","remainder":null}}
+{"name":"journal-self-consistent-unknown-signature","disposition":"PASS_FAIL_CLOSED","result":{"status":"BLOCKED","error":"UNKNOWN_SIGNING_STATE","remainder":null}}
+{"name":"journal-extra-private-field","disposition":"PASS_FAIL_CLOSED","result":{"status":"BLOCKED","error":"INVALID_PUBLIC_SCHEMA","remainder":null}}
+{"name":"journal-truncation-with-onchain-prefix","disposition":"PASS_FAIL_CLOSED","result":{"status":"BLOCKED","error":"ACTOR_BALANCE_DRIFT","remainder":null}}
+{"name":"journal-completeness-is-owner-trust-boundary","disposition":"LIMITATION_NOT_FINDING","before":"UNKNOWN_SIGNING_STATE","after":"REMAINDER_UNSIGNED","reason":"Owner-approved sanitized export is authoritative for unseen signing history; no chain observation can recover an offline undisclosed signature."}
+{"name":"inherited-prefix-reincluded-near-head-before-reservation","disposition":"PASS_FAIL_CLOSED","error":"PREFIX_NOT_K2","reserves":0,"unlocks":0,"signed":[],"sent":[]}
+{"name":"inherited-prefix-reincluded-near-head-after-reservation","disposition":"PASS_FAIL_CLOSED","error":"PREFIX_NOT_K2","reserves":1,"unlocks":0,"signed":[],"sent":[]}
+{"name":"inherited-prefix-reincluded-near-head-after-signing","disposition":"PASS_FAIL_CLOSED","error":"PREFIX_NOT_K2","reserves":1,"unlocks":1,"signed":[2],"sent":[]}
+{"name":"inherited-prefix-reincluded-near-head-after-signed-hash-fsync","disposition":"PASS_FAIL_CLOSED","error":"PREFIX_NOT_K2","reserves":1,"unlocks":1,"signed":[2],"sent":[]}
+{"name":"remainder-authorization-old-original-sha","disposition":"PASS_FAIL_CLOSED","error":"PACKET_SHA_MISMATCH","reserves":0,"unlocks":0,"sends":0}
+{"name":"remainder-authorization-stale-prefix-cost","disposition":"PASS_FAIL_CLOSED","error":"PREFIX_COST_MISMATCH","reserves":0,"unlocks":0,"sends":0}
+{"name":"remainder-authorization-source-journal-hash-malformed","disposition":"PASS_FAIL_CLOSED","error":"INVALID_JOURNAL_SHA","reserves":0,"unlocks":0,"sends":0}
+{"name":"remainder-authorization-replenished-outflow-cap","disposition":"PASS_FAIL_CLOSED","error":"REMAINDER_BINDING_MISMATCH","reserves":0,"unlocks":0,"sends":0}
+{"name":"remainder-authorization-nonexact-suffix","disposition":"PASS_FAIL_CLOSED","error":"REMAINDER_SUFFIX_MISMATCH","reserves":0,"unlocks":0,"sends":0}
+{"name":"remainder-authorization-unsigned-attestation-mutated","disposition":"PASS_FAIL_CLOSED","error":"UNSIGNED_AUTHORITY_REQUIRED","reserves":0,"unlocks":0,"sends":0}
+{"name":"source-journal-digest-is-provenance-not-live-input","disposition":"LIMITATION_NOT_FINDING","reason":"Execution approves complete remainder bytes and rechecks prefix; journal digest shape is checked, but source public journal is not an execution input."}
+{"name":"waitConfirmed-head-regression-after-K2-sample","disposition":"LIMITATION_TOCTOU","returned":true,"descendantsAtReturn":1,"reason":"A descendant-only reorg after head sample is not detected; K2 observation is not finality."}
+{"total":33,"assertionFailures":0}

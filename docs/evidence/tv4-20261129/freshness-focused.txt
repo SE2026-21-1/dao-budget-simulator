@@ -1,0 +1,66 @@
+
+> dao-budget-simulator@0.0.0 typecheck
+> tsc --noEmit
+
+✔ RPC retries 429, then recovers (real HTTP) (371.674706ms)
+✔ RPC retries 500, then recovers (real HTTP) (164.83802ms)
+✔ RPC retries 503, then recovers (real HTTP) (104.887205ms)
+✔ RPC retries network, then recovers (real HTTP) (43.517862ms)
+✔ RPC retries timeout, then recovers (real HTTP) (2027.109212ms)
+✔ RPC retries -32005, then recovers (real HTTP) (28.329725ms)
+✔ RPC permanent -32601 is attempted once (16.270023ms)
+✔ RPC permanent -32602 is attempted once (13.030153ms)
+✔ RPC permanent -32000 is attempted once (20.389568ms)
+✔ RPC permanent 401 is attempted once (15.246095ms)
+✔ RPC permanent 403 is attempted once (13.880324ms)
+✔ RPC retries are bounded, exponential, jittered and interruptible (118.372682ms)
+✔ freshness changes after 30 seconds with zero new events; recovery gates are explicit (1.960504ms)
+✔ recovery config validates bounded window and polling interval (21.670765ms)
+✔ invalid RPC JSON/ID is permanent; shutdown aborts an in-flight response (56.855222ms)
+✔ projection failure and recovery check are separate bounded RPC calls (488.102619ms)
+✔ outage accounting groups interleaved retries from bounded projection fan-out (13.612337ms)
+✔ outage accounting accepts exhausted calls independently of worker stdout timing (7.962353ms)
+✔ outage recorder preserves same-ID attempts before and after the window (4.598402ms)
+✔ partial retries require same-ID attempts proving the call crossed an outage boundary (4.999104ms)
+✔ calls fully contained in the outage fail even when fewer retries sit within five seconds of a boundary (10.430121ms)
+✔ outage accounting rejects an over-budget call, missing retries, invalid windows and absent backoff (11.896666ms)
+✔ outage accounting rejects a reused call ID or changed method/params within a retry (41.333753ms)
+✔ concurrent identical RPC calls have distinct IDs while each retry keeps its ID (232.849699ms)
+✔ final worker trace accepts bounded interleaving (83.388919ms)
+✔ final worker trace rejects late fifth attempt (34.822275ms)
+✔ final worker trace accepts bounded interleaving across outage boundary (48.971524ms)
+✔ final worker trace rejects late fifth attempt across outage boundary (17.989552ms)
+✔ K uses following blocks: head-2 included, head-1 excluded; K=0 and no safe block (12.052006ms)
+✔ invalid K rejected: -1 (8.039078ms)
+✔ invalid K rejected: 0.5 (1.867923ms)
+✔ invalid K rejected: 2 (5.890499ms)
+✔ invalid K rejected: null (0.810259ms)
+✔ invalid K rejected: true (2.111291ms)
+✔ invalid K rejected: 2147483648 (2.259579ms)
+✔ invalid K rejected: NaN (0.756013ms)
+✔ invalid K rejected: Infinity (1.69374ms)
+✔ K defaults to 2 and numeric 0 is valid (2.126636ms)
+✔ scope is order independent but bound to chain/deployment/address/block/ABI and sources (3.022713ms)
+✔ new DB starts at earliest deployment block, clamps later sources and empty batches advance (17.044198ms)
+✔ no safe block and deployment after safe boundary produce no negative RPC range/checkpoint (8.896555ms)
+✔ checkpoint block 0 is distinct from absent checkpoint and resumes at 1 (5.303857ms)
+✔ restart with no new block still verifies hash; then continues from H+1 (10.140618ms)
+✔ SQL completion delay cannot renew the RPC freshness clock during an outage (21.538916ms)
+✔ reorg replays from the most recent common ancestor, rather than adopting a new checkpoint hash (6.483369ms)
+✔ deep reorg disables serving and preserves stored raw data for explicit rebuild (27.725824ms)
+✔ a lagging provider cannot delete a still-canonical confirmed checkpoint (1.749446ms)
+✔ replacement of the entire deployment prefix requires an explicit rebuild (8.827187ms)
+✔ checkpoint RPC cannot verify: missing (1.49322ms)
+✔ checkpoint RPC cannot verify: malformed (3.010369ms)
+✔ checkpoint RPC cannot verify: unavailable (4.842549ms)
+✔ one required RPC source fails: entire batch and checkpoint stay unchanged (1.706898ms)
+✔ decode issues remain visible on idle restart after raw checkpoint advances (12.727807ms)
+✔ explicit toBlock is capped by confirmed head and fromBlock cannot skip deployment (1.331172ms)
+ℹ tests 54
+ℹ suites 0
+ℹ pass 54
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5713.664585

@@ -1,0 +1,13 @@
+✔ rehearsal CLI rejects caller transports, wallet inputs and ambiguous options before acquiring resources (1928.733122ms)
+✔ rehearsal refuses preexisting evidence without changing historical bytes (19.508899ms)
+✔ browser configuration cannot select relative executable/module or run without an owned database (23.182108ms)
+✔ local successes cannot satisfy unexecuted SC10 network/funding/export acceptance (2.450848ms)
+﹣ real owned local rehearsal keeps exactly17 bootstrap and7 demo transactions on one canonical deployment (0.652453ms) # Explicit SC10_LOCAL_REHEARSAL_TEST=1 and built production artifacts required; no Anvil by default
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 2935.878445

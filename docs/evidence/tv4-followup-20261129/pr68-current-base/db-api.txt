@@ -1,0 +1,46 @@
+2026-11-29T12:20:58,120558898+00:00
+OWNED_CLUSTER=/tmp/tv4-pr68-integrated-pg-x8Wf9D PORT=41707
+INITDB_EXIT=0
+waiting for server to start.... done
+server started
+postgres (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+COMMAND=node --import tsx --test tests/indexer/be07-db.test.mjs tests/api/server.test.mjs
+✔ six endpoints, exact data types, validation, and financial semantics (5505.824029ms)
+✔ verified heartbeat crosses the stale boundary and recovers without changing fixed-H data or cursors (230.401223ms)
+✔ BE07 requires an RPC verification timestamp, not a fresh checkpoint (72.403432ms)
+✔ numeric keyset pages are complete, filters bind cursors, and old H survives publication progress (730.646593ms)
+✔ BE07 gates every data endpoint and cached cursor in recovering/replaying/rebuild_required phases (559.768804ms)
+✔ filter totals, snapshot errors, unavailable publication, rebuild health, and database failure (458.112287ms)
+✔ BE05 on migrations 001–004 derives freshness from checkpoint and retained headers (640.351604ms)
+✔ same-height shallow reorg rolls back orphan raw suffix; replay is idempotent and scope stays isolated (1643.224268ms)
+✔ deep reorg outside window requires BE06; does not destroy diagnosis data or metadata (300.266519ms)
+✔ recovery crash boundary recoveryMarked resumes with a fresh storage instance (346.569836ms)
+✔ recovery crash boundary beforeRollbackCommit resumes with a fresh storage instance (342.51065ms)
+✔ recovery crash boundary afterRollbackCommit resumes with a fresh storage instance (267.799119ms)
+✔ RPC failure is not evidence of a fork; RPC loss during search preserves closed gate and restart resumes (370.588779ms)
+✔ recovery gate fences a stale ingestion writer; concurrent recoveries cannot delete replayed data (377.793095ms)
+✔ a fork between committed catch-up batches persists recovery and replays on the next invocation (385.345367ms)
+✔ SIGKILL at recoveryMarked: PostgreSQL reconnect and recovery restart (2467.718647ms)
+✔ SIGKILL at beforeRollbackCommit: PostgreSQL reconnect and recovery restart (1956.976181ms)
+✔ SIGKILL at afterRollbackCommit: PostgreSQL reconnect and recovery restart (1535.693353ms)
+✔ worker exits on wrong chain and rebuild_required instead of retrying forever (75.974214ms)
+✔ shorter canonical branch recovers only with a lower-height hash mismatch; behind RPC alone preserves data (227.741046ms)
+✔ wrong RPC chain during recovery never rolls back data (86.884157ms)
+✔ confirmed mismatch closes recovery gate even when the next chain RPC fails (82.657119ms)
+✔ projection persists the recovery gate before RPC loss after a verified hash mismatch (186.043468ms)
+✔ heartbeat keeps RPC observation time when waiting for the chain writer lock (201.928599ms)
+✔ lag observation starts after a JSON null heartbeat and survives subsequent observations (61.442188ms)
+✔ shorter fork immediately after a committed batch persists recovery before worker retry (148.128447ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14666.211529
+DB_API_EXIT=0
+waiting for server to shut down.... done
+server stopped
+PRIVATE_STOP_EXIT=0
+OWNED_CLUSTER_REMOVED

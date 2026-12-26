@@ -1,0 +1,148 @@
+{
+  "scope": "Selected historical artifacts only; transformed documents are not original bytes. New publication-specific files are covered by SHA256SUMS.",
+  "selected_original_artifacts": [
+    {
+      "file": "REPORT.md",
+      "original_sha256": "9cf506e97710610fc9c735bf3134c73b15a1e2f54081b1075b2df829fbf6308d",
+      "public_sha256": "98371f0861f4ca17fc974a65f848b820aea91314759c06adb9264be8f2fba5a9",
+      "treatment": "historical-publication notice and any listed redactions",
+      "redactions": [
+        {
+          "category": "unnecessary local numeric uid detail",
+          "replacement": "an unprivileged uid",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "file": "FINDINGS.md",
+      "original_sha256": "05e89c58b2d49201a5d77d5d32d85165283d76c5ede1c9d7a94ac32742aa89bc",
+      "public_sha256": "6a9ac20083a79f7fc0649957e91ad7c75bffe171dffdc1f3a623ee804c3b56b5",
+      "treatment": "historical-publication notice and any listed redactions",
+      "redactions": [
+        {
+          "category": "unnecessary local numeric uid detail",
+          "replacement": "an unprivileged uid",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "file": "GITHUB-REVIEW.md",
+      "original_sha256": "23e1c11064de30fd483a99f043c5b1888c55a1187ca6ea013e2669f5a5f1bbb9",
+      "public_sha256": "fe127d3ba9b43135e49404421edf2ae928e2f3771354304c880e018eb5f94dd9",
+      "treatment": "historical-publication notice and any listed redactions",
+      "redactions": []
+    },
+    {
+      "file": "INDEPENDENT-TESTS.md",
+      "original_sha256": "52d93185c853af7b385af892db9cb679780f3d6beb5bdaef0dfc211059e1798a",
+      "public_sha256": "e78e1b3ed5c74d50a3e906ff65ecc9ef70463ace65e95f9261893a84ec299a05",
+      "treatment": "historical-publication notice and any listed redactions",
+      "redactions": [
+        {
+          "category": "unnecessary local numeric uid detail",
+          "replacement": "an unprivileged uid",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "file": "SOURCE-PROVENANCE.md",
+      "original_sha256": "3ec8c442fc6eebacecfb83f4e803020498650781bab4e2c64cc63caaf995eb0a",
+      "public_sha256": "b79e349c6d7cdb82b232ad0937a53ce3405e52446302d0d92081397216f30752",
+      "treatment": "historical-publication notice and any listed redactions",
+      "redactions": []
+    },
+    {
+      "file": "source-security.md",
+      "original_sha256": "733be079a354b831d9a721b68bfa9940fa0d03986966040f51d397b5811e5bcc",
+      "public_sha256": "5fb9e62a097686a86efe159cd3cac843d3bb519ce79fd9d8be1f86e75a3f4365",
+      "treatment": "historical-publication notice and any listed redactions",
+      "redactions": [
+        {
+          "category": "isolated local absolute review path",
+          "replacement": "<ISOLATED_REVIEW_SOURCE>",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "file": "ci-compatibility.md",
+      "original_sha256": "305cfed2d3935472b902a733ed0ed3c85de3de221056c17ae0cc615233899620",
+      "public_sha256": "cdaea0aa0f03b9083402f4d8301d45c45bbf9cd093f738eec9344a19b05bcf7e",
+      "treatment": "historical-publication notice and any listed redactions",
+      "redactions": []
+    },
+    {
+      "file": "focused-tests.tap",
+      "original_sha256": "8a189036b4a19dd173403fad88b6fa7279ea121d835a6fbe347becb16161c8d5",
+      "public_sha256": "8a189036b4a19dd173403fad88b6fa7279ea121d835a6fbe347becb16161c8d5",
+      "treatment": "byte-identical selected original",
+      "redactions": []
+    },
+    {
+      "file": "independent-tests.log",
+      "original_sha256": "b95d4093ef3d6a9b2afa2cb19bd5d8c32c33cf93aefbc1e8b404bea00ab5d436",
+      "public_sha256": "b95d4093ef3d6a9b2afa2cb19bd5d8c32c33cf93aefbc1e8b404bea00ab5d436",
+      "treatment": "byte-identical selected original",
+      "redactions": []
+    },
+    {
+      "file": "minimal-reproductions.log",
+      "original_sha256": "6d32a2e1f5a596f147c8ddd4f41ebe8284af7ca643812e65e8fdc6a8b9d40234",
+      "public_sha256": "6d32a2e1f5a596f147c8ddd4f41ebe8284af7ca643812e65e8fdc6a8b9d40234",
+      "treatment": "byte-identical selected original",
+      "redactions": []
+    },
+    {
+      "file": "locked-install-node24.log",
+      "original_sha256": "a4b8bdf88fb714a547a94a4b1a3f415470b5c485854078a2eeb677af63fb094d",
+      "public_sha256": "a4b8bdf88fb714a547a94a4b1a3f415470b5c485854078a2eeb677af63fb094d",
+      "treatment": "byte-identical selected original",
+      "redactions": []
+    },
+    {
+      "file": "pinned-compatibility.log",
+      "original_sha256": "a09036e075f66a6617b710b73deee9d32378957419cc415964125d9442dde902",
+      "public_sha256": "a09036e075f66a6617b710b73deee9d32378957419cc415964125d9442dde902",
+      "treatment": "byte-identical selected original",
+      "redactions": []
+    },
+    {
+      "file": "syntax-public-map.log",
+      "original_sha256": "2aeacc045845884f381f72c36ba67991642991bedf78ffa9515674872bdd1965",
+      "public_sha256": "2aeacc045845884f381f72c36ba67991642991bedf78ffa9515674872bdd1965",
+      "treatment": "byte-identical selected original",
+      "redactions": []
+    },
+    {
+      "file": "test-exit-codes.txt",
+      "original_sha256": "44ec77c71faabb076437221076f494d06f459e2319266ed816a573e07e343579",
+      "public_sha256": "44ec77c71faabb076437221076f494d06f459e2319266ed816a573e07e343579",
+      "treatment": "byte-identical selected original",
+      "redactions": []
+    },
+    {
+      "file": "independent-adversarial.mjs",
+      "original_sha256": "286f6d5d267501cdc1467f022875295ea81b47601c2d4edd9a260996a3ed310a",
+      "public_sha256": "286f6d5d267501cdc1467f022875295ea81b47601c2d4edd9a260996a3ed310a",
+      "treatment": "byte-identical selected original",
+      "redactions": []
+    },
+    {
+      "file": "independent-guard.mjs",
+      "original_sha256": "23f5d9072806f9a38edd67be87da349fabe15581209eca6efd4ceadb1c0f32ae",
+      "public_sha256": "23f5d9072806f9a38edd67be87da349fabe15581209eca6efd4ceadb1c0f32ae",
+      "treatment": "byte-identical selected original",
+      "redactions": []
+    },
+    {
+      "file": "changed-files.sha256",
+      "original_sha256": "7c666ca843e743eead013323cbdfa72db66a5fbd958ad1edb90f66975e66b280",
+      "public_sha256": "7c666ca843e743eead013323cbdfa72db66a5fbd958ad1edb90f66975e66b280",
+      "treatment": "byte-identical selected original",
+      "redactions": []
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+
+> frontend@0.0.0 test
+> vitest run src/chain/proposalEligibility.test.ts src/chain/useTransaction.test.tsx src/chain/walletProviders.test.ts src/pages/CreateProposalPage.test.tsx src/pages/DashboardPage.test.tsx src/pages/GovernancePage.test.tsx src/pages/ProposalDetailPage.test.tsx src/pages/ProposalDetailPresentation.test.tsx src/pages/ProposalListPage.test.tsx src/pages/proposalTimeline.test.ts src/data/api.live.test.ts src/data/api.operation.test.ts src/data/api.proposal-boundary.test.tsx src/data/api.summary-boundary.test.tsx src/components/ProposalActions.test.tsx src/components/ProposalVoteHistory.test.tsx src/components/SnapshotInfo.test.tsx src/components/TreasurySection.test.tsx src/components/WalletAccountMenu.test.tsx
+
+
+ RUN  v4.1.12 /tmp/dao-budget-simulator/frontend
+
+
+ Test Files  18 passed | 1 skipped (19)
+      Tests  506 passed | 1 skipped (507)
+   Start at  23:03:24
+   Duration  9.72s (transform 3.84s, setup 0ms, import 13.37s, tests 30.94s, environment 8.99s)
+

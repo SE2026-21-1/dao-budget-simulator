@@ -1,0 +1,44 @@
+M	.dockerignore
+M	deploy/Dockerfile.frontend
+M	frontend/README.md
+M	frontend/src/App.test.tsx
+M	frontend/src/App.tsx
+M	frontend/src/approved-dashboard.css
+A	frontend/src/components/WhatIfResults.test.tsx
+A	frontend/src/components/WhatIfResults.tsx
+A	frontend/src/data/whatIf.test.ts
+A	frontend/src/data/whatIf.ts
+A	frontend/src/data/whatIfFormatting.test.ts
+A	frontend/src/data/whatIfFormatting.ts
+A	frontend/src/pages/WhatIfPage.test.tsx
+A	frontend/src/pages/WhatIfPage.tsx
+
+--- public source blob continuity ---
+simulator/index.ts
+92ebcd40d0e686a7a7c96f32e3a8d513373c8f8c
+92ebcd40d0e686a7a7c96f32e3a8d513373c8f8c
+simulator/types.ts
+eeb788bf278498403472ed7f89ba8a740ba6ad05
+eeb788bf278498403472ed7f89ba8a740ba6ad05
+simulator/engine.ts
+d47856b73a3d04c1a7288be3fce4864b6ab9ef9a
+d47856b73a3d04c1a7288be3fce4864b6ab9ef9a
+simulator/validation.ts
+21cf615f6ca768b87afb02eb4641d01b88a7db77
+21cf615f6ca768b87afb02eb4641d01b88a7db77
+simulator/formatting.ts
+2e34ef58e34535065c44ed883decf791d568098b
+2e34ef58e34535065c44ed883decf791d568098b
+simulator/scenarios.ts
+be9ab6bfd122b790cb53d55180148c39b804bc6a
+be9ab6bfd122b790cb53d55180148c39b804bc6a
+simulator/comparison.ts
+16082bb8f8cf41d38f9f7e946372a231487292a0
+16082bb8f8cf41d38f9f7e946372a231487292a0
+simulator/snapshot.ts
+eaac4a3331a25498b53e050ec96726af72a5506a
+eaac4a3331a25498b53e050ec96726af72a5506a
+
+--- production boundary ---
+
+--- integration frontend boundary ---

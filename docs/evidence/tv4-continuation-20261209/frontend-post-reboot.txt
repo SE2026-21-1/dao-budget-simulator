@@ -1,0 +1,21 @@
+NEW_BOOT_ID=546b3cdb-e683-49ed-9303-189cb0417041
+dao-demo-fe-01
+ 07:38:08 up 0 min,  0 users,  load average: 1.56, 0.38, 0.13
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+{"artifact_id":16238857261,"digest":"sha256:ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64","mode":"fixture-preview","run_id":48207926863,"run_number":463,"schema":1,"sha":"64477556074863d5122dfe76452fbc1b6ba17849","size":638656}
+globalThis.__DAO_PUBLIC_CONFIG__=Object.freeze({"VITE_DATA_SOURCE":"fixture"});
+releases/64477556074863d5122dfe76452fbc1b6ba17849-ccbf2d2a63b1e7f0905f3a014ab3d44e630a430220ef3472cbd47a6d29418a64
+releases/94100c333ca7f0c134ec8e1aff20c920e3f263b2-192fc13be4774eb0b2dbdf3c41a3aa31fa633e686acc998ee742717e80591be8
+               total        used        free      shared  buff/cache   available
+Mem:             454         155          53           4         244         272
+Swap:            511           0         511
+NAME      TYPE      SIZE USED PRIO
+/swapfile file 536866816    0   -2
+Filesystem      1B-blocks       Used  Available Use% Mounted on
+/dev/vda1      5011288064 3095932928 1898577920  62% /
+some avg10=0.12 avg60=0.02 avg300=0.00 total=84541
+full avg10=0.00 avg60=0.00 avg300=0.00 total=53699
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+0 loaded units listed.
+APP_SWAP_SERVICES_IDENTITY_PERSISTENCE_PASS

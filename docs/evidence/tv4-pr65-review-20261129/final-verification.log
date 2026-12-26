@@ -1,0 +1,31 @@
+v24.15.0
+
+> @scarf/scarf@1.4.0 postinstall
+> node ./report.js
+
+
+
+Error: Scarf has been disabled via a package.json in the dependency chain.
+
+> esbuild@0.28.2 postinstall
+> node install.js
+
+
+added 48 packages in 4s
+
+> dao-budget-simulator@0.0.0 build
+> tsc -p tsconfig.build.json
+
+
+> dao-budget-simulator@0.0.0 test:api:docs
+> node --import tsx --test tests/api/documentation.test.mjs
+
+✔ serves a valid six-operation contract and local Swagger UI without PostgreSQL (1739.822699ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2880.275206

@@ -1,0 +1,177 @@
+{
+ "host": "dao-demo-01",
+ "composeProject": "dao-sepolia",
+ "access": "read-only",
+ "release": "6fcfc19e633f5d93599beed48902d118b424c4e0",
+ "containers": {
+  "api": {
+   "image": "sha256:9d38b30cfbc3eb63b0a2fe8d015951dc22b19c152208c987ba89636348e8499c",
+   "startedAt": "2026-12-25T22:29:22Z",
+   "restarts": 0,
+   "health": "healthy"
+  },
+  "indexer": {
+   "image": "sha256:afffa85a69b5911d1673f3d1872ebe1fa7f8689e7c178cdcddef8be890780f30",
+   "startedAt": "2026-12-25T22:29:14Z",
+   "restarts": 0,
+   "health": "healthy"
+  },
+  "postgres": {
+   "image": "postgres:18.4-bookworm",
+   "startedAt": "2026-12-25T19:02:00Z",
+   "restarts": 0,
+   "health": "healthy"
+  }
+ },
+ "postgresLog": {
+  "windowUtc": [
+   "2026-12-25T22:40:45Z",
+   "2026-12-25T22:42:16Z"
+  ],
+  "logCoverageUtc": [
+   "2026-12-25T19:02:02.779000Z",
+   "2026-12-25T22:52:14.821000Z"
+  ],
+  "windowFullyCovered": true,
+  "counts": {
+   "40001": 2,
+   "23505": 7,
+   "40P01": 0,
+   "53300": 0,
+   "57014": 0,
+   "55P03": 0,
+   "08xxx/57P0x connection": 0,
+   "53xxx resources": 0,
+   "other": 0
+  },
+  "levels": {
+   "ERROR": 9
+  },
+  "events": [
+   {
+    "at": "2026-12-25T22:41:14.369Z",
+    "session": "S1",
+    "sqlstate": "23505",
+    "statement": "INSERT INTO api_read_snapshots",
+    "block": "12412517"
+   },
+   {
+    "at": "2026-12-25T22:41:14.369Z",
+    "session": "S2",
+    "sqlstate": "23505",
+    "statement": "INSERT INTO api_read_snapshots",
+    "block": "12412517"
+   },
+   {
+    "at": "2026-12-25T22:41:26.029Z",
+    "session": "S3",
+    "sqlstate": "23505",
+    "statement": "INSERT INTO api_read_snapshots",
+    "block": "12412518"
+   },
+   {
+    "at": "2026-12-25T22:41:50.034Z",
+    "session": "S2",
+    "sqlstate": "40001",
+    "statement": "DELETE FROM api_read_snapshots",
+    "block": null
+   },
+   {
+    "at": "2026-12-25T22:41:50.034Z",
+    "session": "S4",
+    "sqlstate": "40001",
+    "statement": "DELETE FROM api_read_snapshots",
+    "block": null
+   },
+   {
+    "at": "2026-12-25T22:41:51.365Z",
+    "session": "S5",
+    "sqlstate": "23505",
+    "statement": "INSERT INTO api_read_snapshots",
+    "block": "12412520"
+   },
+   {
+    "at": "2026-12-25T22:41:51.365Z",
+    "session": "S2",
+    "sqlstate": "23505",
+    "statement": "INSERT INTO api_read_snapshots",
+    "block": "12412520"
+   },
+   {
+    "at": "2026-12-25T22:41:51.398Z",
+    "session": "S6",
+    "sqlstate": "23505",
+    "statement": "INSERT INTO api_read_snapshots",
+    "block": "12412520"
+   },
+   {
+    "at": "2026-12-25T22:42:11.480Z",
+    "session": "S7",
+    "sqlstate": "23505",
+    "statement": "INSERT INTO api_read_snapshots",
+    "block": "12412521"
+   }
+  ],
+  "retryBudget": {
+   "attemptsBefore503": 6,
+   "longestRequestMs": 376.8,
+   "mostConflictsWithinOneRequest": 3,
+   "couldAnyRequestHaveExhaustedIt": false
+  }
+ },
+ "contextCounts": {
+  "22:35:45-22:47:16Z": {
+   "40001": 2,
+   "23505": 7
+  },
+  "sinceUpgrade 22:29:25-22:55:00Z": {
+   "40001": 2,
+   "23505": 40
+  },
+  "beforeUpgrade 19:02:00-22:29:25Z": {
+   "40001": 42,
+   "23505": 37
+  }
+ },
+ "indexer": {
+  "failuresInWindow": 0,
+  "publishedBlocks": [
+   "12412514",
+   "12412521"
+  ],
+  "rawDecodeIssues": 0
+ },
+ "tunnel": {
+  "originErrorsInWindow": 0,
+  "lastOriginError": "2026-12-25T22:29:24Z (upgrade switch)"
+ },
+ "client": {
+  "source": "TV2 P0-C, PR #89 8372621712db42f0903428dcca2e9e64b60918f4",
+  "requests": 1013,
+  "http200": 1013,
+  "http503": 0,
+  "timeouts": 0,
+  "p95Ms": 235.5,
+  "maxMs": 376.8
+ },
+ "currentState": {
+  "checkedAt": "2026-12-25T22:57Z",
+  "apiPoolMax": 10,
+  "apiPoolConnectTimeoutMs": 3000,
+  "apiSessions": 1,
+  "indexerSessions": 1,
+  "maxConnections": 100,
+  "waitingLocks": 0,
+  "cumulativeSince19:02Z": {
+   "deadlocks": 0,
+   "sessionsFatal": 0,
+   "sessionsKilled": 0,
+   "sessionsAbandoned": 0
+  }
+ },
+ "notObservable": {
+  "http503ServerSide": "không quan sát được: API không ghi log từng yêu cầu",
+  "apiRetryLines": "không quan sát được: API không ghi log từng yêu cầu",
+  "poolUsageDuringWindow": "API không ghi mức dùng pool; log_connections và log_lock_waits đang tắt"
+ }
+}

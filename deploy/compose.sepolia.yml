@@ -1,0 +1,71 @@
+# Standalone project, not an overlay on the Anvil demo or CI smoke stack.
+name: dao-sepolia
+
+x-logging: &bounded
+  driver: local
+  options: {max-size: '10m', max-file: '3'}
+
+services:
+  postgres:
+    extends: {file: compose.yml, service: postgres}
+    logging: *bounded
+
+  indexer:
+    extends: {file: compose.yml, service: indexer}
+    logging: *bounded
+    # The first start runs the full preflight, then catches up from the BE06 height.
+    # Failed probes in that window do not count; the first success is healthy at once.
+    # Later probes also fail while a block is between raw commit and publication, which
+    # a slow RPC can stretch over several probes, so allow 90 seconds of them.
+    healthcheck: {start_period: 20m, retries: 9}
+    environment:
+      CHAIN_ID: '11155111'
+      API_IMAGE: ${API_IMAGE:?Set API_IMAGE from verified release.env}
+      INDEXER_IMAGE: ${INDEXER_IMAGE:?Set INDEXER_IMAGE from verified release.env}
+      BE06_APPROVED_PROVENANCE_SHA256: ${BE06_APPROVED_PROVENANCE_SHA256:?Set independently approved provenance SHA256}
+      BE06_APPROVED_SOURCE_COMMIT: ${BE06_APPROVED_SOURCE_COMMIT:?Set audited deployment source commit}
+      BE06_APPROVED_MANIFEST_SHA256: ${BE06_APPROVED_MANIFEST_SHA256:?Set independently published manifest SHA256}
+      BE06_AT_BLOCK: ${BE06_AT_BLOCK:?Set accepted BE06 rebuild height}
+    volumes: !override
+      - type: bind
+        source: ${DEPLOY_SHARED_DIR:?Set dedicated Sepolia public directory}/indexer.json
+        target: /run/dao/indexer.json
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${DEPLOY_SHARED_DIR:?}/bundle
+        target: /run/dao/bundle
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${DEPLOY_SHARED_DIR:?}/manifest.json
+        target: /run/release/manifest.json
+        read_only: true
+        bind: {create_host_path: false}
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        node deploy/preflight.mjs
+        exec node dist/indexer/cli.js --config /run/dao/indexer.json --worker
+
+  api:
+    extends: {file: compose.yml, service: api}
+    logging: *bounded
+    environment:
+      CHAIN_ID: '11155111'
+      API_CORS_ORIGINS: https://dao-budget-simulator.xyz,https://fe-preview.dao-budget-simulator.xyz
+    volumes: !override []
+    ports: ['127.0.0.1:3001:3000']
+    networks: [database, api-ingress]
+    depends_on:
+      postgres: {condition: service_healthy}
+      indexer: {condition: service_healthy}
+
+volumes:
+  postgres-data:
+networks:
+  database:
+    internal: true
+  rpc-egress: {}
+  api-ingress: {}

@@ -1,0 +1,5 @@
+PG_DUMP_FILE=dao-sepolia-rebuilt-H12411211.dump
+PG_DUMP_BYTES=280923
+PG_DUMP_SHA256=54e2bdd72f5e910790adefcfa2cc167b1b582f88bf228aa0a12b925a54a17f02
+SCHEMA_FINGERPRINT=492264513f659f1519ef4022e4b126b94ae537e22acd56a070c13d859e1fbbfb
+RESTORE_VERIFY=PASS (pg_restore --exit-on-error --single-transaction --no-owner --no-acl; schemaFingerprint identical)

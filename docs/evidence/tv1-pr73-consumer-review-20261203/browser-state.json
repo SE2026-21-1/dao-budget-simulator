@@ -1,0 +1,254 @@
+[
+  {
+    "case": "retry",
+    "results": [
+      {
+        "name": "Kết quả Nạp thêm và retry",
+        "kpis": [
+          [
+            "initialBalance",
+            "100 BUD"
+          ],
+          [
+            "totalTopUps",
+            "900 BUD"
+          ],
+          [
+            "totalDisbursed",
+            "1000 BUD"
+          ],
+          [
+            "finalBalance",
+            "0 BUD"
+          ],
+          [
+            "executedProposalCount",
+            "1"
+          ]
+        ],
+        "outcomes": [
+          "insufficient-budget",
+          "applied",
+          "executed",
+          "proposal-already-executed"
+        ]
+      }
+    ]
+  },
+  {
+    "case": "edit-invalidates",
+    "pass": true
+  },
+  {
+    "case": "rename-preserves-key",
+    "labels": [
+      "Renamed",
+      "B",
+      "B",
+      "Renamed"
+    ]
+  },
+  {
+    "case": "delete-no-retarget",
+    "labels": [
+      "Đề xuất đã xóa — cần chọn lại",
+      "B",
+      "B",
+      "Đề xuất đã xóa — cần chọn lại"
+    ],
+    "error": "Bước thực thi chưa chọn proposal hoặc tham chiếu proposal đã xóa · alternatives[0].steps[0].proposalId · UNKNOWN_PROPOSAL"
+  },
+  {
+    "case": "reorder",
+    "results": [
+      {
+        "name": "Kết quả A trước",
+        "kpis": [
+          [
+            "initialBalance",
+            "1000 BUD"
+          ],
+          [
+            "totalTopUps",
+            "0 BUD"
+          ],
+          [
+            "totalDisbursed",
+            "400 BUD"
+          ],
+          [
+            "finalBalance",
+            "600 BUD"
+          ],
+          [
+            "executedProposalCount",
+            "1"
+          ]
+        ],
+        "outcomes": [
+          "executed",
+          "insufficient-budget"
+        ]
+      },
+      {
+        "name": "Kết quả B trước",
+        "kpis": [
+          [
+            "initialBalance",
+            "1000 BUD"
+          ],
+          [
+            "totalTopUps",
+            "0 BUD"
+          ],
+          [
+            "totalDisbursed",
+            "400 BUD"
+          ],
+          [
+            "finalBalance",
+            "600 BUD"
+          ],
+          [
+            "executedProposalCount",
+            "1"
+          ]
+        ],
+        "outcomes": [
+          "executed",
+          "insufficient-budget"
+        ]
+      }
+    ]
+  },
+  {
+    "case": "baseline",
+    "results": [
+      {
+        "name": "Kết quả B trước",
+        "kpis": [
+          [
+            "initialBalance",
+            "1000 BUD"
+          ],
+          [
+            "totalTopUps",
+            "0 BUD"
+          ],
+          [
+            "totalDisbursed",
+            "400 BUD"
+          ],
+          [
+            "finalBalance",
+            "600 BUD"
+          ],
+          [
+            "executedProposalCount",
+            "1"
+          ]
+        ],
+        "outcomes": [
+          "executed",
+          "insufficient-budget"
+        ]
+      },
+      {
+        "name": "Kết quả A trước",
+        "kpis": [
+          [
+            "initialBalance",
+            "1000 BUD"
+          ],
+          [
+            "totalTopUps",
+            "0 BUD"
+          ],
+          [
+            "totalDisbursed",
+            "400 BUD"
+          ],
+          [
+            "finalBalance",
+            "600 BUD"
+          ],
+          [
+            "executedProposalCount",
+            "1"
+          ]
+        ],
+        "outcomes": [
+          "executed",
+          "insufficient-budget"
+        ]
+      }
+    ]
+  },
+  {
+    "case": "add-delete-empty-plan",
+    "pass": true
+  },
+  {
+    "case": "shared",
+    "results": [
+      {
+        "name": "Kết quả A trước",
+        "kpis": [
+          [
+            "initialBalance",
+            "2000 BUD"
+          ],
+          [
+            "totalTopUps",
+            "0 BUD"
+          ],
+          [
+            "totalDisbursed",
+            "800 BUD"
+          ],
+          [
+            "finalBalance",
+            "1200 BUD"
+          ],
+          [
+            "executedProposalCount",
+            "1"
+          ]
+        ],
+        "outcomes": [
+          "executed",
+          "request-already-paid"
+        ]
+      },
+      {
+        "name": "Kết quả B trước",
+        "kpis": [
+          [
+            "initialBalance",
+            "2000 BUD"
+          ],
+          [
+            "totalTopUps",
+            "0 BUD"
+          ],
+          [
+            "totalDisbursed",
+            "400 BUD"
+          ],
+          [
+            "finalBalance",
+            "1600 BUD"
+          ],
+          [
+            "executedProposalCount",
+            "1"
+          ]
+        ],
+        "outcomes": [
+          "executed",
+          "request-already-paid"
+        ]
+      }
+    ]
+  }
+]

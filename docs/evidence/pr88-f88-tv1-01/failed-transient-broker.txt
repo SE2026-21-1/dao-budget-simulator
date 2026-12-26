@@ -1,0 +1,9 @@
+Additional verification invocation, unchanged final code bytes:
+umask 077; TMPDIR=<owned mode-0700 disposable directory>; python3 -I -B -W error::ResourceWarning handoff/sc10-funding-222/dao-sc10-funding-222-human.test.py
+Observed: Ran 49 tests in 5.609s; FAILED (failures=2, errors=1), Python exit 1.
+- Existing test_expiry_before_consumer_never_prompts_and_reaps_child: unexpected prompt callback; claim existence assertion False.
+- Existing test_floor_recheck_after_prompt_does_not_write_password: alive() assertion False at prompt entry.
+- New test_real_prompt_delivers_once_or_cleanup_failure_delivers_nothing, fail_cleanup=False: Halt: Engine exited, consumer closed or grant expired during password prompt.
+All direct PromptCleanupTests passed. Installation 15 PASS and syntax/checksum checks passed in that invocation. No source/assertion/timeout was changed in response.
+[INFERENCE] Synthetic child and parent both use the same Python executable. Between fork and exec/closerange, a child can transiently satisfy the existing executable/duplicate-pipe consumer test before the fake gate is created; this is a limitation of this existing fake-child setup, not demonstrated for the pinned production Node executable. No broader broker implementation change is made in this P1 cleanup remediation.
+An explicit subsequent whole focused-file invocation on unchanged source returned exit 0, 49 PASS in 3.542s; output retained as human-repeat-after.txt. This does not erase the failed invocation or prove absence of flakiness.

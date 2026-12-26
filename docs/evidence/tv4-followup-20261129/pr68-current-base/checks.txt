@@ -1,0 +1,94 @@
+2026-11-29T12:19:27,665982694+00:00
+v24.15.0
+SOURCE=4e12bebb96a0cd03b6fcc860b86905fb349c5057
+COMMAND=SCARF_VERBOSE=true npm ci --foreground-scripts --no-fund
+npm warn reify Removing non-directory /tmp/dao-tv4-current-20261129/node_modules
+
+> @scarf/scarf@1.4.0 postinstall
+> node ./report.js
+
+
+
+Error: Scarf has been disabled via a package.json in the dependency chain.
+
+> esbuild@0.28.2 postinstall
+> node install.js
+
+
+added 48 packages in 9s
+INSTALL_EXIT=0
+COMMAND=npm run typecheck && npm run build
+
+> dao-budget-simulator@0.0.0 typecheck
+> tsc --noEmit
+
+
+> dao-budget-simulator@0.0.0 build
+> tsc -p tsconfig.build.json
+
+STATIC_EXIT=0
+COMMAND=node --import tsx --test tests/indexer/syncer.test.ts tests/indexer/be07.test.ts tests/indexer/be08-rpc-outage.test.mjs tests/api/documentation.test.mjs
+✔ serves a valid six-operation contract and local Swagger UI without PostgreSQL (1741.349824ms)
+✔ RPC retries 429, then recovers (real HTTP) (268.220965ms)
+✔ RPC retries 500, then recovers (real HTTP) (70.015292ms)
+✔ RPC retries 503, then recovers (real HTTP) (67.98739ms)
+✔ RPC retries network, then recovers (real HTTP) (115.868848ms)
+✔ RPC retries timeout, then recovers (real HTTP) (2033.359755ms)
+✔ RPC retries -32005, then recovers (real HTTP) (34.342757ms)
+✔ RPC permanent -32601 is attempted once (11.74969ms)
+✔ RPC permanent -32602 is attempted once (9.356778ms)
+✔ RPC permanent -32000 is attempted once (10.518905ms)
+✔ RPC permanent 401 is attempted once (20.645296ms)
+✔ RPC permanent 403 is attempted once (10.139104ms)
+✔ RPC retries are bounded, exponential, jittered and interruptible (117.863331ms)
+✔ freshness changes after 30 seconds with zero new events; recovery gates are explicit (0.887678ms)
+✔ recovery config validates bounded window and polling interval (19.857468ms)
+✔ invalid RPC JSON/ID is permanent; shutdown aborts an in-flight response (53.990895ms)
+✔ projection failure and recovery check are separate bounded RPC calls (443.363504ms)
+✔ outage accounting groups interleaved retries from bounded projection fan-out (11.765125ms)
+✔ outage accounting accepts exhausted calls independently of worker stdout timing (11.67497ms)
+✔ outage recorder preserves same-ID attempts before and after the window (15.455131ms)
+✔ partial retries require same-ID attempts proving the call crossed an outage boundary (0.965333ms)
+✔ calls fully contained in the outage fail even when fewer retries sit within five seconds of a boundary (10.752518ms)
+✔ outage accounting rejects an over-budget call, missing retries, invalid windows and absent backoff (3.889438ms)
+✔ outage accounting rejects a reused call ID or changed method/params within a retry (5.286907ms)
+✔ concurrent identical RPC calls have distinct IDs while each retry keeps its ID (58.989925ms)
+✔ final worker trace accepts bounded interleaving (40.680196ms)
+✔ final worker trace rejects late fifth attempt (12.021329ms)
+✔ final worker trace accepts bounded interleaving across outage boundary (23.989637ms)
+✔ final worker trace rejects late fifth attempt across outage boundary (10.726877ms)
+✔ K uses following blocks: head-2 included, head-1 excluded; K=0 and no safe block (4.414546ms)
+✔ invalid K rejected: -1 (5.277225ms)
+✔ invalid K rejected: 0.5 (1.207013ms)
+✔ invalid K rejected: 2 (0.936384ms)
+✔ invalid K rejected: null (0.907257ms)
+✔ invalid K rejected: true (0.987962ms)
+✔ invalid K rejected: 2147483648 (1.013459ms)
+✔ invalid K rejected: NaN (0.842546ms)
+✔ invalid K rejected: Infinity (0.935316ms)
+✔ K defaults to 2 and numeric 0 is valid (1.785314ms)
+✔ scope is order independent but bound to chain/deployment/address/block/ABI and sources (2.497127ms)
+✔ new DB starts at earliest deployment block, clamps later sources and empty batches advance (12.051418ms)
+✔ no safe block and deployment after safe boundary produce no negative RPC range/checkpoint (4.226894ms)
+✔ checkpoint block 0 is distinct from absent checkpoint and resumes at 1 (2.652968ms)
+✔ restart with no new block still verifies hash; then continues from H+1 (14.123989ms)
+✔ SQL completion delay cannot renew the RPC freshness clock during an outage (7.86386ms)
+✔ reorg replays from the most recent common ancestor, rather than adopting a new checkpoint hash (4.85461ms)
+✔ deep reorg disables serving and preserves stored raw data for explicit rebuild (27.774348ms)
+✔ a lagging provider cannot delete a still-canonical confirmed checkpoint (1.899729ms)
+✔ replacement of the entire deployment prefix requires an explicit rebuild (2.638726ms)
+✔ checkpoint RPC cannot verify: missing (1.245598ms)
+✔ checkpoint RPC cannot verify: malformed (0.591524ms)
+✔ checkpoint RPC cannot verify: unavailable (0.55411ms)
+✔ one required RPC source fails: entire batch and checkpoint stay unchanged (0.902362ms)
+✔ decode issues remain visible on idle restart after raw checkpoint advances (8.119711ms)
+✔ explicit toBlock is capped by confirmed head and fromBlock cannot skip deployment (0.760057ms)
+ℹ tests 55
+ℹ suites 0
+ℹ pass 55
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5939.477777
+FOCUSED_EXIT=0

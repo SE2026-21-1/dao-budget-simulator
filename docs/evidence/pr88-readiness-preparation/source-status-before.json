@@ -1,0 +1,34 @@
+{
+  "classification": "PUBLIC_SOURCE_AND_APPROVAL_SNAPSHOT_NOT_OPERATIONAL_SELECTION",
+  "source": {
+    "base": "58c179d369c1981b042305ba4b2742408510586f",
+    "baseRef": "feat/sc10-funding-continuation-20261206",
+    "draft": true,
+    "head": "b90853f3abdcd925846c36ef93dfb14b3f1a353d",
+    "headRef": "feat/sc10-funding-latency-20261206",
+    "state": "open"
+  },
+  "technicalApprovals": [
+    {
+      "commit_id": "b90853f3abdcd925846c36ef93dfb14b3f1a353d",
+      "html_url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/88#pullrequestreview-6233076036",
+      "id": 6233076036,
+      "state": "APPROVED",
+      "submitted_at": "2026-12-08T02:06:05Z"
+    },
+    {
+      "commit_id": "b90853f3abdcd925846c36ef93dfb14b3f1a353d",
+      "html_url": "https://github.com/SE2026-21-1/dao-budget-simulator/pull/88#pullrequestreview-6236257361",
+      "id": 6236257361,
+      "state": "APPROVED",
+      "submitted_at": "2026-12-08T07:48:07Z"
+    }
+  ],
+  "appDevRemoteRef": "970ef0e845c711487c26a76ced88f8f3eaa8c52b\trefs/heads/Dev\n",
+  "deploymentSource": "e17ef61a8a51518005c38b0808cdc06fe7a68bbf",
+  "architectureReport": {
+    "commit": "e3f539dfe74bacc6e8cb15a80c9752b8ad1cde7e",
+    "path": "docs/report/tv1-independent-architecture-configuration-evaluation-20261206.md",
+    "attribution": "TV1 independent research, not rerun here"
+  }
+}

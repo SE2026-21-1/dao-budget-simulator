@@ -1,0 +1,37 @@
+{
+  "productFix": "d0158be5cbf553bf2ff9f109fe841b8c3ed710e6",
+  "regressionSource": "f6f3a6b0d77082973f2068405b7927cf882fb617",
+  "base": "498fcf5f15fadf38194612d89916ac519e88b59d",
+  "sourceHashes": {
+    "frontend/src/data/api.ts": "b18c3f5fe65b95c370e940db85d427ca4c48a7179f493ef04d9f1d995cedab1c",
+    "frontend/src/data/api.proposal-boundary.test.tsx": "9de27667b7acc170b93db1c8e10379e1376c58a382310a61b2cfed5c595abcbd"
+  },
+  "checks": {
+    "focused": {
+      "pass": 129,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "files": 6
+    },
+    "lint": {
+      "exit": 0,
+      "warnings": "existing wallet fast-refresh/set-state warnings retained"
+    },
+    "productionBuild": {
+      "exit": 0,
+      "warnings": "existing bundle-size warning retained"
+    },
+    "browserFollowup": {
+      "cases": 3,
+      "recovery": true,
+      "pageErrors": 0,
+      "scope": "actual Chromium against owned synthetic HTTP; not blockchain/wallet"
+    }
+  },
+  "limits": [
+    "No RPC/wallet/receiver/testnet operation",
+    "Original TV3 failures accepted, not rerun before fix",
+    "Initial browser harness timed out using nonexistent fixture ID42; corrected to actual fixture ID without source/assertion/timeout changes"
+  ]
+}

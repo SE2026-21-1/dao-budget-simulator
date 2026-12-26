@@ -1,0 +1,17 @@
+PASS complete parsed actual-download JSON equals actual SDK stringifySimulation output
+{
+  "bytes": 4727,
+  "baseline": "A trước",
+  "difference": {
+    "name": "B trước",
+    "newlyExecutedProposalIds": [
+      "B"
+    ],
+    "noLongerExecutedProposalIds": [
+      "A"
+    ],
+    "totalDisbursedDelta": "-400123456789012345678",
+    "totalTopUpsDelta": "0",
+    "finalBalanceDelta": "400123456789012345678"
+  }
+}

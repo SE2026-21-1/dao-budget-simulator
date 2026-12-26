@@ -1,0 +1,15 @@
+✔ whole-prefix barrier, max4 reverse completion and ordered public records preserve every receipt observation (1924.359734ms)
+✔ second-pass missing cannot hide behind the first successful observation (299.640723ms)
+✔ second-pass wrong-receipt cannot hide behind the first successful observation (321.641395ms)
+✔ second-pass receipt-drift cannot hide behind the first successful observation (284.113542ms)
+✔ second-pass reorg cannot hide behind the first successful observation (287.010076ms)
+✔ failed second-pass worker stops queued identities and drains started proofs before readonly failure returns (1003.326858ms)
+✔ post-persistence prefix failure drains proof RPCs before failure journal and never enters new private capability (715.28976ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5726.858986

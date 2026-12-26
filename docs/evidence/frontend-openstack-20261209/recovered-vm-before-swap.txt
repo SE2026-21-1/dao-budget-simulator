@@ -1,0 +1,82 @@
+RECOVERED_TOKEN_ABSENT
+25b08aec-4abc-4b6b-918f-98ee3cbedf27
+ 06:59:38 up 1 min,  0 users,  load average: 0.69, 0.27, 0.09
+               total        used        free      shared  buff/cache   available
+Mem:             454         150          65           4         237         277
+Swap:              0           0           0
+Filesystem      1B-blocks       Used  Available Use% Mounted on
+/dev/vda1      5011288064 2555994112 2438516736  52% /
+some avg10=0.00 avg60=0.01 avg300=0.00 total=78806
+full avg10=0.00 avg60=0.00 avg300=0.00 total=54804
+    PID COMMAND         %CPU %MEM   RSS
+    569 snapd            1.2  8.5 39700
+    554 cloudflared      1.8  8.4 39268
+    380 multipathd       0.1  5.8 27108
+    612 unattended-upgr  0.3  4.6 21436
+    564 networkd-dispat  0.4  4.0 19020
+    516 systemd-resolve  0.2  2.6 12296
+      1 systemd          5.5  2.4 11604
+    346 systemd-journal  0.7  2.4 11436
+    753 sshd             2.5  2.3 10720
+    756 systemd          6.5  2.0  9476
+    606 sshd             0.0  1.8  8656
+# /lib/systemd/system/apt-daily.timer
+[Unit]
+Description=Daily apt download activities
+
+[Timer]
+OnCalendar=*-*-* 6,18:00
+RandomizedDelaySec=12h
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+
+# /lib/systemd/system/apt-daily-upgrade.timer
+[Unit]
+Description=Daily apt upgrade and clean activities
+After=apt-daily.timer
+
+[Timer]
+OnCalendar=*-*-* 6:00
+RandomizedDelaySec=60m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+
+# /lib/systemd/system/apt-daily.service
+[Unit]
+Description=Daily apt download activities
+Documentation=man:apt(8)
+ConditionACPower=true
+After=network.target network-online.target systemd-networkd.service NetworkManager.service connman.service
+
+[Service]
+Type=oneshot
+ExecStartPre=-/usr/lib/apt/apt-helper wait-online
+ExecStart=/usr/lib/apt/apt.systemd.daily update
+
+
+# /lib/systemd/system/apt-daily-upgrade.service
+[Unit]
+Description=Daily apt upgrade and clean activities
+Documentation=man:apt(8)
+ConditionACPower=true
+After=apt-daily.service network.target network-online.target systemd-networkd.service NetworkManager.service connman.service
+
+[Service]
+Type=oneshot
+ExecStartPre=-/usr/lib/apt/apt-helper wait-online
+ExecStart=/usr/lib/apt/apt.systemd.daily install
+KillMode=process
+TimeoutStopSec=900
+inactive
+inactive
+active
+LABEL=cloudimg-rootfs	/	 ext4	discard,errors=remount-ro	0 1
+LABEL=UEFI	/boot/efi	vfat	umask=0077	0 1
+vm.swappiness = 60
+-- No entries --
+active
+active

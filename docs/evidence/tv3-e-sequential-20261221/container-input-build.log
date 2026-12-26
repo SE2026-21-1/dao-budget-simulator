@@ -1,0 +1,19 @@
+Exact Dockerfile build-stage COPY inputs; locked installed dependencies; runtime-required build
+
+> frontend@0.0.0 build
+> tsc -b && vite build
+
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 718 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                             0.91 kB │ gzip:   0.56 kB
+dist/assets/dao-logo-Cjv5_78l.png           7.59 kB
+dist/assets/InterVariable-DiVDrmQJ.woff2  352.24 kB
+dist/assets/index-C3JSUFqc.css            103.08 kB │ gzip:  17.61 kB
+dist/assets/ccip-ChopQM9t.js                2.83 kB │ gzip:   1.30 kB
+dist/assets/index-Bx4SDDu4.js             936.04 kB │ gzip: 264.70 kB
+
+✓ built in 488ms
+Container-input TypeScript and Vite build PASS

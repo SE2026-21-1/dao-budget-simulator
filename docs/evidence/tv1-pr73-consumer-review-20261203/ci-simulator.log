@@ -1,0 +1,398 @@
+﻿2026-12-03T05:13:55.5023909Z Current runner version: '2.338.2'
+2026-12-03T05:13:55.5042827Z ##[group]Runner Image Provisioner
+2026-12-03T05:13:55.5043768Z Hosted Compute Agent
+2026-12-03T05:13:55.5044201Z Version: 20261111.635
+2026-12-03T05:13:55.5044649Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T05:13:55.5045204Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T05:13:55.5045681Z Worker ID: {fd8fc3e1-493f-4a77-9e0e-90c498091e63}
+2026-12-03T05:13:55.5046219Z Region: us-west-2
+2026-12-03T05:13:55.5046666Z Cloud: AWS
+2026-12-03T05:13:55.5047063Z ##[endgroup]
+2026-12-03T05:13:55.5048140Z ##[group]Operating System
+2026-12-03T05:13:55.5048578Z Ubuntu
+2026-12-03T05:13:55.5048925Z 24.04.5
+2026-12-03T05:13:55.5049309Z LTS
+2026-12-03T05:13:55.5049687Z ##[endgroup]
+2026-12-03T05:13:55.5050075Z ##[group]Runner Image
+2026-12-03T05:13:55.5050502Z Image: ubuntu-24.04
+2026-12-03T05:13:55.5050910Z Version: 20261122.23.1
+2026-12-03T05:13:55.5051811Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T05:13:55.5052893Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-12-03T05:13:55.5053763Z ##[endgroup]
+2026-12-03T05:13:55.5054571Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T05:13:55.5056258Z Contents: read
+2026-12-03T05:13:55.5056746Z Metadata: read
+2026-12-03T05:13:55.5057154Z ##[endgroup]
+2026-12-03T05:13:55.5058655Z Secret source: Actions
+2026-12-03T05:13:55.5059284Z Cache mode: write
+2026-12-03T05:13:55.5059865Z Prepare workflow directory
+2026-12-03T05:13:55.5286492Z Prepare all required actions
+2026-12-03T05:13:55.5337096Z Getting action download info
+2026-12-03T05:13:56.0156812Z Download action repository 'actions/checkout@v7.0.1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T05:13:57.6790158Z Download action repository 'actions/setup-node@v7.1.0' (SHA:949feb2413d6458794dcd2491c4babbbce0c15c1)
+2026-12-03T05:13:57.9253815Z Complete job name: simulator
+2026-12-03T05:13:58.0015642Z ##[group]Run actions/checkout@v7.0.1
+2026-12-03T05:13:58.0016875Z with:
+2026-12-03T05:13:58.0017637Z   persist-credentials: false
+2026-12-03T05:13:58.0018601Z   repository: SE2026-21-1/dao-budget-simulator
+2026-12-03T05:13:58.0025685Z   token: ***
+2026-12-03T05:13:58.0026463Z   ssh-strict: true
+2026-12-03T05:13:58.0027260Z   ssh-user: git
+2026-12-03T05:13:58.0027998Z   clean: true
+2026-12-03T05:13:58.0028775Z   sparse-checkout-cone-mode: true
+2026-12-03T05:13:58.0029691Z   fetch-depth: 1
+2026-12-03T05:13:58.0030478Z   fetch-tags: false
+2026-12-03T05:13:58.0031232Z   show-progress: true
+2026-12-03T05:13:58.0032118Z   lfs: false
+2026-12-03T05:13:58.0032839Z   submodules: false
+2026-12-03T05:13:58.0033773Z   set-safe-directory: true
+2026-12-03T05:13:58.0034681Z   allow-unsafe-pr-checkout: false
+2026-12-03T05:13:58.0035940Z ##[endgroup]
+2026-12-03T05:14:01.4215609Z Syncing repository: SE2026-21-1/dao-budget-simulator
+2026-12-03T05:14:01.4217214Z ##[group]Getting Git version info
+2026-12-03T05:14:01.4218149Z Working directory is '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+2026-12-03T05:14:01.4218974Z [command]/usr/bin/git version
+2026-12-03T05:14:01.7842310Z git version 2.56.1
+2026-12-03T05:14:01.7855130Z ##[endgroup]
+2026-12-03T05:14:01.7862432Z Temporarily overriding HOME='/home/runner/work/_temp/ce8c4b17-3b70-42f2-92ea-c1e82b6026d5' before making global git config changes
+2026-12-03T05:14:01.7863282Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T05:14:01.7866739Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+2026-12-03T05:14:01.8192779Z Deleting the contents of '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+2026-12-03T05:14:01.8195068Z ##[group]Determining repository object format
+2026-12-03T05:14:01.8196614Z ##[endgroup]
+2026-12-03T05:14:01.8197193Z ##[group]Initializing the repository
+2026-12-03T05:14:01.8200473Z [command]/usr/bin/git init /home/runner/work/dao-budget-simulator/dao-budget-simulator
+2026-12-03T05:14:01.8669536Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T05:14:01.8670328Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T05:14:01.8670751Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T05:14:01.8671198Z hint: call:
+2026-12-03T05:14:01.8671477Z hint:
+2026-12-03T05:14:01.8671833Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T05:14:01.8672207Z hint:
+2026-12-03T05:14:01.8672550Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T05:14:01.8673134Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T05:14:01.8673543Z hint:
+2026-12-03T05:14:01.8673767Z hint: 	git branch -m <name>
+2026-12-03T05:14:01.8674097Z hint:
+2026-12-03T05:14:01.8674613Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T05:14:01.8676216Z Initialized empty Git repository in /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/
+2026-12-03T05:14:01.8685116Z [command]/usr/bin/git remote add origin https://github.com/SE2026-21-1/dao-budget-simulator
+2026-12-03T05:14:01.8727613Z ##[endgroup]
+2026-12-03T05:14:01.8728140Z ##[group]Disabling automatic garbage collection
+2026-12-03T05:14:01.8729655Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T05:14:01.8753700Z ##[endgroup]
+2026-12-03T05:14:01.8754146Z ##[group]Setting up auth
+2026-12-03T05:14:01.8754446Z Removing SSH command configuration
+2026-12-03T05:14:01.8759017Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T05:14:01.8784798Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T05:14:02.3564187Z Removing HTTP extra header
+2026-12-03T05:14:02.3569219Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T05:14:02.3599566Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T05:14:02.3745439Z Removing includeIf entries pointing to credentials config files
+2026-12-03T05:14:02.3750815Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T05:14:02.3777336Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T05:14:02.3928210Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-b1f8927a-d0dc-4349-9156-b382ef2068c8.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T05:14:02.3955855Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path /home/runner/work/_temp/git-credentials-b1f8927a-d0dc-4349-9156-b382ef2068c8.config
+2026-12-03T05:14:02.3978922Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-b1f8927a-d0dc-4349-9156-b382ef2068c8.config
+2026-12-03T05:14:02.4001927Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-b1f8927a-d0dc-4349-9156-b382ef2068c8.config
+2026-12-03T05:14:02.4025747Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-b1f8927a-d0dc-4349-9156-b382ef2068c8.config
+2026-12-03T05:14:02.4046114Z ##[endgroup]
+2026-12-03T05:14:02.4046694Z ##[group]Fetching the repository
+2026-12-03T05:14:02.4051263Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +d40bc2a092687b21efd4c9074b2cd0f7217c150a:refs/remotes/pull/73/merge
+2026-12-03T05:14:05.4383391Z From https://github.com/SE2026-21-1/dao-budget-simulator
+2026-12-03T05:14:05.4383886Z  * [new ref]         d40bc2a092687b21efd4c9074b2cd0f7217c150a -> pull/73/merge
+2026-12-03T05:14:05.4386709Z ##[endgroup]
+2026-12-03T05:14:05.4387160Z ##[group]Determining the checkout info
+2026-12-03T05:14:05.4387724Z ##[endgroup]
+2026-12-03T05:14:05.4392014Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T05:14:05.4458451Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T05:14:05.4483679Z ##[group]Checking out the ref
+2026-12-03T05:14:05.4487063Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/73/merge
+2026-12-03T05:14:05.8377180Z Note: switching to 'refs/remotes/pull/73/merge'.
+2026-12-03T05:14:05.8377560Z 
+2026-12-03T05:14:05.8377830Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T05:14:05.8378560Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T05:14:05.8378983Z state without impacting any branches by switching back to a branch.
+2026-12-03T05:14:05.8379219Z 
+2026-12-03T05:14:05.8380132Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T05:14:05.8380552Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T05:14:05.8380780Z 
+2026-12-03T05:14:05.8381055Z   git switch -c <new-branch-name>
+2026-12-03T05:14:05.8381296Z 
+2026-12-03T05:14:05.8381437Z Or undo this operation with:
+2026-12-03T05:14:05.8381576Z 
+2026-12-03T05:14:05.8381692Z   git switch -
+2026-12-03T05:14:05.8381805Z 
+2026-12-03T05:14:05.8382033Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T05:14:05.8382272Z 
+2026-12-03T05:14:05.8382586Z HEAD is now at d40bc2a Merge 614b09550a4057ff16f562df89ed5f7dd641777f into ad92d11dab8c137830a6d78a47d94e4c8db861f1
+2026-12-03T05:14:05.8410534Z ##[endgroup]
+2026-12-03T05:14:05.8450905Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T05:14:05.8471219Z d40bc2a092687b21efd4c9074b2cd0f7217c150a
+2026-12-03T05:14:05.8478049Z ##[group]Removing auth
+2026-12-03T05:14:05.8478594Z Removing SSH command configuration
+2026-12-03T05:14:05.8480339Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T05:14:05.8502549Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T05:14:05.8658211Z Removing HTTP extra header
+2026-12-03T05:14:05.8660654Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T05:14:05.8683905Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T05:14:05.8831277Z Removing includeIf entries pointing to credentials config files
+2026-12-03T05:14:05.8835163Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T05:14:05.8857698Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+2026-12-03T05:14:05.8858278Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+2026-12-03T05:14:05.8858811Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T05:14:05.8859146Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T05:14:05.8864633Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+2026-12-03T05:14:05.8881757Z /home/runner/work/_temp/git-credentials-b1f8927a-d0dc-4349-9156-b382ef2068c8.config
+2026-12-03T05:14:05.8888838Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-b1f8927a\-d0dc\-4349\-9156\-b382ef2068c8\.config
+2026-12-03T05:14:05.8918606Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+2026-12-03T05:14:05.8936050Z /home/runner/work/_temp/git-credentials-b1f8927a-d0dc-4349-9156-b382ef2068c8.config
+2026-12-03T05:14:05.8940809Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-b1f8927a\-d0dc\-4349\-9156\-b382ef2068c8\.config
+2026-12-03T05:14:05.8964308Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T05:14:05.8981427Z /github/runner_temp/git-credentials-b1f8927a-d0dc-4349-9156-b382ef2068c8.config
+2026-12-03T05:14:05.8985878Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-b1f8927a\-d0dc\-4349\-9156\-b382ef2068c8\.config
+2026-12-03T05:14:05.9010286Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T05:14:05.9027259Z /github/runner_temp/git-credentials-b1f8927a-d0dc-4349-9156-b382ef2068c8.config
+2026-12-03T05:14:05.9031755Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-b1f8927a\-d0dc\-4349\-9156\-b382ef2068c8\.config
+2026-12-03T05:14:05.9055788Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T05:14:05.9200931Z Removing credentials config '/home/runner/work/_temp/git-credentials-b1f8927a-d0dc-4349-9156-b382ef2068c8.config'
+2026-12-03T05:14:05.9207437Z ##[endgroup]
+2026-12-03T05:14:05.9398871Z ##[group]Run actions/setup-node@v7.1.0
+2026-12-03T05:14:05.9399208Z with:
+2026-12-03T05:14:05.9399446Z   node-version: 24.15.0
+2026-12-03T05:14:05.9399724Z   cache: npm
+2026-12-03T05:14:05.9399956Z   check-latest: false
+2026-12-03T05:14:05.9401700Z   token: ***
+2026-12-03T05:14:05.9401950Z   package-manager-cache: true
+2026-12-03T05:14:05.9402248Z ##[endgroup]
+2026-12-03T05:14:06.1455699Z Attempting to download 24.15.0...
+2026-12-03T05:14:06.8533565Z Acquiring 24.15.0 - x64 from https://github.com/actions/node-versions/releases/download/24.15.0-24511264946/node-24.15.0-linux-x64.tar.gz
+2026-12-03T05:14:07.3989109Z Extracting ...
+2026-12-03T05:14:07.4116987Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/91da576f-214f-4930-aab2-243c4a363316 -f /home/runner/work/_temp/2b047355-eb16-4417-b59a-d0d310c5efb9
+2026-12-03T05:14:08.4232521Z Adding to the cache ...
+2026-12-03T05:14:09.3482019Z ##[group]Environment details
+2026-12-03T05:14:09.9365928Z node: v24.15.0
+2026-12-03T05:14:09.9366473Z npm: 11.12.1
+2026-12-03T05:14:09.9366737Z yarn: 1.22.22
+2026-12-03T05:14:09.9367318Z ##[endgroup]
+2026-12-03T05:14:09.9375512Z [command]/opt/hostedtoolcache/node/24.15.0/x64/bin/npm config get cache
+2026-12-03T05:14:10.0044981Z /home/runner/.npm
+2026-12-03T05:14:10.2443948Z Cache hit for: node-cache-Linux-x64-npm-d7cbb43fe4583678a93236466be0d6a9f831d9a56d85cc2b7cf6ae053f7029eb
+2026-12-03T05:14:11.6264781Z Received 0 of 18656573 (0.0%), 0.0 MBs/sec
+2026-12-03T05:14:12.2837762Z Received 18656573 of 18656573 (100.0%), 10.7 MBs/sec
+2026-12-03T05:14:12.2838325Z Cache Size: ~18 MB (18656573 B)
+2026-12-03T05:14:12.2855203Z [command]/usr/bin/tar -xf /home/runner/work/_temp/22490380-d95f-46ba-bb69-509ad1d6e02e/cache.tzst -P -C /home/runner/work/dao-budget-simulator/dao-budget-simulator --use-compress-program unzstd
+2026-12-03T05:14:12.3056348Z Cache restored successfully
+2026-12-03T05:14:12.3066091Z Cache restored from key: node-cache-Linux-x64-npm-d7cbb43fe4583678a93236466be0d6a9f831d9a56d85cc2b7cf6ae053f7029eb
+2026-12-03T05:14:12.3192384Z ##[group]Run npm ci
+2026-12-03T05:14:12.3192711Z [36;1mnpm ci[0m
+2026-12-03T05:14:12.9607481Z shell: /usr/bin/bash -e {0}
+2026-12-03T05:14:12.9608133Z ##[endgroup]
+2026-12-03T05:14:14.1743902Z 
+2026-12-03T05:14:14.1752110Z added 48 packages, and audited 49 packages in 1s
+2026-12-03T05:14:14.1752572Z 
+2026-12-03T05:14:14.1752828Z 7 packages are looking for funding
+2026-12-03T05:14:14.1753665Z   run `npm fund` for details
+2026-12-03T05:14:14.1770569Z 
+2026-12-03T05:14:14.1771381Z 2 high severity vulnerabilities
+2026-12-03T05:14:14.1771719Z 
+2026-12-03T05:14:14.1772155Z To address all issues (including breaking changes), run:
+2026-12-03T05:14:14.1772648Z   npm audit fix --force
+2026-12-03T05:14:14.1772903Z 
+2026-12-03T05:14:14.1773307Z Run `npm audit` for details.
+2026-12-03T05:14:14.2198009Z ##[group]Run npm run typecheck
+2026-12-03T05:14:14.2198371Z [36;1mnpm run typecheck[0m
+2026-12-03T05:14:14.2222047Z shell: /usr/bin/bash -e {0}
+2026-12-03T05:14:14.2222354Z ##[endgroup]
+2026-12-03T05:14:14.2927564Z 
+2026-12-03T05:14:14.2928607Z > dao-budget-simulator@0.0.0 typecheck
+2026-12-03T05:14:14.2929306Z > tsc --noEmit
+2026-12-03T05:14:14.2929518Z 
+2026-12-03T05:14:16.0832477Z ##[group]Run npm run build
+2026-12-03T05:14:16.0832777Z [36;1mnpm run build[0m
+2026-12-03T05:14:16.0857372Z shell: /usr/bin/bash -e {0}
+2026-12-03T05:14:16.0857643Z ##[endgroup]
+2026-12-03T05:14:16.1567938Z 
+2026-12-03T05:14:16.1568863Z > dao-budget-simulator@0.0.0 build
+2026-12-03T05:14:16.1569607Z > tsc -p tsconfig.build.json
+2026-12-03T05:14:16.1569884Z 
+2026-12-03T05:14:17.7315476Z ##[group]Run npm run test:simulator
+2026-12-03T05:14:17.7316011Z [36;1mnpm run test:simulator[0m
+2026-12-03T05:14:17.7340498Z shell: /usr/bin/bash -e {0}
+2026-12-03T05:14:17.7340840Z ##[endgroup]
+2026-12-03T05:14:17.8052072Z 
+2026-12-03T05:14:17.8053100Z > dao-budget-simulator@0.0.0 test:simulator
+2026-12-03T05:14:17.8053802Z > node --import tsx --test tests/simulator/*.test.ts
+2026-12-03T05:14:17.8054117Z 
+2026-12-03T05:14:18.3486213Z ✔ order comparison reports exact winners, failures and signed deltas (11.281469ms)
+2026-12-03T05:14:18.3504058Z ✔ comparison reuses the same initial paid state independently for every variant (4.97672ms)
+2026-12-03T05:14:18.3511447Z ✔ compare explicit retry plans and disclose differing top-up assumptions (1.08704ms)
+2026-12-03T05:14:18.3633233Z ✔ comparison is deterministic and does not mutate orders/base (5.023518ms)
+2026-12-03T05:14:18.3741940Z ✔ one named baseline is valid and has no differences (0.532768ms)
+2026-12-03T05:14:18.3754566Z ✔ reject missing, excessive, duplicate, malformed and invalid alternatives (1.438094ms)
+2026-12-03T05:14:18.3808585Z ✔ maximum explicit comparison count is accepted without permutation enumeration (7.088929ms)
+2026-12-03T05:14:18.4124032Z ✔ empty scenario preserves balance and explicit hypothetical label (3.949883ms)
+2026-12-03T05:14:18.4128155Z ✔ one successful payment produces a complete trace (4.900213ms)
+2026-12-03T05:14:18.4129179Z ✔ multiple distinct requests and recipients execute exactly once each (2.825125ms)
+2026-12-03T05:14:18.4130167Z ✔ insufficient budget is atomic at balance 0 (0.423189ms)
+2026-12-03T05:14:18.4130931Z ✔ insufficient budget is atomic at balance 9 (0.490938ms)
+2026-12-03T05:14:18.4131828Z ✔ exact balance succeeds and never becomes negative (1.656898ms)
+2026-12-03T05:14:18.4132786Z ✔ eligibility is explicit and does not consume funds or paid requests (0.404663ms)
+2026-12-03T05:14:18.4153422Z ✔ prepaid request takes precedence over insufficient funds (0.427634ms)
+2026-12-03T05:14:18.4154606Z ✔ shared request with different recipient/amount cannot pay twice (0.480851ms)
+2026-12-03T05:14:18.4155803Z ✔ successful proposal replay is rejected independently of remaining funds (1.5475ms)
+2026-12-03T05:14:18.4157012Z ✔ failed expensive request leaves shared request available to a smaller proposal (0.404416ms)
+2026-12-03T05:14:18.4161755Z ✔ unattempted proposals are distinguished from failed proposals (0.291277ms)
+2026-12-03T05:14:18.4162885Z ✔ uint256 maximum and base-unit precision use exact bigint arithmetic (0.753927ms)
+2026-12-03T05:14:18.4163869Z ✔ replay is deterministic and does not mutate a frozen input (0.401077ms)
+2026-12-03T05:14:18.4166556Z ✔ lossless BUD conversion 0 (1.259087ms)
+2026-12-03T05:14:18.4167124Z ✔ lossless BUD conversion 1 (0.180001ms)
+2026-12-03T05:14:18.4167800Z ✔ lossless BUD conversion 0.000000000000000001 (0.083298ms)
+2026-12-03T05:14:18.4168629Z ✔ lossless BUD conversion 123456789.123456789012345678 (0.071388ms)
+2026-12-03T05:14:18.4169604Z ✔ maximum uint256 roundtrips without Number conversions (0.310182ms)
+2026-12-03T05:14:18.4176603Z ✔ reject non-exact BUD input "-1" (0.397449ms)
+2026-12-03T05:14:18.4177478Z ✔ reject non-exact BUD input "+1" (0.156175ms)
+2026-12-03T05:14:18.4178081Z ✔ reject non-exact BUD input "01" (0.070328ms)
+2026-12-03T05:14:18.4178776Z ✔ reject non-exact BUD input "1e18" (0.273546ms)
+2026-12-03T05:14:18.4179405Z ✔ reject non-exact BUD input "1,000" (0.330228ms)
+2026-12-03T05:14:18.4180023Z ✔ reject non-exact BUD input " 1" (0.649123ms)
+2026-12-03T05:14:18.4180695Z ✔ reject non-exact BUD input "1 " (0.316466ms)
+2026-12-03T05:14:18.4181321Z ✔ reject non-exact BUD input ".1" (0.066096ms)
+2026-12-03T05:14:18.4181990Z ✔ reject non-exact BUD input "1." (0.290913ms)
+2026-12-03T05:14:18.4182715Z ✔ reject non-exact BUD input "0.0000000000000000001" (0.102257ms)
+2026-12-03T05:14:18.4183666Z ✔ reject non-exact BUD input "NaN" (0.540243ms)
+2026-12-03T05:14:18.4184242Z ✔ reject non-exact BUD input "Infinity" (0.056306ms)
+2026-12-03T05:14:18.4185200Z ✔ reject non-exact BUD input "" (0.0431ms)
+2026-12-03T05:14:18.4186088Z ✔ reject values beyond uint256, numeric wire amounts and noncanonical integer strings (0.438243ms)
+2026-12-03T05:14:18.4187308Z ✔ scenario JSON roundtrips bigint amounts and top-ups through public exports (8.074059ms)
+2026-12-03T05:14:18.4188306Z ✔ signed comparison deltas serialize as integer strings (6.786082ms)
+2026-12-03T05:14:18.4189297Z ✔ wire parser rejects malformed, excessive, missing, numeric or fractional amounts (0.527255ms)
+2026-12-03T05:14:19.3534680Z ✔ 500 generated scenarios preserve ledger conservation, payment uniqueness, atomicity and replay (446.169119ms)
+2026-12-03T05:14:19.3558358Z ✔ scaling every monetary input by 10^18 preserves decisions and scales the ledger exactly (6.895301ms)
+2026-12-03T05:14:19.3621815Z ✔ fully funded distinct requests have the same paid set in all six small explicit orders (3.37403ms)
+2026-12-03T05:14:19.3636269Z ✔ failed ineligible attempts can be inserted without changing the economic result (0.400213ms)
+2026-12-03T05:14:19.3644992Z ✔ maximum trace size remains bounded and repeated successful attempts never pay twice (4.457223ms)
+2026-12-03T05:14:19.3869579Z ✔ reversing execution order changes which request gets funded (10.590725ms)
+2026-12-03T05:14:19.3871067Z ✔ input order is preserved; there is no implicit sorting or locale dependence (0.630589ms)
+2026-12-03T05:14:19.3872099Z ✔ reject non-permutation [] (4.167187ms)
+2026-12-03T05:14:19.3873273Z ✔ reject non-permutation ["large"] (0.311686ms)
+2026-12-03T05:14:19.3874657Z ✔ reject non-permutation ["large","large"] (0.24329ms)
+2026-12-03T05:14:19.3875603Z ✔ reject non-permutation ["small","absent"] (0.250412ms)
+2026-12-03T05:14:19.3876618Z ✔ reject non-permutation ["large","small","large"] (0.338329ms)
+2026-12-03T05:14:19.3877728Z ✔ reject non-permutation [null,null] (2.1825ms)
+2026-12-03T05:14:19.3878690Z ✔ empty order is valid for an empty proposal set (1.769966ms)
+2026-12-03T05:14:19.3884279Z ✔ a single sparse entry cannot masquerade as a one-proposal permutation (0.364193ms)
+2026-12-03T05:14:19.3885232Z ✔ ordering does not mutate or alias caller inputs (0.466529ms)
+2026-12-03T05:14:19.3886229Z ✔ funding after failed execution enables retry without consuming the request early (4.165974ms)
+2026-12-03T05:14:19.3887247Z ✔ retries without enough funding remain atomic and can succeed later (1.054175ms)
+2026-12-03T05:14:19.3888117Z ✔ top-up cannot revive an already paid shared request (2.833819ms)
+2026-12-03T05:14:19.3889059Z ✔ funding changes liquidity but never changes supplied eligibility (0.442157ms)
+2026-12-03T05:14:19.3889985Z ✔ overflowing top-up is a failed transition; later valid steps still run (0.328578ms)
+2026-12-03T05:14:19.3891285Z ✔ cumulative top-ups and payouts can exceed uint256 while each balance remains bounded (0.348976ms)
+2026-12-03T05:14:19.3892243Z ✔ invalid top-up 0 (bigint) rejects the whole scenario before transitions (0.621947ms)
+2026-12-03T05:14:19.3933953Z ✔ invalid top-up -1 (bigint) rejects the whole scenario before transitions (0.376525ms)
+2026-12-03T05:14:19.3966483Z ✔ invalid top-up 115792089237316195423570985008687907853269984665640564039457584007913129639936 (bigint) rejects the whole scenario before transitions (0.446282ms)
+2026-12-03T05:14:19.3984168Z ✔ invalid top-up 1 (number) rejects the whole scenario before transitions (0.846797ms)
+2026-12-03T05:14:19.4007129Z ✔ invalid top-up 1 (string) rejects the whole scenario before transitions (0.207034ms)
+2026-12-03T05:14:19.4027550Z ✔ top-up rejects fields belonging to an execute action (0.262812ms)
+2026-12-03T05:14:19.5365640Z ✔ pinned reader seeds relevant paid flags and balance while retaining hypothetical assumptions (28.924252ms)
+2026-12-03T05:14:19.5395127Z ✔ shared/case-normalized IDs and zero ID are read once each, not inferred from transfer history (5.935293ms)
+2026-12-03T05:14:19.5396990Z ✔ empty proposal scope is explicit and does not claim all historical requests were checked (1.702857ms)
+2026-12-03T05:14:19.5398458Z ✔ reject chain mismatch before state reads (0.655599ms)
+2026-12-03T05:14:19.5399210Z ✔ reject block hash mismatch before state reads (0.497587ms)
+2026-12-03T05:14:19.5400134Z ✔ reject block number mismatch before state reads (0.487766ms)
+2026-12-03T05:14:19.5400827Z ✔ reject chain mismatch after state reads (2.417429ms)
+2026-12-03T05:14:19.5401530Z ✔ reject block hash mismatch after state reads (3.163314ms)
+2026-12-03T05:14:19.5402308Z ✔ reject block number mismatch after state reads (5.017711ms)
+2026-12-03T05:14:19.5403499Z ✔ unsupported EIP-1898 fails closed with no fallback/latest or leaked provider credentials (0.708132ms)
+2026-12-03T05:14:19.5404492Z ✔ reject malformed header null (0.445855ms)
+2026-12-03T05:14:19.5405132Z ✔ reject malformed header {} (0.355591ms)
+2026-12-03T05:14:19.5406272Z ✔ reject malformed header {"number":"0x0a","hash":"0xabababababababababababababababababababababababababababababababab"} (2.600438ms)
+2026-12-03T05:14:19.5407398Z ✔ reject malformed header {"number":"0xa","hash":"0x00"} (0.433791ms)
+2026-12-03T05:14:19.5408284Z ✔ reject missing/malformed/mismatched runtime code 0x (0.395473ms)
+2026-12-03T05:14:19.5409100Z ✔ reject missing/malformed/mismatched runtime code 0x0 (0.824818ms)
+2026-12-03T05:14:19.5409912Z ✔ reject missing/malformed/mismatched runtime code 0xgg (0.331444ms)
+2026-12-03T05:14:19.5410748Z ✔ reject missing/malformed/mismatched runtime code null (0.5618ms)
+2026-12-03T05:14:19.5411617Z ✔ reject missing/malformed/mismatched runtime code 0x6001 (0.39108ms)
+2026-12-03T05:14:19.5412464Z ✔ reject inconsistent or noncanonical budgetToken return (0.680105ms)
+2026-12-03T05:14:19.5413573Z ✔ reject inconsistent or noncanonical decimals return (0.978132ms)
+2026-12-03T05:14:19.5414765Z ✔ reject inconsistent or noncanonical balanceOf return (2.329331ms)
+2026-12-03T05:14:19.5420083Z ✔ reject inconsistent or noncanonical paidRequests return (4.854347ms)
+2026-12-03T05:14:19.5421068Z ✔ reject inconsistent or noncanonical balanceOf return (2.407271ms)
+2026-12-03T05:14:19.5426798Z ✔ RPC failure during paid reads rejects the entire read, never returns a partially seeded scenario (4.013772ms)
+2026-12-03T05:14:19.5433800Z ✔ mutating caller data while an await is pending cannot change snapshot or scenario (1.932848ms)
+2026-12-03T05:14:19.5434814Z ✔ invalid snapshot/scenario input fails before any network reads (6.53478ms)
+2026-12-03T05:14:19.5435852Z ✔ top-ups and eligibility remain explicit assumptions after a successful snapshot read (2.590006ms)
+2026-12-03T05:14:19.5436901Z ✔ large historical balances retain a single base-unit difference without Number conversion (5.911787ms)
+2026-12-03T05:14:19.5437858Z ✔ BUD code identity is checked independently of Treasury identity (1.195452ms)
+2026-12-03T05:14:19.5438915Z ✔ equivalent hexadecimal casing does not invalidate a canonical snapshot (2.234923ms)
+2026-12-03T05:14:19.5439843Z ✔ an already-aborted caller starts no RPC and exposes no abort reason (0.403782ms)
+2026-12-03T05:14:19.5440711Z ✔ caller abort during a read rejects without starting later queries (0.409021ms)
+2026-12-03T05:14:19.5456509Z ✔ a stalled transport is bounded by the whole-read deadline without retry (10.306775ms)
+2026-12-03T05:14:19.5460009Z ✔ abort interrupts an unresolved RPC without waiting for the transport (0.55407ms)
+2026-12-03T05:14:19.5461096Z ✔ invalid deadline settings fail before reads (0.31152ms)
+2026-12-03T05:14:19.5704027Z ✔ several individually fast reads share one deadline instead of resetting it per call (26.220694ms)
+2026-12-03T05:14:19.5894541Z ✔ reject amount -1 (bigint) (6.301589ms)
+2026-12-03T05:14:19.5895180Z ✔ reject amount 0 (bigint) (4.698865ms)
+2026-12-03T05:14:19.5896364Z ✔ reject amount 115792089237316195423570985008687907853269984665640564039457584007913129639936 (bigint) (0.292814ms)
+2026-12-03T05:14:19.5897156Z ✔ reject amount 1 (number) (0.217095ms)
+2026-12-03T05:14:19.5897661Z ✔ reject amount 0.1 (number) (0.283677ms)
+2026-12-03T05:14:19.5898149Z ✔ reject amount 1 (string) (0.209623ms)
+2026-12-03T05:14:19.5898606Z ✔ reject amount null (object) (0.168101ms)
+2026-12-03T05:14:19.5899508Z ✔ reject amount undefined (undefined) (0.202237ms)
+2026-12-03T05:14:19.5900002Z ✔ reject initial balance -1 (1.143261ms)
+2026-12-03T05:14:19.5900713Z ✔ reject initial balance 115792089237316195423570985008687907853269984665640564039457584007913129639936 (0.312975ms)
+2026-12-03T05:14:19.5901494Z ✔ reject initial balance 1 (0.160367ms)
+2026-12-03T05:14:19.5901934Z ✔ reject initial balance 100 (0.132167ms)
+2026-12-03T05:14:19.5902390Z ✔ reject initial balance NaN (0.113973ms)
+2026-12-03T05:14:19.5902857Z ✔ reject initial balance Infinity (0.114856ms)
+2026-12-03T05:14:19.5903815Z ✔ reject initial balance null (0.098176ms)
+2026-12-03T05:14:19.5904448Z ✔ reject recipient 0x0000000000000000000000000000000000000000 (0.272578ms)
+2026-12-03T05:14:19.5905147Z ✔ reject recipient 0x1111111111111111111111111111111111111111 (0.174678ms)
+2026-12-03T05:14:19.5905681Z ✔ reject recipient alice.eth (0.181902ms)
+2026-12-03T05:14:19.5906108Z ✔ reject recipient 0x1234 (0.124297ms)
+2026-12-03T05:14:19.5906733Z ✔ reject recipient 0xgggggggggggggggggggggggggggggggggggggggg (0.118573ms)
+2026-12-03T05:14:19.5911372Z ✔ reject recipient 0x5A384227B65FA093DEC03Ec34e111Db80A0406153 (0.146835ms)
+2026-12-03T05:14:19.5911926Z ✔ reject request ID  (0.207413ms)
+2026-12-03T05:14:19.5912390Z ✔ reject request ID 0x01 (0.15867ms)
+2026-12-03T05:14:19.5913308Z ✔ reject request ID 0xgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg (2.081132ms)
+2026-12-03T05:14:19.5913994Z ✔ reject request ID 5 (0.165897ms)
+2026-12-03T05:14:19.5914474Z ✔ reject request ID null (0.130795ms)
+2026-12-03T05:14:19.5915201Z ✔ accept uint256 limits, normalize hex case, preserve zero requestId and opaque proposal IDs (1.969714ms)
+2026-12-03T05:14:19.5916167Z ✔ duplicate request IDs across proposals are valid scenario inputs (0.289881ms)
+2026-12-03T05:14:19.5917035Z ✔ duplicate proposal IDs and case-insensitive initial paid IDs are rejected (0.346256ms)
+2026-12-03T05:14:19.5917735Z ✔ eligibility must be explicit and boolean (0.144466ms)
+2026-12-03T05:14:19.5918444Z ✔ reject invalid steps [{"kind":"execute","proposalId":"absent"}] (0.187687ms)
+2026-12-03T05:14:19.5919083Z ✔ reject invalid steps [{"kind":"unknown"}] (0.178128ms)
+2026-12-03T05:14:19.5919559Z ✔ reject invalid steps [null] (0.168528ms)
+2026-12-03T05:14:19.5920033Z ✔ reject invalid steps [null] (3.308223ms)
+2026-12-03T05:14:19.5920784Z ✔ structural input validation rejects batches, unknown fields and sparse proposals (0.403407ms)
+2026-12-03T05:14:19.5921501Z ✔ bounded inputs fail before iterating unbounded work (0.338017ms)
+2026-12-03T05:14:19.5922113Z ✔ validation returns an independent copy without changing input (0.702844ms)
+2026-12-03T05:14:19.5938147Z ✔ explicit null is not an omitted initial paid-request list (0.157234ms)
+2026-12-03T05:14:19.5939057Z ℹ tests 146
+2026-12-03T05:14:19.5939525Z ℹ suites 0
+2026-12-03T05:14:19.5939848Z ℹ pass 146
+2026-12-03T05:14:19.5940168Z ℹ fail 0
+2026-12-03T05:14:19.5940462Z ℹ cancelled 0
+2026-12-03T05:14:19.5940827Z ℹ skipped 0
+2026-12-03T05:14:19.5941131Z ℹ todo 0
+2026-12-03T05:14:19.5941480Z ℹ duration_ms 1758.781812
+2026-12-03T05:14:19.6090539Z Post job cleanup.
+2026-12-03T05:14:19.6937448Z Cache hit occurred on the primary key node-cache-Linux-x64-npm-d7cbb43fe4583678a93236466be0d6a9f831d9a56d85cc2b7cf6ae053f7029eb, not saving cache.
+2026-12-03T05:14:19.7051536Z Post job cleanup.
+2026-12-03T05:14:19.7704743Z [command]/usr/bin/git version
+2026-12-03T05:14:19.7736240Z git version 2.56.1
+2026-12-03T05:14:19.7759418Z Temporarily overriding HOME='/home/runner/work/_temp/f1add9ab-4556-4747-8a04-faa6b73a0d6b' before making global git config changes
+2026-12-03T05:14:19.7760593Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T05:14:19.7761769Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+2026-12-03T05:14:19.7787457Z Removing SSH command configuration
+2026-12-03T05:14:19.7792005Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T05:14:19.7816043Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T05:14:19.7979267Z Removing HTTP extra header
+2026-12-03T05:14:19.7984542Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T05:14:19.8024830Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T05:14:19.8214532Z Removing includeIf entries pointing to credentials config files
+2026-12-03T05:14:19.8219121Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T05:14:19.8249395Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T05:14:19.8606162Z Cleaning up orphan processes

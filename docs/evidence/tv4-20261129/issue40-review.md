@@ -1,0 +1,20 @@
+## TV4 — supplemental packet independently ACCEPTED; configuration candidate APPROVED
+
+Đã đọc toàn bộ comment hiện hành, đặc biệt TV3 [7242760576](https://github.com/SE2026-21-1/dao-budget-simulator/issues/40#issuecomment-7242760576) và TV2 [7242804650](https://github.com/SE2026-21-1/dao-budget-simulator/issues/40#issuecomment-7242804650). Review chỉ delta packet bất biến **8494d721eef7625292214ef38ca800dd2083beff**, không mở lại source/F40-1/F40-2 đã accepted.
+
+**TV4 exact candidate APPROVED:** `c06c8f97e9b7105a992b895f537f71bc13140d36b7250a981e7a99d839533a83`. Environment `c934d30191c4b7c9c4b829189f00f1564a2dfe1da9ff6962d0529efa4e538d5b`.
+
+Thực chạy mới trên Linux x64/Python3.12.3, UTC **2026-11-29T02:41:29Z**: `python3 docs/evidence/tv4-20261129/verify_issue40.py /tmp/dao-tv4-packet40-20261129`, **exit0/PASS**:
+- Exact inventory **9/9 payload checksums**, 6 JSON parse; SHA256SUMS `a6269f3a47e04fe8928011e356dbc980d1d6b892edf5710c1eb013240c8582bf`.
+- Canonical hash tự tính từ **configuration object**, sorted keys/compact ASCII JSON + LF; environment tự dựng 13 key sorted, UTF-8/no BOM/LF + trailing LF, không hash nhầm raw JSON hay dùng digest cũ.
+- Source **7526e045753707599e98d08d69f1b64380027291**, tree **0c2e643f4b73fb72023f9a733973343deb83a40e**; 11/11 executable helper hashes, 6 LF/Git↔Windows CRLF source/config pairs MATCH. Hai top-level và ba nested gitlinks khớp recorded recursive pins. Toàn bộ **1.205 prior tree entries**, gồm **823 historical evidence blob+mode identities**, giữ nguyên; packet chỉ thêm đúng 10 files, không rewrite raw evidence.
+- Exact locked Vite tarball integrity được kiểm trước đọc in-memory; package8.3.4 + actual entrypoint/package hashes MATCH, không install/launch Vite. Đối chiếu Node Windows24.21.0/npm11.19.0, WSL24.15.0/npm11.12.1, lockfiles, cwd/argv/env/private cache/log paths và protected scope.
+- Đã đọc 12 raw records: **4 npm ci native exit0 là evidence lịch sử TV3**, không lần cài mới của TV4. Giữ warning esbuild/allowScripts, ACL SID failure exit1 và giới hạn NPM_CONFIG inspection **sau** install. Group exit0 không biến inner NAMEI_EXIT1/absent runtime paths thành PASS.
+
+Candidate phù hợp **policy7242660382** (supersedes VITE-absent proposal): NODE_ENV development, RPC28545/API3300/chain31337, explicit blank deployment/address/name/explorer. **Windows control TRANSPORT-ONLY**, apiScope/deployment null + configuration error dự kiến; HTML200 không là API/wallet acceptance. **WSL runtime khác**, phải lấy manifest/env mới thật từ approved runner. Không dùng historical/fake manifest.
+
+Private control DACL Thuc/SYSTEM/Administrators, WSL prep cache0700 và canonical absent runtime paths là **recorded preparation observations**, không chứng nhận ACL/ownership hiện tại. Controller TV3/Thuc/chung2k5, tuple127.0.0.1:28545/3300/55432/5173 và window02:00–05:00UTC (09:00–12:00UTC+7) đã được owner/nhóm xác nhận; allocation **không là reservation/execution**. Tại lúc review window chưa hết; nếu vượt05:00UTC phải xác nhận window mới và recompute/renew affected bindings/digest.
+
+**Gate còn thật:** @LangXiTrum2005 / receiver owner xác nhận **exact digest**, fresh near-run source/tools/lock/config/env/path/ACL/listener/routes/task checks và finalize preregistration; sau đó **nhóm trưởng + receiver owner cấp explicit execution grant riêng** gắn controller/window/source/digest/tuple/paths/owned launch-stop/deploy-seed/restoration. Tôi không có receiver transport/SSH/session được cấu hình ở môi trường này, không thể thực hiện fresh receiver revalidation. Không lấy máy Linux này thay receiver Windows↔WSL.
+
+**SOURCE APPROVAL ≠ CONFIGURATION CANDIDATE APPROVAL ≠ RECEIVER REVALIDATION ≠ EXECUTION AUTHORIZATION.** Không launch/stop/query/bind/deploy/seed/lifecycle hoặc source regression rerun; actual run/deployment/manifest/exit vẫn chưa có. Giữ #40 **OPEN/HOLD — RUNTIME SKIP** và #41 local pipeline ACCEPTED nhưng lifecycle BLOCKED. Bảo vệ receiver42/18545/13300/55442/system5432/shared task/services/transport/PGDATA/firewall/portproxy/.wslconfig; không suy quyền từ merge authorization. Không yêu cầu chạy lại F40-1/F40-2 hoặc accepted campaigns.

@@ -1,0 +1,189 @@
+{
+ "result": "PASS",
+ "commit": "faa6f82afc24f4b2fcf3a7a00e0f7aa38cf1e56f",
+ "tree": "452550224a9a6497b943d9dd7ed36b8aefd1ae38",
+ "submodules": [
+  "f3dae6e6ee381f25eb6a246f7da9b85c91a68219 lib/forge-std (v1.17.0)",
+  " c64a1edb67b6e3f4a15cca8909c9482ad33a02b0 lib/openzeppelin-contracts (v4.8.0-952-gc64a1edb)",
+  " 232ff9ba8194e406967f52ecc5cb52ed764209e9 lib/openzeppelin-contracts/lib/erc4626-tests (v0.1.1)",
+  " 3b20d60d14b343ee4f908cb8079495c07f5e8981 lib/openzeppelin-contracts/lib/forge-std (v1.9.6)",
+  " 7328abe100445fc53885c21d0e713b95293cf14c lib/openzeppelin-contracts/lib/halmos-cheatcodes (7328abe)"
+ ],
+ "host": {
+  "system": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpus": 4,
+  "runner": "GitHub Actions 1000009612"
+ },
+ "totalSeconds": 246,
+ "steps": [
+  {
+   "step": "clone",
+   "exit": 0,
+   "seconds": 6,
+   "command": "git clone https://github.com/SE2026-21-1/dao-budget-simulator.git '$OUT/clone' && cd '$OUT/clone' && git checkout --detach faa6f82afc24f4b2fcf3a7a00e0f7aa38cf1e56f && git submodule update --init --recursive"
+  },
+  {
+   "step": "toolchain",
+   "exit": 0,
+   "seconds": 2,
+   "command": "forge --version; cast --version; anvil --version; node --version | grep -Fx \"v$(cat .nvmrc)\"; npm --version; python3 --version; docker --version"
+  },
+  {
+   "step": "contracts",
+   "exit": 0,
+   "seconds": 25,
+   "command": "FOUNDRY_PROFILE=ci FOUNDRY_FUZZ_SEED=0x20261021 bash scripts/ci.sh"
+  },
+  {
+   "step": "install",
+   "exit": 0,
+   "seconds": 2,
+   "command": "npm ci"
+  },
+  {
+   "step": "typecheck-build",
+   "exit": 0,
+   "seconds": 3,
+   "command": "npm run typecheck && npm run build"
+  },
+  {
+   "step": "local-deploy",
+   "exit": 0,
+   "seconds": 3,
+   "command": "node scripts/deploy_local.mjs --rpc http://127.0.0.1:8545 --output '$OUT/local-manifest.json'"
+  },
+  {
+   "step": "local-roles",
+   "exit": 0,
+   "seconds": 1,
+   "command": "node scripts/check_roles.mjs --rpc http://127.0.0.1:8545 --manifest '$OUT/local-manifest.json'"
+  },
+  {
+   "step": "local-handoff",
+   "exit": 0,
+   "seconds": 0,
+   "command": "node scripts/export_local_handoff.mjs --rpc http://127.0.0.1:8545 --manifest '$OUT/local-manifest.json' --output '$OUT/local-handoff'"
+  },
+  {
+   "step": "treasury-smoke",
+   "exit": 0,
+   "seconds": 2,
+   "command": "node --import tsx scripts/smoke_treasury.mjs --output '$OUT/treasury-smoke.json'"
+  },
+  {
+   "step": "governance-demo",
+   "exit": 0,
+   "seconds": 9,
+   "command": "node --import tsx scripts/smoke_governance.mjs --output '$OUT/governance-smoke.json'"
+  },
+  {
+   "step": "be01-fixtures",
+   "exit": 0,
+   "seconds": 0,
+   "command": "node scripts/check_be01.mjs"
+  },
+  {
+   "step": "be01-migrations",
+   "exit": 0,
+   "seconds": 6,
+   "command": "bash scripts/check_be01_database.sh"
+  },
+  {
+   "step": "indexer-unit",
+   "exit": 0,
+   "seconds": 15,
+   "command": "npm run test:be02 && npm run test:be03 && npm run test:be04 && npm run test:be06 && npm run test:be07"
+  },
+  {
+   "step": "be02-database",
+   "exit": 0,
+   "seconds": 5,
+   "command": "npm run test:be02:db:linux"
+  },
+  {
+   "step": "governance-database",
+   "exit": 0,
+   "seconds": 14,
+   "command": "bash scripts/check_governance_database.sh --output '$OUT/governance-database.json'"
+  },
+  {
+   "step": "be04-database",
+   "exit": 0,
+   "seconds": 5,
+   "command": "npm run test:be04:db"
+  },
+  {
+   "step": "be04-live",
+   "exit": 0,
+   "seconds": 9,
+   "command": "mkdir -p reports && npm run test:be04:live"
+  },
+  {
+   "step": "api-database",
+   "exit": 0,
+   "seconds": 4,
+   "command": "npm run test:api:db && npm run test:api:docs"
+  },
+  {
+   "step": "api-live",
+   "exit": 0,
+   "seconds": 10,
+   "command": "npm run test:be05:live"
+  },
+  {
+   "step": "simulator",
+   "exit": 0,
+   "seconds": 2,
+   "command": "npm run test:simulator"
+  },
+  {
+   "step": "frontend-install",
+   "exit": 0,
+   "seconds": 4,
+   "command": "npm ci --prefix frontend"
+  },
+  {
+   "step": "frontend-test",
+   "exit": 0,
+   "seconds": 13,
+   "command": "npm test --prefix frontend"
+  },
+  {
+   "step": "frontend-build",
+   "exit": 0,
+   "seconds": 6,
+   "command": "npm run lint --prefix frontend && npm run build --prefix frontend"
+  },
+  {
+   "step": "frontend-start",
+   "exit": 0,
+   "seconds": 1,
+   "command": "npm run preview --prefix frontend -- --host 127.0.0.1 --port 4173 --strictPort & p=$!; trap \"kill $p\" EXIT; for i in $(seq 30); do curl -fsS http://127.0.0.1:4173/proposals >/dev/null 2>&1 && break; sleep 1; done; curl -fsS http://127.0.0.1:4173/proposals | grep \"<div id=\\\"root\\\">\""
+  },
+  {
+   "step": "browser-tools",
+   "exit": 0,
+   "seconds": 2,
+   "command": "npm install --prefix '$OUT/tools' --no-package-lock --no-audit --no-fund playwright@1.56.1 @embedded-postgres/linux-x64@18.4.0-beta.17"
+  },
+  {
+   "step": "recovery",
+   "exit": 0,
+   "seconds": 66,
+   "command": "BE07_PG_BIN=$PG_BIN npm run test:be07:native"
+  },
+  {
+   "step": "end-to-end",
+   "exit": 0,
+   "seconds": 30,
+   "command": "QA07_PLAYWRIGHT_MODULE='$OUT/tools/node_modules/playwright/index.mjs' node --import tsx scripts/check_qa07_e2e.mjs --postgres-bin \"$PG_BIN\" --output '$OUT/end-to-end'"
+  },
+  {
+   "step": "clean-tree",
+   "exit": 0,
+   "seconds": 1,
+   "command": "git status --porcelain --untracked-files=no | tee /dev/stderr | wc -l | grep -Fx 0"
+  }
+ ]
+}

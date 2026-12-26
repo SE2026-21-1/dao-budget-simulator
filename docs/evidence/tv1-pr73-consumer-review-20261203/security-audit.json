@@ -1,0 +1,33 @@
+{
+  "inspected_at": "2026-12-03T07:34:21.337544+00:00",
+  "scope": "selected publication payloads only; no product tests executed",
+  "text_files_scanned": 53,
+  "json_files_parsed": 24,
+  "pattern_hits": {
+    "private_key_material": [],
+    "github_token": [],
+    "aws_access_key": [],
+    "bearer_value": [],
+    "credential_url": [],
+    "unmasked_basic_auth": []
+  },
+  "masked_github_basic_authorization_occurrences": 6,
+  "manual_inspection": {
+    "screenshots": [
+      "preview-desktop.webp",
+      "preview-mobile.webp",
+      "preview-retry-results.webp"
+    ],
+    "network": "Metadata only; no cookies, raw headers or request bodies. Public Netlify/Segment identifiers are not authentication credentials.",
+    "ci_logs": "Authorization values are masked as basic ***; no unmasked credentials detected.",
+    "synthetic_identifiers": "Treasury/recipient/request IDs and SECRET_URL error-sanitization sentinel are test fixtures, not wallet secrets."
+  },
+  "excluded": [
+    "unrelated PR62/69/70 discussion dumps",
+    "raw browser headers/bodies or browser profile",
+    "runtime configuration or credentials"
+  ],
+  "copied_original_payloads_byte_equal": 54,
+  "original_sealed_payloads_verified": 31,
+  "result": "PASS bounded publication inspection; no sensitive credential material found"
+}

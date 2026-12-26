@@ -1,0 +1,19 @@
+✔ synthetic segmented bootstrap requires explicit owned-fork permission (6.086221ms)
+✖ synthetic retained campaign: segmented completion, clean prefix expiry and real local reorg (240086.638565ms)
+ℹ Owned continuation evidence: /tmp/sc10-case-fork-evidence-iJj1g3
+✔ synthetic retained campaign: journal/sign/submission faults never authorize a retry (87533.83414ms)
+ℹ Owned continuation fault evidence: /tmp/sc10-case-fork-evidence-vBBoIl
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 1
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 331406.33207
+
+✖ failing tests:
+
+test at tests/sc10-bootstrap-continuation-fork.test.mjs:115:1
+✖ synthetic retained campaign: segmented completion, clean prefix expiry and real local reorg (240086.638565ms)
+  'test timed out after 240000ms'

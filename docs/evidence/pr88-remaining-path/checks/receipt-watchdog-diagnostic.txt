@@ -1,0 +1,54 @@
+Controlled fake-only receipt watchdog diagnostic
+
+This is a deterministic reproduction of one possible clock-boundary failure,
+not proof of the original two sanitized CONFIRMING failures' hidden exception.
+No original failing test or suite was rerun for this diagnostic. No network,
+wallet, journal, signer or submission capability was used.
+
+Command actually run from the repository root (exit 0):
+
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import { performance } from 'node:perf_hooks';
+import { waitForReceipt } from './scripts/receipt.mjs';
+let logicalHost = 0, calls = 0;
+const realNow = performance.now.bind(performance);
+Object.defineProperty(performance, 'now', { configurable: true, value: () => logicalHost });
+const receipt = { status: '0x1' };
+try {
+  await assert.rejects(waitForReceipt(async () => {
+    calls++;
+    await new Promise(resolve => setImmediate(resolve));
+    // A ready valid result resumes after a modeled host-scheduling pause.
+    logicalHost = 11;
+    return receipt;
+  }, 'public-fake-hash', { timeoutMs: 10, pollIntervalMs: 1 }), { code: 'RECEIPT_TIMEOUT' });
+  console.log(JSON.stringify({ diagnostic: 'READY_VALID_RECEIPT_REJECTED_AFTER_HOST_CLOCK_CROSSES_DEADLINE', calls, logicalHostMs: logicalHost }));
+} finally {
+  Object.defineProperty(performance, 'now', { configurable: true, value: realNow });
+}
+JS
+
+Raw output:
+{"diagnostic":"READY_VALID_RECEIPT_REJECTED_AFTER_HOST_CLOCK_CROSSES_DEADLINE","calls":1,"logicalHostMs":11}
+
+Interpretation and scoped correction:
+receipt.mjs samples performance.now() before and after the awaited RPC and
+also races it against setTimeout. Structural source traces schedule modeled
+RPC completion with setImmediate; real host scheduling can therefore affect
+an unrelated ten-millisecond fixture watchdog.
+
+Only the nine structural virtual-model cases now pause BOTH watchdog clocks
+with test-scoped performance.now and setTimeout mocks. Their setImmediate
+scheduler and advancing epoch+scheduler.now authority clock are unchanged.
+All engine awaits, receipt/canonical/K2 checks, exact RPC-wave and durable-write
+assertions remain. No production override, authority-clock freeze, timeout
+increase, assertion relaxation or global fixture change was introduced.
+
+These structural cases do NOT test receipt wall deadlines, establish a latency
+bound, or constitute TTL acceptance. Existing awaited authority-expiry refusal
+cases are unchanged. Independent real watchdog coverage to run separately:
+node --test tests/indexer/be04-live-receipt.test.mjs
+
+No post-edit test result is claimed in this diagnostic; integration verification
+belongs to the parent run. Original failure evidence remains preserved separately.

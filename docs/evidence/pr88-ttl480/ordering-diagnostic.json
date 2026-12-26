@@ -1,0 +1,43 @@
+{
+  "status": "TIMING_NO_GO",
+  "purpose": "Typed waiter-boundary diagnosis, not a replacement PASS for original sanitized failure",
+  "cases": [
+    {
+      "subject": "ordering",
+      "testPath": "tests/sc10-funding-read-latency.test.mjs",
+      "name": "successful synthetic funding retains fee, per-identity receipt and private/durable ordering around independent groups",
+      "mode": "observed",
+      "outcome": "OBSERVED_PASS",
+      "adjudicated": true,
+      "waiterCalls": 2,
+      "waiterErrors": [],
+      "failure": null,
+      "elapsedMs": 696.524,
+      "startedFakeResponsesDrained": true,
+      "note": "Typed causes captured at unchanged waiter boundary; no secret, signed bytes, hash or RPC params retained."
+    },
+    {
+      "subject": "ordering",
+      "testPath": "tests/sc10-funding-read-latency.test.mjs",
+      "name": "successful synthetic funding retains fee, per-identity receipt and private/durable ordering around independent groups",
+      "mode": "delayed-response",
+      "outcome": "EXPECTED_CONTROLLED_TIMEOUT",
+      "adjudicated": true,
+      "waiterCalls": 1,
+      "waiterErrors": [
+        {
+          "code": "RECEIPT_TIMEOUT",
+          "timeoutMs": 10,
+          "elapsedMs": 8.923
+        }
+      ],
+      "failure": {
+        "code": "CASE_OPERATION_FAILED",
+        "phase": "CONFIRMING"
+      },
+      "elapsedMs": 325.182,
+      "startedFakeResponsesDrained": true,
+      "note": "Typed causes captured at unchanged waiter boundary; no secret, signed bytes, hash or RPC params retained."
+    }
+  ]
+}

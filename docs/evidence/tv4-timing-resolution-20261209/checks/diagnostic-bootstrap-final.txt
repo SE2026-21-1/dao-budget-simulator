@@ -1,0 +1,7 @@
+✔ four fresh grants retain global operations, original budget and complete no-quote reconciliation (6155.80515ms)
+✔ expiry cleanly between operations needs a new exact grant to the same boundary (1530.616448ms)
+✔ expiry before/after durable intent, signature, and send gate never retries or hides ambiguity (4949.890031ms)
+
+Interrupted while running:
+
+⚠ tests/sc10-bootstrap-continuation.test.mjs (tests/sc10-bootstrap-continuation.test.mjs:1:1)

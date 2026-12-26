@@ -1,0 +1,12 @@
+PASS frontend/src/pages/DashboardPage.tsx: non-JSX logic unchanged, handlers/disabled/routes/links unchanged
+PASS frontend/src/pages/ProposalListPage.tsx: non-JSX logic unchanged, handlers/disabled/routes/links unchanged
+PASS frontend/src/pages/ProposalDetailPage.tsx: non-JSX logic unchanged, handlers/disabled/routes/links unchanged
+PASS frontend/src/pages/CreateProposalPage.tsx: non-JSX logic unchanged, handlers/disabled/routes/links unchanged
+PASS frontend/src/pages/TreasuryPage.tsx: non-JSX logic unchanged, handlers/disabled/routes/links unchanged
+PASS frontend/src/pages/GovernancePage.tsx: non-JSX logic unchanged, handlers/disabled/routes/links unchanged
+PASS frontend/src/components/TreasurySection.tsx: non-JSX logic unchanged, handlers/disabled/routes/links unchanged
+PASS frontend/src/components/ApiHealth.tsx: non-JSX logic unchanged, handlers/disabled/routes/links unchanged
+PASS frontend/src/components/SnapshotInfo.tsx: non-JSX logic unchanged, handlers/disabled/routes/links unchanged
+PASS frontend/src/components/FixtureLoadState.tsx: non-JSX logic unchanged, handlers/disabled/routes/links unchanged
+PASS frontend/src/components/TransactionStatus.tsx: non-JSX logic unchanged, handlers/disabled/routes/links unchanged
+PASS 83 business/config/contract/backend files byte-identical to baseline

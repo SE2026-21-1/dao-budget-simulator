@@ -1,0 +1,370 @@
+HTTP/1.1 200 OK
+Accept-Ranges: bytes
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: x-ms-request-id,Server,x-ms-version,Content-Type,ETag,Last-Modified,x-ms-creation-time,Content-MD5,x-ms-lease-status,x-ms-lease-state,x-ms-blob-type,x-ms-server-encrypted,x-ms-access-tier,x-ms-access-tier-inferred,Accept-Ranges,x-ms-last-access-time,Content-Length,Date,Transfer-Encoding
+Content-Length: 27682
+Content-Md5: 0cLx4YGCGtorAlwyDPXThQ==
+Content-Type: text/plain
+Date: Fri, 04 Dec 2026 01:04:28 GMT
+Etag: "0x8DF51673BCAAD5E"
+Last-Modified: Thu, 03 Dec 2026 17:59:53 GMT
+Server: Windows-Azure-Blob/1.0 Microsoft-HTTPAPI/2.0
+X-Ms-Access-Tier: Hot
+X-Ms-Access-Tier-Inferred: true
+X-Ms-Blob-Type: BlockBlob
+X-Ms-Creation-Time: Thu, 03 Dec 2026 17:59:53 GMT
+X-Ms-Last-Access-Time: Fri, 04 Dec 2026 01:02:21 GMT
+X-Ms-Lease-State: available
+X-Ms-Lease-Status: unlocked
+X-Ms-Request-Id: dde4d3c4-f01e-003d-7d8b-837411000000
+X-Ms-Server-Encrypted: true
+X-Ms-Version: 2025-11-05
+
+﻿2026-12-03T17:59:25.8279887Z Current runner version: '2.338.2'
+2026-12-03T17:59:25.8299045Z ##[group]Runner Image Provisioner
+2026-12-03T17:59:25.8299708Z Hosted Compute Agent
+2026-12-03T17:59:25.8300114Z Version: 20261111.635
+2026-12-03T17:59:25.8300581Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T17:59:25.8301142Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T17:59:25.8301638Z Worker ID: {37387841-7143-4954-9d02-7d86b274baae}
+2026-12-03T17:59:25.8302140Z Region: us-west-2
+2026-12-03T17:59:25.8302527Z Cloud: AWS
+2026-12-03T17:59:25.8302907Z ##[endgroup]
+2026-12-03T17:59:25.8303771Z ##[group]Operating System
+2026-12-03T17:59:25.8304178Z Ubuntu
+2026-12-03T17:59:25.8304557Z 24.04.5
+2026-12-03T17:59:25.8304905Z LTS
+2026-12-03T17:59:25.8305268Z ##[endgroup]
+2026-12-03T17:59:25.8305699Z ##[group]Runner Image
+2026-12-03T17:59:25.8306115Z Image: ubuntu-24.04
+2026-12-03T17:59:25.8306531Z Version: 20261129.29.1
+2026-12-03T17:59:25.8307751Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T17:59:25.8308888Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-03T17:59:25.8309620Z ##[endgroup]
+2026-12-03T17:59:25.8310409Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T17:59:25.8312121Z Contents: read
+2026-12-03T17:59:25.8312574Z Metadata: read
+2026-12-03T17:59:25.8312963Z ##[endgroup]
+2026-12-03T17:59:25.8314441Z Secret source: Actions
+2026-12-03T17:59:25.8315104Z Cache mode: write
+2026-12-03T17:59:25.8315697Z Prepare workflow directory
+2026-12-03T17:59:25.8544044Z Prepare all required actions
+2026-12-03T17:59:25.8594137Z Getting action download info
+2026-12-03T17:59:26.4207068Z Download action repository 'actions/checkout@v7.0.1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T17:59:27.2832895Z Download action repository 'actions/setup-node@v7.1.0' (SHA:949feb2413d6458794dcd2491c4babbbce0c15c1)
+2026-12-03T17:59:27.4559546Z Download action repository 'actions/upload-artifact@v7.0.2' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T17:59:27.7311686Z Complete job name: BE01 fixtures and PostgreSQL constraints
+2026-12-03T17:59:27.8064341Z ##[group]Run actions/checkout@v7.0.1
+2026-12-03T17:59:27.8065905Z with:
+2026-12-03T17:59:27.8067309Z   persist-credentials: false
+2026-12-03T17:59:27.8068601Z   repository: SE2026-21-1/dao-budget-simulator
+2026-12-03T17:59:27.8078061Z   token: ***
+2026-12-03T17:59:27.8079355Z   ssh-strict: true
+2026-12-03T17:59:27.8080400Z   ssh-user: git
+2026-12-03T17:59:27.8081475Z   clean: true
+2026-12-03T17:59:27.8082519Z   sparse-checkout-cone-mode: true
+2026-12-03T17:59:27.8083691Z   fetch-depth: 1
+2026-12-03T17:59:27.8084735Z   fetch-tags: false
+2026-12-03T17:59:27.8085789Z   show-progress: true
+2026-12-03T17:59:27.8087032Z   lfs: false
+2026-12-03T17:59:27.8087976Z   submodules: false
+2026-12-03T17:59:27.8089022Z   set-safe-directory: true
+2026-12-03T17:59:27.8090155Z   allow-unsafe-pr-checkout: false
+2026-12-03T17:59:27.8091749Z ##[endgroup]
+2026-12-03T17:59:31.1667178Z Syncing repository: SE2026-21-1/dao-budget-simulator
+2026-12-03T17:59:31.1669168Z ##[group]Getting Git version info
+2026-12-03T17:59:31.1669793Z Working directory is '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+2026-12-03T17:59:31.1670485Z [command]/usr/bin/git version
+2026-12-03T17:59:31.3724563Z git version 2.56.1
+2026-12-03T17:59:31.3739039Z ##[endgroup]
+2026-12-03T17:59:31.3746298Z Temporarily overriding HOME='/home/runner/work/_temp/921937db-fe50-4dc6-b2d5-6cc5f07e133a' before making global git config changes
+2026-12-03T17:59:31.3747243Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T17:59:31.3750720Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+2026-12-03T17:59:31.3796109Z Deleting the contents of '/home/runner/work/dao-budget-simulator/dao-budget-simulator'
+2026-12-03T17:59:31.3798605Z ##[group]Determining repository object format
+2026-12-03T17:59:31.3799852Z ##[endgroup]
+2026-12-03T17:59:31.3800618Z ##[group]Initializing the repository
+2026-12-03T17:59:31.3802709Z [command]/usr/bin/git init /home/runner/work/dao-budget-simulator/dao-budget-simulator
+2026-12-03T17:59:31.4435705Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T17:59:31.4436845Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T17:59:31.4437352Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T17:59:31.4437705Z hint: call:
+2026-12-03T17:59:31.4437972Z hint:
+2026-12-03T17:59:31.4438394Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T17:59:31.4438735Z hint:
+2026-12-03T17:59:31.4439130Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T17:59:31.4439596Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T17:59:31.4439994Z hint:
+2026-12-03T17:59:31.4440254Z hint: 	git branch -m <name>
+2026-12-03T17:59:31.4440611Z hint:
+2026-12-03T17:59:31.4441466Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T17:59:31.4442049Z Initialized empty Git repository in /home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/
+2026-12-03T17:59:31.4450182Z [command]/usr/bin/git remote add origin https://github.com/SE2026-21-1/dao-budget-simulator
+2026-12-03T17:59:31.4500871Z ##[endgroup]
+2026-12-03T17:59:31.4501636Z ##[group]Disabling automatic garbage collection
+2026-12-03T17:59:31.4503445Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T17:59:31.4529732Z ##[endgroup]
+2026-12-03T17:59:31.4530461Z ##[group]Setting up auth
+2026-12-03T17:59:31.4530951Z Removing SSH command configuration
+2026-12-03T17:59:31.4533332Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T17:59:31.4560073Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T17:59:31.7586481Z Removing HTTP extra header
+2026-12-03T17:59:31.7591945Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T17:59:31.7620631Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T17:59:31.7767627Z Removing includeIf entries pointing to credentials config files
+2026-12-03T17:59:31.7771938Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:59:31.7795919Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T17:59:31.7944445Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-ab082b9d-b74b-4c31-bc0c-55b1ca43ed7a.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T17:59:31.7970838Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path /home/runner/work/_temp/git-credentials-ab082b9d-b74b-4c31-bc0c-55b1ca43ed7a.config
+2026-12-03T17:59:31.7992599Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-ab082b9d-b74b-4c31-bc0c-55b1ca43ed7a.config
+2026-12-03T17:59:31.8017458Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-ab082b9d-b74b-4c31-bc0c-55b1ca43ed7a.config
+2026-12-03T17:59:31.8040407Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-ab082b9d-b74b-4c31-bc0c-55b1ca43ed7a.config
+2026-12-03T17:59:31.8060582Z ##[endgroup]
+2026-12-03T17:59:31.8061107Z ##[group]Fetching the repository
+2026-12-03T17:59:31.8065993Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c0d08ce35e50a89f382c4581974e49dfa10e2447:refs/remotes/pull/80/merge
+2026-12-03T17:59:33.1025625Z From https://github.com/SE2026-21-1/dao-budget-simulator
+2026-12-03T17:59:33.1026492Z  * [new ref]         c0d08ce35e50a89f382c4581974e49dfa10e2447 -> pull/80/merge
+2026-12-03T17:59:33.1029793Z ##[endgroup]
+2026-12-03T17:59:33.1030394Z ##[group]Determining the checkout info
+2026-12-03T17:59:33.1030961Z ##[endgroup]
+2026-12-03T17:59:33.1034913Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T17:59:33.1095348Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T17:59:33.1118159Z ##[group]Checking out the ref
+2026-12-03T17:59:33.1121112Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/80/merge
+2026-12-03T17:59:33.3016118Z Note: switching to 'refs/remotes/pull/80/merge'.
+2026-12-03T17:59:33.3016705Z 
+2026-12-03T17:59:33.3016904Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T17:59:33.3017601Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T17:59:33.3018326Z state without impacting any branches by switching back to a branch.
+2026-12-03T17:59:33.3018562Z 
+2026-12-03T17:59:33.3018873Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T17:59:33.3019271Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T17:59:33.3019483Z 
+2026-12-03T17:59:33.3019631Z   git switch -c <new-branch-name>
+2026-12-03T17:59:33.3019891Z 
+2026-12-03T17:59:33.3019992Z Or undo this operation with:
+2026-12-03T17:59:33.3020160Z 
+2026-12-03T17:59:33.3020264Z   git switch -
+2026-12-03T17:59:33.3020419Z 
+2026-12-03T17:59:33.3021108Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T17:59:33.3021385Z 
+2026-12-03T17:59:33.3021705Z HEAD is now at c0d08ce Merge 624d652c9c88d2e9d1079ae354c93d60d14b9ba7 into 89a3f790c7d4995e51ca459bd3cc5f6c2e555a10
+2026-12-03T17:59:33.3040540Z ##[endgroup]
+2026-12-03T17:59:33.3082859Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T17:59:33.3104348Z c0d08ce35e50a89f382c4581974e49dfa10e2447
+2026-12-03T17:59:33.3110792Z ##[group]Removing auth
+2026-12-03T17:59:33.3111220Z Removing SSH command configuration
+2026-12-03T17:59:33.3112969Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T17:59:33.3136113Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T17:59:33.3294500Z Removing HTTP extra header
+2026-12-03T17:59:33.3297121Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T17:59:33.3320070Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T17:59:33.3468342Z Removing includeIf entries pointing to credentials config files
+2026-12-03T17:59:33.3473319Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:59:33.3494539Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+2026-12-03T17:59:33.3495490Z includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+2026-12-03T17:59:33.3496097Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T17:59:33.3496784Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T17:59:33.3500758Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path
+2026-12-03T17:59:33.3519823Z /home/runner/work/_temp/git-credentials-ab082b9d-b74b-4c31-bc0c-55b1ca43ed7a.config
+2026-12-03T17:59:33.3527929Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-ab082b9d\-b74b\-4c31\-bc0c\-55b1ca43ed7a\.config
+2026-12-03T17:59:33.3551712Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path
+2026-12-03T17:59:33.3573912Z /home/runner/work/_temp/git-credentials-ab082b9d-b74b-4c31-bc0c-55b1ca43ed7a.config
+2026-12-03T17:59:33.3579785Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/dao-budget-simulator/dao-budget-simulator/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-ab082b9d\-b74b\-4c31\-bc0c\-55b1ca43ed7a\.config
+2026-12-03T17:59:33.3604189Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T17:59:33.3621574Z /github/runner_temp/git-credentials-ab082b9d-b74b-4c31-bc0c-55b1ca43ed7a.config
+2026-12-03T17:59:33.3626406Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-ab082b9d\-b74b\-4c31\-bc0c\-55b1ca43ed7a\.config
+2026-12-03T17:59:33.3651723Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T17:59:33.3668552Z /github/runner_temp/git-credentials-ab082b9d-b74b-4c31-bc0c-55b1ca43ed7a.config
+2026-12-03T17:59:33.3673116Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-ab082b9d\-b74b\-4c31\-bc0c\-55b1ca43ed7a\.config
+2026-12-03T17:59:33.3697586Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T17:59:33.3841703Z Removing credentials config '/home/runner/work/_temp/git-credentials-ab082b9d-b74b-4c31-bc0c-55b1ca43ed7a.config'
+2026-12-03T17:59:33.3847550Z ##[endgroup]
+2026-12-03T17:59:33.4040368Z ##[group]Run actions/setup-node@v7.1.0
+2026-12-03T17:59:33.4040683Z with:
+2026-12-03T17:59:33.4040908Z   node-version: 24.15.0
+2026-12-03T17:59:33.4041183Z   check-latest: false
+2026-12-03T17:59:33.4042834Z   token: ***
+2026-12-03T17:59:33.4043119Z   package-manager-cache: true
+2026-12-03T17:59:33.4043388Z ##[endgroup]
+2026-12-03T17:59:33.4998546Z Attempting to download 24.15.0...
+2026-12-03T17:59:34.2050011Z Acquiring 24.15.0 - x64 from https://github.com/actions/node-versions/releases/download/24.15.0-24511264946/node-24.15.0-linux-x64.tar.gz
+2026-12-03T17:59:35.0540304Z Extracting ...
+2026-12-03T17:59:35.0676973Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/e0af7505-da5d-4152-9522-9708b6fc42ed -f /home/runner/work/_temp/99d01336-bece-4397-aaee-fa397ca5f3ec
+2026-12-03T17:59:36.0922812Z Adding to the cache ...
+2026-12-03T17:59:37.0150334Z ##[group]Environment details
+2026-12-03T17:59:37.5905247Z node: v24.15.0
+2026-12-03T17:59:37.5905755Z npm: 11.12.1
+2026-12-03T17:59:37.5905975Z yarn: 1.22.22
+2026-12-03T17:59:37.5906802Z ##[endgroup]
+2026-12-03T17:59:37.6027986Z ##[group]Run mkdir -p reports
+2026-12-03T17:59:37.6028482Z [36;1mmkdir -p reports[0m
+2026-12-03T17:59:37.6028854Z [36;1mnode scripts/check_be01.mjs 2>&1 | tee reports/be01-fixtures.log[0m
+2026-12-03T17:59:38.1805058Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T17:59:38.1805486Z ##[endgroup]
+2026-12-03T17:59:38.3187340Z BE01 OK: 123 JSON files, 45 hash-valid proposals, pages 20/20/5, seven clock-correct states, votes/operations/transfers/summary/cursors consistent.
+2026-12-03T17:59:38.3188458Z Timeline OK: 105 timestamp-ordered blocks, 190 distinct source logs; block-wide log positions, transaction order and create/vote/queue/execute/cancel times checked directly from JSON.
+2026-12-03T17:59:38.3189671Z Regression OK: duplicate block/logIndex (LOG_POSITION_COLLISION), shifted snapshot (SNAPSHOT_TIMESTAMP_MISMATCH), reversed transaction order and reversed emission order (LOG_TRANSACTION_ORDER) rejected using in-memory copies; tracked fixtures untouched.
+2026-12-03T17:59:38.3191045Z Offline synthetic contract checks only; PostgreSQL migration, deployed contracts, RPC, indexer and HTTP server are separate checks.
+2026-12-03T17:59:38.3244911Z ##[group]Run bash scripts/check_be01_database.sh 2>&1 | tee reports/be01-database.log
+2026-12-03T17:59:38.3245496Z [36;1mbash scripts/check_be01_database.sh 2>&1 | tee reports/be01-database.log[0m
+2026-12-03T17:59:38.3274893Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T17:59:38.3275293Z ##[endgroup]
+2026-12-03T17:59:39.7504848Z Unable to find image 'postgres:18.4' locally
+2026-12-03T17:59:40.6105135Z 18.4: Pulling from library/postgres
+2026-12-03T17:59:40.9414302Z 26c307b5e35a: Pulling fs layer
+2026-12-03T17:59:40.9415121Z 5db2b7edf527: Pulling fs layer
+2026-12-03T17:59:40.9415442Z 130549402290: Pulling fs layer
+2026-12-03T17:59:40.9415758Z 8241f4a14319: Pulling fs layer
+2026-12-03T17:59:40.9416069Z a4dcdc0137d7: Pulling fs layer
+2026-12-03T17:59:40.9416354Z d1052e262c2e: Pulling fs layer
+2026-12-03T17:59:40.9416859Z 39762d0b4bb2: Pulling fs layer
+2026-12-03T17:59:40.9417153Z 38639b9be6a6: Pulling fs layer
+2026-12-03T17:59:40.9417544Z 4e6c52c74256: Pulling fs layer
+2026-12-03T17:59:40.9417872Z f51baa0c6c0d: Pulling fs layer
+2026-12-03T17:59:40.9418175Z 88bb22edda9b: Pulling fs layer
+2026-12-03T17:59:40.9418477Z f7d54729e84b: Pulling fs layer
+2026-12-03T17:59:40.9418740Z f90dd111f2e5: Pulling fs layer
+2026-12-03T17:59:40.9419038Z 38639b9be6a6: Waiting
+2026-12-03T17:59:40.9419324Z 4e6c52c74256: Waiting
+2026-12-03T17:59:40.9419556Z f51baa0c6c0d: Waiting
+2026-12-03T17:59:40.9419828Z 88bb22edda9b: Waiting
+2026-12-03T17:59:40.9420082Z f7d54729e84b: Waiting
+2026-12-03T17:59:40.9420330Z f90dd111f2e5: Waiting
+2026-12-03T17:59:40.9420586Z a4dcdc0137d7: Waiting
+2026-12-03T17:59:40.9420899Z d1052e262c2e: Waiting
+2026-12-03T17:59:40.9421131Z 39762d0b4bb2: Waiting
+2026-12-03T17:59:40.9421380Z 8241f4a14319: Waiting
+2026-12-03T17:59:41.1533372Z 5db2b7edf527: Verifying Checksum
+2026-12-03T17:59:41.1534335Z 5db2b7edf527: Download complete
+2026-12-03T17:59:41.1953239Z 130549402290: Verifying Checksum
+2026-12-03T17:59:41.1954116Z 130549402290: Download complete
+2026-12-03T17:59:41.2694663Z 26c307b5e35a: Download complete
+2026-12-03T17:59:41.3865162Z 8241f4a14319: Verifying Checksum
+2026-12-03T17:59:41.3865973Z 8241f4a14319: Download complete
+2026-12-03T17:59:41.4816431Z a4dcdc0137d7: Verifying Checksum
+2026-12-03T17:59:41.4817889Z a4dcdc0137d7: Download complete
+2026-12-03T17:59:41.5053592Z d1052e262c2e: Verifying Checksum
+2026-12-03T17:59:41.5055113Z d1052e262c2e: Download complete
+2026-12-03T17:59:41.5957700Z 39762d0b4bb2: Verifying Checksum
+2026-12-03T17:59:41.5958350Z 39762d0b4bb2: Download complete
+2026-12-03T17:59:41.6792720Z 38639b9be6a6: Verifying Checksum
+2026-12-03T17:59:41.6793240Z 38639b9be6a6: Download complete
+2026-12-03T17:59:41.7979288Z f51baa0c6c0d: Download complete
+2026-12-03T17:59:41.8898039Z 88bb22edda9b: Verifying Checksum
+2026-12-03T17:59:41.8899010Z 88bb22edda9b: Download complete
+2026-12-03T17:59:41.9122812Z 26c307b5e35a: Pull complete
+2026-12-03T17:59:41.9193189Z 5db2b7edf527: Pull complete
+2026-12-03T17:59:42.0187777Z f7d54729e84b: Verifying Checksum
+2026-12-03T17:59:42.0188647Z f7d54729e84b: Download complete
+2026-12-03T17:59:42.0267042Z 4e6c52c74256: Verifying Checksum
+2026-12-03T17:59:42.0267711Z 4e6c52c74256: Download complete
+2026-12-03T17:59:42.0363370Z 130549402290: Pull complete
+2026-12-03T17:59:42.0576923Z 8241f4a14319: Pull complete
+2026-12-03T17:59:42.1066002Z f90dd111f2e5: Verifying Checksum
+2026-12-03T17:59:42.1066440Z f90dd111f2e5: Download complete
+2026-12-03T17:59:42.2051606Z a4dcdc0137d7: Pull complete
+2026-12-03T17:59:42.2342426Z d1052e262c2e: Pull complete
+2026-12-03T17:59:42.2393364Z 39762d0b4bb2: Pull complete
+2026-12-03T17:59:42.2434286Z 38639b9be6a6: Pull complete
+2026-12-03T17:59:43.8136133Z 4e6c52c74256: Pull complete
+2026-12-03T17:59:43.8184678Z f51baa0c6c0d: Pull complete
+2026-12-03T17:59:43.8225871Z 88bb22edda9b: Pull complete
+2026-12-03T17:59:43.8299949Z f7d54729e84b: Pull complete
+2026-12-03T17:59:43.8339578Z f90dd111f2e5: Pull complete
+2026-12-03T17:59:43.8363833Z Digest: sha256:a02db8cac496f15b094798a38254f14d6e00741f709360e5e00bb6668ea31636
+2026-12-03T17:59:43.8372892Z Status: Downloaded newer image for postgres:18.4
+2026-12-03T17:59:46.6143905Z BE01 temporary container: 3d4752a75381305d16631dd795b7eee953cdf090a36cfc2c98b0a933e5ba4b59 (postgres:18.4; no network or published ports)
+2026-12-03T17:59:46.6272546Z PostgreSQL image ID: sha256:4b87d5343a0e499eea33b6c19ec152a3ed4a0d1a453eadd26ff415a406821a6e
+2026-12-03T17:59:47.7184079Z                                                       version                                                       
+2026-12-03T17:59:47.7187062Z --------------------------------------------------------------------------------------------------------------------
+2026-12-03T17:59:47.7188020Z  PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-03T17:59:47.7188604Z (1 row)
+2026-12-03T17:59:47.7188715Z 
+2026-12-03T17:59:47.7727429Z BEGIN
+2026-12-03T17:59:47.7737928Z CREATE DOMAIN
+2026-12-03T17:59:47.7740853Z CREATE DOMAIN
+2026-12-03T17:59:47.7741764Z CREATE DOMAIN
+2026-12-03T17:59:47.7742081Z CREATE DOMAIN
+2026-12-03T17:59:47.7771525Z CREATE TABLE
+2026-12-03T17:59:47.7787806Z CREATE TABLE
+2026-12-03T17:59:47.7798633Z CREATE TABLE
+2026-12-03T17:59:47.7824298Z CREATE TABLE
+2026-12-03T17:59:47.7828069Z CREATE INDEX
+2026-12-03T17:59:47.7831072Z CREATE INDEX
+2026-12-03T17:59:47.7861766Z CREATE TABLE
+2026-12-03T17:59:47.7866109Z CREATE INDEX
+2026-12-03T17:59:47.7869557Z CREATE INDEX
+2026-12-03T17:59:47.7871823Z CREATE INDEX
+2026-12-03T17:59:47.7885522Z CREATE TABLE
+2026-12-03T17:59:47.7887905Z CREATE INDEX
+2026-12-03T17:59:47.7911571Z CREATE TABLE
+2026-12-03T17:59:47.7913928Z CREATE INDEX
+2026-12-03T17:59:47.7916278Z CREATE INDEX
+2026-12-03T17:59:47.7936429Z CREATE TABLE
+2026-12-03T17:59:47.7941842Z CREATE INDEX
+2026-12-03T17:59:47.7942213Z CREATE INDEX
+2026-12-03T17:59:47.7943530Z CREATE INDEX
+2026-12-03T17:59:47.7967573Z CREATE TABLE
+2026-12-03T17:59:47.7970701Z CREATE INDEX
+2026-12-03T17:59:47.7982096Z CREATE TABLE
+2026-12-03T17:59:47.7984265Z COMMENT
+2026-12-03T17:59:47.7985154Z COMMENT
+2026-12-03T17:59:47.7985814Z COMMENT
+2026-12-03T17:59:47.7986196Z COMMENT
+2026-12-03T17:59:47.7987186Z COMMENT
+2026-12-03T17:59:47.7987669Z COMMENT
+2026-12-03T17:59:47.7994814Z COMMIT
+2026-12-03T17:59:47.8538925Z BEGIN
+2026-12-03T17:59:47.8551551Z CREATE FUNCTION
+2026-12-03T17:59:47.8689390Z DO
+2026-12-03T17:59:47.8690613Z psql:/checks/tests/001_initial_checks.sql:252: NOTICE:  BE01 checks passed: exact uint256, invalid domains, description bytes, zero/self transfer, raw dedup, scopes/FKs, payout link and checkpoint
+2026-12-03T17:59:47.8691589Z ROLLBACK
+2026-12-03T17:59:47.8717679Z PASS: BE01 migration and database constraints on isolated PostgreSQL.
+2026-12-03T17:59:47.9362011Z ##[group]Run mkdir -p reports
+2026-12-03T17:59:47.9362364Z [36;1mmkdir -p reports[0m
+2026-12-03T17:59:47.9362667Z [36;1mgit rev-parse HEAD > reports/commit.txt[0m
+2026-12-03T17:59:47.9363021Z [36;1mnode --version > reports/node-version.txt[0m
+2026-12-03T17:59:47.9363541Z [36;1mecho 'BE01 checks synthetic fixtures and SQL constraints only, not RPC/indexer/API/reorg/rebuild behavior.' >> "$GITHUB_STEP_SUMMARY"[0m
+2026-12-03T17:59:47.9392550Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T17:59:47.9392953Z ##[endgroup]
+2026-12-03T17:59:47.9566893Z ##[group]Run actions/upload-artifact@v7.0.2
+2026-12-03T17:59:47.9567209Z with:
+2026-12-03T17:59:47.9567473Z   name: tv4-be01-c0d08ce35e50a89f382c4581974e49dfa10e2447
+2026-12-03T17:59:47.9567846Z   path: reports/
+2026-12-03T17:59:47.9568072Z   retention-days: 14
+2026-12-03T17:59:47.9568310Z   if-no-files-found: warn
+2026-12-03T17:59:47.9568563Z   compression-level: 6
+2026-12-03T17:59:47.9568791Z   overwrite: false
+2026-12-03T17:59:47.9569045Z   include-hidden-files: false
+2026-12-03T17:59:47.9569291Z   archive: true
+2026-12-03T17:59:47.9569599Z ##[endgroup]
+2026-12-03T17:59:48.0698895Z With the provided path, there will be 4 files uploaded
+2026-12-03T17:59:48.0707345Z Artifact name is valid!
+2026-12-03T17:59:48.0708036Z Root directory input is valid!
+2026-12-03T17:59:48.5760166Z Uploading artifact: tv4-be01-c0d08ce35e50a89f382c4581974e49dfa10e2447.zip
+2026-12-03T17:59:48.5786721Z Beginning upload of artifact content to blob storage
+2026-12-03T17:59:48.9806489Z Uploaded bytes 2016
+2026-12-03T17:59:49.0705520Z Finished uploading artifact content to blob storage!
+2026-12-03T17:59:49.0706342Z SHA256 digest of uploaded artifact is 3a32a1703b7dd4665a9fe023f59f779e9777cd765b4612722b5ff9acfe450522
+2026-12-03T17:59:49.0707420Z Finalizing artifact upload
+2026-12-03T17:59:49.6845459Z Artifact tv4-be01-c0d08ce35e50a89f382c4581974e49dfa10e2447 successfully finalized. Artifact ID 15755439916
+2026-12-03T17:59:49.6846791Z Artifact tv4-be01-c0d08ce35e50a89f382c4581974e49dfa10e2447 has been successfully uploaded! Final size is 2016 bytes. Artifact ID is 15755439916
+2026-12-03T17:59:49.6849306Z Artifact download URL: https://github.com/SE2026-21-1/dao-budget-simulator/actions/runs/47168635544/artifacts/15755439916
+2026-12-03T17:59:49.6990502Z Post job cleanup.
+2026-12-03T17:59:49.7979440Z Post job cleanup.
+2026-12-03T17:59:49.8737898Z [command]/usr/bin/git version
+2026-12-03T17:59:49.8768882Z git version 2.56.1
+2026-12-03T17:59:49.8795287Z Temporarily overriding HOME='/home/runner/work/_temp/a096ddd1-0734-46e1-81f7-2c409351ab8a' before making global git config changes
+2026-12-03T17:59:49.8827977Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T17:59:49.8829101Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/dao-budget-simulator/dao-budget-simulator
+2026-12-03T17:59:49.8907488Z Removing SSH command configuration
+2026-12-03T17:59:49.8927861Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T17:59:49.8929806Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T17:59:49.9106010Z Removing HTTP extra header
+2026-12-03T17:59:49.9111447Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T17:59:49.9152647Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T17:59:49.9364275Z Removing includeIf entries pointing to credentials config files
+2026-12-03T17:59:49.9369724Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:59:49.9399960Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T17:59:49.9683568Z Cleaning up orphan processes

@@ -1,0 +1,49 @@
+{
+  "format": "dao-budget-foundry-sepolia-bundle-v1",
+  "deploymentMethod": "foundry",
+  "chainId": "11155111",
+  "confirmations": "2",
+  "genesisHash": "0x25a5cc106eea7138acab33231d7160d69cb777ee0c2c553fcddf5138993e6dd9",
+  "sourceCommit": "b5df5ae6f4cac414bb559b9352dd7e16f55b6d47",
+  "exporterSourceCommit": "08652202685a1920dc57d1e35c3dbdc3b6af65d3",
+  "manifestSha256": "32983c4b6d42c07252d3b5c6af57e2a8cb5a5c4a9a8bd7c34fb33aa82f903248",
+  "canSign": false,
+  "canSend": false,
+  "canResume": false,
+  "sourceAudit": {
+    "height": "12411117",
+    "blockHash": "0x4205811ea236e34adf6deaea899a5a7f96c1cd4b4ef1b403f600314390660f2e",
+    "timestamp": "1798220460",
+    "tipCheck": {
+      "height": "12411149",
+      "blockHash": "0x3240441a15355af77186369531c9c368ad0daa3be20f0d51e2439474359e8969"
+    }
+  },
+  "outputs": {
+    "manifest.json": {
+      "sha256": "32983c4b6d42c07252d3b5c6af57e2a8cb5a5c4a9a8bd7c34fb33aa82f903248",
+      "bytes": 301155
+    },
+    "abi/GOV.json": {
+      "sha256": "c68b32dce2c0d1fb6c417f33a4321f4a75c353815d93e3d2c30f058a49a6956b",
+      "bytes": 8905
+    },
+    "abi/BUD.json": {
+      "sha256": "91fb9d8c3c8a8d2fe89a61a0180b43660470f624f7f6910e744de956a26f4dc8",
+      "bytes": 3517
+    },
+    "abi/Treasury.json": {
+      "sha256": "e06071647de5758c4e3613643b58b013e3d60c30b1b94561ae4a32f7e99f774b",
+      "bytes": 4769
+    },
+    "abi/Timelock.json": {
+      "sha256": "c77a58372f17bc25ec5eae09676e5f5349b5cc429708cb6a9361f35e1ff494aa",
+      "bytes": 11481
+    },
+    "abi/Governor.json": {
+      "sha256": "40a0ad2f5a2eaa409e60888225b435565e85909131481e17364c641f92af3752",
+      "bytes": 20562
+    }
+  },
+  "completion": "Accept this bundle only with complete.json and matching byte digests. No DB, serving, demo or release acceptance."
+}

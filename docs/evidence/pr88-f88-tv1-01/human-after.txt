@@ -1,0 +1,54 @@
+test_actual_anonymous_pipe_prompts_only_after_fake_durable_gate (__main__.BrokerTests.test_actual_anonymous_pipe_prompts_only_after_fake_durable_gate) ... ok
+test_child_exit_during_prompt_never_delivers_and_cleans_up (__main__.BrokerTests.test_child_exit_during_prompt_never_delivers_and_cleans_up) ... ok
+test_expiry_before_consumer_never_prompts_and_reaps_child (__main__.BrokerTests.test_expiry_before_consumer_never_prompts_and_reaps_child) ... ok
+test_floor_recheck_after_prompt_does_not_write_password (__main__.BrokerTests.test_floor_recheck_after_prompt_does_not_write_password) ... ok
+test_loading_phase_file_alone_never_prompts (__main__.BrokerTests.test_loading_phase_file_alone_never_prompts) ... ok
+test_other_pipe_dup_is_not_the_fd3_consumer (__main__.BrokerTests.test_other_pipe_dup_is_not_the_fd3_consumer) ... ok
+test_pid_starttime_binding_rejects_mismatch (__main__.BrokerTests.test_pid_starttime_binding_rejects_mismatch) ... ok
+test_private_time_floor_at_consumer_blocks_prompt (__main__.BrokerTests.test_private_time_floor_at_consumer_blocks_prompt) ... ok
+test_prompt_cancels_on_engine_exit_without_input (__main__.BrokerTests.test_prompt_cancels_on_engine_exit_without_input) ... ok
+test_prompt_timeout_after_real_consumer_cleans_up_engine (__main__.BrokerTests.test_prompt_timeout_after_real_consumer_cleans_up_engine) ... ok
+test_prompt_timeout_is_bounded_and_restores_hidden_terminal (__main__.BrokerTests.test_prompt_timeout_is_bounded_and_restores_hidden_terminal) ... ok
+test_real_prompt_delivers_once_or_cleanup_failure_delivers_nothing (__main__.BrokerTests.test_real_prompt_delivers_once_or_cleanup_failure_delivers_nothing) ... ok
+test_validator_never_inherits_even_an_inheritable_fd3 (__main__.BrokerTests.test_validator_never_inherits_even_an_inheritable_fd3) ... ok
+test_wrong_executable_never_prompts (__main__.BrokerTests.test_wrong_executable_never_prompts) ... ok
+test_actual_pregrant_hold_blocks_before_grant_or_private (__main__.PipelineTests.test_actual_pregrant_hold_blocks_before_grant_or_private) ... ok
+test_argument_fence_cannot_override_fixed_ledger (__main__.PipelineTests.test_argument_fence_cannot_override_fixed_ledger) ... ok
+test_authority_decline_never_enters_private (__main__.PipelineTests.test_authority_decline_never_enters_private) ... ok
+test_authorization_durability_failure_blocks_private (__main__.PipelineTests.test_authorization_durability_failure_blocks_private) ... ok
+test_changed_hash_blocks_before_private (__main__.PipelineTests.test_changed_hash_blocks_before_private) ... ok
+test_clean_odd_prefixes_only_authorize_remaining_original_boundary (__main__.PipelineTests.test_clean_odd_prefixes_only_authorize_remaining_original_boundary) ... ok
+test_durable_new_never_resets_existing_authorization (__main__.PipelineTests.test_durable_new_never_resets_existing_authorization) ... ok
+test_expiry_blocks_before_private (__main__.PipelineTests.test_expiry_blocks_before_private) ... ok
+test_failed_engine_has_no_retry_refresh_or_auto_suffix (__main__.PipelineTests.test_failed_engine_has_no_retry_refresh_or_auto_suffix) ... ok
+test_future_local_config_is_funding_only_and_never_opens_store (__main__.PipelineTests.test_future_local_config_is_funding_only_and_never_opens_store) ... ok
+test_no_go_policy_cannot_be_acked_into_authority (__main__.PipelineTests.test_no_go_policy_cannot_be_acked_into_authority) ... ok
+test_prepare_is_offline_public_only (__main__.PipelineTests.test_prepare_is_offline_public_only) ... ok
+test_prepare_passes_public_setup_but_explicitly_reports_timing_no_go (__main__.PipelineTests.test_prepare_passes_public_setup_but_explicitly_reports_timing_no_go) ... ok
+test_regranting_completed_row_is_rejected (__main__.PipelineTests.test_regranting_completed_row_is_rejected) ... ok
+test_success_exact_one_execute_and_durable_authorization (__main__.PipelineTests.test_success_exact_one_execute_and_durable_authorization) ... ok
+test_timing_ack_is_not_transaction_authority (__main__.PipelineTests.test_timing_ack_is_not_transaction_authority) ... ok
+test_cleanup_failures_never_return_password_and_close_owned_fd (__main__.PromptCleanupTests.test_cleanup_failures_never_return_password_and_close_owned_fd) ... ok
+test_eof_invalid_and_overlong_restore_and_discard (__main__.PromptCleanupTests.test_eof_invalid_and_overlong_restore_and_discard) ... ok
+test_owned_fd_closed_after_success (__main__.PromptCleanupTests.test_owned_fd_closed_after_success) ... ok
+test_partial_exception (__main__.PromptCleanupTests.test_partial_exception) ... ok
+test_partial_injected_keyboard_interrupt (__main__.PromptCleanupTests.test_partial_injected_keyboard_interrupt) ... ok
+test_partial_keepalive_failure (__main__.PromptCleanupTests.test_partial_keepalive_failure) ... ok
+test_partial_timeout (__main__.PromptCleanupTests.test_partial_timeout) ... ok
+test_setup_failures_close_owned_not_borrowed (__main__.PromptCleanupTests.test_setup_failures_close_owned_not_borrowed) ... ok
+test_valid_input_and_queued_suffix (__main__.PromptCleanupTests.test_valid_input_and_queued_suffix) ... ok
+test_duplicate_authority_keys_are_rejected_even_with_matching_sha (__main__.PublicBoundarySafetyTests.test_duplicate_authority_keys_are_rejected_even_with_matching_sha) ... ok
+test_duplicate_child_stdout_keys_are_rejected (__main__.PublicBoundarySafetyTests.test_duplicate_child_stdout_keys_are_rejected) ... ok
+test_duplicate_nested_public_json_keys_are_rejected (__main__.PublicBoundarySafetyTests.test_duplicate_nested_public_json_keys_are_rejected) ... ok
+test_existing_nonprivate_final_directory_is_not_chmodded_or_reset (__main__.PublicBoundarySafetyTests.test_existing_nonprivate_final_directory_is_not_chmodded_or_reset) ... ok
+test_failed_readonly_reconcile_durably_keeps_both_child_streams (__main__.PublicBoundarySafetyTests.test_failed_readonly_reconcile_durably_keeps_both_child_streams) ... ok
+test_fifo_is_rejected_without_blocking (__main__.PublicBoundarySafetyTests.test_fifo_is_rejected_without_blocking) ... ok
+test_hardlinks_empty_and_oversized_public_files_are_rejected (__main__.PublicBoundarySafetyTests.test_hardlinks_empty_and_oversized_public_files_are_rejected) ... ok
+test_new_directories_use_no_follow_dirfds_and_fsync (__main__.PublicBoundarySafetyTests.test_new_directories_use_no_follow_dirfds_and_fsync) ... ok
+test_symlink_ancestor_is_rejected_before_any_mkdir (__main__.PublicBoundarySafetyTests.test_symlink_ancestor_is_rejected_before_any_mkdir) ... ok
+test_writable_ancestor_is_rejected_before_any_mkdir (__main__.PublicBoundarySafetyTests.test_writable_ancestor_is_rejected_before_any_mkdir) ... ok
+
+----------------------------------------------------------------------
+Ran 49 tests in 4.279s
+
+OK

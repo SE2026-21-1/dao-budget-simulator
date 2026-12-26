@@ -1,0 +1,15 @@
+{
+  "scope": "all packet files and all ZIP log members; no external/private files",
+  "screened_payloads": 249,
+  "zip_members_screened": 188,
+  "high_risk_patterns": [
+    "private_key_block",
+    "github_token",
+    "aws_access_key",
+    "credential_url",
+    "literal_private_key"
+  ],
+  "high_risk_hits": [],
+  "result": "PASS",
+  "limitations": "Pattern-based screening plus input provenance; not proof against arbitrary unknown secrets. Public CI logs contain synthetic test configuration/credentials and public identity/source metadata; no real wallet or secret input was accessed."
+}
